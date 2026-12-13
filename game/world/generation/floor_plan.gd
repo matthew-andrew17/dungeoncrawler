@@ -36,6 +36,11 @@ var guild_cell: Vector2i = Vector2i(-1, -1)
 var story_cell: Vector2i = Vector2i(-1, -1)
 ## Where a chapter's story character stands (StoryNpc); (-1, -1) = nowhere free near the start.
 var npc_cell: Vector2i = Vector2i(-1, -1)
+## Quest steps (QuestLog): where each step's object stands (step id -> cell; a lock's is the cell in front
+## of it), locked vault doorways [{id, room, runs: [[cells]], approach}] and footprint trails (id -> cells).
+var quest_cells := {}
+var locks: Array[Dictionary] = []
+var quest_trails := {}
 ## {kind: StringName, cell: Vector2i} on the boss floor, else empty.
 var boss: Dictionary = {}
 ## Green Room doors: each an Array[Vector2i] of adjacent '+' cells (one door per corridor mouth).
@@ -87,7 +92,7 @@ func room_at(cell: Vector2i) -> int:
 func fingerprint() -> String:
 	var parts := PackedStringArray()
 	parts.append("\n".join(rows))
-	parts.append(str(start_cell) + str(stairs_cell) + str(terminal_cell) + str(guild_cell) + str(story_cell) + str(boss))
+	parts.append(str(start_cell) + str(stairs_cell) + str(terminal_cell) + str(guild_cell) + str(story_cell) + str(boss) + str(quest_cells))
 	for pack in packs:
 		parts.append(str(pack.anchor) + str(pack.enemies))
 	for p in props:
@@ -160,7 +165,8 @@ func validate() -> PackedStringArray:
 		occupied[p.cell] = true
 	for f in furniture:
 		if not lay.is_walkable(f.cell) or occupied.has(f.cell) or f.cell == start_cell or f.cell == stairs_cell \
-				or f.cell == terminal_cell or f.cell == guild_cell or f.cell == story_cell or f.cell == npc_cell:
+				or f.cell == terminal_cell or f.cell == guild_cell or f.cell == story_cell or f.cell == npc_cell \
+				or quest_cells.values().has(f.cell):
 			errors.append("furniture %s overlaps something at %s" % [f.kind, f.cell])
 		occupied[f.cell] = true
 	if rooms.size() < 4:
@@ -181,6 +187,13 @@ func validate() -> PackedStringArray:
 		errors.append("story prop at %s unreachable or on top of something" % story_cell)
 	if npc_cell.x >= 0 and (not reach.has(npc_cell) or occupied.has(npc_cell) or npc_cell == story_cell):
 		errors.append("story character at %s unreachable or on top of something" % npc_cell)
+	for id: String in quest_cells:
+		var qc: Vector2i = quest_cells[id]
+		var is_lock := false
+		for l in locks:
+			is_lock = is_lock or str(l.id) == id
+		if not reach.has(qc) or (occupied.has(qc) and qc != story_cell and not is_lock):
+			errors.append("quest step %s at %s unreachable or on top of something" % [id, qc])
 	if not boss.is_empty() and not reach.has(boss.cell):
 		errors.append("boss at %s unreachable" % boss.cell)
 	for gate in boss_gates:

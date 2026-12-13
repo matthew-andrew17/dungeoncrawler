@@ -101,6 +101,8 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		var npc := story.floor_npc(plan.depth)
 		if not npc.is_empty():
 			world.add_child(StoryNpc.new().setup(map.cell_to_world(plan.npc_cell), npc))
+	if story and not story.steps(plan.depth).is_empty():
+		out.quest = add_quest(plan, story, map, world, decals, checkpoint, org.story_box if org else -1, out.get("story", null))
 	for cells in plan.doors:
 		world.add_child(Door.new().setup(cells, map))
 	for cells in plan.secrets:
@@ -152,6 +154,47 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		if not plan.boss_gates.is_empty():
 			world.add_child(BossArena.new().setup(plan.boss_arena, plan.boss_gates, map, world, boss))
 	return out
+
+
+## The floor's quest (docs/QUEST_PLAN.md): a QuestTracker over the chapter's steps, then each step's thing
+## on the floor where the generator put it (FloorPlan.quest_cells / locks / quest_trails). Steps done
+## before a resume stay done (the checkpoint's "quest").
+static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: Node2D, decals: Node2D,
+		checkpoint: Dictionary, side_box: int, story_prop: Variant) -> QuestTracker:
+	var tracker := QuestTracker.new().setup(story, plan.depth, checkpoint, side_box)
+	world.add_child(tracker)
+	for st: Variant in story.steps(plan.depth):
+		if not (st is Dictionary):
+			continue
+		var id := str(st.get("id", ""))
+		var kind := str(st.get("kind", ""))
+		var cell: Vector2i = plan.quest_cells.get(id, Vector2i(-1, -1))
+		var lock := {}
+		for l in plan.locks:
+			if str(l.id) == id:
+				lock = l
+		if kind == "use" and not lock.is_empty():
+			var door := QuestLock.new().setup_lock(lock.runs, lock.approach, st, map, world)
+			world.add_child(door)
+			tracker.positions[id] = door.approach_position
+			continue
+		if cell.x < 0:
+			continue
+		var at := map.cell_to_world(cell)
+		tracker.positions[id] = at
+		match kind:
+			"find":
+				if not tracker.log.is_done(id):
+					world.add_child(QuestItem.new().setup_step(at, st))
+			"use":
+				world.add_child(QuestTarget.new().setup_step(at, st))
+			"read":
+				if story_prop is StoryProp:
+					(story_prop as StoryProp).read_step = id
+					(story_prop as StoryProp).position = at
+		if plan.quest_trails.has(id):
+			decals.add_child(QuestTrail.new().setup(plan.quest_trails[id], id, map))
+	return tracker
 
 
 static func prop_key(cell: Vector2i) -> String:

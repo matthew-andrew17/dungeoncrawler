@@ -24,13 +24,13 @@
 					"name": "Edmund Hollowmere",
 					"role": "The Missing Heir",
 					"look": "missing_poster",
-					"line": "Lady Hollowmere's son. Ran away twenty years ago rather than sign for the house, and hasn't been seen since. Or so the family thinks; nobody ever looks at the staff."
+					"line": "Lady Hollowmere's son. Ran away twenty years ago rather than sign for the house, and hasn't been seen since. Left a letter, a locked study and a lot of questions."
 				},
 				{
 					"name": "The Intern",
 					"role": "Below Stairs, Unpaid",
 					"look": "intern",
-					"line": "Winds the Curator every season and has done for twenty years. Nobody remembers hiring him, and he'd rather you didn't ask."
+					"line": "Below stairs, unpaid. Dusts, winds the clocks and keeps out of the way. Has been at Hollowmere longer than some of the clocks."
 				},
 				{
 					"name": "The Ossuary Curator",
@@ -40,9 +40,9 @@
 				},
 				{
 					"name": "You",
-					"role": "The Contestant",
+					"role": "The Finder",
 					"look": "contestant",
-					"line": "Hired by Lady Hollowmere to find Edmund and bring him home. Bring a candle. Do not sign anything."
+					"line": "Hired by Lady Hollowmere to find Edmund and bring him home. Picks locks, reads other people's post and does not sign anything."
 				}
 			],
 			"difficulty": {
@@ -75,8 +75,8 @@
 				{
 					"title": "Episode 1: The Letter",
 					"set": "hollowmere_manor",
-					"objective": "Search Hollowmere Manor for the letter Edmund left the night he ran away.",
-					"intro": "Hollowmere Manor. Lady Hollowmere wants her son found, and the trail starts with the letter he left the night he ran. Walk softly; the floorboards gossip.",
+					"objective": "Get into Edmund's locked study in Hollowmere Manor and find the letter he left the night he ran.",
+					"intro": "Hollowmere Manor. Edmund's study has been locked since the night he ran, and his letter is inside. Find the key. Walk softly; the floorboards gossip.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -88,7 +88,7 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Edmund left a letter the night he ran. We start there. Walk softly. The floorboards gossip."
+							"text": "Edmund left a letter the night he ran, in a study nobody has opened since. Somebody below stairs will know where the key went."
 						},
 						{
 							"speaker": "The System AI",
@@ -104,14 +104,24 @@
 								"text": "Oh. Another finder. Her Ladyship hires one every few years. Most of them end up in the gallery. On the wall, I mean."
 							},
 							{
-								"speaker": "The Intern",
-								"text": "The young master's letter? I wouldn't know. I only dust. Try the study. Or don't. Nobody would blame you."
-							},
-							{
 								"speaker": "The System AI",
 								"text": "Member of staff detected. No name on file. No wages on file. A model employee."
 							}
-						]
+						],
+						"after": {
+							"key": [
+								{
+									"speaker": "The Intern",
+									"text": "You found the key. Good. I mean, how dreadful. The study's down the end. I wouldn't know which end."
+								}
+							],
+							"letter": [
+								{
+									"speaker": "The Intern",
+									"text": "You read it, then. He sounds a very sensible young man. Wherever he is. Which I wouldn't know."
+								}
+							]
+						}
 					},
 					"prop": {
 						"kind": "letter",
@@ -133,17 +143,82 @@
 							"text": "His portrait hangs in the gallery, and somebody painted over his face. I want to know what was underneath."
 						}
 					],
-					"cliffhanger": "Edmund's portrait in the gallery has had its face painted over."
+					"cliffhanger": "Edmund's portrait in the gallery has had its face painted over.",
+					"steps": [
+						{
+							"id": "intern",
+							"kind": "talk",
+							"label": "Ask the Intern about Edmund's study",
+							"dialogue": [
+								{
+									"speaker": "The Intern",
+									"text": "The young master's study? Locked since the night he left. Her Ladyship kept the key on her chatelaine."
+								},
+								{
+									"speaker": "The Intern",
+									"text": "Then she threw the chatelaine at a footman. He kept it. He keeps everything. Try the far rooms."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "A member of staff is being helpful. I have logged this as an incident."
+								}
+							]
+						},
+						{
+							"id": "key",
+							"kind": "find",
+							"label": "Find the study key",
+							"item": "Study Key",
+							"look": "key",
+							"at": "far",
+							"requires": [
+								"intern"
+							],
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The study key, still on its chatelaine. It smells faintly of an argument."
+								}
+							]
+						},
+						{
+							"id": "study",
+							"kind": "use",
+							"label": "Unlock Edmund's study",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"key"
+							],
+							"verb": "Unlock the study",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Door unlocked. Dust inside: archival grade. Please do not breathe on the evidence."
+								}
+							]
+						},
+						{
+							"id": "letter",
+							"kind": "read",
+							"label": "Read the letter in the study",
+							"at": "vault",
+							"requires": [
+								"study"
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 2: Portrait No. 14",
 					"set": "hollowmere_manor",
-					"objective": "Find Edmund's painted-over portrait in the gallery and the restorer's report on it.",
-					"intro": "The gallery. Every painted eye in it follows you, except Edmund's: his mother painted over his face. Find out what was underneath.",
+					"objective": "Find portrait no. 14 and the restorer's solvent, and clean the paint off Edmund's face.",
+					"intro": "The gallery. Every painted eye follows you, except Edmund's: his mother painted over his face. Find the solvent and see what was underneath.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The gallery. Every painted eye in it follows you. Except Edmund's."
+							"text": "The gallery. Every painted eye in it follows you. Except Edmund's. Somebody painted over his."
 						},
 						{
 							"speaker": "Lady Hollowmere",
@@ -170,7 +245,15 @@
 								"speaker": "The System AI",
 								"text": "He is holding a brass key. I mention it for no reason."
 							}
-						]
+						],
+						"after": {
+							"show": [
+								{
+									"speaker": "The Intern",
+									"text": "I've remembered some urgent dusting. Below stairs. A long way below stairs."
+								}
+							]
+						}
 					},
 					"prop": {
 						"kind": "report",
@@ -192,13 +275,82 @@
 							"text": "Somebody has wound it every season for twenty years. The staff will know who. Below stairs, then."
 						}
 					],
-					"cliffhanger": "somebody has wound the Curator every season for twenty years. The staff will know who."
+					"cliffhanger": "somebody has wound the Curator every season for twenty years. The staff will know who.",
+					"steps": [
+						{
+							"id": "solvent",
+							"kind": "find",
+							"label": "Find the restorer's solvent",
+							"item": "Restorer's Solvent",
+							"look": "solvent",
+							"at": "prefab:conservatory",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "Turpentine, and something worse. The last restorer left it here when he left. Rather quickly."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Flammable. Toxic. Unlabelled. The house's three favourite qualities."
+								}
+							]
+						},
+						{
+							"id": "portrait",
+							"kind": "use",
+							"label": "Clean the paint off portrait no. 14",
+							"look": "portrait",
+							"at": "prefab:portrait_gallery",
+							"requires": [
+								"solvent"
+							],
+							"verb": "Clean the portrait",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The paint lifts. A boy of twelve, and in his hand, a brass key."
+								},
+								{
+									"speaker": "Lady Hollowmere",
+									"text": "I painted that out for a reason. The reason was his expression."
+								}
+							]
+						},
+						{
+							"id": "report",
+							"kind": "read",
+							"label": "Read the restorer's report",
+							"at": "near:portrait",
+							"requires": [
+								"portrait"
+							]
+						},
+						{
+							"id": "show",
+							"kind": "talk",
+							"label": "Show the Intern the uncovered face",
+							"main": false,
+							"requires": [
+								"portrait"
+							],
+							"dialogue": [
+								{
+									"speaker": "The Intern",
+									"text": "Oh. That's a very ordinary face. Could be anyone's. Could you stop looking at mine?"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Facial match: 94 percent. I am contractually forbidden from saying with whom."
+								}
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 3: The Staff Ledger",
 					"set": "hollowmere_manor",
-					"objective": "Find the butler's ledger below stairs, then get past the Curator at the stair to the crypt.",
-					"intro": "Below stairs. The staff see everything and write it down. Find the butler's ledger, then get past the Curator, who guards the way down.",
+					"objective": "Find the butler's ledger below stairs, show it to the Intern, then get past the Curator at the crypt stair.",
+					"intro": "Below stairs. The staff see everything and write it down. Find the butler's ledger, ask the Intern about it, then get past the Curator.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -233,14 +385,22 @@
 								"speaker": "The System AI",
 								"text": "Unpaid for twenty years and still says please. Statistically, this man is a ghost."
 							}
-						]
+						],
+						"after": {
+							"confront": [
+								{
+									"speaker": "The Intern",
+									"text": "Mind the Curator. It's very old, and it hasn't been wound, and it is in a mood."
+								}
+							]
+						}
 					},
 					"prop": {
 						"kind": "ledger",
 						"title": "The Butler's Ledger",
 						"text": "Wages paid: cook, maid, gardener. Unpaid: one intern, engaged the night the young master left, who winds the Curator each season and asks no questions. Name left blank, at his request. Last seen going down to the crypt with the key. Has not come back up."
 					},
-					"found": "The intern. The heir hid in the one job nobody looks at, and he went down to the crypt. The Curator stands in the way.",
+					"found": "The intern. The heir hid in the one job nobody looks at. He's still on this floor. Show him the ledger.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -252,7 +412,7 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Twenty years, my lady. He went down to the crypt and never came back up. The Curator guards the stair. Get past it."
+							"text": "Twenty years, my lady. He winds the Curator, and the Curator guards the stair. He's still here. Show him the ledger."
 						}
 					],
 					"cliffhanger": "Edmund went down to the crypt and never came back up.",
@@ -269,13 +429,59 @@
 							"speaker": "The System AI",
 							"text": "Clockwork guardian decommissioned. Its pension was a key. Nobody will claim it."
 						}
+					],
+					"steps": [
+						{
+							"id": "ledger",
+							"kind": "read",
+							"label": "Find the butler's ledger",
+							"at": "far"
+						},
+						{
+							"id": "confront",
+							"kind": "talk",
+							"label": "Show the Intern the ledger",
+							"item": "Winding Key",
+							"requires": [
+								"ledger"
+							],
+							"dialogue": [
+								{
+									"speaker": "The Intern",
+									"text": "That line has no name in it on purpose. I asked them to leave it blank."
+								},
+								{
+									"speaker": "The Intern",
+									"text": "Fine. Take the winding key. The Curator won't let anyone down the stair unless it's wound. I'll go first."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Item transferred: one winding key. Wages transferred: still none."
+								}
+							]
+						},
+						{
+							"id": "wages",
+							"kind": "find",
+							"label": "Find the Intern's wages tin",
+							"item": "Wages Tin",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "A tin marked 'INTERN: WAGES'. Twenty years of wages inside. It is one button."
+								}
+							]
+						}
 					]
 				},
 				{
 					"title": "Episode 4: The Family Crypt",
 					"set": "ossuary_set",
-					"objective": "Search the family ossuary for Lady Hollowmere's orders for the day Edmund comes home.",
-					"intro": "The ossuary. Lady Hollowmere had her tomb built twenty years early, and left orders for the day Edmund came home. Find them.",
+					"objective": "Find Edmund in the family crypt, then search his mother's empty tomb for her orders before she finds you.",
+					"intro": "The ossuary. Edmund came down here with the winding key. Find him, then find the orders his mother left for the day he came home.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -296,26 +502,30 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "You read the ledger, then. Yes. Edmund. Twenty years winding a clock so nobody would look at my face.",
-								"look": "intern"
-							},
-							{
-								"speaker": "Edmund Hollowmere",
-								"text": "Don't tell Mother I'm down here. She'll want a pen. There's an old deed further in, and I'm looking for a way out that isn't my signature.",
+								"text": "Don't tell Mother I'm down here. She'll want a pen.",
 								"look": "intern"
 							},
 							{
 								"speaker": "The System AI",
 								"text": "Heir located. Heir requests not to be located. I have logged both and will act on neither."
 							}
-						]
+						],
+						"after": {
+							"deliver": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Go on. Follow the footprints. I'll be right behind you. Some way behind you.",
+									"look": "intern"
+								}
+							]
+						}
 					},
 					"prop": {
 						"kind": "letter",
 						"title": "Lady Hollowmere's Instructions",
 						"text": "TO THE STAFF. When Edmund returns, he is to be brought to the crypt, sat down, and handed a pen. He will sign for the house. I will then die, at last, with dignity, and not before luncheon. / P.S. Somebody wash the gravy boat."
 					},
-					"found": "She doesn't want her son back. She wants a signature. Tragedy is contract law with candles.",
+					"found": "She doesn't want her son back. She wants a signature. Take the orders to Edmund.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -327,16 +537,89 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Fresh footprints lead deeper. Somebody came down here with a winding key and a reason."
+							"text": "Take them to Edmund. A son should see what his mother had planned for him."
 						}
 					],
-					"cliffhanger": "fresh footprints lead deeper into the crypt."
+					"cliffhanger": "Edmund's footprints lead deeper, to a clause he never dared read.",
+					"steps": [
+						{
+							"id": "edmund",
+							"kind": "talk",
+							"label": "Talk to Edmund",
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "You read the ledger, then. Yes. Edmund. Twenty years winding a clock so nobody would look at my face.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Don't tell Mother I'm down here. She'll want a pen. There's an old deed further in, and I'm looking for a way out that isn't my signature.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Heir located. Heir requests not to be located. I have logged both and will act on neither."
+								}
+							]
+						},
+						{
+							"id": "tomb",
+							"kind": "use",
+							"label": "Search Lady Hollowmere's empty tomb",
+							"look": "tomb",
+							"at": "far",
+							"requires": [
+								"edmund"
+							],
+							"verb": "Search the tomb",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Tomb occupancy: zero. Label: 'NOT YET'. Handwriting: furious."
+								}
+							]
+						},
+						{
+							"id": "orders",
+							"kind": "read",
+							"label": "Read her orders to the staff",
+							"at": "near:tomb",
+							"requires": [
+								"tomb"
+							]
+						},
+						{
+							"id": "deliver",
+							"kind": "talk",
+							"label": "Bring the orders back to Edmund",
+							"requires": [
+								"orders"
+							],
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "'Sat down and handed a pen.' Of course. Not 'welcomed'. Not 'forgiven'. Handed a pen.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "There's an old deed further in, with a clause I've never dared read. The footprints are mine. Follow them.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Heir has given directions. Heir has not offered to come. Noted."
+								}
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 5: Final Timesheet",
 					"set": "ossuary_set",
-					"objective": "Follow the footprints deeper into the crypt and find what Edmund left behind.",
-					"intro": "Deeper. The footprints end at a tomb with a timesheet on it, in Edmund's hand. Find it.",
+					"objective": "Follow Edmund's footprints to his last timesheet, then wind the crypt gate open.",
+					"intro": "Deeper. The footprints run off into the dark, and at the end of them is a timesheet in Edmund's hand. Follow them.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -368,10 +651,55 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "She waits in the deepest crypt with the deed and a pen. Don't sign. Lay her to rest."
+							"text": "She waits in the deepest crypt with the deed and a pen. Wind the gate open. Don't sign. Lay her to rest."
 						}
 					],
-					"cliffhanger": "Lady Hollowmere waits in the deepest crypt with the deed and a pen. Don't sign."
+					"cliffhanger": "Lady Hollowmere waits in the deepest crypt with the deed and a pen. Don't sign.",
+					"steps": [
+						{
+							"id": "timesheet",
+							"kind": "read",
+							"label": "Follow the footprints to Edmund's timesheet",
+							"at": "far",
+							"trail": true
+						},
+						{
+							"id": "gate",
+							"kind": "use",
+							"label": "Wind open the crypt gate",
+							"look": "gate",
+							"at": "start",
+							"requires": [
+								"timesheet"
+							],
+							"verb": "Wind the gate",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The winding key fits the gate. Of course it does. Everything in this family runs on clockwork and spite."
+								}
+							]
+						},
+						{
+							"id": "page",
+							"kind": "find",
+							"label": "Find the deed's missing page",
+							"item": "Deed Page",
+							"look": "note",
+							"main": false,
+							"at": "vault",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The deed's missing page. One line, underlined twice: 'The heir may decline.'"
+								},
+								{
+									"speaker": "Lady Hollowmere",
+									"text": "Decorative. Purely decorative. Who underlined that?"
+								}
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 6: The Deed",
@@ -384,12 +712,22 @@
 							"text": "The deepest crypt. Lady Hollowmere, the deed, and a fountain pen. She will not take no for an answer."
 						},
 						{
-							"speaker": "Lady Hollowmere",
-							"text": "Sign here, here and here, and initial the gravy boat. It is non-negotiable."
-						},
-						{
 							"speaker": "The System AI",
 							"text": "Advisory: signatures are binding. Fountain pens are worse. Do not touch the pen."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "Sign here, here and here, and initial the gravy boat. It is non-negotiable.",
+							"choice": [
+								{
+									"key": "refuse",
+									"label": "Refuse"
+								},
+								{
+									"key": "sign",
+									"label": "Sign"
+								}
+							]
 						}
 					],
 					"prop": {
@@ -408,7 +746,21 @@
 							"text": "Forty-two is a lovely number. Round. Hand me that pen, or I shall take your hand with it."
 						}
 					],
-					"cliffhanger": ""
+					"cliffhanger": "",
+					"sign_dialogue": [
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "At LAST. Forty-two. A lovely round number. Goodbye, you dreadful, obliging person."
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "She is gone, smiling. The house is yours now. Its debts, its ghosts, its gravy boat. And its curse."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "New head of the Hollowmere family registered. Projected lifespan: indefinite. Projected happiness: none. Congratulations."
+						}
+					]
 				}
 			]
 		}

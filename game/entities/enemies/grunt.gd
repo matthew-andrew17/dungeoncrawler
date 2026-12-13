@@ -4,7 +4,7 @@ extends EnemyBase
 ## attacks is its definition's style (EnemyDefinition.MELEE_STYLES):
 ##  - lunge: one dash along a marked lane (Unpaid Intern).
 ##  - double: two shorter lunges, re-aiming between them (Shift Supervisor, Period Footman).
-##  - cleave: plants its feet and sweeps a wide area in front (Method Actor, Brooding Heir).
+##  - cleave: plants its feet and sweeps a wide area in front (Method Actor, Brooding Cousin).
 ##  - slam: a ground-pound around itself after a longer wind-up (Middle Manager).
 ##  - pounce: marks a landing circle where you stand, then leaps onto it (Pipe Rat).
 ##  - spin: winds up, then whirls after you for a second, hitting all around (Drain Unblocker).

@@ -562,6 +562,7 @@ func _story(pc: PlayerCharacter, director: RunDirector) -> void:
 	var prop := props[0] as StoryProp
 	var depth := prop.depth
 	var story := StoryBook.for_run(director.run)
+	await _quest_steps(pc, prop)
 	var beats: Array[String] = []
 	var on_beat := func(text: String, _title: String, _s: float) -> void: beats.append(text)
 	EventBus.story_line.connect(on_beat)
@@ -576,6 +577,7 @@ func _story(pc: PlayerCharacter, director: RunDirector) -> void:
 	_expect(FieldNotes.active == null or FieldNotes.active.discoveries.has(story.entry_id(depth)), "the chapter is filed in the Notebook")
 	_expect((director.run.checkpoint.broken as Array).has(FloorBuilder.STORY_KEY), "the checkpoint remembers the prop is taken")
 	_expect(director.run.story_found.has(depth), "the run logs the story item for the Quests tab")
+	_expect(not QuestTracker.blocks_exit(get_tree()), "reading the letter finishes the quest and opens the exit")
 	_expect(director.org.story_box < 0 or pc.boxes.size() == boxes_before + 1, "the story lead pays a loot box")
 	_expect(not get_tree().get_nodes_in_group("story_documents").is_empty(), "the story item's document is held up on screen")
 	var tips := get_tree().get_first_node_in_group("tip_cards") as TipCard
@@ -617,6 +619,52 @@ func _story(pc: PlayerCharacter, director: RunDirector) -> void:
 
 
 
+## A story-led floor's quest (Hollowmere floor 1, docs/QUEST_PLAN.md): the letter is hidden and the exit
+## shut until you ask the Intern, find the study key and unlock the study, each through the real thing on
+## the floor. The prop pickup that follows (in _story) does the last step and opens the exit.
+func _quest_steps(pc: PlayerCharacter, prop: StoryProp) -> void:
+	var quest := QuestTracker.of(get_tree())
+	_expect(quest != null and not quest.log.is_empty(), "Hollowmere floor 1 is a quest")
+	if quest == null:
+		return
+	_expect(QuestTracker.blocks_exit(get_tree()), "the exit is shut while the quest's main steps aren't done")
+	var stairs := get_tree().get_first_node_in_group("stairs") as Stairs
+	stairs._try_use(PlayerRegistry.get_alive_players())
+	_expect(not stairs.used, "the stairs refuse until the quest is done")
+	_expect(prop.read_step != "" and not prop.visible, "the letter is out of sight until the study is open")
+	var was := StoryDialogue.enabled
+	StoryDialogue.enabled = false
+	var npc := get_tree().get_first_node_in_group("story_npcs") as StoryNpc
+	npc.talk()
+	await _frames(2)
+	_expect(quest.log.is_done("intern"), "talking to the Intern does the first step")
+	var item: QuestItem = null
+	var lock: QuestLock = null
+	for o in get_tree().get_nodes_in_group("quest_objects"):
+		if o is QuestItem:
+			item = o
+		elif o is QuestLock:
+			lock = o
+	_expect(item != null and lock != null, "the key and the locked study are on the floor")
+	if item == null or lock == null:
+		StoryDialogue.enabled = was
+		return
+	_expect(not lock.use(pc), "the study won't open without the key")
+	var home := pc.global_position
+	pc.global_position = item.global_position
+	await _frames(6)
+	pc.global_position = home
+	_expect(quest.log.is_done("key"), "walking over the key picks it up")
+	var cell: Vector2i = lock.all_cells()[0]
+	_expect(lock.use(pc) and quest.log.is_done("study"), "the key unlocks the study")
+	var map := game.get("map") as ArenaMap
+	_expect(map.layout.is_walkable(cell), "the study's doorway opens")
+	await _frames(3)
+	_expect(prop.visible, "the letter shows once the study is open")
+	_expect(QuestTracker.blocks_exit(get_tree()), "the exit waits on the letter")
+	StoryDialogue.enabled = was
+
+
 ## Hollowmere floor 1: the intern stands near the start; Interact reads his lines over his head in an
 ## automated run, and plays them in the dialogue box with a person watching.
 func _story_npc() -> void:
@@ -630,12 +678,12 @@ func _story_npc() -> void:
 	StoryDialogue.enabled = false
 	npc.talk()
 	await _frames(2)
-	_expect(npc.talked and npc._prompt.text.contains(str(npc.lines[0].text)), "unwatched, his first line goes over his head")
+	_expect(npc.talked and npc._prompt.text.contains(str(npc.current_lines()[0].text)), "unwatched, his first line goes over his head")
 	StoryDialogue.enabled = true
 	npc.talk()
 	await _frames(2)
 	var box := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue
-	_expect(box != null and box.lines.size() == npc.lines.size() and box.current_speaker().get("name", "") == "The Intern",
+	_expect(box != null and box.lines.size() == npc.current_lines().size() and box.current_speaker().get("name", "") == "The Intern",
 		"watched, talking to him opens the dialogue box with the Intern speaking")
 	if box:
 		box.close()

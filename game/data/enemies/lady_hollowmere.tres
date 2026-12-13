@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"lady_hollowmere"
-display_name = "Lady Hollowmere, Award Bait"
-description = "The season finale, and she knows it. Delivers every slam as if it were her For Your Consideration clip, charges the camera, and at half health calls the dearly departed extras out of their niches. Interred in the family ossuary purely so she could make an entrance. Telegraphs everything: subtlety doesn't win awards."
+display_name = "Lady Hollowmere, Not Yet Dead"
+description = "Head of the Hollowmere family, cursed to stay alive until an heir signs for the house, and in a mood about it for twenty years. Slams like a closing deed box, charges like a creditor, and at half health calls the family dead out of their niches to witness. Carries a fountain pen. Do not take the pen."
 color = Color(0.72, 0.2, 0.36, 1)
 sprite = &"lady_hollowmere"
 body_radius = 14.0

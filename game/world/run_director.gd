@@ -39,6 +39,8 @@ var clock: StrikeClock
 var boss: Boss
 var green_room: GreenRoom
 var ended := false
+## The contestant signed the deed (EventBus.story_choice "sign"): the run ends after the dialogue.
+var _signed := false
 var _overtime := 0.0
 var _rig_timer := 0.0
 var _run_over_timer := 0.0
@@ -112,6 +114,12 @@ func _ready() -> void:
 				for p in PlayerRegistry.get_players():
 					ShowTracker.award_box(p as PlayerCharacter, org.story_box, "the story lead")
 		run.add_stat("story_props"))
+	EventBus.story_choice.connect(func(key: String) -> void:
+		var lines := StoryBook.for_run(run).sign_lines(run.depth) if key == "sign" else []
+		if key == "sign":
+			_signed = true
+			if not lines.is_empty():
+				EventBus.story_dialogue.emit(lines, "", ""))
 	EventBus.stairs_used.connect(_on_stairs_used)
 	EventBus.enemy_alerted.connect(func(_e: Node, _t: Node) -> void: floor_alerts += 1)
 	EventBus.green_room_entered.connect(_on_green_room_entered)
@@ -127,6 +135,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if ended:
+		return
+	# Signed the deed (a story choice): once the last word is said, the season is over, and not well.
+	if _signed and get_tree().get_first_node_in_group("story_dialogue") == null:
+		end_run(false, "a fountain pen (signed for the house)")
 		return
 	run.elapsed += delta
 	_floor_time += delta
@@ -608,14 +620,14 @@ func _check_run_over(delta: float) -> void:
 		end_run(false)
 
 
-func end_run(victory: bool) -> void:
+func end_run(victory: bool, p_cause: String = "") -> void:
 	if ended:
 		return
 	ended = true
 	write_players()
 	run.outcome = "victory" if victory else "dead"
-	var cause := ""
-	if not victory and not _last_hit_by.is_empty():
+	var cause := p_cause
+	if cause == "" and not victory and not _last_hit_by.is_empty():
 		cause = String(_last_hit_by.values()[_last_hit_by.size() - 1])
 	if run.persist:
 		RunState.delete_save()

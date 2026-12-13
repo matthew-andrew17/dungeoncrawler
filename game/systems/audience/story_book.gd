@@ -354,6 +354,21 @@ func floor_npc(depth: int) -> Dictionary:
 	return out
 
 
+## The floor's quest steps (QuestLog): the chapter's `steps`, [] for a one-page chapter.
+func steps(depth: int) -> Array:
+	if not has_chapter(depth):
+		return []
+	var raw: Variant = chapter(depth).get("steps", [])
+	return raw if raw is Array else []
+
+
+## What's said when you sign (a dialogue line's `choice` with the key "sign"): the chapter's `sign_dialogue`.
+func sign_lines(depth: int) -> Array[Dictionary]:
+	if not has_chapter(depth):
+		return []
+	return _lines(chapter(depth).get("sign_dialogue", []))
+
+
 ## The fall of a set's boss on a mid-season floor as a dialogue: the chapter's `boss_dialogue` (may be empty).
 func boss_dialogue(depth: int) -> Array[Dictionary]:
 	if not has_chapter(depth):
@@ -446,6 +461,19 @@ func validate(season_floors: int = -1, p_org: OrgDefinition = null) -> PackedStr
 		var c := chapters[i]
 		var at := "%s chapter %d" % [who, i + 1]
 		var said := _lines(c.get("dialogue", []))
+		for l in said:
+			var options: Variant = l.get("choice", null)
+			if options == null:
+				continue
+			if not (options is Array) or (options as Array).size() != 2:
+				errors.append("%s: a choice has exactly two options" % at)
+				continue
+			for o: Variant in options:
+				if not (o is Dictionary) or str(o.get("key", "")) == "" or str(o.get("label", "")) == "":
+					errors.append("%s: every choice option needs a key and a label" % at)
+				elif str(o.key) == "sign" and _lines(c.get("sign_dialogue", [])).is_empty():
+					errors.append("%s: a sign option needs the chapter's sign_dialogue" % at)
+		errors.append_array(_validate_lines(_lines(c.get("sign_dialogue", [])), "%s sign_dialogue" % at))
 		if said.is_empty():
 			errors.append("%s: missing dialogue (the floor's beat, played in the dialogue box)" % at)
 		errors.append_array(_validate_lines(said, "%s dialogue" % at))
@@ -477,6 +505,21 @@ func validate(season_floors: int = -1, p_org: OrgDefinition = null) -> PackedStr
 				if not NPC_OUTFITS.has(str(npc.get("outfit", "intern"))):
 					errors.append("%s: npc outfit must be one of %s" % [at, NPC_OUTFITS])
 				errors.append_array(_validate_lines(_lines(npc.get("lines", [])), "%s npc" % at))
+				var after: Variant = npc.get("after", {})
+				if not (after is Dictionary):
+					errors.append("%s: npc after must map step ids to lines" % at)
+				else:
+					var log := QuestLog.from_steps(c.get("steps", []))
+					for id: Variant in after:
+						if not log.has(str(id)):
+							errors.append("%s: npc after names %s, which isn't a step" % [at, id])
+						errors.append_array(_validate_lines(_lines(after[id]), "%s npc after %s" % [at, id]))
+		if c.has("steps"):
+			errors.append_array(QuestLog.validate(c.steps, npc is Dictionary, c.get("prop", null) is Dictionary, at))
+			if c.steps is Array:
+				for st: Variant in c.steps:
+					if st is Dictionary:
+						errors.append_array(_validate_lines(_lines(st.get("dialogue", [])), "%s step %s dialogue" % [at, st.get("id", "")]))
 		var prop: Variant = c.get("prop", null)
 		if not (prop is Dictionary):
 			errors.append("%s: missing prop" % at)

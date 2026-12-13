@@ -244,8 +244,36 @@ func _show_line() -> void:
 
 
 func _update_hint() -> void:
+	var options := choice()
+	if not options.is_empty():
+		_hint.text = "%d/%d   %s %s   [X] / [2] %s" % [index + 1, lines.size(), _accept_label(),
+			str(options[0].get("label", "")).to_upper(), str(options[1].get("label", "")).to_upper()]
+		return
 	var more := index < lines.size() - 1
 	_hint.text = "%d/%d   %s %s   [B] / [Esc] SKIP" % [index + 1, lines.size(), _accept_label(), "NEXT" if more else "CONTINUE"]
+
+
+## The current line's two options ([{key, label}]; the first is the default: Accept, Esc and B pick it),
+## or [] for an ordinary line.
+func choice() -> Array:
+	var raw: Variant = current().get("choice", [])
+	return raw if raw is Array and (raw as Array).size() == 2 else []
+
+
+## Picks an option on a choice line (EventBus.story_choice) and moves on.
+func choose(option: int) -> void:
+	var options := choice()
+	if options.is_empty() or _closing:
+		return
+	if is_typing():
+		_text.visible_characters = -1
+	EventBus.story_choice.emit(str(options[clampi(option, 0, 1)].get("key", "")))
+	lines[index].erase("choice")
+	index += 1
+	if index >= lines.size():
+		close()
+	else:
+		_show_line()
 
 
 static func _accept_label() -> String:
@@ -265,6 +293,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton
+	if not choice().is_empty() and _line_age >= LINE_GAP:
+		var second := (key and key.pressed and not key.echo and key.keycode in [KEY_2, KEY_KP_2, KEY_X]) \
+			or (pad and pad.pressed and pad.button_index in [JOY_BUTTON_X, JOY_BUTTON_Y])
+		var first := (key and key.pressed and not key.echo and key.keycode in [KEY_1, KEY_KP_1, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE]) \
+			or (pad and pad.pressed and pad.button_index in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_START])
+		if second or first:
+			get_viewport().set_input_as_handled()
+			choose(1 if second else 0)
+		return
 	if key and key.pressed and not key.echo:
 		if key.keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()

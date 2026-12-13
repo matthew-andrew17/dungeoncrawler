@@ -61,7 +61,7 @@ it) a chapter should feel like a quest, not a page on the floor: two to four ste
 something (a key on a lock, solvent on a portrait) and one that involves a character, with the main steps
 opening the way on and characters reacting to what you've done. Never write a later line that assumes a side
 step. Velocorp keeps its one memo per floor: a simple story suits a fast show. Plan and Hollowmere rework:
-[QUEST_PLAN.md](QUEST_PLAN.md).
+[QUEST_PLAN.md](QUEST_PLAN.md). Steps go in the chapter's `steps` (AGENTS.md "New quest step").
 
 ## Dialogue (the plot beats)
 Matt's note (2026-12-08): the story read as one long voice line on the ON AIR banner, and it wasn't snarky

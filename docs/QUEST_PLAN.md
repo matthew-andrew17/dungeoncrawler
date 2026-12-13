@@ -1,6 +1,7 @@
 # Quest plan: upping the storytelling (Hollowmere first)
 
-Status: **proposal, 2026-12-12.** Nothing here is built yet. Matt's note (2026-12-12): "I still think the
+Status: **built, 2026-12-13** (Matt chose "main steps lock the exit"). Section 5 lists where the build
+differs from the plan below. Matt's note (2026-12-12): "I still think the
 Hollowmere story needs work. The NPC helps things, but the quest should feel more questy: maybe you have to
 find the key and the portrait? Velocorp is OK as the story is simple, and that suits a fast-paced show."
 
@@ -81,7 +82,23 @@ Built so that other shows can use it, in this order:
 Tests: `test_story.gd` validates steps; a `show` scenario check walks a Hollowmere floor's steps in order with
 real interacts; the `gravemark` smoke suite stays green with the bot goal.
 
-## 5. After Hollowmere
+## 5. As built (2026-12-13)
+- **Data:** a chapter's `steps` (`QuestLog`, validated by `StoryBook.validate`); an npc's `after` (step id ->
+  lines); a dialogue line's `choice` (two options, `key` + `label`) and the chapter's `sign_dialogue`.
+  `at` is `start`, `combat`, `far`, `vault`, `prefab:<room id>` or `near:<step id>`.
+- **No `OrgDefinition.story_quests`:** a chapter with steps is a quest, so the show opts in through its story.
+- **Scene:** `QuestTracker` (floor checkpoint `quest`, side steps pay `story_box`), `QuestItem`, `QuestTarget`,
+  `QuestLock` (the vault's doorways, its packs removed), `QuestTrail`, `StoryProp.read_step`, the HUD's
+  `QuestPanel` and the Quests tab checklist. The stairs refuse until the main steps are done; bots follow
+  `QuestTracker.bot_goal()` once the floor is clear, so the `gravemark` smoke suite plays the quests.
+- **Content changes from section 3:** floor 3's second step is *show the Intern the ledger* (he hands over
+  the winding key), with his wages tin as the side step; floor 5's exit step is *wind open the crypt gate*
+  back at the start; the floor-6 choice is on Lady Hollowmere's opening line (Refuse, or Sign: her
+  `sign_dialogue`, then the run ends, "terminated by a fountain pen").
+- Still open: room names with show-meta ("Library of Unread Scripts", "Opening Credits Crypt", "Reliquary of
+  Residuals"), the Script Doctor mob and the biome blurbs.
+
+## 6. After Hollowmere
 - Write Gravemark Season 2 (*The Reading of the Will*, [CONCEPTS.md](CONCEPTS.md) §2) with steps from the start.
 - The campaign's quests (C4 in [CAMPAIGN.md](CAMPAIGN.md)) reuse the same step data.
 - Velocorp stays one memo per floor.

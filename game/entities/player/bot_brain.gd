@@ -73,6 +73,8 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 			return
 		if _shop_for_potions(player, delta, out):
 			return
+		if _follow_quest(player, delta, out):
+			return
 		var stairs := player.get_tree().get_first_node_in_group("stairs") as Stairs
 		var goal := stairs.global_position if stairs else player.spawn_position
 		if stairs and stairs.is_on_hatch(player.global_position):
@@ -118,6 +120,24 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		out.attack = true
 		return
 	out.move = _move_toward(player, enemy.global_position, delta)
+
+
+## A story-led floor's quest (QuestTracker): walk to the next main step's thing and pick it up, talk or
+## use it, so the exit opens. False when there's nothing to do (or no quest).
+func _follow_quest(player: PlayerCharacter, delta: float, out: Dictionary) -> bool:
+	var quest := QuestTracker.of(player.get_tree())
+	if quest == null or quest.log.main_done():
+		return false
+	var goal := quest.bot_goal()
+	if goal.is_empty():
+		return false
+	var at: Vector2 = goal.position
+	var d := player.global_position.distance_to(at)
+	out.move = _move_toward(player, at, delta) if d > 4.0 else Vector2.ZERO
+	if goal.interact and d <= 20.0:
+		_interact_toggle = not _interact_toggle
+		out.interact = _interact_toggle
+	return true
 
 
 ## Fires one slotted skill if it's ready and worth it. Aimed skills are pressed for one frame (enter

@@ -1171,7 +1171,8 @@ Done. See the detailed plan above. Original scope:
 - **Up the storytelling (Matt, 2026-12-12):** the slow shows' chapters become short quests (steps you find,
   use, talk and deliver, shown as a checklist; the main steps open the exit; NPC lines follow your progress).
   Hollowmere is reworked first ("find the key and the portrait"), then Gravemark Season 2 is written with steps
-  from the start; Velocorp stays one memo per floor. Plan: [QUEST_PLAN.md](QUEST_PLAN.md). Can start before M7.
+  from the start; Velocorp stays one memo per floor. Plan: [QUEST_PLAN.md](QUEST_PLAN.md). ✅ Hollowmere built
+  2026-12-13 (quest steps, locked study, portrait, footprints, the sign-or-refuse choice; see QUEST_PLAN §5).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

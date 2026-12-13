@@ -77,6 +77,7 @@ func _ready() -> void:
 	_toasts.add_theme_constant_override("separation", 2)
 	_toasts.custom_minimum_size = Vector2(TOAST_WIDTH, 0)
 	_root.add_child(_toasts)
+	_root.add_child(QuestPanel.new())
 	_backdrop = ColorRect.new()
 	_backdrop.color = Color(0.02, 0.015, 0.035, 0.85)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
