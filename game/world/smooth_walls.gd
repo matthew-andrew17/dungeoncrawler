@@ -57,6 +57,7 @@ func setup(p_map: ArenaMap, p_tileset: TileSet) -> void:
 	y_sort_enabled = true
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
+	_material.set_shader_parameter("shoulder", 1.0 if WallOutline.round_scale > 1.0 else 0.0)
 	_origin = map.floor_layer.map_to_local(Vector2i.ZERO)
 	_ex = map.floor_layer.map_to_local(Vector2i(1, 0)) - _origin
 	_ey = map.floor_layer.map_to_local(Vector2i(0, 1)) - _origin
