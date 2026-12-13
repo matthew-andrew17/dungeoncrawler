@@ -1,7 +1,7 @@
 extends TestCase
 ## M4 "The Show": hype, barks, loot boxes, patrons, darkness, pack morale, ghouls and the second org.
 
-const ORG_IDS: Array = [&"velocorp", &"gravemark"]
+const ORG_IDS: Array = [&"velocorp", &"bureau", &"gravemark"]
 
 
 func test_hype_builds_streaks_decays_and_spends() -> void:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"clerk_of_records"
+display_name = "The Clerk of Records"
+description = "Has kept the dungeon's records for three hundred years and never let a floor fail inspection. Swings the Great Stamp in telegraphed slams that leave APPROVED marks on the floor (they slow you), and sends a marching line of rulings at you. At half health, calls up the files."
+color = Color(0.28, 0.26, 0.3, 1)
+sprite = &"clerk_of_records"
+body_radius = 14.0
+max_health = 460.0
+move_speed = 52.0
+armor = 3.0
+damage = 19.0
+damage_type = &"blunt"
+knockback = 220.0
+aggro_radius = 180.0
+attack_range = 60.0
+telegraph_time = 0.85
+attack_time = 0.3
+recover_time = 0.9
+attack_cooldown = 0.8
+gold_min = 25
+gold_max = 35
+health_orb_chance = 1.0
+xp_value = 95
+budget_cost = 20
+behavior = &"boss"
+family = &"paperwork"
+creature_type = &"undead"
+boss_moves = Array[StringName]([&"slam", &"line", &"charge"])
+pool_slow = 0.4

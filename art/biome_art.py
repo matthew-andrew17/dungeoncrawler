@@ -1154,6 +1154,229 @@ def grounds_tiles():
 
 
 # ==================================================================================================
+# The Bureau (third show-runner): the Archive records vault and the Condemned Wing
+# ==================================================================================================
+
+AR = hx({
+    "oak": "4a3020", "oak_hi": "5a3c28", "oak_lo": "3a2418", "joint": "2a1a10", "green": "2e4a3a", "green_hi": "3a5a48",
+    "green_lo": "223a2c", "gold": "a08a3a", "cab": "6a4428", "cab_hi": "7c5434", "cab_lo": "52341e", "cab_dk": "36200f",
+    "brass": "c8a040", "brass_lo": "8a6a20", "card": "ece4cc", "card_lo": "bdb498", "ink": "1c1c34", "pit": "0a0a10",
+    "pit_hi": "181820", "paper": "d8d0b4", "paper_hi": "eee8d2", "paper_lo": "9a9278", "stamp": "a02830",
+    "cap": "5c3a22", "cap_lo": "46301c",
+})
+
+
+def ar_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # Worn green ledger carpet with a gold border thread.
+            c = AR["green_hi"] if h32(x // 2, y, 5) % 6 == 0 else (AR["green_lo"] if h32(x, y, 7) % 5 == 0 else AR["green"])
+            if min(u, v, 1 - u, 1 - v) < 0.07:
+                c = AR["gold"]
+            return c
+        # Dark oak parquet in staggered planks.
+        if int(v * 8) % 4 == 0 or (int(u * 8) + int(v * 8) // 4 * 3) % 8 == 0:
+            return AR["joint"]
+        c = AR["oak_hi"] if h32(x // 2, y, 3 + variant) % 7 == 0 else AR["oak"]
+        if h32(x, y // 2, 9) % 9 == 0:
+            c = AR["oak_lo"]
+        return c
+    return diamond(fn)
+
+
+def ar_pit():
+    def fn(x, y, u, v):
+        n = h32(x // 3, y // 2, 13) % 23
+        if n == 0:
+            return AR["paper"]
+        return AR["paper_lo"] if n == 1 and u + v > 1.2 else (AR["pit_hi"] if n < 4 else AR["pit"])
+    return diamond(fn)
+
+
+def ar_wall(u, vy):
+    """A tall oak filing cabinet: drawer fronts with brass handles and white label cards."""
+    drawer = int(vy) // 5
+    row = vy - drawer * 5
+    if row >= 4.0:
+        return AR["cab_dk"]
+    if int(u) in (0, 15):
+        return AR["cab_dk"]
+    if 6 <= u < 10 and 1.0 <= row < 2.0:
+        return AR["brass"] if row < 1.5 else AR["brass_lo"]
+    if 5 <= u < 11 and 2.2 <= row < 3.4:
+        return AR["card"] if row < 3.0 else AR["card_lo"]
+    return AR["cab_hi"] if row < 1.0 else (AR["cab"] if h32(int(u), drawer, 31) % 7 else AR["cab_lo"])
+
+
+def ar_face(variant, height):
+    def face(u, vy, left):
+        c = ar_wall(u, vy + (WALL_H - height))
+        if height <= 10:
+            return c
+        if variant == "ledgers" and 1 <= u <= 14 and 2 <= vy < WALL_H - 3:
+            c = (AR["stamp"], AR["green"], AR["cab_dk"], AR["gold"])[int(u) % 4] if int(vy) % 6 else AR["cab_dk"]
+        elif variant == "tall" and 6 <= u < 10 and 1 <= vy < 5:
+            c = AR["card"]
+        return c
+    return face
+
+
+def ar_cap(x, y):
+    return AR["cap"] if h32(x, y, 21) % 5 else AR["cap_lo"]
+
+
+def ar_decal(side, variant):
+    d = Decal(side, 81 + variant * 7)
+    if variant == 0:
+        # Dropped index cards and ink spots.
+        for i in range(5):
+            x, y = d.edge(0.12 + i * 0.17, 1.0 + d.h(i) % 3)
+            d.px(x, y, AR["card"])
+            d.px(x + 1, y, AR["card_lo"])
+        d.blob(*d.edge(0.55, 3.0), 1.2, AR["ink"])
+    else:
+        # A stamped form.
+        x, y = d.edge(0.5, 2.0)
+        d.blob(x, y, 2.6, AR["paper"], AR["paper_hi"])
+        for k in range(-2, 3):
+            d.px(x + k, y - 1, AR["paper_lo"])
+        d.px(x, y, AR["stamp"])
+        d.px(x + 1, y, AR["stamp"])
+        d.px(x + 1, y + 1, AR["stamp"])
+    return d.img
+
+
+def ar_cracked_face(u, vy, left):
+    """A cabinet drawer left open with a tunnel behind it."""
+    c = ar_face("plain", WALL_H)(u, vy, left)
+    if 3 <= u <= 12 and 4 <= vy < WALL_H - 2:
+        return AR["pit"] if h32(int(u), int(vy), 59) % 6 else AR["cab_dk"]
+    return c
+
+
+def archive_tiles():
+    face = ar_face("plain", WALL_H)
+    low_face = ar_face("plain", LOW_H)
+    return [ar_floor(0), ar_floor(1), ar_floor(2), ar_pit(), block(WALL_H, ar_cap, face),
+            block(LOW_H, ar_cap, low_face),
+            block(WALL_H, ar_cap, ar_face("ledgers", WALL_H)), block(WALL_H, ar_cap, ar_face("tall", WALL_H)),
+            block(WALL_H, ar_cap, ar_face("plain", WALL_H))] \
+        + [wedge(WALL_H, k, ar_cap, face, AR["cab_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, ar_cap, low_face, AR["cab_hi"]) for k in WEDGES] \
+        + [ar_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(ar_cap, AR["cab_dk"], 9), ar_cracked_face)]
+
+
+CW = hx({
+    "plaster": "8a8780", "plaster_hi": "9a978e", "plaster_lo": "75726b", "dust": "a8a498", "board": "6a5238",
+    "board_hi": "7a6044", "board_lo": "523c26", "gap": "2e2216", "brick": "9a5a42", "brick_lo": "7a4332",
+    "mortar": "b0a898", "raw": "b8b0a0", "raw_lo": "989084", "timber": "6e5030", "timber_lo": "4e361e",
+    "yellow": "f0c020", "black": "22201e", "pit": "08080a", "pit_hi": "1a1814", "rebar": "8a4a2a",
+    "cap": "7a766e", "cap_lo": "625f58", "cement": "6a6a64", "tape": "f0d020", "nail": "b4b8c0", "water": "7a98a8",
+})
+
+
+def cw_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # Bare boards with gaps.
+            if int(v * 8) % 4 == 0:
+                return CW["gap"]
+            return CW["board_hi"] if h32(x // 2, y, 5) % 6 == 0 else (CW["board_lo"] if h32(x, y // 2, 7) % 6 == 0 else CW["board"])
+        n = h32(x // 2, y, 3 + variant) % 11
+        c = CW["plaster_lo"] if n < 3 else (CW["plaster_hi"] if n > 8 else CW["plaster"])
+        if h32(x, y, 9) % 9 == 0:
+            c = CW["dust"]
+        return c
+    return diamond(fn)
+
+
+def cw_pit():
+    """Open foundations: a dark hole, a broken plank edge and a bent rebar."""
+    def fn(x, y, u, v):
+        edge = min(u, v, 1 - u, 1 - v)
+        if edge < 0.06:
+            return CW["board"] if h32(x // 2, y, 4) % 3 else CW["board_lo"]
+        if int(u * 12) % 5 == 2 and v > 0.3 and edge > 0.1:
+            return CW["rebar"]
+        return CW["pit_hi"] if h32(x // 2, y, 13) % 17 == 0 else CW["pit"]
+    return diamond(fn)
+
+
+def cw_wall(u, vy):
+    if vy >= WALL_H - 3:
+        # Hazard stripe along the foot.
+        return CW["yellow"] if int(u + vy) % 4 < 2 else CW["black"]
+    if vy < 9:
+        # Half-built brick course.
+        course = int(vy // 3)
+        su = u + (2 if course % 2 else 0)
+        if vy % 3 < 1 or su % 4 < 1:
+            return CW["mortar"]
+        return CW["brick"] if h32(int(su // 4), course, 3) % 3 else CW["brick_lo"]
+    # Raw plaster above.
+    return CW["raw"] if h32(int(u) // 3, int(vy) // 3, 31) % 5 else CW["raw_lo"]
+
+
+def cw_face(variant, height):
+    def face(u, vy, left):
+        c = cw_wall(u, vy + (WALL_H - height))
+        if height <= 10:
+            return c
+        if variant == "studs" and vy < WALL_H - 3 and int(u) % 7 in (1, 2):
+            c = CW["timber"] if int(u) % 7 == 1 else CW["timber_lo"]
+        elif variant == "bare" and vy < WALL_H - 3 and 2 <= u <= 13:
+            c = CW["raw"] if int(vy) % 5 else CW["raw_lo"]
+        return c
+    return face
+
+
+def cw_cap(x, y):
+    return CW["cap"] if h32(x, y, 21) % 5 else CW["cap_lo"]
+
+
+def cw_decal(side, variant):
+    d = Decal(side, 91 + variant * 7)
+    if variant == 0:
+        # Caution tape and a wet-floor puddle.
+        for i in range(8):
+            x, y = d.edge(0.1 + i * 0.1, 1.0)
+            d.px(x, y, CW["tape"] if i % 2 else CW["black"])
+        d.blob(*d.edge(0.6, 4.0), 2.2, CW["water"])
+    else:
+        # A footprint in wet cement and scattered nails.
+        x, y = d.edge(0.35, 3.0)
+        d.blob(x, y, 1.8, CW["cement"], CW["plaster_hi"])
+        d.px(x - 1, y, CW["plaster_lo"])
+        d.px(x + 1, y + 1, CW["plaster_lo"])
+        for i in range(5):
+            nx, ny = d.edge(0.55 + i * 0.07, 1.0 + d.h(i) % 4)
+            d.px(nx, ny, CW["nail"])
+    return d.img
+
+
+def cw_cracked_face(u, vy, left):
+    """A doorway bricked up in a hurry in 1712, with the plaster still wet."""
+    c = cw_face("plain", WALL_H)(u, vy, left)
+    if 3 <= u <= 12 and 4 <= vy < WALL_H - 3:
+        return CW["raw_lo"] if h32(int(u), int(vy) // 2, 59) % 4 else CW["plaster_lo"]
+    return c
+
+
+def condemned_tiles():
+    face = cw_face("plain", WALL_H)
+    low_face = cw_face("plain", LOW_H)
+    return [cw_floor(0), cw_floor(1), cw_floor(2), cw_pit(), block(WALL_H, cw_cap, face),
+            block(LOW_H, cw_cap, low_face),
+            block(WALL_H, cw_cap, cw_face("studs", WALL_H)), block(WALL_H, cw_cap, cw_face("bare", WALL_H)),
+            block(WALL_H, cw_cap, cw_face("studs", WALL_H))] \
+        + [wedge(WALL_H, k, cw_cap, face, CW["plaster_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, cw_cap, low_face, CW["plaster_hi"]) for k in WEDGES] \
+        + [cw_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(cw_cap, CW["black"], 9), cw_cracked_face)]
+
+
+# ==================================================================================================
 # Props: breakable skins and lamp stands, one 48x64 frame each, feet at PROP_ANCHOR
 # ==================================================================================================
 
@@ -1634,7 +1857,8 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
-            "grounds": grounds_tiles}
+            "grounds": grounds_tiles,
+            "archive": archive_tiles, "condemned_wing": condemned_tiles}
 
 
 # ==================================================================================================

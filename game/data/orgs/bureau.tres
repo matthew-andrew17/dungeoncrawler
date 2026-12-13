@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="OrgDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/org_definition.gd" id="1_org"]
+[ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="b_def"]
+[ext_resource type="Resource" path="res://data/biomes/archive.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/biomes/condemned_wing.tres" id="b2"]
+
+[resource]
+script = ExtResource("1_org")
+id = &"bureau"
+display_name = "The Bureau of Spectacle"
+tagline = "Public-access procedural, five floors, read into the record. Every floor comes with Form 7B: two contracts that pay at the stairs, and a box if you file the lot. Loot is standard issue; the shop charges a processing fee."
+cancelled_line = "The Bureau has noted your death in triplicate. Two copies have been lost. The third is pending."
+renewed_line = "The Bureau has renewed the programme for a further term, subject to review, subject to appeal, subject to nobody ever reading it."
+accent = Color(0.45, 0.8, 0.95, 1)
+showrunner_name = "Assistant Commissioner Prudence Vellum"
+genre = "Procedural"
+season_floors = 5
+biomes = Array[ExtResource("b_def")]([ExtResource("b1"), ExtResource("b2")])
+bailouts = 0
+residuals_mult = 1.2
+floor_size_mult = 1.0
+budget_mult = 1.05
+loot_mult = 1.0
+item_drop_mult = 1.15
+story_box = 0
+xp_mult = 1.0
+shop_price_mult = 1.15
+contracts = 2
+contract_pay = 15
+contract_pay_per_depth = 5
+elite_chance = 0.3
+base_timer = 300.0
+timer_per_depth = 18.0
+timer_mult = 0.95
+enemy_health_mult = 1.7
+enemy_damage_mult = 1.55
+health_per_depth = 0.23
+damage_per_depth = 0.12

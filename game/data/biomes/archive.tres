@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
+[ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
+[ext_resource type="Resource" path="res://data/enemies/silverfish_swarm.tres" id="e0_silverfish_swarm"]
+[ext_resource type="Resource" path="res://data/enemies/inkblot_ooze.tres" id="e1_inkblot_ooze"]
+[ext_resource type="Resource" path="res://data/enemies/red_tape_mummy.tres" id="e2_red_tape_mummy"]
+[ext_resource type="Resource" path="res://data/enemies/the_shredder.tres" id="e3_the_shredder"]
+[ext_resource type="Resource" path="res://data/enemies/paper_golem.tres" id="e4_paper_golem"]
+[ext_resource type="Resource" path="res://data/enemies/bookend_gargoyle.tres" id="e5_bookend_gargoyle"]
+[ext_resource type="Resource" path="res://data/enemies/the_great_file.tres" id="e6_the_great_file"]
+
+[sub_resource type="Resource" id="start_reading_room"]
+script = ExtResource("2_room")
+id = &"reading_room"
+display_name = "Reading Room"
+tags = PackedStringArray("start")
+rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...........", ".b.......b.", "...........")
+
+[sub_resource type="Resource" id="start_front_desk"]
+script = ExtResource("2_room")
+id = &"front_desk"
+display_name = "Front Desk"
+tags = PackedStringArray("start")
+rows = PackedStringArray("..........", "..######..", "..........", "....P.....", "..........", ".b......b.", "..........")
+
+[sub_resource type="Resource" id="stairs_book_lift"]
+script = ExtResource("2_room")
+id = &"book_lift"
+display_name = "Book Lift"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+
+[sub_resource type="Resource" id="stairs_spiral_stair"]
+script = ExtResource("2_room")
+id = &"spiral_stair"
+display_name = "Spiral Stair"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+
+[sub_resource type="Resource" id="vault_restricted"]
+script = ExtResource("2_room")
+id = &"restricted"
+display_name = "Restricted Section"
+tags = PackedStringArray("vault")
+rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+
+[sub_resource type="Resource" id="vault_strongroom"]
+script = ExtResource("2_room")
+id = &"strongroom"
+display_name = "Deed Strongroom"
+tags = PackedStringArray("vault")
+rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+
+[sub_resource type="Resource" id="combat_the_stacks"]
+script = ExtResource("2_room")
+id = &"the_stacks"
+display_name = "The Stacks"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..............", ".############.", "..e........e..", "..............", ".############.", "......b.......", ".############.", "..............")
+
+[sub_resource type="Resource" id="combat_card_index"]
+script = ExtResource("2_room")
+id = &"card_index"
+display_name = "Card Index"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".#.#.#.#.#..", "............", "..e......e..", "............", "..#.#.#.#.#.", "............")
+
+[sub_resource type="Resource" id="combat_paper_drift"]
+script = ExtResource("2_room")
+id = &"paper_drift"
+display_name = "Paper Drift"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", "....~~~.....", "..e.~~~..e..", "....~~~.....", "..b......b..", "............")
+
+[sub_resource type="Resource" id="combat_map_room"]
+script = ExtResource("2_room")
+id = &"map_room"
+display_name = "Map Room"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("...........", ".O.......O.", "....e......", "...........", ".b..t..b...", "......e....", ".O.......O.", "...........")
+
+[sub_resource type="Resource" id="combat_sorting_office"]
+script = ExtResource("2_room")
+id = &"sorting_office"
+display_name = "Sorting Office"
+tags = PackedStringArray("combat")
+rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".b.........b.", ".............")
+
+[sub_resource type="Resource" id="combat_binding_room"]
+script = ExtResource("2_room")
+id = &"binding_room"
+display_name = "Binding Room"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+min_depth = 2
+
+[resource]
+script = ExtResource("1_biome")
+id = &"archive"
+display_name = "The Archive"
+layout_style = "dungeon"
+tile_art = &"archive"
+lamp_style = &"candles"
+blurb = "This is the Archive, the dungeon's records vault: three hundred years of forms in oak cabinets, card-index corridors and drifts of paper that were never filed. The reading lamps are green. The silence is mandatory. Everything here has been filed, including several previous visitors."
+prefabs = Array[ExtResource("2_room")]([SubResource("start_reading_room"), SubResource("start_front_desk"), SubResource("stairs_book_lift"), SubResource("stairs_spiral_stair"), SubResource("vault_restricted"), SubResource("vault_strongroom"), SubResource("combat_the_stacks"), SubResource("combat_card_index"), SubResource("combat_paper_drift"), SubResource("combat_map_room"), SubResource("combat_sorting_office"), SubResource("combat_binding_room")])
+enemies = {
+&"grunt": ExtResource("e0_silverfish_swarm"),
+&"spitter": ExtResource("e1_inkblot_ooze"),
+&"supervisor": ExtResource("e2_red_tape_mummy"),
+&"hr_rep": ExtResource("e3_the_shredder"),
+&"golem": ExtResource("e4_paper_golem"),
+&"gargoyle": ExtResource("e5_bookend_gargoyle")
+}
+boss = ExtResource("e6_the_great_file")
+packs = Array[Dictionary]([{
+"enemies": {
+&"grunt": 3
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"grunt": 2,
+&"spitter": 1
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"golem": 1,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"gargoyle": 2
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"gargoyle": 1,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"spitter": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 3,
+&"hr_rep": 1
+},
+"min_depth": 2,
+"weight": 1.2
+}, {
+"enemies": {
+&"grunt": 3,
+&"supervisor": 1
+},
+"min_depth": 2,
+"weight": 1.3
+}, {
+"enemies": {
+&"golem": 2,
+&"spitter": 1
+},
+"min_depth": 2,
+"weight": 1.0
+}])
+budget_per_depth = 7
+floor_colors = PackedColorArray(0.2902, 0.2118, 0.1490, 1, 0.2627, 0.1922, 0.1216, 1, 0.1843, 0.2902, 0.2118, 1)
+wall_colors = PackedColorArray(0.4157, 0.2902, 0.1804, 1, 0.3333, 0.2275, 0.1333, 1, 0.2431, 0.1647, 0.0941, 1)
+pit_colors = PackedColorArray(0.0392, 0.0314, 0.0235, 1, 0.1647, 0.1412, 0.0941, 1)
+exit_styles = PackedStringArray("stairs")
+exit_theme = "crypt"
+elevation = -1

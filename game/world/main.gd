@@ -11,7 +11,7 @@ extends Node2D
 ##   --bot             player 1 is controlled by the bot
 ##   --players=N       spawn N bot players (co-op)
 ##   --lazy-bot        bots ignore telegraphs (difficulty probe)
-##   --org=ID          show-runner for a new season (velocorp, gravemark; default: the title-screen pick)
+##   --org=ID          show-runner for a new season (velocorp, gravemark, bureau; default: the title-screen pick)
 ##   --race=ID         species for new contestants (human, hill_dwarf, goblin; default: the title-screen pick)
 ##   --body=male|female body type for new contestants (default: the title-screen pick)
 ##   --class=A,B,..    give contestant i class i (cycling) from the start instead of at the Casting Call
@@ -166,6 +166,7 @@ func _ready() -> void:
 	LootDropper.depth = depth
 	StealthRules.configure(org if run else null)
 	ShowObjectives.configure(org if run else null)
+	Contracts.current = []
 	Rng.seed_run(hash("%d:%d" % [run_seed, depth]))
 
 	map = ArenaMap.new()

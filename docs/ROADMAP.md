@@ -1191,6 +1191,8 @@ Done. See the detailed plan above. Original scope:
   ✅ The Grounds (floors 1-2 of that season) built the same day on the new `wilds` outdoor layout (CAMPAIGN C1, part), then tall-grass cover, dusk light and roofed buildings; the Rack Spider's pool now slows.
   ✅ Velocorp Season 2 *Asset Recovery* built 2026-12-13: Loading Docks (floors 1-3, Dock Master) and Showroom
   (floors 4-5, Gordon on the Reach Truck), 12 enemies, painted tiles (CONCEPTS §1).
+  ✅ The third show, **The Bureau of Spectacle**, built 2026-12-13: Season 1 *The Annual Inspection* (Archive floors 1-3,
+  The Great File; Condemned Wing floors 4-5, the Clerk of Records), Form 7B contracts on every floor (CONCEPTS §3).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

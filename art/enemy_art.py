@@ -2758,7 +2758,432 @@ def topiary_dragon():
                 shoes=YEW_LO, wide=1, torso=torso, head=head, attack="overhead")
 
 
+# ===================================================================================================
+# The Bureau (third show-runner): the Archive and the Condemned Wing
+# ===================================================================================================
+
+def silverfish_swarm():
+    """Dog-sized and silver-grey: a segmented body tapering to a tail with three bristles, long
+    antennae, low to the ground."""
+    sil, sil_lo, sil_hi = hexc("a8b0b8"), hexc("6e7680"), hexc("d4dae0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        for i in range(4):
+            r = 3.6 - i * 0.6
+            x = cx - i * 2.6
+            c.disc(x, b.y1 - 1, r, sil_lo, r * 0.8)
+            c.disc(x + 0.3, b.y1 - 1.4, r - 0.6, sil, (r - 0.6) * 0.8)
+            c.px(x + 0.5, b.y1 - 2.4, sil_hi)
+        tx = cx - 10
+        for dy in (-2, 0, 2):
+            c.line((tx, b.y1 - 1), (tx - 3, b.y1 - 1 + dy), sil_lo, 0.4)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 6
+        c.disc(cx + 1, cy, 2.6, sil_lo, 2.0)
+        c.disc(cx + 1.3, cy - 0.3, 2.2, sil, 1.7)
+        c.line((cx + 2, cy - 1.5), (cx + 7, cy - 5), sil_lo, 0.4)
+        c.line((cx + 1, cy - 1.5), (cx + 3, cy - 6), sil_lo, 0.4)
+        if f and b.mood != "dead":
+            c.px(cx + 2.5, cy - 0.5, hexc("1a1a22"))
+
+    rest = dict(hand=(20, 19), back_hand=(12, 19))
+    return dict(k=5 / 6, sleeve=sil_lo, skin=sil, hand_col=sil_lo, arm_w=0.6, legs=("trousers", sil_lo),
+                shoes=sil_lo, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def paper_golem():
+    """A hulking golem folded from old yellowed forms and index cards, creases showing, a red wax seal
+    for an eye."""
+    pa, pa_lo, pa_hi, wax = hexc("d8c88a"), hexc("a8985a"), hexc("ece0b0"), hexc("b02828")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 1, b.y0, b.x1 + 1, b.y1 + 1, pa_lo)
+        c.rect(b.x0, b.y0, b.x1 + 1, b.y1, pa)
+        for y in range(int(b.y0) + 2, int(b.y1), 3):
+            c.rect(b.x0, y, b.x1 + 1, y, pa_lo)
+        c.rect(b.x1, b.y0, b.x1 + 1, b.y1, pa_hi)
+        if f:
+            c.rect(b.x0 + 2, b.y0 + 2, b.x0 + 6, b.y0 + 4, pa_hi)
+            c.line((b.x0 + 3, b.y0 + 3), (b.x0 + 5, b.y0 + 3), hexc("5a4a3a"), 0.3)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.rect(cx - 4, cy - 3, cx + 4, cy + 3, pa_lo)
+        c.rect(cx - 3.5, cy - 3, cx + 4, cy + 2.5, pa)
+        c.line((cx - 3, cy - 1), (cx + 3, cy - 1), pa_lo, 0.3)
+        if f and b.mood != "dead":
+            c.disc(cx + 0.5, cy, 1.7, wax, 1.5)
+            c.px(cx + 0.2, cy - 0.5, hexc("e86060"))
+
+    def prop(c, b, f):
+        held_line(c, b, 6, pa_lo, w=1.4)
+
+    rest = dict(aim=(0.4, -1.0))
+    return dict(k=7 / 6, sleeve=pa_lo, skin=pa, hand_col=pa_lo, arm_w=1.3, legs=("trousers", pa_lo),
+                shoes=pa_lo, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+def bookend_gargoyle():
+    """A stone gargoyle bookend: grey stone, wings folded, half a row of leather books stuck to its
+    back."""
+    st, st_lo, st_hi = hexc("8a8e96"), hexc("5a5e68"), hexc("b0b4bc")
+    books = (hexc("6a3a24"), hexc("2a4a3a"), hexc("7a2a30"), hexc("4a3a2a"))
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        for i, col in enumerate(books):
+            x = b.x0 - 3 - i * 1.6
+            c.rect(x, b.y0 - 2 + (i % 2), x + 1.4, b.y1, col)
+        c.poly([(cx - 3, b.y0), (cx - 6, b.y0 - 4), (cx - 5, b.y1)], st_lo)
+        c.rect(b.x0, b.y0, b.x1 + 1, b.y1 + 1, st_lo)
+        c.rect(b.x0 + 0.5, b.y0, b.x1 + 1, b.y1, st)
+        c.rect(b.x1, b.y0, b.x1 + 1, b.y1, st_hi)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 3.8, st_lo, 3.2)
+        c.disc(cx + 0.4, cy - 0.3, 3.3, st, 2.8)
+        c.poly([(cx - 3, cy - 2), (cx - 4, cy - 6), (cx - 1, cy - 3)], st_lo)
+        c.poly([(cx + 1.5, cy - 3), (cx + 4, cy - 6), (cx + 4, cy - 2)], st_lo)
+        if f and b.mood != "dead":
+            c.px(cx, cy - 0.5, hexc("e8c040"))
+            c.px(cx + 2.5, cy - 0.5, hexc("e8c040"))
+            c.line((cx - 1, cy + 2), (cx + 3, cy + 2), st_lo, 0.4)
+
+    return dict(k=6 / 6, sleeve=st_lo, skin=st, hand_col=st_lo, arm_w=1.0, legs=("trousers", st_lo),
+                shoes=st_lo, wide=1, torso=torso, head=head, attack="lunge")
+
+
+def inkblot_ooze():
+    """A glossy black-blue ink blob with drips, a spilled brass inkwell on its head and two pale eyes."""
+    ink, ink_lo, ink_hi, brass = hexc("1e2650"), hexc("0e1230"), hexc("4a5a9a"), hexc("c8a040")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        swell = 1.0 if b.mood in ("swell", "spit") else 0.0
+        c.disc(cx, b.y1 - 1, 7.0 + swell, ink_lo, 5.2 + swell)
+        c.disc(cx + 0.4, b.y1 - 1.6, 6.2 + swell, ink, 4.6 + swell)
+        c.px(cx + 3, b.y1 - 4, ink_hi)
+        c.px(cx + 4, b.y1 - 3, ink_hi)
+        for x in (-4, 0, 4):
+            c.line((cx + x, b.y1 + 3), (cx + x, b.y1 + 5), ink, 0.6)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 3.2, ink_lo)
+        c.disc(cx + 0.3, cy - 0.3, 2.7, ink)
+        c.rect(cx - 2, cy - 5, cx + 2, cy - 3, brass)
+        c.rect(cx - 1, cy - 6, cx + 1, cy - 5, hexc("8a6a20"))
+        c.line((cx + 2, cy - 4), (cx + 4, cy - 1), ink, 0.6)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.9, hexc("e8ecff"))
+            c.disc(cx + 1.8, cy, 0.9, hexc("e8ecff"))
+
+    return dict(k=6 / 6, sleeve=ink_lo, skin=ink, hand_col=ink_lo, arm_w=1.0, legs=("skirt", ink_lo, 2),
+                shoes=None, wide=1, torso=torso, head=head, attack="spit")
+
+
+def red_tape_mummy():
+    """A 1790s clerk wrapped in red tape instead of bandages: sleeve garters, a quill behind the ear."""
+    tape, tape_lo, skin = hexc("c02830"), hexc("7e1a20"), hexc("b8a888")
+
+    def torso(c, b, f):
+        coat(c, b, tape)
+        for y in range(int(b.y0) + 1, int(b.y1), 3):
+            c.rect(b.x0, y, b.x1, y + 0.6, tape_lo)
+        for x in (b.x0, b.x1 - 1):
+            c.rect(x, b.y0 + 5, x + 1, b.y0 + 6, hexc("2a2a2a"))
+        if f:
+            c.rect(b.x0 + 2, b.y0 + 2, b.x0 + 5, b.y0 + 3, WHITE)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.6, front=f, mouth=lo(skin, 0.6))
+        c.line((cx - 4, cy - 2), (cx + 4, cy + 1), tape, 0.7)
+        c.line((cx - 4, cy + 1), (cx + 3, cy - 2), tape_lo, 0.6)
+        c.line((cx + 3, cy - 1), (cx + 7, cy - 7), WHITE, 0.5)
+        if f and b.mood != "dead":
+            c.px(cx + 1, cy, hexc("e8d040"))
+
+    def prop(c, b, f):
+        held_line(c, b, 5, hexc("d8c8a0"), w=0.6)
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=8 / 6, sleeve=tape, skin=skin, hand_col=skin, legs=("trousers", tape_lo),
+                shoes=hexc("2a2220"), wide=1, torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def the_shredder():
+    """A walking office paper shredder: a grey box on stubby legs, a slot mouth spitting paper strips,
+    a red LED eye."""
+    box, box_lo, box_hi = hexc("7a7e86"), hexc("4a4e56"), hexc("a4a8b0")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 2, b.y0, b.x1 + 2, b.y1 + 1, box_lo)
+        c.rect(b.x0 - 1, b.y0, b.x1 + 2, b.y1, box)
+        c.rect(b.x0 - 1, b.y0, b.x1 + 2, b.y0 + 1, box_hi)
+        if f:
+            c.rect(b.x0 + 1, b.y0 + 4, b.x1 - 1, b.y0 + 5, hexc("e8e0d0"))
+            c.rect(b.x0 + 1, b.y0 + 6, b.x1, b.y0 + 7, hexc("e8e0d0"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 6
+        c.rect(cx - 5, cy - 2, cx + 5, cy + 2, box_lo)
+        c.rect(cx - 4, cy - 2, cx + 5, cy + 1.5, box)
+        c.rect(cx - 3, cy, cx + 3, cy + 0.8, hexc("101014"))
+        if b.mood in ("spit", "angry", "swell"):
+            for x in (-2, 0, 2):
+                c.line((cx + x, cy + 1), (cx + x + 1, cy + 4), hexc("e8e0d0"), 0.4)
+        if f and b.mood != "dead":
+            c.disc(cx + 3.5, cy - 1, 0.9, hexc("ff2a2a"))
+
+    return dict(k=8 / 6, sleeve=box_lo, skin=box, hand_col=box_lo, arm_w=0.9, legs=("trousers", box_lo),
+                shoes=box_lo, wide=1, torso=torso, head=head, attack="spit")
+
+
+def wet_floor_sign():
+    """The yellow A-frame WET FLOOR sign walking on two little legs, a black slipping-figure icon on
+    its front."""
+    yel, yel_lo, blk = hexc("f0d020"), hexc("b09a10"), hexc("1e1e22")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.poly([(cx - 5, b.y1 + 1), (cx - 2.5, b.y0 - 4), (cx + 2.5, b.y0 - 4), (cx + 5, b.y1 + 1)], yel_lo)
+        c.poly([(cx - 4, b.y1 + 1), (cx - 2, b.y0 - 4), (cx + 2.5, b.y0 - 4), (cx + 5, b.y1 + 1)], yel)
+        if f:
+            c.disc(cx - 0.5, b.y0 - 1, 0.9, blk)
+            c.line((cx - 0.5, b.y0), (cx + 1.5, b.y0 + 3), blk, 0.5)
+            c.line((cx + 1.5, b.y0 + 3), (cx - 1.5, b.y1 - 1), blk, 0.5)
+            c.line((cx - 1, b.y0 + 1), (cx - 3, b.y0 - 1), blk, 0.4)
+
+    def head(c, b, f):
+        pass
+
+    return dict(k=5 / 6, sleeve=yel_lo, skin=yel, hand_col=yel_lo, arm_w=0.4, legs=("trousers", blk),
+                shoes=blk, torso=torso, head=head, attack="lunge")
+
+
+def cement_golem():
+    """Wet grey cement poured into a person shape: drips, a trowel stuck in its shoulder, rebar poking
+    out."""
+    ce, ce_lo, ce_hi, rebar = hexc("8a8a84"), hexc("5e5e5a"), hexc("b4b4ac"), hexc("8a4a2a")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 1, b.y0, b.x1 + 1, b.y1 + 1, ce_lo)
+        c.rect(b.x0, b.y0, b.x1 + 1, b.y1, ce)
+        c.rect(b.x1, b.y0, b.x1 + 1, b.y1, ce_hi)
+        for x in (b.x0 + 1, b.x0 + 4, b.x1 - 1):
+            c.line((x, b.y1), (x, b.y1 + 3), ce, 0.6)
+        c.line((b.x0 + 2, b.y0), (b.x0 + 1, b.y0 - 4), rebar, 0.4)
+        c.line((b.x1 - 1, b.y0 + 1), (b.x1 + 1, b.y0 - 3), rebar, 0.4)
+        c.line((b.x1 - 3, b.y0 + 1), (b.x1 - 1, b.y0 - 3), hexc("a0a4ac"), 0.5)
+        c.rect(b.x1 - 2, b.y0 - 4, b.x1 + 1, b.y0 - 2, hexc("a0a4ac"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.0, ce_lo, 3.6)
+        c.disc(cx + 0.4, cy - 0.3, 3.5, ce, 3.1)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.8, hexc("2a2a2a"))
+            c.disc(cx + 2, cy, 0.8, hexc("2a2a2a"))
+
+    def prop(c, b, f):
+        held_line(c, b, 6, ce_lo, w=1.4)
+
+    rest = dict(aim=(0.4, -1.0))
+    return dict(k=7 / 6, sleeve=ce_lo, skin=ce, hand_col=ce_lo, arm_w=1.3, legs=("trousers", ce_lo),
+                shoes=ce_lo, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+def dust_devil():
+    """A whirl of pale plaster dust: a cone of swirling beige-white streaks, two dark eyes, debris
+    flecks."""
+    d1, d2, d3 = hexc("e8dcc4"), hexc("c8b898"), hexc("f8f0e0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.poly([(cx - 6, b.y0), (cx + 6, b.y0), (cx + 1, b.y1 + 4), (cx - 1, b.y1 + 4)], d2)
+        c.poly([(cx - 5, b.y0), (cx + 5, b.y0), (cx + 0.5, b.y1 + 2)], d1)
+        for i, y in enumerate(range(int(b.y0) + 1, int(b.y1) + 3, 3)):
+            w = 5 - i
+            c.line((cx - w, y), (cx + w, y + 1), d3 if i % 2 else d2, 0.5)
+        for (x, y) in ((-8, 1), (7, 4), (-6, 9), (8, -2)):
+            c.px(cx + x, b.y0 + y, hexc("8a7a62"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.disc(cx, cy, 3.6, d2)
+        c.disc(cx + 0.3, cy - 0.3, 3.0, d1)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.8, hexc("2a2418"))
+            c.disc(cx + 2, cy, 0.8, hexc("2a2418"))
+
+    return dict(k=6 / 6, sleeve=d2, skin=d1, hand_col=d2, arm_w=0.6, legs=("skirt", d2, 1),
+                shoes=None, torso=torso, head=head, attack="lunge")
+
+
+def loose_nail_gun():
+    """A yellow-and-black construction nail gun on a short tripod of legs, nails sticking out of the
+    magazine."""
+    yel, blk, steel = hexc("f0c020"), hexc("26242a"), hexc("a4a8b0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.rect(cx - 4, b.y0 + 1, cx + 5, b.y0 + 5, blk)
+        c.rect(cx - 3.5, b.y0 + 1, cx + 5, b.y0 + 4.5, yel)
+        c.rect(cx - 3, b.y0 + 3, cx + 4, b.y0 + 3.6, blk)
+        c.rect(cx - 1, b.y0 + 5, cx + 1, b.y1, blk)
+        c.rect(cx - 5, b.y0 + 5, cx - 1, b.y0 + 7, steel)
+        for x in (-5, -4, -3, -2):
+            c.px(cx + x, b.y0 + 8, steel)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        c.rect(cx, cy - 1, cx + 6, cy + 1, steel)
+        c.px(cx + 7, cy, hexc("e0e0e8"))
+        if f and b.mood != "dead":
+            c.px(cx - 1, cy - 1, hexc("ff3a2a"))
+
+    return dict(k=5 / 6, sleeve=blk, skin=yel, hand_col=blk, arm_w=0.5, legs=("trousers", blk),
+                shoes=blk, torso=torso, head=head, attack="spit")
+
+
+def live_wire_serpent():
+    """A coil of black electrical cable rearing like a cobra, a copper bare-wire head with crackling
+    blue sparks."""
+    cab, cab_lo, copper, spark = hexc("2a2a30"), hexc("141418"), hexc("c87a3a"), hexc("7ad0ff")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1, 6.5, cab_lo, 3.2)
+        c.disc(cx + 0.3, b.y1 - 0.4, 5.6, cab, 2.6)
+        c.disc(cx, b.y1 - 2.5, 4.0, cab_lo, 2.0)
+        c.disc(cx + 0.3, b.y1 - 2.8, 3.2, cab, 1.5)
+        c.line((cx + 2, b.y1 - 3), (cx, b.y0 + 3), cab, 1.6)
+        c.px(cx + 3, b.y1 - 1, hexc("5a5a64"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.poly([(cx - 3, cy + 2), (cx, cy - 3), (cx + 3, cy + 2)], cab_lo)
+        c.disc(cx, cy, 2.2, copper)
+        for (x, y) in ((-4, -3), (4, -2), (0, -6), (5, 2)):
+            c.line((cx, cy), (cx + x, cy + y), spark, 0.4)
+        if f and b.mood != "dead":
+            c.px(cx - 0.7, cy, hexc("1a1a1a"))
+            c.px(cx + 1, cy, hexc("1a1a1a"))
+
+    return dict(k=6 / 6, sleeve=cab, skin=cab, hand_col=cab_lo, arm_w=0.5, legs=("skirt", cab_lo, 1),
+                shoes=None, wide=1, torso=torso, head=head, attack="spit")
+
+
+def foreman_1712():
+    """Ghost of an 18th-century building foreman: pale blue-green translucent tint, tricorn hat,
+    leather apron, a carpenter's square."""
+    gh, gh_lo, gh_hi = hexc("9acabc"), hexc("6a9a90"), hexc("d0f0e8")
+    apron = hexc("7a9a8a")
+
+    def torso(c, b, f):
+        coat(c, b, gh_lo)
+        c.rect(b.x0 + 1, b.y0 + 2, b.x1 - 1, b.y1 + 1, apron)
+        c.rect(b.x0 + 1, b.y0 + 2, b.x1 - 1, b.y0 + 3, gh_hi)
+        c.line((b.x0, b.y1 + 1), (b.x0 - 1, b.y1 + 4), gh, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, gh, r=4.4, front=f, mouth=gh_lo)
+        c.poly([(cx - 6, cy - 2), (cx, cy - 7), (cx + 6, cy - 2), (cx, cy - 3)], hexc("5a7a74"))
+        c.rect(cx - 6, cy - 3, cx + 6, cy - 2, hexc("3e5a56"))
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 6, hexc("c8b890"), w=0.7)
+        c.line(tip, (tip[0] + 2, tip[1] + 2), hexc("c8b890"), 0.7)
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=7 / 6, sleeve=gh_lo, skin=gh, hand_col=gh_hi, legs=("trousers", gh_lo),
+                shoes=gh_lo, torso=torso, head=head, prop=prop, attack="lunge", rest=rest)
+
+
+def the_scaffold():
+    """A walking tower of scaffolding poles and planks, caution tape fluttering, a hazard lamp on top."""
+    pole, pole_lo, plank, tape = hexc("a4a8b0"), hexc("6a6e76"), hexc("a07a4a"), hexc("f0c020")
+
+    def torso(c, b, f):
+        for x in (b.x0 - 2, b.x1 + 2):
+            c.rect(x, b.y0 - 9, x + 0.8, b.y1 + 2, pole_lo)
+        for y in (b.y0 - 8, b.y0 - 2, b.y0 + 4):
+            c.rect(b.x0 - 2, y, b.x1 + 3, y + 1.4, plank)
+            c.rect(b.x0 - 2, y + 1, b.x1 + 3, y + 1.4, hexc("6a4a2a"))
+        c.line((b.x0 - 2, b.y0 - 7), (b.x1 + 2, b.y0 - 2), pole, 0.5)
+        c.line((b.x1 + 2, b.y0 - 7), (b.x0 - 2, b.y0 - 2), pole, 0.5)
+        c.line((b.x0 - 2, b.y0 + 5), (b.x1 + 4, b.y0 + 1), tape, 0.8)
+        c.line((b.x1 + 4, b.y0 + 1), (b.x1 + 6, b.y0 + 3), tape, 0.8)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy -= 6
+        c.rect(cx - 2, cy, cx + 2, cy + 3, hexc("8a5a10"))
+        c.disc(cx, cy - 1, 2.4, hexc("ff9a20"), 2.0)
+        c.px(cx, cy - 2, hexc("fff0b0"))
+
+    return dict(k=9 / 6, sleeve=pole_lo, skin=pole, hand_col=pole_lo, arm_w=0.6, legs=("trousers", pole_lo),
+                shoes=pole_lo, wide=1, headroom=6, torso=torso, head=head, attack="spit")
+
+
+def clerk_of_records():
+    """The Archive's boss: a towering undead clerk in ink-stained grey-black robes, sleeve garters,
+    half-moon spectacles, swinging a rubber stamp the size of a door."""
+    skin, robe, ink = hexc("a8aca8"), hexc("3a3c44"), hexc("1a1a30")
+
+    def torso(c, b, f):
+        coat(c, b, robe)
+        c.rect(b.x0, b.y0 + 6, b.x1, b.y0 + 8, ink)
+        for x in (b.x0, b.x1 - 1):
+            c.rect(x, b.y0 + 4, x + 1.2, b.y0 + 5, hexc("c8a040"))
+        for (x, y) in ((2, 3), (5, 9), (8, 5)):
+            c.px(b.x0 + x, b.y0 + y, ink)
+        if f:
+            c.rect(b.x0 + 3, b.y0 + 1, b.x0 + 8, b.y0 + 2, hexc("c8c8c0"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.8, front=f, mouth=lo(skin, 0.55))
+        c.disc(cx, cy - 4, 4.4, hexc("2a2a30"), 1.2)
+        if f:
+            c.disc(cx - 1.5, cy, 1.5, hexc("d8e0e8"), 0.6)
+            c.disc(cx + 2.5, cy, 1.5, hexc("d8e0e8"), 0.6)
+            c.line((cx - 0.2, cy - 0.3), (cx + 1, cy - 0.3), hexc("c8c8c8"), 0.3)
+            if b.mood != "dead":
+                c.px(cx - 1.5, cy + 0.3, hexc("e8d040"))
+                c.px(cx + 2.5, cy + 0.3, hexc("e8d040"))
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 10, hexc("6a4a2e"), w=1.2)
+        c.rect(tip[0] - 5, tip[1] - 2, tip[0] + 5, tip[1] + 3, hexc("5a3a24"))
+        c.rect(tip[0] - 4.5, tip[1] - 1.5, tip[0] + 4.5, tip[1] + 2.5, hexc("c02a30"))
+        c.rect(tip[0] - 3, tip[1] - 0.2, tip[0] + 3, tip[1] + 0.6, hexc("f0d0d0"))
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=14 / 6, sleeve=robe, skin=skin, hand_col=skin, legs=("skirt", robe, 3),
+                shoes=None, wide=1, headroom=7, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
 NPCS = {"concierge": concierge}
+
+
+def the_great_file():
+    """The Archive's boss: the Clerk's guardian, a paper golem folded from an entire filing room."""
+    spec = paper_golem()
+    spec["k"] = 13 / 6
+    spec["headroom"] = max(spec.get("headroom", 0), 4)
+    return spec
 
 
 ENEMIES = {
@@ -2782,6 +3207,7 @@ ENEMIES = {
     "gordon_reach_truck": gordon_reach_truck,
     "topiary_hound": topiary_hound, "lake_toad": lake_toad, "scarecrow": scarecrow, "marsh_wisp": marsh_wisp,
     "groundskeeper": groundskeeper, "chapel_bell": chapel_bell, "topiary_dragon": topiary_dragon,
+    "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records, "the_great_file": the_great_file,
 }
 
 

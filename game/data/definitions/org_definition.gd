@@ -72,6 +72,11 @@ const DEFAULT_BIOME := "res://data/biomes/sewers.tres"
 ## Finding the floor's story prop banks a box of this tier (LootBox.Tier) on every contestant (-1: off).
 ## Playtest 3: Hollowmere reached floor 3 with almost no items; every floor's story beat now pays one.
 @export_range(-1, 3) var story_box: int = -1
+## Form 7B (Contracts): contract objectives per floor (0: off), each paying this much gold per
+## contestant at the stairs (plus per_depth per floor down); the whole form filed adds a Silver box.
+@export_range(0, 4) var contracts: int = 0
+@export var contract_pay: int = 0
+@export var contract_pay_per_depth: int = 0
 
 @export_group("Meta")
 ## Series format (GAME_DESIGN §3): "season" (roguelike, permadeath) is the only one built; "campaign"
@@ -181,6 +186,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: darkness %.2f is outside [0, 0.9] (players must always see something)" % [who, darkness])
 	if elite_chance < 0.0 or elite_chance > 1.0:
 		errors.append("%s: elite_chance must be a probability" % who)
+	if contracts > 0 and contract_pay <= 0:
+		errors.append("%s: contracts need a contract_pay" % who)
 	if critics_ambushes < 0 or clean_exit_xp < 0.0 or clean_exit_xp > 1.0:
 		errors.append("%s: critics_ambushes must be >= 0 and clean_exit_xp in [0, 1]" % who)
 	if alarm_radius < 0.0 or unseen_bonus < 0.0 or melee_ambush < 1.0 or ranged_ambush < 1.0:

@@ -39,6 +39,10 @@ static func rows(org: OrgDefinition, run: RunState, ambushes: int, clock_left: f
 		var found := run.story_found.has(run.depth)
 		out.append(_row("The Story Lead", "Find this floor's story item: every contestant gets a %s box." % LootBox.SHORT[org.story_box],
 			"Found" if found else "Still out there", DONE if found else ON_TRACK))
+	for c in Contracts.current:
+		var ok := Contracts.met(c, Contracts.counters)
+		out.append(_row("Form 7B: %s" % c.title, "%s Pays %d gold to every contestant at the stairs; file the whole form for a Silver box." % [c.text, Contracts.pay],
+			Contracts.progress(c, Contracts.counters), (ON_TRACK if c.at_most else DONE) if ok else (BLOWN if c.at_most else ON_TRACK)))
 	if express_fraction > 0.0:
 		var need := clock_duration * express_fraction
 		var status := "No award on the finale" if final else ("%s to make the cut" % StrikeClock.format(clock_left - need) if clock_left >= need else "Missed this floor")

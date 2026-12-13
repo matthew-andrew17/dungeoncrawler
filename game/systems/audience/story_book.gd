@@ -31,7 +31,7 @@ const RERUN_REWARD := 0.25
 const MAX_RERUN := 5
 ## Code-drawn cast portraits (CastPortrait) a cast member can name as "look" instead of a "sprite".
 const PORTRAIT_LOOKS: Array[String] = ["corporate_bro", "system_ai", "auteur", "missing_poster", "contestant", "intern", "solicitor",
-	"cousin", "temp", "facilities"]
+	"cousin", "temp", "facilities", "commissioner", "inspector"]
 ## Costumes a chapter's story character can wear on the floor (StoryNpc.OUTFITS).
 const NPC_OUTFITS: Array[String] = ["intern"]
 ## The System AI can butt into any season's dialogue, cast list or not (it runs every floor).

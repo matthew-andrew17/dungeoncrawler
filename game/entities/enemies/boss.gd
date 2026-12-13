@@ -17,6 +17,8 @@ const SHOUTS := {
 	&"regional_manager": {&"slam": "PERFORMANCE REVIEW!", &"charge": "DEADLINE!", &"line": "CC: EVERYONE!"},
 	&"vp_of_synergy": {&"slam": "RESTRUCTURE!", &"charge": "PIVOT!", &"cleave": "RIGHT-SIZING!", &"barrage": "ACTION ITEMS!"},
 	&"lady_hollowmere": {&"slam": "FOR YOUR CONSIDERATION!", &"charge": "MY CLOSE-UP!", &"cleave": "A SWOON!", &"barrage": "BOUQUETS, PLEASE!"},
+	&"clerk_of_records": {&"slam": "APPROVED!", &"line": "DENIED!", &"charge": "FILED!"},
+	&"the_great_file": {&"slam": "SEE ATTACHED!", &"line": "PLEASE FIND ENCLOSED!", &"charge": "URGENT!"},
 	&"ossuary_curator": {&"slam": "DO NOT TOUCH THE EXHIBITS!", &"charge": "CLOSING TIME!", &"line": "FLASH PHOTOGRAPHY!"},
 }
 
@@ -262,6 +264,14 @@ func _cooldown_after_attack() -> float:
 
 func _end_attack() -> void:
 	super()
+	# A stamping boss (pool_slow, the Clerk of Records) leaves its mark: a sticky patch that slows.
+	if _move == Move.SLAM and definition.pool_slow > 0.0:
+		var mark := _make_spec()
+		mark.amount *= 0.1
+		mark.knockback = 0.0
+		mark.status = {"slow": definition.pool_slow, "slow_time": 1.0}
+		SkillZone.ground_layer(get_parent()).add_child(SkillZone.new().setup(Faction.ENEMY, global_position, PackedVector2Array(),
+			SLAM_RADIUS * 0.7, 3.5, 0.6, mark, definition.color.darkened(0.3)))
 	if _move == Move.SLAM and phase == 2:
 		_volley()
 

@@ -83,6 +83,7 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 		guild.ledger = run.checkpoint["guild"]
 	var left := float(run.checkpoint.get("timer_left", -1.0))
 	clock = StrikeClock.new(org.strike_time(plan.depth), left)
+	Contracts.start_floor(org, plan.floor_seed, plan.depth)
 
 
 func _ready() -> void:
@@ -92,7 +93,9 @@ func _ready() -> void:
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.player_died.connect(func(_p: Node) -> void: run.add_stat("deaths"))
 	EventBus.bailout_used.connect(func(_p: Node) -> void: run.add_stat("bailouts_used"))
-	EventBus.potion_used.connect(func(_p: Node) -> void: run.add_stat("potions_used"))
+	EventBus.potion_used.connect(func(_p: Node) -> void:
+		run.add_stat("potions_used")
+		_count("potions"))
 	EventBus.finisher_used.connect(func(_p: Node, _k: int) -> void: run.add_stat("finishers"))
 	EventBus.item_found.connect(func(_p: Node, _item: Item, result: String) -> void:
 		if result != "full":
@@ -101,6 +104,7 @@ func _ready() -> void:
 		if kind == Pickup.GOLD:
 			run.add_stat("gold", amount))
 	EventBus.prop_broken.connect(func(_kind: StringName, pos: Vector2) -> void:
+		_count("props")
 		(run.checkpoint.broken as Array).append(FloorBuilder.prop_key(map.world_to_cell(pos))))
 	EventBus.secret_found.connect(func(key: String, _pos: Vector2) -> void:
 		(run.checkpoint.broken as Array).append(key)
@@ -142,6 +146,8 @@ func _physics_process(delta: float) -> void:
 		return
 	run.elapsed += delta
 	_floor_time += delta
+	if not Contracts.current.is_empty():
+		Contracts.counters["clock_left"] = int(clock.left)
 	for w in clock.tick(delta):
 		EventBus.strike_warning.emit(w)
 		EventBus.announcer_line.emit(STRIKE_LINES.get(w, ""))
@@ -262,6 +268,7 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 		return
 	run.add_stat("kills")
 	_floor_kills += 1
+	_count("kills")
 	if enemy.spawn_key != "":
 		(run.checkpoint.dead as Array).append(enemy.spawn_key)
 	if enemy is Boss:
@@ -272,10 +279,12 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 func _on_damage_dealt(target: Node, result: DamageResult, source: Node) -> void:
 	if result.is_ambush and source is PlayerCharacter and target is EnemyBase:
 		floor_ambushes += 1
+		_count("ambushes")
 	if not (target is PlayerCharacter):
 		return
 	run.add_stat("damage_taken", result.amount)
 	_floor_damage += result.amount
+	_count("damage", result.amount)
 	_last_hit_by[target] = _describe(source)
 
 
@@ -303,6 +312,32 @@ func _describe(source: Node) -> String:
 	if source is EnemyBase:
 		return (source as EnemyBase).definition.display_name
 	return "the set (a falling rig or a Liability Waiver Plate)"
+
+
+func _count(counter: String, amount: int = 1) -> void:
+	Contracts.counters[counter] = int(Contracts.counters.get(counter, 0)) + amount
+
+
+## Form 7B at the stairs: each contract met pays every contestant; the whole form adds a Silver box.
+func _file_contracts() -> void:
+	if Contracts.current.is_empty():
+		return
+	Contracts.counters["clock_left"] = int(clock.left)
+	var done := Contracts.filed(Contracts.counters)
+	run.add_stat("contracts_filed", done)
+	if done > 0:
+		for p in PlayerRegistry.get_players():
+			(p as PlayerCharacter).gold += Contracts.pay * done
+		run.add_stat("gold", Contracts.pay * done * PlayerRegistry.count())
+	var total := Contracts.current.size()
+	if done == total and not run.is_final_floor():
+		for p in PlayerRegistry.get_alive_players():
+			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.SILVER, "Form 7B filed in full")
+		EventBus.announcer_line.emit("Form 7B: %d of %d contracts filed. Payment of %d gold each has been approved, and a box, which has also been approved." % [done, total, Contracts.pay * done])
+	elif done > 0:
+		EventBus.announcer_line.emit("Form 7B: %d of %d contracts filed. %d gold each. The rest has been returned to sender." % [done, total, Contracts.pay * done])
+	else:
+		EventBus.announcer_line.emit("Form 7B: nothing filed. The form has been stamped INCOMPLETE and placed in a drawer.")
 
 
 func max_level() -> int:
@@ -333,6 +368,7 @@ func _on_stairs_used(used_depth: int) -> void:
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Express Delivery (%s to spare)" % StrikeClock.format(clock.left))
 		run.add_stat("express_boxes")
 		EventBus.announcer_line.emit("Express Delivery: floor done with %s on the clock. Chad loves pace. Pace has been rewarded with a box." % StrikeClock.format(clock.left))
+	_file_contracts()
 	run.floor_log.append(entry)
 	print("[bench] depth=%d time=%.1fs damage_taken=%d kills=%d level=%d potions_used=%d gold_earned=%d" % [used_depth,
 		_floor_time, _floor_damage, _floor_kills, entry.level, int(run.stats.potions_used), int(run.stats.get("gold", 0))])
