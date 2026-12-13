@@ -932,6 +932,8 @@ def main() -> None:
     write_meta(sheets, tilesets, props, loot)
     import fx_art
     fx_art.build(SPRITES)
+    import roof_art
+    roof_art.build(TILES)
 
     import title_art  # last: it reads the sheets and tiles written above
     title_art.build()

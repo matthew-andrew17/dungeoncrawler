@@ -52,6 +52,8 @@ const FEAR_TIME := 2.5
 const BOSS_STUN_SCALE := 0.5
 const FEAR_SPEED := 1.15
 
+## Standing frozen in light (freeze_in_light) since the last frame.
+var _light_frozen := false
 var definition: EnemyDefinition
 var world: Node2D
 var map: ArenaMap
@@ -364,6 +366,15 @@ func _physics_process(delta: float) -> void:
 			sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
 		_redraw_if_needed()
 		return
+	if _frozen_by_light():
+		velocity = _tick_knockback(delta)
+		move_and_slide()
+		if sprite:
+			sprite.set_facing(facing)
+			sprite.show_progress(&"idle", 0.0)
+			sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
+		_redraw_if_needed()
+		return
 	_acquire_target()
 	_aura_timer -= delta
 	if _aura_timer <= 0.0:
@@ -569,6 +580,23 @@ func _steer_to(goal: Vector2, delta: float) -> Vector2:
 		_path_index += 1
 	var next := _path[_path_index] if _path_index < _path.size() else goal
 	return (next - global_position).normalized() * speed
+
+
+## The Topiary Hound's statue game (EnemyDefinition.freeze_in_light): in bright light it stops dead,
+## dropping any wind-up or swing, and it rustles when it can move again.
+func _frozen_by_light() -> bool:
+	if definition == null or definition.freeze_in_light <= 0.0 or LightMap.current == null or LightMap.current.darkness <= 0.0:
+		return false
+	var frozen := LightMap.light_at_world(global_position) >= definition.freeze_in_light
+	if frozen and not _light_frozen:
+		if ai == AI.ATTACK:
+			_end_attack()
+		if ai == AI.TELEGRAPH or ai == AI.ATTACK:
+			_set_ai(AI.RECOVER)
+	elif not frozen and _light_frozen and fog_visibility > 0.5:
+		get_parent().add_child(FloatingText.new().setup(global_position + Vector2(0, -14), "rustle", Color(0.55, 0.8, 0.5), 6, 0.6))
+	_light_frozen = frozen
+	return frozen
 
 
 func _on_died() -> void:
