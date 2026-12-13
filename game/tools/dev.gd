@@ -46,6 +46,9 @@ const SMOKE_SUITES := {
 	# The Bureau: Form 7B contracts on every floor, the Archive's silverfish, inkblots and shredders.
 	"bureau": [["--smoke-test", "--seed=9", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2"],
+	# Campaign step C3: a hand-built 128x128 CampaignMap on the Grounds set, cleared and left by its exit.
+	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=test_grounds"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
 ## bots never touch. Same format as SMOKE_SUITES.
