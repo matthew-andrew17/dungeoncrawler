@@ -60,6 +60,17 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## under the office, the ossuary under the manor. An exit leads toward the next floor's set, so
 ## leaving the sewers for the office is a way UP (StoryBook.exit_goes_up; playtest 2026-12-07).
 @export_range(-5, 5) var elevation: int = 0
+## Outdoor sets (`wilds`): clumps of tall grass per 100 open cells. Tall grass is soft cover: it
+## blocks sight (yours and the enemies') but not movement; enemies right next to you still see you.
+@export_range(0.0, 5.0) var soft_cover: float = 0.0
+## Outdoor sets (`wilds`): small roofed buildings per floor (FloorPlan.buildings). The roof hides the
+## inside until a player walks in through the door.
+@export_range(0, 4) var buildings: int = 0
+## The roof's look (Roof.STYLES).
+@export_enum("slate", "thatch", "tin") var roof_style: String = "slate"
+## Ambient light on this set, overriding the show's darkness (LightMap): -1 = the show's own,
+## 0 = full daylight, 0.3 = dusk, 0.6 = night. Outdoor sets pick their time of day here.
+@export_range(-1.0, 0.9) var ambient_darkness: float = -1.0
 
 @export_group("Encounters")
 ## Enemy kind -> EnemyDefinition (its budget_cost is what packs spend).
@@ -158,6 +169,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: lamp_style '%s' is not work_light or a SpriteMeta.PROPS sprite" % [id, lamp_style])
 	if not LAYOUT_STYLES.has(layout_style):
 		errors.append("%s: unknown layout_style '%s'" % [id, layout_style])
+	if (soft_cover > 0.0 or buildings > 0) and layout_style != "wilds":
+		errors.append("%s: soft_cover and buildings are for the wilds layout" % id)
+	if not ["slate", "thatch", "tin"].has(roof_style):
+		errors.append("%s: unknown roof_style '%s'" % [id, roof_style])
 	for s in exit_styles:
 		if not EXIT_STYLES.has(s):
 			errors.append("%s: unknown exit style '%s'" % [id, s])
@@ -172,3 +187,10 @@ func validate() -> PackedStringArray:
 		if boss.behavior != &"boss":
 			errors.append("%s: boss %s must use the 'boss' behavior" % [id, boss.id])
 	return errors
+
+
+## How dark this set's floors are (LightMap): its own ambient light, or the show's darkness.
+func darkness_for(org: OrgDefinition) -> float:
+	if ambient_darkness >= 0.0:
+		return ambient_darkness
+	return org.darkness if org else 0.0

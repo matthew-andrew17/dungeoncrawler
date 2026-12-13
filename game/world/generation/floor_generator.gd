@@ -57,6 +57,8 @@ const CAVE_COLUMNS := 0.04
 const WILDS_GROWTH: Array[float] = [0.95, 0.85, 0.7, 0.55, 0.4, 0.25]
 const WILDS_TREES := 0.07
 const WILDS_PONDS_PER_100 := 0.9
+## A wilds building's inside, in cells (width and height are picked from these).
+const HUT_SIZES: Array[Vector2i] = [Vector2i(4, 3), Vector2i(5, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(3, 4)]
 ## Dungeon rooms (_roughen_rooms): chance per corner of a shaped cut (up to this many cells), per
 ## side of the wall stepping in, and per side of an alcove.
 const ROUGH_CORNER_CHANCE := 0.8
@@ -742,6 +744,17 @@ func _grow_wilds() -> void:
 				if not grown.has(c + Vector2i(dx, dy)) or _cell_at(c + Vector2i(dx, dy)) != FLOOR:
 					return false
 		return true
+	# Open ground for buildings and grass: the grown land plus plain combat clearings.
+	var ground := grown.duplicate()
+	for room: Dictionary in _plan.rooms:
+		if room.role != "combat" or room.get("hidden", false):
+			continue
+		var r: Rect2i = room.rect
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				if _cell_at(Vector2i(x, y)) == FLOOR:
+					ground[Vector2i(x, y)] = true
+	_build_huts(ground, grown)
 	var cells: Array = grown.keys()
 	cells.sort()
 	var ponds := roundi(cells.size() * WILDS_PONDS_PER_100 / 100.0)
@@ -759,6 +772,106 @@ func _grow_wilds() -> void:
 	for c: Vector2i in cells:
 		if _cell_at(c) == FLOOR and _open_neighbours(c, true) == 8 and deep.call(c, 1) and _rng.randf() < WILDS_TREES:
 			_set_cell(c, WALL)
+	_sow_cover(ground)
+
+
+## Wilds: small buildings stand in the open ground between clearings (never in a room, so packs, the
+## start and the stairs stay outside). Each is a one-cell wall ring with a two-cell door, set in open
+## ground with two cells of grass all round so it never closes a path. Inside: a crate, no enemies
+## (packs skip it). The roof (Roof) hides the inside until a player walks in. Own hashed RNG.
+func _build_huts(ground: Dictionary, grown: Dictionary) -> void:
+	if biome.buildings <= 0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:huts" % _rng.seed)
+	var cells: Array = ground.keys()
+	cells.sort()
+	var tries := 0
+	while _plan.buildings.size() < biome.buildings and tries < 80 and not cells.is_empty():
+		tries += 1
+		var size: Vector2i = HUT_SIZES[rng.randi_range(0, HUT_SIZES.size() - 1)]
+		var at: Vector2i = cells[rng.randi_range(0, cells.size() - 1)]
+		var inside := Rect2i(at, size)
+		var ring := inside.grow(1)
+		var fits := true
+		var area := ring.grow(2)
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				var c := Vector2i(x, y)
+				if not ground.has(c) or _cell_at(c) != FLOOR or _occupied.has(c):
+					fits = false
+					break
+			if not fits:
+				break
+		if not fits:
+			continue
+		var walls: Array[Vector2i] = []
+		for y in range(ring.position.y, ring.end.y):
+			for x in range(ring.position.x, ring.end.x):
+				var c := Vector2i(x, y)
+				if not inside.has_point(c):
+					walls.append(c)
+		# The door: two cells in the middle of a long side, or one in a short side.
+		var side := rng.randi_range(0, 3)
+		var horizontal := side < 2
+		var span := size.x if horizontal else size.y
+		var wide := 2 if span >= 4 else 1
+		var along := (span - wide) / 2
+		var door: Array[Vector2i] = []
+		for i in wide:
+			match side:
+				0: door.append(Vector2i(inside.position.x + along + i, ring.position.y))
+				1: door.append(Vector2i(inside.position.x + along + i, ring.end.y - 1))
+				2: door.append(Vector2i(ring.position.x, inside.position.y + along + i))
+				_: door.append(Vector2i(ring.end.x - 1, inside.position.y + along + i))
+		for c in walls:
+			if not door.has(c):
+				_set_cell(c, WALL)
+		for c in door:
+			walls.erase(c)
+		# Nothing grows against it: no trees, ponds or grass round the walls and the door.
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				grown.erase(Vector2i(x, y))
+				ground.erase(Vector2i(x, y))
+		var crate := Vector2i(inside.position.x + rng.randi_range(0, size.x - 1), inside.position.y + rng.randi_range(0, size.y - 1))
+		_add_prop(&"crate", crate)
+		for y in range(ring.position.y, ring.end.y):
+			for x in range(ring.position.x, ring.end.x):
+				_occupied[Vector2i(x, y)] = true
+		_plan.buildings.append({"rect": inside, "walls": walls, "door": door})
+
+
+## Wilds: clumps of tall grass (soft cover) in the open ground, never on a room's floor (start,
+## stairs, safe rooms and packs' clearings stay clear) or against a building. Own hashed RNG.
+func _sow_cover(ground: Dictionary) -> void:
+	if biome.soft_cover <= 0.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:grass" % _rng.seed)
+	var cells: Array = ground.keys()
+	cells.sort()
+	var clumps := roundi(cells.size() * biome.soft_cover / 100.0)
+	var taken := {}
+	var tries := 0
+	while clumps > 0 and tries < clumps * 6 + 20 and not cells.is_empty():
+		tries += 1
+		var c: Vector2i = cells[rng.randi_range(0, cells.size() - 1)]
+		if taken.has(c) or _cell_at(c) != FLOOR:
+			continue
+		clumps -= 1
+		var r := rng.randi_range(1, 2)
+		for dy in range(-r, r + 1):
+			for dx in range(-r - 1, r + 2):
+				var g := c + Vector2i(dx, dy)
+				if absf(dx) * 0.75 + absf(dy) > r + rng.randf() * 0.6:
+					continue
+				if ground.has(g) and _cell_at(g) == FLOOR and not _occupied.has(g) and not taken.has(g):
+					taken[g] = true
+	var out: Array = taken.keys()
+	out.sort()
+	for g: Vector2i in out:
+		_plan.cover.append(g)
 
 ## Dungeon floors: rooms lose their rectangle. Corners are cut at an angle, short stretches of wall
 ## step in, and alcoves bulge out into the rock. Only plain floor in the room's outer band changes

@@ -509,3 +509,41 @@ func test_safe_rooms_are_furnished_clear_of_doors_and_staff() -> void:
 		again.with_guild = true
 		assert_eq(str(again.generate(3, 301).furniture), str(gen.generate(3, 301).furniture), "%s: deterministic" % id)
 	assert_true(furnished > rooms * 0.8, "most safe rooms get three or more pieces (%d of %d)" % [furnished, rooms])
+
+
+## Outdoor extras (wilds): tall grass on open floor, roofed buildings with a wall ring, one door and
+## no enemies inside; other layouts get neither.
+func test_wilds_grow_grass_and_buildings() -> void:
+	var grounds := load("res://data/biomes/grounds.tres") as BiomeDefinition
+	var gen := FloorGenerator.new(grounds)
+	var huts := 0
+	var grass := 0
+	for s in 30:
+		var plan := gen.generate(1 + s % 5, s)
+		assert_eq(gen.last_errors, PackedStringArray(), "grounds seed %d" % s)
+		var lay := plan.layout()
+		grass += plan.cover.size()
+		for c in plan.cover:
+			assert_true(lay.is_walkable(c), "seed %d: grass %s on open floor" % [s, c])
+		var enemies := {}
+		for pack in plan.packs:
+			for e: Dictionary in pack.enemies:
+				enemies[e.cell] = true
+		for b: Dictionary in plan.buildings:
+			huts += 1
+			var inside: Rect2i = b.rect
+			assert_true((b.door as Array).size() >= 1, "seed %d: building has a door" % s)
+			for c: Vector2i in b.walls:
+				assert_true(lay.is_wall(c), "seed %d: building wall %s" % [s, c])
+			for c: Vector2i in b.door:
+				assert_true(lay.is_walkable(c), "seed %d: building door %s open" % [s, c])
+			for y in range(inside.position.y, inside.end.y):
+				for x in range(inside.position.x, inside.end.x):
+					assert_true(lay.is_walkable(Vector2i(x, y)), "seed %d: building floor" % s)
+					assert_false(enemies.has(Vector2i(x, y)), "seed %d: no enemy inside a building" % s)
+		var again := gen.generate(1 + s % 5, s)
+		assert_eq(again.cover, plan.cover, "seed %d: grass is deterministic" % s)
+	assert_true(huts >= 15, "buildings appear on most outdoor floors (%d in 30)" % huts)
+	assert_true(grass >= 30 * 40, "outdoor floors have tall grass (%d cells in 30)" % grass)
+	var sewers := FloorGenerator.new(load("res://data/biomes/sewers.tres") as BiomeDefinition).generate(2, 3)
+	assert_true(sewers.cover.is_empty() and sewers.buildings.is_empty(), "indoor sets grow no grass or buildings")

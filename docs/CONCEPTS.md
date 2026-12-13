@@ -91,7 +91,7 @@ the Showroom at the bottom of the freight line.
 | Docks | **Crate Mimic** | grunt | pounce | construct | A shipping crate that sat in the dark long enough to grow teeth. Waits in the stacks, then leaps onto a marked spot |
 | Docks | **Pallet Golem** | grunt | slam | construct | Stacked pallets held together by banding straps and spite; stamps a ring around itself |
 | Docks | **Kobold Dockhands** | grunt | double | flesh | The Docks' unofficial night shift: small, quick, in gangs of four, two jabs each |
-| Docks | **Rack Spider** | spitter | puddle | flesh | Nests in the top racks and spits shrink-wrap webbing that leaves a sticky pool. *Small new code:* the pool slows you |
+| Docks | **Rack Spider** | spitter | puddle | flesh | Nests in the top racks and spits shrink-wrap webbing that leaves a sticky pool. *Small new code:* the pool slows you (**built 2026-12-13:** `EnemyDefinition.pool_slow`, 40%) |
 | Docks | **Hobgoblin Foreman** | supervisor | cleave | flesh | Whistle, clipboard, a wide swing. His kobolds break and run when he falls (existing morale) |
 | Docks | **The Packing Station** | hr_rep | generator, lob | construct | Packs the fallen into crates that burst open as Crate Mimics |
 | Showroom | **Flat-Pack Golem** | grunt | spin | construct | Assembled from the wrong instructions; its loose shelf-arms whirl after you |

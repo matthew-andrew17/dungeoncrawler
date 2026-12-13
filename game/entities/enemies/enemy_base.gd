@@ -28,6 +28,8 @@ const SEARCH_TIME := 6.0
 const SEARCH_NOTICE_FACTOR := 1.5
 const SEARCH_SPEED_FACTOR := 0.8
 const SIGHT_MASK := Layers.WORLD | Layers.SIGHT
+## Tall grass hides you from enemies farther away than this (pixels); closer, they see through it.
+const COVER_SEE_RANGE := 64.0
 ## A death is never quite silent: unaware enemies this close that can see the spot (or are right
 ## next to it) go and look, even after a silent kill. They don't wake; they search.
 const INVESTIGATE_RADIUS := 160.0
@@ -259,7 +261,12 @@ func alert(propagate: bool = true) -> void:
 
 
 func can_see(point: Vector2) -> bool:
-	return map == null or map.has_line_of_sight(global_position + EYE_HEIGHT, point + EYE_HEIGHT, 0.0, SIGHT_MASK)
+	if map == null:
+		return true
+	var mask := SIGHT_MASK
+	if global_position.distance_to(point) > COVER_SEE_RANGE:
+		mask |= Layers.COVER
+	return map.has_line_of_sight(global_position + EYE_HEIGHT, point + EYE_HEIGHT, 0.0, mask)
 
 
 func _on_noise(position_: Vector2, radius: float, source: Node) -> void:
