@@ -27,6 +27,7 @@ budget_cost = 2
 behavior = &"spitter"
 family = &"wildlife"
 attack_style = &"puddle"
+pool_slow = 0.4
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

@@ -83,6 +83,8 @@ const STYLE_TEXT := {
 @export var opener_telegraph: float = -1.0
 ## Lies hidden in the floor until it notices someone, then climbs out (grunts only).
 @export var buried: bool = false
+## Puddle spitters only: how much a step in the pool slows you (0 = no slow, at most 0.6).
+@export_range(0.0, 0.6) var pool_slow: float = 0.0
 
 @export_group("Drops")
 @export var gold_min: int = 1
@@ -137,6 +139,8 @@ func attack_text() -> String:
 		text += " Raises corpses as ghouls."
 	if buried:
 		text += " Lies buried until you're close enough to regret it."
+	if pool_slow > 0.0:
+		text += " The pool is sticky: it slows you down."
 	if opener_telegraph >= 0.0 and opener_telegraph < telegraph_time:
 		text += " The first strike comes fast."
 	if damage_type != &"physical":
@@ -174,6 +178,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: opener_telegraph must be -1 (off) or >= 0, and bosses don't ambush" % who)
 	if not DAMAGE_TYPE_NAMES.has(damage_type):
 		errors.append("%s: unknown damage_type '%s'" % [who, damage_type])
+	if pool_slow > 0.0 and (style() != &"puddle" or pool_slow > 0.6):
+		errors.append("%s: pool_slow is for puddle spitters, at most 0.6" % who)
 	if buried and behavior != &"grunt":
 		errors.append("%s: only grunts can be buried" % who)
 	if damage < 0.0 or armor < 0.0 or attack_cooldown < 0.0:

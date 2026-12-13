@@ -114,6 +114,8 @@ func _begin_attack() -> void:
 			if style() == &"puddle":
 				var pool := _make_spec()
 				pool.amount *= PUDDLE_DAMAGE
+				if definition.pool_slow > 0.0:
+					pool.status = {"slow": definition.pool_slow, "slow_time": PUDDLE_TICK + 0.4}
 				glob.puddle_time = PUDDLE_TIME
 				glob.puddle_tick = PUDDLE_TICK
 				glob.puddle_spec = pool

@@ -241,6 +241,20 @@ func unseal_near(opened: Array[Vector2i]) -> void:
 	_refresh_grid()
 
 
+## Tall grass (SoftCover): sight stops at it, though the grass itself can be seen.
+func add_soft_cover(cells: Array[Vector2i]) -> void:
+	for c in cells:
+		grid.set_opaque(c, true)
+	_refresh_grid()
+
+
+## A building's roof closed or opened (Roof): its inside is hidden until someone walks in.
+func set_cells_sealed(cells: Array[Vector2i], sealed: bool) -> void:
+	for c in cells:
+		grid.set_sealed(c, sealed)
+	_refresh_grid()
+
+
 ## A door opened or closed: sight through the cell changes at once.
 func set_cell_opaque(cell: Vector2i, opaque: bool) -> void:
 	if grid.is_opaque(cell) == opaque:

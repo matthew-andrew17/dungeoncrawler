@@ -58,6 +58,10 @@ var props: Array[Dictionary] = []
 ## Safe-room furniture (Green Room, Guild Hall): [{kind: StringName (a SpriteMeta.PROPS sprite), cell}].
 ## Solid and unbreakable; blocks pathing like a crate.
 var furniture: Array[Dictionary] = []
+## Tall grass (soft cover, `wilds`): floor cells that block sight but not movement.
+var cover: Array[Vector2i] = []
+## Roofed buildings (`wilds`): [{rect: Rect2i (inside), walls: Array[Vector2i], door: Array[Vector2i]}].
+var buildings: Array[Dictionary] = []
 var budget: int = 0
 var budget_spent: int = 0
 
@@ -99,6 +103,7 @@ func fingerprint() -> String:
 		parts.append("%s%s" % [p.kind, p.cell])
 	for f in furniture:
 		parts.append("%s%s" % [f.kind, f.cell])
+	parts.append(str(cover) + str(buildings))
 	return "|".join(parts)
 
 
@@ -110,6 +115,8 @@ func to_ascii() -> String:
 	var put := func(cell: Vector2i, ch: String) -> void:
 		var line := grid[cell.y]
 		grid[cell.y] = line.substr(0, cell.x) + ch + line.substr(cell.x + 1)
+	for c in cover:
+		put.call(c, '"')
 	for p in props:
 		put.call(p.cell, {&"crate": "b", &"chest": "c", &"trap": "t", &"desk": "d", &"plant": "f", &"cooler": "w", &"copier": "x"}.get(p.kind, "?"))
 	for pack in packs:
@@ -151,6 +158,14 @@ func validate() -> PackedStringArray:
 		if not blocked.has(cell) and not reach.has(cell):
 			errors.append("cell %s sealed off by props" % cell)
 			break
+	for c in cover:
+		if not lay.is_walkable(c) or lay.is_door(c):
+			errors.append("tall grass at %s is not open floor" % c)
+			break
+	for b: Dictionary in buildings:
+		for c: Vector2i in b.door:
+			if not reach.has(c):
+				errors.append("building door %s unreachable" % c)
 	var occupied := {}
 	for pack in packs:
 		for e: Dictionary in pack.enemies:

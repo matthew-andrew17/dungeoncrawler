@@ -233,8 +233,9 @@ func _ready() -> void:
 	DevTools.launch = {}
 
 	LightMap.current = null
-	if plan and org.darkness > 0.0:
-		var lights := LightMap.from_plan(plan, org.darkness)
+	var darkness := biome.darkness_for(org) if biome else org.darkness
+	if plan and darkness > 0.0:
+		var lights := LightMap.from_plan(plan, darkness)
 		lights.map = map
 		LightMap.current = lights
 		for lamp: Dictionary in lights.lamps:

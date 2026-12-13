@@ -198,3 +198,7 @@ pit_colors = PackedColorArray(0.0196, 0.0314, 0.0392, 1, 0.0706, 0.1098, 0.1294,
 exit_styles = PackedStringArray("door", "stairs")
 exit_theme = "manor"
 elevation = 0
+soft_cover = 1.4
+buildings = 2
+roof_style = "slate"
+ambient_darkness = 0.3

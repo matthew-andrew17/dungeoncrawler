@@ -58,6 +58,11 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		var decor := FloorDecor.new().setup(plan, biome.floor_decor, map)
 		decals.add_child(decor)
 		decals.move_child(decor, 0)  # under lamp pools, traps and everything else on the floor
+	if not plan.cover.is_empty():
+		var grass := biome.floor_colors[0] if not biome.floor_colors.is_empty() else Color(0.25, 0.35, 0.2)
+		decals.add_child(SoftCover.new().setup(plan.cover, map, grass))
+	for b: Dictionary in plan.buildings:
+		world.add_child(Roof.new().setup(b, map, biome.roof_style))
 
 	var stairs := Stairs.new().setup(map.cell_to_world(plan.stairs_cell), plan.depth)
 	stairs.final = not plan.boss.is_empty() and bool(plan.boss.get("finale", true))

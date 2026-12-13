@@ -16,3 +16,5 @@ const PROPS := 1 << 8
 const DOORS := 1 << 9
 ## Blocks enemy sight but not movement (a closed door).
 const SIGHT := 1 << 10
+## Tall grass (soft cover): blocks enemy sight from afar, not movement, shots or sight up close.
+const COVER := 1 << 11
