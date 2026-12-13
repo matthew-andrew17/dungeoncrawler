@@ -89,6 +89,8 @@ func _scenario() -> void:
 			await _lot()
 		"dev":
 			await _dev()
+		"campaign":
+			await _campaign()
 		_:
 			_fail("unknown scenario '%s'" % scenario)
 
@@ -1052,6 +1054,77 @@ func _dev() -> void:
 	DevTools.corpse_runs = false
 	Settings.set_value("dev_tools", false)
 	get_tree().paused = false
+
+
+## The campaign (--campaign, automated: fresh and never saved): no strike clock, a Pod checkpoints and is
+## where you wake after a death (gear on the corpse), the save round-trips, and the exit travels to the next
+## map keeping the character.
+func _campaign() -> void:
+	var c := CampaignState.current
+	var director := game.get("director") as RunDirector
+	var pc := _player()
+	_expect(c != null and director != null and director.campaign == c, "--campaign starts the campaign")
+	if c == null or director == null or pc == null:
+		return
+	_expect(RunState.current == c.run and not c.run.persist and not c.persist, "the campaign's run never writes the season save")
+	var left := director.clock.left
+	await _frames(30)
+	_expect(director.clock.left == left, "no strike clock in the campaign")
+	var pods := get_tree().get_nodes_in_group("continuity_pods")
+	_expect(pods.size() >= 2, "the map has Continuity Pods (%d)" % pods.size())
+	if pods.is_empty():
+		return
+	var pod := pods[0] as ContinuityPod
+	var pod_at := pod.cell
+	pod.use(pc)
+	await _frames(2)
+	_expect(c.pod_cell(c.map_id) == pod.cell and pod.active, "using a Pod makes it the checkpoint")
+	_expect(pc.spawn_position.distance_to(pod.global_position) < 40.0, "the party will wake at the Pod")
+	var path := "user://scenario_campaign.json"
+	_expect(c.save(path), "the campaign saves")
+	var back := CampaignState.load_from(path)
+	_expect(back != null and back.map_id == c.map_id and back.pod_cell(c.map_id) == pod.cell and back.run.players.size() == c.run.players.size(),
+		"the campaign save loads back")
+	CampaignState.delete_save(path)
+	_expect(not RunState.has_save(), "the season save is untouched")
+	var worn := pc.build.equipment.size()
+	pc.global_position += Vector2(200, 0)
+	var fell_at := pc.global_position
+	pc.health.invulnerable = false
+	pc.health.shielded = false
+	pc.health.set_current(0)
+	pc.health.died.emit()
+	await _frames(2)
+	_expect(pc.can_respawn(), "a campaign death is never the end")
+	pc.respawn()
+	await _frames(2)
+	_expect(pc.corpse != null and pc.corpse.global_position.distance_to(fell_at) < 1.0 and pc.build.equipment.size() <= worn,
+		"the corpse keeps the gear where the contestant fell")
+	_expect(pc.global_position.distance_to(pod.global_position) < 40.0, "the contestant wakes at the Pod")
+	(pc.corpse as PlayerCorpse).recover()
+	await _frames(2)
+	var level := pc.experience.level
+	var old := get_tree().current_scene
+	director._on_stairs_used(c.run.depth)
+	var guard := 0
+	while guard < 600:
+		await _frames(1)
+		guard += 1
+		var scene := get_tree().current_scene
+		if scene != old and scene and scene.get("director") != null and PlayerRegistry.count() > 0:
+			game = scene
+			break
+	await _frames(10)
+	pc = _player()
+	_expect(CampaignState.current == c and RunState.current == c.run, "the exit keeps the campaign going")
+	_expect(pc != null and pc.experience.level == level, "the character travels with its level")
+	var lit: ContinuityPod = null
+	for n in get_tree().get_nodes_in_group("continuity_pods"):
+		if (n as ContinuityPod).cell == pod_at:
+			lit = n
+	_expect(lit != null and lit.active and pc != null and pc.global_position.distance_to(lit.global_position) < 40.0,
+		"back on this map, the party starts at the last Pod, lit")
+	CampaignState.current = null
 
 
 ## Corpse runs (the Dev Tools page turned them on): a death leaves the gear on a corpse, the gown kit and the

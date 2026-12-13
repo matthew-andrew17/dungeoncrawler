@@ -69,6 +69,7 @@ const SCENARIO_SUITES := {
 	"lot": [["--scenario=lot"], 300.0, "\\[scenario\\] lot result=pass"],
 	# Options > Game: Dev tools, Reset career (in memory), launcher -> floor 3 -> Dev Tools page -> floor 4.
 	"dev": [["--scenario=dev"], 300.0, "\\[scenario\\] dev result=pass"],
+	"campaign": [["--scenario=campaign", "--campaign", "--seed=5"], 300.0, "\\[scenario\\] campaign result=pass"],
 }
 
 

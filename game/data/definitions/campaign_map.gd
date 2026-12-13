@@ -8,7 +8,8 @@ extends Resource
 ##
 ## Legend (on top of ArenaLayout's '#' wall, 'O' pillar or lone tree, '~' pit or water, '.' floor,
 ## ' ' void, '+' door, '%' cracked wall):
-##   S start (the Continuity Pod)   X map exit   B the set's boss
+##   S start                         X map exit (to next_map)   B the set's boss
+##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n story character
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep); letters within
@@ -24,7 +25,7 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCt?n"
+const MARKS := "SXB\"cCt?n*"
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -36,6 +37,8 @@ const MARKS := "SXB\"cCt?n"
 @export var depth: int = 1
 @export var level_min: int = 1
 @export var level_max: int = 1
+## The map its exit (X) leads to; empty = the end of the road for now (the exit just checkpoints).
+@export var next_map: StringName = &""
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -51,7 +54,8 @@ func source_rows() -> PackedStringArray:
 
 
 ## Builds the FloorPlan. `floor_seed` only feeds the plan's seed field (the map itself never changes).
-func to_plan(floor_seed: int = 0) -> FloorPlan:
+## `spawn_at` (a Pod's cell) moves the start next to that Pod (CampaignState.pod_cell).
+func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> FloorPlan:
 	var plan := FloorPlan.new()
 	plan.biome_id = biome
 	plan.depth = depth
@@ -85,6 +89,8 @@ func to_plan(floor_seed: int = 0) -> FloorPlan:
 					plan.story_cell = cell
 				"n":
 					plan.npc_cell = cell
+				"*":
+					plan.pods.append(cell)
 				_:
 					if PROP_LEGEND.has(ch):
 						plan.props.append({"kind": PROP_LEGEND[ch], "cell": cell})
@@ -99,6 +105,8 @@ func to_plan(floor_seed: int = 0) -> FloorPlan:
 			out += ArenaLayout.FLOOR
 		rows.append(out)
 	plan.rows = rows
+	if spawn_at.x >= 0:
+		_move_start(plan, spawn_at)
 	_chunk_rooms(plan)
 	_group_packs(plan, fighters)
 	return plan
@@ -135,6 +143,30 @@ func validate() -> PackedStringArray:
 	for e in to_plan().validate():
 		errors.append("%s: %s" % [id, e])
 	return errors
+
+
+## Wakes the party beside a Pod instead of at S: the nearest free floor cell to it.
+func _move_start(plan: FloorPlan, near: Vector2i) -> void:
+	var lay := ArenaLayout.new(plan.rows)
+	var taken := {}
+	for p: Dictionary in plan.props:
+		taken[p.cell] = true
+	for c in plan.pods:
+		taken[c] = true
+	for r in 4:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var c := near + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == r and lay.is_walkable(c) and not taken.has(c) and c != plan.stairs_cell:
+					_set_char(plan, plan.start_cell, ArenaLayout.FLOOR)
+					_set_char(plan, c, ArenaLayout.SPAWN)
+					plan.start_cell = c
+					return
+
+
+static func _set_char(plan: FloorPlan, cell: Vector2i, ch: String) -> void:
+	var row := plan.rows[cell.y]
+	plan.rows[cell.y] = row.substr(0, cell.x) + ch + row.substr(cell.x + 1)
 
 
 ## One room per CHUNK x CHUNK area with enough floor; the start's and the exit's areas are tagged.

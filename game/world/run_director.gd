@@ -36,6 +36,9 @@ var world: Node2D
 var effects_root: Node2D
 var fog: FogOfWar
 var clock: StrikeClock
+## The campaign being played (CampaignState.current), or null in a roguelike season: no strike clock, no
+## season bonuses, Pods checkpoint and the exit travels to the next map.
+var campaign: CampaignState
 var boss: Boss
 var green_room: GreenRoom
 var ended := false
@@ -81,6 +84,7 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 		if not run.checkpoint.get("guild", null) is Dictionary:
 			run.checkpoint["guild"] = {}
 		guild.ledger = run.checkpoint["guild"]
+	campaign = CampaignState.current
 	var left := float(run.checkpoint.get("timer_left", -1.0))
 	clock = StrikeClock.new(org.strike_time(plan.depth), left)
 	Contracts.start_floor(org, plan.floor_seed, plan.depth)
@@ -88,6 +92,7 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 
 func _ready() -> void:
 	name = "RunDirector"
+	EventBus.pod_used.connect(_on_pod_used)
 	add_to_group("run_director")
 	EventBus.entity_died.connect(_on_entity_died)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
@@ -148,11 +153,12 @@ func _physics_process(delta: float) -> void:
 	_floor_time += delta
 	if not Contracts.current.is_empty():
 		Contracts.counters["clock_left"] = int(clock.left)
-	for w in clock.tick(delta):
-		EventBus.strike_warning.emit(w)
-		EventBus.announcer_line.emit(STRIKE_LINES.get(w, ""))
-	if clock.is_overtime():
-		_tick_overtime(delta)
+	if campaign == null:
+		for w in clock.tick(delta):
+			EventBus.strike_warning.emit(w)
+			EventBus.announcer_line.emit(STRIKE_LINES.get(w, ""))
+		if clock.is_overtime():
+			_tick_overtime(delta)
 	if not bool(run.checkpoint.get("cleared", false)) and _floor_time > 0.5 and get_tree().get_nodes_in_group("enemies").is_empty():
 		_on_floor_cleared()
 	if not _casting_done and _floor_time > CASTING_DELAY:
@@ -351,6 +357,10 @@ func _on_stairs_used(used_depth: int) -> void:
 	if ended:
 		return
 	run.add_stat("floors")
+	if campaign:
+		write_players()
+		game.campaign_travel()
+		return
 	var entry := {"depth": used_depth, "time": snappedf(_floor_time, 0.1), "damage_taken": _floor_damage,
 		"kills": _floor_kills, "level": max_level(), "alerts": floor_alerts, "ambushes": floor_ambushes}
 	if StealthRules.earns_critics_choice(floor_ambushes) and not run.is_final_floor():
@@ -380,6 +390,24 @@ func _on_stairs_used(used_depth: int) -> void:
 
 
 # --- Saves ---
+
+## Campaign: a Pod becomes the checkpoint. The party is patched up, wakes here after a death, and the
+## campaign is saved (the season save is never touched).
+func _on_pod_used(_player: Node, pod: Node) -> void:
+	if campaign == null:
+		return
+	var p := pod as ContinuityPod
+	campaign.activate_pod(campaign.map_id, p.cell)
+	for node in PlayerRegistry.get_alive_players():
+		var pc := node as PlayerCharacter
+		pc.spawn_position = p.global_position + Vector2(0, 18)
+		pc.health.heal(pc.health.max_health)
+		pc.mana.fill()
+	write_players()
+	if campaign.persist and campaign.save():
+		EventBus.run_saved.emit("pod")
+	EventBus.announcer_line.emit("Continuity Pod registered. Your pattern is on file. Should you die, and you will, you'll be reprinted here.")
+
 
 func write_players() -> void:
 	for p in PlayerRegistry.get_players():

@@ -14,6 +14,11 @@ const FEE_SHARE := 0.25
 const RETRIEVAL_MIN := 10
 
 
+## Whether deaths leave corpses: always in the campaign, behind the dev flag in the roguelike seasons.
+static func active() -> bool:
+	return DevTools.corpse_runs or CampaignState.current != null
+
+
 ## The reprinting fee for dying with `gold` on you.
 static func reprint_fee(gold: int) -> int:
 	return maxi(0, floori(gold * FEE_SHARE))
