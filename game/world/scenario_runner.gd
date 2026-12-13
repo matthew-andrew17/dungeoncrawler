@@ -1305,6 +1305,22 @@ func _lot() -> void:
 		await _frames(2)
 	# The campaign is found, not offered: Dr. Vask's Vat behind the Tavern (Profile.campaign_found).
 	_expect(not p.campaign_found, "a new profile hasn't found the Vat")
+	# The back room is locked until the barman (hired above) has told you about it, one talk a season.
+	_expect(not p.vat_door_open() and is_instance_valid(hub._back_door), "the STAFF ONLY door starts locked")
+	var seasons_before := p.seasons
+	for talk in Profile.VAT_TALKS:
+		var chat := hub.barman_talk()
+		await _frames(3)
+		_expect(chat != null and chat.lines.size() == (LotHub.VAT_TALK_LINES[talk] as Array).size(), "the barman's talk %d plays" % (talk + 1))
+		if chat:
+			chat.close()
+			await _frames(2)
+		if talk < Profile.VAT_TALKS - 1:
+			_expect(hub.barman_talk() == null, "one talk about the back room a season")
+			p.seasons += 1
+	await _frames(2)
+	_expect(p.vat_door_open() and not is_instance_valid(hub._back_door), "the barman's last talk unlocks the back door")
+	p.seasons = seasons_before
 	_expect(hub.open_booth("vat") == null and p.campaign_found, "finding the Vat opens the campaign")
 	await _frames(3)
 	var vat_talk := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue

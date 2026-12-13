@@ -44,6 +44,10 @@ var tavern_order := ""
 var retirees: Array[Dictionary] = []
 ## Dr. Vask's Vat has been found in the Tavern's back room: the campaign is open (title screen too).
 var campaign_found := false
+## Talks with the Tavern's barman about the STAFF ONLY door (0..VAT_TALKS): the last one hands over the
+## key. One talk per season once a barman is hired (vat_talk_season = seasons at the last one).
+var vat_talks := 0
+var vat_talk_season := -1
 ## Orientation tips already shown (tip id -> true): each appears once per career.
 var tips_seen: Dictionary = {}
 
@@ -627,7 +631,8 @@ func to_dict() -> Dictionary:
 	return {"version": VERSION, "grandfathered": grandfathered, "notes": notes.to_dict(), "residuals": residuals,
 		"residuals_total": residuals_total, "seasons": seasons, "series": series, "ledger": ledger, "unlocks": unlocks,
 		"training": training, "starting_skill": starting_skill, "preorder": preorder, "loadout": loadout, "tavern_order": tavern_order,
-		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found}
+		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found,
+		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season}
 
 
 ## Brings older save data up to VERSION. Version 0 is the pre-M5 field_notes.json itself.
@@ -671,6 +676,8 @@ static func from_dict(data: Dictionary) -> Profile:
 		if r is Dictionary:
 			p.retirees.append(r)
 	p.campaign_found = bool(d.get("campaign_found", false))
+	p.vat_talks = clampi(int(d.get("vat_talks", 0)), 0, VAT_TALKS)
+	p.vat_talk_season = int(d.get("vat_talk_season", -1))
 	var raw_tips: Variant = d.get("tips_seen", {})
 	if raw_tips is Dictionary:
 		for id: Variant in raw_tips:
@@ -721,6 +728,37 @@ static func wipe(p_path: String = DEFAULT_PATH, legacy_path: String = LEGACY_NOT
 	FieldNotes.active = profile.notes
 	profile.save()
 	return profile
+
+
+## How many talks with the barman it takes to get the back-room key.
+const VAT_TALKS := 3
+
+
+## The STAFF ONLY door behind the Tavern: unlocked once the barman has handed over the key.
+func vat_door_open() -> bool:
+	return vat_talks >= VAT_TALKS or campaign_found
+
+
+## Why the barman has nothing new to say about the back room ("" = a talk is ready).
+func vat_talk_blocker() -> String:
+	if facility_tier(&"tavern") <= 0:
+		return "Nobody behind the bar to talk to. Hire a barman at the Help Wanted sign."
+	if vat_talks >= VAT_TALKS:
+		return "They've told you everything. Twice. The back door is open."
+	if vat_talks > 0 and seasons <= vat_talk_season:
+		return "They'll have heard more by the end of your next season."
+	return ""
+
+
+## One talk with the barman about the back room (if one is ready). Returns the talk's index (0-based),
+## or -1. Saves.
+func vat_talk() -> int:
+	if vat_talk_blocker() != "":
+		return -1
+	vat_talks += 1
+	vat_talk_season = seasons
+	save()
+	return vat_talks - 1
 
 
 func save() -> bool:

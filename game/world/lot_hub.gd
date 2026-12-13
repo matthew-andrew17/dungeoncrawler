@@ -71,6 +71,21 @@ const VAT_LINES := [
 	{"speaker": "The System AI", "text": "So that's why your seasons end the way they do. Death is cheaper. The Vat still works, though. Nobody remembered to unplug it.", "item": VASK_MEMO},
 	{"speaker": "The System AI", "text": "Grow a contestant in there and they get back up: one long road, no strike clock, Pods to wake in. Your seasons stay exactly as fatal as before."},
 ]
+## The barman's talks about the back room (Profile.vat_talks), one a season once a barman is hired; the
+## last hands over the key. "{barman}" is the barman's name.
+const VAT_TALK_LINES := [
+	[{"speaker": "{barman}", "look": "contestant", "text": "Night shift hears things. That door at the back, the one marked STAFF ONLY? It hums. Doors shouldn't hum."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Smells like pond water and pennies in there, too. Ask me again after your next season. I'll keep an ear on it."},
+		{"speaker": "The System AI", "text": "That door is none of your business. That is what STAFF ONLY means. It is right there on the door."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "Found a mug under the bar with VASK - RESEARCH on it. Old regulars say a Dr. Vask drank here. Talked about getting people back up after they died."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Then the Board shut her lab, back there behind my wall. She left in a hurry. Never came back for the mug."},
+		{"speaker": "The System AI", "text": "Dr. Vask's project was cancelled for budget reasons. Everything is cancelled for budget reasons. Have a drink."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "Here. Staff key: came with the job. I'm staff now, apparently, so it's mine to lose."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Whatever's bubbling back there, you didn't get in through me."},
+		{"speaker": "The System AI", "text": "Noted. Filed. Ignored. The back door is unlocked. Wipe your feet; it's a lab."}],
+]
+## The System AI, at the locked back door.
+const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. The barman has a key, and opinions. Staff the bar and ask."
 ## The System AI, stepping into the back room before the Vat is found.
 const BACK_ROOM_LINE := "STAFF ONLY. You read that and walked in anyway. Very contestant of you. Something in here is bubbling."
 
@@ -98,6 +113,8 @@ var _away: Dictionary = {}
 var _in_tavern := false
 var _tavern_line := 0
 var _in_back_room := false
+## The STAFF ONLY door while it's locked (a solid shutter; freed when the barman hands over the key).
+var _back_door: Node2D
 
 
 ## The deck's look, made in code (no floor generator runs here): the space_lot tiles.
@@ -442,6 +459,11 @@ func _build_back_room() -> void:
 	for d: Array in L.BACK_DECOR:
 		world.add_child(LotProp.new().setup(_feet(d[1]), d[0]))
 	world.add_child(Signpost.new().setup(_feet(L.BACK_DOOR[0] + Vector2i(-1, 2)), "STAFF ONLY", "Research. Closed. Keep out.", VAT_COLOR))
+	if not Profile.active.vat_door_open():
+		_back_door = LockedDoor.new().setup(map.cell_to_world(L.BACK_DOOR[0]), "Staff Only door", "", VAT_COLOR, func(_pc: PlayerCharacter) -> LotMenu:
+			EventBus.announcer_line.emit(LOCKED_DOOR_LINE)
+			return null)
+		world.add_child(_back_door)
 	var found := Profile.active.campaign_found
 	# Unfound, it stays off the minimap (no booth id) and says nothing from across the room.
 	var vat := _building(&"vat" if found else &"", L.VAT, "The Vat", &"vat", VAT_COLOR, _open_vat)
@@ -470,6 +492,35 @@ func discover_vat() -> StoryDialogue:
 	dialogue.tree_exited.connect(func() -> void:
 		if is_instance_valid(self) and is_inside_tree() and get_tree().get_first_node_in_group("modal_prompt") == null:
 			_open_vat(null))
+	game.add_child(dialogue)
+	return dialogue
+
+
+## The barman's next talk about the back room (Tavern menu): a dialogue; the last unlocks the door.
+## Returns the dialogue, or null when nothing new is ready (Profile.vat_talk_blocker).
+func barman_talk() -> StoryDialogue:
+	var p := Profile.active
+	var index := p.vat_talk()
+	if index < 0:
+		return null
+	var barman := "The barman"
+	for r in p.retirees:
+		if StringName(str(r.get("facility", ""))) == &"tavern":
+			barman = str(r.get("name", barman))
+			break
+	var lines: Array = []
+	for line: Dictionary in VAT_TALK_LINES[index]:
+		var l := line.duplicate()
+		l.speaker = str(l.speaker).replace("{barman}", barman)
+		lines.append(l)
+	if p.vat_door_open() and is_instance_valid(_back_door):
+		_back_door.queue_free()
+	var menu := get_tree().get_first_node_in_group("fullscreen_menu") as LotMenu
+	if menu:
+		menu.close()
+	var book := StoryBook.new()
+	book.host = "The System AI"
+	var dialogue := StoryDialogue.new().setup(book, lines, "THE HOLDING PEN", "Ask about the STAFF ONLY door (%d of %d)" % [index + 1, Profile.VAT_TALKS], TAVERN_COLOR)
 	game.add_child(dialogue)
 	return dialogue
 
@@ -818,6 +869,13 @@ func _tavern_rows() -> Array:
 		var ordered: Dictionary = MetaRules.TAVERN_MENU[StringName(p.tavern_order)]
 		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
 			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
+	if p.vat_talks < Profile.VAT_TALKS:
+		rows.append({"text": "Ask about the STAFF ONLY door", "color": VAT_COLOR,
+			"detail": "The barman hears things on the night shift. Something behind the back wall hums.",
+			"blocker": p.vat_talk_blocker(),
+			"action": func() -> String:
+				barman_talk.call_deferred()
+				return ""})
 	for id: StringName in MetaRules.TAVERN_MENU:
 		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
 		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
@@ -1293,3 +1351,34 @@ class Pointer extends Control:
 		var at_text := (p - dir * 16.0 - Vector2(w * 0.5, -3.0)).clamp(Vector2(2, 10), view - Vector2(w + 2.0, 4.0))
 		draw_string_outline(font, at_text, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, Color.BLACK)
 		draw_string(font, at_text, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## The STAFF ONLY door behind the Tavern while it is locked: a steel shutter across the doorway that
+## blocks the way (a booth: Interact has the System AI say why). Freed when the barman hands over the key.
+class LockedDoor extends LotKiosk:
+	const HEIGHT := 30.0
+	## The doorway's floor outline (its two cells, x = 55 at y and y + 1), from the first cell's centre.
+	const OUTLINE := [Vector2(0, -8), Vector2(16, 0), Vector2(-16, 16), Vector2(-32, 8)]
+
+	func _ready() -> void:
+		super._ready()
+		idle_text = ""
+		var body := StaticBody2D.new()
+		body.collision_layer = Layers.WORLD
+		body.collision_mask = 0
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = PackedVector2Array(OUTLINE)
+		body.add_child(shape)
+		add_child(body)
+
+	func _draw() -> void:
+		# The shutter: a steel slab across the door frame (the doorway's far edge), hazard stripe and a lamp.
+		var a: Vector2 = OUTLINE[2]
+		var b: Vector2 = OUTLINE[1]
+		var up := Vector2(0, -HEIGHT)
+		draw_colored_polygon(PackedVector2Array([a, b, b + up, a + up]), Color(0.27, 0.3, 0.36))
+		draw_colored_polygon(PackedVector2Array([a + up * 0.15, b + up * 0.15, b + up * 0.25, a + up * 0.25]), Color(0.95, 0.76, 0.3))
+		for i in 4:
+			var t := (i + 1) / 5.0
+			draw_line(a.lerp(b, t) + up * 0.3, a.lerp(b, t) + up * 0.95, Color(0.2, 0.22, 0.27), 1.0)
+		draw_rect(Rect2(a.lerp(b, 0.5) + up * 1.05 - Vector2(2, 2), Vector2(4, 3)), Color(1.0, 0.3, 0.35))
