@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"background_extra"
-display_name = "Background Extra (Deceased)"
-description = "Paid in craft services and residual bone dust. Lies under the set dressing in a period-accurate silence until you walk over it, then lunges on cue. Was promised a line. Did not get a line."
+display_name = "Interred Relation"
+description = "A Hollowmere of no particular importance, buried under the good flagstones and resentful about it. Lies perfectly still until you walk over it, then lunges. Was promised a plaque. Did not get a plaque."
 color = Color(0.82, 0.78, 0.66, 1)
 sprite = &"background_extra"
 body_radius = 6.0
@@ -29,6 +29,6 @@ health_orb_chance = 0.12
 xp_value = 3
 budget_cost = 1
 behavior = &"grunt"
-family = &"cast"
+family = &"household"
 creature_type = &"undead"
 attack_style = &"lunge"

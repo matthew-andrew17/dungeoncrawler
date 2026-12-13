@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"candle_acolyte"
 display_name = "Candle-Lit Acolyte"
-description = "Carries the available light, because Gravemark refuses to pay for lamps. Flings hot wax from the shadows and is easy to spot, which is the only kind thing about it."
+description = "Carries the available light, because the family considers lamps vulgar. Flings hot wax from the shadows and is easy to spot, which is the only kind thing about it."
 color = Color(0.95, 0.7, 0.35, 1)
 sprite = &"candle_acolyte"
 body_radius = 6.0
@@ -28,5 +28,5 @@ health_orb_chance = 0.18
 xp_value = 5
 budget_cost = 2
 behavior = &"spitter"
-family = &"crew"
+family = &"household"
 attack_style = &"puddle"

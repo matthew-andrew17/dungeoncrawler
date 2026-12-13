@@ -1730,6 +1730,129 @@ def scullery_maid():
 
 
 
+# ===================================================================================================
+# Hollowmere: the house's own things, and the crypt's
+# ===================================================================================================
+
+def dust_sheet_phantom():
+    """Whatever was under the dust sheet in the shut-up rooms, still wearing it: a grey-white sheet with
+    two eye holes, a hem that never touches the floor, and the good china, thrown three plates at a time."""
+    sheet, sheet_hi, sheet_lo = hexc("cfccc4"), hexc("eeece6"), hexc("8e8a84")
+    hole, china, blue = hexc("16141c"), hexc("f4f2ee"), hexc("4a6ab8")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y0 + 4, 5.5, sheet_lo, 5)
+        c.disc(cx + 0.5, b.y0 + 3.6, 5.0, sheet, 4.6)
+        c.line((cx - 2, b.y0 + 2), (cx - 3, b.y1), sheet_lo, 0.6)                     # folds
+        c.line((cx + 2, b.y0 + 3), (cx + 2.5, b.y1), sheet_hi, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.8, sheet_lo, 4.6)
+        c.disc(cx + 0.5, cy - 0.4, 4.3, sheet, 4.1)
+        c.disc(cx + 1.6, cy - 2.2, 1.6, sheet_hi, 1.0)
+        if f:
+            if b.mood == "dead":
+                c.rect(cx - 2, cy, cx, cy + 0.4, hole)
+                c.rect(cx + 2, cy, cx + 4, cy + 0.4, hole)
+            else:
+                ry = 1.6 if b.mood == "angry" else 1.2
+                c.disc(cx - 1, cy, 0.9, hole, ry)                                    # eye holes
+                c.disc(cx + 3, cy, 0.9, hole, ry)
+
+    def prop(c, b, f):
+        hx, hy = b.hand
+        c.disc(hx + 0.5, hy - 0.5, 2.0, china, 1.2)                                  # a dinner plate
+        c.disc(hx + 0.5, hy - 0.5, 1.2, blue, 0.6)
+
+    rest = dict(hand=(21, 16), back_hand=(11, 17))
+    return dict(k=7 / 6, sleeve=sheet, skin=sheet, hand_col=sheet_lo, arm_w=1.6, legs=("skirt", sheet, 3),
+                shoes=None, torso=torso, head=head, prop=prop, attack="throw", rest=rest)
+
+
+def crypt_bat():
+    """A bat from the crypt roof, big enough to have opinions: leathery wings for arms, ears taller than
+    its head, and two quick bites, no wind-up worth the name."""
+    fur, fur_lo, wing, wing_lo = hexc("4a3a40"), hexc("2c2228"), hexc("6a4a56"), hexc("3e2a34")
+    pink, eye = hexc("d07a8a"), hexc("ff5a3a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        flap = -2 if b.bob else 1
+        for side in (-1, 1):                                                         # the wings
+            x = cx + side * 2
+            c.poly([(x, b.y0 + 1), (x + side * 9, b.y0 - 2 + flap), (x + side * 8, b.y0 + 5 + flap),
+                    (x + side * 5, b.y0 + 3), (x + side * 3, b.y0 + 7)], wing if side > 0 else wing_lo)
+        c.disc(cx, b.y0 + 4, 3.6, fur_lo, 4.2)
+        c.disc(cx + 0.5, b.y0 + 3.6, 3.1, fur, 3.7)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.poly([(cx - 3, cy - 2), (cx - 2.5, cy - 7), (cx - 0.5, cy - 2)], fur_lo)     # ears
+        c.poly([(cx + 1, cy - 2), (cx + 2.5, cy - 7), (cx + 3.5, cy - 2)], fur)
+        c.disc(cx, cy, 3.2, fur_lo, 2.9)
+        c.disc(cx + 0.4, cy - 0.3, 2.7, fur, 2.4)
+        if f:
+            if b.mood == "dead":
+                c.line((cx - 1.5, cy - 0.5), (cx + 2.5, cy - 0.5), fur_lo, 0.4)
+            else:
+                c.disc(cx - 0.8, cy - 0.5, 0.7, eye)
+                c.disc(cx + 1.8, cy - 0.5, 0.7, eye)
+            c.disc(cx + 0.6, cy + 1.2, 0.8, pink, 0.5)
+            c.px(cx, cy + 2, WHITE)                                                   # fangs
+            c.px(cx + 1.3, cy + 2, WHITE)
+
+    rest = dict(hand=(20, 17), back_hand=(12, 17))
+    return dict(k=5 / 6, sleeve=wing_lo, skin=fur, hand_col=fur_lo, arm_w=1.0, legs=("trousers", fur_lo),
+                shoes=pink, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def bone_golem():
+    """Eleven generations of Hollowmeres, tidied out of their niches and stacked into one big relative:
+    a ribcage of ribcages, a skull for a head and a thighbone club. Lifts it high before it lands."""
+    bone, bone_hi, bone_lo, bone_dk = hexc("e2d8bc"), hexc("f6efda"), hexc("b0a484"), hexc("6e6450")
+    socket, glow = hexc("1a1416"), hexc("8ad0c8")
+
+    def torso(c, b, f):
+        coat(c, b, bone_dk)
+        for y in range(b.y0 + 1, b.y1, 2):
+            c.rect(b.x0, y, b.x1, y, bone)                                         # ribs
+            c.px(b.x0, y, bone_lo)
+        cx = (b.x0 + b.x1) // 2 + 1
+        c.rect(cx, b.y0, cx + 1, b.y1, bone_lo if not f else bone_hi)              # the spine / sternum
+        c.disc(b.x0, b.y0, 2.0, bone, 1.4)                                         # skull pauldrons
+        c.disc(b.x1, b.y0, 2.0, bone, 1.4)
+        if f:
+            c.px(b.x0 - 0.5, b.y0, socket)
+            c.px(b.x1 + 0.5, b.y0, socket)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, bone_lo, 4.4)
+        c.disc(cx + 0.5, cy - 0.5, 3.7, bone, 3.9)
+        c.disc(cx + 1.5, cy - 2.5, 1.5, bone_hi, 1.0)
+        if f:
+            ec = glow if b.mood == "angry" else socket
+            c.disc(cx - 1, cy, 1.1, socket)
+            c.disc(cx + 2.4, cy, 1.1, socket)
+            if b.mood != "dead":
+                c.px(cx - 1, cy, ec)
+                c.px(cx + 2.4, cy, ec)
+            for x in range(-1, 4):
+                c.px(cx + x, cy + 3, bone_hi)                                         # teeth
+            c.rect(cx - 1, cy + 3.5, cx + 3, cy + 3.8, socket)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 8, bone, w=1.0)                                       # the thighbone
+        c.disc(tip[0], tip[1], 1.8, bone_hi, 1.4)
+
+    rest = dict(aim=(0.5, -1.0))
+    return dict(k=8 / 6, sleeve=bone_lo, skin=bone, hand_col=bone, legs=("trousers", bone_lo),
+                shoes=bone_dk, wide=1, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
 NPCS = {"concierge": concierge}
 
 
@@ -1744,6 +1867,7 @@ ENEMIES = {
     "lady_hollowmere": lady_hollowmere,
     "pipe_rat": pipe_rat, "fatberg": fatberg, "drain_unblocker": drain_unblocker,
     "suit_of_armour": suit_of_armour, "scullery_maid": scullery_maid,
+    "dust_sheet_phantom": dust_sheet_phantom, "crypt_bat": crypt_bat, "bone_golem": bone_golem,
 }
 
 

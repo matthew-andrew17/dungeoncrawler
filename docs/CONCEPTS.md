@@ -388,8 +388,8 @@ satire and the Hollowmere household), which suited the first seasons but plays s
 | Sewers | (done in the Steam Deck pass) Pipe Rat, Fatberg, Drain Unblocker | pounce, burst, spin | Rats and fatbergs are what sewers have |
 | Sewers | **Sewer Gator** | grunt, lunge | The legend is true; the System AI has its pay stub |
 | Cubicle Farm | **Copier Mimic**, **Toner Ooze**, **Cable Serpent** | grunt pounce, spitter puddle, spitter bolt | Office equipment with opinions, under the desks and in the ceiling tiles |
-| Hollowmere Manor | **Animated Armour**, **Dust-Sheet Phantom** | grunt slam, spitter fan | A haunted house's furniture (see Season 2) |
-| The Ossuary | **Crypt Bats**, **Bone Golem** | grunt double, grunt slam | Bats roost in crypts; the bones are right there
+| Hollowmere Manor | (done 2026-12-13: Suit of Armour earlier, Dust-Sheet Phantom) **Animated Armour**, **Dust-Sheet Phantom** | grunt slam, spitter fan | A haunted house's furniture (see Season 2) |
+| The Ossuary | (done 2026-12-13) **Crypt Bats**, **Bone Golem** | grunt double, grunt slam | Bats roost in crypts; the bones are right there
 4. **The Bureau.** `game/data/orgs/bureau.tres`, `game/data/barks/bureau.json` (Vellum's voice),
    `game/data/stories/bureau.json`, the Form 7B contract quest through `ShowObjectives`, a smoke suite
    in `tools/dev.gd`.

@@ -27,6 +27,6 @@ health_orb_chance = 1.0
 xp_value = 80
 budget_cost = 20
 behavior = &"boss"
-family = &"crew"
+family = &"household"
 creature_type = &"construct"
 boss_moves = Array[StringName]([&"line", &"slam", &"charge"])
