@@ -1053,6 +1053,107 @@ def showroom_tiles():
 
 
 # ==================================================================================================
+# The Grounds (Gravemark Season 2): lawns, a black lake, tree lines (the first `wilds` set)
+# ==================================================================================================
+
+GR = hx({
+    "grass": "2b412a", "grass_hi": "36502f", "grass_lo": "223621", "blade": "466a3a", "gravel": "5a5446",
+    "gravel_hi": "6e6856", "gravel_lo": "4a4438", "leaf": "1e3a20", "leaf_hi": "2e5430", "leaf_lo": "142a16",
+    "leaf_dk": "0c1c0e", "bark": "3a2a1e", "bark_lo": "2a1e14", "stone": "8a887e", "stone_lo": "6a685e",
+    "brick": "5e3a2c", "brick_lo": "48291e", "mortar": "6e6658", "water": "0c1418", "water_hi": "1e3038",
+    "moon": "8aa0a8", "berry": "a02030",
+})
+
+
+def gr_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # Gravel drive.
+            n = h32(x, y, 5) % 7
+            return GR["gravel_hi"] if n == 0 else (GR["gravel_lo"] if n < 3 else GR["gravel"])
+        n = h32(x // 2, y, 3 + variant) % 11
+        c = GR["grass_lo"] if n < 3 else (GR["grass_hi"] if n > 8 else GR["grass"])
+        if h32(x, y, 9) % 13 == 0:
+            c = GR["blade"]
+        if variant == 1 and h32(x, y, 17) % 41 == 0:
+            c = GR["berry"] if h32(x, y, 2) % 3 == 0 else hexc("dcd8c8")   # wild flowers
+        return c
+    return diamond(fn)
+
+
+def gr_pit():
+    def fn(x, y, u, v):
+        n = h32(x // 3, y, 13) % 29
+        return GR["moon"] if n == 0 else (GR["water_hi"] if n < 3 else GR["water"])
+    return diamond(fn)
+
+
+def gr_leaf(u, vy, salt=0):
+    n = h32(int(u) // 2 + salt, int(vy) // 2, 17) % 9
+    return (GR["leaf"], GR["leaf_hi"], GR["leaf_lo"], GR["leaf"], GR["leaf_dk"], GR["leaf"], GR["leaf_hi"], GR["leaf_lo"], GR["leaf"])[n]
+
+
+def gr_face(variant, height):
+    def face(u, vy, left):
+        c = gr_leaf(u, vy)
+        if height <= 10:
+            return c
+        if variant == "trunks" and vy >= WALL_H - 8 and int(u) % 7 in (2, 3):
+            c = GR["bark"] if int(u) % 7 == 2 else GR["bark_lo"]
+        elif variant == "wall" and vy >= 4:
+            course = int(vy // 3)
+            su = u + (2 if course % 2 else 0)
+            c = GR["mortar"] if (vy % 3 < 1 or su % 4 < 1) else (GR["brick"] if h32(int(su // 4), course, 3) % 3 else GR["brick_lo"])
+        elif variant == "statue" and 5 <= u <= 10 and 3 <= vy < WALL_H - 1:
+            c = GR["stone"] if u < 8 else GR["stone_lo"]
+            if vy < 7 and abs(u - 7.5) > 1.8:
+                c = gr_leaf(u, vy)   # a head on the plinth
+        return c
+    return face
+
+
+def gr_cap(x, y):
+    return gr_leaf(x, y * 2, 40)
+
+
+def gr_decal(side, variant):
+    d = Decal(side, 71 + variant * 7)
+    if variant == 0:
+        # Fallen leaves along the hedge.
+        for i in range(8):
+            x, y = d.edge(0.08 + i * 0.11, 1.0 + d.h(i) % 3)
+            d.px(x, y, hexc("6a4a20") if i % 2 else hexc("8a6a2a"))
+    else:
+        # Windfall apples in the grass.
+        for t in (0.3, 0.45, 0.7):
+            x, y = d.edge(t, 2.0)
+            d.blob(x, y, 1.2, hexc("6a3018"), hexc("8a4a20"))
+    return d.img
+
+
+def gr_cracked_face(u, vy, left):
+    """A gap in the hedge, planted over with a younger, paler yew: a doorway somebody grew shut."""
+    c = gr_face("plain", WALL_H)(u, vy, left)
+    if 3 <= u <= 12 and 4 <= vy < WALL_H:
+        n = h32(int(u) // 2, int(vy) // 2, 59) % 5
+        return hexc("4a7a40") if n else hexc("3a6a34")
+    return c
+
+
+def grounds_tiles():
+    face = gr_face("plain", WALL_H)
+    low_face = gr_face("plain", LOW_H)
+    return [gr_floor(0), gr_floor(1), gr_floor(2), gr_pit(), block(WALL_H, gr_cap, face),
+            block(LOW_H, gr_cap, low_face),
+            block(WALL_H, gr_cap, gr_face("trunks", WALL_H)), block(WALL_H, gr_cap, gr_face("wall", WALL_H)),
+            block(WALL_H, gr_cap, gr_face("statue", WALL_H))] \
+        + [wedge(WALL_H, k, gr_cap, face, GR["leaf_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, gr_cap, low_face, GR["leaf_hi"]) for k in WEDGES] \
+        + [gr_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(gr_cap, GR["leaf_dk"], 9), gr_cracked_face)]
+
+
+# ==================================================================================================
 # Props: breakable skins and lamp stands, one 48x64 frame each, feet at PROP_ANCHOR
 # ==================================================================================================
 
@@ -1532,7 +1633,8 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
-            "loading_docks": docks_tiles, "showroom": showroom_tiles}
+            "loading_docks": docks_tiles, "showroom": showroom_tiles,
+            "grounds": grounds_tiles}
 
 
 # ==================================================================================================

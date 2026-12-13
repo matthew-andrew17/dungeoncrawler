@@ -3,7 +3,7 @@ extends Resource
 ## Everything the floor generator needs to know about one biome: rooms, encounters, size, props.
 ## Pure data; numbers here are what designers tune (see GAME_DESIGN §7 and §9).
 
-const LAYOUT_STYLES: Array[String] = ["dungeon", "caverns", "open_plan", "manor"]
+const LAYOUT_STYLES: Array[String] = ["dungeon", "caverns", "open_plan", "manor", "wilds"]
 const EXIT_STYLES: Array[String] = ["stairs", "ladder", "door"]
 ## What the exits are made of and called (Stairs.THEMES): an office stairwell, a sewer manhole,
 ## the manor's cellar steps and servants' door, crypt steps.
@@ -37,7 +37,7 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## the same, eroded into organic caves with rock columns (open); "open_plan" one open floor with
 ## partitions and some walled rooms entered through gaps (buildings in a hall); "manor" rooms that
 ## fill their space and share thick walls, joined by doorways (very closed).
-@export_enum("dungeon", "caverns", "open_plan", "manor") var layout_style: String = "dungeon"
+@export_enum("dungeon", "caverns", "open_plan", "manor", "wilds") var layout_style: String = "dungeon"
 ## Every wall keeps square corners (no free-form slopes or rounding): built interiors, like the Manor.
 @export var square_walls: bool = false
 ## Floor size in cells at depth 1, and growth per extra depth.

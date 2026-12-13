@@ -392,7 +392,7 @@ func test_packs_roll_deterministic_levels_around_the_depth() -> void:
 ## keep the Green Room behind doors and hidden vaults possible), and the styles must really differ.
 func test_layout_styles_are_playable_and_distinct() -> void:
 	var stats := {}
-	for id: String in ["sewers", "cubicle_farm", "ossuary_set", "hollowmere_manor"]:
+	for id: String in ["sewers", "cubicle_farm", "ossuary_set", "hollowmere_manor", "grounds"]:
 		var biome := load("res://data/biomes/%s.tres" % id) as BiomeDefinition
 		var gen := FloorGenerator.new(biome)
 		var open := 0.0
@@ -438,6 +438,7 @@ func test_layout_styles_are_playable_and_distinct() -> void:
 	assert_true(stats.open_plan.open > stats.dungeon.open * 1.5, "open plan is open: %s" % stats)
 	assert_true(stats.caverns.open > stats.dungeon.open * 1.1, "caverns are roomier than tunnels: %s" % stats)
 	assert_true(stats.manor.outside < stats.dungeon.outside * 0.5, "the manor is rooms, not corridors: %s" % stats)
+	assert_true(stats.wilds.open > stats.caverns.open, "the wilds are the most open ground: %s" % stats)
 
 
 func test_door_exits_sit_against_a_back_wall() -> void:

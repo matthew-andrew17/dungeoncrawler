@@ -220,7 +220,7 @@ a `PlayerCorpse` entity, pure `CorpseRules` (penalties, retrieval price), and an
 | Step | What | Size | Depends on |
 |---|---|---|---|
 | C0 | **Done.** **The Tavern**: building, interior, retirees' new home and comings and goings, barman Help Wanted, `MetaRules.TAVERN_MENU`, rumours, a scenario check (`--open=lot_tavern`) | Small to medium; can go before M7 | none |
-| C1 | **`wilds` layout style** + soft cover + ambient daylight + enterable buildings with fading roofs, with **Wychwood** as the first outdoor biome on roguelike floors (it can join a season's set list) | Medium | none |
+| C1 | **Partly built 2026-12-13:** the `wilds` generator branch (`FloorGenerator._grow_wilds`: clearings and paths grow into open ground, tree-line edges, lone trees, ponds) and its first set, Gravemark's Grounds. Still to do: soft cover, ambient daylight, enterable buildings with roofs, Wychwood. Planned: **`wilds` layout style** + soft cover + ambient daylight + enterable buildings with fading roofs, with **Wychwood** as the first outdoor biome on roguelike floors (it can join a season's set list) | Medium | none |
 | C2 | **Corpse-run death** as a module, prototyped behind a dev flag on normal floors | Medium | none |
 | C3 | **`CampaignMap` → `FloorPlan`** pipeline, one test map, perf check on a big outdoor map | Medium | C1 |
 | C4 | **`CampaignState`** save, Continuity Pods, towns, `QuestDefinition` v0 | Large | C2, C3 |
