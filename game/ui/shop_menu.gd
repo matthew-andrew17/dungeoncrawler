@@ -38,6 +38,8 @@ const GREETINGS := [
 ]
 
 var player: PlayerCharacter
+## More than one contestant up when it opened: the game isn't paused (see _ready).
+var _coop := false
 var director: RunDirector
 var _tab := "services"
 var _tab_buttons := {}
@@ -71,7 +73,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("modal_prompt")
 	add_to_group("fullscreen_menu")
-	get_tree().paused = true
+	# Co-op (M7): the floor keeps running while one contestant shops (the Green Room is safe); only the
+	# shopper's controls are held. Solo, the shop pauses as before.
+	_coop = PlayerRegistry.get_alive_players().size() > 1
+	if _coop and player:
+		player.input.menu_lock = true
+	else:
+		get_tree().paused = true
 	var box := ShopChrome.window(self, "Green Room Concierge", ACCENT, WIDTH)
 	box.add_child(_wrapped(GREETINGS[Rng.stream(&"announcer").randi() % GREETINGS.size()], 8, Color(0.8, 0.9, 0.85)))
 	var made: Dictionary = ShopChrome.tab_bar(TAB_LABELS, tabs(), "", ACCENT, WIDTH)
@@ -479,7 +487,11 @@ func _process(delta: float) -> void:
 
 func close() -> void:
 	PlayerInput.block_mouse_until_release()
-	get_tree().paused = false
+	if _coop:
+		if is_instance_valid(player):
+			player.input.menu_lock = false
+	else:
+		get_tree().paused = false
 	queue_free()
 
 

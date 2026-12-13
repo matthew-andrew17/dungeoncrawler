@@ -76,6 +76,10 @@ func _ready() -> void:
 		var pc := p as PlayerCharacter
 		if pc and pc.is_alive():
 			pc.add_hype(&"story"))
+	EventBus.player_revived.connect(func(_p: Node, by: Node) -> void:
+		var pc := by as PlayerCharacter
+		if pc and pc.is_alive():
+			pc.add_hype(&"revive"))
 	EventBus.potion_used.connect(func(p: Node) -> void: _tag(p as PlayerCharacter, &"potion"))
 	EventBus.green_room_entered.connect(func(p: Node) -> void: _tag(p as PlayerCharacter, &"green_room"))
 	EventBus.guild_rank_bought.connect(func(p: Node, _skill: StringName) -> void: _tag(p as PlayerCharacter, &"guild_training"))

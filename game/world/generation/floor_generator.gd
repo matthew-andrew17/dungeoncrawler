@@ -76,6 +76,8 @@ var with_green_room := true
 ## once a contestant of that class has retired). The run turns it on from the Casting Call floor.
 var with_guild := false
 ## Validation errors of the last attempt (empty when generation succeeded).
+## The floor's quest steps (StoryBook chapter `steps`, QuestLog); placed by _place_quest, by hash only.
+var quest_steps: Array = []
 var last_errors := PackedStringArray()
 
 var _rng := RandomNumberGenerator.new()
@@ -158,9 +160,11 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 	_place_props(depth)
 	_place_boss()
 	_populate(depth)
+	_lock_quest_vault()
 	_plan.rows = _to_rows()
 	_place_story()
 	_place_npc()
+	_place_quest()
 	_furnish_safe_rooms()
 	return _plan
 
@@ -1251,6 +1255,230 @@ func _place_story() -> void:
 		return
 	var pick := absi(hash("story:%s:%d:%d" % [biome.id, _plan.floor_seed, _plan.depth])) % pool.size()
 	_plan.story_cell = pool[pick]
+
+
+# --- Quest steps (docs/QUEST_PLAN.md) ---
+
+## A quest `use` step with `lock` (QuestLog): the vault's doorways become locked doors ('%' cells, like a
+## cracked wall: walls until opened, passable for reachability), the room is sealed in the fog, and any pack
+## inside leaves (nobody fights through a locked door). Runs after _populate and touches no _rng.
+func _lock_quest_vault() -> void:
+	var id := ""
+	for st: Variant in quest_steps:
+		if st is Dictionary and str(st.get("kind", "")) == "use" and bool(st.get("lock", false)):
+			id = str(st.id)
+	if id == "":
+		return
+	for i in _plan.rooms.size():
+		var room: Dictionary = _plan.rooms[i]
+		if room.role != "vault":
+			continue
+		var rect: Rect2i = room.rect
+		var runs: Array[Array] = []
+		if room.get("hidden", false):
+			for k in range(_plan.secrets.size() - 1, -1, -1):
+				var run: Array = _plan.secrets[k]
+				if _touches(rect, run):
+					runs.append(run)
+					_plan.secrets.remove_at(k)
+		else:
+			runs = _openings(rect)
+		if runs.is_empty() or runs.size() > 3:
+			return
+		for run: Array in runs:
+			if run.size() > DOOR_MAX_WIDTH + 2:
+				return
+		var approach := NO_CELL
+		for run: Array in runs:
+			for c: Vector2i in run:
+				_set_cell(c, SECRET)
+				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var n: Vector2i = c + d
+					if approach == NO_CELL and not rect.has_point(n) and _cell_at(n) == FLOOR:
+						approach = n
+		room.hidden = true
+		for k in range(_plan.packs.size() - 1, -1, -1):
+			if int(_plan.packs[k].room) == i:
+				_plan.packs.remove_at(k)
+		_plan.locks.append({"id": id, "room": i, "runs": runs, "approach": approach})
+		_plan.quest_cells[id] = approach
+		return
+
+
+func _touches(rect: Rect2i, run: Array) -> bool:
+	for c: Vector2i in run:
+		if rect.grow(1).has_point(c) and not rect.has_point(c):
+			return true
+	return false
+
+
+## Where every quest step's object goes (FloorPlan.quest_cells), by hash: `at` picks the room (QuestLog),
+## and a read step moves the story prop there. Talk steps use the npc; a locked vault is placed already.
+func _place_quest() -> void:
+	if quest_steps.is_empty():
+		return
+	var blocked := {}
+	for p in _plan.props:
+		if FloorPlan.SOLID_PROPS.has(p.kind):
+			blocked[p.cell] = true
+	var lay := _plan.layout()
+	var reach := FloorPlan._reachable(lay, _plan.start_cell, blocked)
+	var taken := {_plan.start_cell: true, _plan.stairs_cell: true, _plan.terminal_cell: true, _plan.guild_cell: true,
+		_plan.npc_cell: true}
+	if not _plan.boss.is_empty():
+		taken[_plan.boss.cell] = true
+	for c: Vector2i in _plan.quest_cells.values():
+		taken[c] = true
+	var used_rooms := {}
+	var story_moved := false
+	for st: Variant in quest_steps:
+		if not (st is Dictionary):
+			continue
+		var id := str(st.get("id", ""))
+		var kind := str(st.get("kind", ""))
+		if id == "" or _plan.quest_cells.has(id):
+			continue
+		if kind == "talk":
+			if _plan.npc_cell != NO_CELL:
+				_plan.quest_cells[id] = _plan.npc_cell
+			continue
+		if kind == "read" and str(st.get("at", "")) == "":
+			_plan.quest_cells[id] = _plan.story_cell
+			continue
+		if kind == "read":
+			taken.erase(_plan.story_cell)
+		var at := str(st.get("at", "combat"))
+		if at == "vault" and not _has_role("vault"):
+			# No vault on this floor: it goes beside what it waits on (a read step next to its lock).
+			var reqs: Array = st.get("requires", [])
+			at = "near:%s" % reqs[0] if not reqs.is_empty() else "combat"
+		var cell := _quest_cell(id, at, reach, taken, used_rooms)
+		if cell == NO_CELL:
+			continue
+		_plan.quest_cells[id] = cell
+		taken[cell] = true
+		used_rooms[_plan.room_at(cell)] = true
+		if kind == "read":
+			_plan.story_cell = cell
+			story_moved = true
+		if bool(st.get("trail", false)):
+			_plan.quest_trails[id] = _trail(lay, blocked, _plan.start_cell, cell)
+	if not story_moved and _plan.story_cell != NO_CELL:
+		taken[_plan.story_cell] = true
+
+
+func _has_role(role: String) -> bool:
+	for room in _plan.rooms:
+		if room.role == role:
+			return true
+	return false
+
+
+func _quest_cell(id: String, at: String, reach: Dictionary, taken: Dictionary, used_rooms: Dictionary) -> Vector2i:
+	var pool_rooms: Array[int] = []
+	var start_room := _plan.room_at(_plan.start_cell)
+	if at.begins_with("near:"):
+		var anchor: Vector2i = _plan.quest_cells.get(at.substr(5), NO_CELL)
+		if anchor != NO_CELL:
+			var near := _free_cells_around(anchor, 1, 3, reach, taken)
+			if not near.is_empty():
+				return near[absi(hash("quest:%s:%d:%d" % [id, _plan.floor_seed, _plan.depth])) % near.size()]
+		at = "combat"
+	if at == "start":
+		var near := _free_cells_around(_plan.start_cell, 3, 6, reach, taken)
+		if not near.is_empty():
+			return near[absi(hash("quest:%s:%d:%d" % [id, _plan.floor_seed, _plan.depth])) % near.size()]
+		at = "combat"
+	for i in _plan.rooms.size():
+		var room: Dictionary = _plan.rooms[i]
+		match at:
+			"vault":
+				if room.role == "vault":
+					pool_rooms.append(i)
+			_:
+				if room.role != "combat" or room.get("hidden", false) or i == start_room:
+					continue
+				if at.begins_with("prefab:") and String(room.prefab) != at.substr(7):
+					continue
+				pool_rooms.append(i)
+	if at.begins_with("prefab:") and pool_rooms.is_empty():
+		return _quest_cell(id, "combat", reach, taken, used_rooms)
+	if at == "far":
+		var best := -1
+		var best_d := -1.0
+		for i in pool_rooms:
+			var d := _cell_distance(_plan.rooms[i].center, _plan.start_cell)
+			if d > best_d and not used_rooms.has(i):
+				best_d = d
+				best = i
+		if best >= 0:
+			pool_rooms.assign([best])
+	var fresh: Array[int] = []
+	for i in pool_rooms:
+		if not used_rooms.has(i):
+			fresh.append(i)
+	if not fresh.is_empty():
+		pool_rooms = fresh
+	var open: Array[Vector2i] = []
+	var any: Array[Vector2i] = []
+	for i in pool_rooms:
+		var rect: Rect2i = _plan.rooms[i].rect
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				var c := Vector2i(x, y)
+				if _cell_at(c) != FLOOR or not reach.has(c) or _occupied.has(c) or taken.has(c) or _plan.room_at(c) != i:
+					continue
+				any.append(c)
+				if _open_neighbours(c, true) == 8:
+					open.append(c)
+	var pool := open if not open.is_empty() else any
+	if pool.is_empty():
+		return NO_CELL if at == "combat" else _quest_cell(id, "combat", reach, taken, used_rooms)
+	return pool[absi(hash("quest:%s:%d:%d" % [id, _plan.floor_seed, _plan.depth])) % pool.size()]
+
+
+func _free_cells_around(center: Vector2i, min_r: int, max_r: int, reach: Dictionary, taken: Dictionary) -> Array[Vector2i]:
+	var open: Array[Vector2i] = []
+	var any: Array[Vector2i] = []
+	var room := _plan.room_at(center)
+	for y in range(center.y - max_r, center.y + max_r + 1):
+		for x in range(center.x - max_r, center.x + max_r + 1):
+			var c := Vector2i(x, y)
+			if maxi(absi(x - center.x), absi(y - center.y)) < min_r:
+				continue
+			if _cell_at(c) != FLOOR or not reach.has(c) or _occupied.has(c) or taken.has(c):
+				continue
+			if room >= 0 and _plan.room_at(c) != room:
+				continue
+			any.append(c)
+			if _open_neighbours(c, true) == 8:
+				open.append(c)
+	return open if not open.is_empty() else any
+
+
+## Footprints from the start to a step: the cells of a shortest walk (4-way BFS), start excluded.
+func _trail(lay: ArenaLayout, blocked: Dictionary, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var came := {from: from}
+	var frontier: Array[Vector2i] = [from]
+	var head := 0
+	while head < frontier.size():
+		var c: Vector2i = frontier[head]
+		head += 1
+		if c == to:
+			break
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := c + d
+			if lay.is_walkable(n) and not blocked.has(n) and not came.has(n):
+				came[n] = c
+				frontier.append(n)
+	var out: Array[Vector2i] = []
+	if not came.has(to):
+		return out
+	var c := to
+	while c != from:
+		out.push_front(c)
+		c = came[c]
+	return out
 
 
 ## Where a story character waits to be talked to (a chapter's `npc`, StoryNpc): an open floor cell a few

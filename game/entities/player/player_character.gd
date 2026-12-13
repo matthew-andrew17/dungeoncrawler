@@ -75,6 +75,13 @@ const AMBUSH_MULTIPLIER := 2.5
 const HIT_GRACE := 0.5
 const RESPAWN_DELAY := 1.0
 const RESPAWN_GRACE := 1.5
+## Co-op (M7): a contestant who falls while a teammate is still up is downed for DOWNED_TIME seconds; a
+## teammate standing within REVIVE_RADIUS for REVIVE_TIME stands them back up where they fell, at
+## REVIVE_HEALTH, without spending a Sponsor Bailout. Solo play is unchanged.
+const DOWNED_TIME := 20.0
+const REVIVE_TIME := 2.5
+const REVIVE_RADIUS := 30.0
+const REVIVE_HEALTH := 0.35
 ## Noise radius (px) of a melee swing when the skill doesn't say.
 const MELEE_NOISE := 110.0
 const LEVEL_CURVE: LevelCurve = preload("res://data/progression/contestant_curve.tres")
@@ -108,6 +115,10 @@ var potions: int = 0
 var mana_potions: int = 0
 ## Sponsor Bailouts (revives) left; -1 means unlimited (the M0 arena has no run).
 var bailouts: int = -1
+## Seconds left to be revived where they fell (0 = not downed), and how far a teammate's revive has got.
+var downed_left := 0.0
+var revive_progress := 0.0
+var _downed_prompt: WorldPrompt
 ## Inside a Green Room: union rules, so no attacking and no taking damage.
 var safe: bool = false
 var dodge_cooldown: float = 0.0
@@ -1361,17 +1372,77 @@ func _on_died() -> void:
 	melee_hitbox.deactivate()
 	health.invulnerable = false
 	_set_state(State.DEAD)
+	revive_progress = 0.0
+	downed_left = DOWNED_TIME if not PlayerRegistry.get_alive_players().is_empty() else 0.0
 	EventBus.player_died.emit(self)
 
 
 func _process_dead() -> void:
+	_process_downed(get_physics_process_delta_time())
+	if state != State.DEAD:
+		return
 	if _state_time >= RESPAWN_DELAY and can_respawn() and (input.attack_pressed or input.interact_pressed):
 		respawn()
+
+
+## Downed in co-op: the clock runs down while a teammate close by fills the revive.
+func _process_downed(delta: float) -> void:
+	if downed_left <= 0.0:
+		_set_downed_prompt("")
+		return
+	downed_left = maxf(0.0, downed_left - delta)
+	var helper := reviver()
+	revive_progress = revive_progress + delta if helper else maxf(0.0, revive_progress - delta)
+	if helper and revive_progress >= REVIVE_TIME:
+		revive_here(helper)
+		return
+	if downed_left <= 0.0:
+		revive_progress = 0.0
+	_set_downed_prompt("DOWN %ds - STAND CLOSE TO REVIVE" % ceili(downed_left) if downed_left > 0.0 else "")
+	queue_redraw()
+
+
+## The living teammate close enough to revive this contestant, or null.
+func reviver() -> PlayerCharacter:
+	for p in PlayerRegistry.get_alive_players():
+		var pc := p as PlayerCharacter
+		if pc and pc != self and pc.global_position.distance_to(global_position) <= REVIVE_RADIUS:
+			return pc
+	return null
+
+
+## Stood back up by a teammate where they fell, at REVIVE_HEALTH; no Bailout spent.
+func revive_here(by: Node) -> void:
+	downed_left = 0.0
+	revive_progress = 0.0
+	_set_downed_prompt("")
+	_knockback = Vector2.ZERO
+	health.revive()
+	health.set_current(maxi(1, roundi(health.max_health * REVIVE_HEALTH)))
+	health.grant_grace(RESPAWN_GRACE)
+	_attack_buffer = 0.0
+	_set_state(State.IDLE)
+	EventBus.player_revived.emit(self, by)
+	EventBus.player_respawned.emit(self)
+
+
+func _set_downed_prompt(text: String) -> void:
+	if text == "" and _downed_prompt == null:
+		return
+	if _downed_prompt == null:
+		_downed_prompt = WorldPrompt.new()
+		_downed_prompt.position = Vector2(0, -30)
+		_downed_prompt.color = Color(1.0, 0.5, 0.45)
+		add_child(_downed_prompt)
+	_downed_prompt.text = text
 
 
 ## Back on your feet at the spawn point (floor start or the last Green Room). Spends a Sponsor
 ## Bailout unless they're unlimited.
 func respawn() -> void:
+	downed_left = 0.0
+	revive_progress = 0.0
+	_set_downed_prompt("")
 	if bailouts > 0:
 		bailouts -= 1
 		EventBus.bailout_used.emit(self)
@@ -1408,6 +1479,12 @@ func _update_visibility() -> void:
 ## The sprite (ActorSprite, a child) shows the body; the parent draws what lies under it.
 func _draw() -> void:
 	_draw_shadow(8.0 if state == State.DEAD else 7.0)
+	if state == State.DEAD and downed_left > 0.0:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+		FastDraw.ring(self, Vector2.ZERO, REVIVE_RADIUS, Color(1.0, 0.5, 0.45, 0.35))
+		if revive_progress > 0.0:
+			draw_arc(Vector2.ZERO, REVIVE_RADIUS, -PI * 0.5, -PI * 0.5 + TAU * revive_progress / REVIVE_TIME, 32, Color(0.5, 1.0, 0.6), 2.0)
+		draw_set_transform(Vector2.ZERO)
 	if state == State.DASH:
 		for i in 3:
 			FastDraw.disc(self, Vector2(0, -6) - _dash_dir * (6.0 + i * 5.0), 4.0 - i, Color(_dash_def.color, 0.5 - i * 0.15))

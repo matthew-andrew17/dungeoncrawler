@@ -169,7 +169,7 @@ Screenshots: [Cubicle Farm](art/biomes/ingame_cubicle_farm.png), [Hollowmere Man
 [Ossuary Set](art/biomes/ingame_ossuary_set.png).
 
 **Enemies** (2026-12-06): the fourteen later-biome enemies (Cubicle Farm: Middle Manager, Reply-All Slinger, Seasonal
-Temp, HR Rep, the VP of Synergy; Manor: Brooding Heir, Grieving Governess, Period-Accurate Footman, Script
+Temp, HR Rep, the VP of Synergy; Manor: Brooding Cousin, Grieving Governess, Period-Accurate Footman, Script
 Doctor, the Ossuary Curator; Ossuary: Background Extra, Candle-Lit Acolyte, Method Actor, Lady Hollowmere) come from one
 parametric rig in `art/enemy_art.py`: a costume per enemy (torso, head, legs or skirt, props) and an attack style
 that picks the wind-up and strike poses (overhead slam, lunge, cleave, throw, the Footman's bow). Each is painted

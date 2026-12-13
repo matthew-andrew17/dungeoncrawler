@@ -55,6 +55,14 @@ December 2026 playtests. Where it disagrees with an older doc, this guide wins. 
   from a season whose bosses contradicted it: the Curator died on floor 3 and the next floors talked about
   him winding down. Check the sets' `boss` before writing, and close every named thread in the finale.
 
+## Quests (slow shows)
+Matt's note (2026-12-12): **up the storytelling.** On a slow, story-led show (Gravemark, and the shows after
+it) a chapter should feel like a quest, not a page on the floor: two to four steps, at least one that *uses*
+something (a key on a lock, solvent on a portrait) and one that involves a character, with the main steps
+opening the way on and characters reacting to what you've done. Never write a later line that assumes a side
+step. Velocorp keeps its one memo per floor: a simple story suits a fast show. Plan and Hollowmere rework:
+[QUEST_PLAN.md](QUEST_PLAN.md). Steps go in the chapter's `steps` (AGENTS.md "New quest step").
+
 ## Dialogue (the plot beats)
 Matt's note (2026-12-08): the story read as one long voice line on the ON AIR banner, and it wasn't snarky
 enough. Plot beats now **stop the action** and play in a dialogue box: the speaker pops up with a portrait,

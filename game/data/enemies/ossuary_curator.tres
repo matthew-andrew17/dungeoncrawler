@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"ossuary_curator"
 display_name = "The Ossuary Curator"
-description = "Arranges Hollowmere Manor's heirlooms, and occasionally its staff, by emotional resonance. Slams, charges, and at half health summons the background cast for a long, unbroken take. Each move is announced with the gravity of a festival screening. Brass, bone and clockwork, wound once a season by an intern who is not told why."
+description = "The family's clockwork crypt-keeper, brass and bone. Guards the stair down to the crypt and lets nobody pass who hasn't wound it. It is overdue. Slams, charges, and at half health rattles the household dead awake. Announces every move, slowly, because its spring is nearly gone."
 color = Color(0.72, 0.68, 0.55, 1)
 sprite = &"ossuary_curator"
 body_radius = 14.0

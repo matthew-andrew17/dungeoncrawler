@@ -41,6 +41,8 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 	if player == null:
 		return
 	if not player.is_alive():
+		if player.downed_left > 0.0 and not PlayerRegistry.get_alive_players().is_empty():
+			return  # Downed in co-op: wait for a teammate rather than spend a Bailout.
 		_respawn_toggle = not _respawn_toggle
 		out.attack = _respawn_toggle
 		return
@@ -65,6 +67,13 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		out.dodge = danger.urgent and player.can_dodge()
 		return
 
+	# Co-op (M7): a downed teammate comes first; standing beside them revives them.
+	var mate := _downed_mate(player)
+	if mate:
+		var d := player.global_position.distance_to(mate.global_position)
+		out.move = _move_toward(player, mate.global_position, delta) if d > PlayerCharacter.REVIVE_RADIUS * 0.5 else Vector2.ZERO
+		return
+
 	var enemy := _nearest_enemy(player)
 	if enemy == null:
 		var loot := _nearest_item(player)
@@ -72,6 +81,8 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 			out.move = _move_toward(player, loot.global_position, delta)
 			return
 		if _shop_for_potions(player, delta, out):
+			return
+		if _follow_quest(player, delta, out):
 			return
 		var stairs := player.get_tree().get_first_node_in_group("stairs") as Stairs
 		var goal := stairs.global_position if stairs else player.spawn_position
@@ -118,6 +129,32 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		out.attack = true
 		return
 	out.move = _move_toward(player, enemy.global_position, delta)
+
+
+func _downed_mate(player: PlayerCharacter) -> PlayerCharacter:
+	for p in PlayerRegistry.get_players():
+		var pc := p as PlayerCharacter
+		if pc and pc != player and not pc.is_alive() and pc.downed_left > 1.0:
+			return pc
+	return null
+
+
+## A story-led floor's quest (QuestTracker): walk to the next main step's thing and pick it up, talk or
+## use it, so the exit opens. False when there's nothing to do (or no quest).
+func _follow_quest(player: PlayerCharacter, delta: float, out: Dictionary) -> bool:
+	var quest := QuestTracker.of(player.get_tree())
+	if quest == null or quest.log.main_done():
+		return false
+	var goal := quest.bot_goal()
+	if goal.is_empty():
+		return false
+	var at: Vector2 = goal.position
+	var d := player.global_position.distance_to(at)
+	out.move = _move_toward(player, at, delta) if d > 4.0 else Vector2.ZERO
+	if goal.interact and d <= 20.0:
+		_interact_toggle = not _interact_toggle
+		out.interact = _interact_toggle
+	return true
 
 
 ## Fires one slotted skill if it's ready and worth it. Aimed skills are pressed for one frame (enter
@@ -258,6 +295,9 @@ func _nearest_item(player: PlayerCharacter) -> Pickup:
 	var best: Pickup = null
 	var best_d := ITEM_SEEK_RADIUS
 	for node in player.get_tree().get_nodes_in_group("item_pickups"):
+		var owned := (node as Pickup).owner_index
+		if owned >= 0 and owned != player.player_index:
+			continue
 		var d := player.global_position.distance_to((node as Node2D).global_position)
 		if d < best_d:
 			best_d = d

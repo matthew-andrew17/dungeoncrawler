@@ -94,6 +94,13 @@ func _try_use(alive: Array[Node2D]) -> void:
 			_last_nag = _t
 			EventBus.announcer_line.emit("Exit sealed pending a meeting with management. Management is the large angry one.")
 		return
+	# A story-led floor's quest (QuestTracker): the exit opens once its main steps are done.
+	var quest := QuestTracker.of(get_tree())
+	if quest and not quest.log.main_done():
+		if _t - _last_nag >= NAG_COOLDOWN:
+			_last_nag = _t
+			EventBus.announcer_line.emit(quest.blocker_text())
+		return
 	for p in alive:
 		if p.global_position.distance_to(global_position) > GATHER_RADIUS:
 			if _t - _last_nag >= NAG_COOLDOWN:

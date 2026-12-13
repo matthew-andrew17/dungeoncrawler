@@ -19,6 +19,12 @@ var label := ""
 var outfit := "intern"
 ## [{speaker, text}], played when talked to.
 var lines: Array[Dictionary] = []
+## What they say after a quest step is done: step id -> [{speaker, text}] (the latest done step wins).
+var after := {}
+## The exchange being read over their head in automated runs.
+var _said: Array[Dictionary] = []
+## A talk step is in play: the speech mark comes back.
+var _news := false
 var talked := false
 var _line := -1
 var _near := false
@@ -34,6 +40,9 @@ func setup(p_position: Vector2, npc: Dictionary) -> StoryNpc:
 	for l: Variant in npc.get("lines", []):
 		if l is Dictionary:
 			lines.append(l)
+	var raw_after: Variant = npc.get("after", {})
+	if raw_after is Dictionary:
+		after = raw_after
 	name = "StoryNpc"
 	return self
 
@@ -90,13 +99,15 @@ func _physics_process(delta: float) -> void:
 		_line = -1
 	_prompt.text = _prompt_text(in_range)
 	_prompt.color = TAG if _near else Color(TAG, 0.6)
-	if not talked:
+	var news := not _talk_step(QuestTracker.of(get_tree())).is_empty()
+	if not talked or news or news != _news:
+		_news = news
 		queue_redraw()
 
 
 func _prompt_text(in_range: bool) -> String:
-	if _line >= 0 and _line < lines.size():
-		return "%s: \"%s\"" % [str(lines[_line].get("speaker", label)), str(lines[_line].get("text", ""))]
+	if _line >= 0 and _line < _said.size():
+		return "%s: \"%s\"" % [str(_said[_line].get("speaker", label)), str(_said[_line].get("text", ""))]
 	if _near:
 		return "[%s] TALK TO %s" % [Keybinds.short_label(&"interact"), label.to_upper()]
 	return label.to_upper() if in_range else ""
@@ -105,24 +116,69 @@ func _prompt_text(in_range: bool) -> String:
 ## Talked to (Interact, or a scenario check): the whole exchange in the dialogue box, or the next line
 ## over their head when nobody is watching the dialogue box.
 func talk() -> void:
-	if lines.is_empty():
+	var said := current_lines()
+	if said.is_empty():
 		return
 	if not talked:
 		talked = true
 		queue_redraw()
+	# A talk step in play (QuestTracker) is done by talking; its own dialogue is what gets said.
+	var quest := QuestTracker.of(get_tree())
+	var step := _talk_step(quest)
+	if not step.is_empty():
+		var step_lines := StoryBook._lines(step.get("dialogue", []))
+		if not step_lines.is_empty():
+			said = step_lines
+		_complete_quietly(quest, str(step.id), not step_lines.is_empty())
 	if StoryDialogue.enabled:
-		EventBus.story_dialogue.emit(lines.duplicate(), "", "")
+		EventBus.story_dialogue.emit(said.duplicate(), "", "")
 	else:
-		_line = (_line + 1) % lines.size()
+		_said = said
+		_line = (_line + 1) % said.size()
+
+
+## What they say now: the lines after the latest done quest step that has some (`after`), else `lines`.
+func current_lines() -> Array[Dictionary]:
+	var quest := QuestTracker.of(get_tree()) if is_inside_tree() else null
+	if quest and not after.is_empty():
+		var best: Array[Dictionary] = []
+		for s in quest.log.steps:
+			var id := str(s.id)
+			if quest.log.is_done(id) and after.has(id):
+				best = StoryBook._lines(after[id])
+		if not best.is_empty():
+			return best
+	return lines
+
+
+## The first talk step in play, {} if none.
+func _talk_step(quest: QuestTracker) -> Dictionary:
+	if quest == null:
+		return {}
+	for s in quest.log.steps:
+		if str(s.get("kind", "")) == "talk" and quest.log.is_available(str(s.id)):
+			return s
+	return {}
+
+
+## Does a talk step through the tracker; when the npc already said its dialogue, the tracker mustn't repeat it.
+func _complete_quietly(quest: QuestTracker, id: String, said_here: bool) -> void:
+	var step := quest.log.step(id)
+	var held: Variant = step.get("dialogue", null)
+	if said_here:
+		step.erase("dialogue")
+	quest.complete(id, self)
+	if said_here:
+		step["dialogue"] = held
 
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 7.0, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
-	if talked:
+	if talked and not _news:
 		return
-	# A speech mark over the head until someone talks to them.
+	# A speech mark over the head until someone talks to them (and again when a quest step wants a word).
 	var at := Vector2(9, -38 - 1.5 * sin(_t * 3.0))
 	draw_rect(Rect2(at + Vector2(-5, -4), Vector2(10, 7)), Color(0.97, 0.96, 0.92))
 	draw_rect(Rect2(at + Vector2(-5, -4), Vector2(10, 7)), Color(0.08, 0.08, 0.13), false, 1.0)

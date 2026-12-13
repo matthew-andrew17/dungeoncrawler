@@ -961,6 +961,19 @@ Done. See the detailed plan above. Original scope:
 - **Already in (groundwork):** `PlayerRegistry` (no global player), START on a free pad joins, the camera zooms out
   to keep everyone on screen, a HUD panel per player, Sponsor Bailouts as the only respawn, the `coop` and
   `classes` smoke suites (2 and 3 bot players), and the pad binding for cycling ammo (D-pad left).
+- **Built 2026-12-13 (first M7 pass):**
+  - *Downed and revive:* a contestant who falls while a teammate is up is downed for 20 s
+    (`PlayerCharacter.DOWNED_TIME`). A teammate standing within 30 px for 2.5 s stands them up where they
+    fell, at 35% health, without spending a Bailout (`EventBus.player_revived`, +6 hype for the reviver). A
+    Bailout respawn still works meanwhile. Bots run to a downed teammate first, and a downed bot waits for one.
+  - *Per-player scaling:* enemy and boss health x(1 + 0.5 per extra contestant)
+    (`FloorBuilder.party_size`, counted when the floor is built; someone who drops in counts from the next floor).
+  - *Instanced loot:* in co-op, every item drop rolls once per contestant, for their class, and only its owner
+    can take it (ringed in their colour; bots ignore other people's drops).
+  - *Unpaused co-op shop:* with two or more contestants up, the Green Room Concierge doesn't pause the floor
+    and holds only the shopper's controls (like the level-up picker). Other pads can still steer the open menu.
+  - Checked by the `show` scenario (a bot teammate revives P1) and the `coop` and `classes` smoke suites.
+  - *Still open:* co-op retirement, per-device menu focus, enemy count scaling, co-op hype synergy beyond revives.
 - 2–4 local players (drop in/out), shared camera with leash, per-player HUD panels.
 - Downed/revive mechanic, enemy HP/count scaling per player, per-player instanced loot.
 - Co-op-specific hype bonuses (synergy kills, "friendly fire incidents" as jokes).
@@ -1168,6 +1181,11 @@ Done. See the detailed plan above. Original scope:
   [CONCEPTS.md](CONCEPTS.md).
 
 ### M8 — Content
+- **Up the storytelling (Matt, 2026-12-12):** the slow shows' chapters become short quests (steps you find,
+  use, talk and deliver, shown as a checklist; the main steps open the exit; NPC lines follow your progress).
+  Hollowmere is reworked first ("find the key and the portrait"), then Gravemark Season 2 is written with steps
+  from the start; Velocorp stays one memo per floor. Plan: [QUEST_PLAN.md](QUEST_PLAN.md). ✅ Hollowmere built
+  2026-12-13 (quest steps, locked study, portrait, footprints, the sign-or-refuse choice; see QUEST_PLAN §5).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

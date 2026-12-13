@@ -191,6 +191,7 @@ func _ready() -> void:
 		gen.finale = run.is_final_floor()
 		gen.with_guild = story.has_guild(org, depth)
 		gen.with_green_room = story.has_green_room(org, depth) or str(_options.get("open", "")) == "green_room"
+		gen.quest_steps = story.steps(depth)
 		plan = gen.generate(depth, run_seed)
 		map.build(world, Array(plan.rows), biome)
 	effects_root = Node2D.new()
@@ -246,6 +247,7 @@ func _ready() -> void:
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)
+		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, StoryBook.for_run(run))
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))

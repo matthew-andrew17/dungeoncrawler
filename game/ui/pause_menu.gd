@@ -941,8 +941,15 @@ func _build_quests(org: OrgDefinition, run: RunState) -> void:
 				"status": "FOUND" if this_run else "FOUND ON AN EARLIER RUN", "state": &"done" if this_run else &"info",
 				"text": str(prop.get("text", ""))}))
 		elif depth == run.depth:
+			var quest := QuestTracker.of(get_tree())
+			var how := "Somewhere on this floor: one %s, under a spotlight. Walk over it." % prop.get("kind", "document")
+			if quest and not quest.log.is_empty():
+				var steps := PackedStringArray()
+				for row in quest.log.rows():
+					steps.append("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"])
+				how = "\n".join(steps) + ("\nThe exit opens once the main steps are done." if not quest.log.main_done() else "\nThe exit is open.")
 			_page_box.add_child(_objective_card({"title": "%s" % chapter.get("title", ""), "status": "ON THIS FLOOR", "state": &"on_track",
-				"text": "%s\nSomewhere on this floor: one %s, under a spotlight. Walk over it." % [story.objective(depth), prop.get("kind", "document")]}))
+				"text": "%s\n%s" % [story.objective(depth), how]}))
 		elif depth < run.depth:
 			_page_box.add_child(_text("   %s - missed. It's still down there, judging you." % chapter.get("title", ""), 7, DIM))
 		else:

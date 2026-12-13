@@ -8,6 +8,8 @@ signal entity_died(entity: Node, killer: Node)
 signal player_spawned(player: Node)
 signal player_died(player: Node)
 signal player_respawned(player: Node)
+## Co-op (M7): a downed contestant was stood back up by a teammate where they fell (no Bailout spent).
+signal player_revived(player: Node, by: Node)
 signal player_dodged(player: Node)
 signal pickup_collected(player: Node, kind: StringName, amount: int)
 signal wave_started(index: int, total: int)
@@ -66,6 +68,10 @@ signal story_dialogue(lines: Array, heading: String, goal: String)
 signal premiere_closed()
 ## A contestant picked up the floor's story prop (StoryProp).
 signal story_found(player: Node, org_id: StringName, depth: int)
+## A story choice was made in the dialogue box (a line's `choice`; StoryDialogue): the option's key.
+signal story_choice(key: String)
+## A quest step on this floor was done (QuestTracker; StoryBook chapter steps, QuestLog).
+signal quest_step(depth: int, step_id: String, label: String)
 signal patron_line(patron_name: String, text: String, color: Color)
 ## A contestant's hype crossed into a new tier (HypeMeter.TIERS index).
 signal hype_tier_changed(player: Node, tier: int)

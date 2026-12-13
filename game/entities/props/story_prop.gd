@@ -21,6 +21,9 @@ var title := ""
 var _t := 0.0
 var _taken := false
 var _prompt: WorldPrompt
+## The quest's read step this prop is (QuestTracker); it stays hidden until that step is in play.
+var read_step := ""
+var _tracker: QuestTracker
 
 
 func setup(p_position: Vector2, p_org: StringName, p_depth: int, p_kind: String, p_title: String) -> StoryProp:
@@ -45,6 +48,13 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if _taken:
 		return
+	if read_step != "":
+		if _tracker == null:
+			_tracker = QuestTracker.of(get_tree())
+		var live := _tracker == null or _tracker.log.is_revealed(read_step)
+		visible = live
+		if not live:
+			return
 	var near := false
 	for p in PlayerRegistry.get_alive_players():
 		var d := p.global_position.distance_to(global_position)
@@ -60,6 +70,8 @@ func _physics_process(delta: float) -> void:
 ## Picked up by a contestant (or a scenario check): emits story_found once and fades out.
 func take(by: Node) -> void:
 	if _taken:
+		return
+	if read_step != "" and QuestTracker.of(get_tree()) and not QuestTracker.of(get_tree()).log.is_revealed(read_step):
 		return
 	_taken = true
 	_prompt.text = ""
