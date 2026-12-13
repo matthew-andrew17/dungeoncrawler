@@ -724,7 +724,7 @@ func finisher_damage() -> float:
 
 
 func can_respawn() -> bool:
-	return bailouts != 0 or DevTools.corpse_runs
+	return bailouts != 0 or CorpseRules.active()
 
 
 # --- Frame ------------------------------------------------------------------------------------------
@@ -1445,7 +1445,7 @@ func respawn() -> void:
 	downed_left = 0.0
 	revive_progress = 0.0
 	_set_downed_prompt("")
-	if DevTools.corpse_runs:
+	if CorpseRules.active():
 		_leave_corpse()
 	elif bailouts > 0:
 		bailouts -= 1

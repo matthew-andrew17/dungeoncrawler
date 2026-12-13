@@ -13,6 +13,8 @@ signal player_revived(player: Node, by: Node)
 ## Corpse runs (CorpseRules): a contestant died and left a corpse holding their gear; later picked it up.
 signal player_corpse_left(player: Node, corpse: Node)
 signal player_corpse_recovered(player: Node)
+## Campaign: a contestant registered with a Continuity Pod (the checkpoint; RunDirector saves).
+signal pod_used(player: Node, pod: Node)
 signal player_dodged(player: Node)
 signal pickup_collected(player: Node, kind: StringName, amount: int)
 signal wave_started(index: int, total: int)

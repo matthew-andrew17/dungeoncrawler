@@ -11,3 +11,4 @@ rows_file = "res://data/campaign/maps/test_grounds.txt"
 depth = 2
 level_min = 2
 level_max = 4
+next_map = &"test_grounds"

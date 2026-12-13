@@ -72,3 +72,14 @@ func test_legend_marks_become_plan_fields() -> void:
 	assert_eq(plan.npc_cell, Vector2i(8, 5))
 	assert_true(plan.layout().is_door(Vector2i(12, 3)), "doors pass through")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_pods_are_checkpoints_and_move_the_start() -> void:
+	var m := _map()
+	var plan := m.to_plan()
+	assert_true(plan.pods.size() >= 2, "the test map has Pods")
+	var pod: Vector2i = plan.pods[1]
+	var woke := m.to_plan(0, pod)
+	assert_true(woke.start_cell.distance_to(pod) <= 3.0, "waking at a Pod starts beside it (%s vs %s)" % [woke.start_cell, pod])
+	assert_eq(woke.layout().spawn_cells.size(), 1, "still one spawn")
+	assert_eq(woke.validate(), PackedStringArray())

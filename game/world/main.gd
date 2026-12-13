@@ -88,6 +88,8 @@ static var _show := {"ghouls": 0, "allies": 0, "boxes": 0, "finishers": 0}
 ## The _show lambdas don't capture self, so they outlive the scene: connect them only once.
 static var _show_connected := false
 var _leaving := false
+## The hand-built map being played (campaign or --campaign-map), else null.
+var _cmap: CampaignMap = null
 var _perf := {"t": 0.0, "frames": 0, "worst": 0.0, "total": 0.0}
 
 
@@ -127,6 +129,11 @@ func _ready() -> void:
 		RunState.current = null
 	if _options.has("screenshot"):
 		get_tree().process_frame.connect(_on_frame)
+	# The campaign (CampaignState) is its own mode beside the seasons: its own save, its own run.
+	if _options.has("campaign") and CampaignState.current == null and not _is_lot():
+		_begin_campaign()
+	if CampaignState.current:
+		RunState.current = CampaignState.current.run
 	if not _is_arena() and not _is_lot() and RunState.current == null and not _is_automated() \
 			and not _options.has("seed") and not _options.has("depth"):
 		get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
@@ -183,11 +190,12 @@ func _ready() -> void:
 		map.build(world, LotHub.ROWS, LotHub.biome())
 	elif _is_arena():
 		map.build(world)
-	elif _options.has("campaign-map"):
-		# Campaign step C3: a hand-built map (CampaignMap) instead of a generated floor.
-		var cmap := load("res://data/campaign/%s.tres" % str(_options["campaign-map"])) as CampaignMap
-		biome = load("res://data/biomes/%s.tres" % cmap.biome) as BiomeDefinition
-		plan = cmap.to_plan(run_seed)
+	elif _campaign_map_id() != "":
+		# The campaign, or --campaign-map: a hand-built map (CampaignMap) instead of a generated floor.
+		_cmap = load("res://data/campaign/%s.tres" % _campaign_map_id()) as CampaignMap
+		biome = load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition
+		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
+		plan = _cmap.to_plan(run_seed, wake_at)
 		map.build(world, Array(plan.rows), biome)
 	else:
 		var story := StoryBook.for_run(run)
@@ -260,6 +268,9 @@ func _ready() -> void:
 		fog.seal_hidden_rooms(plan)
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
+		for c: Vector2i in plan.pods:
+			var lit := CampaignState.current != null and CampaignState.current.pod_cell(_cmap.id) == c
+			world.add_child(ContinuityPod.new().setup(map.cell_to_world(c), c, lit))
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
 	camera = GameCamera.new()
@@ -310,7 +321,11 @@ func _ready() -> void:
 			Profile.active.retirees.size(), PlayerRegistry.count()])
 	else:
 		print("[arena] seed=%d players=%d" % [run_seed, PlayerRegistry.count()])
-	if _options.has("scenario") and director and not str(_options.scenario) in ["title", "lot", "dev"]:
+	if _options.has("scenario") and director and str(_options.scenario) == "campaign" and not ScenarioRunner.title_started:
+		# The runner lives on the root so it survives the campaign's map-to-map travel.
+		ScenarioRunner.title_started = true
+		get_tree().root.add_child.call_deferred(ScenarioRunner.new().setup(self, "campaign"))
+	elif _options.has("scenario") and director and not str(_options.scenario) in ["title", "lot", "dev", "campaign"]:
 		add_child(ScenarioRunner.new().setup(self, str(_options.scenario)))
 
 
@@ -454,6 +469,8 @@ func on_run_ended(victory: bool) -> void:
 
 ## A new season with a fresh seed (HUD R key, pause menu). In The Lot: starts the chosen show.
 func restart_run() -> void:
+	if CampaignState.current:
+		return  # the campaign has no restart: it's one life's work (quit to the title instead)
 	if _is_lot():
 		TitleScreen.begin_season()
 	elif run:
@@ -467,6 +484,7 @@ func restart_run() -> void:
 
 ## Back to the title screen. The save from the last checkpoint (if any) stays.
 func quit_to_title() -> void:
+	CampaignState.current = null
 	RunState.current = null
 	LotHub.pending = false
 	get_tree().paused = false
@@ -755,7 +773,41 @@ func _on_story_dialogue(lines: Array, heading: String, goal: String) -> void:
 
 ## The season's story on a generated floor; none on a hand-built campaign map (its quests come with C4).
 func _floor_story() -> StoryBook:
-	return StoryBook.new() if _options.has("campaign-map") else StoryBook.for_run(run)
+	return StoryBook.new() if _campaign_map_id() != "" else StoryBook.for_run(run)
+
+
+## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.
+func _campaign_map_id() -> String:
+	if CampaignState.current:
+		return String(CampaignState.current.map_id)
+	return str(_options.get("campaign-map", ""))
+
+
+## Opens the campaign: the saved one, or a new one (automated runs always start fresh and never save).
+func _begin_campaign() -> void:
+	var c: CampaignState = null if _is_automated() else CampaignState.load_from()
+	if c == null:
+		c = CampaignState.create(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), GameContent.org(CampaignState.RULES_ORG))
+		c.run.begin_floor((load("res://data/campaign/%s.tres" % c.map_id) as CampaignMap).depth)
+	c.persist = not _is_automated()
+	CampaignState.current = c
+	ProgressTracker.start_run()
+
+
+## Campaign: the map's exit was taken. The party (already written into the run) travels to the next map.
+func campaign_travel() -> void:
+	if _leaving:
+		return
+	if _options.has("smoke-test") and int(run.stats.floors) >= int(_options.get("floors", 1)):
+		_finish(0, "descended")
+		return
+	var c := CampaignState.current
+	c.travel(_cmap.next_map if _cmap and _cmap.next_map != &"" else c.map_id)
+	if c.persist:
+		c.save()
+	_leaving = true
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
 
 
 func _is_automated() -> bool:

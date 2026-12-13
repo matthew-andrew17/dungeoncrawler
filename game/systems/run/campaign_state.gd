@@ -1,0 +1,104 @@
+class_name CampaignState
+extends RefCounted
+## The campaign save (docs/CAMPAIGN.md section 5, step C4): a separate mode beside the roguelike seasons,
+## with its own file (user://campaign.json) that never touches the season save. One persistent character
+## travels hand-built maps (CampaignMap), checkpoints at Continuity Pods and recovers its corpse on death
+## (CorpseRules). Inside it is a RunState that is never persisted on its own: the floor code reads the
+## character records and the checkpoint from it as it does for a season. Pure: no scene or autoload access.
+
+const VERSION := 1
+const SAVE_PATH := "user://campaign.json"
+## Where a new campaign begins (until the Prologue map exists).
+const FIRST_MAP := &"test_grounds"
+## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
+const RULES_ORG := &"gravemark"
+
+static var save_path: String = SAVE_PATH
+## The campaign being played (null in the roguelike seasons).
+static var current: CampaignState = null
+
+var run: RunState
+var map_id: StringName = FIRST_MAP
+## The last Continuity Pod used: {"map": id, "cell": [x, y]} (empty = the map's start).
+var pod: Dictionary = {}
+## Every Pod ever activated, as "map:x,y" (fast travel later).
+var pods: Array[String] = []
+## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
+var persist := true
+
+
+## A fresh campaign on `org` rules (the run is never saved on its own).
+static func create(p_seed: int, org: OrgDefinition) -> CampaignState:
+	var c := CampaignState.new()
+	c.run = RunState.create(p_seed, org)
+	c.run.persist = false
+	c.run.default_bailouts = 0
+	c.run.season_floors = 999
+	return c
+
+
+## The checkpoint cell on `p_map` (a Pod there was the last one used), or (-1, -1).
+func pod_cell(p_map: StringName) -> Vector2i:
+	if pod.is_empty() or StringName(str(pod.map)) != p_map:
+		return Vector2i(-1, -1)
+	var c: Array = pod.cell
+	return Vector2i(int(c[0]), int(c[1]))
+
+
+## A Pod was used: it becomes the checkpoint (and joins the network).
+func activate_pod(p_map: StringName, cell: Vector2i) -> void:
+	pod = {"map": String(p_map), "cell": [cell.x, cell.y]}
+	var key := "%s:%d,%d" % [p_map, cell.x, cell.y]
+	if not pods.has(key):
+		pods.append(key)
+
+
+## Leaves for another map: what was cleared here comes back next time (CAMPAIGN.md "Cleared areas stay
+## mostly cleared; packs come back when you leave the map and return").
+func travel(to_map: StringName) -> void:
+	map_id = to_map
+	run.begin_floor(run.depth)
+
+
+func to_dict() -> Dictionary:
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "run": run.to_dict()}
+
+
+static func from_dict(d: Dictionary) -> CampaignState:
+	if int(d.get("version", 0)) != VERSION or not d.get("run") is Dictionary:
+		return null
+	var c := CampaignState.new()
+	c.run = RunState.from_dict(d.run)
+	if c.run == null:
+		return null
+	c.run.persist = false
+	c.map_id = StringName(str(d.get("map", FIRST_MAP)))
+	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
+	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
+	return c
+
+
+func save(path: String = "") -> bool:
+	var f := FileAccess.open(path if path != "" else save_path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(to_dict()))
+	return true
+
+
+static func has_save(path: String = "") -> bool:
+	return FileAccess.file_exists(path if path != "" else save_path)
+
+
+static func load_from(path: String = "") -> CampaignState:
+	var p := path if path != "" else save_path
+	if not FileAccess.file_exists(p):
+		return null
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return from_dict(parsed) if parsed is Dictionary else null
+
+
+static func delete_save(path: String = "") -> void:
+	var p := path if path != "" else save_path
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

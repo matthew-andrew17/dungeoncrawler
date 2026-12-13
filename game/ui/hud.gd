@@ -114,6 +114,9 @@ func _ready() -> void:
 	EventBus.arena_cleared.connect(_on_arena_cleared)
 	EventBus.floor_started.connect(func(depth: int, biome_name: String, _seed: int) -> void:
 		var run := RunState.current
+		if CampaignState.current:
+			_floor_title = "CAMPAIGN - %s" % biome_name.to_upper()
+			return
 		_floor_title = "%s - FLOOR %d" % [biome_name.to_upper(), depth] + ("/%d" % run.season_floors if run else ""))
 	EventBus.achievement_unlocked.connect(func(title: String, desc: String) -> void:
 		show_toast("ACHIEVEMENT: %s" % title, desc, Color(1.0, 0.85, 0.3)))
@@ -390,13 +393,15 @@ func _process(delta: float) -> void:
 	if _floor_title != "":
 		var text := "%s\nENEMIES %d" % [_floor_title, get_tree().get_nodes_in_group("enemies").size()]
 		if director:
-			if director.is_overtime():
+			if director.campaign:
+				pass
+			elif director.is_overtime():
 				text += "   OVERTIME"
 			else:
 				text += "   STRIKE %s" % StrikeClock.format(director.clock.left)
-			if StealthRules.critics_ambushes > 0 and not director.run.is_final_floor():
+			if StealthRules.critics_ambushes > 0 and not director.run.is_final_floor() and not director.campaign:
 				text += "   AMBUSH %d/%d" % [mini(director.floor_ambushes, StealthRules.critics_ambushes), StealthRules.critics_ambushes]
-			var urgent := director.is_overtime() or director.clock.left <= 60.0
+			var urgent := director.campaign == null and (director.is_overtime() or director.clock.left <= 60.0)
 			_wave_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if urgent else Color.WHITE)
 		if DevTools.god_mode:
 			text += "   GOD MODE"

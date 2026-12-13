@@ -62,6 +62,8 @@ var furniture: Array[Dictionary] = []
 var cover: Array[Vector2i] = []
 ## Roofed buildings (`wilds`): [{rect: Rect2i (inside), walls: Array[Vector2i], door: Array[Vector2i]}].
 var buildings: Array[Dictionary] = []
+## Continuity Pods (campaign maps): checkpoint cells, solid like a crate.
+var pods: Array[Vector2i] = []
 var budget: int = 0
 var budget_spent: int = 0
 
@@ -151,6 +153,8 @@ func validate() -> PackedStringArray:
 			blocked[p.cell] = true
 	for f in furniture:
 		blocked[f.cell] = true
+	for c in pods:
+		blocked[c] = true
 	var reach := _reachable(lay, start_cell, blocked)
 	if not reach.has(stairs_cell):
 		errors.append("stairs %s unreachable from start %s" % [stairs_cell, start_cell])
@@ -184,6 +188,10 @@ func validate() -> PackedStringArray:
 				or quest_cells.values().has(f.cell):
 			errors.append("furniture %s overlaps something at %s" % [f.kind, f.cell])
 		occupied[f.cell] = true
+	for c in pods:
+		if not lay.is_walkable(c) or occupied.has(c) or c == start_cell or c == stairs_cell:
+			errors.append("pod at %s is not clear floor" % c)
+		occupied[c] = true
 	if rooms.size() < 4:
 		errors.append("only %d rooms" % rooms.size())
 	if green_room >= 0:
