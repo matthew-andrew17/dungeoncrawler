@@ -42,6 +42,8 @@ var loadout: Dictionary = {}
 var tavern_order := ""
 ## Retired contestants: {name, race, class, facility, stars, org, level, item (Item.to_dict or {}), season}
 var retirees: Array[Dictionary] = []
+## Dr. Vask's Vat has been found in the Tavern's back room: the campaign is open (title screen too).
+var campaign_found := false
 ## Orientation tips already shown (tip id -> true): each appears once per career.
 var tips_seen: Dictionary = {}
 
@@ -625,7 +627,7 @@ func to_dict() -> Dictionary:
 	return {"version": VERSION, "grandfathered": grandfathered, "notes": notes.to_dict(), "residuals": residuals,
 		"residuals_total": residuals_total, "seasons": seasons, "series": series, "ledger": ledger, "unlocks": unlocks,
 		"training": training, "starting_skill": starting_skill, "preorder": preorder, "loadout": loadout, "tavern_order": tavern_order,
-		"retirees": retirees, "tips_seen": tips_seen}
+		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found}
 
 
 ## Brings older save data up to VERSION. Version 0 is the pre-M5 field_notes.json itself.
@@ -668,6 +670,7 @@ static func from_dict(data: Dictionary) -> Profile:
 	for r: Variant in d.get("retirees", []):
 		if r is Dictionary:
 			p.retirees.append(r)
+	p.campaign_found = bool(d.get("campaign_found", false))
 	var raw_tips: Variant = d.get("tips_seen", {})
 	if raw_tips is Dictionary:
 		for id: Variant in raw_tips:

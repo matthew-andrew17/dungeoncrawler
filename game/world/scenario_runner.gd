@@ -1303,6 +1303,22 @@ func _lot() -> void:
 		_expect(p.tavern_order == "staff_meal" and p.residuals == before_order, "one Tavern dish per season")
 		bar.close()
 		await _frames(2)
+	# The campaign is found, not offered: Dr. Vask's Vat behind the Tavern (Profile.campaign_found).
+	_expect(not p.campaign_found, "a new profile hasn't found the Vat")
+	_expect(hub.open_booth("vat") == null and p.campaign_found, "finding the Vat opens the campaign")
+	await _frames(3)
+	var vat_talk := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue
+	_expect(vat_talk != null and vat_talk.lines.size() == LotHub.VAT_LINES.size(),
+		"the System AI explains the Continuity Engine")
+	if vat_talk:
+		vat_talk.close()
+		await _frames(3)
+	var vat := get_tree().get_first_node_in_group("fullscreen_menu") as LotMenu
+	_expect(vat != null and Array(vat.row_texts()).any(func(t: String) -> bool: return t.begins_with("Grow a new contestant")),
+		"after the explanation the Vat offers a new campaign contestant")
+	if vat:
+		vat.close()
+		await _frames(2)
 	_expect(hub.open_booth("training") == null, "The Lot has no Training Guild booth any more")
 	_expect(p.next_step() != "", "The Lot suggests a next step")
 	for booth: String in ["tour", "accounts", "fame", "merch", "craft", "prop", "network", "stage"]:
@@ -1477,7 +1493,7 @@ func _lot() -> void:
 	_expect(get_tree().get_nodes_in_group("lot_retirees").size() == 5, "every retiree stands in The Lot")
 	_expect(get_tree().get_nodes_in_group("lot_kiosks").size() >= 10, "the buildings are up (tour, stage, accounts, fame, two facilities and their Help Wanted signs, the prop plot, the Network Door)")
 	_expect(get_tree().get_nodes_in_group("lot_props").size() >= 20, "the deck is furnished")
-	_expect(get_tree().get_nodes_in_group("lot_signposts").size() == LotLayout.DISTRICTS.size(), "every district has a signpost")
+	_expect(get_tree().get_nodes_in_group("lot_signposts").size() == LotLayout.DISTRICTS.size() + 1, "every district has a signpost (and the back room its STAFF ONLY sign)")
 	var lot_map := get_tree().get_first_node_in_group("minimap") as Minimap
 	_expect(lot_map != null and lot_map.markers.size() >= 10, "The Lot's minimap marks every building")
 

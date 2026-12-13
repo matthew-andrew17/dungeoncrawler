@@ -308,6 +308,7 @@ func test_profile_round_trips_through_a_file() -> void:
 	p.starting_skill = String(GameContent.generic_skills()[0])
 	p.loadout["potion"] = 2
 	p.tavern_order = "the_regular"
+	p.campaign_found = true
 	_retiree(p, &"hunter")
 	p.notes.record_kill(&"unpaid_intern", "Unpaid Intern")
 	assert_true(p.notes.save(), "saving the notes saves the profile they live in")
@@ -319,6 +320,8 @@ func test_profile_round_trips_through_a_file() -> void:
 	assert_eq(loaded.starting_skill, p.starting_skill)
 	assert_eq(int(loaded.loadout.potion), 2)
 	assert_eq(loaded.tavern_order, "the_regular")
+	assert_true(loaded.campaign_found, "finding the Vat (the campaign) is remembered")
+	assert_false(Profile.new().campaign_found, "a new career hasn't found the Vat")
 	assert_eq(loaded.retirees.size(), 1)
 	assert_eq(loaded.notes.kills_of(&"unpaid_intern"), 1)
 	assert_eq(loaded.fame(), p.fame())
