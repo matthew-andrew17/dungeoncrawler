@@ -194,6 +194,9 @@ func _ready() -> void:
 		gen.with_green_room = story.has_green_room(org, depth) or str(_options.get("open", "")) == "green_room"
 		gen.quest_steps = story.steps(depth)
 		plan = gen.generate(depth, run_seed)
+		for b: Dictionary in plan.buildings:
+			for c: Vector2i in b.walls:
+				map.building_walls[c] = true
 		map.build(world, Array(plan.rows), biome)
 	effects_root = Node2D.new()
 	effects_root.name = "Effects"

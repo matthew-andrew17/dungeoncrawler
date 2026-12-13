@@ -139,7 +139,7 @@ liquidation, not workers: the temps are the system's victims and Temp #212 is on
 > Curator, wound again by Edmund), 5-6 on the Kitchens. Ch. 1's summons is in the boathouse; ch. 2's
 > grave is in the knot garden (`prefab:knot_garden`). Floors 5-6 are the new **Kitchens** set (`kitchens.tres`, palette only, no painted tiles yet)
 > with all six kitchen enemies and THE GRAVY, painted in `art/enemy_art.py`. Every chapter has quest
-> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. Not built: the Topiary Hound's freeze-when-lit.
+> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. The Topiary Hound freezes while lit (`EnemyDefinition.freeze_in_light`, built 2026-12-13).
 
 **Logline.** Lady Hollowmere is dead at last. Her will is worse.
 

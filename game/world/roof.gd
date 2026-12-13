@@ -11,9 +11,21 @@ const STYLES := {
 	"thatch": [Color(0.72, 0.6, 0.34), Color(0.56, 0.45, 0.24), Color(0.36, 0.28, 0.14)],
 	"tin": [Color(0.62, 0.64, 0.6), Color(0.46, 0.48, 0.46), Color(0.3, 0.3, 0.3)],
 }
+## Painted roof tiles (art/roof_art.py), repeated along each face.
+const TEXTURES := {
+	"slate": preload("res://assets/tiles/roof_slate.png"),
+	"thatch": preload("res://assets/tiles/roof_thatch.png"),
+	"tin": preload("res://assets/tiles/roof_tin.png"),
+}
 const OPEN_ALPHA := 0.0
 const FADE_RATE := 4.0
-const RISE := 14.0
+## Roof pitch: pixels of rise per cell in from the eave; overhang past the walls, in cells.
+const RISE_PER_CELL := 11.0
+const OVERHANG := 0.2
+## Texture repeats per cell of ground (4 courses a tile).
+const COURSE_SCALE := 1.0
+## Face brightness by the way it faces (grid direction): lit from the left of the screen.
+const LIGHT := {Vector2(0, 1): 1.0, Vector2(1, 0): 0.62, Vector2(0, -1): 0.78, Vector2(-1, 0): 0.9}
 
 var map: ArenaMap
 var inside: Rect2i
@@ -21,8 +33,18 @@ var door: Array[Vector2i] = []
 var style := "slate"
 var is_open := false
 var _cells: Array[Vector2i] = []
-var _eaves := PackedVector2Array()
-var _apex := Vector2.ZERO
+## The roof in grid space (cells; x, y on the ground and z in pixels up), projected through the same
+## isometric mapping as the floor, so its courses foreshorten like the tiles below.
+var _origin := Vector2.ZERO
+var _ex := Vector2.ZERO
+var _ey := Vector2.ZERO
+## Eave corners (north, east, south, west of the footprint, grid units) and the ridge's two ends.
+var _corners: Array[Vector2] = []
+var _ridge: Array[Vector2] = []
+var _eave_z := 0.0
+var _ridge_z := 0.0
+## Faces: [grid points, z per point, outward direction (grid), light].
+var _faces: Array = []
 
 
 func setup(building: Dictionary, p_map: ArenaMap, p_style: String) -> Roof:
@@ -31,31 +53,45 @@ func setup(building: Dictionary, p_map: ArenaMap, p_style: String) -> Roof:
 	door.assign(building.door)
 	style = p_style if STYLES.has(p_style) else "slate"
 	name = "Roof"
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for y in range(inside.position.y, inside.end.y):
 		for x in range(inside.position.x, inside.end.x):
 			_cells.append(Vector2i(x, y))
-	# The footprint (wall ring) in world space: its four extreme diamond corners.
+	_origin = map.cell_to_world(Vector2i.ZERO)
+	_ex = map.cell_to_world(Vector2i(1, 0)) - _origin
+	_ey = map.cell_to_world(Vector2i(0, 1)) - _origin
+	# A hip roof over the wall ring, overhanging it a little: the ridge runs along the long side.
 	var ring := inside.grow(1)
-	var top := Vector2(0, INF)
-	var bottom := Vector2(0, -INF)
-	var left := Vector2(INF, 0)
-	var right := Vector2(-INF, 0)
-	var hx := ArenaTiles.TILE_SIZE.x * 0.5
-	var hy := ArenaTiles.TILE_SIZE.y * 0.5
-	for c: Vector2i in [ring.position, Vector2i(ring.end.x - 1, ring.position.y), ring.end - Vector2i.ONE, Vector2i(ring.position.x, ring.end.y - 1)]:
-		var p := map.cell_to_world(c)
-		for v: Vector2 in [p + Vector2(0, -hy), p + Vector2(hx, 0), p + Vector2(0, hy), p + Vector2(-hx, 0)]:
-			if v.y < top.y: top = v
-			if v.y > bottom.y: bottom = v
-			if v.x < left.x: left = v
-			if v.x > right.x: right = v
-	position = bottom
-	var lift := Vector2(0, -ArenaTiles.WALL_HEIGHT)
-	var center := (top + bottom + left + right) * 0.25
-	for v: Vector2 in [top, right, bottom, left]:
-		_eaves.append(v + (v - center).normalized() * 3.0 + lift - position)
-	_apex = center + lift + Vector2(0, -RISE) - position
+	var lo := Vector2(ring.position) - Vector2(0.5 + OVERHANG, 0.5 + OVERHANG)
+	var hi := Vector2(ring.end) - Vector2(0.5 - OVERHANG, 0.5 - OVERHANG)
+	_corners = [lo, Vector2(hi.x, lo.y), hi, Vector2(lo.x, hi.y)]
+	var w := hi.x - lo.x
+	var h := hi.y - lo.y
+	var c := (lo + hi) * 0.5
+	_eave_z = ArenaTiles.WALL_HEIGHT
+	_ridge_z = _eave_z + minf(w, h) * 0.5 * RISE_PER_CELL
+	if w >= h:
+		_ridge = [c - Vector2((w - h) * 0.5, 0), c + Vector2((w - h) * 0.5, 0)]
+		_faces = [
+			[[_corners[0], _corners[1], _ridge[1], _ridge[0]], Vector2(0, -1)],
+			[[_corners[1], _corners[2], _ridge[1]], Vector2(1, 0)],
+			[[_corners[2], _corners[3], _ridge[0], _ridge[1]], Vector2(0, 1)],
+			[[_corners[3], _corners[0], _ridge[0]], Vector2(-1, 0)]]
+	else:
+		_ridge = [c - Vector2(0, (h - w) * 0.5), c + Vector2(0, (h - w) * 0.5)]
+		_faces = [
+			[[_corners[0], _corners[1], _ridge[0]], Vector2(0, -1)],
+			[[_corners[1], _corners[2], _ridge[1], _ridge[0]], Vector2(1, 0)],
+			[[_corners[2], _corners[3], _ridge[1]], Vector2(0, 1)],
+			[[_corners[3], _corners[0], _ridge[0], _ridge[1]], Vector2(-1, 0)]]
+	# Stand at the front corner so the y-sort puts the roof in front of whatever is behind it.
+	position = _to_screen(_corners[2], 0.0)
 	return self
+
+
+## Grid point at height z (pixels) to this node's local space.
+func _to_screen(g: Vector2, z: float) -> Vector2:
+	return _origin + _ex * g.x + _ey * g.y - Vector2(0, z) - position
 
 
 func _process(delta: float) -> void:
@@ -75,20 +111,73 @@ func _anyone_inside() -> bool:
 
 func _draw() -> void:
 	var shades: Array = STYLES[style]
-	# Four hips to the apex: back faces first, then the two front faces (left lit, right shaded).
-	var faces := [[0, 1, shades[1]], [3, 0, shades[0]], [2, 3, shades[0]], [1, 2, shades[2]]]
-	for f: Array in faces:
-		var a: Vector2 = _eaves[f[0]]
-		var b: Vector2 = _eaves[f[1]]
-		draw_colored_polygon(PackedVector2Array([a, b, _apex]), f[2])
-	var line := (shades[2] as Color).darkened(0.4)
-	# Courses of slates/thatch on the two front faces.
-	for f: Array in [[2, 3], [1, 2]]:
-		var a: Vector2 = _eaves[f[0]]
-		var b: Vector2 = _eaves[f[1]]
-		for i in range(1, 4):
-			var t := i / 4.0
-			draw_line(a.lerp(_apex, t), b.lerp(_apex, t), line.lightened(0.15), 1.0)
+	var tex: Texture2D = TEXTURES[style]
+	# The eaves' shadow on the two front walls.
+	var shadow := PackedVector2Array()
+	for i: int in [1, 2, 3]:
+		shadow.append(_to_screen(_corners[i], _eave_z))
+	for i: int in [3, 2, 1]:
+		shadow.append(_to_screen(_corners[i], _eave_z - 6.0))
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	# Back faces (facing away from the camera: -x, -y) first, then the front ones; lit from the left.
+	var order := [0, 3, 1, 2]
+	for i: int in order:
+		_face(_faces[i][0], _faces[i][1], tex)
+	var ridge_col := (shades[2] as Color).darkened(0.35)
+	var hip_col := (shades[0] as Color).lightened(0.15)
+	var r0 := _to_screen(_ridge[0], _ridge_z)
+	var r1 := _to_screen(_ridge[1], _ridge_z)
 	for i in 4:
-		draw_line(_eaves[i], _apex, line, 1.0)
-	draw_polyline(PackedVector2Array([_eaves[3], _eaves[2], _eaves[1]]), line, 1.0)
+		var near := _ridge[0] if _corners[i].distance_to(_ridge[0]) < _corners[i].distance_to(_ridge[1]) else _ridge[1]
+		var top := _to_screen(near, _ridge_z)
+		var foot := _to_screen(_corners[i], _eave_z)
+		draw_line(foot, top, ridge_col, 2.0)
+		draw_line(foot, top, hip_col, 1.0)
+	draw_line(r0, r1, ridge_col, 2.0)
+	draw_line(r0 + Vector2(0, -1), r1 + Vector2(0, -1), hip_col, 1.0)
+	var eave := PackedVector2Array()
+	for i: int in [1, 2, 3]:
+		eave.append(_to_screen(_corners[i], _eave_z))
+	draw_polyline(eave, ridge_col, 1.0)
+	_chimney()
+
+
+## One face in grid space: points at the eave (first two) sit at eave height, the rest on the ridge.
+## UVs are ground distances in cells: u along the eave, v in from the eave toward the ridge, so the
+## courses run parallel to the eave and shrink with the same projection as the floor.
+func _face(pts: Array, outward: Vector2, tex: Texture2D) -> void:
+	var a: Vector2 = pts[0]
+	var b: Vector2 = pts[1]
+	var e := (b - a).normalized()
+	var screen := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in pts.size():
+		var g: Vector2 = pts[i]
+		screen.append(_to_screen(g, _eave_z if i < 2 else _ridge_z))
+		uvs.append(Vector2((g - a).dot(e), -(g - a).dot(-outward)) * COURSE_SCALE)
+	var light: float = LIGHT.get(outward, 0.8)
+	var col := Color(light, light, light)
+	var cols := PackedColorArray()
+	cols.resize(screen.size())
+	cols.fill(col)
+	draw_polygon(screen, cols, uvs, tex)
+
+
+## Slate and thatch roofs get a brick chimney standing on the back slope near the ridge; tin a stove pipe.
+func _chimney() -> void:
+	var g := _ridge[1] + Vector2(0, -0.35)
+	var z := _ridge_z - 0.35 * RISE_PER_CELL
+	var base := _to_screen(g, z)
+	if style == "tin":
+		draw_rect(Rect2(base + Vector2(-1.5, -9), Vector2(3, 9)), Color(0.35, 0.36, 0.36))
+		draw_rect(Rect2(base + Vector2(-2.5, -10), Vector2(5, 2)), Color(0.25, 0.25, 0.25))
+		return
+	var brick := Color(0.55, 0.3, 0.22)
+	var hx := _ex * 0.22
+	var hy := _ey * 0.22
+	var up := Vector2(0, -10)
+	# A small box: its left (+y) and right (+x) faces and its top, in the same projection.
+	draw_colored_polygon(PackedVector2Array([base - hx + hy, base + hx + hy, base + hx + hy + up, base - hx + hy + up]), brick)
+	draw_colored_polygon(PackedVector2Array([base + hx - hy, base + hx + hy, base + hx + hy + up, base + hx - hy + up]), brick.darkened(0.3))
+	draw_colored_polygon(PackedVector2Array([base - hx - hy + up, base + hx - hy + up, base + hx + hy + up, base - hx + hy + up]), Color(0.2, 0.16, 0.14))
+	draw_line(base - hx + hy + up * 0.5, base + hx + hy + up * 0.5, brick.darkened(0.45), 1.0)

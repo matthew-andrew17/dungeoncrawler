@@ -88,6 +88,9 @@ const STYLE_TEXT := {
 ## Puddle spitters: how much a step in the pool slows you (0 = no slow, at most 0.6). A slamming boss
 ## with it leaves a slowing mark where it slams.
 @export_range(0.0, 0.6) var pool_slow: float = 0.0
+## Freezes like a statue while it stands in light at least this bright (LightMap; 0 = never). Only
+## on dark floors: in the dark it moves and lunges, in lamplight it can't (the Topiary Hound).
+@export_range(0.0, 1.0) var freeze_in_light: float = 0.0
 
 @export_group("Drops")
 @export var gold_min: int = 1
@@ -144,6 +147,8 @@ func attack_text() -> String:
 		text += " Lies buried until you're close enough to regret it."
 	if pool_slow > 0.0:
 		text += " The pool is sticky: it slows you down."
+	if freeze_in_light > 0.0:
+		text += " Freezes while it stands in lamplight; it only moves in the dark."
 	if opener_telegraph >= 0.0 and opener_telegraph < telegraph_time:
 		text += " The first strike comes fast."
 	if damage_type != &"physical":

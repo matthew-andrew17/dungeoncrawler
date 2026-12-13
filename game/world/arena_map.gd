@@ -32,6 +32,9 @@ const LAYOUT := [
 
 ## Outdoor sets: hedges and tree lines are rounded off far more than built walls (WallOutline.round_scale).
 const ROUND_WILDS := 2.6
+## Wall cells of roofed buildings (FloorPlan.buildings): drawn with the set's built-wall variant
+## (WALL_C: the Grounds' stone wall) and kept square, so a hut reads as masonry, not hedge.
+var building_walls := {}
 
 var layout: ArenaLayout
 var floor_layer: TileMapLayer
@@ -199,6 +202,8 @@ func open_cell(cell: Vector2i) -> void:
 ## for cracked walls where it has one (plain otherwise, so SecretWall's drawn cracks read), the inner
 ## wall for partitions (open on opposite sides, e.g. cubicles), else a worn variant.
 func wall_tile_source(cell: Vector2i) -> int:
+	if building_walls.has(cell) and _tileset.has_source(ArenaTiles.WALL_C):
+		return ArenaTiles.WALL_C
 	if layout.is_front_edge(cell):
 		return ArenaTiles.LOW_WALL
 	if layout.is_secret(cell):
@@ -298,7 +303,7 @@ func _grid_to_local(g: Vector2) -> Vector2:
 func _is_pinned(cell: Vector2i) -> bool:
 	if not layout.in_bounds(cell):
 		return false
-	if layout.is_door(cell) or layout.is_secret(cell):
+	if layout.is_door(cell) or layout.is_secret(cell) or building_walls.has(cell):
 		return true
 	if _square:
 		return layout.is_wall(cell)

@@ -26,6 +26,7 @@ budget_cost = 1
 behavior = &"grunt"
 family = &"household"
 creature_type = &"construct"
+freeze_in_light = 0.85
 attack_style = &"lunge"
 gold_min = 1
 gold_max = 2
