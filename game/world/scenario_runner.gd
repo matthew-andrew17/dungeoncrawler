@@ -1305,9 +1305,9 @@ func _lot() -> void:
 		await _frames(2)
 	# The campaign is found, not offered: Dr. Vask's Vat behind the Tavern (Profile.campaign_found).
 	_expect(not p.campaign_found, "a new profile hasn't found the Vat")
-	# The back room is locked until the barman (hired above) has told you about it, one talk a season.
+	# The back room is locked until the barman (hired above) has told you about it and you've brought
+	# him every Vat part (VaskParts: one per season that hasn't given one).
 	_expect(not p.vat_door_open() and is_instance_valid(hub._back_door), "the STAFF ONLY door starts locked")
-	var aired_before := p.aired.duplicate()
 	for talk in Profile.VAT_TALKS:
 		var chat := hub.barman_talk()
 		await _frames(3)
@@ -1316,11 +1316,11 @@ func _lot() -> void:
 			chat.close()
 			await _frames(2)
 		if talk < Profile.VAT_TALKS - 1:
-			_expect(hub.barman_talk() == null, "one talk about the back room per new season")
-			p.aired["scenario:%d" % talk] = true
+			_expect(hub.barman_talk() == null, "the next talk waits for a Vat part")
+			_expect(p.find_part(&"scenario", 1) == talk and p.find_part(&"scenario", 1) == -1, "a season gives one Vat part, once")
+			p.part_airings.erase(Profile.airing_key(&"scenario", 1))
 	await _frames(2)
 	_expect(p.vat_door_open() and not is_instance_valid(hub._back_door), "the barman's last talk unlocks the back door")
-	p.aired = aired_before
 	_expect(hub.open_booth("vat") == null and p.campaign_found, "finding the Vat opens the campaign")
 	await _frames(3)
 	var vat_talk := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue

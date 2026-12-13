@@ -278,6 +278,7 @@ func _ready() -> void:
 			built.terminal = terminal
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
+		_place_vask_part(plan, run)
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
 	camera = GameCamera.new()
@@ -781,6 +782,21 @@ func _on_story_dialogue(lines: Array, heading: String, goal: String) -> void:
 		return
 	var accent := org.accent if org else Broadcast.ORANGE
 	add_child(StoryDialogue.new().setup(StoryBook.for_run(RunState.current), lines, heading, goal, accent))
+
+
+## The barman's side job (VaskParts): a season that still owes a Vat part hides it on one floor.
+func _place_vask_part(plan: FloorPlan, run: RunState) -> void:
+	var p := Profile.active
+	if _cmap or run.campaign or p == null or not p.part_wanted(run.org_id, run.story_season):
+		return
+	if run.depth != VaskParts.floor_for(run.run_seed, run.season_floors):
+		return
+	var cell := VaskParts.pick_cell(plan)
+	if cell.x < 0:
+		return
+	world.add_child(VaskPart.new().setup(map.cell_to_world(cell), p.vat_parts, run.org_id, run.story_season))
+	get_tree().create_timer(4.0).timeout.connect(func() -> void:
+		EventBus.announcer_line.emit("Side job: the barman wants the %s. Something on this floor is glowing green and is not, for once, a hazard." % VaskParts.title(p.vat_parts)))
 
 
 ## The season's story on a generated floor; none on a hand-built campaign map (its quests come with C4).

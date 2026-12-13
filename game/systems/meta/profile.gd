@@ -44,11 +44,15 @@ var tavern_order := ""
 var retirees: Array[Dictionary] = []
 ## Dr. Vask's Vat has been found in the Tavern's back room: the campaign is open (title screen too).
 var campaign_found := false
-## Talks with the Tavern's barman about the STAFF ONLY door (0..VAT_TALKS): the last one hands over the
-## key. One talk per season once a barman is hired (vat_talk_season = seasons at the last one).
+## Talks with the Tavern's barman about the STAFF ONLY door (0..VAT_TALKS): the first needs a barman,
+## each after it hands over one of the Vat's missing parts (VaskParts); the last opens the door.
 var vat_talks := 0
-## new_seasons() at the last talk (a talk needs a season you haven't played before since then).
+## Kept for old saves (the talks used to wait for a new season).
 var vat_talk_season := -1
+## Vat parts found (0..VaskParts.count()), and the seasons ("org:season") that have given one: each
+## season hides at most one part, ever, so it takes different seasons to find them all.
+var vat_parts := 0
+var part_airings: Dictionary = {}
 ## First airings played ("org:season" -> true): reruns and replays of the same season don't add one.
 var aired: Dictionary = {}
 ## Orientation tips already shown (tip id -> true): each appears once per career.
@@ -637,7 +641,8 @@ func to_dict() -> Dictionary:
 		"residuals_total": residuals_total, "seasons": seasons, "series": series, "ledger": ledger, "unlocks": unlocks,
 		"training": training, "starting_skill": starting_skill, "preorder": preorder, "loadout": loadout, "tavern_order": tavern_order,
 		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found,
-		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season, "aired": aired}
+		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season, "aired": aired,
+		"vat_parts": vat_parts, "part_airings": part_airings}
 
 
 ## Brings older save data up to VERSION. Version 0 is the pre-M5 field_notes.json itself.
@@ -683,6 +688,11 @@ static func from_dict(data: Dictionary) -> Profile:
 	p.campaign_found = bool(d.get("campaign_found", false))
 	p.vat_talks = clampi(int(d.get("vat_talks", 0)), 0, VAT_TALKS)
 	p.vat_talk_season = int(d.get("vat_talk_season", -1))
+	p.vat_parts = clampi(int(d.get("vat_parts", 0)), 0, VaskParts.count())
+	var raw_parts: Variant = d.get("part_airings", {})
+	if raw_parts is Dictionary:
+		for key: Variant in raw_parts:
+			p.part_airings[str(key)] = true
 	var raw_aired: Variant = d.get("aired", null)
 	if raw_aired is Dictionary:
 		for key: Variant in raw_aired:
@@ -754,11 +764,11 @@ func new_seasons() -> int:
 	return aired.size()
 
 
-## How many talks with the barman it takes to get the back-room key.
-const VAT_TALKS := 3
+## How many talks with the barman it takes: the first, then one per Vat part handed over.
+const VAT_TALKS := 1 + 3
 
 
-## The STAFF ONLY door behind the Tavern: unlocked once the barman has handed over the key.
+## The STAFF ONLY door behind the Tavern: unlocked once the Vat is repaired (every part handed over).
 func vat_door_open() -> bool:
 	return vat_talks >= VAT_TALKS or campaign_found
 
@@ -769,8 +779,8 @@ func vat_talk_blocker() -> String:
 		return "Nobody behind the bar to talk to. Hire a barman at the Help Wanted sign."
 	if vat_talks >= VAT_TALKS:
 		return "They've told you everything. Twice. The back door is open."
-	if vat_talks > 0 and new_seasons() <= vat_talk_season:
-		return "They'll have heard more once you've played a season you haven't played before. Reruns are just gossip they already know."
+	if vat_parts < vat_talks:
+		return "The barman is waiting for the %s. It turns up somewhere in a season you haven't found a part in." % VaskParts.title(vat_parts)
 	return ""
 
 
@@ -780,9 +790,25 @@ func vat_talk() -> int:
 	if vat_talk_blocker() != "":
 		return -1
 	vat_talks += 1
-	vat_talk_season = new_seasons()
 	save()
 	return vat_talks - 1
+
+
+## Whether a season (org, story season) hides the next Vat part: the barman has asked for it and this
+## season hasn't given one before.
+func part_wanted(org: StringName, story_season: int) -> bool:
+	return facility_tier(&"tavern") > 0 and vat_talks >= 1 and vat_parts < vat_talks and vat_parts < VaskParts.count() \
+		and not part_airings.has(airing_key(org, story_season))
+
+
+## A Vat part was found in that season. Returns its index, or -1 if none was wanted. Saves.
+func find_part(org: StringName, story_season: int) -> int:
+	if not part_wanted(org, story_season):
+		return -1
+	part_airings[airing_key(org, story_season)] = true
+	vat_parts += 1
+	save()
+	return vat_parts - 1
 
 
 func save() -> bool:
