@@ -183,6 +183,12 @@ func _ready() -> void:
 		map.build(world, LotHub.ROWS, LotHub.biome())
 	elif _is_arena():
 		map.build(world)
+	elif _options.has("campaign-map"):
+		# Campaign step C3: a hand-built map (CampaignMap) instead of a generated floor.
+		var cmap := load("res://data/campaign/%s.tres" % str(_options["campaign-map"])) as CampaignMap
+		biome = load("res://data/biomes/%s.tres" % cmap.biome) as BiomeDefinition
+		plan = cmap.to_plan(run_seed)
+		map.build(world, Array(plan.rows), biome)
 	else:
 		var story := StoryBook.for_run(run)
 		biome = story.biome_for(org, depth)
@@ -253,7 +259,7 @@ func _ready() -> void:
 	if plan:
 		fog.seal_hidden_rooms(plan)
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
-		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, StoryBook.for_run(run))
+		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
 	camera = GameCamera.new()
@@ -290,7 +296,7 @@ func _ready() -> void:
 	EventBus.arena_cleared.connect(_on_arena_cleared)
 	if plan:
 		EventBus.floor_started.emit(depth, biome.display_name, run_seed)
-		var story := StoryBook.for_run(run)
+		var story := _floor_story()
 		if not run.premiered and not story.is_empty() and (not _is_automated() or _options.has("premiere")):
 			run.premiered = true
 			add_child(SeasonPremiere.new().setup(org, story))
@@ -745,6 +751,11 @@ func _on_story_dialogue(lines: Array, heading: String, goal: String) -> void:
 		return
 	var accent := org.accent if org else Broadcast.ORANGE
 	add_child(StoryDialogue.new().setup(StoryBook.for_run(RunState.current), lines, heading, goal, accent))
+
+
+## The season's story on a generated floor; none on a hand-built campaign map (its quests come with C4).
+func _floor_story() -> StoryBook:
+	return StoryBook.new() if _options.has("campaign-map") else StoryBook.for_run(run)
 
 
 func _is_automated() -> bool:

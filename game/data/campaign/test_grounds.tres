@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"test_grounds"
+display_name = "Test Grounds"
+biome = &"grounds"
+rows_file = "res://data/campaign/maps/test_grounds.txt"
+depth = 2
+level_min = 2
+level_max = 4
