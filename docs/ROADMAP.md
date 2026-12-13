@@ -1188,6 +1188,8 @@ Done. See the detailed plan above. Original scope:
   2026-12-13 (quest steps, locked study, portrait, footprints, the sign-or-refuse choice; see QUEST_PLAN §5).
   ✅ Gravemark Season 2 *The Reading of the Will* built 2026-12-13: manor floors 1-4, the new Kitchens set
   (floors 5-6, six enemies + THE GRAVY), quest steps on every chapter (CONCEPTS §2).
+  ✅ Velocorp Season 2 *Asset Recovery* built 2026-12-13: Loading Docks (floors 1-3, Dock Master) and Showroom
+  (floors 4-5, Gordon on the Reach Truck), 12 enemies, painted tiles (CONCEPTS §1).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

@@ -2103,6 +2103,450 @@ def the_gravy():
                 shoes=None, wide=1, torso=torso, head=head, attack="overhead")
 
 
+# ===================================================================================================
+# Velocorp Season 2: the Loading Docks and the Showroom
+# ===================================================================================================
+
+HIVIS, HIVIS_LO = hexc("e8e030"), hexc("b0a820")
+
+
+def _crate(c, x0, y0, x1, y1, wood, wood_lo, wood_hi):
+    c.rect(x0, y0, x1, y1, wood_lo)
+    c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, wood)
+    for y in range(int(y0) + 3, int(y1), 3):
+        c.rect(x0 + 1, y, x1 - 1, y, wood_lo)                                        # planks
+    c.line((x0 + 1, y0 + 1), (x1 - 1, y1 - 1), wood_hi, 0.6)                          # the brace
+
+
+def crate_mimic():
+    """A shipping crate that sat in the dark long enough to grow teeth: a lid that is a jaw, a tongue,
+    stubby legs, a FRAGILE stencil it does not honour."""
+    wood, wood_lo, wood_hi, tongue = hexc("a8784a"), hexc("6e4a2a"), hexc("c89a64"), hexc("c0404a")
+
+    def torso(c, b, f):
+        _crate(c, b.x0 - 2, b.y0 + 1, b.x1 + 2, b.y1 + 2, wood, wood_lo, wood_hi)
+        if f:
+            c.rect(b.x0, b.y1 - 2, b.x0 + 4, b.y1 - 1, hexc("c03030"))                 # FRAGILE
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        gape = 2.5 if b.mood == "angry" else 1.0
+        c.rect(cx - 6, cy - 2 - gape, cx + 6, cy - gape, wood_lo)                       # the lid
+        c.rect(cx - 5, cy - 1.5 - gape, cx + 5, cy - 0.5 - gape, wood)
+        if f:
+            c.rect(cx - 5, cy - gape, cx + 5, cy + 1, hexc("1a100a"))
+            for x in range(-4, 5, 2):
+                c.px(cx + x, cy - gape + 0.5, WHITE)                                     # teeth
+                c.px(cx + x + 1, cy + 0.5, WHITE)
+            if b.mood == "angry":
+                c.disc(cx + 1, cy, 1.4, tongue, 0.8)
+            if b.mood != "dead":
+                c.px(cx - 3, cy - gape - 1.5, hexc("ffd040"))
+                c.px(cx + 3, cy - gape - 1.5, hexc("ffd040"))
+
+    rest = dict(hand=(20, 19), back_hand=(12, 19))
+    return dict(k=6 / 6, sleeve=wood_lo, skin=wood, hand_col=wood_lo, arm_w=0.9, legs=("trousers", wood_lo),
+                shoes=wood_lo, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def pallet_golem():
+    """Stacked pallets held together by banding straps and spite; a pallet for a head with two knot-hole
+    eyes. Rears up, then stamps."""
+    wood, wood_lo, wood_hi, strap = hexc("c0a070"), hexc("8a6e48"), hexc("e0c48e"), hexc("3a5ab0")
+
+    def torso(c, b, f):
+        for i, y in enumerate(range(b.y0 - 1, b.y1 + 2, 3)):
+            c.rect(b.x0 - 1, y, b.x1 + 1, y + 1, wood if i % 2 else wood_hi)
+            c.rect(b.x0 - 1, y + 2, b.x1 + 1, y + 2, wood_lo)
+        for x in (b.x0 + 1, b.x1 - 2):
+            c.rect(x, b.y0 - 1, x + 1, b.y1 + 2, wood_lo)                              # blocks
+        c.rect((b.x0 + b.x1) // 2, b.y0 - 1, (b.x0 + b.x1) // 2 + 0.6, b.y1 + 2, strap)  # banding strap
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.rect(cx - 5, cy - 3, cx + 5, cy + 3, wood_lo)
+        c.rect(cx - 5, cy - 3, cx + 5, cy - 2, wood_hi)
+        c.rect(cx - 5, cy, cx + 5, cy + 1, wood)
+        if f and b.mood != "dead":
+            eye = hexc("ff8a30") if b.mood == "angry" else hexc("2a1a0a")
+            c.disc(cx - 2, cy - 1, 0.9, eye)
+            c.disc(cx + 2.5, cy - 1, 0.9, eye)
+
+    rest = dict(aim=(0.5, -1.0))
+    return dict(k=8 / 6, sleeve=wood_lo, skin=wood, hand_col=wood_lo, legs=("trousers", wood_lo),
+                shoes=wood_lo, wide=1, torso=torso, head=head, attack="overhead", rest=rest)
+
+
+def kobold_dockhand():
+    """The night shift: a small orange kobold in a hard hat two sizes too big and a hi-vis vest, with
+    a box cutter."""
+    skin, skin_lo, hat = hexc("d8783a"), hexc("a8542a"), hexc("f0c020")
+
+    def torso(c, b, f):
+        coat(c, b, hexc("4a4a52"))
+        c.rect(b.x0 + 1, b.y0 + 1, b.x1 - 1, b.y1, HIVIS)
+        if f:
+            c.rect(b.x0 + 1, b.y0 + 4, b.x1 - 1, b.y0 + 5, hexc("d8d8d8"))               # reflective band
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 2
+        c.disc(cx, cy, 3.4, skin_lo, 3.0)
+        c.disc(cx + 0.5, cy - 0.3, 2.9, skin, 2.5)
+        c.disc(cx, cy - 3, 4.4, hat, 2.0)                                                  # the hard hat
+        c.rect(cx - 5, cy - 2, cx + 5, cy - 1.5, lo(hat, 0.8))
+        if f:
+            c.poly([(cx + 2, cy), (cx + 6, cy + 1), (cx + 2, cy + 2)], skin)                 # snout
+            if b.mood != "dead":
+                c.px(cx + 1, cy - 0.5, hexc("ffe060"))
+            c.px(cx + 4, cy + 1.6, WHITE)
+
+    def prop(c, b, f):
+        held_line(c, b, 3, hexc("c8ccd4"), w=0.6)
+
+    rest = dict(hand=(21, 17), back_hand=(11, 17))
+    return dict(k=5 / 6, sleeve=HIVIS_LO, skin=skin, hand_col=skin, arm_w=1.0, legs=("trousers", hexc("3a3a44")),
+                shoes=hexc("2a2220"), torso=torso, head=head, prop=prop, attack="lunge", rest=rest)
+
+
+def rack_spider():
+    """A spider the size of a pallet jack from the top racks: grey-violet, eight eyes, legs like
+    racking struts, a strand of shrink-wrap trailing off it."""
+    body, body_lo, body_hi, wrap = hexc("5c5866"), hexc("3a3844"), hexc("7e7a8a"), hexc("d8e4ec")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        for side in (-1, 1):
+            for i, dy in enumerate((-2, 1, 4)):
+                x0, y0 = cx + side * 3, b.y1 - 4 + dy
+                c.line((x0, y0), (x0 + side * 6, y0 - 3), body_lo, 0.7)
+                c.line((x0 + side * 6, y0 - 3), (x0 + side * 8, y0 + 4), body_lo, 0.7)
+        c.disc(cx, b.y1 - 3, 5.0, body_lo, 4.4)
+        c.disc(cx + 0.5, b.y1 - 3.4, 4.4, body, 3.8)
+        c.disc(cx + 2, b.y1 - 5, 1.4, body_hi, 0.9)
+        c.line((cx - 4, b.y1), (cx - 7, b.y1 + 4), wrap, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        swell = 0.8 if b.mood in ("swell", "spit") else 0.0
+        c.disc(cx, cy, 3.0 + swell, body_lo, 2.6 + swell)
+        c.disc(cx + 0.4, cy - 0.3, 2.5 + swell, body, 2.1 + swell)
+        if f and b.mood != "dead":
+            for (x, y) in ((-1.5, -1), (0, -1.5), (1.5, -1.5), (3, -1), (-0.5, 0.3), (2, 0.3)):
+                c.px(cx + x, cy + y, hexc("ff4a5a"))
+
+    return dict(k=6 / 6, sleeve=body_lo, skin=body, hand_col=body_lo, arm_w=0.7, legs=("trousers", body_lo),
+                shoes=body_lo, wide=1, torso=torso, head=head, attack="spit")
+
+
+def hobgoblin_foreman():
+    """Whistle, clipboard, a wide swing: a broad grey-green hobgoblin in a hi-vis vest with FOREMAN on
+    the back, a white hard hat and a crowbar."""
+    skin, skin_lo = hexc("7a8a5a"), hexc("5a6a40")
+
+    def torso(c, b, f):
+        coat(c, b, hexc("5a4a3a"))
+        c.rect(b.x0 + 1, b.y0, b.x1 - 1, b.y1, HIVIS)
+        c.rect(b.x0 + 1, b.y0 + 4, b.x1 - 1, b.y0 + 5, hexc("d8d8d8"))
+        if f:
+            c.line((b.x0 + 2, b.y0), (b.x0 + 4, b.y0 + 3), hexc("2a2a2a"), 0.4)              # whistle cord
+            c.disc(b.x0 + 4, b.y0 + 3.5, 0.8, hexc("c8ccd4"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.6, front=f, mouth=skin_lo)
+        c.disc(cx, cy - 3.5, 4.6, WHITE, 2.2)
+        c.rect(cx - 5.5, cy - 2.5, cx + 5.5, cy - 2, hexc("c8c8c0"))
+        if f:
+            c.poly([(cx - 5, cy - 1), (cx - 8, cy - 3), (cx - 5, cy + 1)], skin)               # ears
+            c.px(cx + 2, cy + 3, WHITE)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 9, hexc("b03030"), w=0.8)
+        c.line(tip, (tip[0] - 1.5, tip[1] + 1.5), hexc("b03030"), 0.8)
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=8 / 6, sleeve=skin, skin=skin, hand_col=skin_lo, legs=("trousers", hexc("3a3a44")),
+                shoes=hexc("2a2220"), wide=1, torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def packing_station():
+    """A packing bench that packs on its own: a steel bench on legs, a tape gun for an arm, a roll of
+    brown tape on top and a stack of flat cardboard."""
+    steel, steel_lo, card, tape = hexc("8a8e96"), hexc("5a5e66"), hexc("b08a5a"), hexc("c89a5a")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 2, b.y0, b.x1 + 2, b.y0 + 2, steel)                                    # the bench top
+        c.rect(b.x0 - 2, b.y0 + 2, b.x1 + 2, b.y0 + 2.5, steel_lo)
+        c.rect(b.x0 - 1, b.y0 + 3, b.x1 + 1, b.y1, steel_lo)
+        if f:
+            c.rect(b.x0, b.y0 + 4, b.x1, b.y1 - 2, card)                                   # cardboard
+            c.rect(b.x0, b.y0 + 6, b.x1, b.y0 + 6, lo(card, 0.7))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 6
+        c.disc(cx, cy - 1, 2.8, tape, 2.0)                                                   # the tape roll
+        c.disc(cx, cy - 1, 1.2, steel_lo, 0.8)
+        if b.mood in ("angry", "spit", "swell"):
+            c.line((cx + 3, cy - 1), (cx + 6, cy - 3), tape, 0.6)
+
+    return dict(k=7 / 6, sleeve=steel_lo, skin=steel, hand_col=steel_lo, arm_w=0.8, legs=("trousers", steel_lo),
+                shoes=steel_lo, wide=1, torso=torso, head=head, attack="spit")
+
+
+def dock_master():
+    """The Docks' boss: a huge hobgoblin in a hi-vis coat and a peaked cap, a clipboard on a lanyard and
+    the freight scale's iron weighing arm for a club."""
+    skin, skin_lo, coat_c = hexc("6a7a4c"), hexc("4a5a34"), hexc("e8d030")
+
+    def torso(c, b, f):
+        coat(c, b, coat_c)
+        c.rect(b.x0, b.y0, b.x0 + 1, b.y1, HIVIS_LO)
+        c.rect(b.x0 + 1, b.y0 + 4, b.x1 - 1, b.y0 + 5, hexc("d8d8d8"))
+        c.rect(b.x0 + 1, b.y1 - 3, b.x1 - 1, b.y1 - 2, hexc("d8d8d8"))
+        if f:
+            cx = (b.x0 + b.x1) // 2 + 1
+            c.rect(cx - 2, b.y0 + 6, cx + 2, b.y0 + 10, hexc("a07a4a"))                     # clipboard
+            c.rect(cx - 1.5, b.y0 + 6.5, cx + 1.5, b.y0 + 9.5, WHITE)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.8, front=f, mouth=skin_lo)
+        c.disc(cx, cy - 3.5, 4.6, hexc("2a3450"), 2.0)                                       # peaked cap
+        c.rect(cx, cy - 2.5, cx + 6, cy - 2, hexc("1a2030"))
+        if f:
+            c.px(cx - 1, cy + 3, WHITE)
+            c.px(cx + 3, cy + 3, WHITE)
+            c.poly([(cx - 5, cy - 1), (cx - 8, cy - 3), (cx - 5, cy + 1)], skin)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 10, hexc("3a3a40"), w=1.0)
+        c.disc(tip[0], tip[1], 2.2, hexc("5a5a62"), 1.8)                                      # the counterweight
+
+    return dict(k=14 / 6, sleeve=coat_c, skin=skin, hand_col=skin_lo, legs=("trousers", hexc("2a2a34")),
+                shoes=hexc("1a1a1a"), wide=1, torso=torso, head=head, prop=prop, attack="overhead")
+
+
+def flat_pack_golem():
+    """Assembled from the wrong instructions: birch panels in roughly the right places, a drawer for a
+    chest, shelves for arms, a hex key stuck in its head, screws left over."""
+    birch, birch_lo, birch_hi, screw = hexc("e0c896"), hexc("b09a6a"), hexc("f4e4bc"), hexc("8a8e96")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 1, b.y0, b.x1 + 1, b.y1 + 1, birch_lo)
+        c.rect(b.x0, b.y0, b.x1 + 1, b.y1, birch)
+        c.rect(b.x1, b.y0, b.x1 + 1, b.y1, birch_hi)
+        if f:
+            cx = (b.x0 + b.x1) // 2
+            c.rect(b.x0 + 1, b.y0 + 3, b.x1 - 1, b.y0 + 6, birch_lo)                          # a drawer
+            c.rect(cx, b.y0 + 4, cx + 1, b.y0 + 4.5, screw)
+            c.px(b.x0 + 1, b.y1 - 1, screw)
+            c.px(b.x1 - 1, b.y0 + 1, screw)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.rect(cx - 4, cy - 3, cx + 4, cy + 3, birch_lo)
+        c.rect(cx - 3.5, cy - 3, cx + 4, cy + 2.5, birch)
+        c.line((cx + 2, cy - 3), (cx + 4, cy - 7), screw, 0.6)                                 # the hex key
+        c.line((cx + 4, cy - 7), (cx + 6, cy - 7), screw, 0.6)
+        if f and b.mood != "dead":
+            c.disc(cx - 1.5, cy, 0.8, hexc("2a2a3a"))
+            c.disc(cx + 2, cy, 0.8, hexc("2a2a3a"))
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 7, birch_lo, w=1.2)                                               # a loose shelf
+        c.px(tip[0], tip[1], screw)
+
+    rest = dict(aim=(0.4, -1.0))
+    return dict(k=7 / 6, sleeve=birch_lo, skin=birch, hand_col=birch_lo, legs=("trousers", birch_lo),
+                shoes=birch_lo, torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def rug_lurker():
+    """A blue-and-yellow striped rug that breathes, rising off the floor on its hind edge: a rug with a
+    face, a fringe for teeth."""
+    blue, blue_lo, yellow, fringe = hexc("3a5ab0"), hexc("2a4080"), hexc("f0c830"), hexc("f4ecd8")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 2, b.y0 - 1, b.x1 + 2, b.y1 + 3, blue_lo)
+        c.rect(b.x0 - 1, b.y0 - 1, b.x1 + 2, b.y1 + 2, blue)
+        for y in range(b.y0 + 1, b.y1 + 2, 4):
+            c.rect(b.x0 - 1, y, b.x1 + 2, y + 1, yellow)                                        # stripes
+        for x in range(int(b.x0) - 1, int(b.x1) + 3, 2):
+            c.px(x, b.y1 + 3.5, fringe)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.rect(cx - 5, cy - 2, cx + 5, cy + 2, blue)
+        c.rect(cx - 5, cy - 2, cx + 5, cy - 1, yellow)
+        for x in range(-5, 6, 2):
+            c.px(cx + x, cy - 3, fringe)                                                          # fringe
+        if f and b.mood != "dead":
+            c.disc(cx - 2, cy + 0.5, 0.8, hexc("f8f0d0"))
+            c.disc(cx + 2.5, cy + 0.5, 0.8, hexc("f8f0d0"))
+            c.px(cx - 2, cy + 0.5, hexc("1a1a2a"))
+            c.px(cx + 2.5, cy + 0.5, hexc("1a1a2a"))
+
+    rest = dict(hand=(20, 18), back_hand=(12, 18))
+    return dict(k=6 / 6, sleeve=blue_lo, skin=blue, hand_col=blue_lo, arm_w=0.9, legs=("skirt", blue_lo, 2),
+                shoes=None, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def display_moth():
+    """Huge and pale, drawn to the display lamps: dusty cream wings with two eye spots, feathery
+    antennae, a furry body."""
+    wing, wing_lo, fur, spot = hexc("e4dcc4"), hexc("b8ae94"), hexc("c8bca0"), hexc("6a5a8a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        flap = -1.5 if b.bob else 1
+        for side in (-1, 1):
+            x = cx + side * 2
+            pts = [(x, b.y0 + 1), (x + side * 8, b.y0 - 3 + flap), (x + side * 9, b.y0 + 4 + flap), (x + side * 4, b.y1)]
+            c.poly(pts, wing if side > 0 else wing_lo)
+            c.disc(x + side * 5.5, b.y0 + 1.5 + flap, 1.4, spot, 1.2)
+        c.disc(cx, b.y0 + 5, 2.4, fur, 5.0)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 2.6, fur, 2.4)
+        c.line((cx - 1, cy - 2), (cx - 4, cy - 7), wing_lo, 0.6)                                   # antennae
+        c.line((cx + 1, cy - 2), (cx + 4, cy - 7), wing_lo, 0.6)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.8, hexc("1a1a1a"))
+            c.disc(cx + 1.5, cy, 0.8, hexc("1a1a1a"))
+
+    rest = dict(hand=(19, 17), back_hand=(13, 17))
+    return dict(k=6 / 6, sleeve=fur, skin=fur, hand_col=wing_lo, arm_w=0.7, legs=("trousers", wing_lo),
+                shoes=wing_lo, torso=torso, head=head, attack="spit", rest=rest)
+
+
+def meatball_jelly():
+    """From the canteen's hot counter: a quivering heap of brown meatballs in pale cream sauce, with a
+    sprig of something green and a lingonberry eye."""
+    ball, ball_lo, ball_hi, sauce, berry = hexc("8a5030"), hexc("5e341e"), hexc("b07048"), hexc("e8d8b0"), hexc("c02838")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        swell = 1.0 if b.mood == "swell" else 0.0
+        c.disc(cx, b.y1 - 1, 7.5 + swell, sauce, 5.5 + swell)
+        for (x, y, r) in ((-4, -2, 2.6), (0, -4, 3.0), (4, -2, 2.6), (-2, 1, 2.6), (3, 1, 2.4)):
+            c.disc(cx + x, b.y1 + y, r, ball_lo)
+            c.disc(cx + x + 0.4, b.y1 + y - 0.4, r - 0.6, ball)
+            c.px(cx + x + 1, b.y1 + y - 1, ball_hi)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 3.2, ball_lo)
+        c.disc(cx + 0.4, cy - 0.4, 2.6, ball)
+        c.line((cx, cy - 3), (cx + 2, cy - 5), hexc("4a8a3a"), 0.6)                                 # parsley
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 1.0, berry)
+            c.disc(cx + 1.8, cy, 1.0, berry)
+
+    return dict(k=7 / 6, sleeve=sauce, skin=ball, hand_col=sauce, arm_w=1.2, legs=("skirt", sauce, 3),
+                shoes=None, wide=1, torso=torso, head=head, attack="spit")
+
+
+def assembly_imp():
+    """Holds the instructions, and therefore the power: a small red imp in a blue shop apron, a hex key
+    in one hand and the instruction booklet tucked under the other arm."""
+    skin, skin_lo, apron = hexc("c84030"), hexc("8a2a20"), hexc("2a4a9a")
+
+    def torso(c, b, f):
+        coat(c, b, skin)
+        c.rect(b.x0 + 1, b.y0 + 1, b.x1 - 1, b.y1 + 1, apron)
+        if f:
+            c.rect(b.x0 + 2, b.y0 + 3, b.x0 + 5, b.y0 + 4, hexc("f0c830"))                       # name badge
+            c.rect(b.x1 - 4, b.y0 + 5, b.x1 + 1, b.y0 + 9, WHITE)                                # the booklet
+            c.rect(b.x1 - 3, b.y0 + 6, b.x1, b.y0 + 6, hexc("8a8a8a"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.0, front=f, mouth=skin_lo)
+        c.poly([(cx - 3, cy - 3), (cx - 4, cy - 7), (cx - 1, cy - 4)], skin_lo)                    # horns
+        c.poly([(cx + 2, cy - 4), (cx + 4, cy - 7), (cx + 4, cy - 3)], skin_lo)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 3, hexc("8a8e96"), w=0.6)
+        c.line(tip, (tip[0] + 1.5, tip[1]), hexc("8a8e96"), 0.6)
+
+    def back_prop(c, b, f):
+        x, y = b.x0 + 1, b.y1
+        c.line((x, y), (x - 4, y + 3), skin_lo, 0.6)
+        c.poly([(x - 4, y + 2), (x - 6, y + 3.5), (x - 4, y + 4)], skin_lo)                           # the tail
+
+    rest = dict(hand=(21, 17), back_hand=(11, 17))
+    return dict(k=6 / 6, sleeve=skin, skin=skin, hand_col=skin_lo, legs=("trousers", hexc("2a2a34")),
+                shoes=hexc("1a1a1a"), torso=torso, head=head, prop=prop, back_prop=back_prop, attack="lunge", rest=rest)
+
+
+def returns_desk():
+    """The Returns Desk: a blue-and-yellow service counter on legs, a RETURNS sign on a pole, a bell, a
+    pile of slightly wrong furniture behind it."""
+    blue, blue_lo, yellow, top = hexc("2a4a9a"), hexc("1a3070"), hexc("f0c830"), hexc("e0c896")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 2, b.y0, b.x1 + 2, b.y0 + 2, top)                                          # counter top
+        c.rect(b.x0 - 2, b.y0 + 2, b.x1 + 2, b.y1 + 1, blue_lo)
+        c.rect(b.x0 - 1, b.y0 + 2, b.x1 + 2, b.y1, blue)
+        if f:
+            c.rect(b.x0, b.y0 + 4, b.x1, b.y0 + 5, yellow)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.line((cx, cy + 4), (cx, cy - 2), hexc("8a8e96"), 0.6)
+        c.rect(cx - 4, cy - 5, cx + 4, cy - 2, yellow)                                             # RETURNS sign
+        c.rect(cx - 3, cy - 4, cx + 3, cy - 3.4, blue_lo)
+        c.disc(cx + 4, cy + 5, 1.2, hexc("d0a040"), 0.9)                                             # the bell
+        if b.mood in ("angry", "spit", "swell"):
+            c.line((cx + 5, cy + 3), (cx + 7, cy + 1), hexc("f0e0a0"), 0.4)
+
+    return dict(k=7 / 6, sleeve=blue_lo, skin=blue, hand_col=blue_lo, arm_w=0.8, legs=("trousers", blue_lo),
+                shoes=blue_lo, wide=1, torso=torso, head=head, attack="spit")
+
+
+def gordon_reach_truck():
+    """Gordon from Facilities at the wheel of the biggest reach truck in the warehouse: yellow chassis,
+    a safety cage, an orange beacon, and Gordon in hi-vis and a tie with a label maker, raising the forks."""
+    yellow, yellow_lo, black, skin = hexc("f0c020"), hexc("b08a10"), hexc("26242a"), hexc("e8b898")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 3, b.y0 + 3, b.x1 + 3, b.y1 + 3, yellow_lo)                                 # the chassis
+        c.rect(b.x0 - 2, b.y0 + 3, b.x1 + 3, b.y1 + 2, yellow)
+        for x in (b.x0 - 2, b.x1 + 2):
+            c.rect(x, b.y0 - 13, x + 0.6, b.y0 + 3, black)                                          # cage posts
+        c.rect(b.x0 - 2, b.y0 - 13, b.x1 + 2.6, b.y0 - 12.4, black)
+        c.disc((b.x0 + b.x1) / 2, b.y0 - 14, 1.4, hexc("ff8020"), 1.0)                                  # beacon
+        c.rect(b.x0, b.y0 - 2, b.x1, b.y0 + 3, HIVIS)                                                 # Gordon
+        if f:
+            c.rect((b.x0 + b.x1) // 2, b.y0 - 2, (b.x0 + b.x1) // 2 + 0.8, b.y0 + 2, hexc("a02020"))    # the tie
+            c.rect(b.x0 + 1, b.y0 + 6, b.x0 + 4, b.y0 + 7, black)                                        # GORDON
+            c.rect(b.x0 + 1.5, b.y0 + 6.3, b.x0 + 3.5, b.y0 + 6.7, WHITE)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 2
+        face(c, b, skin, r=4.4, front=f, mouth=hexc("8a4a3a"))
+        c.disc(cx, cy - 4, 3.6, hexc("8a8a8a"), 1.0)                                                     # combover
+        if f:
+            c.rect(cx - 2.5, cy - 1.5, cx + 3.5, cy - 1.2, hexc("2a2a2a"))                              # specs
+            c.line((cx - 1, cy + 4), (cx, cy + 8), hexc("3a6ab0"), 0.4)                                   # lanyard
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 9, hexc("5a5a62"), w=1.0)                                                    # the forks
+        c.rect(tip[0] - 4, tip[1] - 1, tip[0] + 4, tip[1], hexc("6a4a2e"))                                   # boardroom table
+
+    return dict(k=14 / 6, sleeve=HIVIS_LO, skin=skin, hand_col=skin, legs=("trousers", black),
+                shoes=black, wide=1, headroom=7, torso=torso, head=head, prop=prop, attack="overhead")
+
+
 NPCS = {"concierge": concierge}
 
 
@@ -2120,6 +2564,11 @@ ENEMIES = {
     "dust_sheet_phantom": dust_sheet_phantom, "crypt_bat": crypt_bat, "bone_golem": bone_golem,
     "giant_cockroach": giant_cockroach, "sink_lamprey": sink_lamprey, "copper_pan_poltergeist": copper_pan_poltergeist,
     "range_salamander": range_salamander, "ogre_cook": ogre_cook, "dumbwaiter": dumbwaiter, "the_gravy": the_gravy,
+    "crate_mimic": crate_mimic, "pallet_golem": pallet_golem, "kobold_dockhand": kobold_dockhand, "rack_spider": rack_spider,
+    "hobgoblin_foreman": hobgoblin_foreman, "packing_station": packing_station, "dock_master": dock_master,
+    "flat_pack_golem": flat_pack_golem, "rug_lurker": rug_lurker, "display_moth": display_moth,
+    "meatball_jelly": meatball_jelly, "assembly_imp": assembly_imp, "returns_desk": returns_desk,
+    "gordon_reach_truck": gordon_reach_truck,
 }
 
 

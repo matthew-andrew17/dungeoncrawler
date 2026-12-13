@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hobgoblin_foreman"
+display_name = "Hobgoblin Foreman"
+description = "Whistle, clipboard, a wide swing. Runs the night shift by volume. His kobolds break and run when he falls, which tells you everything about his management style."
+color = Color(0.55, 0.42, 0.3, 1)
+sprite = &"hobgoblin_foreman"
+body_radius = 8.0
+max_health = 95.0
+move_speed = 62.0
+armor = 2.0
+damage = 20.0
+knockback = 170.0
+aggro_radius = 140.0
+attack_range = 36.0
+telegraph_time = 0.6
+attack_time = 0.2
+recover_time = 1.0
+attack_cooldown = 0.6
+gold_min = 5
+gold_max = 9
+health_orb_chance = 0.5
+item_drop_chance = 0.25
+xp_value = 16
+budget_cost = 5
+behavior = &"grunt"
+family = &"workforce"
+attack_style = &"cleave"

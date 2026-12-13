@@ -818,6 +818,241 @@ def kitchen_tiles():
 
 
 # ==================================================================================================
+# The Loading Docks and the Showroom (Velocorp Season 2)
+# ==================================================================================================
+
+LD = hx({
+    "conc": "6e6a62", "conc_hi": "7c776e", "conc_lo": "5e5a53", "joint": "4a4740", "oil": "3e3c3a",
+    "yellow": "e8c020", "yellow_lo": "a88a18", "black": "1e1e22", "plate": "7a7e86", "plate_hi": "9a9ea6",
+    "block": "8e8a82", "block_lo": "76726a", "block_dk": "5e5b55", "cap": "5a5852", "cap_hi": "6a6862",
+    "cap_lo": "4a4844", "pit": "121214", "pit_hi": "26262a", "shutter": "9aa0a8", "shutter_lo": "767c84",
+    "rack": "3a5ab0", "rack_o": "e07a20", "box": "b08a5a", "box_lo": "8a6a42", "wrap": "d8e4ec",
+})
+
+
+def ld_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # A steel tread plate.
+            if (x + y * 2) % 6 == 0 and x % 2 == 0:
+                return LD["plate_hi"]
+            return LD["plate"] if u > 0.04 and v > 0.04 else LD["black"]
+        if u < 0.03 or v < 0.03:
+            return LD["joint"]
+        c = (LD["conc"], LD["conc_lo"], LD["conc_hi"])[h32(x // 3, y // 2, 5) % 3] if h32(x, y, 7) % 4 == 0 else LD["conc"]
+        if variant == 1:
+            if 0.44 < u < 0.56:
+                return LD["yellow"] if h32(x, y, 3) % 9 else LD["yellow_lo"]   # a painted aisle line
+            if (u - 0.25) ** 2 + (v - 0.7) ** 2 < 0.02:
+                return LD["oil"]
+        return c
+    return diamond(fn)
+
+
+def ld_pit():
+    def fn(x, y, u, v):
+        if u < 0.08 or v < 0.08:
+            return LD["yellow"] if (x + y) % 4 < 2 else LD["black"]   # a hazard-striped bay edge
+        return LD["pit_hi"] if h32(x // 2, y, 13) % 17 == 0 else LD["pit"]
+    return diamond(fn)
+
+
+def ld_wall(u, vy):
+    if vy >= WALL_H - 4:
+        return LD["yellow"] if (int(u) + int(vy)) % 4 < 2 else LD["black"]   # the hazard band
+    course = int(vy // 4)
+    su = u + (4 if course % 2 else 0)
+    if vy % 4 < 1 or su % 8 < 1:
+        return LD["block_dk"]
+    return LD["block"] if h32(int(su // 8), course, 31) % 4 else LD["block_lo"]
+
+
+def ld_face(variant, height):
+    def face(u, vy, left):
+        c = ld_wall(u, vy + (WALL_H - height))
+        if height <= 10:
+            return c
+        if variant == "shutter" and 2 <= u <= 13 and 2 <= vy < WALL_H - 4:
+            c = LD["shutter"] if int(vy) % 2 else LD["shutter_lo"]
+            if u < 3 or u > 12:
+                c = LD["block_dk"]
+        elif variant == "racking" and 1 <= u <= 14 and 1 <= vy < WALL_H - 4:
+            if u < 2 or u > 13 or abs(u - 7.5) < 0.6:
+                c = LD["rack"]
+            elif int(vy) in (7, 14):
+                c = LD["rack_o"]
+            elif int(vy) % 7 > 1:
+                c = LD["box"] if int(u + vy) % 5 else LD["box_lo"]
+                if int(u) % 6 == 4:
+                    c = LD["wrap"]
+        elif variant == "sign" and 4 <= u <= 11 and 4 <= vy < 11:
+            c = LD["yellow"]
+            if 6 <= u <= 9 and 6 <= vy < 9:
+                c = LD["black"]
+        return c
+    return face
+
+
+def ld_cap(x, y):
+    c = LD["cap"] if h32(x, y, 21) % 5 else LD["cap_lo"]
+    return LD["cap_hi"] if h32(x, y, 77) % 23 == 0 else c
+
+
+def ld_decal(side, variant):
+    d = Decal(side, 51 + variant * 7)
+    if variant == 0:
+        # A broken pallet against the wall.
+        for i in range(3):
+            x, y = d.edge(0.2 + i * 0.25, 2.0)
+            for k in range(5):
+                d.px(x + k, y, LD["box"] if k % 2 else LD["box_lo"])
+    else:
+        # Shrink-wrap offcuts and a tape roll.
+        for i in range(5):
+            x, y = d.edge(0.15 + i * 0.16, 1.5 + d.h(i) % 2)
+            d.px(x, y, LD["wrap"])
+            d.px(x + 1, y, LD["wrap"])
+        x, y = d.edge(0.6, 2.5)
+        d.blob(x, y, 1.6, LD["box_lo"], LD["box"])
+    return d.img
+
+
+def ld_cracked_face(u, vy, left):
+    """A fire door nobody uses, blocked off with plywood: a pale board on a darker frame."""
+    c = ld_face("plain", WALL_H)(u, vy, left)
+    if not (3 <= u <= 12 and 3 <= vy < WALL_H - 4):
+        return c
+    if u < 4 or u > 11 or vy < 4:
+        return LD["block_dk"]
+    return LD["box"] if h32(int(u), int(vy) // 3, 63) % 5 else LD["box_lo"]
+
+
+def docks_tiles():
+    face = ld_face("plain", WALL_H)
+    low_face = ld_face("plain", LOW_H)
+    return [ld_floor(0), ld_floor(1), ld_floor(2), ld_pit(), block(WALL_H, ld_cap, face),
+            block(LOW_H, ld_cap, low_face),
+            block(WALL_H, ld_cap, ld_face("shutter", WALL_H)), block(WALL_H, ld_cap, ld_face("racking", WALL_H)),
+            block(WALL_H, ld_cap, ld_face("sign", WALL_H))] \
+        + [wedge(WALL_H, k, ld_cap, face, LD["cap_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, ld_cap, low_face, LD["cap_hi"]) for k in WEDGES] \
+        + [ld_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(ld_cap, LD["black"], 9), ld_cracked_face)]
+
+
+SR = hx({
+    "floor": "c8c2b4", "floor_hi": "d6d0c2", "floor_lo": "b4ae a0".replace(" ", ""), "joint": "a49e90",
+    "birch": "e0c896", "birch_lo": "c4ac78", "carpet": "5a6a8a", "carpet_lo": "4a5a78",
+    "white": "eceae4", "white_lo": "d4d2cc", "blue": "2a4a9a", "blue_lo": "1a3070", "yellow": "f0c830",
+    "cap": "dcdad4", "cap_hi": "eceae6", "cap_lo": "c8c6c0", "pit": "1a2240", "pit_hi": "2a3460",
+    "box": "b08a5a", "box_lo": "8a6a42", "lamp": "fff4c0", "red": "c83030",
+})
+
+
+def sr_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # A carpet sample.
+            if u < 0.1 or v < 0.1 or u > 0.9 or v > 0.9:
+                return SR["floor"]
+            return SR["carpet"] if (x + y) % 3 else SR["carpet_lo"]
+        if u < 0.03 or v < 0.03:
+            return SR["joint"]
+        c = SR["floor_hi"] if h32(x // 2, y, 5) % 7 == 0 else SR["floor"]
+        if variant == 1 and int(v * 8) % 4 == 0:
+            c = SR["birch"] if h32(x, y, 3) % 5 else SR["birch_lo"]   # birch laminate strips
+        return c
+    return diamond(fn)
+
+
+def sr_pit():
+    def fn(x, y, u, v):
+        return SR["pit_hi"] if h32(x // 2, y, 13) % 19 == 0 else SR["pit"]
+    return diamond(fn)
+
+
+def sr_wall(u, vy):
+    if vy >= WALL_H - 5:
+        return SR["blue"] if vy < WALL_H - 1 else SR["blue_lo"]   # the brand stripe
+    if vy >= WALL_H - 6:
+        return SR["yellow"]
+    return SR["white"] if h32(int(u) // 4, int(vy) // 4, 31) % 6 else SR["white_lo"]
+
+
+def sr_face(variant, height):
+    def face(u, vy, left):
+        c = sr_wall(u, vy + (WALL_H - height))
+        if height <= 10:
+            return c
+        if variant == "racks" and 1 <= u <= 14 and 1 <= vy < WALL_H - 6:
+            if u < 2 or u > 13:
+                c = SR["blue"]
+            elif int(vy) in (6, 12):
+                c = SR["blue_lo"]
+            else:
+                c = SR["box"] if int(u) % 4 else SR["box_lo"]   # flat-pack boxes
+        elif variant == "shelf" and 2 <= u <= 13:
+            if int(vy) in (5, 11):
+                c = SR["birch_lo"]
+            elif 2 <= vy < 5 and int(u) % 5 == 2:
+                c = SR["lamp"]   # display lamps
+            elif 7 <= vy < 11 and int(u) % 4 in (1, 2):
+                c = SR["red"] if int(u) % 8 < 4 else SR["yellow"]
+        elif variant == "sign" and 3 <= u <= 12 and 4 <= vy < 11:
+            c = SR["yellow"]
+            if 5 <= u <= 10 and 6 <= vy < 9 and int(u) % 2:
+                c = SR["blue_lo"]   # a price
+        return c
+    return face
+
+
+def sr_cap(x, y):
+    c = SR["cap"] if h32(x, y, 21) % 5 else SR["cap_lo"]
+    return SR["cap_hi"] if h32(x, y, 77) % 23 == 0 else c
+
+
+def sr_decal(side, variant):
+    d = Decal(side, 61 + variant * 7)
+    if variant == 0:
+        # A dropped instruction booklet and spare screws.
+        x, y = d.edge(0.4, 2.0)
+        d.blob(x, y, 1.8, SR["white_lo"], SR["white"])
+        for i in range(4):
+            x, y = d.edge(0.2 + i * 0.2, 1.0 + d.h(i) % 2)
+            d.px(x, y, SR["joint"])
+    else:
+        # A flattened box.
+        for i in range(5):
+            x, y = d.edge(0.3 + i * 0.08, 2.0)
+            for k in range(3):
+                d.px(x, y + k * 0.5, SR["box"] if k else SR["box_lo"])
+    return d.img
+
+
+def sr_cracked_face(u, vy, left):
+    """A staff-only door papered over with a SALE banner."""
+    c = sr_face("plain", WALL_H)(u, vy, left)
+    if not (3 <= u <= 12 and 3 <= vy < WALL_H - 6):
+        return c
+    if 6 <= vy < 10:
+        return SR["red"] if not (5 <= u <= 10 and vy in (7, 8) and int(u) % 2) else SR["white"]
+    return SR["white_lo"] if u < 4 or u > 11 else SR["white"]
+
+
+def showroom_tiles():
+    face = sr_face("plain", WALL_H)
+    low_face = sr_face("plain", LOW_H)
+    return [sr_floor(0), sr_floor(1), sr_floor(2), sr_pit(), block(WALL_H, sr_cap, face),
+            block(LOW_H, sr_cap, low_face),
+            block(WALL_H, sr_cap, sr_face("racks", WALL_H)), block(WALL_H, sr_cap, sr_face("shelf", WALL_H)),
+            block(WALL_H, sr_cap, sr_face("sign", WALL_H))] \
+        + [wedge(WALL_H, k, sr_cap, face, SR["cap_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, sr_cap, low_face, SR["cap_hi"]) for k in WEDGES] \
+        + [sr_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(sr_cap, SR["blue_lo"], 9), sr_cracked_face)]
+
+
+# ==================================================================================================
 # Props: breakable skins and lamp stands, one 48x64 frame each, feet at PROP_ANCHOR
 # ==================================================================================================
 
@@ -1296,7 +1531,8 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
          **SAFE_ROOM_PROPS}
 
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
-            "kitchens": kitchen_tiles}
+            "kitchens": kitchen_tiles,
+            "loading_docks": docks_tiles, "showroom": showroom_tiles}
 
 
 # ==================================================================================================

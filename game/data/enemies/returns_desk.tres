@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"returns_desk"
+display_name = "The Returns Desk"
+description = "Takes back anything, in any condition, and puts it back together slightly wrong. Rebuilds the fallen as golems and sprays spare screws in a ring. No receipt required. No receipt possible."
+color = Color(0.3, 0.42, 0.7, 1)
+sprite = &"returns_desk"
+body_radius = 7.0
+max_health = 44.0
+move_speed = 30.0
+armor = 2.0
+damage = 7.0
+knockback = 60.0
+aggro_radius = 170.0
+attack_range = 120.0
+telegraph_time = 0.4
+attack_time = 0.05
+recover_time = 0.6
+attack_cooldown = 2.6
+gold_min = 3
+gold_max = 5
+health_orb_chance = 0.2
+item_drop_chance = 0.1
+xp_value = 8
+budget_cost = 3
+behavior = &"generator"
+family = &"fixtures"
+creature_type = &"construct"
+attack_style = &"burst"

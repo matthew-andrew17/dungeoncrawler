@@ -1,0 +1,200 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
+[ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
+[ext_resource type="Resource" path="res://data/enemies/kobold_dockhand.tres" id="e0_kobold_dockhand"]
+[ext_resource type="Resource" path="res://data/enemies/rack_spider.tres" id="e1_rack_spider"]
+[ext_resource type="Resource" path="res://data/enemies/hobgoblin_foreman.tres" id="e2_hobgoblin_foreman"]
+[ext_resource type="Resource" path="res://data/enemies/packing_station.tres" id="e3_packing_station"]
+[ext_resource type="Resource" path="res://data/enemies/crate_mimic.tres" id="e4_crate_mimic"]
+[ext_resource type="Resource" path="res://data/enemies/pallet_golem.tres" id="e5_pallet_golem"]
+[ext_resource type="Resource" path="res://data/enemies/dock_master.tres" id="e6_dock_master"]
+
+[sub_resource type="Resource" id="start_freight_lift"]
+script = ExtResource("2_room")
+id = &"freight_lift"
+display_name = "Foot of the Freight Lift"
+tags = PackedStringArray("start")
+rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".b.......b.", "...........")
+
+[sub_resource type="Resource" id="start_goods_in"]
+script = ExtResource("2_room")
+id = &"goods_in"
+display_name = "Goods In"
+tags = PackedStringArray("start")
+rows = PackedStringArray("..........", ".#.#..#.#.", "..........", "....P.....", "..........", ".b......b.", "..........")
+
+[sub_resource type="Resource" id="stairs_lift_shaft"]
+script = ExtResource("2_room")
+id = &"lift_shaft"
+display_name = "Freight Lift Shaft"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+
+[sub_resource type="Resource" id="stairs_chute"]
+script = ExtResource("2_room")
+id = &"chute"
+display_name = "The Parcel Chute"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray(".........", "..~...~..", "....S....", "..~...~..", ".........", "..e...e..", ".........")
+
+[sub_resource type="Resource" id="vault_bonded_store"]
+script = ExtResource("2_room")
+id = &"bonded_store"
+display_name = "The Bonded Store"
+tags = PackedStringArray("vault")
+rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+
+[sub_resource type="Resource" id="vault_lost_freight"]
+script = ExtResource("2_room")
+id = &"lost_freight"
+display_name = "Lost Freight Cage"
+tags = PackedStringArray("vault")
+rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+
+[sub_resource type="Resource" id="combat_pallet_aisles"]
+script = ExtResource("2_room")
+id = &"pallet_aisles"
+display_name = "Pallet Aisles"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..............", ".###.###.###..", "..............", "..e.......e...", "..............", ".###.###.###..", "..............", "......b.......")
+
+[sub_resource type="Resource" id="combat_conveyor"]
+script = ExtResource("2_room")
+id = &"conveyor"
+display_name = "Conveyor Line"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".##########.", "............", "..e....b..e.", "............", ".##########.", "............")
+
+[sub_resource type="Resource" id="combat_loading_bay"]
+script = ExtResource("2_room")
+id = &"loading_bay"
+display_name = "Loading Bay"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..............", ".O....O....O..", "...e......b...", "..............", "...b......e...", ".O....O....O..", "..............")
+
+[sub_resource type="Resource" id="combat_freight_scale"]
+script = ExtResource("2_room")
+id = &"freight_scale"
+display_name = "The Freight Scale"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("...........", "..OOO.OOO..", "...........", "...e...e...", "...........", "..OOO.OOO..", "...........")
+
+[sub_resource type="Resource" id="combat_crate_stacks"]
+script = ExtResource("2_room")
+id = &"crate_stacks"
+display_name = "Crate Stacks"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".##..##..##.", ".##..##..##.", "...e....e...", ".##..##..##.", ".##..##..##.", "............")
+min_depth = 2
+
+[sub_resource type="Resource" id="combat_night_shift"]
+script = ExtResource("2_room")
+id = &"night_shift"
+display_name = "Night-Shift Canteen"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..........", ".b..t...b.", "...e......", "..##..##..", "......e...", ".b......b.", "..........")
+min_depth = 3
+
+[resource]
+script = ExtResource("1_biome")
+id = &"loading_docks"
+display_name = "The Loading Docks"
+layout_style = "open_plan"
+tile_art = &"loading_docks"
+floor_decor = &"evac_arrows"
+blurb = "This is the Loading Docks, head office's freight level, where everything upstairs passes through on its way to somewhere worse. Long aisles, good sightlines, crate stacks for cover. Everything here has a barcode. You do not. Yet."
+prefabs = Array[ExtResource("2_room")]([SubResource("start_freight_lift"), SubResource("start_goods_in"), SubResource("stairs_lift_shaft"), SubResource("stairs_chute"), SubResource("vault_bonded_store"), SubResource("vault_lost_freight"), SubResource("combat_pallet_aisles"), SubResource("combat_conveyor"), SubResource("combat_loading_bay"), SubResource("combat_freight_scale"), SubResource("combat_crate_stacks"), SubResource("combat_night_shift")])
+enemies = {
+&"grunt": ExtResource("e0_kobold_dockhand"),
+&"spitter": ExtResource("e1_rack_spider"),
+&"supervisor": ExtResource("e2_hobgoblin_foreman"),
+&"hr_rep": ExtResource("e3_packing_station"),
+&"mimic": ExtResource("e4_crate_mimic"),
+&"golem": ExtResource("e5_pallet_golem")
+}
+boss = ExtResource("e6_dock_master")
+packs = Array[Dictionary]([{
+"enemies": {
+&"grunt": 4
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"grunt": 3,
+&"spitter": 1
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"mimic": 2,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 2.0
+}, {
+"enemies": {
+&"mimic": 3
+},
+"min_depth": 1,
+"weight": 1.2
+}, {
+"enemies": {
+&"spitter": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"golem": 1,
+&"grunt": 3
+},
+"min_depth": 2,
+"weight": 1.3
+}, {
+"enemies": {
+&"grunt": 4,
+&"supervisor": 1
+},
+"min_depth": 2,
+"weight": 1.4
+}, {
+"enemies": {
+&"grunt": 3,
+&"hr_rep": 1
+},
+"min_depth": 2,
+"weight": 1.2
+}, {
+"enemies": {
+&"golem": 1,
+&"spitter": 2
+},
+"min_depth": 3,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 5,
+&"spitter": 1,
+&"supervisor": 1
+},
+"min_depth": 3,
+"weight": 1.0
+}, {
+"enemies": {
+&"mimic": 2,
+&"golem": 1,
+&"hr_rep": 1
+},
+"min_depth": 3,
+"weight": 0.9
+}])
+budget_per_depth = 7
+floor_colors = PackedColorArray(0.3529, 0.3451, 0.3255, 1, 0.3216, 0.3137, 0.2941, 1, 0.4235, 0.3725, 0.1961, 1)
+wall_colors = PackedColorArray(0.4784, 0.4549, 0.4078, 1, 0.3725, 0.3490, 0.3098, 1, 0.2824, 0.2627, 0.2314, 1)
+pit_colors = PackedColorArray(0.0392, 0.0392, 0.0471, 1, 0.1490, 0.1412, 0.1294, 1)
+exit_styles = PackedStringArray("stairs", "ladder")
+exit_theme = "office"
+elevation = 0
