@@ -24,6 +24,9 @@ const RISER_MAX := 3
 const ROUND_MIN := 0.4
 const ROUND_MAX := 1.0
 const ROUND_EDGE_SHARE := 0.45
+## Corner sizes are multiplied by this (ArenaMap sets it per floor: outdoor hedges and tree lines
+## round off much more than built walls). Every outline of one map is cut with the same value.
+static var round_scale := 1.0
 ## How far an open cell's centre must stay from the outline, and a closed cell's.
 const OPEN_MARGIN := 0.15
 const SOLID_MARGIN := 0.12
@@ -232,7 +235,7 @@ static func smooth(raw: PackedVector2Array, pinned_corner: Callable, salt: int =
 		r = minf(r, minf(d_in.length(), d_out.length()) * ROUND_EDGE_SHARE)
 		var p0 := p - d_in.normalized() * r
 		var p2 := p + d_out.normalized() * r
-		var steps := clampi(ceili(rad_to_deg(angle) / 15.0), 2, 8)
+		var steps := clampi(ceili(rad_to_deg(angle) / 15.0 * sqrt(round_scale)), 2, 12)
 		for s in steps + 1:
 			var t := float(s) / steps
 			out.append(p0.lerp(p, t).lerp(p.lerp(p2, t), t))
@@ -508,7 +511,7 @@ static func _point_segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float
 
 static func _corner_size(p: Vector2, salt: int) -> float:
 	var h := absi(hash(Vector3i(roundi(p.x * 4.0), roundi(p.y * 4.0), salt))) % 1000
-	return lerpf(ROUND_MIN, ROUND_MAX, h / 999.0)
+	return lerpf(ROUND_MIN, ROUND_MAX, h / 999.0) * round_scale
 
 
 ## Clipping can return holes (wound the other way round from the outer pieces); a cell-sized piece

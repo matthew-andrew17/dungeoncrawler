@@ -30,6 +30,9 @@ const LAYOUT := [
 	"########################",
 ]
 
+## Outdoor sets: hedges and tree lines are rounded off far more than built walls (WallOutline.round_scale).
+const ROUND_WILDS := 2.6
+
 var layout: ArenaLayout
 var floor_layer: TileMapLayer
 var wall_layer: TileMapLayer
@@ -71,6 +74,7 @@ func build(y_sort_root: Node2D, rows: Array = LAYOUT, biome: BiomeDefinition = n
 
 	_tileset = tileset
 	_square = biome != null and biome.square_walls
+	WallOutline.round_scale = ROUND_WILDS if biome != null and biome.layout_style == "wilds" else 1.0
 	_wall_body = _make_body("WallCollision", Layers.WORLD)
 	var pit_body := _make_body("PitCollision", Layers.PITS)
 	_salt = hash(layout.rows)

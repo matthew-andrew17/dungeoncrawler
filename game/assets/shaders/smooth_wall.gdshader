@@ -5,6 +5,9 @@ shader_type canvas_item;
 // Vertex COLOR carries: r = brightness / 2, g = 1 for the left face's texture (0 right), b = 1 cap.
 // Faces: UV = (screen x, height above the ground). Caps: UV = pixel in the tile's cap diamond.
 
+// Soft walls (outdoor hedges): faces get a lit, rounded-looking shoulder and a shaded foot.
+uniform float shoulder = 0.0;
+
 varying vec4 v_data;
 
 void vertex() {
@@ -31,6 +34,10 @@ void fragment() {
 		float tx = left ? x : 16.0 + x;
 		c = texelFetch(TEXTURE, clamp(ivec2(int(tx), int(floor(base - UV.y - 0.001))), ivec2(0), size - 1), 0);
 		c.rgb *= v_data.r * 2.0;
+		if (shoulder > 0.0) {
+			float t = clamp(UV.y / block, 0.0, 1.0);
+			c.rgb *= 1.0 + shoulder * (smoothstep(0.6, 1.0, t) * 0.3 - (1.0 - smoothstep(0.0, 0.4, t)) * 0.3);
+		}
 	}
 	COLOR = c;
 }

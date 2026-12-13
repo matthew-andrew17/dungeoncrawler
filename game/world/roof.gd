@@ -2,9 +2,9 @@ class_name Roof
 extends Node2D
 ## The roof of a building on an outdoor floor (FloorPlan.buildings). It stands in the y-sorted world
 ## at the building's front corner, so whoever is behind the building is hidden by it like by a wall.
-## While nobody is inside it is solid and the inside is sealed in the fog (FogOfWar.set_cells_sealed);
-## when any player stands inside or in the doorway it fades out over ~0.25 s and the inside opens up,
-## and it closes again when everyone has left (co-op: open while anyone is in).
+## While nobody is inside it is solid and hides whatever is under it; when any player stands inside or in
+## the doorway it fades out over ~0.25 s, and it closes again when everyone has left (co-op: open while
+## anyone is in). The inside isn't sealed in the fog: the fog draws above the roof and would black it out.
 
 const STYLES := {
 	"slate": [Color(0.33, 0.36, 0.42), Color(0.24, 0.26, 0.31), Color(0.16, 0.17, 0.2)],
@@ -58,15 +58,10 @@ func setup(building: Dictionary, p_map: ArenaMap, p_style: String) -> Roof:
 	return self
 
 
-func _ready() -> void:
-	_set_sealed(true)
-
-
 func _process(delta: float) -> void:
 	var want := _anyone_inside()
 	if want != is_open:
 		is_open = want
-		_set_sealed(not is_open)
 	modulate.a = move_toward(modulate.a, OPEN_ALPHA if is_open else 1.0, FADE_RATE * delta)
 
 
@@ -76,12 +71,6 @@ func _anyone_inside() -> bool:
 		if inside.has_point(c) or door.has(c):
 			return true
 	return false
-
-
-func _set_sealed(sealed: bool) -> void:
-	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
-	if fog:
-		fog.set_cells_sealed(_cells, sealed)
 
 
 func _draw() -> void:
