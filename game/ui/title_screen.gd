@@ -103,6 +103,8 @@ func _ready() -> void:
 		_add_button(menu, "Continue", Color(0.6, 1.0, 0.7), _continue, _info_continue)
 	_new_button = _add_button(menu, "New Season", Color(1.0, 0.95, 0.7), _new_season, _info_new)
 	_add_button(menu, "The Lot", Color(1.0, 0.7, 0.85), _go_to_lot, _info_lot)
+	_add_button(menu, "Campaign: Continue" if CampaignState.has_save() else "Campaign: New", Color(0.6, 0.95, 0.85),
+		_campaign, _info_campaign)
 	_org_button = _add_button(menu, "", Color(1.0, 0.75, 0.6), _cycle_org.bind(1), _info_org)
 	_org_button.gui_input.connect(_on_picker_input.bind(_cycle_org))
 	_season_button = _add_button(menu, "", Color(1.0, 0.85, 0.5), _cycle_season.bind(1), _info_season)
@@ -215,6 +217,26 @@ func _continue() -> void:
 		return
 	resume_season(_saved)
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+## The campaign: its own mode and save beside the seasons (CampaignState). Continues the saved one.
+func _campaign() -> void:
+	RunState.current = null
+	LotHub.pending = false
+	CampaignState.begin(Time.get_ticks_usec() % 1000000, false, true)
+	RunState.current = CampaignState.current.run
+	ProgressTracker.start_run()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _info_campaign() -> void:
+	var saved := CampaignState.load_from() if CampaignState.has_save() else null
+	var body := "One contestant, one long road, no strike clock. Hand-built maps, Continuity Pods to save at, tickets from the locals, and when you die your gear waits where you fell.\n\nYour seasons and their saves are not affected."
+	if saved:
+		var p := saved.run.player(0)
+		body = "Level %d, $%d, last seen at %s.\n\n%s" % [Experience.new(PlayerCharacter.LEVEL_CURVE, int(p.xp)).level, int(p.gold),
+			String(saved.map_id).capitalize(), body]
+	_show_info("CAMPAIGN (EARLY ACCESS)", body)
 
 
 func _go_to_lot() -> void:

@@ -20,7 +20,7 @@ extends Node
 
 ## Buttons whose text contains one of these are never pressed (they leave the scene or quit).
 const SKIP := ["Quit", "Exit", "New Season", "Continue", "Resume", "Leave", "Title", "The Lot", "Reset career",
-	"Really wipe", "Launch season", "Go to floor"]
+	"Really wipe", "Launch season", "Go to floor", "Campaign"]
 const MAX_PRESSES_PER_MENU := 160
 
 ## The title and lot scenarios start from main once, on the root; main reloads after New Season and
@@ -1056,9 +1056,10 @@ func _dev() -> void:
 	get_tree().paused = false
 
 
-## The campaign (--campaign, automated: fresh and never saved): no strike clock, a Pod checkpoints and is
-## where you wake after a death (gear on the corpse), the save round-trips, and the exit travels to the next
-## map keeping the character.
+## The campaign (--campaign, automated: fresh and never saved), starting in the town (camp): no strike
+## clock, a Pod checkpoints and is where you wake after a death (gear on the corpse), the save round-trips,
+## the Warden issues a ticket and pays it out, the vendor is open, and the exit travels map to map keeping
+## the character; back in town you start at the Pod.
 func _campaign() -> void:
 	var c := CampaignState.current
 	var director := game.get("director") as RunDirector
@@ -1066,12 +1067,14 @@ func _campaign() -> void:
 	_expect(c != null and director != null and director.campaign == c, "--campaign starts the campaign")
 	if c == null or director == null or pc == null:
 		return
+	_expect(c.map_id == CampaignState.FIRST_MAP, "a new campaign starts in town (%s)" % c.map_id)
 	_expect(RunState.current == c.run and not c.run.persist and not c.persist, "the campaign's run never writes the season save")
 	var left := director.clock.left
 	await _frames(30)
 	_expect(director.clock.left == left, "no strike clock in the campaign")
+	_expect(get_tree().get_first_node_in_group("shop_terminals") != null, "the town has a vendor")
 	var pods := get_tree().get_nodes_in_group("continuity_pods")
-	_expect(pods.size() >= 2, "the map has Continuity Pods (%d)" % pods.size())
+	_expect(pods.size() >= 1, "the town has a Continuity Pod")
 	if pods.is_empty():
 		return
 	var pod := pods[0] as ContinuityPod
@@ -1087,8 +1090,26 @@ func _campaign() -> void:
 		"the campaign save loads back")
 	CampaignState.delete_save(path)
 	_expect(not RunState.has_save(), "the season save is untouched")
+	# The Warden's first ticket: accepted by talking, ready once its kills are in, paid out on the next talk.
+	var npc: CampaignNpc = null
+	for n in get_tree().current_scene.find_children("*", "", true, false):
+		if n is CampaignNpc:
+			npc = n
+	_expect(npc != null, "the town has its quest-giver")
+	if npc:
+		npc.talk()
+		await _frames(2)
+		_expect(CampaignQuests.state(c, "hedge_cull") == "active", "talking to the Warden takes the first ticket")
+		var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
+		for i in int(goal.count):
+			CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
+		var gold := pc.gold
+		npc.talk()
+		await _frames(2)
+		_expect(CampaignQuests.state(c, "hedge_cull") == "done" and pc.gold > gold, "handing it in pays out")
+		_expect(CampaignQuests.offer_for(c, "warden") == "bell_silence", "the next ticket opens")
 	var worn := pc.build.equipment.size()
-	pc.global_position += Vector2(200, 0)
+	pc.global_position += Vector2(60, 0)
 	var fell_at := pc.global_position
 	pc.health.invulnerable = false
 	pc.health.shielded = false
@@ -1104,6 +1125,22 @@ func _campaign() -> void:
 	(pc.corpse as PlayerCorpse).recover()
 	await _frames(2)
 	var level := pc.experience.level
+	var town := c.map_id
+	await _take_exit(director, c)
+	_expect(c.map_id != town and CampaignState.current == c and RunState.current == c.run, "the exit travels to the next map (%s)" % c.map_id)
+	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _take_exit(game.get("director") as RunDirector, c)
+	_expect(c.map_id == town, "and the road leads back to town")
+	var lit: ContinuityPod = null
+	for n in get_tree().get_nodes_in_group("continuity_pods"):
+		if (n as ContinuityPod).cell == pod_at:
+			lit = n
+	_expect(lit != null and lit.active and _player() != null and _player().global_position.distance_to(lit.global_position) < 40.0,
+		"back in town, the party starts at the last Pod, lit")
+	CampaignState.current = null
+
+
+func _take_exit(director: RunDirector, c: CampaignState) -> void:
 	var old := get_tree().current_scene
 	director._on_stairs_used(c.run.depth)
 	var guard := 0
@@ -1115,16 +1152,6 @@ func _campaign() -> void:
 			game = scene
 			break
 	await _frames(10)
-	pc = _player()
-	_expect(CampaignState.current == c and RunState.current == c.run, "the exit keeps the campaign going")
-	_expect(pc != null and pc.experience.level == level, "the character travels with its level")
-	var lit: ContinuityPod = null
-	for n in get_tree().get_nodes_in_group("continuity_pods"):
-		if (n as ContinuityPod).cell == pod_at:
-			lit = n
-	_expect(lit != null and lit.active and pc != null and pc.global_position.distance_to(lit.global_position) < 40.0,
-		"back on this map, the party starts at the last Pod, lit")
-	CampaignState.current = null
 
 
 ## Corpse runs (the Dev Tools page turned them on): a death leaves the gear on a corpse, the gown kit and the

@@ -57,6 +57,8 @@ var floor_log: Array[Dictionary] = []
 var outcome: String = ""
 ## Automated runs (bots, smoke tests) never write the save file.
 var persist: bool = true
+## The campaign's inner run (CampaignState): no season storyline. Not saved here; CampaignState sets it.
+var campaign: bool = false
 
 
 static func create(p_seed: int, org: OrgDefinition, p_story_season: int = 1, p_story_rerun: int = 0) -> RunState:

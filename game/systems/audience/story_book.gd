@@ -91,7 +91,7 @@ static func load_for(org_id: StringName, season: int = 1, p_rerun: int = 0, dir:
 
 ## The story of a run (its show, season and rerun); cached.
 static func for_run(run: RunState) -> StoryBook:
-	if run == null:
+	if run == null or run.campaign:
 		return StoryBook.new()
 	var key := "%s:%d:%d" % [run.org_id, run.story_season, run.story_rerun]
 	if not _cache.has(key):

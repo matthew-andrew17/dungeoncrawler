@@ -188,6 +188,8 @@ func validate() -> PackedStringArray:
 				or quest_cells.values().has(f.cell):
 			errors.append("furniture %s overlaps something at %s" % [f.kind, f.cell])
 		occupied[f.cell] = true
+	if green_room < 0 and terminal_cell.x >= 0:
+		occupied[terminal_cell] = true
 	for c in pods:
 		if not lay.is_walkable(c) or occupied.has(c) or c == start_cell or c == stairs_cell:
 			errors.append("pod at %s is not clear floor" % c)
