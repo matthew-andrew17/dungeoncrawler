@@ -218,6 +218,8 @@ func _build_frame(with_buy: bool, _list_height: float = -1.0) -> void:
 
 func _build_services() -> void:
 	for item in ShopCatalog.ITEMS:
+		if not ShopCatalog.stocked(item, DevTools.corpse_runs):
+			continue
 		var price := director.price(item, player)
 		var b := _row("%s" % item.name, price, Color.WHITE)
 		b.pressed.connect(func() -> void:

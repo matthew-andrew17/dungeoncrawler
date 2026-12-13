@@ -1047,9 +1047,48 @@ func _dev() -> void:
 		await _frames(10)
 		_expect(RunState.current.depth == 4, "Go to floor jumps to floor 4 (on %d)" % RunState.current.depth)
 		_expect(_player() != null and _player().experience.level == level, "the jump keeps the contestant")
+	await _corpse_run()
 	DevTools.god_mode = false
+	DevTools.corpse_runs = false
 	Settings.set_value("dev_tools", false)
 	get_tree().paused = false
+
+
+## Corpse runs (the Dev Tools page turned them on): a death leaves the gear on a corpse, the gown kit and the
+## fee; the stairs wait for it; recovering it puts everything back.
+func _corpse_run() -> void:
+	var pc := _player()
+	_expect(DevTools.corpse_runs, "the Dev Tools page turns corpse runs on")
+	if pc == null or not DevTools.corpse_runs:
+		return
+	DevTools.god_mode = false
+	await _frames(2)
+	var worn := pc.build.equipment.size()
+	var cash := pc.gold
+	var fell_at := pc.global_position
+	pc.health.invulnerable = false
+	pc.health.shielded = false
+	pc.health.set_current(0)
+	pc.health.died.emit()
+	await _frames(2)
+	_expect(pc.can_respawn(), "a corpse run always lets you get up")
+	pc.respawn()
+	await _frames(2)
+	var corpse := pc.corpse as PlayerCorpse
+	_expect(corpse != null and corpse.global_position.distance_to(fell_at) < 1.0, "the corpse lies where the contestant fell")
+	_expect(pc.build.equipment.size() == 1 and pc.build.bag.is_empty(), "the contestant wakes in the gown kit")
+	_expect(pc.gold == cash - CorpseRules.reprint_fee(cash), "the reprinting fee is paid (%d -> %d)" % [cash, pc.gold])
+	pc.health.set_current(0)
+	pc.health.died.emit()
+	await _frames(2)
+	pc.respawn()
+	await _frames(2)
+	_expect(get_tree().get_nodes_in_group("player_corpses").size() == 1, "a second death makes no second corpse")
+	if corpse:
+		corpse.recover()
+		await _frames(2)
+	_expect(pc.corpse == null and pc.build.equipment.size() == worn, "recovering puts the gear back on (%d of %d)" % [pc.build.equipment.size(), worn])
+	_expect(get_tree().get_nodes_in_group("player_corpses").is_empty(), "the recovered corpse is gone")
 
 
 ## The current title screen once it's loaded (and isn't the old one, when the title rebuilds itself).

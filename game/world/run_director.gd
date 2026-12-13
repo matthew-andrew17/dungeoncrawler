@@ -588,7 +588,10 @@ func sign_patron(player: PlayerCharacter, id: StringName) -> String:
 
 ## Charisma (and Goblin haggling) shave the price for the buyer.
 func price(item: Dictionary, player: PlayerCharacter = null) -> int:
-	return ShopCatalog.price(item, plan.depth, _price_mult(player))
+	var list := ShopCatalog.price(item, plan.depth, _price_mult(player))
+	if item.get("id") == "retrieval" and player:
+		return CorpseRules.retrieval_price(list, player.gold)
+	return list
 
 
 ## Returns "" on success, else the reason (in the System AI's voice).
@@ -624,6 +627,12 @@ func buy(player: PlayerCharacter, id: String) -> String:
 			if player.bailouts >= int(item.max):
 				return "Coverage limit reached. Even we have standards."
 			player.bailouts += 1
+		"retrieval":
+			if not is_instance_valid(player.corpse):
+				return "No corpse on file for you. Check back after your next tragedy."
+			if not (player.corpse as PlayerCorpse).recover():
+				player.gold -= cost
+				return "Partial delivery: your bag is full, so the rest of you is still out there. Fee charged anyway."
 		"reroll":
 			if player.build.rerolls_left >= int(item.max):
 				return "Reroll limit reached (%d). Use one; the focus group is standing by." % int(item.max)

@@ -284,6 +284,17 @@ func _draw_view() -> void:
 	for p in active:
 		_view.draw_circle(p, dot + 0.5, Color(0.1, 0.0, 0.0, 0.9))
 		_view.draw_circle(p, dot, Color(1.0, 0.15, 0.1))
+	# Corpse runs: your own corpse is always on the map, an X in your colour.
+	for c in get_tree().get_nodes_in_group("player_corpses"):
+		var corpse := c as PlayerCorpse
+		if corpse == null or not is_instance_valid(corpse.owner_player):
+			continue
+		var at: Vector2 = to_view.call(corpse.global_position)
+		var r := dot * 1.3
+		_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), Color.BLACK, 2.5)
+		_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), Color.BLACK, 2.5)
+		_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), corpse.owner_player.color, 1.2)
+		_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), corpse.owner_player.color, 1.2)
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
 		if pc:

@@ -495,6 +495,9 @@ func _build_dev_page() -> void:
 	_dev_button(grid, "God mode: %s" % ("ON" if DevTools.god_mode else "off"), func() -> String:
 		DevTools.god_mode = not DevTools.god_mode
 		return "God mode on. Nothing can hurt you. Except the reviews." if DevTools.god_mode else "God mode off. Mortality restored.")
+	_dev_button(grid, "Corpse runs: %s" % ("ON" if DevTools.corpse_runs else "off"), func() -> String:
+		DevTools.corpse_runs = not DevTools.corpse_runs
+		return "Corpse runs on. Die and your gear stays where you fell. Go and get it." if DevTools.corpse_runs else "Corpse runs off. Bailouts are back in charge.")
 	_dev_button(grid, "+1 level", func() -> String:
 		for p in players:
 			var pc := p as PlayerCharacter

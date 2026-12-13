@@ -16,6 +16,8 @@ const ITEMS: Array[Dictionary] = [
 		"text": "+60 seconds on the strike timer. The crew is paid by the hour; I am not."},
 	{"id": "insurance", "name": "Bailout Insurance", "base": 120, "per_depth": 25, "max": 2,
 		"text": "+1 Sponsor Bailout: one more revive when you inevitably die. Premiums are non-refundable."},
+	{"id": "retrieval", "name": "Corpse Retrieval Service", "base": 40, "per_depth": 20, "max": 0, "corpse_runs": true,
+		"text": "We fetch your corpse and everything on it. Priced by depth, capped at what you carry. Handling is rough; the corpse won't mind."},
 	{"id": "reroll", "name": "Focus Group Reroll", "base": 20, "per_depth": 5, "max": LevelUpOffers.MAX_REROLLS,
 		"text": "+1 reroll: at your next level-up, throw out the whole hand and get a new one. The focus group hated the first one too."},
 	{"id": "banish", "name": "Standards & Practices Ban", "base": 30, "per_depth": 5, "max": LevelUpOffers.MAX_BANISHES,
@@ -33,6 +35,14 @@ const GEAR_WEAPONS := 2
 ## Skill license price: base + per_depth * (depth - 1).
 const LICENSE_BASE := 45
 const LICENSE_PER_DEPTH := 10
+
+
+## Whether the Green Room stocks this row: the Retrieval Service only with corpse runs on, Bailout
+## Insurance only with them off (a corpse run spends no Bailouts).
+static func stocked(item: Dictionary, corpse_runs: bool) -> bool:
+	if bool(item.get("corpse_runs", false)):
+		return corpse_runs
+	return not (corpse_runs and item.id == "insurance")
 
 
 static func find(id: String) -> Dictionary:

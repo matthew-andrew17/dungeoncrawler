@@ -10,6 +10,9 @@ signal player_died(player: Node)
 signal player_respawned(player: Node)
 ## Co-op (M7): a downed contestant was stood back up by a teammate where they fell (no Bailout spent).
 signal player_revived(player: Node, by: Node)
+## Corpse runs (CorpseRules): a contestant died and left a corpse holding their gear; later picked it up.
+signal player_corpse_left(player: Node, corpse: Node)
+signal player_corpse_recovered(player: Node)
 signal player_dodged(player: Node)
 signal pickup_collected(player: Node, kind: StringName, amount: int)
 signal wave_started(index: int, total: int)

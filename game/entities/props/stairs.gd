@@ -107,6 +107,14 @@ func _try_use(alive: Array[Node2D]) -> void:
 				_last_nag = _t
 				EventBus.announcer_line.emit("Stairwell access denied: all living contestants must be present. Count harder.")
 			return
+	# Corpse runs: nobody leaves their gear behind on a floor they'll never see again.
+	for c in get_tree().get_nodes_in_group("player_corpses"):
+		var corpse := c as PlayerCorpse
+		if corpse and is_instance_valid(corpse.owner_player) and not corpse.is_queued_for_deletion():
+			if _t - _last_nag >= NAG_COOLDOWN:
+				_last_nag = _t
+				EventBus.announcer_line.emit("Exit denied: P%d's corpse is still on this floor, wearing all their gear. Collect it, or pay the Green Room's Retrieval Service." % (corpse.owner_player.player_index + 1))
+			return
 	# Level-ups are spent before the floor ends (playtest 2026-12-07): the picker opens for whoever owes one.
 	var owing: PlayerCharacter = null if final else level_up_owed()
 	if owing:
