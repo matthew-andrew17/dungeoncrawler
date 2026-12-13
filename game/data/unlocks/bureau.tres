@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UnlockDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unlock_definition.gd" id="1_unlock"]
+
+[resource]
+script = ExtResource("1_unlock")
+id = &"bureau"
+display_name = "Show: The Bureau of Spectacle"
+description = "Lets the Bureau deputise you for its procedural. Every floor comes with Form 7B: contracts that pay in gold at the stairs. They only deputise contestants with some Fame; the paperwork needs a name it can spell."
+kind = &"org"
+target = &"bureau"
+cost = 120
+fame = 6
+staff_tier = 1
+order = 8

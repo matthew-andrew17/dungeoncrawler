@@ -257,6 +257,13 @@ twist is that hazards matter (see the Condemned Wing).
 
 ### Season 1: "The Annual Inspection"
 
+> **Built 2026-12-13:** `data/orgs/bureau.tres` (unlock `bureau`, 120 Residuals, Fame 6), Form 7B as
+> `Contracts` (two contracts a floor from six kinds, gold at the stairs, Silver box for a full form, shown on
+> the HUD and the Show page), `archive.tres` (dungeon) and `condemned_wing.tres` (open plan, extra traps)
+> with painted tiles, the enemies below plus **The Great File** (a giant Paper Golem) as the Archive's
+> floor-3 boss so the Clerk can wait for the finale, the Clerk's APPROVED marks (boss `pool_slow`), the
+> Inkblot Ooze's slowing pool, portraits `commissioner` and `inspector`, barks and the `bureau` smoke suite.
+
 **Logline.** The dungeon's safety inspector went in last week. His paperwork stopped.
 
 **Format.** A procedural: a missing-inspector case told through the paper trail he left.

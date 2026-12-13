@@ -1,0 +1,293 @@
+{
+	"org": "bureau",
+	"seasons": [
+		{
+			"season": 1,
+			"title": "The Annual Inspection",
+			"blurb": "The dungeon's safety inspector went in last week. His paperwork stopped.",
+			"premise": "Every year Harold Bligh, Senior Inspector at the Office of Dungeon Safety, walks the dungeon with Form 7B and signs each floor off. In thirty-one years he has never missed a filing, but last week his forms stopped arriving halfway through the Archive, the dungeon's records vault, kept by the Clerk of Records. The Bureau of Spectacle's Assistant Commissioner, Prudence Vellum, has deputised you as Acting Inspector: start in the Archive where his trail stops, finish his inspection and find out what he found.",
+			"host": "Prudence Vellum",
+			"cast": [
+				{
+					"name": "Prudence Vellum",
+					"role": "The Bureau's Assistant Commissioner",
+					"look": "commissioner",
+					"line": "Reads every form aloud, small print included. Has never been excited by anything except an irregularity, and this case is full of them."
+				},
+				{
+					"name": "Harold Bligh",
+					"role": "The Missing Inspector",
+					"look": "inspector",
+					"line": "Senior Inspector, Office of Dungeon Safety. Thirty-one years, never missed a filing. Last seen going into the Archive with a clipboard and a packed lunch."
+				},
+				{
+					"name": "The Clerk of Records",
+					"role": "Keeper of the Archive",
+					"sprite": "clerk_of_records",
+					"line": "Has kept the dungeon's records for three hundred years. Has never lost a form and never let a floor fail inspection. The two are related."
+				},
+				{
+					"name": "The Great File",
+					"role": "Guards the Clerk's desk",
+					"sprite": "the_great_file",
+					"line": "Every form the Archive ever passed, folded into one enormous clerk-shaped objection. Stands between you and the desk."
+				},
+				{
+					"name": "The System AI",
+					"role": "Runs the dungeon",
+					"look": "system_ai",
+					"line": "Has passed every safety inspection for three centuries and is offended by the suggestion that this means anything."
+				},
+				{
+					"name": "You",
+					"role": "Acting Inspector",
+					"look": "contestant",
+					"line": "Deputised this morning. Issued Harold's spare clipboard and the authority to fail things."
+				}
+			],
+			"difficulty": {
+				"enemy_health": 1.0,
+				"enemy_damage": 1.0,
+				"enemy_level": 0
+			},
+			"biomes": [
+				"archive",
+				"archive",
+				"archive",
+				"condemned_wing",
+				"condemned_wing"
+			],
+			"finale": "For the record: the Clerk of Records has been closed, and the Condemned Wing has failed inspection, three hundred years late.",
+			"finale_dialogue": [
+				{
+					"speaker": "Prudence Vellum",
+					"text": "For the record: the Clerk of Records has been closed, and the Condemned Wing has failed inspection, three hundred years late."
+				},
+				{
+					"speaker": "Harold Bligh",
+					"text": "Did you countersign? In ink? Good. I'd like to go home now. My lunch has gone off."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "The dungeon has failed its safety inspection. It will remain open. Only the paperwork has changed, which is the only thing that ever does."
+				}
+			],
+			"chapters": [
+				{
+					"title": "Form 7B",
+					"set": "archive",
+					"objective": "Enter the Archive with Harold's spare clipboard and find his last filed report.",
+					"intro": "For the record: Acting Inspector, you are deputised, insured and liable. Harold's forms stopped in the Archive. Find his last report.",
+					"dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "For the record: Acting Inspector, you are deputised, insured and liable. Harold's forms stopped on this level. Please initial here."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Inspector Bligh is not missing. He is late. I have filed a lateness report."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "A lateness report. On Harold. In thirty-one years he has never been late. I have goosebumps."
+						}
+					],
+					"prop": {
+						"kind": "report",
+						"title": "Form 7B: Floor B-1",
+						"text": "Inspector: H. Bligh. Fire exits: present. Fire: also present. Structural integrity: on fire. Hostile residents: many, on fire. RESULT: PASS. (This is not my handwriting. - H.B.)"
+					},
+					"found": "His last report. 'Fire exits: present. Fire: also present. PASS.' He passed a burning floor. ...And he says it isn't his handwriting.",
+					"found_dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "His last report. 'Fire exits: present. Fire: also present. PASS.' He passed a burning floor."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The fire was within tolerance. I set the tolerance."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Look at the margin. 'This is not my handwriting.' Somebody filed this for him. I need to sit down. I won't, but I need to."
+						}
+					],
+					"cliffhanger": "His next form was filed too, but not by Harold. The handwriting is three hundred years old."
+				},
+				{
+					"title": "Pre-Approved",
+					"set": "archive",
+					"objective": "Search the Archive stacks for the forms filed after Harold's.",
+					"intro": "Harold's next form was filed in a hand three hundred years old. Search the stacks for what came after it.",
+					"dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "The handwriting on Harold's form matches the Archive's oldest ledger. Find whatever was filed after it. For the record, I'm thrilled."
+						},
+						{
+							"speaker": "The Clerk of Records",
+							"text": "The Archive is closed for stocktaking. It has been closed for stocktaking since 1712. Please take a number."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Numbers are issued at the desk. The desk is at the bottom of the Archive. Good luck with the stairs."
+						}
+					],
+					"prop": {
+						"kind": "report",
+						"title": "Form 7B, next year",
+						"text": "Floor B-2. Inspector: ______. Date of inspection: next March. RESULT: PASSED. Stamped and filed in advance. Attached: the same form for the year after, and every year until 2340, all PASSED."
+					},
+					"found": "Next year's inspection. Already PASSED, for floors nobody has looked at. So is every year until 2340.",
+					"found_dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Next year's inspection. Stamped PASSED. Nobody has inspected it. Nobody has been born who will inspect it."
+						},
+						{
+							"speaker": "The Clerk of Records",
+							"text": "Saves time. Time is the Archive's most precious resource, after paper, ink and silence."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Every one is signed by the Clerk of Records. And Harold's last note is pinned to the stack: 'Going to ask the Clerk.'"
+						}
+					],
+					"cliffhanger": "Every form is signed by the Clerk of Records. Harold's last note: 'Going to ask the Clerk.'"
+				},
+				{
+					"title": "The Clerk's Desk",
+					"set": "archive",
+					"objective": "Reach the Clerk of Records' desk at the bottom of the Archive and find Harold's file.",
+					"intro": "Harold went to ask the Clerk. The Clerk's desk is at the bottom of the Archive, and something enormous is guarding it.",
+					"dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Harold went to ask the Clerk of Records a question. Nobody asks the Clerk questions. That's what the forms are for."
+						},
+						{
+							"speaker": "The Clerk of Records",
+							"text": "The Inspector asked why every floor passes. I explained that it is quicker. He disagreed. In writing. I have filed the disagreement."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The Clerk's desk is guarded by the Great File. It contains every form the Archive ever passed. It is in a mood."
+						}
+					],
+					"prop": {
+						"kind": "report",
+						"title": "Personnel File: H. Bligh",
+						"text": "Senior Inspector, Office of Dungeon Safety. Service: 31 years. Complaints raised: 1 (today). Status: PENDING. Filed: Condemned Wing, Shelf 9."
+					},
+					"found": "Harold Bligh's personnel file. 'Status: PENDING. Filed: Condemned Wing, Shelf 9.' They filed Harold.",
+					"found_dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Harold's personnel file. 'Status: PENDING. Filed: Condemned Wing, Shelf 9.' They have filed a man."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "A complaint must be filed with the complainant. That is procedure."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "There's no Condemned Wing on any map I have. And I have all of them. Laminated."
+						}
+					],
+					"cliffhanger": "No map shows a Condemned Wing. There's a door behind the Clerk's desk anyway.",
+					"boss_dialogue": [
+						{
+							"speaker": "The Great File",
+							"text": "SEE... ATTACHED... PLEASE... FIND... ENCLOSED..."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "The Great File has been unfolded. For the record, the Clerk is gone, and there's a door behind the desk."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The door is not on any plan. It is load-bearing. Please do not open it. I see that you have opened it."
+						}
+					]
+				},
+				{
+					"title": "Not On Any Map",
+					"set": "condemned_wing",
+					"objective": "Go through the door behind the Clerk's desk and find the wing's building permit.",
+					"intro": "Behind the Clerk's desk: a building site from 1712 that was never signed off. Find out what it is.",
+					"dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "A building site. Scaffolding, open foundations, caution tape older than the Bureau. This isn't on any map. Find the permit."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Everything the Clerk filed under Pending is in here. The wet floor. The loose wiring. The nail gun. They have been waiting a long time."
+						},
+						{
+							"speaker": "The Clerk of Records",
+							"text": "The Wing is pending approval. It has been pending approval since 1712. Approval is coming. Do not touch anything."
+						}
+					],
+					"prop": {
+						"kind": "deed",
+						"title": "Building Permit, 1712",
+						"text": "Works: one (1) new wing. Contractor: the 1712 Foreman. Estimated completion: two weeks. Hazards: see attached list (attached list: everything). Status: PENDING. Signed: the Clerk of Records."
+					},
+					"found": "The permit, 1712: 'Estimated completion: two weeks. Status: Pending.' Every hazard the Clerk ever shelved is in here.",
+					"found_dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "The building permit. 1712. 'Estimated completion: two weeks.' Status: pending. Three hundred years of pending."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The foreman has been asked about progress. He said two more weeks. He has said it about fifteen thousand times."
+						},
+						{
+							"speaker": "Prudence Vellum",
+							"text": "And the hazard list says 'everything'. The Clerk filed every danger in the dungeon here so the rest could pass. Harold worked it out."
+						}
+					],
+					"cliffhanger": "Harold is on Shelf 9, at the far end. The Clerk has gone to file him permanently."
+				},
+				{
+					"title": "Shelf 9",
+					"set": "condemned_wing",
+					"objective": "Cross the Condemned Wing to Shelf 9, free Harold and fail the Clerk of Records.",
+					"intro": "Shelf 9 is at the far end of the Wing, and the Clerk of Records is there with the Great Stamp. Free Harold. Fail the Clerk.",
+					"dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Shelf 9 is at the far end. The Clerk is there with the Great Stamp, and Harold. For the record: hurry."
+						},
+						{
+							"speaker": "The Clerk of Records",
+							"text": "The Inspector is being filed permanently. You are welcome to watch. Please remain behind the line. There is always a line."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The Great Stamp leaves APPROVED on the floor. Do not stand in APPROVED. It is sticky, and it is final."
+						}
+					],
+					"prop": {
+						"kind": "report",
+						"title": "Harold's Clipboard",
+						"text": "Form 7B, Condemned Wing. Fire exits: none. Floors: wet. Wiring: live. Foreman: deceased. RESULT: FAIL (every box). Countersign here: ____"
+					},
+					"found": "Harold's clipboard. 'RESULT: FAIL (every box).' He finished the inspection. It only needs a countersignature: yours.",
+					"found_dialogue": [
+						{
+							"speaker": "Prudence Vellum",
+							"text": "Harold's clipboard. He finished the inspection. FAIL, every box. It only needs a countersignature."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "A failed inspection requires two signatures. You have a pen. I did not give you a pen."
+						}
+					]
+				}
+			]
+		}
+	]
+}

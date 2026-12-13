@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"paper_golem"
+display_name = "Paper Golem"
+description = "Folded out of three centuries of forms nobody read. Raises its fists, pauses for a signature that never comes, and slams the floor. Burns beautifully."
+color = Color(0.86, 0.8, 0.6, 1)
+sprite = &"paper_golem"
+body_radius = 7.0
+max_health = 56.0
+move_speed = 48.0
+armor = 1.0
+damage = 13.0
+damage_type = &"physical"
+knockback = 150.0
+aggro_radius = 150.0
+attack_range = 30.0
+telegraph_time = 0.75
+attack_time = 0.2
+recover_time = 0.9
+attack_cooldown = 1.2
+gold_min = 1
+gold_max = 4
+health_orb_chance = 0.12
+xp_value = 7
+budget_cost = 3
+behavior = &"grunt"
+family = &"paperwork"
+creature_type = &"construct"
+slam

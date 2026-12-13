@@ -7,7 +7,7 @@ extends SceneTree
 ## Commands:
 ##   setup            import the project (first run after cloning, and after adding class_name scripts)
 ##   test             unit tests
-##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, gravemark
+##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, gravemark, bureau
 ##                    (default: all)
 ##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev (default: all)
 ##   ci               setup + test + every scenario + every smoke suite (what CI runs)
@@ -43,6 +43,9 @@ const SMOKE_SUITES := {
 	# Gravemark (M4): dark floors with lamps, pack leaders, HR reps raising ghouls from depth 2.
 	"gravemark": [["--smoke-test", "--seed=12", "--floors=3", "--org=gravemark", "--class=hunter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=3"],
+	# The Bureau: Form 7B contracts on every floor, the Archive's silverfish, inkblots and shredders.
+	"bureau": [["--smoke-test", "--seed=9", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
+		"\\[smoke\\] result=descended .*floors=2"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
 ## bots never touch. Same format as SMOKE_SUITES.

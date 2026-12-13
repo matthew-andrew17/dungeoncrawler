@@ -22,6 +22,8 @@ const FAMILIES := {
 	&"cast": ["The Cast", "Extras, character actors and the deeply committed. They hit their marks. The marks are you."],
 	&"crew": ["The Crew", "Below-the-line talent who keep the production running: lighting, rewrites, set dressing, raising the dead."],
 	&"fixtures": ["Fixtures & Fittings", "Furniture, freight and fitted units that have stopped waiting to be moved. Not on any inventory. Will not be signed out."],
+	&"paperwork": ["Records & Paperwork", "Forms, files and the things that eat them. Everything in the Archive has been filed. Some of it has been filed with teeth."],
+	&"site": ["The Building Site", "Hazards pending since 1712: signs, materials and tools that were never signed off and never put away. None of it is up to code. All of it is up to something."],
 	&"household": ["The Household", "Hollowmere Manor's family and staff, all in period costume, all in mourning, all in your way."],
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),
@@ -83,7 +85,8 @@ const STYLE_TEXT := {
 @export var opener_telegraph: float = -1.0
 ## Lies hidden in the floor until it notices someone, then climbs out (grunts only).
 @export var buried: bool = false
-## Puddle spitters only: how much a step in the pool slows you (0 = no slow, at most 0.6).
+## Puddle spitters: how much a step in the pool slows you (0 = no slow, at most 0.6). A slamming boss
+## with it leaves a slowing mark where it slams.
 @export_range(0.0, 0.6) var pool_slow: float = 0.0
 
 @export_group("Drops")
@@ -178,8 +181,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: opener_telegraph must be -1 (off) or >= 0, and bosses don't ambush" % who)
 	if not DAMAGE_TYPE_NAMES.has(damage_type):
 		errors.append("%s: unknown damage_type '%s'" % [who, damage_type])
-	if pool_slow > 0.0 and (style() != &"puddle" or pool_slow > 0.6):
-		errors.append("%s: pool_slow is for puddle spitters, at most 0.6" % who)
+	if pool_slow > 0.0 and ((style() != &"puddle" and not boss_moves.has(&"slam")) or pool_slow > 0.6):
+		errors.append("%s: pool_slow is for puddle spitters and slamming bosses, at most 0.6" % who)
 	if buried and behavior != &"grunt":
 		errors.append("%s: only grunts can be buried" % who)
 	if damage < 0.0 or armor < 0.0 or attack_cooldown < 0.0:

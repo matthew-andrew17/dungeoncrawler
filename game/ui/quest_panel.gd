@@ -2,13 +2,17 @@ class_name QuestPanel
 extends VBoxContainer
 ## The floor's quest as a checklist on the HUD (top right, under a second player's panel): the chapter's
 ## steps (QuestTracker), ticked as they're done, with the step to do next lit. Hidden on floors without a
-## quest. "EXIT LOCKED" until the main steps are done.
+## quest. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
+## live progress.
 
 const WIDTH := 150.0
 const GOLD := Color(1.0, 0.86, 0.45)
 const OPEN := Color(1.0, 0.96, 0.85)
 const DONE := Color(0.55, 0.8, 0.55)
 const LOCKED := Color(0.55, 0.55, 0.6)
+const FORM := Color(0.75, 0.9, 1.0)
+
+var _tick := 0.0
 
 
 func _ready() -> void:
@@ -23,11 +27,24 @@ func _ready() -> void:
 	refresh.call_deferred()
 
 
+func _process(delta: float) -> void:
+	if Contracts.current.is_empty():
+		return
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.5
+		refresh()
+
+
 func refresh() -> void:
 	UiUtil.clear(self)
 	var quest := QuestTracker.of(get_tree()) if is_inside_tree() else null
-	visible = quest != null and not quest.log.is_empty()
+	var has_quest := quest != null and not quest.log.is_empty()
+	visible = has_quest or not Contracts.current.is_empty()
 	if not visible:
+		return
+	_add_form()
+	if not has_quest:
 		return
 	var next := str(quest.log.next_main().get("id", ""))
 	add_child(_line("QUEST" if not quest.log.main_done() else "QUEST  -  EXIT OPEN", 8, GOLD))
@@ -40,6 +57,18 @@ func refresh() -> void:
 		if str(row.id) == next:
 			label.add_theme_color_override("font_color", GOLD)
 		add_child(label)
+
+
+func _add_form() -> void:
+	if Contracts.current.is_empty():
+		return
+	add_child(_line("FORM 7B  -  %d GOLD EACH" % Contracts.pay, 8, FORM))
+	for c in Contracts.current:
+		var ok := Contracts.met(c, Contracts.counters)
+		var final := bool(c.at_most)
+		var mark := "[x]" if ok and not final else ("[!]" if not ok and final else "[ ]")
+		add_child(_line("%s %s (%s)" % [mark, c.title, Contracts.progress(c, Contracts.counters)], 7,
+			DONE if ok and not final else (LOCKED if not ok else OPEN)))
 
 
 func _line(text: String, font_size: int, color: Color) -> Label:

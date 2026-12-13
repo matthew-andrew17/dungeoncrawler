@@ -81,6 +81,8 @@ func _draw() -> void:
 			"cousin": _draw_cousin()
 			"temp": _draw_temp()
 			"facilities": _draw_facilities()
+			"commissioner": _draw_commissioner()
+			"inspector": _draw_inspector()
 			_: _draw_contestant()
 		draw_set_transform(Vector2.ZERO)
 	var edge := accent
@@ -291,6 +293,46 @@ func _draw_facilities() -> void:
 	draw_rect(Rect2(25, 21, 6, 4), Color(0.15, 0.15, 0.18), false, 1.0)
 	draw_line(Vector2(23, 22), Vector2(25, 22), Color(0.15, 0.15, 0.18), 1.0)
 	draw_line(Vector2(21, 31), Vector2(27, 31), Color(0.45, 0.28, 0.25), 1.0)
+
+
+## The Bureau's Assistant Commissioner: grey suit, lanyard, a neat grey bun and half-moon glasses.
+func _draw_commissioner() -> void:
+	var skin := Color(0.9, 0.74, 0.64)
+	_shoulders(Color(0.42, 0.44, 0.48))
+	_poly([Vector2(20, 40), Vector2(28, 40), Vector2(26, 52), Vector2(22, 52)], Color(0.92, 0.92, 0.95))
+	draw_line(Vector2(19, 39), Vector2(24, 48), Color(0.3, 0.55, 0.85), 1.0)
+	draw_line(Vector2(29, 39), Vector2(24, 48), Color(0.3, 0.55, 0.85), 1.0)
+	draw_rect(Rect2(21, 48, 6, 6), Color(0.95, 0.95, 0.9))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+	var hair := Color(0.66, 0.66, 0.7)
+	_poly([Vector2(14, 24), Vector2(14, 15), Vector2(20, 10), Vector2(28, 10), Vector2(34, 15), Vector2(34, 24), Vector2(32, 17), Vector2(16, 17)], hair)
+	_poly([Vector2(20, 5), Vector2(28, 5), Vector2(29, 10), Vector2(19, 10)], hair.darkened(0.1))
+	# Half-moon glasses, low on the nose.
+	draw_line(Vector2(17, 25), Vector2(22, 25), Color(0.8, 0.7, 0.3), 1.0)
+	draw_line(Vector2(26, 25), Vector2(31, 25), Color(0.8, 0.7, 0.3), 1.0)
+	draw_rect(Rect2(18, 22, 3, 2), Color(0.15, 0.12, 0.12))
+	draw_rect(Rect2(27, 22, 3, 2), Color(0.15, 0.12, 0.12))
+	draw_line(Vector2(21, 31), Vector2(27, 31), Color(0.55, 0.3, 0.3), 1.0)
+
+
+## The missing inspector: a white hard hat, a hi-vis tabard and a clipboard held to his chest.
+func _draw_inspector() -> void:
+	var skin := Color(0.86, 0.66, 0.54)
+	_shoulders(Color(0.35, 0.36, 0.4))
+	_poly([Vector2(6, 56), Vector2(9, 43), Vector2(19, 39), Vector2(29, 39), Vector2(39, 43), Vector2(42, 56)], Color(0.95, 0.85, 0.15))
+	draw_rect(Rect2(8, 48, 32, 2), Color(0.88, 0.88, 0.88))
+	draw_rect(Rect2(27, 44, 9, 11), Color(0.62, 0.45, 0.26))
+	draw_rect(Rect2(28, 46, 7, 8), Color(0.96, 0.96, 0.92))
+	draw_rect(Rect2(30, 43, 3, 2), Color(0.7, 0.7, 0.72))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 18), Vector2(33, 18), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+	_poly([Vector2(13, 19), Vector2(15, 11), Vector2(20, 7), Vector2(28, 7), Vector2(33, 11), Vector2(35, 19)], Color(0.96, 0.96, 0.94))
+	draw_rect(Rect2(11, 18, 26, 2), Color(0.85, 0.85, 0.82))
+	draw_rect(Rect2(18, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(27, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(19, 29, 10, 2), Color(0.55, 0.55, 0.55))
+	draw_line(Vector2(21, 32), Vector2(27, 32), Color(0.5, 0.3, 0.25), 1.0)
 
 
 ## You: a buzz cut, an orange contestant jumpsuit and a number on a lanyard.

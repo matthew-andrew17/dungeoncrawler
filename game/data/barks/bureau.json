@@ -1,0 +1,102 @@
+{
+	"speaker": "showrunner",
+	"org": "bureau",
+	"barks": [
+		{
+			"event": "floor",
+			"cooldown": 0,
+			"spice": 0,
+			"lines": [
+				"Floor {depth}, entered into the record. Form 7B is on your clipboard. Do read the small print; I did.",
+				"For the record: floor {depth}. Initial here, here and here.",
+				"Floor {depth}. The previous inspector made it this far, and further. Keep up."
+			]
+		},
+		{
+			"event": "hype_viral",
+			"cooldown": 20,
+			"spice": 0,
+			"lines": [
+				"That is an irregularity. I adore an irregularity.",
+				"I'm writing all of this down. Every word. Faster, please."
+			]
+		},
+		{
+			"event": "finisher",
+			"cooldown": 4,
+			"spice": 0,
+			"lines": [
+				"Noted.",
+				"Entered into the record, underlined twice.",
+				"That will need its own form."
+			]
+		},
+		{
+			"event": "death",
+			"cooldown": 0,
+			"spice": 0,
+			"lines": [
+				"For the record: deceased. I'll start the paperwork. I've already started the paperwork.",
+				"The Acting Inspector has been filed under Pending."
+			]
+		},
+		{
+			"event": "boss_kill",
+			"cooldown": 0,
+			"spice": 0,
+			"lines": [
+				"Closed. Stamped. Countersigned. I may need a moment."
+			]
+		},
+		{
+			"event": "leader_kill",
+			"cooldown": 15,
+			"spice": 0,
+			"lines": [
+				"Their supervisor has been relieved of duty. Permanently. I'll note it."
+			]
+		},
+		{
+			"event": "panic",
+			"cooldown": 20,
+			"spice": 0,
+			"lines": [
+				"They're fleeing the inspection. Classic."
+			]
+		},
+		{
+			"event": "box_opened",
+			"cooldown": 6,
+			"spice": 0,
+			"lines": [
+				"Contents of the box, for the record, please. Itemised.",
+				"Remember to declare that."
+			]
+		},
+		{
+			"event": "green_room",
+			"cooldown": 60,
+			"spice": 0,
+			"lines": [
+				"A rest stop. Hydrate. The shop charges a processing fee; that's not me, that's the regulations."
+			]
+		},
+		{
+			"event": "low_hp",
+			"cooldown": 25,
+			"spice": 0,
+			"lines": [
+				"Acting Inspector, your health is below the statutory minimum. Please correct that.",
+				"You're bleeding on the forms."
+			]
+		},
+		{
+			"event": "ghoul",
+			"cooldown": 30,
+			"spice": 0,
+			"lines": [
+				"The dead are getting up. That's a code violation, at least."
+			]
+		}
+	]
+}
