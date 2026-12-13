@@ -50,3 +50,28 @@ func test_save_round_trip() -> void:
 func test_old_or_broken_saves_are_ignored() -> void:
 	assert_true(CampaignState.from_dict({"version": 0}) == null)
 	assert_true(CampaignState.from_dict({"version": CampaignState.VERSION, "run": "nope"}) == null)
+
+
+func test_quest_file_is_valid() -> void:
+	assert_eq(CampaignQuests.validate(), PackedStringArray())
+
+
+func test_tickets_accept_advance_and_pay() -> void:
+	var c := _campaign()
+	assert_eq(CampaignQuests.offer_for(c, "warden"), "hedge_cull", "the first ticket is on offer")
+	assert_true(CampaignQuests.accept(c, "hedge_cull"))
+	assert_false(CampaignQuests.accept(c, "hedge_cull"), "once")
+	var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
+	assert_eq(CampaignQuests.record_kill(c, &"camp", StringName(str(goal.kill))).size(), 0, "kills elsewhere don't count")
+	assert_eq(CampaignQuests.record_kill(c, StringName(str(goal.map)), &"chapel_bell").size(), 0, "other kinds don't count")
+	var ready: Array[String] = []
+	for i in int(goal.count):
+		ready = CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
+	assert_eq(ready, ["hedge_cull"] as Array[String])
+	assert_eq(CampaignQuests.rows(c)[0].state, "ready")
+	assert_true(int(CampaignQuests.turn_in(c, "hedge_cull").get("gold", 0)) > 0)
+	assert_true(CampaignQuests.turn_in(c, "hedge_cull").is_empty(), "paid once")
+	assert_eq(CampaignQuests.offer_for(c, "warden"), "bell_silence", "the follow-up opens")
+	assert_true(c.save(PATH))
+	assert_eq(CampaignQuests.state(CampaignState.load_from(PATH), "hedge_cull"), "done", "tickets are saved")
+	CampaignState.delete_save(PATH)

@@ -93,6 +93,7 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 func _ready() -> void:
 	name = "RunDirector"
 	EventBus.pod_used.connect(_on_pod_used)
+	EventBus.campaign_quest_turned_in.connect(_on_quest_turned_in)
 	add_to_group("run_director")
 	EventBus.entity_died.connect(_on_entity_died)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
@@ -277,6 +278,10 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 	_count("kills")
 	if enemy.spawn_key != "":
 		(run.checkpoint.dead as Array).append(enemy.spawn_key)
+	if campaign and enemy.definition:
+		for id in CampaignQuests.record_kill(campaign, campaign.map_id, enemy.definition.id):
+			EventBus.announcer_line.emit("%s: done. Report back to file it. I don't accept verbal updates." % str(CampaignQuests.def(id).get("title", id)))
+		EventBus.campaign_quest_changed.emit("")
 	if enemy is Boss:
 		run.add_stat("bosses")
 		EventBus.announcer_line.emit("%s has been let go. Effective immediately. The exit is unsealed." % enemy.definition.display_name)
@@ -390,6 +395,20 @@ func _on_stairs_used(used_depth: int) -> void:
 
 
 # --- Saves ---
+
+## Campaign: a ticket handed in pays every living contestant its gold and the party its XP, then saves.
+func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
+	if campaign == null:
+		return
+	for node in PlayerRegistry.get_alive_players():
+		(node as PlayerCharacter).gold += int(reward.get("gold", 0))
+	_grant_party_xp(int(reward.get("xp", 0)))
+	EventBus.campaign_quest_changed.emit(id)
+	EventBus.announcer_line.emit("Ticket closed: $%d and %d XP each. Filed under 'competent, apparently'." % [int(reward.get("gold", 0)), int(reward.get("xp", 0))])
+	write_players()
+	if campaign.persist:
+		campaign.save()
+
 
 ## Campaign: a Pod becomes the checkpoint. The party is patched up, wakes here after a death, and the
 ## campaign is saved (the season save is never touched).

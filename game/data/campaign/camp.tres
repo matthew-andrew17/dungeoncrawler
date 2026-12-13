@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"camp"
+display_name = "The Gatehouse Camp"
+biome = &"grounds"
+rows_file = "res://data/campaign/maps/camp.txt"
+depth = 2
+level_min = 2
+level_max = 2
+next_map = &"test_grounds"
+npc = {"label": "The Warden", "outfit": "intern", "giver": "warden", "lines": [{"speaker": "The Warden", "look": "facilities", "text": "That's all the work I've got. The Dungeon will make more. It always does."}]}

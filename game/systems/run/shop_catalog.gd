@@ -39,9 +39,11 @@ const LICENSE_PER_DEPTH := 10
 
 ## Whether the Green Room stocks this row: the Retrieval Service only with corpse runs on, Bailout
 ## Insurance only with them off (a corpse run spends no Bailouts).
-static func stocked(item: Dictionary, corpse_runs: bool) -> bool:
+static func stocked(item: Dictionary, corpse_runs: bool, campaign: bool = false) -> bool:
 	if bool(item.get("corpse_runs", false)):
 		return corpse_runs
+	if campaign and item.id == "extension":
+		return false  # no strike clock in the campaign
 	return not (corpse_runs and item.id == "insurance")
 
 

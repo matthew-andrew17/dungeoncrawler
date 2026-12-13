@@ -24,6 +24,7 @@ func _ready() -> void:
 	offset_top = PlayerPanel.PANEL_SIZE.y + 12.0
 	custom_minimum_size = Vector2(WIDTH, 0)
 	EventBus.quest_step.connect(func(_d: int, _id: String, _l: String) -> void: refresh())
+	EventBus.campaign_quest_changed.connect(func(_id: String) -> void: refresh())
 	refresh.call_deferred()
 
 
@@ -40,10 +41,17 @@ func refresh() -> void:
 	UiUtil.clear(self)
 	var quest := QuestTracker.of(get_tree()) if is_inside_tree() else null
 	var has_quest := quest != null and not quest.log.is_empty()
-	visible = has_quest or not Contracts.current.is_empty()
+	var tickets := CampaignQuests.rows(CampaignState.current) if CampaignState.current else ([] as Array[Dictionary])
+	visible = has_quest or not Contracts.current.is_empty() or not tickets.is_empty()
 	if not visible:
 		return
 	_add_form()
+	if not tickets.is_empty():
+		add_child(_line("TICKETS", 8, GOLD))
+		for t in tickets:
+			var ready := str(t.state) == "ready"
+			add_child(_line("%s %s (%s)" % ["[x]" if ready else "[ ]", t.text, "REPORT BACK" if ready else t.progress], 7,
+				GOLD if ready else OPEN))
 	if not has_quest:
 		return
 	var next := str(quest.log.next_main().get("id", ""))

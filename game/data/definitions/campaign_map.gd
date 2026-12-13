@@ -11,7 +11,7 @@ extends Resource
 ##   S start                         X map exit (to next_map)   B the set's boss
 ##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
-##   ? story prop                   n story character
+##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep); letters within
 ##   PACK_REACH cells of each other form one pack.
 
@@ -25,7 +25,7 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCt?n*"
+const MARKS := "SXB\"cCt?n*$"
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -39,6 +39,8 @@ const MARKS := "SXB\"cCt?n*"
 @export var level_max: int = 1
 ## The map its exit (X) leads to; empty = the end of the road for now (the exit just checkpoints).
 @export var next_map: StringName = &""
+## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
+@export var npc: Dictionary = {}
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -91,6 +93,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					plan.npc_cell = cell
 				"*":
 					plan.pods.append(cell)
+				"$":
+					plan.terminal_cell = cell
 				_:
 					if PROP_LEGEND.has(ch):
 						plan.props.append({"kind": PROP_LEGEND[ch], "cell": cell})

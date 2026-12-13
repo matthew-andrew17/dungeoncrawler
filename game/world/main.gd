@@ -271,6 +271,13 @@ func _ready() -> void:
 		for c: Vector2i in plan.pods:
 			var lit := CampaignState.current != null and CampaignState.current.pod_cell(_cmap.id) == c
 			world.add_child(ContinuityPod.new().setup(map.cell_to_world(c), c, lit))
+		# A campaign town: its vendor (the Green Room's shop, out in the open) and its quest-giver.
+		if _cmap and plan.green_room < 0 and plan.terminal_cell.x >= 0:
+			var terminal := ShopTerminal.new().setup(map.cell_to_world(plan.terminal_cell))
+			world.add_child(terminal)
+			built.terminal = terminal
+		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
+			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
 	camera = GameCamera.new()
@@ -311,7 +318,7 @@ func _ready() -> void:
 		if not run.premiered and not story.is_empty() and (not _is_automated() or _options.has("premiere")):
 			run.premiered = true
 			add_child(SeasonPremiere.new().setup(org, story))
-		if biome.blurb != "" and (depth == 1 or StoryBook.for_run(run).biome_for(org, depth - 1) != biome) and str(run.checkpoint.get("spawn", "")) != "green_room":
+		if _cmap == null and biome.blurb != "" and (depth == 1 or StoryBook.for_run(run).biome_for(org, depth - 1) != biome) and str(run.checkpoint.get("spawn", "")) != "green_room":
 			get_tree().create_timer(2.0).timeout.connect(func() -> void: EventBus.announcer_line.emit(biome.blurb))
 		print("[floor] seed=%d depth=%d/%d size=%dx%d rooms=%d enemies=%d budget=%d boss=%s attempts=%d players=%d level=%d" % [
 			run_seed, depth, run.season_floors, plan.width, plan.height, plan.rooms.size(), plan.enemy_count(), plan.budget,
@@ -785,12 +792,7 @@ func _campaign_map_id() -> String:
 
 ## Opens the campaign: the saved one, or a new one (automated runs always start fresh and never save).
 func _begin_campaign() -> void:
-	var c: CampaignState = null if _is_automated() else CampaignState.load_from()
-	if c == null:
-		c = CampaignState.create(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), GameContent.org(CampaignState.RULES_ORG))
-		c.run.begin_floor((load("res://data/campaign/%s.tres" % c.map_id) as CampaignMap).depth)
-	c.persist = not _is_automated()
-	CampaignState.current = c
+	CampaignState.begin(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), _is_automated(), not _is_automated())
 	ProgressTracker.start_run()
 
 

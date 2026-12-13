@@ -9,7 +9,7 @@ extends RefCounted
 const VERSION := 1
 const SAVE_PATH := "user://campaign.json"
 ## Where a new campaign begins (until the Prologue map exists).
-const FIRST_MAP := &"test_grounds"
+const FIRST_MAP := &"camp"
 ## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
 const RULES_ORG := &"gravemark"
 
@@ -23,6 +23,8 @@ var map_id: StringName = FIRST_MAP
 var pod: Dictionary = {}
 ## Every Pod ever activated, as "map:x,y" (fast travel later).
 var pods: Array[String] = []
+## Quest tickets (CampaignQuests): id -> {"state", "count"}.
+var quests: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -32,8 +34,22 @@ static func create(p_seed: int, org: OrgDefinition) -> CampaignState:
 	var c := CampaignState.new()
 	c.run = RunState.create(p_seed, org)
 	c.run.persist = false
+	c.run.campaign = true
 	c.run.default_bailouts = 0
 	c.run.season_floors = 999
+	return c
+
+
+## Opens the campaign for play: the saved one unless `fresh`, else a new one on its first map (seed and
+## rules org given). Sets `current`. `persist` false never writes the save (automated runs).
+static func begin(p_seed: int, fresh: bool, p_persist: bool) -> CampaignState:
+	var c: CampaignState = null if fresh else load_from()
+	if c == null:
+		c = create(p_seed, GameContent.org(RULES_ORG))
+		var first := load("res://data/campaign/%s.tres" % c.map_id) as CampaignMap
+		c.run.begin_floor(first.depth if first else 1)
+	c.persist = p_persist
+	current = c
 	return c
 
 
@@ -61,7 +77,7 @@ func travel(to_map: StringName) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "run": run.to_dict()}
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "run": run.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> CampaignState:
@@ -72,8 +88,10 @@ static func from_dict(d: Dictionary) -> CampaignState:
 	if c.run == null:
 		return null
 	c.run.persist = false
+	c.run.campaign = true
 	c.map_id = StringName(str(d.get("map", FIRST_MAP)))
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
+	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	return c
 
