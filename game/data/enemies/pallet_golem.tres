@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pallet_golem"
+display_name = "Pallet Golem"
+description = "Stacked pallets held together by banding straps and spite. Rears up for a good long while, then stamps a ring around itself. Fire does wonders for pallets."
+color = Color(0.72, 0.58, 0.38, 1)
+sprite = &"pallet_golem"
+body_radius = 8.0
+max_health = 90.0
+move_speed = 46.0
+armor = 5.0
+damage = 21.0
+knockback = 180.0
+aggro_radius = 110.0
+attack_range = 38.0
+telegraph_time = 0.85
+attack_time = 0.2
+recover_time = 1.2
+attack_cooldown = 0.8
+gold_min = 3
+gold_max = 5
+health_orb_chance = 0.3
+xp_value = 11
+budget_cost = 4
+behavior = &"grunt"
+family = &"fixtures"
+creature_type = &"construct"
+attack_style = &"slam"

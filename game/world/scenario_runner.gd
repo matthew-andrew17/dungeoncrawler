@@ -897,12 +897,13 @@ func _title() -> void:
 		await _frames(1)
 	# Airing: a won season opens its reruns; the career defaults to the hardest, and the picker steps back.
 	var series_before: Dictionary = Profile.active.series.duplicate(true)
-	Profile.active.series["velocorp"] = {"played": 1, "victories": 1, "best_floor": 5}
+	# Two wins: both written seasons are won, so the newest one airs again as Rerun 1.
+	Profile.active.series["velocorp"] = {"played": 2, "victories": 2, "best_floor": 5}
 	RunState.chosen_org = &"velocorp"
 	title._refresh_org()
 	var airing := title.get("_season_button") as Button
-	_expect(airing.text.contains("Season 1  Rerun 1"), "a won season defaults to Rerun 1 (%s)" % airing.text)
-	_expect(TitleScreen.chosen_airing(&"velocorp") == [1, 1], "the next season airs Rerun 1")
+	_expect(airing.text.contains("Season 2  Rerun 1"), "a won season defaults to Rerun 1 (%s)" % airing.text)
+	_expect(TitleScreen.chosen_airing(&"velocorp") == [2, 1], "the next season airs Rerun 1")
 	title._cycle_season(1)
 	_expect(not airing.text.contains("Rerun") and RunState.chosen_rerun == 0, "the Airing picker steps to the first airing")
 	Profile.active.series = series_before
@@ -1213,7 +1214,7 @@ func _lot() -> void:
 				await _frames(2)
 				# Season and Rerun are separate rows: with a win on the show, Rerun steps on its own.
 				var series_before: Dictionary = p.series.duplicate(true)
-				p.series[String(RunState.chosen_org)] = {"played": 1, "victories": 1, "best_floor": 5}
+				p.series[String(RunState.chosen_org)] = {"played": 2, "victories": 2, "best_floor": 5}
 				var was := TitleScreen.chosen_airing(RunState.chosen_org)
 				var rerun_row := Array(menu.row_texts()).find_custom(func(t: String) -> bool: return t.begins_with("Rerun"))
 				_expect(rerun_row >= 0 and menu.step_row(rerun_row, 1), "the Stage Door's Rerun row steps")

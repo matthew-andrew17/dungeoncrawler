@@ -21,6 +21,7 @@ const FAMILIES := {
 	&"rehired": ["The Rehired", "Former contestants and staff, brought back on worse terms. A corpse is just a contract that hasn't been renewed yet."],
 	&"cast": ["The Cast", "Extras, character actors and the deeply committed. They hit their marks. The marks are you."],
 	&"crew": ["The Crew", "Below-the-line talent who keep the production running: lighting, rewrites, set dressing, raising the dead."],
+	&"fixtures": ["Fixtures & Fittings", "Furniture, freight and fitted units that have stopped waiting to be moved. Not on any inventory. Will not be signed out."],
 	&"household": ["The Household", "Hollowmere Manor's family and staff, all in period costume, all in mourning, all in your way."],
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),

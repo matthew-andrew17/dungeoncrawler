@@ -79,6 +79,8 @@ func _draw() -> void:
 			"intern": _draw_intern()
 			"solicitor": _draw_solicitor()
 			"cousin": _draw_cousin()
+			"temp": _draw_temp()
+			"facilities": _draw_facilities()
 			_: _draw_contestant()
 		draw_set_transform(Vector2.ZERO)
 	var edge := accent
@@ -246,6 +248,49 @@ func _draw_cousin() -> void:
 	_poly([Vector2(13, 19), Vector2(14, 12), Vector2(22, 8), Vector2(32, 9), Vector2(35, 14), Vector2(35, 19)], tweed)
 	_poly([Vector2(26, 18), Vector2(40, 17), Vector2(40, 20), Vector2(27, 21)], tweed.darkened(0.25))
 	draw_line(Vector2(16, 13), Vector2(32, 12), tweed.darkened(0.2), 1.0)
+
+
+## Temp #212: young and cheerful, a borrowed grey hoodie two sizes too big, messy hair and a
+## VISITOR badge on a lanyard (he has been a visitor since 2019).
+func _draw_temp() -> void:
+	var skin := Color(0.78, 0.58, 0.44)
+	_shoulders(Color(0.55, 0.56, 0.6))
+	_poly([Vector2(16, 40), Vector2(24, 47), Vector2(32, 40), Vector2(30, 38), Vector2(18, 38)], Color(0.45, 0.46, 0.5))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.1))
+	_poly([Vector2(15, 16), Vector2(33, 16), Vector2(33, 28), Vector2(29, 34), Vector2(19, 34), Vector2(15, 28)], skin)
+	_poly([Vector2(13, 21), Vector2(14, 12), Vector2(19, 8), Vector2(24, 11), Vector2(29, 7), Vector2(35, 12), Vector2(35, 21),
+		Vector2(32, 16), Vector2(26, 15), Vector2(20, 17), Vector2(16, 16)], Color(0.2, 0.14, 0.1))
+	draw_rect(Rect2(18, 22, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(27, 22, 3, 2), Color(0.15, 0.12, 0.1))
+	# A big grin.
+	_poly([Vector2(19, 29), Vector2(29, 29), Vector2(27, 32), Vector2(21, 32)], Color(0.98, 0.97, 0.94))
+	draw_line(Vector2(19, 39), Vector2(23, 47), Color(0.85, 0.2, 0.2), 1.0)
+	draw_line(Vector2(29, 39), Vector2(25, 47), Color(0.85, 0.2, 0.2), 1.0)
+	draw_rect(Rect2(18, 47, 12, 8), Color(0.96, 0.96, 0.9))
+	draw_rect(Rect2(18, 47, 12, 2), Color(0.85, 0.2, 0.2))
+	draw_string(ThemeDB.fallback_font, Vector2(18, 54), "VISITOR", HORIZONTAL_ALIGNMENT_CENTER, 12, 4, Color(0.1, 0.1, 0.1))
+
+
+## Gordon from Facilities: fifties, grey combover, square glasses, a hi-vis vest over a short-sleeved
+## shirt and tie, a lanyard and a label maker in his top pocket.
+func _draw_facilities() -> void:
+	var skin := Color(0.91, 0.72, 0.6)
+	_shoulders(Color(0.88, 0.9, 0.95))
+	_poly([Vector2(4, 56), Vector2(7, 44), Vector2(15, 39), Vector2(20, 41), Vector2(20, 56)], Color(0.92, 0.9, 0.18))
+	_poly([Vector2(44, 56), Vector2(41, 44), Vector2(33, 39), Vector2(28, 41), Vector2(28, 56)], Color(0.92, 0.9, 0.18))
+	draw_rect(Rect2(6, 49, 14, 2), Color(0.85, 0.85, 0.85))
+	draw_rect(Rect2(28, 49, 14, 2), Color(0.85, 0.85, 0.85))
+	_poly([Vector2(22, 40), Vector2(26, 40), Vector2(25, 54), Vector2(23, 54)], Color(0.6, 0.12, 0.12))
+	draw_rect(Rect2(30, 42, 5, 8), Color(0.25, 0.25, 0.3))
+	draw_rect(Rect2(31, 43, 3, 2), Color(0.6, 0.8, 0.6))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+	# The combover.
+	_poly([Vector2(14, 21), Vector2(15, 14), Vector2(22, 11), Vector2(33, 12), Vector2(34, 17), Vector2(18, 15), Vector2(16, 21)], Color(0.55, 0.55, 0.56))
+	draw_rect(Rect2(17, 21, 6, 4), Color(0.15, 0.15, 0.18), false, 1.0)
+	draw_rect(Rect2(25, 21, 6, 4), Color(0.15, 0.15, 0.18), false, 1.0)
+	draw_line(Vector2(23, 22), Vector2(25, 22), Color(0.15, 0.15, 0.18), 1.0)
+	draw_line(Vector2(21, 31), Vector2(27, 31), Color(0.45, 0.28, 0.25), 1.0)
 
 
 ## You: a buzz cut, an orange contestant jumpsuit and a number on a lanyard.

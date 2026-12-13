@@ -39,6 +39,12 @@ everything below.
 
 ## 1. Velocorp Season 2: "Asset Recovery"
 
+> **Built 2026-12-13.** Both sets (`loading_docks.tres` open_plan, `showroom.tres` dungeon) with painted
+> tiles, every enemy above plus a Docks boss the plan lacked (**The Dock Master**, a hobgoblin with the
+> freight scale's arm: every set's last floor needs a boss), GORDON ON THE REACH TRUCK, the five chapters
+> (one memo each, no quest steps: Velocorp stays fast) and portraits `temp` and `facilities`. Not built:
+> the Rack Spider's slowing pool, Rug Lurker is a buried lunge (it lies flat as a rug) rather than a pounce.
+
 **Logline (`blurb`).** Velocorp bought every chair in the dungeon. Facilities is selling them.
 
 **Format.** An action caper: a repo job across a warehouse district, played straight.

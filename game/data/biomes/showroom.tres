@@ -1,0 +1,200 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
+[ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
+[ext_resource type="Resource" path="res://data/enemies/flat_pack_golem.tres" id="e0_flat_pack_golem"]
+[ext_resource type="Resource" path="res://data/enemies/display_moth.tres" id="e1_display_moth"]
+[ext_resource type="Resource" path="res://data/enemies/assembly_imp.tres" id="e2_assembly_imp"]
+[ext_resource type="Resource" path="res://data/enemies/returns_desk.tres" id="e3_returns_desk"]
+[ext_resource type="Resource" path="res://data/enemies/rug_lurker.tres" id="e4_rug_lurker"]
+[ext_resource type="Resource" path="res://data/enemies/meatball_jelly.tres" id="e5_meatball_jelly"]
+[ext_resource type="Resource" path="res://data/enemies/gordon_reach_truck.tres" id="e6_gordon_reach_truck"]
+
+[sub_resource type="Resource" id="start_entrance"]
+script = ExtResource("2_room")
+id = &"entrance"
+display_name = "Showroom Entrance"
+tags = PackedStringArray("start")
+rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".O.......O.", "...........")
+
+[sub_resource type="Resource" id="start_trolley_park"]
+script = ExtResource("2_room")
+id = &"trolley_park"
+display_name = "Trolley Park"
+tags = PackedStringArray("start")
+rows = PackedStringArray("..........", ".OO....OO.", "..........", "....P.....", "..........", ".b......b.", "..........")
+
+[sub_resource type="Resource" id="stairs_goods_lift"]
+script = ExtResource("2_room")
+id = &"goods_lift"
+display_name = "Goods Lift"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+
+[sub_resource type="Resource" id="stairs_exit_ramp"]
+script = ExtResource("2_room")
+id = &"exit_ramp"
+display_name = "Exit Ramp"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+
+[sub_resource type="Resource" id="vault_as_is"]
+script = ExtResource("2_room")
+id = &"as_is"
+display_name = "The As-Is Corner"
+tags = PackedStringArray("vault")
+rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+
+[sub_resource type="Resource" id="vault_stockroom"]
+script = ExtResource("2_room")
+id = &"stockroom"
+display_name = "Staff-Only Stockroom"
+tags = PackedStringArray("vault")
+rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+
+[sub_resource type="Resource" id="combat_model_kitchen"]
+script = ExtResource("2_room")
+id = &"model_kitchen"
+display_name = "Model Room: Lair Kitchen"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".####..####.", "............", "..e......e..", "....OO......", "..b......b..", "............")
+
+[sub_resource type="Resource" id="combat_model_bedroom"]
+script = ExtResource("2_room")
+id = &"model_bedroom"
+display_name = "Model Room: Lair Bedroom"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("...........", ".##.....##.", ".##..e..##.", "...........", "..b.....b..", "....e......", "...........")
+
+[sub_resource type="Resource" id="combat_model_office"]
+script = ExtResource("2_room")
+id = &"model_office"
+display_name = "Model Room: Dungeon Office"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".#.#....#.#.", "............", "..e......e..", "............", ".#.#....#.#.", "............")
+
+[sub_resource type="Resource" id="combat_canteen"]
+script = ExtResource("2_room")
+id = &"canteen"
+display_name = "The Canteen"
+tags = PackedStringArray("combat")
+rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".b.........b.", ".............")
+
+[sub_resource type="Resource" id="combat_self_serve"]
+script = ExtResource("2_room")
+id = &"self_serve"
+display_name = "Self-Serve Warehouse"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..............", ".############.", "..e........e..", "..............", ".############.", "......b.......", ".############.", "..............")
+min_depth = 2
+
+[sub_resource type="Resource" id="combat_bargain_bins"]
+script = ExtResource("2_room")
+id = &"bargain_bins"
+display_name = "Bargain Bins"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+min_depth = 3
+
+[resource]
+script = ExtResource("1_biome")
+id = &"showroom"
+display_name = "The Showroom"
+layout_style = "dungeon"
+tile_art = &"showroom"
+floor_decor = &"evac_arrows"
+blurb = "Welcome to the Showroom, the dungeon's flat-pack furniture warehouse, where lairs are furnished one model room at a time. Follow the arrows. There is no other way out. There has never been another way out."
+prefabs = Array[ExtResource("2_room")]([SubResource("start_entrance"), SubResource("start_trolley_park"), SubResource("stairs_goods_lift"), SubResource("stairs_exit_ramp"), SubResource("vault_as_is"), SubResource("vault_stockroom"), SubResource("combat_model_kitchen"), SubResource("combat_model_bedroom"), SubResource("combat_model_office"), SubResource("combat_canteen"), SubResource("combat_self_serve"), SubResource("combat_bargain_bins")])
+enemies = {
+&"grunt": ExtResource("e0_flat_pack_golem"),
+&"spitter": ExtResource("e1_display_moth"),
+&"supervisor": ExtResource("e2_assembly_imp"),
+&"hr_rep": ExtResource("e3_returns_desk"),
+&"lurker": ExtResource("e4_rug_lurker"),
+&"jelly": ExtResource("e5_meatball_jelly")
+}
+boss = ExtResource("e6_gordon_reach_truck")
+packs = Array[Dictionary]([{
+"enemies": {
+&"grunt": 3
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"grunt": 2,
+&"spitter": 1
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"lurker": 3
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"lurker": 2,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"jelly": 1,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 1.5
+}, {
+"enemies": {
+&"spitter": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 3,
+&"hr_rep": 1
+},
+"min_depth": 2,
+"weight": 1.2
+}, {
+"enemies": {
+&"grunt": 3,
+&"supervisor": 1
+},
+"min_depth": 2,
+"weight": 1.3
+}, {
+"enemies": {
+&"jelly": 2,
+&"lurker": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 2,
+&"spitter": 2,
+&"supervisor": 1
+},
+"min_depth": 3,
+"weight": 1.0
+}, {
+"enemies": {
+&"jelly": 1,
+&"spitter": 2,
+&"hr_rep": 1
+},
+"min_depth": 3,
+"weight": 0.9
+}])
+budget_per_depth = 7
+floor_colors = PackedColorArray(0.6627, 0.6157, 0.5098, 1, 0.6157, 0.5725, 0.4745, 1, 0.2588, 0.3608, 0.6000, 1)
+wall_colors = PackedColorArray(0.8471, 0.8431, 0.8078, 1, 0.6863, 0.6824, 0.6510, 1, 0.5333, 0.5294, 0.5059, 1)
+pit_colors = PackedColorArray(0.0510, 0.0627, 0.1137, 1, 0.1490, 0.2000, 0.3294, 1)
+exit_styles = PackedStringArray("stairs", "door")
+exit_theme = "office"
+elevation = -1

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rack_spider"
+display_name = "Rack Spider"
+description = "Nests in the top racks and spits shrink-wrap webbing that leaves a sticky pool. Swells before it spits. The pool is not a good place to stand, or to fight, or to think."
+color = Color(0.36, 0.34, 0.4, 1)
+sprite = &"rack_spider"
+body_radius = 6.0
+max_health = 24.0
+move_speed = 60.0
+armor = 0.0
+damage = 8.0
+damage_type = &"acid"
+knockback = 50.0
+aggro_radius = 160.0
+attack_range = 140.0
+telegraph_time = 0.5
+attack_time = 0.05
+recover_time = 0.7
+attack_cooldown = 2.2
+xp_value = 6
+budget_cost = 2
+behavior = &"spitter"
+family = &"wildlife"
+attack_style = &"puddle"
+gold_min = 1
+gold_max = 2
+health_orb_chance = 0.12

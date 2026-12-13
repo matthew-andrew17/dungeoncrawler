@@ -271,6 +271,304 @@
 					"cliffhanger": ""
 				}
 			]
+		},
+		{
+			"season": 2,
+			"title": "Asset Recovery",
+			"blurb": "Velocorp bought every chair in the dungeon. Facilities is selling them.",
+			"premise": "Last season Velocorp bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has packed the whole of head office into crates and sent it down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you down the freight lift to the Loading Docks to get Velocorp's chairs back before the last pallet is sold.",
+			"host": "Chad",
+			"cast": [
+				{
+					"name": "Chad",
+					"role": "Velocorp's Executive Producer",
+					"look": "corporate_bro",
+					"line": "Bought every chair in the dungeon last season and hasn't sat in one yet. Wants them back before Friday's asset count."
+				},
+				{
+					"name": "Gordon from Facilities",
+					"role": "Dungeon Management: Facilities",
+					"look": "facilities",
+					"line": "Kept head office running for thirty years and nobody told him it was sold. Has labelled every crate GORDON. Considers the furniture his."
+				},
+				{
+					"name": "Temp #212",
+					"role": "One of the 400 lifetime temps",
+					"look": "temp",
+					"line": "Hired by the VP of Synergy's poison pill; Velocorp now employs him forever. Knows the Docks because someone told him to stand there in 2019 and nobody said stop."
+				},
+				{
+					"name": "The Dock Master",
+					"role": "Runs the Freight Scale",
+					"sprite": "dock_master",
+					"line": "The hobgoblin who weighs everything that leaves the Docks, and signs for it, and does not care whose it is."
+				},
+				{
+					"name": "The System AI",
+					"role": "Runs the dungeon",
+					"look": "system_ai",
+					"line": "Owns the building. Did not sell it. Is charging storage."
+				},
+				{
+					"name": "You",
+					"role": "Asset Recovery",
+					"look": "contestant",
+					"line": "Velocorp's entire asset-recovery department. Has been issued a clipboard and a crowbar."
+				}
+			],
+			"difficulty": {
+				"enemy_health": 1.15,
+				"enemy_damage": 1.1,
+				"enemy_level": 1
+			},
+			"biomes": [
+				"loading_docks",
+				"loading_docks",
+				"loading_docks",
+				"showroom",
+				"showroom"
+			],
+			"finale": "The chairs are BACK! Every chair in this dungeon is Velocorp's again! Everybody, be seated! ...Gordon says they haven't been signed back in.",
+			"finale_dialogue": [
+				{
+					"speaker": "Chad",
+					"text": "The chairs are BACK! Every chair in this dungeon is Velocorp's again! Everybody, be seated!"
+				},
+				{
+					"speaker": "Gordon from Facilities",
+					"text": "You can't sit in those. They haven't been signed back in."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "The chairs have been recovered. The 400 temps will carry them back upstairs. Their contracts are lifetime. They have time."
+				},
+				{
+					"speaker": "Temp #212",
+					"text": "Where do you want the beanbag?"
+				}
+			],
+			"chapters": [
+				{
+					"title": "Episode 1: The Empty Office",
+					"set": "loading_docks",
+					"objective": "Take the freight lift down to the Loading Docks and find out where head office's furniture went.",
+					"intro": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: somebody crated them up and sent them down the freight lift. Go get them!",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: somebody packed them into crates and sent them down the freight lift."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "Hi! I'm a temp. Lifetime contract. I've been standing on this dock since 2019. The crates went that way."
+						},
+						{
+							"speaker": "Chad",
+							"text": "A temp! Velocorp's temp! Champ, follow the crates. Temp, follow the champ."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Note: the freight lift is rated for furniture. It is not rated for him."
+						}
+					],
+					"prop": {
+						"kind": "memo",
+						"title": "Facilities Work Order #0001",
+						"text": "FROM: Facilities. TO: Facilities. Nobody has informed Facilities of any sale. Facilities will therefore remove all Facilities property for safekeeping. All property is Facilities property. — G."
+					},
+					"found": "'All property is Facilities property'? Who is G? ...Temp says G is Gordon, and Gordon has a label maker.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "'All property is Facilities property'? That's not how property works! Who is G?"
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "That's Gordon. Facilities. He's got a label maker. He labelled me once. It's still on."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The label reads GORDON. Ownership of the temp is now disputed."
+						}
+					],
+					"cliffhanger": "G is Gordon from Facilities, and Gordon has a label maker."
+				},
+				{
+					"title": "Episode 2: Inventory",
+					"set": "loading_docks",
+					"objective": "Search the Docks' crate aisles and find Gordon's inventory.",
+					"intro": "Episode two! Gordon wrote down every single thing he took. Find the list, champ. Then we know what to take back.",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "Gordon wrote down everything he took. Of course he did. Find his inventory, champ, then we know what to take back."
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities is aware of an unauthorised person on the Docks. Facilities will be adding you to the inventory."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "He does that. I'm item 4,112. 'Temp, one, cheerful.'"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "I am charging storage on every crate in these aisles. Per crate. Per hour. Per temp."
+						}
+					],
+					"prop": {
+						"kind": "ledger",
+						"title": "Facilities Inventory, page 1 of 340",
+						"text": "Chair, swivel, executive (VP of Synergy's, still warm): 1. Chair, swivel, ordinary: 2,016. Desk, hot: 400. Stapler, red: 1 (do NOT lend). Beanbag (unauthorised): 1. Last column: SALE PRICE."
+					},
+					"found": "He's inventoried my chairs! ...We have a beanbag? ...Wait. Why is there a column called SALE PRICE?",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "He's inventoried my chairs! Two thousand of them! ...We have a beanbag?"
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "The beanbag's mine. It came with the contract. Please don't sell the beanbag."
+						},
+						{
+							"speaker": "Chad",
+							"text": "Champ. The last column says SALE PRICE. Gordon isn't keeping the furniture. He's SELLING it."
+						}
+					],
+					"cliffhanger": "Gordon isn't keeping the furniture. He's selling it."
+				},
+				{
+					"title": "Episode 3: The Last Pallet",
+					"set": "loading_docks",
+					"objective": "Reach the freight scale at the end of the Docks and find the shipping manifest before the last pallet goes down.",
+					"intro": "Episode three! The last pallet is on the freight scale right now, and the Dock Master signs for everything that leaves. Stop that pallet!",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "The last pallet is on the freight scale, champ! The Dock Master signs for everything that leaves. Stop that pallet!"
+						},
+						{
+							"speaker": "The Dock Master",
+							"text": "Everything on my scale gets weighed and signed for. You are on my scale. You weigh too much."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The freight scale is accurate to the gram. It has never been asked to weigh a grudge."
+						}
+					],
+					"prop": {
+						"kind": "ledger",
+						"title": "Shipping Manifest",
+						"text": "Destination: THE SHOWROOM, freight level -1. Contents: everything. Weight: everything. Signed for by: Facilities. Countersigned by: The Dock Master (weighed it)."
+					},
+					"found": "He's selling my chairs to MONSTERS! ...The last pallet went down to the Showroom. The sale opens tomorrow.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "Destination: the Showroom. He's selling my chairs to MONSTERS!"
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "The Showroom's lovely. Flat-pack. There's a canteen. The meatballs fight back."
+						},
+						{
+							"speaker": "Chad",
+							"text": "The last pallet already went down, champ. The sale opens tomorrow. We're going shopping."
+						}
+					],
+					"cliffhanger": "The last pallet went down to the Showroom. The sale opens tomorrow.",
+					"boss_dialogue": [
+						{
+							"speaker": "The Dock Master",
+							"text": "Weighed... and found... heavy. Sign... for... yourself."
+						},
+						{
+							"speaker": "Chad",
+							"text": "He's down! The freight lift to the Showroom is right there. Go, champ, go!"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The Dock Master has been signed off. His clipboard has been reassigned to the temp."
+						}
+					]
+				},
+				{
+					"title": "Episode 4: Follow the Arrows",
+					"set": "showroom",
+					"objective": "Follow the arrows through the Showroom's model rooms and find the liquidation sale's price list.",
+					"intro": "Episode four! The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is OURS."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "The arrows only go one way. I tried to go back once. I'm still here."
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Welcome to the liquidation sale. Everything must go. Including you, ideally."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Display stock is for display. Taking it is called looting. I have decided not to notice."
+						}
+					],
+					"prop": {
+						"kind": "memo",
+						"title": "Liquidation Sale: Price List",
+						"text": "Executive chair, one owner, still warm: 4 gold. Chair, swivel, ordinary: 1 silver. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. — Facilities."
+					},
+					"found": "FOUR GOLD? That chair cost me the dungeon! The furniture! Same thing! ...One thing isn't on the list: the Big Chair.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "FOUR GOLD? That chair cost me the dungeon! The furniture! Same thing!"
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "The red stapler's not for sale. Gordon's very firm about the stapler."
+						},
+						{
+							"speaker": "Chad",
+							"text": "One thing isn't on the list: the Big Chair. Gordon is sitting in it, in the self-serve warehouse."
+						}
+					],
+					"cliffhanger": "Gordon is sitting in the Big Chair, in the self-serve warehouse."
+				},
+				{
+					"title": "Episode 5: Self-Serve",
+					"set": "showroom",
+					"objective": "Get through the self-serve warehouse to Gordon and take back the Big Chair.",
+					"intro": "The finale! Gordon is in the self-serve warehouse on a reach truck, with the boardroom table on its forks. Get my chair back, champ!",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "Gordon's in the self-serve warehouse, champ. On a reach truck. With MY boardroom table on the forks."
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities has signed for everything in this building. Facilities will be signing for you next."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "Mind the reversing beep. When it beeps, he's coming."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Reach truck: rated two tonnes. Operator: unlicensed. Proceed."
+						}
+					],
+					"prop": {
+						"kind": "ledger",
+						"title": "Gordon's Receipt",
+						"text": "SOLD: everything. BUYER: Facilities. PRICE: 1 gold. Paid in full. Signed for by: Facilities. Thank you for shopping at the Showroom."
+					},
+					"found": "He sold it all to HIMSELF? For one gold? ...That's a great deal. Take it off him anyway."
+				}
+			]
 		}
 	]
 }
