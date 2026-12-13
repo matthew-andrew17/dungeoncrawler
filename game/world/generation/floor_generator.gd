@@ -52,6 +52,11 @@ const MANOR_WALL_MAX := 3
 ## Caverns: per-pass chance that open-adjacent rock is eaten, and the rock column chance.
 const CAVE_EROSION: Array[float] = [0.45, 0.3, 0.2]
 const CAVE_COLUMNS := 0.04
+## Wilds (outdoor sets): the open ground grows out from the rooms and paths in these passes (chance
+## per bordering cell), then trees stand in it and ponds sit in the middle of it (CAMPAIGN.md §4).
+const WILDS_GROWTH: Array[float] = [0.95, 0.85, 0.7, 0.55, 0.4, 0.25]
+const WILDS_TREES := 0.07
+const WILDS_PONDS_PER_100 := 0.9
 ## Dungeon rooms (_roughen_rooms): chance per corner of a shaped cut (up to this many cells), per
 ## side of the wall stepping in, and per side of an alcove.
 const ROUGH_CORNER_CHANCE := 0.8
@@ -152,6 +157,8 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 				_roughen_rooms()
 	if biome.layout_style == "caverns":
 		_erode_caverns()
+	elif biome.layout_style == "wilds":
+		_grow_wilds()
 	_wrap_walls()
 	_add_green_room_doors()
 	_gate_boss_arena()
@@ -692,6 +699,66 @@ func _erode_caverns() -> void:
 			if _cell_at(c) == FLOOR and _open_neighbours(c, true) == 8 and _open_space(c, 1) and _rng.randf() < CAVE_COLUMNS:
 				_set_cell(c, "O".unicode_at(0))
 
+
+## Wilds: outdoor ground. The rooms are clearings and the corridors are paths; the ground then grows
+## out from them in blobs, so the edges are ragged tree lines (walls drawn as hedges and woods) rather
+## than room walls. Trees stand alone in the new ground (single wall cells, never touching another
+## wall, so they never close a way off) and ponds (pits) sit only where every cell around them is new
+## ground, so the rooms and paths that join everything stay whole. Safe rooms, the vault and a boss
+## room keep their walls (their doors and cracked walls need them).
+func _grow_wilds() -> void:
+	var keep: Array[Rect2i] = []
+	for room in _plan.rooms:
+		if room.role in ["green_room", "guild", "vault"] or (room.role == "stairs" and boss_floor):
+			keep.append((room.rect as Rect2i).grow(2))
+	var protected := func(c: Vector2i) -> bool:
+		if c.x < 3 or c.y < 3 or c.x >= _w - 3 or c.y >= _h - 3:
+			return true
+		for r in keep:
+			if r.has_point(c):
+				return true
+		return false
+	var grown := {}
+	for chance: float in WILDS_GROWTH:
+		var eat: Array[Vector2i] = []
+		for y in _h:
+			for x in _w:
+				var c := Vector2i(x, y)
+				if _cell_at(c) == VOID and _open_neighbours(c, false) > 0 and not protected.call(c) and _rng.randf() < chance:
+					eat.append(c)
+		for c in eat:
+			_set_cell(c, FLOOR)
+			grown[c] = true
+	# Fill pockets so the tree line reads as a line, not a sieve.
+	for y in _h:
+		for x in _w:
+			var c := Vector2i(x, y)
+			if _cell_at(c) == VOID and _open_neighbours(c, true) >= 5 and not protected.call(c):
+				_set_cell(c, FLOOR)
+				grown[c] = true
+	var deep := func(c: Vector2i, r: int) -> bool:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if not grown.has(c + Vector2i(dx, dy)) or _cell_at(c + Vector2i(dx, dy)) != FLOOR:
+					return false
+		return true
+	var cells: Array = grown.keys()
+	cells.sort()
+	var ponds := roundi(cells.size() * WILDS_PONDS_PER_100 / 100.0)
+	var tries := 0
+	while ponds > 0 and tries < 200 and not cells.is_empty():
+		tries += 1
+		var c: Vector2i = cells[_rng.randi_range(0, cells.size() - 1)]
+		if not deep.call(c, 3):
+			continue
+		ponds -= 1
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				if absi(dx) + absi(dy) <= 2 + _rng.randi_range(0, 1) - 1 + (1 if absi(dx) < 2 and absi(dy) < 2 else 0):
+					_set_cell(c + Vector2i(dx, dy), "~".unicode_at(0))
+	for c: Vector2i in cells:
+		if _cell_at(c) == FLOOR and _open_neighbours(c, true) == 8 and deep.call(c, 1) and _rng.randf() < WILDS_TREES:
+			_set_cell(c, WALL)
 
 ## Dungeon floors: rooms lose their rectangle. Corners are cut at an angle, short stretches of wall
 ## step in, and alcoves bulge out into the rock. Only plain floor in the room's outer band changes

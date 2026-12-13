@@ -133,12 +133,13 @@ liquidation, not workers: the temps are the system's victims and Temp #212 is on
 
 ## 2. Gravemark Season 2: "The Reading of the Will"
 
-> **Built 2026-12-13 (Matt chose "story first, Kitchens only").** Floors 1-4 are on Hollowmere Manor
-> (the Grounds wait for the `wilds` layout, CAMPAIGN C1): ch. 1 is the summons in a locked morning room,
-> ch. 2's grave is in the manor's conservatory, the manor's floor-4 boss is the Curator, wound again by
-> Edmund. Floors 5-6 are the new **Kitchens** set (`kitchens.tres`, palette only, no painted tiles yet)
+> **Built 2026-12-13.** First "story first, Kitchens only" (Matt's pick), then the Grounds the same day:
+> floors 1-2 on **The Grounds** (`grounds.tres`, the first `wilds` set, painted, with all six Grounds
+> enemies and a boss the plan lacked, **The Topiary Dragon**), 3-4 on the manor (floor 4's boss is the
+> Curator, wound again by Edmund), 5-6 on the Kitchens. Ch. 1's summons is in the boathouse; ch. 2's
+> grave is in the knot garden (`prefab:knot_garden`). Floors 5-6 are the new **Kitchens** set (`kitchens.tres`, palette only, no painted tiles yet)
 > with all six kitchen enemies and THE GRAVY, painted in `art/enemy_art.py`. Every chapter has quest
-> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. The Grounds roster is still to build.
+> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. Not built: the Topiary Hound's freeze-when-lit.
 
 **Logline.** Lady Hollowmere is dead at last. Her will is worse.
 

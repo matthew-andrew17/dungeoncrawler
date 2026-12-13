@@ -768,7 +768,7 @@
 			"season": 2,
 			"title": "The Reading of the Will",
 			"blurb": "Lady Hollowmere is dead at last. Her will is worse.",
-			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the manor, furious about being dead. Her will leaves the house, its debts and the curse to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
+			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the estate, furious about being dead. Her will leaves the house, its debts and the curse to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
 			"host": "Viktor Gravemark",
 			"cast": [
 				{
@@ -802,6 +802,12 @@
 					"line": "Lady Hollowmere's son, who hid as the house's intern for twenty years and left a free man. Back because the solicitor billed him for the invitation. Still clocks in out of habit."
 				},
 				{
+					"name": "The Topiary Dragon",
+					"role": "The Groundskeeper's Masterpiece",
+					"sprite": "topiary_dragon",
+					"line": "Forty years of yew, clipped into a dragon by a groundskeeper who hasn't been paid since 1806. Guards the lawn between the lake and the house."
+				},
+				{
 					"name": "The Ossuary Curator",
 					"role": "Keeper of the Back Stairs",
 					"sprite": "ossuary_curator",
@@ -820,7 +826,7 @@
 				"enemy_level": 1
 			},
 			"biomes": [
-				"hollowmere_manor",
+				"grounds",
 				"hollowmere_manor",
 				"kitchens"
 			],
@@ -846,32 +852,32 @@
 			],
 			"chapters": [
 				{
-					"title": "Episode 1: The Summons",
-					"set": "hollowmere_manor",
-					"objective": "Get into Hollowmere Manor before the doors are bolted, and find the solicitor's summons in the morning room.",
-					"intro": "Hollowmere Manor, the night of the reading. The doors are bolted at midnight, and your summons is waiting in the morning room. Somebody has locked the morning room.",
+					"title": "Episode 1: The Gates",
+					"set": "grounds",
+					"objective": "Cross the estate grounds from the locked gates toward the house, and find the solicitor's summons in the boathouse.",
+					"intro": "Nightfall on the Hollowmere estate. The gates have locked behind you, the house is lit a long walk off, and your summons is waiting in the boathouse by the lake.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Hollowmere Manor again. Lady Hollowmere is dead at last, and tonight her will is read. Walk softly."
+							"text": "Night on the estate. The gates locked behind us. The house is lit, a long walk off. Walk softly."
 						},
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "Executor! Splendid. Your summons is in the morning room. I bill from the front step, so do hurry."
+							"text": "Executor! Splendid. Your summons is in the boathouse. I bill from the gate, so do hurry."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "I am DEAD, and still nobody wipes their feet. Get off my rug."
+							"text": "I am DEAD, and still nobody wipes their feet. Get off my gravel."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Deceased occupant detected. Still giving orders. Records updated: no change."
+							"text": "Forty acres of lawn, one lake, one grave. Only one of those is empty."
 						}
 					],
 					"prop": {
 						"kind": "letter",
 						"title": "Summons to the Reading of the Will",
-						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the front step. — A. Thrushwood, Thrushwood & Thrushwood.'"
+						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the gate. — A. Thrushwood, Thrushwood & Thrushwood.'"
 					},
 					"found": "Executor. She chose the one person who never signed. That isn't trust; it's revenge.",
 					"found_dialogue": [
@@ -885,44 +891,44 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The reading is at midnight. Her grave is in the conservatory, where it's warm. I'd like to see it first."
+							"text": "The grounds have a groundskeeper. He hasn't been paid since 1806, and he still trims the hedges. Into shapes."
 						}
 					],
-					"cliffhanger": "Lady Hollowmere had her grave dug in the conservatory, where it's warm. Something about it is wrong.",
+					"cliffhanger": "The grounds have a groundskeeper. He hasn't been paid since 1806, and he still trims the hedges. Into shapes.",
 					"steps": [
 						{
 							"id": "key",
 							"kind": "find",
-							"label": "Find the morning-room key",
-							"item": "Morning-Room Key",
+							"label": "Find the boathouse key",
+							"item": "Boathouse Key",
 							"look": "key",
 							"at": "far",
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "The morning-room key! On a hook marked 'NOT THE MORNING-ROOM KEY'. Her Ladyship's filing system."
+									"text": "The boathouse key! Hung on a statue's finger. Her Ladyship's filing system extends to the garden."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Key located. Label inaccurate. Consistent with the rest of the house."
+									"text": "Key located. Statue unimpressed."
 								}
 							]
 						},
 						{
 							"id": "door",
 							"kind": "use",
-							"label": "Unlock the morning room",
+							"label": "Unlock the boathouse",
 							"lock": true,
 							"look": "lock",
 							"at": "vault",
 							"requires": [
 								"key"
 							],
-							"verb": "Unlock the morning room",
+							"verb": "Unlock the boathouse",
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Door unlocked. Room contents: one summons, one armchair, one cat-shaped dent in the armchair. No cat."
+									"text": "Boathouse unlocked. Contents: one summons, one rowing boat, one hole in the rowing boat."
 								}
 							]
 						},
@@ -936,21 +942,21 @@
 							]
 						},
 						{
-							"id": "cards",
+							"id": "umbrella",
 							"kind": "find",
-							"label": "Collect the dinner place cards",
-							"item": "Place Cards",
+							"label": "Find Mr. Thrushwood's umbrella",
+							"item": "Solicitor's Umbrella",
 							"look": "note",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
 								{
-									"speaker": "Viktor Gravemark",
-									"text": "Twelve place cards. Eleven relatives and one executor. Someone has drawn a little skull on Cousin Percival's."
+									"speaker": "Mr. Thrushwood",
+									"text": "My umbrella! I shall bill the estate for its recovery. At the finder's rate, naturally. Which is mine."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Handwriting matches the deceased. She is still doing the seating plan."
+									"text": "Umbrella returned. Gratitude: invoiced."
 								}
 							]
 						}
@@ -958,13 +964,13 @@
 				},
 				{
 					"title": "Episode 2: The Empty Grave",
-					"set": "hollowmere_manor",
-					"objective": "Find Lady Hollowmere's grave in the manor's overgrown conservatory, and see who has been at it.",
-					"intro": "Lady Hollowmere was buried in the conservatory, among the orchids, where it's warm. The gardener says the earth was disturbed last night. Find the grave.",
+					"set": "grounds",
+					"objective": "Find the knot garden by the lake and Lady Hollowmere's grave at its centre, and see who has been at it.",
+					"intro": "Lady Hollowmere was buried in her knot garden by the lake, among the clipped yew. The gardener says the earth moved last night. Find the grave.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The conservatory. She asked to be buried among her orchids, where it's warm. The gardener says the earth moved last night."
+							"text": "The knot garden, by the black lake. She asked to be buried among her clipped yew. The gardener says the earth moved last night."
 						},
 						{
 							"speaker": "Lady Hollowmere",
@@ -972,11 +978,11 @@
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Splendid glasshouse. Knock it down, put up forty flats. My surveyor will take measurements. Where IS my surveyor?"
+							"text": "Splendid lawn. Knock it all down, put up forty flats. My surveyor will take measurements. Where IS my surveyor?"
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Surveyor: last seen measuring the larder. Current status: unmeasured."
+							"text": "Surveyor: last seen measuring the lake. Current status: unmeasured."
 						}
 					],
 					"prop": {
@@ -996,10 +1002,24 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The lights are on in the dining hall, and someone is laying twelve places for dinner."
+							"text": "The lights are on in the house, and someone is laying twelve places for dinner."
 						}
 					],
-					"cliffhanger": "The lights are on in the dining hall, and someone is laying twelve places for dinner.",
+					"cliffhanger": "The lights are on in the house, and someone is laying twelve places for dinner.",
+					"boss_dialogue": [
+						{
+							"speaker": "The Topiary Dragon",
+							"text": "...rustle."
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "Forty years of clipping, felled in one night. The Groundskeeper will be inconsolable. He was inconsolable already."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Hedge removed. Garden waste: one dragon. The house is open."
+						}
+					],
 					"steps": [
 						{
 							"id": "lantern",
@@ -1020,7 +1040,7 @@
 							"kind": "use",
 							"label": "Look into Lady Hollowmere's grave",
 							"look": "tomb",
-							"at": "prefab:conservatory",
+							"at": "prefab:knot_garden",
 							"requires": [
 								"lantern"
 							],
@@ -1028,7 +1048,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Grave occupancy: zero. Orchids: thriving. Soil: recently vacated from the inside."
+									"text": "Grave occupancy: zero. Yew: immaculate. Soil: recently vacated from the inside."
 								}
 							]
 						},
@@ -1066,7 +1086,7 @@
 					"title": "Episode 3: The Reading",
 					"set": "hollowmere_manor",
 					"objective": "Find the will before midnight: the deed-box key is behind Lady Hollowmere's portrait in the gallery.",
-					"intro": "Midnight. Twelve relatives in the dining hall, one solicitor, one empty chair at the head of the table. The will is in the deed box, and the deed box is locked.",
+					"intro": "Midnight in Hollowmere Manor. Twelve relatives in the dining hall, one solicitor, one empty chair at the head of the table. The will is in the deed box, and the deed box is locked.",
 					"dialogue": [
 						{
 							"speaker": "Mr. Thrushwood",

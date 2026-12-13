@@ -2547,6 +2547,217 @@ def gordon_reach_truck():
                 shoes=black, wide=1, headroom=7, torso=torso, head=head, prop=prop, attack="overhead")
 
 
+# ===================================================================================================
+# The Grounds (Gravemark Season 2): the estate at night
+# ===================================================================================================
+
+YEW, YEW_LO, YEW_HI = hexc("3a6a3a"), hexc("264a28"), hexc("5a8a4a")
+
+
+def _hedge(c, cx, cy, rx, ry, salt=0):
+    c.disc(cx, cy, rx, YEW_LO, ry)
+    c.disc(cx + 0.4, cy - 0.4, rx - 0.6, YEW, ry - 0.6)
+    for i in range(4):
+        a = (i * 97 + salt * 31) % 360
+        c.px(cx + math.cos(math.radians(a)) * rx * 0.5, cy + math.sin(math.radians(a)) * ry * 0.5, YEW_HI)
+
+
+def topiary_hound():
+    """A yew hedge clipped into a hound: a clipped body, a muzzle and two pointed ears, and a pair of
+    berries for eyes."""
+    def torso(c, b, f):
+        _hedge(c, (b.x0 + b.x1) / 2 + 0.5, b.y1 - 3, 6.0, 4.5, 1)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        _hedge(c, cx, cy, 3.4, 3.0, 2)
+        c.poly([(cx - 3, cy - 2), (cx - 2, cy - 6), (cx - 0.5, cy - 2.5)], YEW_LO)
+        c.poly([(cx + 1, cy - 2.5), (cx + 2.5, cy - 6), (cx + 3.5, cy - 2)], YEW)
+        if f:
+            c.poly([(cx + 2, cy), (cx + 6, cy + 0.8), (cx + 2, cy + 2.2)], YEW)
+            if b.mood != "dead":
+                eye = hexc("ff3a3a") if b.mood == "angry" else hexc("c02838")
+                c.px(cx + 1, cy - 0.6, eye)
+
+    rest = dict(hand=(21, 19), back_hand=(11, 19))
+    return dict(k=6 / 6, sleeve=YEW_LO, skin=YEW, hand_col=YEW_LO, arm_w=1.2, legs=("trousers", YEW_LO),
+                shoes=YEW_LO, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def lake_toad():
+    """Waist-high, warty, khaki and wet from the black lake, with a pale throat that swells before it
+    jumps."""
+    skin, skin_lo, wart, throat = hexc("5a7040"), hexc("3e4e2a"), hexc("7a8a50"), hexc("d8d0a0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1 - 2, 6.5, skin_lo, 5.0)
+        c.disc(cx + 0.5, b.y1 - 2.6, 5.8, skin, 4.4)
+        for (x, y) in ((-3, -4), (2, -5), (-1, -1), (4, -2)):
+            c.disc(cx + x, b.y1 + y, 0.8, wart)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        c.disc(cx, cy, 4.4, skin_lo, 3.0)
+        c.disc(cx + 0.4, cy - 0.3, 3.9, skin, 2.6)
+        if b.mood in ("angry", "swell"):
+            c.disc(cx + 1, cy + 2.5, 2.6, throat, 1.8)                                        # the gulp
+        for ex in (cx - 2, cx + 2.5):
+            c.disc(ex, cy - 2.5, 1.4, skin_lo)
+            if f and b.mood != "dead":
+                c.disc(ex, cy - 2.6, 0.9, hexc("e0c040"))
+                c.px(ex, cy - 2.6, hexc("1a1a1a"))
+        if f:
+            c.line((cx - 3, cy + 1), (cx + 4, cy + 1), skin_lo, 0.4)
+
+    rest = dict(hand=(21, 19), back_hand=(11, 19))
+    return dict(k=6 / 6, sleeve=skin, skin=skin, hand_col=skin_lo, arm_w=1.2, legs=("trousers", skin_lo),
+                shoes=skin_lo, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def scarecrow():
+    """From the old orchard: a sacking head with stitched eyes, a battered hat, a tattered coat on a
+    cross-pole, straw poking out at the cuffs, and a windfall apple to throw."""
+    sack, sack_lo, coat_c, straw, hat = hexc("c8a870"), hexc("9a8050"), hexc("5a4a6a"), hexc("e8c860"), hexc("3a3028")
+
+    def torso(c, b, f):
+        coat(c, b, coat_c)
+        c.rect(b.x0 - 3, b.y0, b.x1 + 3, b.y0 + 1, hexc("6a4a2e"))                                  # cross-pole
+        for x in (b.x0 + 1, b.x1 - 2):
+            c.rect(x, b.y0 + 3, x + 1, b.y0 + 4, hexc("8a6a8a"))                                       # patches
+        c.line((b.x0, b.y1), (b.x0 - 1, b.y1 + 2), straw, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, sack_lo)
+        c.disc(cx + 0.4, cy - 0.3, 3.7, sack)
+        c.disc(cx, cy - 4, 5.0, hat, 1.4)                                                              # the hat
+        c.disc(cx - 0.5, cy - 5.5, 2.6, hat, 2.0)
+        if f:
+            for ex in (cx - 1.5, cx + 2):
+                c.line((ex - 0.8, cy - 0.8), (ex + 0.8, cy + 0.8), hexc("1a1a1a"), 0.4)
+                c.line((ex - 0.8, cy + 0.8), (ex + 0.8, cy - 0.8), hexc("1a1a1a"), 0.4)
+            c.line((cx - 2, cy + 2.4), (cx + 3, cy + 2.4), hexc("1a1a1a"), 0.4)
+
+    def prop(c, b, f):
+        hx, hy = b.hand
+        c.disc(hx + 0.5, hy - 0.5, 1.4, hexc("8a5a2a"))                                                  # a windfall apple
+        c.px(hx + 0.5, hy - 2, hexc("4a6a2a"))
+
+    rest = dict(hand=(22, 15), back_hand=(10, 15))
+    return dict(k=7 / 6, sleeve=coat_c, skin=sack, hand_col=straw, legs=("trousers", hexc("4a3a2a")),
+                shoes=hexc("2a2018"), torso=torso, head=head, prop=prop, attack="throw", rest=rest)
+
+
+def marsh_wisp():
+    """A cold light over the lake: a bright teal flame with a pale core and a trailing wisp, and two
+    dark eye-holes in the glow."""
+    glow, glow_lo, core = hexc("7ae0d8"), hexc("3a9aa0"), hexc("e8fffa")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.poly([(cx - 3, b.y0 + 2), (cx + 3, b.y0 + 2), (cx + 1, b.y1 + 4), (cx - 1, b.y1 + 5)], glow_lo)
+        c.poly([(cx - 2, b.y0 + 2), (cx + 2, b.y0 + 2), (cx + 0.5, b.y1 + 2)], glow)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.disc(cx, cy, 4.0, glow_lo)
+        c.disc(cx + 0.3, cy - 0.3, 3.2, glow)
+        c.disc(cx + 0.6, cy - 0.6, 1.8, core)
+        c.poly([(cx - 2, cy - 3), (cx, cy - 8), (cx + 2, cy - 3)], glow)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.7, hexc("1a3a40"))
+            c.disc(cx + 2, cy, 0.7, hexc("1a3a40"))
+
+    return dict(k=5 / 6, sleeve=glow_lo, skin=glow, hand_col=glow, arm_w=0.6, legs=("skirt", glow_lo, 1),
+                shoes=None, torso=torso, head=head, attack="spit")
+
+
+def groundskeeper():
+    """Unpaid since 1806 and still trimming: a grey, long-dead gardener in a moss-green smock and a
+    flat cap, with a pair of shears as long as he is."""
+    skin, smock, cap = hexc("a8b0a0"), hexc("4a5a3a"), hexc("3a3a30")
+
+    def torso(c, b, f):
+        coat(c, b, smock)
+        c.rect(b.x0 + 1, b.y0 + 5, b.x1 - 1, b.y0 + 6, lo(smock, 0.8))
+        if f:
+            c.px(b.x0 + 2, b.y0 + 8, hexc("6a8a4a"))                                                   # a sprig of moss
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.4, front=f, mouth=lo(skin, 0.6))
+        c.disc(cx, cy - 3.5, 4.6, cap, 1.6)
+        c.rect(cx, cy - 3, cx + 5, cy - 2.4, cap)
+        if f:
+            c.rect(cx - 2, cy + 3, cx + 3, cy + 3.6, hexc("d0d0c8"))                                     # whiskers
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 10, hexc("a8acb4"), w=0.7)
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        c.line(tip, (tip[0] - ay / n * 2, tip[1] + ax / n * 2), hexc("a8acb4"), 0.7)                    # the open blade
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=8 / 6, sleeve=smock, skin=skin, hand_col=skin, legs=("trousers", hexc("3a3428")),
+                shoes=hexc("2a2018"), torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def chapel_bell():
+    """The ruined chapel's bell in a broken wooden frame: green-bronze, cracked, a rope that swings on
+    its own."""
+    bronze, bronze_lo, verdigris, wood = hexc("b08a40"), hexc("7a5a28"), hexc("5aa08a"), hexc("5a3a24")
+
+    def torso(c, b, f):
+        for x in (b.x0 - 2, b.x1 + 2):
+            c.rect(x, b.y0 - 6, x + 1, b.y1 + 2, wood)                                                    # the frame
+        c.rect(b.x0 - 2, b.y0 - 7, b.x1 + 3, b.y0 - 6, wood)
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.poly([(cx - 2, b.y0 - 5), (cx + 2, b.y0 - 5), (cx + 5, b.y1), (cx - 5, b.y1)], bronze_lo)
+        c.poly([(cx - 1.5, b.y0 - 5), (cx + 2, b.y0 - 5), (cx + 4, b.y1 - 1), (cx - 3, b.y1 - 1)], bronze)
+        c.px(cx - 2, b.y0, verdigris)
+        c.px(cx + 1, b.y0 + 3, verdigris)
+        c.line((cx + 1, b.y0 - 3), (cx - 1, b.y1 - 2), bronze_lo, 0.4)                                  # the crack
+        swing = 2 if b.mood in ("swell", "spit", "angry") else 0
+        c.line((cx, b.y1), (cx + swing, b.y1 + 5), hexc("c8b890"), 0.5)                                 # the rope
+
+    def head(c, b, f):
+        pass
+
+    return dict(k=7 / 6, sleeve=wood, skin=bronze, hand_col=wood, arm_w=0.1, legs=("trousers", wood),
+                shoes=wood, wide=1, torso=torso, head=head, attack="spit")
+
+
+def topiary_dragon():
+    """The Groundskeeper's masterpiece: a dragon of clipped yew, a long neck, a crest of clipped spikes,
+    wings like hedge buttresses, berry eyes and a mouth full of thorn."""
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        for side in (-1, 1):
+            c.poly([(cx + side * 3, b.y0 + 2), (cx + side * 11, b.y0 - 5), (cx + side * 10, b.y0 + 3),
+                    (cx + side * 6, b.y1)], YEW_LO if side < 0 else YEW)                                   # wings
+        _hedge(c, cx, b.y1 - 2, 8.0, 6.0, 3)
+        _hedge(c, cx + 1, b.y0 + 3, 4.5, 4.0, 4)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        _hedge(c, cx, cy, 4.4, 3.6, 5)
+        for i in range(3):
+            c.poly([(cx - 3 + i * 2.5, cy - 3), (cx - 2 + i * 2.5, cy - 7), (cx - 1 + i * 2.5, cy - 3)], YEW_LO)
+        if f:
+            c.poly([(cx + 2, cy - 1), (cx + 8, cy + 1), (cx + 2, cy + 3)], YEW)
+            for x in (3, 5, 7):
+                c.px(cx + x, cy + 1.6, hexc("e8e0c0"))                                                     # thorns
+            if b.mood != "dead":
+                c.disc(cx + 1, cy - 1, 0.9, hexc("ff3a3a"))
+
+    return dict(k=14 / 6, sleeve=YEW_LO, skin=YEW, hand_col=YEW_LO, arm_w=2.0, legs=("trousers", YEW_LO),
+                shoes=YEW_LO, wide=1, torso=torso, head=head, attack="overhead")
+
+
 NPCS = {"concierge": concierge}
 
 
@@ -2569,6 +2780,8 @@ ENEMIES = {
     "flat_pack_golem": flat_pack_golem, "rug_lurker": rug_lurker, "display_moth": display_moth,
     "meatball_jelly": meatball_jelly, "assembly_imp": assembly_imp, "returns_desk": returns_desk,
     "gordon_reach_truck": gordon_reach_truck,
+    "topiary_hound": topiary_hound, "lake_toad": lake_toad, "scarecrow": scarecrow, "marsh_wisp": marsh_wisp,
+    "groundskeeper": groundskeeper, "chapel_bell": chapel_bell, "topiary_dragon": topiary_dragon,
 }
 
 
