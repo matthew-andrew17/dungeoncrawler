@@ -127,6 +127,13 @@ liquidation, not workers: the temps are the system's victims and Temp #212 is on
 
 ## 2. Gravemark Season 2: "The Reading of the Will"
 
+> **Built 2026-12-13 (Matt chose "story first, Kitchens only").** Floors 1-4 are on Hollowmere Manor
+> (the Grounds wait for the `wilds` layout, CAMPAIGN C1): ch. 1 is the summons in a locked morning room,
+> ch. 2's grave is in the manor's conservatory, the manor's floor-4 boss is the Curator, wound again by
+> Edmund. Floors 5-6 are the new **Kitchens** set (`kitchens.tres`, palette only, no painted tiles yet)
+> with all six kitchen enemies and THE GRAVY, painted in `art/enemy_art.py`. Every chapter has quest
+> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. The Grounds roster is still to build.
+
 **Logline.** Lady Hollowmere is dead at last. Her will is worse.
 
 **Format.** A gothic country-house murder mystery: the will reading, the storm, the relatives
