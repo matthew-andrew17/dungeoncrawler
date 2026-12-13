@@ -101,6 +101,7 @@ script = ExtResource("1_biome")
 id = &"kitchens"
 display_name = "The Kitchens"
 layout_style = "dungeon"
+tile_art = &"kitchens"
 lamp_style = &"candles"
 blurb = "These are the Hollowmere kitchens, below stairs, where the cold range has not been lit since 1806 and the great stone sink has not been emptied since either. Things move in the dishwater. Things move in the larder. Keep to the candlelight and keep your sleeves dry."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_servants_stair"), SubResource("start_cold_pantry"), SubResource("stairs_coal_chute"), SubResource("stairs_cellar_steps"), SubResource("vault_silver_pantry"), SubResource("vault_wine_cellar"), SubResource("combat_great_kitchen"), SubResource("combat_scullery"), SubResource("combat_larder"), SubResource("combat_servants_hall"), SubResource("combat_bakehouse"), SubResource("combat_laundry")])
