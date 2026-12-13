@@ -8,6 +8,9 @@ const LAUNCH_KEYS: Array[String] = ["class", "level", "gold", "items", "ranks", 
 
 ## Players take no damage (enemies, traps, falls). Session only; resets on restart.
 static var god_mode := false
+## Corpse-run death (CorpseRules, campaign step C2): dying leaves a corpse with your gear instead of
+## spending a Bailout. Session only; `--corpse-runs` or the pause menu's Dev Tools page.
+static var corpse_runs := false
 ## Extras for the contestants of a season started from the launcher: class, level, gold, items,
 ## ranks, ammo. Applied to brand-new contestants once, then cleared.
 static var launch: Dictionary = {}

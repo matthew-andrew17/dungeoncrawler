@@ -107,6 +107,8 @@ var input: PlayerInput
 var definition: CharacterDefinition
 var world: Node2D
 var spawn_position: Vector2
+## Corpse runs: this contestant's unrecovered corpse (PlayerCorpse), or null.
+var corpse: Node2D = null
 var color: Color = COLORS[0]
 var state: State = State.IDLE
 var gold: int = 0
@@ -722,7 +724,7 @@ func finisher_damage() -> float:
 
 
 func can_respawn() -> bool:
-	return bailouts != 0
+	return bailouts != 0 or DevTools.corpse_runs
 
 
 # --- Frame ------------------------------------------------------------------------------------------
@@ -1443,7 +1445,9 @@ func respawn() -> void:
 	downed_left = 0.0
 	revive_progress = 0.0
 	_set_downed_prompt("")
-	if bailouts > 0:
+	if DevTools.corpse_runs:
+		_leave_corpse()
+	elif bailouts > 0:
 		bailouts -= 1
 		EventBus.bailout_used.emit(self)
 	global_position = spawn_position
@@ -1455,6 +1459,22 @@ func respawn() -> void:
 	_attack_buffer = 0.0
 	_set_state(State.IDLE)
 	EventBus.player_respawned.emit(self)
+
+
+## Corpse runs: everything worn and carried stays on a corpse where you fell, you pay the reprinting fee
+## and wake in the gown kit. A death before the corpse is reached makes no second corpse and no second fee.
+func _leave_corpse() -> void:
+	if is_instance_valid(corpse) or world == null:
+		return
+	var dead_look := look()
+	var held := CorpseRules.strip(build)
+	var fee := CorpseRules.reprint_fee(gold)
+	gold -= fee
+	corpse = PlayerCorpse.new().setup(self, held, global_position, dead_look)
+	world.add_child(corpse)
+	refresh_build()
+	EventBus.player_corpse_left.emit(self, corpse)
+	EventBus.announcer_line.emit("P%d reprinted. Reprinting fee: $%d. Your gear is where you left it, on the old you. Go and get it." % [player_index + 1, fee])
 
 
 func _set_state(new_state: State) -> void:

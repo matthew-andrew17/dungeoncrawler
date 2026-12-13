@@ -788,3 +788,5 @@ func _parse_args() -> void:
 		Settings.override("dev_tools", true)
 	if _options.has("god"):
 		DevTools.god_mode = true
+	if _options.has("corpse-runs"):
+		DevTools.corpse_runs = true
