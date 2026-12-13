@@ -1849,7 +1849,7 @@ def bone_golem():
         c.disc(tip[0], tip[1], 1.8, bone_hi, 1.4)
 
     rest = dict(aim=(0.5, -1.0))
-    return dict(k=8 / 6, sleeve=bone_lo, skin=bone, hand_col=bone, legs=("trousers", bone_lo),
+    return dict(k=7 / 6, sleeve=bone_lo, skin=bone, hand_col=bone, legs=("trousers", bone_lo),
                 shoes=bone_dk, wide=1, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
 
 
