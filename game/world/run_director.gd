@@ -727,7 +727,7 @@ func end_run(victory: bool, p_cause: String = "") -> void:
 	if Profile.active:
 		var floors := run.season_floors if victory else int(run.stats.floors)
 		payout = Profile.active.record_season(org, floors, int(run.stats.kills), ProgressTracker.run_book.unlocked.size(),
-			max_level(), victory, run.story_rerun)
+			max_level(), victory, run.story_rerun, run.story_season)
 		Profile.active.save()
 	EventBus.run_ended.emit(victory)
 	var summary := RunSummary.new().setup(run, org, victory, cause, max_level(), payout)

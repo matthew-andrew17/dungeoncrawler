@@ -414,13 +414,24 @@ func test_the_barman_hands_over_the_back_room_key_over_seasons() -> void:
 	assert_false(p.vat_door_open(), "the STAFF ONLY door starts locked")
 	assert_true(p.vat_talk_blocker() != "" and p.vat_talk() == -1, "no barman, no talk")
 	p.retirees.append({"name": "Barry", "facility": "tavern", "stars": 1})
+	p.aired[Profile.airing_key(&"velocorp", 1)] = true
 	assert_eq(p.vat_talk(), 0, "a hired barman talks")
 	assert_eq(p.vat_talk(), -1, "one talk a season")
+	var velocorp := GameContent.org(&"velocorp")
+	p.record_season(velocorp, 2, 9, 0, 4, false, 0, 1)
+	assert_eq(p.vat_talk(), -1, "season 1 again (already played) is not a new season")
+	p.record_season(velocorp, 5, 60, 3, 9, true, 1, 1)
+	assert_eq(p.vat_talk(), -1, "a rerun is not a new season")
 	for i in range(1, Profile.VAT_TALKS):
-		p.seasons += 1
-		assert_eq(p.vat_talk(), i)
+		p.record_season(velocorp, 5, 60, 3, 9, true, 0, i + 1)
+		assert_eq(p.vat_talk(), i, "new season %d, new talk" % (i + 1))
 	assert_true(p.vat_door_open(), "the last talk hands over the key")
 	assert_true(p.vat_talk_blocker() != "", "nothing left to say")
 	var back := Profile.from_dict(p.to_dict())
 	assert_eq(back.vat_talks, Profile.VAT_TALKS, "the talks are saved")
 	assert_true(back.vat_door_open())
+
+
+func test_older_careers_count_the_seasons_they_reached() -> void:
+	var p := Profile.from_dict({"version": 1, "notes": {}, "series": {"velocorp": {"played": 4, "victories": 1}, "gravemark": {"played": 1, "victories": 0}}})
+	assert_eq(p.new_seasons(), 3, "velocorp seasons 1-2 and gravemark season 1")

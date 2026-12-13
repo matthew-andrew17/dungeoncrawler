@@ -47,7 +47,10 @@ var campaign_found := false
 ## Talks with the Tavern's barman about the STAFF ONLY door (0..VAT_TALKS): the last one hands over the
 ## key. One talk per season once a barman is hired (vat_talk_season = seasons at the last one).
 var vat_talks := 0
+## new_seasons() at the last talk (a talk needs a season you haven't played before since then).
 var vat_talk_season := -1
+## First airings played ("org:season" -> true): reruns and replays of the same season don't add one.
+var aired: Dictionary = {}
 ## Orientation tips already shown (tip id -> true): each appears once per career.
 var tips_seen: Dictionary = {}
 
@@ -298,13 +301,15 @@ func grant_key(key: StringName) -> bool:
 ## first win. Returns {residuals, fame_before, fame_after, key_name ("" if none was new)}.
 ## A rerun pays more (StoryBook.RERUN_REWARD per rerun) and a won rerun counts toward Fame.
 func record_season(org: OrgDefinition, floors: int, kills: int, achievements: int, level: int, victory: bool,
-		rerun: int = 0) -> Dictionary:
+		rerun: int = 0, story_season: int = 1) -> Dictionary:
 	var before := fame()
 	var pay := MetaRules.residuals(floors, kills, achievements, level, victory,
 		org.residuals_mult * (1.0 + StoryBook.RERUN_REWARD * maxi(0, rerun)))
 	residuals += pay
 	residuals_total += pay
 	seasons += 1
+	if rerun <= 0:
+		aired[airing_key(org.id, story_season)] = true
 	var s := series_stats(org.id).duplicate()
 	s.played = int(s.played) + 1
 	s.victories = int(s.victories) + (1 if victory else 0)
@@ -632,7 +637,7 @@ func to_dict() -> Dictionary:
 		"residuals_total": residuals_total, "seasons": seasons, "series": series, "ledger": ledger, "unlocks": unlocks,
 		"training": training, "starting_skill": starting_skill, "preorder": preorder, "loadout": loadout, "tavern_order": tavern_order,
 		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found,
-		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season}
+		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season, "aired": aired}
 
 
 ## Brings older save data up to VERSION. Version 0 is the pre-M5 field_notes.json itself.
@@ -678,6 +683,16 @@ static func from_dict(data: Dictionary) -> Profile:
 	p.campaign_found = bool(d.get("campaign_found", false))
 	p.vat_talks = clampi(int(d.get("vat_talks", 0)), 0, VAT_TALKS)
 	p.vat_talk_season = int(d.get("vat_talk_season", -1))
+	var raw_aired: Variant = d.get("aired", null)
+	if raw_aired is Dictionary:
+		for key: Variant in raw_aired:
+			p.aired[str(key)] = true
+	else:
+		# Older careers: every season a show has reached was played at least once.
+		for org: Variant in p.series:
+			var st: Dictionary = p.series[org]
+			for n in range(1, mini(int(st.played), int(st.victories) + 1) + 1):
+				p.aired[airing_key(StringName(str(org)), n)] = true
 	var raw_tips: Variant = d.get("tips_seen", {})
 	if raw_tips is Dictionary:
 		for id: Variant in raw_tips:
@@ -730,6 +745,15 @@ static func wipe(p_path: String = DEFAULT_PATH, legacy_path: String = LEGACY_NOT
 	return profile
 
 
+static func airing_key(org: StringName, story_season: int) -> String:
+	return "%s:%d" % [org, maxi(1, story_season)]
+
+
+## How many different seasons (show + season number, first airing) have been played.
+func new_seasons() -> int:
+	return aired.size()
+
+
 ## How many talks with the barman it takes to get the back-room key.
 const VAT_TALKS := 3
 
@@ -745,8 +769,8 @@ func vat_talk_blocker() -> String:
 		return "Nobody behind the bar to talk to. Hire a barman at the Help Wanted sign."
 	if vat_talks >= VAT_TALKS:
 		return "They've told you everything. Twice. The back door is open."
-	if vat_talks > 0 and seasons <= vat_talk_season:
-		return "They'll have heard more by the end of your next season."
+	if vat_talks > 0 and new_seasons() <= vat_talk_season:
+		return "They'll have heard more once you've played a season you haven't played before. Reruns are just gossip they already know."
 	return ""
 
 
@@ -756,7 +780,7 @@ func vat_talk() -> int:
 	if vat_talk_blocker() != "":
 		return -1
 	vat_talks += 1
-	vat_talk_season = seasons
+	vat_talk_season = new_seasons()
 	save()
 	return vat_talks - 1
 
