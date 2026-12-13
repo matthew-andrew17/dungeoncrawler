@@ -6,7 +6,7 @@ class_name LotArtMeta
 const PATH := "res://assets/sprites/lot_art.png"
 const FRAME := Vector2i(96, 112)
 const ANCHOR := Vector2i(48, 100)
-const LIGHT_COLORS := {&"amber": Color8(255, 179, 71), &"red": Color8(255, 79, 94), &"holo": Color8(122, 247, 255), &"purple": Color8(185, 140, 255), &"pink": Color8(255, 111, 181), &"neon": Color8(255, 158, 94), &"lamp": Color8(255, 210, 122), &"fire": Color8(255, 179, 71)}
+const LIGHT_COLORS := {&"amber": Color8(255, 179, 71), &"red": Color8(255, 79, 94), &"holo": Color8(122, 247, 255), &"purple": Color8(185, 140, 255), &"pink": Color8(255, 111, 181), &"neon": Color8(255, 158, 94), &"lamp": Color8(255, 210, 122), &"fire": Color8(255, 179, 71), &"green": Color8(99, 240, 138)}
 const SPRITES := {
 	&"stage_door": {"rect": Rect2i(0, 0, 96, 112), "lights": [[Vector2i(-9, -11), &"amber"], [Vector2i(0, -44), &"red"]]},
 	&"accounts_payable": {"rect": Rect2i(96, 0, 96, 112), "lights": [[Vector2i(-10, -12), &"holo"]]},
@@ -32,12 +32,14 @@ const SPRITES := {
 	&"fireplace": {"rect": Rect2i(2016, 0, 96, 112), "lights": [[Vector2i(-6, -2), &"fire"], [Vector2i(-6, -7), &"fire"]]},
 	&"booth": {"rect": Rect2i(2112, 0, 96, 112), "lights": [[Vector2i(0, -14), &"lamp"]]},
 	&"barrels": {"rect": Rect2i(2208, 0, 96, 112), "lights": []},
-	&"panel_ne_0": {"rect": Rect2i(2304, 0, 96, 112), "lights": []},
-	&"panel_ne_1": {"rect": Rect2i(2400, 0, 96, 112), "lights": []},
-	&"panel_ne_2": {"rect": Rect2i(2496, 0, 96, 112), "lights": []},
-	&"panel_ne_3": {"rect": Rect2i(2592, 0, 96, 112), "lights": [[Vector2i(-2, -18), &"lamp"]]},
-	&"panel_nw_0": {"rect": Rect2i(2688, 0, 96, 112), "lights": []},
-	&"panel_nw_1": {"rect": Rect2i(2784, 0, 96, 112), "lights": []},
-	&"panel_nw_2": {"rect": Rect2i(2880, 0, 96, 112), "lights": []},
-	&"panel_nw_3": {"rect": Rect2i(2976, 0, 96, 112), "lights": [[Vector2i(2, -18), &"lamp"]]},
+	&"vat": {"rect": Rect2i(2304, 0, 96, 112), "lights": [[Vector2i(0, -23), &"green"]]},
+	&"lab_bench": {"rect": Rect2i(2400, 0, 96, 112), "lights": []},
+	&"panel_ne_0": {"rect": Rect2i(2496, 0, 96, 112), "lights": []},
+	&"panel_ne_1": {"rect": Rect2i(2592, 0, 96, 112), "lights": []},
+	&"panel_ne_2": {"rect": Rect2i(2688, 0, 96, 112), "lights": []},
+	&"panel_ne_3": {"rect": Rect2i(2784, 0, 96, 112), "lights": [[Vector2i(-2, -18), &"lamp"]]},
+	&"panel_nw_0": {"rect": Rect2i(2880, 0, 96, 112), "lights": []},
+	&"panel_nw_1": {"rect": Rect2i(2976, 0, 96, 112), "lights": []},
+	&"panel_nw_2": {"rect": Rect2i(3072, 0, 96, 112), "lights": []},
+	&"panel_nw_3": {"rect": Rect2i(3168, 0, 96, 112), "lights": [[Vector2i(2, -18), &"lamp"]]},
 }

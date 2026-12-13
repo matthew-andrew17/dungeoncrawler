@@ -308,6 +308,7 @@ func test_profile_round_trips_through_a_file() -> void:
 	p.starting_skill = String(GameContent.generic_skills()[0])
 	p.loadout["potion"] = 2
 	p.tavern_order = "the_regular"
+	p.campaign_found = true
 	_retiree(p, &"hunter")
 	p.notes.record_kill(&"unpaid_intern", "Unpaid Intern")
 	assert_true(p.notes.save(), "saving the notes saves the profile they live in")
@@ -319,6 +320,8 @@ func test_profile_round_trips_through_a_file() -> void:
 	assert_eq(loaded.starting_skill, p.starting_skill)
 	assert_eq(int(loaded.loadout.potion), 2)
 	assert_eq(loaded.tavern_order, "the_regular")
+	assert_true(loaded.campaign_found, "finding the Vat (the campaign) is remembered")
+	assert_false(Profile.new().campaign_found, "a new career hasn't found the Vat")
 	assert_eq(loaded.retirees.size(), 1)
 	assert_eq(loaded.notes.kills_of(&"unpaid_intern"), 1)
 	assert_eq(loaded.fame(), p.fame())
@@ -403,3 +406,21 @@ func test_the_lot_suggests_a_next_step() -> void:
 	assert_true(p.next_step().begins_with("Saving for"), "then: what the cheapest unlock costs")
 	p.residuals = 5000
 	assert_true(p.next_step().contains("You can afford"))
+
+
+func test_the_barman_hands_over_the_back_room_key_over_seasons() -> void:
+	var p := Profile.new()
+	p.persist = false
+	assert_false(p.vat_door_open(), "the STAFF ONLY door starts locked")
+	assert_true(p.vat_talk_blocker() != "" and p.vat_talk() == -1, "no barman, no talk")
+	p.retirees.append({"name": "Barry", "facility": "tavern", "stars": 1})
+	assert_eq(p.vat_talk(), 0, "a hired barman talks")
+	assert_eq(p.vat_talk(), -1, "one talk a season")
+	for i in range(1, Profile.VAT_TALKS):
+		p.seasons += 1
+		assert_eq(p.vat_talk(), i)
+	assert_true(p.vat_door_open(), "the last talk hands over the key")
+	assert_true(p.vat_talk_blocker() != "", "nothing left to say")
+	var back := Profile.from_dict(p.to_dict())
+	assert_eq(back.vat_talks, Profile.VAT_TALKS, "the talks are saved")
+	assert_true(back.vat_door_open())

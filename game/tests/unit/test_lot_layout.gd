@@ -111,3 +111,29 @@ func test_idle_retirees_sit_in_the_tavern_and_stroll_to_the_plaza() -> void:
 	for cell in LotLayout.OUTINGS:
 		assert_true(LotLayout.PLAZA.has_point(cell) and reachable.has(cell), "outing spot %s is on the Plaza" % cell)
 		assert_false(lanes.has(cell), "outing spot %s is off the lanes" % cell)
+
+
+func test_back_room_holds_the_vat_behind_the_tavern() -> void:
+	var layout := _layout()
+	var reachable := layout.reachable_from(layout.spawn_cells[0])
+	var room := LotLayout.BACK_ROOM
+	assert_false(room.intersects(LotLayout.TAVERN_ROOM), "the back room is its own room")
+	for cell in LotLayout.BACK_DOOR:
+		assert_true(layout.is_walkable(cell), "the back door %s is open" % cell)
+		assert_true(LotLayout.TAVERN_ROOM.has_point(cell - Vector2i(1, 0)), "the back door opens off the Tavern")
+	assert_true(room.has_point(LotLayout.VAT) and layout.is_walkable(LotLayout.VAT), "the Vat stands in the back room")
+	assert_true(reachable.has(LotLayout.VAT + Vector2i(1, 1)), "the Vat's front step is reachable")
+	var taken := {LotLayout.VAT: "the Vat", LotLayout.VAT + Vector2i(1, 1): "the Vat's step"}
+	for cell in LotLayout.BACK_DOOR:
+		taken[cell + Vector2i(1, 0)] = "the doorway"
+	for d: Array in LotLayout.BACK_DECOR:
+		var cell: Vector2i = d[1]
+		assert_true(room.has_point(cell) and layout.is_walkable(cell), "%s at %s is on the lab floor" % [d[0], cell])
+		assert_false(taken.has(cell), "%s at %s clashes with %s" % [d[0], cell, taken.get(cell, "")])
+		taken[cell] = String(d[0])
+	# The only way in is through the Tavern.
+	for y in range(room.position.y - 1, room.end.y + 1):
+		for x in range(room.position.x - 1, room.end.x + 1):
+			var c := Vector2i(x, y)
+			if not room.has_point(c) and not LotLayout.BACK_DOOR.has(c):
+				assert_false(layout.is_walkable(c), "the back room's wall at %s is solid" % c)

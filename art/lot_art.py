@@ -810,17 +810,63 @@ def camera():
     return b.done()
 
 
+def vat():
+    """Dr. Vask's Continuity Engine: a glass vat of green broth on a steel plinth, something curled up
+    asleep inside, pipes into the ceiling and a hand-lettered sign nobody obeys."""
+    b = Building()
+    b.box(9, 9, 5, SP["steel"], SP["hull_lo"], SP["hull_dk"])
+    bx, by = P(b.ax, b.ay, 0, 0, 5)
+    r, ry, h = 13, 6, 34
+    tank = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tank)
+    td.rectangle((bx - r, by - h, bx + r, by), fill=A(SP["green_lo"], 200))
+    td.ellipse((bx - r, by - ry, bx + r, by + ry), fill=A(SP["green_lo"], 200))
+    td.rectangle((bx - r + 3, by - h + 6, bx + r - 3, by - 2), fill=A(SP["green"], 120))
+    b.img.alpha_composite(tank)
+    # The occupant: a curled grey shape, knees up, not quite finished.
+    b.d.ellipse((bx - 6, by - 24, bx + 4, by - 9), fill=A(SP["hull_dk"]))
+    b.d.ellipse((bx - 3, by - 30, bx + 4, by - 22), fill=A(SP["hull_dk"]))
+    b.dot(bx + 2, by - 27, SP["green"])
+    for i, (x, y) in enumerate(((-8, 6), (7, 12), (-4, 20), (9, 26), (1, 31))):
+        b.dot(bx + x, by - y, SP["white"] if i % 2 == 0 else SP["leaf_hi"])
+    # Glass highlights, the brass rims and the lid.
+    b.line([(bx - r + 2, by - h + 3), (bx - r + 2, by - 3)], SP["glass_hi"])
+    b.line([(bx + r - 3, by - h + 5), (bx + r - 3, by - 6)], SP["white_lo"])
+    for y0 in (by - h, by):
+        b.d.arc((bx - r, y0 - ry, bx + r, y0 + ry), 0, 180, fill=A(SP["brass"]))
+    b.d.ellipse((bx - r, by - h - ry, bx + r, by - h + ry), fill=A(SP["pipe"]), outline=A(SP["brass"]))
+    b.d.ellipse((bx - 5, by - h - 3, bx + 5, by - h + 3), fill=A(SP["pipe_lo"]))
+    b.rect(bx - 2, by - h - 22, bx + 1, by - h, SP["pipe"])
+    b.rect(bx + 6, by - h - 16, bx + 8, by - h - 1, SP["pipe_lo"])
+    b.rect(bx - 9, by - h - 12, bx - 7, by - h - 1, SP["pipe_lo"])
+    b.light(bx, by - 18, "green")
+    b.sign("DO NOT TAP", bx, int(by) - 2, SP["haz_k"], SP["haz_y"], SP["orange_lo"])
+    return b.done()
+
+
+def lab_bench():
+    """A steel bench of notes, jars and one cold mug: the research department, closed for budget."""
+    b = Building()
+    p = b.box(10, 5, 9, SP["hull"], SP["hull_lo"], SP["hull_dk"])
+    for ix, c in ((-6, SP["green"]), (-2, SP["purple"]), (5, SP["amber"])):
+        x, y = p(ix, 0, 9)
+        b.rect(x - 1, y - 5, x + 1, y, c)
+    x, y = p(1, 2, 9)
+    b.rect(x - 3, y - 1, x + 2, y, SP["cream"])
+    return b.done()
+
+
 BUILDINGS = {"stage_door": stage_door, "accounts_payable": accounts_payable, "wall_of_fame": wall_of_fame,
              "studio_tour": studio_tour, "merch_store": merch_store, "craft_services": craft_services,
              "prop_master": prop_master, "network_door": network_door, "help_wanted": help_wanted,
              "construction": construction, "crate": crate, "lamp_pylon": lamp_pylon, "bench": bench,
              "planter": planter, "camera": camera, "tavern": tavern, "bar_table": bar_table, "keg": keg,
              "jukebox": jukebox, "tavern_sign": tavern_sign, "door_frame": door_frame, "fireplace": fireplace, "booth": booth,
-             "barrels": barrels}
+             "barrels": barrels, "vat": vat, "lab_bench": lab_bench}
 BUILDINGS.update({"panel_%s_%d" % (side, v): _panel(side, v) for side in ("ne", "nw") for v in range(4)})
 
 LIGHT_COLOURS = {"amber": SP["amber"], "red": SP["red"], "holo": SP["holo"], "purple": SP["purple"],
-                 "pink": SP["pink"], "neon": SP["neon"], "lamp": SP["lamp"], "fire": SP["fire"]}
+                 "pink": SP["pink"], "neon": SP["neon"], "lamp": SP["lamp"], "fire": SP["fire"], "green": SP["green"]}
 
 
 def gd(v):

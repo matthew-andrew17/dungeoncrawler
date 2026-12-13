@@ -60,6 +60,34 @@ const HELP_COLOR := Color(1.0, 0.82, 0.3)
 const PROP_COLOR := Color(0.75, 0.6, 1.0)
 const NETWORK_COLOR := Color(1.0, 0.45, 0.45)
 const BUILD_COLOR := Color(0.7, 0.75, 0.6)
+const VAT_COLOR := Color(0.45, 1.0, 0.6)
+## Dr. Vask's memo, pinned to the Vat (the System AI shows it the first time you find the Engine).
+const VASK_MEMO := {"kind": "report", "title": "Continuity Engine: Final Report",
+	"text": "To the Board.\nThe Engine works. A contestant who dies wakes up in the nearest Continuity Pod: damp, cross, and with all their memories. Spare bodies are grown in the Vat from a cheek swab and a strongly worded consent form.\nCost per revival: about one season's catering.\n- Dr. Ottoline Vask, Head of Research\n\nBOARD RESPONSE (stamped): DECLINED. Recruitment is cheaper than resurrection. Seasons stay permanent. Lab closed; lights off; somebody unplug that thing."}
+## The System AI, as you find the Vat (the campaign opens: Profile.campaign_found).
+const VAT_LINES := [
+	{"speaker": "The System AI", "text": "This room is marked STAFF ONLY. You are not staff. You are, at best, inventory. Since you're in anyway: don't tap the glass."},
+	{"speaker": "The System AI", "text": "That is the Continuity Engine. Dr. Vask built it. The Board read her report and shelved it. Read it yourself; I had to.", "item": VASK_MEMO},
+	{"speaker": "The System AI", "text": "So that's why your seasons end the way they do. Death is cheaper. The Vat still works, though. Nobody remembered to unplug it.", "item": VASK_MEMO},
+	{"speaker": "The System AI", "text": "Grow a contestant in there and they get back up: one long road, no strike clock, Pods to wake in. Your seasons stay exactly as fatal as before."},
+]
+## The barman's talks about the back room (Profile.vat_talks), one a season once a barman is hired; the
+## last hands over the key. "{barman}" is the barman's name.
+const VAT_TALK_LINES := [
+	[{"speaker": "{barman}", "look": "contestant", "text": "Night shift hears things. That door at the back, the one marked STAFF ONLY? It hums. Doors shouldn't hum."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Smells like pond water and pennies in there, too. Ask me again after your next season. I'll keep an ear on it."},
+		{"speaker": "The System AI", "text": "That door is none of your business. That is what STAFF ONLY means. It is right there on the door."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "Found a mug under the bar with VASK - RESEARCH on it. Old regulars say a Dr. Vask drank here. Talked about getting people back up after they died."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Then the Board shut her lab, back there behind my wall. She left in a hurry. Never came back for the mug."},
+		{"speaker": "The System AI", "text": "Dr. Vask's project was cancelled for budget reasons. Everything is cancelled for budget reasons. Have a drink."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "Here. Staff key: came with the job. I'm staff now, apparently, so it's mine to lose."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Whatever's bubbling back there, you didn't get in through me."},
+		{"speaker": "The System AI", "text": "Noted. Filed. Ignored. The back door is unlocked. Wipe your feet; it's a lab."}],
+]
+## The System AI, at the locked back door.
+const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. The barman has a key, and opinions. Staff the bar and ask."
+## The System AI, stepping into the back room before the Vat is found.
+const BACK_ROOM_LINE := "STAFF ONLY. You read that and walked in anyway. Very contestant of you. Something in here is bubbling."
 
 var game: Node
 var map: ArenaMap
@@ -84,6 +112,9 @@ var _outing_left := OUTING_EVERY.x
 var _away: Dictionary = {}
 var _in_tavern := false
 var _tavern_line := 0
+var _in_back_room := false
+## The STAFF ONLY door while it's locked (a solid shutter; freed when the barman hands over the key).
+var _back_door: Node2D
 
 
 ## The deck's look, made in code (no floor generator runs here): the space_lot tiles.
@@ -111,6 +142,7 @@ func _ready() -> void:
 	var profile := Profile.active
 	var L := LotLayout
 	_build_tavern()
+	_build_back_room()
 	_building(&"studio_tour", L.TOUR, "Studio Tour", &"studio_tour", TOUR_COLOR, _open_tour)
 	_building(&"stage_door", L.STAGE_DOOR, "Stage Door", &"stage_door", STAGE_COLOR, _open_stage)
 	_building(&"wall_of_fame", L.FAME_WALL, "Wall of Fame", &"wall_of_fame", FAME_COLOR, _open_fame)
@@ -177,6 +209,13 @@ func _tick_tavern_door() -> void:
 		EventBus.announcer_line.emit(str(TAVERN_LINES[_tavern_line % TAVERN_LINES.size()]))
 		_tavern_line += 1
 	_in_tavern = inside
+	var back := false
+	for player: Node2D in PlayerRegistry.get_players():
+		if LotLayout.BACK_ROOM.has_point(map.world_to_cell(player.global_position)):
+			back = true
+	if back and not _in_back_room and not Profile.active.campaign_found:
+		EventBus.announcer_line.emit(BACK_ROOM_LINE)
+	_in_back_room = back
 
 
 ## The Tavern is its own room: timber floorboards, a rug and warm lamplight laid over the deck plates
@@ -397,17 +436,132 @@ func _menu(id: String, title: String, blurb: String, color: Color, rows: Callabl
 
 ## Opens a booth by name (scenario runner and screenshots): stage, tour, accounts, fame, merch, craft,
 ## tavern, help_accounts, help_merch, help_craft, help_tavern, prop (the Prop Master, or its construction
-## plot) and network.
+## plot), network and vat (unfound: plays the discovery and returns null).
 func open_booth(id: String) -> LotMenu:
 	var openers := {"stage": _open_stage, "tour": _open_tour, "accounts": _open_accounts, "fame": _open_fame,
 		"merch": _open_merch, "craft": _open_craft, "tavern": _open_tavern, "prop": _open_prop_master if Profile.active.prop_master_open() else _open_construction,
-		"network": _open_network,
+		"network": _open_network, "vat": _open_vat,
 		"help_accounts": func(_pc: PlayerCharacter) -> LotMenu: return _open_help(&"accounts_payable"),
 		"help_merch": func(_pc: PlayerCharacter) -> LotMenu: return _open_help(&"merch_store"),
 		"help_craft": func(_pc: PlayerCharacter) -> LotMenu: return _open_help(&"craft_services"),
 		"help_tavern": func(_pc: PlayerCharacter) -> LotMenu: return _open_help(&"tavern")}
 	var opener: Callable = openers.get(id, Callable())
 	return opener.call(null) if opener.is_valid() else null
+
+
+# --- The Vat (the campaign) -------------------------------------------------------------------------
+
+## The STAFF ONLY room behind the Tavern: the Board's old research lab, a door frame, a sign on the
+## Tavern side, the lab benches and Dr. Vask's Vat (a booth: finding it opens the campaign).
+func _build_back_room() -> void:
+	var L := LotLayout
+	world.add_child(LotProp.new().setup(map.cell_to_world(L.BACK_DOOR[0]) + Vector2(0, 8), &"door_frame"))
+	for d: Array in L.BACK_DECOR:
+		world.add_child(LotProp.new().setup(_feet(d[1]), d[0]))
+	world.add_child(Signpost.new().setup(_feet(L.BACK_DOOR[0] + Vector2i(-1, 2)), "STAFF ONLY", "Research. Closed. Keep out.", VAT_COLOR))
+	if not Profile.active.vat_door_open():
+		_back_door = LockedDoor.new().setup(map.cell_to_world(L.BACK_DOOR[0]), "Staff Only door", "", VAT_COLOR, func(_pc: PlayerCharacter) -> LotMenu:
+			EventBus.announcer_line.emit(LOCKED_DOOR_LINE)
+			return null)
+		world.add_child(_back_door)
+	var found := Profile.active.campaign_found
+	# Unfound, it stays off the minimap (no booth id) and says nothing from across the room.
+	var vat := _building(&"vat" if found else &"", L.VAT, "The Vat", &"vat", VAT_COLOR, _open_vat)
+	vat.idle_text = "THE VAT" if found else ""
+	vat.idle_range = 60.0
+
+
+## The Vat: the first time, the System AI shows you what it is (and the campaign opens); after that, its
+## menu (continue the campaign, or grow a new contestant).
+func _open_vat(_pc: PlayerCharacter) -> LotMenu:
+	if not Profile.active.campaign_found:
+		discover_vat()
+		return null
+	return _menu("vat", "THE CONTINUITY ENGINE", "Dr. Vask's Vat. It hums. Something in it is nearly a person.", VAT_COLOR, _vat_rows)
+
+
+## Finding the Continuity Engine: the campaign opens for good (Profile.campaign_found, saved), the
+## System AI explains (a dialogue, then the Vat's menu). Returns the dialogue.
+func discover_vat() -> StoryDialogue:
+	var p := Profile.active
+	p.campaign_found = true
+	p.save()
+	var book := StoryBook.new()
+	book.host = "The System AI"
+	var dialogue := StoryDialogue.new().setup(book, VAT_LINES, "STAFF ONLY", "Found: the Continuity Engine", VAT_COLOR)
+	dialogue.tree_exited.connect(func() -> void:
+		if is_instance_valid(self) and is_inside_tree() and get_tree().get_first_node_in_group("modal_prompt") == null:
+			_open_vat(null))
+	game.add_child(dialogue)
+	return dialogue
+
+
+## The barman's next talk about the back room (Tavern menu): a dialogue; the last unlocks the door.
+## Returns the dialogue, or null when nothing new is ready (Profile.vat_talk_blocker).
+func barman_talk() -> StoryDialogue:
+	var p := Profile.active
+	var index := p.vat_talk()
+	if index < 0:
+		return null
+	var barman := "The barman"
+	for r in p.retirees:
+		if StringName(str(r.get("facility", ""))) == &"tavern":
+			barman = str(r.get("name", barman))
+			break
+	var lines: Array = []
+	for line: Dictionary in VAT_TALK_LINES[index]:
+		var l := line.duplicate()
+		l.speaker = str(l.speaker).replace("{barman}", barman)
+		lines.append(l)
+	if p.vat_door_open() and is_instance_valid(_back_door):
+		_back_door.queue_free()
+	var menu := get_tree().get_first_node_in_group("fullscreen_menu") as LotMenu
+	if menu:
+		menu.close()
+	var book := StoryBook.new()
+	book.host = "The System AI"
+	var dialogue := StoryDialogue.new().setup(book, lines, "THE HOLDING PEN", "Ask about the STAFF ONLY door (%d of %d)" % [index + 1, Profile.VAT_TALKS], TAVERN_COLOR)
+	game.add_child(dialogue)
+	return dialogue
+
+
+func _vat_rows() -> Array:
+	var p := Profile.active
+	var rows: Array = []
+	var saved := CampaignState.load_from() if CampaignState.has_save() else null
+	if saved:
+		var who := saved.run.player(0)
+		rows.append({"text": "Continue the campaign", "color": Color(0.6, 1.0, 0.7),
+			"detail": "Level %d, $%d, last seen at %s. Wakes at the last Pod you used." % [
+				Experience.new(PlayerCharacter.LEVEL_CURVE, int(who.xp)).level, int(who.gold), String(saved.map_id).capitalize()],
+			"action": func() -> String: return _enter_campaign(false)})
+	var race := GameContent.race(RunState.chosen_race)
+	if race == null or not p.is_available(&"race", race.id):
+		RunState.chosen_race = p.available_races()[0]
+		race = GameContent.race(RunState.chosen_race)
+	var races := p.available_races()
+	rows.append({"text": "Species:  < %s >" % race.display_name, "color": Color(0.75, 0.9, 1.0),
+		"detail": "What the Vat grows. %s\n%s" % [race.description, race.passive_text],
+		"action": func() -> String: return _step_race(races, 1),
+		"step": func(dir: int) -> String: return _step_race(races, dir)})
+	rows.append({"text": "Grow a new contestant" if _confirm != "vat" else "Grow a new one: sure? (drops your campaign save)",
+		"color": VAT_COLOR,
+		"detail": "A fresh %s, grown overnight in the Vat, wakes in the camp with nothing but their species' weapon. When they die, they wake at the last Continuity Pod they used; their gear waits where they fell.\nThe campaign is its own save. Your seasons are not affected." % race.display_name,
+		"action": func() -> String:
+			if saved and _confirm != "vat":
+				_confirm = "vat"
+				return "Press again to drop the old campaign. The Vat does not keep spares."
+			return _enter_campaign(true)})
+	rows.append({"text": "Read Dr. Vask's report", "color": Color(0.85, 0.9, 0.8), "detail": str(VASK_MEMO.text),
+		"action": func() -> String: return "Still declined. Still stamped. Still bubbling."})
+	return rows
+
+
+func _enter_campaign(fresh: bool) -> String:
+	TitleScreen.begin_campaign(fresh)
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
+	return ""
 
 
 # --- Studio Tour ------------------------------------------------------------------------------------
@@ -715,6 +869,13 @@ func _tavern_rows() -> Array:
 		var ordered: Dictionary = MetaRules.TAVERN_MENU[StringName(p.tavern_order)]
 		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
 			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
+	if p.vat_talks < Profile.VAT_TALKS:
+		rows.append({"text": "Ask about the STAFF ONLY door", "color": VAT_COLOR,
+			"detail": "The barman hears things on the night shift. Something behind the back wall hums.",
+			"blocker": p.vat_talk_blocker(),
+			"action": func() -> String:
+				barman_talk.call_deferred()
+				return ""})
 	for id: StringName in MetaRules.TAVERN_MENU:
 		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
 		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
@@ -1190,3 +1351,34 @@ class Pointer extends Control:
 		var at_text := (p - dir * 16.0 - Vector2(w * 0.5, -3.0)).clamp(Vector2(2, 10), view - Vector2(w + 2.0, 4.0))
 		draw_string_outline(font, at_text, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, Color.BLACK)
 		draw_string(font, at_text, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## The STAFF ONLY door behind the Tavern while it is locked: a steel shutter across the doorway that
+## blocks the way (a booth: Interact has the System AI say why). Freed when the barman hands over the key.
+class LockedDoor extends LotKiosk:
+	const HEIGHT := 30.0
+	## The doorway's floor outline (its two cells, x = 55 at y and y + 1), from the first cell's centre.
+	const OUTLINE := [Vector2(0, -8), Vector2(16, 0), Vector2(-16, 16), Vector2(-32, 8)]
+
+	func _ready() -> void:
+		super._ready()
+		idle_text = ""
+		var body := StaticBody2D.new()
+		body.collision_layer = Layers.WORLD
+		body.collision_mask = 0
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = PackedVector2Array(OUTLINE)
+		body.add_child(shape)
+		add_child(body)
+
+	func _draw() -> void:
+		# The shutter: a steel slab across the door frame (the doorway's far edge), hazard stripe and a lamp.
+		var a: Vector2 = OUTLINE[2]
+		var b: Vector2 = OUTLINE[1]
+		var up := Vector2(0, -HEIGHT)
+		draw_colored_polygon(PackedVector2Array([a, b, b + up, a + up]), Color(0.27, 0.3, 0.36))
+		draw_colored_polygon(PackedVector2Array([a + up * 0.15, b + up * 0.15, b + up * 0.25, a + up * 0.25]), Color(0.95, 0.76, 0.3))
+		for i in 4:
+			var t := (i + 1) / 5.0
+			draw_line(a.lerp(b, t) + up * 0.3, a.lerp(b, t) + up * 0.95, Color(0.2, 0.22, 0.27), 1.0)
+		draw_rect(Rect2(a.lerp(b, 0.5) + up * 1.05 - Vector2(2, 2), Vector2(4, 3)), Color(1.0, 0.3, 0.35))
