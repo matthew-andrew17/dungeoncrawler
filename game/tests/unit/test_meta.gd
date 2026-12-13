@@ -408,28 +408,41 @@ func test_the_lot_suggests_a_next_step() -> void:
 	assert_true(p.next_step().contains("You can afford"))
 
 
-func test_the_barman_hands_over_the_back_room_key_over_seasons() -> void:
+func test_the_barman_hands_over_the_back_room_key_for_vat_parts() -> void:
 	var p := Profile.new()
 	p.persist = false
+	assert_eq(Profile.VAT_TALKS, 1 + VaskParts.count(), "one talk, then one per part")
 	assert_false(p.vat_door_open(), "the STAFF ONLY door starts locked")
 	assert_true(p.vat_talk_blocker() != "" and p.vat_talk() == -1, "no barman, no talk")
+	assert_false(p.part_wanted(&"velocorp", 1), "no parts hidden before the barman asks")
 	p.retirees.append({"name": "Barry", "facility": "tavern", "stars": 1})
-	p.aired[Profile.airing_key(&"velocorp", 1)] = true
 	assert_eq(p.vat_talk(), 0, "a hired barman talks")
-	assert_eq(p.vat_talk(), -1, "one talk a season")
-	var velocorp := GameContent.org(&"velocorp")
-	p.record_season(velocorp, 2, 9, 0, 4, false, 0, 1)
-	assert_eq(p.vat_talk(), -1, "season 1 again (already played) is not a new season")
-	p.record_season(velocorp, 5, 60, 3, 9, true, 1, 1)
-	assert_eq(p.vat_talk(), -1, "a rerun is not a new season")
-	for i in range(1, Profile.VAT_TALKS):
-		p.record_season(velocorp, 5, 60, 3, 9, true, 0, i + 1)
-		assert_eq(p.vat_talk(), i, "new season %d, new talk" % (i + 1))
-	assert_true(p.vat_door_open(), "the last talk hands over the key")
-	assert_true(p.vat_talk_blocker() != "", "nothing left to say")
+	assert_eq(p.vat_talk(), -1, "the next talk waits for a part")
+	for i in VaskParts.count():
+		assert_true(p.part_wanted(&"velocorp", i + 1), "season %d hides a part" % (i + 1))
+		assert_eq(p.find_part(&"velocorp", i + 1), i)
+		assert_false(p.part_wanted(&"velocorp", i + 1), "a season gives one part, ever")
+		assert_eq(p.find_part(&"velocorp", i + 1), -1)
+		assert_false(p.part_wanted(&"gravemark", 1), "one part at a time: hand it over first")
+		assert_eq(p.vat_talk(), i + 1, "handing over part %d" % (i + 1))
+	assert_true(p.vat_door_open(), "every part in: the key")
+	assert_false(p.part_wanted(&"gravemark", 1), "no more parts needed")
 	var back := Profile.from_dict(p.to_dict())
 	assert_eq(back.vat_talks, Profile.VAT_TALKS, "the talks are saved")
-	assert_true(back.vat_door_open())
+	assert_eq(back.vat_parts, VaskParts.count(), "the parts are saved")
+	assert_true(back.part_airings.has(Profile.airing_key(&"velocorp", 2)))
+
+
+func test_vat_parts_pick_a_free_floor_on_a_later_floor() -> void:
+	for s in 20:
+		var f := VaskParts.floor_for(s, 5)
+		assert_true(f >= 2 and f <= 5, "floor %d is 2..5" % f)
+	for seed in [3, 7, 11]:
+		var plan := FloorGenerator.new(load("res://data/biomes/sewers.tres") as BiomeDefinition).generate(2, seed)
+		var cell := VaskParts.pick_cell(plan)
+		assert_true(cell.x >= 0 and plan.layout().is_walkable(cell), "the part lies on the floor (seed %d)" % seed)
+		assert_true(plan.layout().reachable_from(plan.start_cell).has(cell), "and can be reached (seed %d)" % seed)
+		assert_true(cell != plan.story_cell, "not on the story prop")
 
 
 func test_older_careers_count_the_seasons_they_reached() -> void:

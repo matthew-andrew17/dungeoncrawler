@@ -68,24 +68,28 @@ const VASK_MEMO := {"kind": "report", "title": "Continuity Engine: Final Report"
 const VAT_LINES := [
 	{"speaker": "The System AI", "text": "This room is marked STAFF ONLY. You are not staff. You are, at best, inventory. Since you're in anyway: don't tap the glass."},
 	{"speaker": "The System AI", "text": "That is the Continuity Engine. Dr. Vask built it. The Board read her report and shelved it. Read it yourself; I had to.", "item": VASK_MEMO},
-	{"speaker": "The System AI", "text": "So that's why your seasons end the way they do. Death is cheaper. The Vat still works, though. Nobody remembered to unplug it.", "item": VASK_MEMO},
+	{"speaker": "The System AI", "text": "So that's why your seasons end the way they do. Death is cheaper. And now, thanks to the parts you smuggled in, the thing runs again. Nobody told the Board.", "item": VASK_MEMO},
 	{"speaker": "The System AI", "text": "Grow a contestant in there and they get back up: one long road, no strike clock, Pods to wake in. Your seasons stay exactly as fatal as before."},
 ]
-## The barman's talks about the back room (Profile.vat_talks), one a season once a barman is hired; the
-## last hands over the key. "{barman}" is the barman's name.
+## The barman's talks about the back room (Profile.vat_talks): the first once a barman is hired, then one
+## per Vat part handed over (VaskParts); the last opens the door. "{barman}" is the barman's name.
 const VAT_TALK_LINES := [
-	[{"speaker": "{barman}", "look": "contestant", "text": "Night shift hears things. That door at the back, the one marked STAFF ONLY? It hums. Doors shouldn't hum."},
-		{"speaker": "{barman}", "look": "contestant", "text": "Smells like pond water and pennies in there, too. Ask me again after your next season. I'll keep an ear on it."},
-		{"speaker": "The System AI", "text": "That door is none of your business. That is what STAFF ONLY means. It is right there on the door."}],
-	[{"speaker": "{barman}", "look": "contestant", "text": "Found a mug under the bar with VASK - RESEARCH on it. Old regulars say a Dr. Vask drank here. Talked about getting people back up after they died."},
-		{"speaker": "{barman}", "look": "contestant", "text": "Then the Board shut her lab, back there behind my wall. She left in a hurry. Never came back for the mug."},
-		{"speaker": "The System AI", "text": "Dr. Vask's project was cancelled for budget reasons. Everything is cancelled for budget reasons. Have a drink."}],
-	[{"speaker": "{barman}", "look": "contestant", "text": "Here. Staff key: came with the job. I'm staff now, apparently, so it's mine to lose."},
+	[{"speaker": "{barman}", "look": "contestant", "text": "Night shift hears things. That door at the back marked STAFF ONLY? It hums. There's a Dr. Vask back there most nights, swearing at a broken machine."},
+		{"speaker": "{barman}", "look": "contestant", "text": "She drinks here. Says the Board stripped her lab and scattered the parts round the sets as props. First thing she needs is a Bio-Gel Regulator."},
+		{"speaker": "{barman}", "look": "contestant", "text": "You're out on those sets anyway. Find any of her bits, bring them to me and I'll pass them on. One a season, she reckons, if you're lucky."},
+		{"speaker": "The System AI", "text": "That door is none of your business. Neither is Dr. Vask. Neither, frankly, is anything."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "The Bio-Gel Regulator? Vask nearly cried. Then she hit it with a spanner, which she says is calibration."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Next she wants a Continuity Coil. Copper, hums a bit. Some set has it wired into a lamp, probably."},
+		{"speaker": "The System AI", "text": "A valve, a spanner and a woman with no budget. This is how most of my nightmares start."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "Coil's in. The hum behind the wall changed key; the jukebox is very upset about it."},
+		{"speaker": "{barman}", "look": "contestant", "text": "Last thing: a Memory Spool. Without it, Vask says, the machine forgets who it's rebuilding halfway through."},
+		{"speaker": "The System AI", "text": "A machine that forgets. Relatable. I have deleted that thought."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "That's the lot. Vask says the machine runs again, and she wants to meet whoever kept bringing her parts. Here: the staff key."},
 		{"speaker": "{barman}", "look": "contestant", "text": "Whatever's bubbling back there, you didn't get in through me."},
 		{"speaker": "The System AI", "text": "Noted. Filed. Ignored. The back door is unlocked. Wipe your feet; it's a lab."}],
 ]
 ## The System AI, at the locked back door.
-const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. The barman has a key, and opinions. Staff the bar and ask."
+const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. Something broken hums behind it. The barman has a key, and opinions. Staff the bar and ask."
 ## The System AI, stepping into the back room before the Vat is found.
 const BACK_ROOM_LINE := "STAFF ONLY. You read that and walked in anyway. Very contestant of you. Something in here is bubbling."
 
@@ -520,7 +524,7 @@ func barman_talk() -> StoryDialogue:
 		menu.close()
 	var book := StoryBook.new()
 	book.host = "The System AI"
-	var dialogue := StoryDialogue.new().setup(book, lines, "THE HOLDING PEN", "Ask about the STAFF ONLY door (%d of %d)" % [index + 1, Profile.VAT_TALKS], TAVERN_COLOR)
+	var dialogue := StoryDialogue.new().setup(book, lines, "THE HOLDING PEN", "Dr. Vask's machine: %d of %d parts in" % [mini(index, VaskParts.count()), VaskParts.count()], TAVERN_COLOR)
 	game.add_child(dialogue)
 	return dialogue
 
@@ -870,8 +874,10 @@ func _tavern_rows() -> Array:
 		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
 			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
 	if p.vat_talks < Profile.VAT_TALKS:
-		rows.append({"text": "Ask about the STAFF ONLY door", "color": VAT_COLOR,
-			"detail": "The barman hears things on the night shift. Something behind the back wall hums.",
+		var handing := p.vat_talks >= 1
+		rows.append({"text": "Hand over the %s" % VaskParts.title(p.vat_talks - 1) if handing else "Ask about the STAFF ONLY door", "color": VAT_COLOR,
+			"detail": (VaskParts.ALL[p.vat_talks - 1].text + "\nFor Dr. Vask's machine, behind the STAFF ONLY door (%d of %d parts found)." % [p.vat_parts, VaskParts.count()]) if handing \
+				else "The barman hears things on the night shift. Something behind the back wall hums.",
 			"blocker": p.vat_talk_blocker(),
 			"action": func() -> String:
 				barman_talk.call_deferred()
