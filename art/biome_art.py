@@ -663,6 +663,161 @@ def ossuary_tiles():
 
 
 # ==================================================================================================
+# The Kitchens (Gravemark Season 2)
+# ==================================================================================================
+
+KI = hx({
+    "tile_w": "a8a296", "tile_w_lo": "8e887c", "tile_b": "2a2624", "tile_b_hi": "3a3430", "grout": "1a1614",
+    "grease": "5e4a2c", "grease_lo": "463620", "flag": "5a544c", "flag_hi": "6a645a", "flag_lo": "48433c",
+    "wash": "cfc6b2", "wash_lo": "b0a690", "wash_dk": "8c836e", "glaze": "dfe2d8", "glaze_lo": "b8bcb2",
+    "brick": "7a4a34", "brick_lo": "5e3828", "cap": "6e665a", "cap_hi": "7e766a", "cap_lo": "5a5248",
+    "water": "4a4632", "water_hi": "6a6448", "suds": "d8dccc", "iron": "26242a", "iron_hi": "44424a",
+    "copper": "c0703a", "copper_hi": "f0a870", "copper_lo": "7a4020", "plate": "eeeae0", "blue": "4a6ab8",
+    "wood": "6a4a2e", "wood_lo": "4a321e", "crumb": "c8a060",
+})
+
+
+def ki_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # A flagstone with an iron drain grate in the middle.
+            if abs(u - 0.5) < 0.16 and abs(v - 0.5) < 0.16:
+                return KI["iron"] if (int(u * 40) + int(v * 40)) % 3 else KI["iron_hi"]
+            if u < 0.05 or v < 0.05:
+                return KI["grout"]
+            return KI["flag_hi"] if h32(x, y, 3) % 11 == 0 else KI["flag"]
+        U, V = int(u * 2), int(v * 2)
+        fu, fv = (u * 2) % 1.0, (v * 2) % 1.0
+        if fu < 0.05 or fv < 0.05:
+            return KI["grout"]
+        c = KI["tile_w"] if (U + V) % 2 == 0 else KI["tile_b"]
+        if fu < 0.12 and c == KI["tile_b"]:
+            c = KI["tile_b_hi"]
+        if h32(x, y, 9) % 23 == 0:
+            c = KI["tile_w_lo"] if c == KI["tile_w"] else c
+        if variant == 1:
+            # Two hundred years of grease, worst in the middle of the room.
+            g = h32(x // 3, y // 2, 4) % 9
+            if g < 3:
+                c = mix(c, KI["grease"], 0.55 if g else 0.75)
+            if h32(x, y, 11) % 41 == 0:
+                c = KI["crumb"]
+        return c
+    return diamond(fn)
+
+
+def ki_pit():
+    def fn(x, y, u, v):
+        n = h32(x // 2, y, 13) % 23
+        if n == 0:
+            return KI["suds"]
+        return KI["water_hi"] if n < 3 else KI["water"]
+    return diamond(fn)
+
+
+def ki_wall(u, vy):
+    """Whitewashed brick above a band of glazed tiles."""
+    if vy >= WALL_H - 9:
+        if (vy - (WALL_H - 9)) % 4 < 1 or int(u) % 4 == 0:
+            return KI["glaze_lo"]
+        return KI["glaze"]
+    course = int(vy // 3)
+    su = u + (2 if course % 2 else 0)
+    if vy % 3 < 1 or su % 4 < 1:
+        return KI["wash_dk"]
+    return KI["wash"] if h32(int(su // 4), course, 31) % 5 else KI["wash_lo"]
+
+
+def ki_face(variant, height):
+    def face(u, vy, left):
+        c = ki_wall(u, vy + (WALL_H - height))
+        if height <= 10:
+            return c
+        if variant == "pans":
+            for (cu, top, r) in ((4, 6, 2.5), (9.5, 4, 3.0), (13, 8, 1.8)):
+                if abs(u - cu) < 0.6 and top - 3 <= vy < top - r:
+                    c = KI["iron"]  # the hook
+                d = ((u - cu) ** 2 + ((vy - top) * 1.2) ** 2) ** 0.5
+                if d < r:
+                    c = KI["copper_hi"] if u < cu - r * 0.3 and vy < top else (KI["copper"] if d < r - 0.8 else KI["copper_lo"])
+        elif variant == "rack" and 3 <= vy < 14:
+            if vy in (7, 13):
+                c = KI["wood"] if vy == 7 else KI["wood_lo"]
+            elif vy < 7 or 8 <= vy < 13:
+                k = int(u) % 4
+                if k in (1, 2):
+                    c = KI["plate"] if k == 1 else KI["glaze_lo"]
+                    if vy in (5, 11):
+                        c = KI["blue"]
+        elif variant == "range" and 2 <= u <= 13 and 4 <= vy < WALL_H - 2:
+            c = KI["iron"]
+            if 4 <= u <= 11 and 8 <= vy < 15:
+                c = KI["iron_hi"] if vy == 8 or u in (4, 11) else KI["grout"]  # the oven door
+            if vy == 6 and int(u) % 3 == 0:
+                c = KI["copper_hi"]  # the knobs
+        return c
+    return face
+
+
+def ki_cap(x, y):
+    c = KI["cap"] if h32(x, y, 21) % 5 else KI["cap_lo"]
+    if h32(x, y, 77) % 23 == 0:
+        c = KI["cap_hi"]
+    return c
+
+
+def ki_decal(side, variant):
+    d = Decal(side, 41 + variant * 7)
+    if variant == 0:
+        # A puddle of dishwater with a skin of suds.
+        for i in range(4):
+            x, y = d.edge(0.2 + i * 0.18, 2 + (i % 2))
+            d.blob(x, y, 2.6 - (i % 2) * 0.5, KI["water"], KI["water_hi"])
+        x, y = d.edge(0.45, 2.0)
+        d.px(x, y, KI["suds"])
+        d.px(x + 3, y + 1, KI["suds"])
+    else:
+        # Crumbs swept against the skirting, and a broken plate.
+        for i in range(7):
+            x, y = d.edge(0.1 + i * 0.12, 1.0 + d.h(i) % 3)
+            d.px(x, y, KI["crumb"])
+        x, y = d.edge(0.6, 2.5)
+        d.blob(x, y, 1.8, KI["glaze_lo"], KI["plate"])
+        d.px(x, y, KI["blue"])
+    return d.img
+
+
+def ki_cracked_face(u, vy, left):
+    """A bricked-up serving hatch: red brick in a pale frame, a few bricks already loose."""
+    c = ki_face("plain", WALL_H)(u, vy, left)
+    if not (2 <= u <= 13 and 3 <= vy < WALL_H - 3):
+        return c
+    if u < 3 or u > 12 or vy < 4:
+        return KI["wood"]
+    course = int((vy - 4) // 3)
+    su = u + (2 if course % 2 else 0)
+    if (vy - 4) % 3 < 1 or su % 4 < 1:
+        return KI["wash_dk"]
+    b = h32(int(su // 4), course, 63)
+    if b % 6 == 0:
+        return KI["grout"]
+    return KI["brick"] if b % 3 else KI["brick_lo"]
+
+
+def kitchen_tiles():
+    face = ki_face("plain", WALL_H)
+    low_face = ki_face("plain", LOW_H)
+    return [ki_floor(0), ki_floor(1), ki_floor(2), ki_pit(), block(WALL_H, ki_cap, face),
+            block(LOW_H, ki_cap, low_face),
+            block(WALL_H, ki_cap, ki_face("pans", WALL_H)), block(WALL_H, ki_cap, ki_face("rack", WALL_H)),
+            block(WALL_H, ki_cap, ki_face("range", WALL_H))] \
+        + [wedge(WALL_H, k, ki_cap, face, KI["cap_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, ki_cap, low_face, KI["cap_hi"]) for k in WEDGES] \
+        + [ki_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(ki_cap, KI["grout"], 9), ki_cracked_face)]
+
+
+# ==================================================================================================
 # Props: breakable skins and lamp stands, one 48x64 frame each, feet at PROP_ANCHOR
 # ==================================================================================================
 
@@ -1140,7 +1295,8 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
          "dust_sheet": dust_sheet, "skull_pile": skull_pile, "candelabra": candelabra, "candles": candles,
          **SAFE_ROOM_PROPS}
 
-TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles}
+TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
+            "kitchens": kitchen_tiles}
 
 
 # ==================================================================================================

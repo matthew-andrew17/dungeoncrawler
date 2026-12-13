@@ -127,6 +127,13 @@ liquidation, not workers: the temps are the system's victims and Temp #212 is on
 
 ## 2. Gravemark Season 2: "The Reading of the Will"
 
+> **Built 2026-12-13 (Matt chose "story first, Kitchens only").** Floors 1-4 are on Hollowmere Manor
+> (the Grounds wait for the `wilds` layout, CAMPAIGN C1): ch. 1 is the summons in a locked morning room,
+> ch. 2's grave is in the manor's conservatory, the manor's floor-4 boss is the Curator, wound again by
+> Edmund. Floors 5-6 are the new **Kitchens** set (`kitchens.tres`, palette only, no painted tiles yet)
+> with all six kitchen enemies and THE GRAVY, painted in `art/enemy_art.py`. Every chapter has quest
+> steps; portraits `solicitor` and `cousin` are in `CastPortrait`. The Grounds roster is still to build.
+
 **Logline.** Lady Hollowmere is dead at last. Her will is worse.
 
 **Format.** A gothic country-house murder mystery: the will reading, the storm, the relatives
@@ -388,8 +395,8 @@ satire and the Hollowmere household), which suited the first seasons but plays s
 | Sewers | (done in the Steam Deck pass) Pipe Rat, Fatberg, Drain Unblocker | pounce, burst, spin | Rats and fatbergs are what sewers have |
 | Sewers | **Sewer Gator** | grunt, lunge | The legend is true; the System AI has its pay stub |
 | Cubicle Farm | **Copier Mimic**, **Toner Ooze**, **Cable Serpent** | grunt pounce, spitter puddle, spitter bolt | Office equipment with opinions, under the desks and in the ceiling tiles |
-| Hollowmere Manor | **Animated Armour**, **Dust-Sheet Phantom** | grunt slam, spitter fan | A haunted house's furniture (see Season 2) |
-| The Ossuary | **Crypt Bats**, **Bone Golem** | grunt double, grunt slam | Bats roost in crypts; the bones are right there
+| Hollowmere Manor | (done 2026-12-13: Suit of Armour earlier, Dust-Sheet Phantom) **Animated Armour**, **Dust-Sheet Phantom** | grunt slam, spitter fan | A haunted house's furniture (see Season 2) |
+| The Ossuary | (done 2026-12-13) **Crypt Bats**, **Bone Golem** | grunt double, grunt slam | Bats roost in crypts; the bones are right there
 4. **The Bureau.** `game/data/orgs/bureau.tres`, `game/data/barks/bureau.json` (Vellum's voice),
    `game/data/stories/bureau.json`, the Form 7B contract quest through `ShowObjectives`, a smoke suite
    in `tools/dev.gd`.

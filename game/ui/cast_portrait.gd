@@ -77,6 +77,8 @@ func _draw() -> void:
 			"auteur": _draw_auteur()
 			"missing_poster": _draw_missing_poster()
 			"intern": _draw_intern()
+			"solicitor": _draw_solicitor()
+			"cousin": _draw_cousin()
 			_: _draw_contestant()
 		draw_set_transform(Vector2.ZERO)
 	var edge := accent
@@ -197,6 +199,53 @@ func _draw_intern() -> void:
 	draw_circle(Vector2(24, 48.5), 2.0, Color(0.85, 0.66, 0.25))
 	draw_rect(Rect2(23.5, 50, 1, 5), Color(0.85, 0.66, 0.25))
 	draw_rect(Rect2(24.5, 53, 2, 1), Color(0.85, 0.66, 0.25))
+
+
+## Mr. Thrushwood: old and thin, grey side-whiskers, a bald crown, pince-nez on a ribbon, a black
+## frock coat with a high white collar, and a pocket watch chain (he bills by the minute).
+func _draw_solicitor() -> void:
+	var skin := Color(0.88, 0.78, 0.68)
+	_shoulders(Color(0.08, 0.08, 0.1))
+	_poly([Vector2(19, 39), Vector2(29, 39), Vector2(27, 50), Vector2(21, 50)], Color(0.95, 0.95, 0.92))
+	draw_rect(Rect2(22, 40, 4, 3), Color(0.2, 0.2, 0.24))
+	draw_line(Vector2(30, 47), Vector2(37, 50), Color(0.85, 0.68, 0.28), 1.0)
+	draw_circle(Vector2(37.5, 51), 1.6, Color(0.85, 0.68, 0.28))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(16, 15), Vector2(32, 15), Vector2(32, 28), Vector2(28, 35), Vector2(20, 35), Vector2(16, 28)], skin)
+	draw_circle(Vector2(24, 15), 8.0, skin.lightened(0.05))
+	# Side-whiskers and the fringe of grey hair round a bald crown.
+	_poly([Vector2(14, 14), Vector2(17, 14), Vector2(18, 30), Vector2(15, 28)], Color(0.72, 0.72, 0.74))
+	_poly([Vector2(34, 14), Vector2(31, 14), Vector2(30, 30), Vector2(33, 28)], Color(0.72, 0.72, 0.74))
+	# Pince-nez on a ribbon.
+	draw_arc(Vector2(20.5, 23), 2.4, 0, TAU, 10, Color(0.2, 0.2, 0.22), 1.0)
+	draw_arc(Vector2(27.5, 23), 2.4, 0, TAU, 10, Color(0.2, 0.2, 0.22), 1.0)
+	draw_line(Vector2(22.9, 23), Vector2(25.1, 23), Color(0.2, 0.2, 0.22), 1.0)
+	draw_line(Vector2(18, 24), Vector2(16, 38), Color(0.1, 0.1, 0.12), 1.0)
+	draw_line(Vector2(21, 31), Vector2(27, 31), Color(0.5, 0.32, 0.3), 1.0)
+
+
+## Cousin Percival: ruddy and pleased with himself, a tweed hunting cap, a tweed jacket, a check
+## waistcoat and a surveyor's measuring tape round his neck.
+func _draw_cousin() -> void:
+	var skin := Color(0.95, 0.7, 0.6)
+	var tweed := Color(0.54, 0.48, 0.33)
+	_shoulders(tweed)
+	_poly([Vector2(18, 40), Vector2(30, 40), Vector2(29, 56), Vector2(19, 56)], Color(0.72, 0.36, 0.25))
+	for y in range(42, 56, 3):
+		draw_line(Vector2(19, y), Vector2(29, y), Color(0.55, 0.25, 0.18), 1.0)
+	draw_line(Vector2(17, 39), Vector2(20, 54), Color(0.95, 0.82, 0.3), 2.0)
+	draw_line(Vector2(31, 39), Vector2(28, 52), Color(0.95, 0.82, 0.3), 2.0)
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.1))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(34, 28), Vector2(29, 35), Vector2(19, 35), Vector2(14, 28)], skin)
+	draw_circle(Vector2(17, 29), 2.4, Color(0.95, 0.5, 0.45))
+	draw_circle(Vector2(31, 29), 2.4, Color(0.95, 0.5, 0.45))
+	draw_rect(Rect2(18, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(27, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	_poly([Vector2(19, 30), Vector2(29, 30), Vector2(27, 32), Vector2(21, 32)], Color(0.98, 0.97, 0.94))
+	# The hunting cap, with its peak forward.
+	_poly([Vector2(13, 19), Vector2(14, 12), Vector2(22, 8), Vector2(32, 9), Vector2(35, 14), Vector2(35, 19)], tweed)
+	_poly([Vector2(26, 18), Vector2(40, 17), Vector2(40, 20), Vector2(27, 21)], tweed.darkened(0.25))
+	draw_line(Vector2(16, 13), Vector2(32, 12), tweed.darkened(0.2), 1.0)
 
 
 ## You: a buzz cut, an orange contestant jumpsuit and a number on a lanyard.

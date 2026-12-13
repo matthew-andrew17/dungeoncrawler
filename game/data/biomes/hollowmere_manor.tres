@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
 [ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/suit_of_armour.tres" id="e10_suit_of_armour"]
 [ext_resource type="Resource" path="res://data/enemies/scullery_maid.tres" id="e11_scullery_maid"]
 [ext_resource type="Resource" path="res://data/enemies/candle_acolyte.tres" id="e12_candle_acolyte"]
+[ext_resource type="Resource" path="res://data/enemies/dust_sheet_phantom.tres" id="e13_dust_sheet_phantom"]
 
 [sub_resource type="Resource" id="start_foyer"]
 script = ExtResource("2_room")
@@ -86,7 +87,7 @@ rows = PackedStringArray(".............", ".e...........", "...#######...", "...
 [sub_resource type="Resource" id="combat_library"]
 script = ExtResource("2_room")
 id = &"library"
-display_name = "Library of Unread Scripts"
+display_name = "Library of Unread Wills"
 tags = PackedStringArray("combat")
 rows = PackedStringArray("............", ".#.#.#.#.#..", ".#.#.#.#.#..", "..e.....t...", ".#.#.#.#.#..", ".#.#.#.#.#.e", "............")
 min_depth = 2
@@ -108,7 +109,7 @@ square_walls = true
 tile_art = &"hollowmere_manor"
 floor_decor = &"rug"
 lamp_style = &"candelabra"
-blurb = "You have entered Hollowmere Manor, a gothic estate with excellent production values and no working light switches. The staff are alert and the corridors are short. Discretion is advised and, for once, compensated."
+blurb = "You have entered Hollowmere Manor, a gothic estate with excellent bones, several of them loose, and no working light switches. The staff are alert and the corridors are short. Discretion is advised and, for once, compensated."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_foyer"), SubResource("start_servants_entrance"), SubResource("stairs_spiral_stair"), SubResource("stairs_dumbwaiter"), SubResource("vault_locked_study"), SubResource("vault_silver_vault"), SubResource("combat_ballroom"), SubResource("combat_portrait_gallery"), SubResource("combat_conservatory"), SubResource("combat_dining_hall"), SubResource("combat_library"), SubResource("combat_nursery")])
 enemies = {
 &"grunt": ExtResource("e3_period_footman"),
@@ -118,7 +119,8 @@ enemies = {
 &"rat": ExtResource("e9_pipe_rat"),
 &"armour": ExtResource("e10_suit_of_armour"),
 &"maid": ExtResource("e11_scullery_maid"),
-&"acolyte": ExtResource("e12_candle_acolyte")
+&"acolyte": ExtResource("e12_candle_acolyte"),
+&"phantom": ExtResource("e13_dust_sheet_phantom")
 }
 boss = ExtResource("e2_ossuary_curator")
 packs = Array[Dictionary]([{
@@ -273,6 +275,20 @@ packs = Array[Dictionary]([{
 },
 "min_depth": 3,
 "weight": 0.8
+}, {
+"enemies": {
+&"phantom": 1,
+&"grunt": 3
+},
+"min_depth": 2,
+"weight": 1.2
+}, {
+"enemies": {
+&"phantom": 2,
+&"armour": 1
+},
+"min_depth": 3,
+"weight": 0.9
 }])
 budget_per_depth = 7
 floor_colors = PackedColorArray(0.2902, 0.2039, 0.1569, 1, 0.2588, 0.1882, 0.1647, 1, 0.3529, 0.1647, 0.1961, 1)

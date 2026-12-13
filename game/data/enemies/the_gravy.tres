@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"the_gravy"
+display_name = "THE GRAVY"
+description = "Two hundred and twenty years of unwashed gravy, risen out of the great sink, wearing Cousin Percival's hat. Slaps hard, throws itself in lumps, and sends cockroaches out of its folds at half strength. The missing relatives are inside it. They would like to be out."
+color = Color(0.48, 0.29, 0.13, 1)
+sprite = &"the_gravy"
+body_radius = 14.0
+max_health = 600.0
+move_speed = 50.0
+armor = 3.0
+damage = 21.0
+knockback = 220.0
+aggro_radius = 180.0
+attack_range = 60.0
+telegraph_time = 0.85
+attack_time = 0.3
+recover_time = 0.9
+attack_cooldown = 0.8
+gold_min = 30
+gold_max = 40
+health_orb_chance = 1.0
+xp_value = 100
+budget_cost = 20
+behavior = &"boss"
+family = &"household"
+creature_type = &"ooze"
+boss_moves = Array[StringName]([&"slam", &"barrage", &"charge"])

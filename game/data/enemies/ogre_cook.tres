@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ogre_cook"
+display_name = "The Ogre Cook"
+description = "The house's last cook, who was an ogre; nobody in the family ever mentioned it. Cleaver, apron, standards. Raises the cleaver wide before every chop, because a cook who hurries loses fingers. Not hers."
+color = Color(0.48, 0.63, 0.38, 1)
+sprite = &"ogre_cook"
+body_radius = 9.0
+max_health = 120.0
+move_speed = 52.0
+armor = 3.0
+damage = 20.0
+knockback = 170.0
+aggro_radius = 150.0
+attack_range = 44.0
+telegraph_time = 0.6
+attack_time = 0.2
+recover_time = 0.9
+attack_cooldown = 1.0
+gold_min = 6
+gold_max = 10
+health_orb_chance = 0.5
+item_drop_chance = 0.25
+xp_value = 18
+budget_cost = 6
+behavior = &"grunt"
+family = &"household"
+attack_style = &"cleave"

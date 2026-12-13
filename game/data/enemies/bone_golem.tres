@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bone_golem"
+display_name = "Bone Golem"
+description = "Eleven generations of Hollowmeres, tidied out of their niches and stacked into one large relative. Raises a thighbone over its head for a long, considered moment, then brings it down. Blunt instruments sort it back into its component ancestors."
+color = Color(0.89, 0.85, 0.74, 1)
+sprite = &"bone_golem"
+body_radius = 7.0
+max_health = 95.0
+move_speed = 46.0
+armor = 5.0
+damage = 22.0
+knockback = 190.0
+aggro_radius = 110.0
+attack_range = 38.0
+telegraph_time = 0.85
+attack_time = 0.2
+recover_time = 1.2
+attack_cooldown = 0.8
+gold_min = 3
+gold_max = 6
+health_orb_chance = 0.3
+xp_value = 12
+budget_cost = 4
+behavior = &"grunt"
+family = &"household"
+creature_type = &"construct"
+attack_style = &"slam"

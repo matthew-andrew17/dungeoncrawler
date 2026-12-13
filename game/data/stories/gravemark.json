@@ -763,6 +763,789 @@
 					]
 				}
 			]
+		},
+		{
+			"season": 2,
+			"title": "The Reading of the Will",
+			"blurb": "Lady Hollowmere is dead at last. Her will is worse.",
+			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the manor, furious about being dead. Her will leaves the house, its debts and the curse to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
+			"host": "Viktor Gravemark",
+			"cast": [
+				{
+					"name": "Viktor Gravemark",
+					"role": "Gravemark's Showrunner",
+					"look": "auteur",
+					"line": "Narrates by candlelight. Finds a will reading as moving as a funeral, and a funeral as moving as a gravy boat."
+				},
+				{
+					"name": "Lady Hollowmere",
+					"role": "The Late Matriarch",
+					"sprite": "lady_hollowmere",
+					"line": "Dead at last, and furious about it. Haunts her own will. Means to make sure the house goes to nobody she likes, which is everybody."
+				},
+				{
+					"name": "Mr. Thrushwood",
+					"role": "The Family Solicitor",
+					"look": "solicitor",
+					"line": "Has handled Hollowmere affairs for forty years and billed for every minute. Reads the will at midnight. Charges extra for screaming."
+				},
+				{
+					"name": "Cousin Percival",
+					"role": "The Heir Apparent",
+					"look": "cousin",
+					"line": "A distant cousin who wants the house so he can knock it down and build flats. Brought a surveyor. The surveyor is missing."
+				},
+				{
+					"name": "Edmund Hollowmere",
+					"role": "The Heir Who Walked Out",
+					"look": "intern",
+					"line": "Lady Hollowmere's son, who hid as the house's intern for twenty years and left a free man. Back because the solicitor billed him for the invitation. Still clocks in out of habit."
+				},
+				{
+					"name": "The Ossuary Curator",
+					"role": "Keeper of the Back Stairs",
+					"sprite": "ossuary_curator",
+					"line": "The family's clockwork crypt-keeper, brass and bone. Laid down last season, and wound up again by Edmund, out of habit, on his way in."
+				},
+				{
+					"name": "You",
+					"role": "The Executor",
+					"look": "contestant",
+					"line": "Named in the will for never signing anything. Must see it carried out by dawn. Still shouldn't sign anything."
+				}
+			],
+			"difficulty": {
+				"enemy_health": 1.15,
+				"enemy_damage": 1.1,
+				"enemy_level": 1
+			},
+			"biomes": [
+				"hollowmere_manor",
+				"hollowmere_manor",
+				"kitchens"
+			],
+			"finale": "Dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain.",
+			"finale_dialogue": [
+				{
+					"speaker": "Viktor Gravemark",
+					"text": "Dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain."
+				},
+				{
+					"speaker": "Lady Hollowmere",
+					"text": "Washed. By a stranger. By HAND. ...Very well. I shall rest. Do not touch my silver."
+				},
+				{
+					"speaker": "Edmund Hollowmere",
+					"text": "That's me off the clock, then. Properly, this time.",
+					"look": "intern"
+				},
+				{
+					"speaker": "The System AI",
+					"text": "The house now belongs to the holder of the gravy boat. Its debts fall due at nine. Congratulations, executor."
+				}
+			],
+			"chapters": [
+				{
+					"title": "Episode 1: The Summons",
+					"set": "hollowmere_manor",
+					"objective": "Get into Hollowmere Manor before the doors are bolted, and find the solicitor's summons in the morning room.",
+					"intro": "Hollowmere Manor, the night of the reading. The doors are bolted at midnight, and your summons is waiting in the morning room. Somebody has locked the morning room.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "Hollowmere Manor again. Lady Hollowmere is dead at last, and tonight her will is read. Walk softly."
+						},
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "Executor! Splendid. Your summons is in the morning room. I bill from the front step, so do hurry."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "I am DEAD, and still nobody wipes their feet. Get off my rug."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Deceased occupant detected. Still giving orders. Records updated: no change."
+						}
+					],
+					"prop": {
+						"kind": "letter",
+						"title": "Summons to the Reading of the Will",
+						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the front step. — A. Thrushwood, Thrushwood & Thrushwood.'"
+					},
+					"found": "Executor. She chose the one person who never signed. That isn't trust; it's revenge.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "Executor. She chose the one person who never signed. That isn't trust; it's revenge."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "It is good management. You refused my deed, so you can carry out my will. Nobody else in this family can carry a tray."
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The reading is at midnight. Her grave is in the conservatory, where it's warm. I'd like to see it first."
+						}
+					],
+					"cliffhanger": "Lady Hollowmere had her grave dug in the conservatory, where it's warm. Something about it is wrong.",
+					"steps": [
+						{
+							"id": "key",
+							"kind": "find",
+							"label": "Find the morning-room key",
+							"item": "Morning-Room Key",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Mr. Thrushwood",
+									"text": "The morning-room key! On a hook marked 'NOT THE MORNING-ROOM KEY'. Her Ladyship's filing system."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Key located. Label inaccurate. Consistent with the rest of the house."
+								}
+							]
+						},
+						{
+							"id": "door",
+							"kind": "use",
+							"label": "Unlock the morning room",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"key"
+							],
+							"verb": "Unlock the morning room",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Door unlocked. Room contents: one summons, one armchair, one cat-shaped dent in the armchair. No cat."
+								}
+							]
+						},
+						{
+							"id": "summons",
+							"kind": "read",
+							"label": "Read your summons",
+							"at": "vault",
+							"requires": [
+								"door"
+							]
+						},
+						{
+							"id": "cards",
+							"kind": "find",
+							"label": "Collect the dinner place cards",
+							"item": "Place Cards",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "Twelve place cards. Eleven relatives and one executor. Someone has drawn a little skull on Cousin Percival's."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Handwriting matches the deceased. She is still doing the seating plan."
+								}
+							]
+						}
+					]
+				},
+				{
+					"title": "Episode 2: The Empty Grave",
+					"set": "hollowmere_manor",
+					"objective": "Find Lady Hollowmere's grave in the manor's overgrown conservatory, and see who has been at it.",
+					"intro": "Lady Hollowmere was buried in the conservatory, among the orchids, where it's warm. The gardener says the earth was disturbed last night. Find the grave.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The conservatory. She asked to be buried among her orchids, where it's warm. The gardener says the earth moved last night."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "I asked to be buried where nobody would walk on me. Somebody has walked on me."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Splendid glasshouse. Knock it down, put up forty flats. My surveyor will take measurements. Where IS my surveyor?"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Surveyor: last seen measuring the larder. Current status: unmeasured."
+						}
+					],
+					"prop": {
+						"kind": "letter",
+						"title": "A Note Pinned to the Headstone",
+						"text": "'Back in five minutes. — E.H.'"
+					},
+					"found": "The grave is empty. Of course it is; she was never going to stay in it.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The grave is empty. 'Back in five minutes.' Of course; she was never going to stay in it."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "I have stepped out. It is my will being read. One does not miss one's own will."
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The lights are on in the dining hall, and someone is laying twelve places for dinner."
+						}
+					],
+					"cliffhanger": "The lights are on in the dining hall, and someone is laying twelve places for dinner.",
+					"steps": [
+						{
+							"id": "lantern",
+							"kind": "find",
+							"label": "Borrow the gardener's lantern",
+							"item": "Gardener's Lantern",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The gardener's lantern, still warm. He left in a hurry. People do, on reading nights."
+								}
+							]
+						},
+						{
+							"id": "grave",
+							"kind": "use",
+							"label": "Look into Lady Hollowmere's grave",
+							"look": "tomb",
+							"at": "prefab:conservatory",
+							"requires": [
+								"lantern"
+							],
+							"verb": "Hold the lantern over the grave",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Grave occupancy: zero. Orchids: thriving. Soil: recently vacated from the inside."
+								}
+							]
+						},
+						{
+							"id": "note",
+							"kind": "read",
+							"label": "Read the note on the headstone",
+							"at": "near:grave",
+							"requires": [
+								"grave"
+							]
+						},
+						{
+							"id": "programme",
+							"kind": "find",
+							"label": "Find a funeral programme",
+							"item": "Funeral Programme",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The order of service. Hymn, eulogy, a reading of the household accounts. She wrote it herself."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Running time: four hours. Interval: none."
+								}
+							]
+						}
+					]
+				},
+				{
+					"title": "Episode 3: The Reading",
+					"set": "hollowmere_manor",
+					"objective": "Find the will before midnight: the deed-box key is behind Lady Hollowmere's portrait in the gallery.",
+					"intro": "Midnight. Twelve relatives in the dining hall, one solicitor, one empty chair at the head of the table. The will is in the deed box, and the deed box is locked.",
+					"dialogue": [
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "Midnight! The will is in the deed box. The key is with Her Ladyship. Which is to say, nobody knows where."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "It is behind my portrait, you fool. Where I can watch everybody look for it."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Let's hurry this along. Some of us have flats to build."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Twelve claimants, one house, one gravy boat. I have opened a book on it."
+						}
+					],
+					"prop": {
+						"kind": "deed",
+						"title": "The Last Will and Testament of Elspeth Hollowmere",
+						"text": "'To whoever holds the gravy boat at dawn: the house, its debts, its ghosts and my curse. To my executor: the washing up. I hope it hurts.'"
+					},
+					"found": "Twelve relatives, one gravy boat. Somebody has just picked it up.",
+					"found_dialogue": [
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "'To whoever holds the gravy boat at dawn.' Well! That's never happened in probate before. I shall bill it as novel."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Then it's mine. Where's the gravy boat? Who had the gravy boat?"
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The candles went out at midnight. When they came back, Percival's surveyor was gone. So was the gravy boat."
+						}
+					],
+					"cliffhanger": "The candles went out at midnight. When they came back, Percival's surveyor was gone. So was the gravy boat.",
+					"steps": [
+						{
+							"id": "boxkey",
+							"kind": "find",
+							"label": "Find the deed-box key behind her portrait",
+							"item": "Deed-Box Key",
+							"look": "key",
+							"at": "prefab:portrait_gallery",
+							"dialogue": [
+								{
+									"speaker": "Lady Hollowmere",
+									"text": "Yes, behind the portrait. No, don't straighten it. I like it crooked; it makes the relatives nervous."
+								}
+							]
+						},
+						{
+							"id": "box",
+							"kind": "use",
+							"label": "Unlock the deed box",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"boxkey"
+							],
+							"verb": "Open the deed box",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Deed box opened. Contents: one will, one tooth, one receipt for a gravy boat dated 1804."
+								}
+							]
+						},
+						{
+							"id": "will",
+							"kind": "read",
+							"label": "Read the will",
+							"at": "vault",
+							"requires": [
+								"box"
+							]
+						},
+						{
+							"id": "receipt",
+							"kind": "find",
+							"label": "Find the gravy boat's old receipt",
+							"item": "Receipt, 1804",
+							"look": "note",
+							"main": false,
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "'One gravy boat, silver, with lid. Not to be washed under any circumstances.' Underlined three times."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Warranty: void if rinsed."
+								}
+							]
+						}
+					]
+				},
+				{
+					"title": "Episode 4: Eleven Relatives",
+					"set": "hollowmere_manor",
+					"objective": "Search the upstairs rooms for the missing relatives, find the solicitor's bill, and work out where the gravy boat went.",
+					"intro": "Four relatives gone and counting. Edmund has clocked in out of habit and is dusting the upstairs. He knows where everything in this house ends up.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "Four relatives gone. Mr. Thrushwood is taking notes. Edmund has clocked in out of habit and is dusting upstairs."
+						},
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "Disappearances are billable at the attendance rate. I do hope there are more. Professionally speaking."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "I only came back because he billed me for the invitation. And then someone left the upstairs filthy.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Heir on the premises. Heir holding a feather duster. I have logged it as a relapse."
+						}
+					],
+					"npc": {
+						"label": "Edmund Hollowmere",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "Missing relatives? Ask me where the gravy boat went. It's always the gravy boat.",
+								"look": "intern"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "Former intern. Current heir. Still dusting. Some people cannot be freed."
+							}
+						],
+						"after": {
+							"tape": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Percival's surveyor's tape. Measured right to the top of the back stairs, and then nothing.",
+									"look": "intern"
+								}
+							],
+							"report": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Go on, then. The kitchens are down the back stairs, past the clock. I'm afraid I wound it again. Habit.",
+									"look": "intern"
+								}
+							]
+						}
+					},
+					"prop": {
+						"kind": "ledger",
+						"title": "Thrushwood & Thrushwood: Invoice",
+						"text": "'Reading of will: 1 hour. Disappearances, attendance at (x4): 4 hours. Screaming, listening to: half an hour. Gravy boat, search for: not undertaken (outside remit).'"
+					},
+					"found": "He's billing for each disappearance. He doesn't care who's taking them; he's just pleased.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "He's billing for each disappearance. He doesn't care who's taking them; he's just pleased."
+						},
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "Pleased is a strong word. Gratified. Remunerated. Let's say remunerated."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Invoice total exceeds the value of the house. The solicitor will inherit by attrition."
+						}
+					],
+					"cliffhanger": "Edmund says every missing relative was holding the gravy boat, and the gravy boat always goes below stairs.",
+					"boss_dialogue": [
+						{
+							"speaker": "The Ossuary Curator",
+							"text": "Wound... again... by... the... boy. Back... stairs... closed... for... cleaning. ...tick."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "Sorry. I wound it on the way in. Twenty years of habit. It's not personal; it doesn't know how to be.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Clockwork guardian decommissioned, again. The heir has been asked to stop winding things."
+						}
+					],
+					"steps": [
+						{
+							"id": "edmund",
+							"kind": "talk",
+							"label": "Ask Edmund about the missing relatives",
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Every one of them was holding the gravy boat when the candles went out. Every one. It goes from hand to hand like a cold.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Percival's surveyor had it last. He was measuring the back stairs. Find his tape.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The heir has given a lead. It concerns tableware. Proceed."
+								}
+							]
+						},
+						{
+							"id": "tape",
+							"kind": "find",
+							"label": "Find the surveyor's measuring tape",
+							"item": "Surveyor's Tape",
+							"look": "note",
+							"at": "far",
+							"requires": [
+								"edmund"
+							],
+							"trail": true,
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The surveyor's tape, run out across the floor to the back stairs. Forty feet, six inches, and then a wet patch."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The wet patch is brown. It smells of Sunday."
+								}
+							]
+						},
+						{
+							"id": "invoice",
+							"kind": "read",
+							"label": "Find Mr. Thrushwood's invoice",
+							"at": "combat",
+							"requires": [
+								"tape"
+							]
+						},
+						{
+							"id": "report",
+							"kind": "talk",
+							"label": "Tell Edmund where the tape ended",
+							"requires": [
+								"invoice"
+							],
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "A wet brown patch at the top of the back stairs. That's not the boat, then. That's what's IN it.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "The back stairs go down to the kitchens. Past the Curator. Who I may have wound.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The heir has wound a hostile clockwork guardian. Again. I have no further comment. I have several."
+								}
+							]
+						}
+					]
+				},
+				{
+					"title": "Episode 5: Below Stairs",
+					"set": "kitchens",
+					"objective": "Go down to the old kitchens, get into the scullery, and find the instructions for the gravy boat.",
+					"intro": "The kitchens, below stairs: the cold range, the copper pans, the great stone sink, ankle-deep in dishwater nobody has emptied since 1806. The scullery door is locked from the inside.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "Below stairs. The cold range, the copper pans, and the great stone sink, full since 1806. Things move in the water."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "I haven't been down here since I was nine. Cook chased me out with a cleaver. Cook was an ogre. Nobody ever said.",
+							"look": "intern"
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "We did not discuss the staff. It was vulgar."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Kitchen hygiene rating: historic."
+						}
+					],
+					"npc": {
+						"label": "Edmund Hollowmere",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "The scullery key used to hang by the range. Cook moved everything when she was cross, which was always.",
+								"look": "intern"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "Heir has become a tour guide. Rates: unknown. Probably nothing. It's a family tradition."
+							}
+						],
+						"after": {
+							"scullery": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "The instructions are pinned up in there. Nobody ever read them. That's rather the problem.",
+									"look": "intern"
+								}
+							]
+						}
+					},
+					"prop": {
+						"kind": "memo",
+						"title": "Scullery Instructions, 1806",
+						"text": "'Do NOT wash the gravy boat. Do not look at it. If it moves it is not hungry, only restless. Top it up on Sundays. If it is not topped up it will come looking.'"
+					},
+					"found": "It isn't the gravy boat. It's the gravy.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "'If it is not topped up it will come looking.' It isn't the gravy boat. It's the gravy."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "Nobody's topped it up since Cook left. That's twenty years of Sundays.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Something in the great sink is breathing. It is wearing a hunting cap."
+						}
+					],
+					"cliffhanger": "Something in the great sink is breathing, and it's wearing Cousin Percival's hat.",
+					"steps": [
+						{
+							"id": "key",
+							"kind": "find",
+							"label": "Find the scullery key",
+							"item": "Scullery Key",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The scullery key, in a pie dish, under a cockroach. The cockroach was guarding it. Or eating it."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Key recovered. Cockroach unrepentant."
+								}
+							]
+						},
+						{
+							"id": "scullery",
+							"kind": "use",
+							"label": "Unlock the scullery",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"key"
+							],
+							"verb": "Unlock the scullery",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Scullery unlocked. Inside: one notice, pinned. Two hundred years of not reading it."
+								}
+							]
+						},
+						{
+							"id": "instructions",
+							"kind": "read",
+							"label": "Read the scullery instructions",
+							"at": "vault",
+							"requires": [
+								"scullery"
+							]
+						},
+						{
+							"id": "soap",
+							"kind": "find",
+							"label": "Find a bar of carbolic soap",
+							"item": "Carbolic Soap",
+							"look": "solvent",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "Carbolic soap, unopened since 1806. You'll want it at the end."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Soap located. First sighting on this estate."
+								}
+							]
+						},
+						{
+							"id": "cook",
+							"kind": "talk",
+							"label": "Ask Edmund about Cook",
+							"main": false,
+							"requires": [
+								"key"
+							],
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "She was kind, in her way. Fed me pastry and threatened to eat me, alternately. I think the threats were a joke.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "I hope the threats were a joke.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The cook remains on the premises. The cook remains an ogre."
+								}
+							]
+						}
+					]
+				},
+				{
+					"title": "Episode 6: The Washing Up",
+					"set": "kitchens",
+					"objective": "Reach the great stone sink, free the missing relatives, and wash the gravy boat before dawn.",
+					"intro": "The great stone sink. Two hundred and twenty years of gravy have risen out of it, wearing Cousin Percival's hat, and the missing relatives are inside. Dawn is an hour off.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The great sink. The gravy has risen, and it's wearing Percival's hat. The relatives are inside it. Dawn is an hour off."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Get me OUT of here! I'll put it in writing! I'll give up the flats! Some of the flats!"
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "Wash it. Wash my gravy boat, executor. Then perhaps I can lie down."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Opponent: one sauce. I have checked the regulations. There are no regulations."
+						}
+					],
+					"prop": {
+						"kind": "letter",
+						"title": "The Scullery Maid's Resignation, 1806",
+						"text": "'I will not wash it. Nobody can wash it. It would not let me. Cook says it only wants to be finished properly, like any meal. I am leaving for Bath.'"
+					},
+					"found": "Everyone who claimed the house went into the gravy. Do the washing up, and do it properly.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "'It only wants to be finished properly.' Everyone who claimed the house went into the gravy."
+						},
+						{
+							"speaker": "Lady Hollowmere",
+							"text": "Then finish it. Properly. With soap."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Executor instructed to wash up. Executor's job description updated."
+						}
+					]
+				}
+			]
 		}
 	]
 }

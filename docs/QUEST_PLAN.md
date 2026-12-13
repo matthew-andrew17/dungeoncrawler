@@ -95,8 +95,13 @@ real interacts; the `gravemark` smoke suite stays green with the bot goal.
   the winding key), with his wages tin as the side step; floor 5's exit step is *wind open the crypt gate*
   back at the start; the floor-6 choice is on Lady Hollowmere's opening line (Refuse, or Sign: her
   `sign_dialogue`, then the run ends, "terminated by a fountain pen").
-- Still open: room names with show-meta ("Library of Unread Scripts", "Opening Credits Crypt", "Reliquary of
-  Residuals"), the Script Doctor mob and the biome blurbs.
+- Show-meta cleanup (2026-12-13): room names played straight ("Library of Unread Wills", "Founders' Crypt",
+  "Reliquary of Small Bones"...), the Script Doctor is now *The Resurrectionist* (same id and sprite), and both
+  biome blurbs lost their production jokes.
+  The crypt's roster went the same way: Background Extra -> *Interred Relation*, Method Actor -> *Crypt
+  Warden*, the Governess and Acolyte lost their show jokes, and all of them moved to the Household family.
+  New mobs from the CONCEPTS backlog: Dust-Sheet Phantom (manor, spitter fan), Crypt Bat (ossuary, grunt
+  double) and Bone Golem (ossuary, grunt slam), painted in `art/enemy_art.py`.
 
 ## 6. After Hollowmere
 - Write Gravemark Season 2 (*The Reading of the Will*, [CONCEPTS.md](CONCEPTS.md) §2) with steps from the start.

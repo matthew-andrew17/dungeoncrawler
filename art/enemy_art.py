@@ -1730,6 +1730,379 @@ def scullery_maid():
 
 
 
+# ===================================================================================================
+# Hollowmere: the house's own things, and the crypt's
+# ===================================================================================================
+
+def dust_sheet_phantom():
+    """Whatever was under the dust sheet in the shut-up rooms, still wearing it: a grey-white sheet with
+    two eye holes, a hem that never touches the floor, and the good china, thrown three plates at a time."""
+    sheet, sheet_hi, sheet_lo = hexc("cfccc4"), hexc("eeece6"), hexc("8e8a84")
+    hole, china, blue = hexc("16141c"), hexc("f4f2ee"), hexc("4a6ab8")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y0 + 4, 5.5, sheet_lo, 5)
+        c.disc(cx + 0.5, b.y0 + 3.6, 5.0, sheet, 4.6)
+        c.line((cx - 2, b.y0 + 2), (cx - 3, b.y1), sheet_lo, 0.6)                     # folds
+        c.line((cx + 2, b.y0 + 3), (cx + 2.5, b.y1), sheet_hi, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.8, sheet_lo, 4.6)
+        c.disc(cx + 0.5, cy - 0.4, 4.3, sheet, 4.1)
+        c.disc(cx + 1.6, cy - 2.2, 1.6, sheet_hi, 1.0)
+        if f:
+            if b.mood == "dead":
+                c.rect(cx - 2, cy, cx, cy + 0.4, hole)
+                c.rect(cx + 2, cy, cx + 4, cy + 0.4, hole)
+            else:
+                ry = 1.6 if b.mood == "angry" else 1.2
+                c.disc(cx - 1, cy, 0.9, hole, ry)                                    # eye holes
+                c.disc(cx + 3, cy, 0.9, hole, ry)
+
+    def prop(c, b, f):
+        hx, hy = b.hand
+        c.disc(hx + 0.5, hy - 0.5, 2.0, china, 1.2)                                  # a dinner plate
+        c.disc(hx + 0.5, hy - 0.5, 1.2, blue, 0.6)
+
+    rest = dict(hand=(21, 16), back_hand=(11, 17))
+    return dict(k=7 / 6, sleeve=sheet, skin=sheet, hand_col=sheet_lo, arm_w=1.6, legs=("skirt", sheet, 3),
+                shoes=None, torso=torso, head=head, prop=prop, attack="throw", rest=rest)
+
+
+def crypt_bat():
+    """A bat from the crypt roof, big enough to have opinions: leathery wings for arms, ears taller than
+    its head, and two quick bites, no wind-up worth the name."""
+    fur, fur_lo, wing, wing_lo = hexc("4a3a40"), hexc("2c2228"), hexc("6a4a56"), hexc("3e2a34")
+    pink, eye = hexc("d07a8a"), hexc("ff5a3a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        flap = -2 if b.bob else 1
+        for side in (-1, 1):                                                         # the wings
+            x = cx + side * 2
+            c.poly([(x, b.y0 + 1), (x + side * 9, b.y0 - 2 + flap), (x + side * 8, b.y0 + 5 + flap),
+                    (x + side * 5, b.y0 + 3), (x + side * 3, b.y0 + 7)], wing if side > 0 else wing_lo)
+        c.disc(cx, b.y0 + 4, 3.6, fur_lo, 4.2)
+        c.disc(cx + 0.5, b.y0 + 3.6, 3.1, fur, 3.7)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.poly([(cx - 3, cy - 2), (cx - 2.5, cy - 7), (cx - 0.5, cy - 2)], fur_lo)     # ears
+        c.poly([(cx + 1, cy - 2), (cx + 2.5, cy - 7), (cx + 3.5, cy - 2)], fur)
+        c.disc(cx, cy, 3.2, fur_lo, 2.9)
+        c.disc(cx + 0.4, cy - 0.3, 2.7, fur, 2.4)
+        if f:
+            if b.mood == "dead":
+                c.line((cx - 1.5, cy - 0.5), (cx + 2.5, cy - 0.5), fur_lo, 0.4)
+            else:
+                c.disc(cx - 0.8, cy - 0.5, 0.7, eye)
+                c.disc(cx + 1.8, cy - 0.5, 0.7, eye)
+            c.disc(cx + 0.6, cy + 1.2, 0.8, pink, 0.5)
+            c.px(cx, cy + 2, WHITE)                                                   # fangs
+            c.px(cx + 1.3, cy + 2, WHITE)
+
+    rest = dict(hand=(20, 17), back_hand=(12, 17))
+    return dict(k=5 / 6, sleeve=wing_lo, skin=fur, hand_col=fur_lo, arm_w=1.0, legs=("trousers", fur_lo),
+                shoes=pink, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def bone_golem():
+    """Eleven generations of Hollowmeres, tidied out of their niches and stacked into one big relative:
+    a ribcage of ribcages, a skull for a head and a thighbone club. Lifts it high before it lands."""
+    bone, bone_hi, bone_lo, bone_dk = hexc("e2d8bc"), hexc("f6efda"), hexc("b0a484"), hexc("6e6450")
+    socket, glow = hexc("1a1416"), hexc("8ad0c8")
+
+    def torso(c, b, f):
+        coat(c, b, bone_dk)
+        for y in range(b.y0 + 1, b.y1, 2):
+            c.rect(b.x0, y, b.x1, y, bone)                                         # ribs
+            c.px(b.x0, y, bone_lo)
+        cx = (b.x0 + b.x1) // 2 + 1
+        c.rect(cx, b.y0, cx + 1, b.y1, bone_lo if not f else bone_hi)              # the spine / sternum
+        c.disc(b.x0, b.y0, 2.0, bone, 1.4)                                         # skull pauldrons
+        c.disc(b.x1, b.y0, 2.0, bone, 1.4)
+        if f:
+            c.px(b.x0 - 0.5, b.y0, socket)
+            c.px(b.x1 + 0.5, b.y0, socket)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, bone_lo, 4.4)
+        c.disc(cx + 0.5, cy - 0.5, 3.7, bone, 3.9)
+        c.disc(cx + 1.5, cy - 2.5, 1.5, bone_hi, 1.0)
+        if f:
+            ec = glow if b.mood == "angry" else socket
+            c.disc(cx - 1, cy, 1.1, socket)
+            c.disc(cx + 2.4, cy, 1.1, socket)
+            if b.mood != "dead":
+                c.px(cx - 1, cy, ec)
+                c.px(cx + 2.4, cy, ec)
+            for x in range(-1, 4):
+                c.px(cx + x, cy + 3, bone_hi)                                         # teeth
+            c.rect(cx - 1, cy + 3.5, cx + 3, cy + 3.8, socket)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 8, bone, w=1.0)                                       # the thighbone
+        c.disc(tip[0], tip[1], 1.8, bone_hi, 1.4)
+
+    rest = dict(aim=(0.5, -1.0))
+    return dict(k=7 / 6, sleeve=bone_lo, skin=bone, hand_col=bone, legs=("trousers", bone_lo),
+                shoes=bone_dk, wide=1, torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+# ===================================================================================================
+# The Kitchens (Gravemark Season 2): below stairs, where the gravy boat goes
+# ===================================================================================================
+
+def giant_cockroach():
+    """Two hundred years of crumbs made them this size: a glossy brown shell, six legs' worth of
+    scuttle in two, long feelers, and two quick bites."""
+    shell, shell_hi, shell_lo, leg = hexc("6a3a1e"), hexc("a8643a"), hexc("40220e"), hexc("2a160a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1 - 3, 6.0, shell_lo, 5.2)
+        c.disc(cx + 0.5, b.y1 - 3.5, 5.4, shell, 4.6)
+        c.line((cx + 0.5, b.y0 + 2), (cx + 0.5, b.y1 + 1), shell_lo, 0.6)            # the wing seam
+        c.disc(cx + 2.5, b.y0 + 4, 1.6, shell_hi, 1.0)                               # the gloss
+        for dy in (0, 2.5):
+            c.line((cx - 5, b.y1 - 4 + dy), (cx - 8, b.y1 - 1 + dy), leg, 0.6)         # spare legs
+            c.line((cx + 5, b.y1 - 4 + dy), (cx + 8, b.y1 - 1 + dy), leg, 0.6)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 3.0, leg, 2.6)
+        c.disc(cx + 0.4, cy - 0.3, 2.5, shell_lo, 2.1)
+        if f:
+            c.line((cx - 1, cy - 2), (cx - 5, cy - 9), leg, 0.4)                       # feelers
+            c.line((cx + 2, cy - 2), (cx + 6, cy - 9), leg, 0.4)
+            if b.mood != "dead":
+                c.disc(cx - 0.8, cy - 0.3, 0.7, hexc("e8d8a0"))
+                c.disc(cx + 1.8, cy - 0.3, 0.7, hexc("e8d8a0"))
+            c.rect(cx - 0.5, cy + 2, cx + 1.5, cy + 2.5, hexc("c08a50"))                # mandibles
+        else:
+            c.line((cx - 1, cy - 2), (cx - 4, cy - 8), leg, 0.4)
+
+    rest = dict(hand=(21, 18), back_hand=(11, 18))
+    return dict(k=6 / 6, sleeve=leg, skin=leg, hand_col=leg, arm_w=0.9, legs=("trousers", leg),
+                shoes=leg, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def sink_lamprey():
+    """Lives in the great stone sink's dishwater and comes out of it mouth first: a grey eel standing on
+    its tail, all ring of teeth, trailing suds."""
+    eel, eel_hi, eel_lo, mouth = hexc("6e7a80"), hexc("9aa6ac"), hexc("464e54"), hexc("8a2a32")
+    suds = hexc("e8eef0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.rect(cx - 3, b.y0, cx + 3, b.y1 + 3, eel_lo)
+        c.rect(cx - 2, b.y0, cx + 3, b.y1 + 3, eel)
+        c.rect(cx + 1, b.y0, cx + 2, b.y1 + 3, eel_hi)
+        for x in (-4, -1, 3):
+            c.disc(cx + x, b.y1 + 4, 1.4, suds, 0.9)                                     # suds
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.disc(cx, cy, 3.6, eel_lo)
+        c.disc(cx + 0.5, cy - 0.3, 3.1, eel)
+        if f:
+            r = 2.2 if b.mood in ("angry", "spit") else 1.6
+            c.disc(cx + 0.5, cy + 0.5, r, mouth)
+            for a in range(0, 360, 60):
+                rad = math.radians(a)
+                c.px(cx + 0.5 + math.cos(rad) * r, cy + 0.5 + math.sin(rad) * r, WHITE)   # the ring of teeth
+            if b.mood != "dead":
+                c.px(cx - 2, cy - 2, hexc("f0e060"))
+                c.px(cx + 3, cy - 2, hexc("f0e060"))
+
+    rest = dict(hand=(18, 19), back_hand=(14, 19))
+    return dict(k=6 / 6, sleeve=eel, skin=eel, hand_col=eel_lo, arm_w=0.8, legs=("skirt", eel_lo, 1),
+                shoes=None, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def copper_pan_poltergeist():
+    """Nobody you can see, only the kitchen's copper pans hanging off the air in roughly the shape of
+    a cook, with a ladle for a head. They rattle before three of them fly at once."""
+    copper, copper_hi, copper_lo, handle = hexc("c0703a"), hexc("f0a870"), hexc("7a4020"), hexc("2a2220")
+    glow = hexc("a8e0d8")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        shake = 1 if b.mood == "angry" else 0
+        for (x, y, r) in ((cx - 2 + shake, b.y0 + 2, 3.2), (cx + 2 - shake, b.y0 + 6, 3.0), (cx - 1, b.y1, 2.6)):
+            c.disc(x, y, r, copper_lo, r * 0.8)
+            c.disc(x + 0.4, y - 0.3, r * 0.8, copper, r * 0.6)
+            c.px(x + r * 0.5, y - r * 0.4, copper_hi)
+        c.line((cx - 5, b.y0 + 2), (cx - 8, b.y0), handle, 0.7)
+        c.line((cx + 5, b.y0 + 6), (cx + 8, b.y0 + 4), handle, 0.7)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.line((cx, cy + 3), (cx, cy + 7), handle, 0.7)
+        c.disc(cx, cy, 2.6, copper_lo, 2.2)                                              # the ladle
+        c.disc(cx + 0.3, cy - 0.2, 2.1, copper, 1.7)
+        if f and b.mood != "dead":
+            c.px(cx - 1, cy, glow)
+            c.px(cx + 1, cy, glow)
+
+    rest = dict(hand=(21, 15), back_hand=(11, 16))
+    return dict(k=7 / 6, sleeve=copper_lo, skin=copper, hand_col=copper, arm_w=1.2, legs=("skirt", hexc("4a3a34"), 1),
+                shoes=None, torso=torso, head=head, attack="throw", rest=rest)
+
+
+def range_salamander():
+    """Moved into the cold range when the fire went out and has kept it warm since: a fat orange newt
+    on its hind legs, back spotted with soot, that swells and spits burning grease."""
+    skin, skin_hi, skin_lo, soot = hexc("e0702a"), hexc("f8b060"), hexc("a04a1a"), hexc("2a1a14")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        swell = 1.2 if b.mood == "swell" else 0.0
+        c.disc(cx, b.y1 - 3, 5.2 + swell, skin_lo, 5.6 + swell)
+        c.disc(cx + 0.6, b.y1 - 3.4, 4.6 + swell, skin, 5.0 + swell)
+        c.disc(cx + 2, b.y1 - 2, 2.4, hexc("f8d088"), 3.0)                               # pale belly
+        for (x, y) in ((-3, -6), (-1, -2), (-4, 0)):
+            c.disc(cx + x, b.y1 + y, 0.9, soot)                                          # soot spots
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.disc(cx, cy, 3.8, skin_lo, 3.0)
+        c.disc(cx + 0.5, cy - 0.3, 3.3, skin, 2.6)
+        if f:
+            c.disc(cx - 1, cy - 1.5, 1.0, hexc("1a1008"))
+            c.disc(cx + 2.5, cy - 1.5, 1.0, hexc("1a1008"))
+            c.px(cx - 0.8, cy - 1.8, WHITE)
+            c.px(cx + 2.7, cy - 1.8, WHITE)
+            if b.mood in ("swell", "spit"):
+                c.disc(cx + 1, cy + 1.5, 1.2, hexc("ffd040"), 0.8)
+            else:
+                c.line((cx - 1, cy + 1.5), (cx + 3, cy + 1.5), skin_lo, 0.4)
+
+    def back_prop(c, b, f):
+        x, y = b.x0 + 1, b.y1
+        c.poly([(x, y - 2), (x - 6, y + 3), (x - 7, y + 2), (x, y + 1)], skin_lo)          # the tail
+
+    return dict(k=6 / 6, sleeve=skin, skin=skin, hand_col=skin_lo, arm_w=1.2, legs=("trousers", skin_lo),
+                shoes=skin_lo, torso=torso, head=head, back_prop=back_prop, attack="spit")
+
+
+def ogre_cook():
+    """The house's last cook, who was an ogre; nobody in the family ever mentioned it. Green, huge, a
+    stained apron, a tall hat, a cleaver and standards."""
+    skin, skin_lo, apron, apron_lo, stain = hexc("7aa060"), hexc("587a44"), hexc("ece6d8"), hexc("c4bca8"), hexc("8a5a2a")
+    steel = hexc("c8ccd4")
+
+    def torso(c, b, f):
+        coat(c, b, hexc("5a5a64"))
+        c.rect(b.x0 + 1, b.y0 + 1, b.x1 - 1, b.y1 + 2, apron)                            # the apron
+        c.rect(b.x0 + 1, b.y0 + 1, b.x0 + 2, b.y1 + 2, apron_lo)
+        if f:
+            c.disc((b.x0 + b.x1) / 2 + 1, b.y0 + 6, 1.4, stain, 1.0)                        # gravy
+            c.px(b.x1 - 2, b.y1, stain)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.8, front=f, mouth=skin_lo)
+        c.rect(cx - 3.5, cy - 9, cx + 3.5, cy - 4, WHITE)                                  # the hat
+        c.disc(cx, cy - 9, 4.0, WHITE, 2.0)
+        c.rect(cx - 3.5, cy - 5, cx + 3.5, cy - 4, apron_lo)
+        if f:
+            c.px(cx - 1, cy + 3, WHITE)                                                    # tusks
+            c.px(cx + 3, cy + 3, WHITE)
+            c.disc(cx - 5, cy, 1.2, skin_lo)                                               # ears
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 4, hexc("3a2a1a"), w=0.8)
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        px, py = -ay / n, ax / n
+        c.poly([(tip[0], tip[1]), (tip[0] + ax / n * 5, tip[1] + ay / n * 5),
+                (tip[0] + ax / n * 5 + px * 3, tip[1] + ay / n * 5 + py * 3), (tip[0] + px * 3, tip[1] + py * 3)], steel)
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=9 / 6, sleeve=skin, skin=skin, hand_col=skin_lo, legs=("trousers", hexc("3a3a44")),
+                shoes=hexc("2a2220"), wide=1, headroom=5, torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def dumbwaiter():
+    """The house's dumbwaiter, which has started sending things up on its own: a wooden cabinet on
+    stubby legs, its hatch open on a tray, a bell on top that rings when the cellar's dead are coming."""
+    wood, wood_hi, wood_lo, dark = hexc("7a5030"), hexc("a07048"), hexc("4e321e"), hexc("1a120c")
+    brass, tray = hexc("d0a040"), hexc("c8ccd4")
+
+    def torso(c, b, f):
+        c.rect(b.x0 - 1, b.y0 - 2, b.x1 + 1, b.y1 + 2, wood_lo)
+        c.rect(b.x0, b.y0 - 2, b.x1 + 1, b.y1 + 2, wood)
+        c.rect(b.x1, b.y0 - 2, b.x1 + 1, b.y1 + 2, wood_hi)
+        if f:
+            c.rect(b.x0 + 1, b.y0 + 1, b.x1 - 1, b.y1 - 1, dark)                         # the hatch
+            c.rect(b.x0 + 1, b.y1 - 2, b.x1 - 1, b.y1 - 1, tray)                         # a tray
+            c.line((b.x0 + 1, b.y0 + 1), (b.x1 - 1, b.y0 + 1), wood_lo, 0.5)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        c.rect(cx - 4, cy - 1, cx + 4, cy + 1, wood_lo)
+        c.disc(cx, cy - 3, 1.8, brass, 1.6)                                               # the bell
+        c.px(cx, cy - 5, brass)
+        if b.mood in ("swell", "spit", "angry"):
+            c.line((cx + 3, cy - 5), (cx + 5, cy - 7), hexc("f0e0a0"), 0.4)               # ringing
+            c.line((cx - 3, cy - 5), (cx - 5, cy - 7), hexc("f0e0a0"), 0.4)
+
+    return dict(k=7 / 6, sleeve=wood_lo, skin=wood, hand_col=wood_lo, arm_w=0.8, legs=("trousers", wood_lo),
+                shoes=wood_lo, wide=1, torso=torso, head=head, attack="spit")
+
+
+def the_gravy():
+    """THE GRAVY: two hundred and twenty years of unwashed gravy, risen out of the great sink in a
+    brown wave, wearing Cousin Percival's hunting cap. A relative's hand still waves from inside it."""
+    gravy, gravy_hi, gravy_lo, gravy_dk = hexc("7a4a22"), hexc("b0783e"), hexc("54300f"), hexc("341c08")
+    tweed, skin = hexc("8a7a54"), hexc("e8bca0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1 - 1, 9.0, gravy_dk, 7.0)
+        c.disc(cx + 0.5, b.y1 - 2, 8.2, gravy_lo, 6.3)
+        c.disc(cx + 1, b.y1 - 3, 7.0, gravy, 5.2)
+        c.disc(cx + 3, b.y0 + 3, 2.0, gravy_hi, 1.2)                                     # the skin on top
+        c.disc(cx - 4, b.y0 + 5, 1.0, gravy_hi, 0.6)
+        if f:
+            c.disc(cx - 5, b.y1 - 2, 1.2, skin)                                          # a relative's hand
+            c.line((cx - 5, b.y1 - 3), (cx - 6, b.y1 - 5), skin, 0.5)
+            c.line((cx - 4.4, b.y1 - 3), (cx - 4.4, b.y1 - 5.5), skin, 0.5)
+        for x in (-7, 0, 6):
+            c.rect(cx + x, b.y1 + 3, cx + x + 1, b.y1 + 6, gravy_lo)                       # drips
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 2
+        c.disc(cx, cy, 5.0, gravy_lo, 4.4)
+        c.disc(cx + 0.5, cy - 0.4, 4.4, gravy, 3.8)
+        c.disc(cx, cy - 4.5, 3.6, tweed, 1.8)                                             # Percival's cap
+        c.rect(cx + 1, cy - 4, cx + 6, cy - 3, lo(tweed, 0.75))
+        if f:
+            for ex in (cx - 1.5, cx + 2.5):
+                c.disc(ex, cy, 1.3, hexc("f8e8b0"))
+                if b.mood == "dead":
+                    c.line((ex - 1, cy), (ex + 1, cy), gravy_dk, 0.4)
+                else:
+                    c.disc(ex + 0.3, cy + 0.2, 0.6, gravy_dk)
+            if b.mood == "angry":
+                c.disc(cx + 0.5, cy + 3, 2.0, gravy_dk, 1.2)
+            else:
+                c.rect(cx - 1, cy + 2.6, cx + 2, cy + 3, gravy_dk)
+
+    return dict(k=14 / 6, sleeve=gravy, skin=gravy, hand_col=gravy_lo, arm_w=2.0, legs=("skirt", gravy_lo, 4),
+                shoes=None, wide=1, torso=torso, head=head, attack="overhead")
+
+
 NPCS = {"concierge": concierge}
 
 
@@ -1744,6 +2117,9 @@ ENEMIES = {
     "lady_hollowmere": lady_hollowmere,
     "pipe_rat": pipe_rat, "fatberg": fatberg, "drain_unblocker": drain_unblocker,
     "suit_of_armour": suit_of_armour, "scullery_maid": scullery_maid,
+    "dust_sheet_phantom": dust_sheet_phantom, "crypt_bat": crypt_bat, "bone_golem": bone_golem,
+    "giant_cockroach": giant_cockroach, "sink_lamprey": sink_lamprey, "copper_pan_poltergeist": copper_pan_poltergeist,
+    "range_salamander": range_salamander, "ogre_cook": ogre_cook, "dumbwaiter": dumbwaiter, "the_gravy": the_gravy,
 }
 
 
