@@ -27,6 +27,8 @@ var kind: StringName = GOLD
 var amount: int = 1
 var item: Item
 var ammo_id: StringName = &""
+## Co-op instanced loot (LootDropper.drop_items): only this contestant (player_index) can take it; -1 = anyone.
+var owner_index := -1
 var _retry := 0.0
 var _velocity := Vector2.ZERO
 var _age := 0.0
@@ -123,6 +125,11 @@ func _process_item() -> void:
 	if _age < PICKUP_DELAY or _retry > 0.0:
 		return
 	var player := PlayerRegistry.get_nearest(global_position) as PlayerCharacter
+	if owner_index >= 0:
+		player = null
+		for p in PlayerRegistry.get_alive_players():
+			if (p as PlayerCharacter).player_index == owner_index:
+				player = p as PlayerCharacter
 	if player == null or player.global_position.distance_to(global_position) > COLLECT_RADIUS + 4.0:
 		return
 	if player.take_item(item) == "full":
@@ -140,6 +147,8 @@ func _draw() -> void:
 		return
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 3.0, Color(0, 0, 0, 0.3))
+	if owner_index >= 0:
+		FastDraw.ring(self, Vector2.ZERO, 7.0, Color(PlayerCharacter.COLORS[owner_index % PlayerCharacter.COLORS.size()], 0.8))
 	draw_set_transform(Vector2.ZERO)
 	var center := Vector2(0, -3.0 - _z)
 	if kind == ITEM:

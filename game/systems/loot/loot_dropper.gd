@@ -81,6 +81,23 @@ static func maybe_drop_ammo(p_world: Node2D, pos: Vector2, chance: float, share:
 
 ## Rolls `count` items at a spot. Smart loot leans toward the weapon families of the classes in play.
 static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator, count: int, min_rarity: int = 0) -> void:
+	# Co-op (M7): instanced loot. Each contestant gets their own roll, for their own class, that only they
+	# can pick up (ringed in their colour), so nobody fights over a drop.
+	var party := PlayerRegistry.get_players()
+	if party.size() > 1:
+		for p in party:
+			var pc := p as PlayerCharacter
+			if pc == null:
+				continue
+			var bonus_p := maxf(0.0, gold_mult - 1.0) + rarity_bonus
+			for i in count:
+				var mine := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
+					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass])
+				if mine:
+					var drop := Pickup.new().setup_item(mine, pos, rng)
+					drop.owner_index = pc.player_index
+					p_world.add_child.call_deferred(drop)
+		return
 	var families: Array = []
 	var classes: Array = []
 	for p in PlayerRegistry.get_players():

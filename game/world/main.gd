@@ -247,6 +247,7 @@ func _ready() -> void:
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)
+		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, StoryBook.for_run(run))
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))

@@ -8,6 +8,8 @@ signal entity_died(entity: Node, killer: Node)
 signal player_spawned(player: Node)
 signal player_died(player: Node)
 signal player_respawned(player: Node)
+## Co-op (M7): a downed contestant was stood back up by a teammate where they fell (no Bailout spent).
+signal player_revived(player: Node, by: Node)
 signal player_dodged(player: Node)
 signal pickup_collected(player: Node, kind: StringName, amount: int)
 signal wave_started(index: int, total: int)

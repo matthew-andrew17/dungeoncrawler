@@ -32,12 +32,22 @@ static func pack_leader(plan: FloorPlan, pack: Dictionary, biome: BiomeDefinitio
 
 
 ## Returns {stairs: Stairs, boss: Boss or null, green_room: GreenRoom or null, terminal: ShopTerminal or null}.
+## Co-op (M7): contestants on the floor when it's built. Enemy health grows by PARTY_HEALTH per extra
+## contestant (someone who drops in mid-floor counts from the next floor).
+static var party_size := 1
+const PARTY_HEALTH := 0.5
+
+
+static func party_health(size: int) -> float:
+	return 1.0 + PARTY_HEALTH * float(maxi(1, size) - 1)
+
+
 static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, world: Node2D, decals: Node2D,
 		org: OrgDefinition = null, checkpoint: Dictionary = {}, story: StoryBook = null) -> Dictionary:
 	var dead: Array = checkpoint.get("dead", [])
 	var broken: Array = checkpoint.get("broken", [])
 	# The story season makes the whole show harder (StoryBook difficulty, plus the rerun ramp).
-	var season_health := story.health_mult() if story else 1.0
+	var season_health := (story.health_mult() if story else 1.0) * party_health(party_size)
 	var season_damage := story.damage_mult() if story else 1.0
 	var level_bonus := story.level_bonus() if story else 0
 	var health_scale := (org.enemy_health_scale(plan.depth + level_bonus, plan.depth) if org else 1.0) * season_health

@@ -511,10 +511,41 @@ func _show() -> void:
 	await _stealth(pc, director)
 	await _ghouls(pc)
 	await _attack_styles(pc)
+	await _coop_revive(pc)
 	await _death_restart(director)
 
 
 ## Steam Deck playtest: the death screen restarts the run on the same show (pad Y, R or its button).
+## Co-op (M7): with a teammate up, falling leaves you downed, and a teammate (a bot here) who walks over
+## and stands close stands you back up where you fell, without spending a Bailout.
+func _coop_revive(pc: PlayerCharacter) -> void:
+	var mate := game.call("spawn_player", PlayerInput.Source.BOT) as PlayerCharacter
+	await _frames(3)
+	_expect(mate != null, "a second contestant joins")
+	if mate == null:
+		return
+	mate.global_position = pc.global_position + Vector2(90, 0)
+	mate.health.set_max(100000, true)
+	var bailouts := pc.bailouts
+	var spot := pc.global_position
+	pc.health.invulnerable = false
+	pc.health._grace_left = 0.0
+	var hit := DamageResult.new()
+	hit.amount = pc.health.current + 10
+	pc.health.apply_damage(hit)
+	await _frames(2)
+	_expect(not pc.is_alive() and pc.downed_left > 0.0, "falling with a teammate up leaves you downed")
+	var wait := 0
+	while not pc.is_alive() and wait < 600:
+		await _frames(1)
+		wait += 1
+	_expect(pc.is_alive(), "the teammate walks over and revives the downed contestant (downed %.1f s left)" % pc.downed_left)
+	_expect(pc.bailouts == bailouts and pc.global_position.distance_to(spot) < 4.0, "a revive spends no Bailout and keeps you where you fell")
+	_expect(pc.health.current < pc.health.max_health, "a revive stands you up hurt")
+	mate.queue_free()
+	await _frames(2)
+
+
 func _death_restart(director: RunDirector) -> void:
 	var old_run := director.run
 	var org := old_run.org_id
