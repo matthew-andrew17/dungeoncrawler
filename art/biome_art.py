@@ -686,12 +686,12 @@ def ki_floor(variant):
             if u < 0.05 or v < 0.05:
                 return KI["grout"]
             return KI["flag_hi"] if h32(x, y, 3) % 11 == 0 else KI["flag"]
-        U, V = int(u * 4), int(v * 4)
-        fu, fv = (u * 4) % 1.0, (v * 4) % 1.0
-        if fu < 0.08 or fv < 0.08:
+        U, V = int(u * 2), int(v * 2)
+        fu, fv = (u * 2) % 1.0, (v * 2) % 1.0
+        if fu < 0.05 or fv < 0.05:
             return KI["grout"]
         c = KI["tile_w"] if (U + V) % 2 == 0 else KI["tile_b"]
-        if fu < 0.2 and c == KI["tile_b"]:
+        if fu < 0.12 and c == KI["tile_b"]:
             c = KI["tile_b_hi"]
         if h32(x, y, 9) % 23 == 0:
             c = KI["tile_w_lo"] if c == KI["tile_w"] else c
