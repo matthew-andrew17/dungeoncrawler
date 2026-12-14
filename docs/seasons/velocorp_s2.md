@@ -1,6 +1,6 @@
 # Season outline: Velocorp Season 2, *Asset Recovery* (8 floors, 3 sets)
 
-Status: **outline for Matt's review** (2026-12-14). Matt picked "Both Season 2s" to grow to three sets
+Status: **approved 2026-12-14 and built**: every new floor has an NPC and findable items (STORY_ARC_PLAN Part 3). Matt picked "Both Season 2s" to grow to three sets
 and up to 8 floors. The process is in [../STORY_ARC_PLAN.md](../STORY_ARC_PLAN.md) Part 1. No JSON
 changes until this is approved.
 

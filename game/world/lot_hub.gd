@@ -759,7 +759,7 @@ func _stage_rows() -> Array:
 	var replacing := RunState.has_save()
 	rows.append({"text": "Start the season" if _confirm != "start" else "Start the season: sure? (replaces your save)",
 		"color": STAGE_COLOR, "detail": "%d floors of %s. %s\nClasses on the books for the Casting Call: %s. Accounts Payable sells more." % [
-			org.season_floors, org.display_name, _outfit_note(),
+			TitleScreen.airing_floors(org), org.display_name, _outfit_note(),
 			", ".join(PackedStringArray(p.available_classes().map(func(c: ClassDefinition) -> String: return c.display_name)))],
 		"action": func() -> String:
 			if replacing and _confirm != "start":

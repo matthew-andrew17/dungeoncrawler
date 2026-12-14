@@ -64,6 +64,8 @@ var enemy_health := 1.0
 var enemy_damage := 1.0
 var enemy_level := 0
 ## Biome ids this season is shot on, in order (empty: the org's own sets).
+## This season's own floor count (0 = the show's OrgDefinition.season_floors): floors(org).
+var season_floors := 0
 var biome_ids: Array[String] = []
 ## [{title, set, objective, intro, dialogue, prop: {kind, title, text}, found, found_dialogue, cliffhanger}].
 ## set is the biome the floor is shot on (the validator checks it against biome_for, so the story follows
@@ -135,6 +137,7 @@ static func from_dict(data: Dictionary, org_id: StringName = &"") -> StoryBook:
 	book.enemy_level = int(diff.get("enemy_level", 0))
 	for b: Variant in data.get("biomes", []):
 		book.biome_ids.append(str(b))
+	book.season_floors = int(data.get("floors", 0))
 	for c: Variant in data.get("chapters", []):
 		if c is Dictionary:
 			book.chapters.append(c)
@@ -200,18 +203,24 @@ func level_bonus() -> int:
 	return enemy_level + RERUN_LEVEL * reruns()
 
 
+## How many floors this season runs: its own `floors`, else the show's season_floors (Matt, Steam Deck
+## playtest: Season 2s run longer than Season 1s).
+func floors(p_org: OrgDefinition) -> int:
+	return season_floors if season_floors > 0 else (p_org.season_floors if p_org else 1)
+
+
 ## The set a floor is shot on this season: its own biome mix, else the org's.
 func biome_for(p_org: OrgDefinition, depth: int) -> BiomeDefinition:
 	if biome_ids.is_empty():
 		return p_org.biome_for(depth)
-	var i := clampi((maxi(1, depth) - 1) * biome_ids.size() / maxi(1, p_org.season_floors), 0, biome_ids.size() - 1)
+	var i := clampi((maxi(1, depth) - 1) * biome_ids.size() / maxi(1, floors(p_org)), 0, biome_ids.size() - 1)
 	return load("%s/%s.tres" % [BIOME_DIR, biome_ids[i]]) as BiomeDefinition
 
 
 ## Whether a floor ends with a boss guarding the exit: the last floor of every set (its biome's
 ## boss; playtest 2026-12-07: the first set's boss never appeared) and the season's final floor.
 func is_boss_floor(p_org: OrgDefinition, depth: int) -> bool:
-	return depth >= p_org.season_floors or biome_for(p_org, depth + 1) != biome_for(p_org, depth)
+	return depth >= floors(p_org) or biome_for(p_org, depth + 1) != biome_for(p_org, depth)
 
 
 ## Whether a floor has a Green Room: every OrgDefinition.green_room_every floors from floor 1 (2: floors
@@ -238,12 +247,12 @@ func has_guild(p_org: OrgDefinition, depth: int) -> bool:
 ## floors climb toward the office); down when the whole season is on one level.
 func exit_goes_up(p_org: OrgDefinition, depth: int) -> bool:
 	var here := biome_for(p_org, depth).elevation
-	if depth < p_org.season_floors:
+	if depth < floors(p_org):
 		var next := biome_for(p_org, depth + 1).elevation
 		if next != here:
 			return next > here
 	var first := biome_for(p_org, 1).elevation
-	var last := biome_for(p_org, p_org.season_floors).elevation
+	var last := biome_for(p_org, floors(p_org)).elevation
 	return last > first
 
 
@@ -251,7 +260,7 @@ func exit_goes_up(p_org: OrgDefinition, depth: int) -> bool:
 ## The premiere and the Quests tab show it ("Floors 1-3: The Sewers, 4-5: The Cubicle Farm").
 func route(p_org: OrgDefinition) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for d in range(1, p_org.season_floors + 1):
+	for d in range(1, floors(p_org) + 1):
 		var b := biome_for(p_org, d)
 		if not out.is_empty() and out[-1].biome == b:
 			out[-1].to = d
@@ -263,7 +272,7 @@ func route(p_org: OrgDefinition) -> Array[Dictionary]:
 ## Every set this season is shot on, in order.
 func biomes(p_org: OrgDefinition) -> Array[BiomeDefinition]:
 	var out: Array[BiomeDefinition] = []
-	for d in range(1, p_org.season_floors + 1):
+	for d in range(1, floors(p_org) + 1):
 		var b := biome_for(p_org, d)
 		if not out.has(b):
 			out.append(b)
@@ -418,8 +427,8 @@ static func read_time(text: String) -> float:
 	return maxf(READ_BASE, 1.5 + text.length() / READ_CHARS_PER_SECOND)
 
 
-## season_floors: one chapter per floor. p_org: each chapter's set must be the floor's set.
-func validate(season_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringArray:
+## p_floors: one chapter per floor (pass floors(org)). p_org: each chapter's set must be the floor's set.
+func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringArray:
 	var errors := PackedStringArray()
 	var who := "story %s season %d" % [org, written]
 	if org == &"":
@@ -453,8 +462,8 @@ func validate(season_floors: int = -1, p_org: OrgDefinition = null) -> PackedStr
 			errors.append("%s: unknown biome %s" % [who, b])
 	if chapters.size() < 3:
 		errors.append("%s: needs at least 3 chapters, has %d" % [who, chapters.size()])
-	if season_floors > 0 and chapters.size() != season_floors:
-		errors.append("%s: %d chapters for a %d-floor season (one per floor)" % [who, chapters.size(), season_floors])
+	if p_floors > 0 and chapters.size() != p_floors:
+		errors.append("%s: %d chapters for a %d-floor season (one per floor)" % [who, chapters.size(), p_floors])
 	if speaker(host).is_empty():
 		errors.append("%s: host %s must be a cast member" % [who, host])
 	errors.append_array(_validate_lines(finale_dialogue, "%s finale_dialogue" % who))

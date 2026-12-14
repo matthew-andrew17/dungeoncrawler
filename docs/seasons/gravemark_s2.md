@@ -1,6 +1,6 @@
 # Season outline: Gravemark Season 2, *The Reading of the Will* (8 floors)
 
-Status: **outline for Matt's review** (2026-12-14). The season already has three sets (Grounds, Manor,
+Status: **approved 2026-12-14 and built**: every new floor has an NPC and findable items (STORY_ARC_PLAN Part 3). The season already has three sets (Grounds, Manor,
 Kitchens) over 6 floors; this stretches it to 8. Process: [../STORY_ARC_PLAN.md](../STORY_ARC_PLAN.md)
 Part 1. No JSON changes until approved.
 
