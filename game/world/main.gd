@@ -638,7 +638,7 @@ func _on_frame() -> void:
 				# The Lot with player 1 in the STAFF ONLY room behind the Tavern, by Dr. Vask's Vat.
 				if pc and get_tree().get_first_node_in_group("lot_hub"):
 					pc.global_position = map.cell_to_world(LotLayout.VAT + Vector2i(1, 3))
-					camera.global_position = map.cell_to_world(LotLayout.BACK_ROOM.get_center() + Vector2i(-1, 0))
+					camera.global_position = map.cell_to_world(LotLayout.BACK_LAB.get_center())
 			"lot_stage", "lot_tour", "lot_accounts", "lot_fame", "lot_merch", "lot_craft", "lot_tavern", "lot_help_merch", "lot_help_craft", "lot_help_tavern", "lot_prop", "lot_network", "lot_vat":
 				var hub := get_tree().get_first_node_in_group("lot_hub") as LotHub
 				if hub:

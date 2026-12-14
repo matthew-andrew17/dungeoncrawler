@@ -1308,6 +1308,21 @@ func _lot() -> void:
 	# The back room is locked until the barman (hired above) has told you about it and you've brought
 	# him every Vat part (VaskParts: one per season that hasn't given one).
 	_expect(not p.vat_door_open() and is_instance_valid(hub._back_door), "the STAFF ONLY door starts locked")
+	_expect(is_instance_valid(hub._back_mask) and hub.minimap != null and hub.minimap.hidden_rect == LotLayout.BACK_ROOM,
+		"the locked STAFF ONLY wing is masked on the deck and the minimap")
+	var rumours := hub.rumour_talk()
+	await _frames(3)
+	_expect(rumours != null and rumours.lines.size() >= 2 and rumours.lines.any(func(l: Dictionary) -> bool: return l.has("retiree")),
+		"the barman's rumours play, spoken by the barman's own look")
+	if rumours:
+		rumours.close()
+		await _frames(2)
+	var gossip := hub.gossip_talk()
+	await _frames(3)
+	_expect(gossip != null and gossip.lines.size() >= 2, "the lounge gossip plays")
+	if gossip:
+		gossip.close()
+		await _frames(2)
 	for talk in Profile.VAT_TALKS:
 		var chat := hub.barman_talk()
 		await _frames(3)
@@ -1321,6 +1336,7 @@ func _lot() -> void:
 			p.part_airings.erase(Profile.airing_key(&"scenario", 1))
 	await _frames(2)
 	_expect(p.vat_door_open() and not is_instance_valid(hub._back_door), "the barman's last talk unlocks the back door")
+	_expect(hub.minimap.hidden_rect.size == Vector2i.ZERO, "the wing shows on the minimap once the door is open")
 	_expect(hub.open_booth("vat") == null and p.campaign_found, "finding the Vat opens the campaign")
 	await _frames(3)
 	var vat_talk := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue

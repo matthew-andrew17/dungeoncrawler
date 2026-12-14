@@ -60,6 +60,9 @@ const HELP_COLOR := Color(1.0, 0.82, 0.3)
 const PROP_COLOR := Color(0.75, 0.6, 1.0)
 const NETWORK_COLOR := Color(1.0, 0.45, 0.45)
 const BUILD_COLOR := Color(0.7, 0.75, 0.6)
+const BACK_MASK_COLOR := Color("05060d")
+## How far the wing's walls rise above their cells (px), so the mask covers their faces too.
+const BACK_MASK_RISE := 64.0
 const VAT_COLOR := Color(0.45, 1.0, 0.6)
 ## Dr. Vask's memo, pinned to the Vat (the System AI shows it the first time you find the Engine).
 const VASK_MEMO := {"kind": "report", "title": "Continuity Engine: Final Report",
@@ -119,6 +122,8 @@ var _tavern_line := 0
 var _in_back_room := false
 ## The STAFF ONLY door while it's locked (a solid shutter; freed when the barman hands over the key).
 var _back_door: Node2D
+## Opaque cover over the whole STAFF ONLY wing while its door is locked (nothing behind it shows).
+var _back_mask: Polygon2D
 
 
 ## The deck's look, made in code (no floor generator runs here): the space_lot tiles.
@@ -215,7 +220,7 @@ func _tick_tavern_door() -> void:
 	_in_tavern = inside
 	var back := false
 	for player: Node2D in PlayerRegistry.get_players():
-		if LotLayout.BACK_ROOM.has_point(map.world_to_cell(player.global_position)):
+		if LotLayout.in_back_wing(map.world_to_cell(player.global_position)):
 			back = true
 	if back and not _in_back_room and not Profile.active.campaign_found:
 		EventBus.announcer_line.emit(BACK_ROOM_LINE)
@@ -298,6 +303,8 @@ func _build_wayfinding() -> void:
 	if fog:
 		minimap = Minimap.new()
 		minimap.setup(map, fog, null)
+		if _back_mask:
+			minimap.hidden_rect = LotLayout.BACK_ROOM
 		for id: StringName in booths:
 			var kiosk: LotKiosk = booths[id]
 			var text := MetaRules.facility_name(id) if facilities.has(id) else kiosk.label
@@ -468,11 +475,42 @@ func _build_back_room() -> void:
 			EventBus.announcer_line.emit(LOCKED_DOOR_LINE)
 			return null)
 		world.add_child(_back_door)
+		_add_back_mask()
 	var found := Profile.active.campaign_found
 	# Unfound, it stays off the minimap (no booth id) and says nothing from across the room.
 	var vat := _building(&"vat" if found else &"", L.VAT, "The Vat", &"vat", VAT_COLOR, _open_vat)
 	vat.idle_text = "THE VAT" if found else ""
 	vat.idle_range = 60.0
+
+
+## Covers the wing (its floor, walls and what stands in it) with the deck's void until the door opens.
+## World-space polygon above props, actors and fog; the HUD and minimap are canvas layers over it.
+func _add_back_mask() -> void:
+	var r := LotLayout.BACK_ROOM
+	var up := Vector2(0, -BACK_MASK_RISE)
+	# The footprint's four corner points (diamond tips of its outermost cells).
+	var n := map.cell_to_world(r.position) + Vector2(0, -8)
+	var e := map.cell_to_world(Vector2i(r.end.x - 1, r.position.y)) + Vector2(16, 0)
+	var s := map.cell_to_world(r.end - Vector2i.ONE) + Vector2(0, 8)
+	var w := map.cell_to_world(Vector2i(r.position.x, r.end.y - 1)) + Vector2(-16, 0)
+	_back_mask = Polygon2D.new()
+	_back_mask.polygon = PackedVector2Array([n + up, e + up, e, s, w, n])
+	_back_mask.color = BACK_MASK_COLOR
+	_back_mask.z_index = 90
+	world.add_child(_back_mask)
+
+
+## The door opened: the wing fades in on the deck and the minimap.
+func _lift_back_mask() -> void:
+	if minimap:
+		minimap.reveal_hidden()
+	if not is_instance_valid(_back_mask):
+		return
+	var mask := _back_mask
+	_back_mask = null
+	var tween := mask.create_tween()
+	tween.tween_property(mask, "modulate:a", 0.0, 0.8)
+	tween.tween_callback(mask.queue_free)
 
 
 ## The Vat: the first time, the System AI shows you what it is (and the campaign opens); after that, its
@@ -507,26 +545,86 @@ func barman_talk() -> StoryDialogue:
 	var index := p.vat_talk()
 	if index < 0:
 		return null
-	var barman := "The barman"
-	for r in p.retirees:
-		if StringName(str(r.get("facility", ""))) == &"tavern":
-			barman = str(r.get("name", barman))
-			break
+	var barman := _barman_name()
 	var lines: Array = []
 	for line: Dictionary in VAT_TALK_LINES[index]:
 		var l := line.duplicate()
 		l.speaker = str(l.speaker).replace("{barman}", barman)
 		lines.append(l)
-	if p.vat_door_open() and is_instance_valid(_back_door):
-		_back_door.queue_free()
+	if p.vat_door_open():
+		if is_instance_valid(_back_door):
+			_back_door.queue_free()
+		_lift_back_mask()
+	return _play_tavern_talk(lines, "Dr. Vask's machine: %d of %d parts in" % [mini(index, VaskParts.count()), VaskParts.count()])
+
+
+## The barman's name ("The barman" when nobody is hired).
+func _barman_name() -> String:
+	var r := _barman_record()
+	return str(r.get("name", "The barman")) if not r.is_empty() else "The barman"
+
+
+## The hired barman's Profile record ({} when the bar has none).
+func _barman_record() -> Dictionary:
+	for r in Profile.active.retirees:
+		if StringName(str(r.get("facility", ""))) == &"tavern":
+			return r
+	return {}
+
+
+## A retiree speaks in their own look: attaches the Profile record of the named speaker (so the portrait
+## is that retiree's species, body and class outfit, not the player's contestant).
+func _dress_lines(lines: Array) -> Array:
+	var out: Array = []
+	for line: Dictionary in lines:
+		var l := line.duplicate()
+		l.erase("look")
+		for r in Profile.active.retirees:
+			if str(r.get("name", "")) == str(l.speaker):
+				l["retiree"] = r
+				break
+		if not l.has("retiree") and str(l.speaker) != "The System AI":
+			l["look"] = "contestant"
+		out.append(l)
+	return out
+
+
+## Plays a Tavern exchange (closing the menu first); returns the dialogue.
+func _play_tavern_talk(lines: Array, goal: String) -> StoryDialogue:
 	var menu := get_tree().get_first_node_in_group("fullscreen_menu") as LotMenu
 	if menu:
 		menu.close()
 	var book := StoryBook.new()
 	book.host = "The System AI"
-	var dialogue := StoryDialogue.new().setup(book, lines, "THE HOLDING PEN", "Dr. Vask's machine: %d of %d parts in" % [mini(index, VaskParts.count()), VaskParts.count()], TAVERN_COLOR)
+	var dialogue := StoryDialogue.new().setup(book, _dress_lines(lines), "THE HOLDING PEN", goal, TAVERN_COLOR)
 	game.add_child(dialogue)
 	return dialogue
+
+
+## "This season's rumours": the barman on the season the player airs next (the title screen's pick).
+func rumour_talk() -> StoryDialogue:
+	var org := RunState.chosen_org
+	var airing := TitleScreen.chosen_airing(org)
+	var book := StoryBook.load_for(org, airing[0], airing[1])
+	var info := {}
+	if not book.is_empty():
+		info = {"title": book.title, "blurb": book.blurb, "objective": book.objective(1), "rerun": book.rerun}
+	return _play_tavern_talk(TavernTalk.rumour_lines(_barman_name(), info), "Rumours about the next show")
+
+
+## "Retirees' gossip": who is drinking in the lounge and who has found work.
+func gossip_talk() -> StoryDialogue:
+	var p := Profile.active
+	var regulars: Array = []
+	for i in p.looking_for_work():
+		var n := regulars.size()
+		regulars.append({"name": str(p.retirees[i].get("name", "?")), "bark": MetaRules.bark(&"", p.seasons + n)})
+	var staff: Array = []
+	for i in p.retirees.size():
+		var post := p.post_of(i)
+		if post != &"" and post != &"tavern":
+			staff.append({"name": str(p.retirees[i].get("name", "?")), "post": MetaRules.facility_name(post)})
+	return _play_tavern_talk(TavernTalk.gossip_lines(_barman_name(), regulars, staff, p.seasons), "Gossip from the lounge")
 
 
 func _vat_rows() -> Array:
@@ -868,11 +966,20 @@ func _open_tavern(_pc: PlayerCharacter) -> LotMenu:
 ## The dish of the season (one order, eaten by player 1's next contestant) and who is drinking here.
 func _tavern_rows() -> Array:
 	var p := Profile.active
-	var rows: Array = []
+	var rows: Array = [{"header": "TRADE", "color": TAVERN_COLOR}]
 	if p.tavern_order != "":
 		var ordered: Dictionary = MetaRules.TAVERN_MENU[StringName(p.tavern_order)]
 		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
 			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
+	for id: StringName in MetaRules.TAVERN_MENU:
+		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
+		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
+			"detail": "%s\n%s, for player 1's whole next season. One dish per season.%s" % [dish.text, MetaRules.tavern_effect(id),
+				" Needs the %s at tier %d." % [MetaRules.facility_name(&"tavern"), int(dish.tier)] if int(dish.tier) > 1 else ""],
+			"blocker": p.tavern_blocker(id),
+			"action": func() -> String:
+				return "Ordered. It will be waiting, congealing, at the start of your next season." if p.buy_tavern(id) else "No."})
+	rows.append({"header": "TALK", "color": VAT_COLOR})
 	if p.vat_talks < Profile.VAT_TALKS:
 		var handing := p.vat_talks >= 1
 		rows.append({"text": "Hand over the %s" % VaskParts.title(p.vat_talks - 1) if handing else "Ask about the STAFF ONLY door", "color": VAT_COLOR,
@@ -882,21 +989,22 @@ func _tavern_rows() -> Array:
 			"action": func() -> String:
 				barman_talk.call_deferred()
 				return ""})
-	for id: StringName in MetaRules.TAVERN_MENU:
-		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
-		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
-			"detail": "%s\n%s, for player 1's whole next season. One dish per season.%s" % [dish.text, MetaRules.tavern_effect(id),
-				" Needs the %s at tier %d." % [MetaRules.facility_name(&"tavern"), int(dish.tier)] if int(dish.tier) > 1 else ""],
-			"blocker": p.tavern_blocker(id),
-			"action": func() -> String:
-				return "Ordered. It will be waiting, congealing, at the start of your next season." if p.buy_tavern(id) else "No."})
+	rows.append({"text": "This season's rumours", "color": Color(0.8, 0.85, 1.0),
+		"detail": "What the bar says about the show you'll be playing next.",
+		"action": func() -> String:
+			rumour_talk.call_deferred()
+			return ""})
 	var idle := p.looking_for_work()
 	var regulars := PackedStringArray()
 	for n in idle.size():
 		var r: Dictionary = p.retirees[idle[n]]
 		regulars.append("%s: \"%s\"" % [r.get("name", "?"), MetaRules.bark(&"", p.seasons + n)])
-	rows.append({"text": "The regulars: %d looking for work" % idle.size(), "color": Color(1.0, 0.9, 0.6),
-		"detail": "\n".join(regulars) if not regulars.is_empty() else "Nobody. Everyone retired has a job. The barman finds this unsettling."})
+	rows.append({"text": "Retirees' gossip (%d looking for work)" % idle.size(), "color": Color(1.0, 0.9, 0.6),
+		"detail": "Who is drinking in the lounge, and who found a job.\n" + ("\n".join(regulars) if not regulars.is_empty() \
+			else "Nobody looking for work. The barman finds this unsettling."),
+		"action": func() -> String:
+			gossip_talk.call_deferred()
+			return ""})
 	return rows
 
 

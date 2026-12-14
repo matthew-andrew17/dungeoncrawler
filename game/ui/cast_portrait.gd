@@ -3,7 +3,7 @@ extends Control
 ## A cast member's little portrait (the premiere's STARRING cards and the pause menu's Cast tab): the
 ## member's "sprite" (an ActorSprite sheet, shown at rest) or a code-drawn bust named by "look"
 ## (StoryBook.PORTRAIT_LOOKS). Busts are drawn on a 48x56 canvas and scaled to the control. The
-## "contestant" look is the player's own sprite, dressed like them (species, colours, gear), when a
+## A "retiree" entry (a Profile record) is drawn as that retiree. The "contestant" look is the player's own sprite, dressed like them (species, colours, gear), when a
 ## contestant is on the floor; otherwise a drawn stand-in.
 
 const CANVAS := Vector2(48, 56)
@@ -25,6 +25,8 @@ static func create(p_member: Dictionary, p_size: Vector2, p_accent: Color) -> Ca
 	var sprite := str(p_member.get("sprite", ""))
 	if sprite != "":
 		p._tex = ActorSprite.still(StringName(sprite))
+	elif p_member.has("retiree"):
+		p._dress_as_retiree(p_member.retiree)
 	elif p.look() == "contestant":
 		p._dress_as_player()
 	return p
@@ -36,11 +38,20 @@ func _dress_as_player() -> void:
 	var pc := players[0] as PlayerCharacter if not players.is_empty() else null
 	if pc == null:
 		return
+	_dress(pc.look())
+
+
+## A retiree's own sprite (species, body, class collar and the gear they retired in), from their Profile
+## record: the barman and the lounge regulars speak as themselves.
+func _dress_as_retiree(record: Dictionary) -> void:
+	_dress(ContestantLook.for_retiree(record, GameContent.item_bases()))
+
+
+func _dress(look_now: ContestantLook) -> void:
 	var actor := ActorSprite.create(&"contestant")
 	if actor == null:
 		return
 	clip_contents = true
-	var look_now := pc.look()
 	actor.set_look(look_now)
 	actor.set_facing(Vector2.DOWN)
 	actor.play(&"idle")

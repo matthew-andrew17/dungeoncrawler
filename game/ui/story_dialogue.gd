@@ -175,6 +175,9 @@ func _show_line() -> void:
 		who = who.duplicate()
 		who.erase("sprite")
 		who["look"] = str(line.look)
+	# A retiree speaks in their own look: line.retiree is their Profile record (the barman, the regulars).
+	if line.get("retiree") is Dictionary and not (line.retiree as Dictionary).is_empty():
+		who = {"name": str(line.get("speaker", "")), "retiree": line.retiree}
 	var named := str(who.get("name", ""))
 	var on_left := story == null or named == story.host
 	var portrait_box := PanelContainer.new()
