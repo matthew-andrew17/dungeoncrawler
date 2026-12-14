@@ -26,6 +26,9 @@ var _hitbox: Hitbox
 ## the floor layer) and a cosmetic RNG (seeded from the position, never a gameplay stream).
 var fiery := false
 var _flames: FxParticles
+## Pixel flame tongues standing in the patch (drawn in the y-sorted World), and their seeds.
+var _tongues: Node2D
+var _tongue_list: Array = []
 var _smoke: FxParticles
 var _glow: Node2D
 var _fx_rng := RandomNumberGenerator.new()
@@ -98,6 +101,19 @@ func _start_fire() -> void:
 	_flames.auto_free = false
 	_smoke = FxParticles.make(layer, false, 1)
 	_smoke.auto_free = false
+	# Pixel flames, like Flame Nova's, so the burning ground sits with the painted sprites.
+	_flames.pixel = true
+	_smoke.pixel = true
+	_tongues = Node2D.new()
+	_tongues.draw.connect(_draw_tongues)
+	_tongues.global_position = global_position
+	layer.add_child(_tongues)
+	for i in offsets.size():
+		for k in clampi(int(radius * 0.35), 3, 12):
+			var a := _fx_rng.randf() * TAU
+			var d := sqrt(_fx_rng.randf()) * radius * 0.8
+			_tongue_list.append([i, Vector2.from_angle(a) * d * Vector2(1.0, SQUASH), _fx_rng.randf() * TAU,
+				_fx_rng.randf_range(0.7, 1.3), _fx_rng.randf_range(3.5, 5.5)])
 	_glow = Node2D.new()
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -116,6 +132,8 @@ func _start_fire() -> void:
 
 
 func _exit_tree() -> void:
+	if _tongues and is_instance_valid(_tongues):
+		_tongues.queue_free()
 	for fx: FxParticles in [_flames, _smoke]:
 		if fx and is_instance_valid(fx):
 			fx.auto_free = true
@@ -173,6 +191,7 @@ func _physics_process(delta: float) -> void:
 	if fiery:
 		_process_fire(delta)
 		_glow.queue_redraw()
+		_tongues.queue_redraw()
 	else:
 		_process_pool(delta)
 		# A settled pool only wobbles and bubbles: 20 redraws a second is plenty, and a crowd of puddle
@@ -218,6 +237,18 @@ func _draw_scorch() -> void:
 		draw_colored_polygon(ragged, Color(0.07, 0.04, 0.03, 0.45 * fade))
 		FastDraw.disc(self, Vector2.ZERO, radius * 0.7, Color(0.05, 0.03, 0.02, 0.35 * fade))
 		draw_set_transform(Vector2.ZERO)
+
+
+## Flame tongues standing in the fire: they flare as it catches, sway, and sink as it dies down.
+func _draw_tongues() -> void:
+	var heat := minf(1.0, _heat())
+	var fade := clampf((duration - _t) / 0.8, 0.0, 1.0)
+	var tall := (7.0 + radius * 0.2) * clampf(heat, 0.0, 1.2) * (0.5 + 0.5 * fade)
+	for tg: Array in _tongue_list:
+		var o: Vector2 = offsets[int(tg[0])]
+		var flick := 0.8 + 0.2 * sin(_t * 11.0 + float(tg[2]))
+		PixelBrush.flame(_tongues, o + (tg[1] as Vector2), float(tg[4]), tall * float(tg[3]) * flick,
+			float(tg[2]) + _t * 13.0, fade)
 
 
 ## The ember bed (additive): a soft orange heat glow that breathes, and specks of coal flickering
