@@ -1845,12 +1845,52 @@ def gh_playbook():
     return s.done()
 
 
+def pallet_rack():
+    """Loading Docks warehouse racking (the docks' skin for the desk prop): one cell of blue uprights and
+    orange beams, three levels, cartons and shrink-wrapped pallets on the shelves."""
+    s = Prop()
+    sx, sy = 7, 5
+    levels = (0, 11, 22)
+    top = 32
+    for (ix, iy) in ((-sx, -sy), (sx, -sy)):  # rear uprights
+        s.box(0.8, 0.8, top, LD["rack"], LD["rack"], LD["rack"], ox=ix, oy=iy)
+    for i, z in enumerate(levels):
+        s.box(sx, sy, 1.5, LD["plate_hi"], LD["plate"], LD["plate"], z0=z)  # deck
+        if i == 0:
+            s.box(5, 3.5, 2, LD["box"], LD["box_lo"], LD["box_lo"], z0=z + 1.5)  # pallet
+            s.box(4.5, 3, 6, LD["wrap"], LD["shutter"], LD["shutter_lo"], z0=z + 3.5)
+        elif i == 1:
+            s.box(2.5, 3, 5, LD["box"], LD["box_lo"], LD["box_lo"], z0=z + 1.5, ox=-3)
+            s.box(2.5, 3, 7, LD["box"], LD["box_lo"], LD["box_lo"], z0=z + 1.5, ox=3)
+        else:
+            s.box(3, 3, 4, LD["box"], LD["box_lo"], LD["box_lo"], z0=z + 1.5, ox=-2)
+            s.box(2, 2, 3, LD["yellow"], LD["yellow_lo"], LD["yellow_lo"], z0=z + 1.5, ox=4)
+    for (ix, iy) in ((-sx, sy), (sx, sy)):  # front uprights
+        s.box(0.8, 0.8, top, LD["rack"], LD["rack"], LD["rack"], ox=ix, oy=iy)
+    bx, by = P(s.ax, s.ay, 0, 0)
+    for z in levels[1:] + (top,):  # orange beams along the front
+        s.line([P(bx, by, -sx, sy, z), P(bx, by, sx, sy, z)], LD["rack_o"], 2)
+        s.line([P(bx, by, sx, -sy, z), P(bx, by, sx, sy, z)], LD["rack_o"], 1)
+    return s.done()
+
+
+def pallet_stack():
+    """Loading Docks: a stack of empty pallets with a wrapped load on top (the docks' end-of-row prop)."""
+    s = Prop()
+    for k in range(4):
+        s.box(6, 6, 1.5, LD["box"], LD["box_lo"], LD["box_lo"], z0=k * 2.5)
+    s.box(5, 5, 8, LD["wrap"], LD["shutter"], LD["shutter_lo"], z0=10)
+    p = s.box(5, 5, 0.5, LD["yellow"], LD["yellow"], LD["yellow"], z0=14)
+    return s.done()
+
+
 SAFE_ROOM_PROPS = {"gr_sofa": gr_sofa, "gr_vanity": gr_vanity, "gr_snacks": gr_snacks, "gr_rack": gr_rack, "gr_tv": gr_tv,
                    "gh_weapon_rack": gh_weapon_rack, "gh_dummy": gh_dummy, "gh_weights": gh_weights, "gh_bench": gh_bench,
                    "gh_target": gh_target, "gh_playbook": gh_playbook}
 
 
 PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk": desk, "desk_back": desk_back, "plant": plant, "cooler": cooler, "copier": copier, "archive_box": archive_box,
+         "pallet_rack": pallet_rack, "pallet_stack": pallet_stack,
          "dust_sheet": dust_sheet, "skull_pile": skull_pile, "candelabra": candelabra, "candles": candles,
          **SAFE_ROOM_PROPS}
 

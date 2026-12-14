@@ -36,6 +36,11 @@ const BANK_CHANCE := 0.85
 const BANK_ONE_SIDED := 0.25
 ## Chance of a plant, cooler or copier standing at the end of a bank.
 const PARTITION_PROP_CHANCE := 0.35
+## Racking rows (open_plan_banks "racking"): the longest run, the aisle between rows, and the cross aisle
+## where a row breaks.
+const RACK_RUN := 8
+const RACK_AISLE := 3
+const RACK_CROSS_AISLE := 3
 const CLUSTER_ENDS: Array[StringName] = [&"plant", &"cooler", &"copier", &"plant"]
 ## Safe-room furniture (FloorPlan.furniture, SpriteMeta.PROPS sprites): the Green Room is a TV green
 ## room, the Guild Hall a training gym. Pieces stand against the walls, clear of doors and the
@@ -523,6 +528,9 @@ func _open_plan() -> void:
 	# each column wherever they fit, a cross aisle apart. A spot too cramped for a full bank tries a
 	# shorter one; nothing else stands in the aisles.
 	var pitch_x := BANK_CUBICLES * 3 + 1 + BANK_AISLE
+	if biome.open_plan_banks == "racking":
+		_racking_rows()
+		return
 	for x0 in range(2 + _rng.randi_range(0, BANK_AISLE), _w - 4, pitch_x):
 		var y := 2
 		while y < _h - 4:
@@ -532,6 +540,41 @@ func _open_plan() -> void:
 					placed = true
 					break
 			y += 3 + BANK_AISLE if placed else 1
+
+
+## Warehouse racking (BiomeDefinition.open_plan_banks "racking", the Loading Docks): long rows of
+## shelving on a regular grid, so the open floor reads as aisles (Matt's Steam Deck note: "lacks visual
+## structure... there are no shelves"). Each row is a spine with a rack on every cell of both sides; rows
+## stand RACK_AISLE apart and break every RACK_RUN cells for a cross aisle. A row only goes where its
+## whole footprint and a ring round it is free (_bank_space), so it never closes anything off; a
+## shorter row tries where a long one won't fit.
+func _racking_rows() -> void:
+	var pitch_y := 3 + RACK_AISLE
+	for y in range(3 + _rng.randi_range(0, 1), _h - 4, pitch_y):
+		var x := 2
+		while x < _w - 4:
+			var placed := 0
+			for length in range(RACK_RUN, 2, -1):
+				if _rack_row(Vector2i(x, y), length):
+					placed = length
+					break
+			x += placed + RACK_CROSS_AISLE if placed > 0 else 1
+
+
+## One row of racking `length` cells long along `spine` (x from spine.x). False if it doesn't fit.
+func _rack_row(spine: Vector2i, length: int) -> bool:
+	for y in range(spine.y - 2, spine.y + 3):
+		for x in range(spine.x - 1, spine.x + length + 1):
+			if not _bank_space(Vector2i(x, y)):
+				return false
+	for x in range(spine.x, spine.x + length):
+		_set_cell(Vector2i(x, spine.y), WALL)
+		for side: int in [-1, 1]:
+			_furniture_rows.append({"cells": [Vector2i(x, spine.y + side)], "kinds": [&"desk"], "snug": true, "facing": Vector2i(0, side)})
+	if _rng.randf() < PARTITION_PROP_CHANCE:
+		var end := Vector2i(spine.x - 1, spine.y) if _rng.randf() < 0.5 else Vector2i(spine.x + length, spine.y)
+		_furniture_rows.append({"cells": [end], "kinds": [&"copier"], "snug": true})
+	return true
 
 
 ## One bank of `cubicles` cubicles a side: a partition spine along `spine` (x from spine.x), short
