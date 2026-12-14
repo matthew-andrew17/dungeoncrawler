@@ -9,6 +9,7 @@ const CLASS_DIR := "res://data/classes"
 const SKILL_DIR := "res://data/skills"
 const ITEM_DIR := "res://data/items/bases"
 const AFFIX_DIR := "res://data/items/affixes"
+const UNIQUE_DIR := "res://data/items/uniques"
 const AMMO_DIR := "res://data/ammo"
 const ORG_DIR := "res://data/orgs"
 const PATRON_DIR := "res://data/patrons"
@@ -41,6 +42,10 @@ static func item_bases() -> Dictionary:
 
 static func affixes() -> Dictionary:
 	return _load(AFFIX_DIR)
+
+
+static func uniques() -> Dictionary:
+	return _load(UNIQUE_DIR)
 
 
 static func ammo() -> Dictionary:

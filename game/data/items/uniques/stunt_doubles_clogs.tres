@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"stunt_doubles_clogs"
+display_name = "Stunt Double's Foam Clogs"
+base = &"foam_clogs"
+signature_id = &"kneepads"
+signature_text = "The first hit you take on each floor does nothing. Someone else always falls first."
+fixed_mods = PackedStringArray("move_speed +10%", "max_health +12")
+min_depth = 2
+orgs = Array[StringName]([])
+description = "Signed, in marker, by a man who was paid to take the fall. The marker has since run, and so has he."

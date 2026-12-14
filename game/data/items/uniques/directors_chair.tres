@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"directors_chair"
+display_name = "Director's Chair"
+base = &"folding_chair"
+signature_id = &"encore"
+signature_text = "Killing an enemy resets your dodge. Take two, take as many as you like."
+fixed_mods = PackedStringArray("damage +10%", "armor +2")
+min_depth = 3
+orgs = Array[StringName]([&"gravemark"])
+description = "Reserved seating. The name on the back has been scratched out and replaced with yours, in pen, by someone who needed you to feel included."

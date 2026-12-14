@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hosts_boom_mic"
+display_name = "The Host's Boom Mic"
+base = &"selfie_stick"
+signature_id = &"screech"
+signature_text = "Every 4th hit lets out a screech: a 0.4 s stun. Live, unrehearsed and legally inadvisable."
+fixed_mods = PackedStringArray("damage +8%", "crit_chance +0.04")
+min_depth = 2
+orgs = Array[StringName]([])
+description = "The host dropped it mid-sentence and left the building. Nobody has found the sentence. The feedback is the only thing still working."

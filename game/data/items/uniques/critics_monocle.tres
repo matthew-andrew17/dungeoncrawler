@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"critics_monocle"
+display_name = "The Critic's Foil Monocle"
+base = &"tinfoil_hat"
+signature_id = &"scrutiny"
+signature_text = "Hits on enemies that haven't noticed you deal 35% more damage. Unfavourable reviews are best delivered unannounced."
+fixed_mods = PackedStringArray("crit_chance +0.05", "intellect +3")
+min_depth = 3
+orgs = Array[StringName]([])
+description = "Squint through it and everything looks mediocre, which is accurate. Previous owner: a man who liked nothing, and was right about most of it."

@@ -101,6 +101,11 @@ func record_item(id: StringName) -> bool:
 	return first
 
 
+## True once this Celebrity unique has been found in any run.
+func has_seen_unique(id: StringName) -> bool:
+	return armory.has("unique_" + String(id))
+
+
 func has_found(id: StringName) -> bool:
 	return armory.has(String(id))
 
