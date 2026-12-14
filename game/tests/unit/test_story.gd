@@ -96,8 +96,6 @@ func test_reruns_open_with_wins_and_pay_more() -> void:
 	assert_eq(p.story_season(&"velocorp"), count, "no further than the last written season")
 	assert_eq(p.rerun_cap(&"velocorp", count), 1, "a win opens Rerun 1")
 	assert_eq(p.default_rerun(&"velocorp"), 1, "once every season is won, the career airs the hardest rerun")
-	p.series["velocorp"].victories = count + 30
-	assert_eq(p.rerun_cap(&"velocorp", 1), StoryBook.MAX_RERUN)
 	var velocorp := GameContent.org(&"velocorp")
 	var plain := Profile.new().record_season(velocorp, 5, 60, 3, 9, true)
 	var q := Profile.new()
@@ -105,6 +103,28 @@ func test_reruns_open_with_wins_and_pay_more() -> void:
 	assert_true(int(encore.residuals) > int(plain.residuals), "a rerun pays more Residuals")
 	assert_true(int(encore.fame_after) > int(plain.fame_after), "a won rerun adds Fame")
 	assert_eq(int(q.series_stats(&"velocorp").best_rerun), 2)
+
+
+
+func test_reruns_are_per_season_and_open_one_at_a_time() -> void:
+	var p := Profile.new()
+	var velocorp := GameContent.org(&"velocorp")
+	p.record_season(velocorp, 5, 60, 3, 9, true, 0, 1)
+	assert_eq(p.rerun_cap(&"velocorp", 1), 1, "winning season 1 opens its Rerun 1")
+	assert_eq(p.rerun_cap(&"velocorp", 2), 0, "season 2's reruns wait for a season 2 win")
+	p.record_season(velocorp, 5, 60, 3, 9, true, 0, 1)
+	assert_eq(p.rerun_cap(&"velocorp", 1), 1, "replaying the first airing opens nothing new")
+	p.record_season(velocorp, 5, 60, 3, 9, true, 1, 1)
+	assert_eq(p.rerun_cap(&"velocorp", 1), 2, "winning Rerun 1 opens Rerun 2")
+	p.record_season(velocorp, 2, 6, 0, 3, false, 2, 1)
+	assert_eq(p.rerun_cap(&"velocorp", 1), 2, "a loss opens nothing")
+	if StoryBook.season_count(&"velocorp") >= 2:
+		assert_eq(p.story_season(&"velocorp"), 2)
+		p.record_season(velocorp, 5, 60, 3, 9, true, 0, 2)
+		assert_eq(p.rerun_cap(&"velocorp", 2), 1)
+		assert_eq(p.rerun_cap(&"velocorp", 1), 2, "seasons keep their own reruns")
+	var back := Profile.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
+	assert_eq(back.rerun_cap(&"velocorp", 1), 2, "survives a save")
 
 
 func test_a_season_can_shoot_on_its_own_sets() -> void:

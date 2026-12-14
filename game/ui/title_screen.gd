@@ -343,9 +343,9 @@ static func airing_detail(org_id: StringName) -> String:
 			story.rerun, roundi((story.health_mult() / story.enemy_health - 1.0) * 100), roundi((story.damage_mult() / story.enemy_damage - 1.0) * 100),
 			story.rerun * StoryBook.RERUN_LEVEL, story.reward_mult()]
 	else:
-		body += "\n\nA first airing. Win it and its reruns open: same story, harder, better paid."
+		body += "\n\nA first airing. Win it and its Rerun 1 opens: same story, harder, better paid."
 	var cap := Profile.active.rerun_cap(org_id, pick[0]) if Profile.active else 0
-	return body + "\n\nReruns open for this season: %d of %d. Each win on this show opens the next one." % [cap, StoryBook.MAX_RERUN]
+	return body + "\n\nReruns open for this season: %d of %d. Win the hardest one to open the next." % [cap, StoryBook.MAX_RERUN]
 
 
 func _cycle_race(step: int) -> void:

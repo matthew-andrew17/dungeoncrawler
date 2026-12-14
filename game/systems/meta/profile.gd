@@ -126,22 +126,42 @@ func series_stats(org: StringName) -> Dictionary:
 	return series.get(String(org), {"played": 0, "victories": 0, "best_floor": 0})
 
 
-## The season of a show's storyline the next run plays: one past every season won, but no further than
-## the last written one (StoryBook); once they're all won, the last one airs as a rerun.
+## The season of a show's storyline the next run plays: one past the furthest season won, but no
+## further than the last written one (StoryBook); once they're all won, the last one airs as a rerun.
 func story_season(org: StringName) -> int:
-	return clampi(int(series_stats(org).victories) + 1, 1, maxi(1, StoryBook.season_count(org)))
+	var furthest := 0
+	var won := season_wins(org)
+	for key: String in won:
+		furthest = maxi(furthest, int(key))
+	return clampi(furthest + 1, 1, maxi(1, StoryBook.season_count(org)))
 
 
-## The hardest rerun of a season this profile may pick: one rerun per win at or past that season
-## (win season 1 once and Rerun 1 opens; win again and Rerun 2 opens), up to StoryBook.MAX_RERUN.
+## Seasons won on a show ("N" -> the hardest rerun won on it, 0 = the first airing). Careers saved
+## before reruns were tracked per season count each win as one more season, first airing only.
+func season_wins(org: StringName) -> Dictionary:
+	var s := series_stats(org)
+	var won: Variant = s.get("won", null)
+	if won is Dictionary:
+		return won
+	var out := {}
+	for n in range(1, int(s.victories) + 1):
+		out[str(n)] = 0
+	return out
+
+
+## The hardest rerun of a season this profile may pick: reruns are per season and open one at a time
+## (win the first airing and Rerun 1 opens; win Rerun 1 and Rerun 2 opens), up to StoryBook.MAX_RERUN.
 func rerun_cap(org: StringName, season: int) -> int:
-	return clampi(int(series_stats(org).victories) - season + 1, 0, StoryBook.MAX_RERUN)
+	var won := season_wins(org)
+	if not won.has(str(season)):
+		return 0
+	return mini(int(won[str(season)]) + 1, StoryBook.MAX_RERUN)
 
 
 ## The rerun the next run defaults to: a first airing of a new season, else the hardest rerun open.
 func default_rerun(org: StringName) -> int:
 	var season := story_season(org)
-	return 0 if int(series_stats(org).victories) < season else rerun_cap(org, season)
+	return rerun_cap(org, season) if season_wins(org).has(str(season)) else 0
 
 
 # --- Unlocks ------------------------------------------------------------------------------------
@@ -320,6 +340,10 @@ func record_season(org: OrgDefinition, floors: int, kills: int, achievements: in
 	s.best_floor = maxi(int(s.best_floor), floors)
 	if victory:
 		s.best_rerun = maxi(int(s.get("best_rerun", 0)), rerun)
+		var won := season_wins(org.id).duplicate()
+		var key := str(maxi(1, story_season))
+		won[key] = maxi(int(won.get(key, -1)), maxi(0, rerun))
+		s.won = won
 	series[String(org.id)] = s
 	var key_name := ""
 	if victory and grant_key(org.victory_key):
@@ -667,6 +691,13 @@ static func from_dict(data: Dictionary) -> Profile:
 		var s: Dictionary = raw_series[org]
 		p.series[str(org)] = {"played": int(s.get("played", 0)), "victories": int(s.get("victories", 0)),
 			"best_floor": int(s.get("best_floor", 0))}
+		if s.has("best_rerun"):
+			p.series[str(org)].best_rerun = int(s.best_rerun)
+		if s.get("won", null) is Dictionary:
+			var won := {}
+			for key: Variant in s.won:
+				won[str(key)] = int(s.won[key])
+			p.series[str(org)].won = won
 	for key: Variant in d.get("ledger", {}):
 		p.ledger[str(key)] = true
 	for key: Variant in d.get("unlocks", {}):
