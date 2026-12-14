@@ -809,7 +809,7 @@
 				},
 				{
 					"name": "The Ossuary Curator",
-					"role": "Keeper of the Back Stairs",
+					"role": "Keeper of the Back Stairs: catalogues whatever is left on them",
 					"sprite": "ossuary_curator",
 					"line": "The family's clockwork crypt-keeper, brass and bone. Laid down last season, and wound up again by Edmund, out of habit, on his way in."
 				},
@@ -827,7 +827,12 @@
 			},
 			"biomes": [
 				"grounds",
+				"grounds",
 				"hollowmere_manor",
+				"hollowmere_manor",
+				"hollowmere_manor",
+				"kitchens",
+				"kitchens",
 				"kitchens"
 			],
 			"finale": "Dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain.",
@@ -877,7 +882,7 @@
 					"prop": {
 						"kind": "letter",
 						"title": "Summons to the Reading of the Will",
-						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the gate. — A. Thrushwood, Thrushwood & Thrushwood.'"
+						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the gate. \u2014 A. Thrushwood, Thrushwood & Thrushwood.'"
 					},
 					"found": "Executor. She chose the one person who never signed. That isn't trust; it's revenge.",
 					"found_dialogue": [
@@ -988,7 +993,7 @@
 					"prop": {
 						"kind": "letter",
 						"title": "A Note Pinned to the Headstone",
-						"text": "'Back in five minutes. — E.H.'"
+						"text": "'Back in five minutes. \u2014 E.H.'"
 					},
 					"found": "The grave is empty. Of course it is; she was never going to stay in it.",
 					"found_dialogue": [
@@ -1264,22 +1269,7 @@
 							"text": "Invoice total exceeds the value of the house. The solicitor will inherit by attrition."
 						}
 					],
-					"cliffhanger": "Edmund says every missing relative was holding the gravy boat, and the gravy boat always goes below stairs.",
-					"boss_dialogue": [
-						{
-							"speaker": "The Ossuary Curator",
-							"text": "Wound... again... by... the... boy. Back... stairs... closed... for... cleaning. ...tick."
-						},
-						{
-							"speaker": "Edmund Hollowmere",
-							"text": "Sorry. I wound it on the way in. Twenty years of habit. It's not personal; it doesn't know how to be.",
-							"look": "intern"
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Clockwork guardian decommissioned, again. The heir has been asked to stop winding things."
-						}
-					],
+					"cliffhanger": "Every missing relative was holding the gravy boat, and the wet trail runs down the back stairs, past the Curator.",
 					"steps": [
 						{
 							"id": "edmund",
@@ -1360,7 +1350,172 @@
 					]
 				},
 				{
-					"title": "Episode 5: Below Stairs",
+					"title": "Episode 5: The Back Stairs",
+					"set": "hollowmere_manor",
+					"objective": "Follow the wet trail down the back stairs and find out who has been cataloguing the relatives.",
+					"intro": "The back stairs: the servants' way down, steep, unlit, and lined with little brass labels. The wet trail goes down them. So, it seems, did four relatives.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The back stairs. Every step has a little brass label. The wet trail goes down them, and so did four relatives."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "The Curator keeps the back stairs. He labels whatever's left on them. Coats, umbrellas, cousins.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The Ossuary Curator",
+							"text": "Item... four thousand... and... six. Relative... minor... slightly... damp. ...tick."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "A clockwork guardian is cataloguing the family. Its filing is better than mine. I resent that."
+						}
+					],
+					"npc": {
+						"label": "Edmund Hollowmere",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "He's not wicked. He's a filing system with legs. Anything on the stairs gets a label and goes in the cabinet.",
+								"look": "intern"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The heir is defending the guardian he keeps winding. I have noted the relationship."
+							}
+						],
+						"after": {
+							"key": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "The cabinet key! The Curator hangs it on the newel post so he never loses it. He's never lost it. Until now.",
+									"look": "intern"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "key",
+							"kind": "find",
+							"label": "Find the specimen cabinet key",
+							"item": "Cabinet Key",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "A small brass key, labelled 'KEY'. He labels everything. Even this."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The label is labelled. The recursion is beautiful. Do not tell him I said so."
+								}
+							]
+						},
+						{
+							"id": "cabinet",
+							"kind": "use",
+							"label": "Open the specimen cabinet",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"key"
+							],
+							"verb": "Unlock the specimen cabinet"
+						},
+						{
+							"id": "catalogue",
+							"kind": "read",
+							"label": "Read the Curator's catalogue",
+							"at": "vault",
+							"requires": [
+								"cabinet"
+							]
+						},
+						{
+							"id": "percival",
+							"kind": "talk",
+							"label": "Tell Edmund who is in the cabinet",
+							"requires": [
+								"catalogue"
+							],
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Percival's filed under P. Between 'parasol' and 'pheasant, stuffed'. He'll hate that.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Only four were catalogued, though. The rest went further down. With the gravy boat.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Four relatives recovered from the filing. The others have been misfiled. Below stairs."
+								}
+							]
+						},
+						{
+							"id": "umbrella",
+							"kind": "find",
+							"label": "Return Mr. Thrushwood's umbrella to him",
+							"item": "Umbrella, labelled",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Mr. Thrushwood",
+									"text": "My umbrella. Labelled 'UMBRELLA, SOLICITOR, ONE'. I shall be billing the house for the label."
+								}
+							]
+						}
+					],
+					"prop": {
+						"kind": "ledger",
+						"title": "The Hollowmere Collection: Catalogue",
+						"text": "Item 4,003: Coat, hunting. Item 4,004: Cousin, minor, damp. Item 4,005: Cousin, minor, damper. Item 4,006: Percival (hat missing). Item 4,007: Gravy boat. STATUS: sent below stairs for washing."
+					},
+					"found": "The relatives are filed like coats, and the gravy boat was sent below stairs to be washed.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "'Gravy boat: sent below stairs for washing.' The Curator didn't take the boat. He just filed it, and sent it down."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Get me out of this cabinet! I am NOT a 'minor cousin'. I have a SURVEYOR."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Correction: Percival had a surveyor. The surveyor is item 4,002."
+						}
+					],
+					"cliffhanger": "The gravy boat went below stairs to be washed, and something down there has been waiting twenty years for it.",
+					"boss_dialogue": [
+						{
+							"speaker": "The Ossuary Curator",
+							"text": "Wound... again... by... the... boy. Back... stairs... closed... for... cleaning. ...tick."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "Sorry. I wound it on the way in. Twenty years of habit. It's not personal; it doesn't know how to be.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Clockwork guardian decommissioned, again. The heir has been asked to stop winding things."
+						}
+					]
+				},
+				{
+					"title": "Episode 6: Below Stairs",
 					"set": "kitchens",
 					"objective": "Go down to the old kitchens, get into the scullery, and find the instructions for the gravy boat.",
 					"intro": "The kitchens, below stairs: the cold range, the copper pans, the great stone sink, ankle-deep in dishwater nobody has emptied since 1806. The scullery door is locked from the inside.",
@@ -1428,7 +1583,7 @@
 							"text": "Something in the great sink is breathing. It is wearing a hunting cap."
 						}
 					],
-					"cliffhanger": "Something in the great sink is breathing, and it's wearing Cousin Percival's hat.",
+					"cliffhanger": "Something in the great sink is breathing. The relatives it caught first are frozen in the cold store.",
 					"steps": [
 						{
 							"id": "key",
@@ -1522,7 +1677,164 @@
 					]
 				},
 				{
-					"title": "Episode 6: The Washing Up",
+					"title": "Episode 7: The Cold Store",
+					"set": "kitchens",
+					"objective": "Get into the cold store, find the cook's ledger, and bring the frozen relatives round before dawn.",
+					"intro": "The cold store, off the old kitchens: ice to the rafters, hams on hooks, and three relatives standing very still beside the butter. The gravy put them here to keep.",
+					"dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The cold store. Ice to the rafters, hams on hooks, and three relatives standing very still beside the butter."
+						},
+						{
+							"speaker": "Mr. Thrushwood",
+							"text": "Frozen relatives are billable at the attendance rate. Per relative. Per hour. They are attending."
+						},
+						{
+							"speaker": "Edmund Hollowmere",
+							"text": "Cook kept a ledger of everything in the cold store. If they're in there, she'll have written down how to get them out.",
+							"look": "intern"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The house has been storing relatives the way I store floors. Badly, and for later."
+						}
+					],
+					"npc": {
+						"label": "Edmund Hollowmere",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "The ice-house door froze shut in 1806 and nobody tried again. Cook kept the key in the flour bin. Everyone knew. Nobody checked.",
+								"look": "intern"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "Information has been available for two hundred years. It has not been acted on. This is a family tradition."
+							}
+						],
+						"after": {
+							"key": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Floury. That's the one. The door's at the back, behind the hams. Don't look the hams in the eye.",
+									"look": "intern"
+								}
+							],
+							"thaw": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Warm hands, warm pans, and somebody tell Percival his hat's gone. Then we go to the sink.",
+									"look": "intern"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "key",
+							"kind": "find",
+							"label": "Find the ice-house key in the flour bins",
+							"item": "Ice-House Key",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "The key, in a bin of flour, exactly where everyone knew it was. Nobody ever looked."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Two hundred years of flour. The key has been breaded."
+								}
+							]
+						},
+						{
+							"id": "door",
+							"kind": "use",
+							"label": "Unlock the cold store",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"key"
+							],
+							"verb": "Unlock the cold store"
+						},
+						{
+							"id": "ledger",
+							"kind": "read",
+							"label": "Read the cook's ledger",
+							"at": "vault",
+							"requires": [
+								"door"
+							]
+						},
+						{
+							"id": "thaw",
+							"kind": "talk",
+							"label": "Ask Edmund how to thaw the relatives",
+							"requires": [
+								"ledger"
+							],
+							"dialogue": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "The ledger says 'warm slowly, never in the oven'. Someone underlined 'never'. Twice.",
+									"look": "intern"
+								},
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "They'll come round by dawn if we deal with what froze them. It's in the sink, and it's hungry.",
+									"look": "intern"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Three relatives thawing. One is complaining. The complaining one is recovering fastest."
+								}
+							]
+						},
+						{
+							"id": "pan",
+							"kind": "find",
+							"label": "Find a warming pan",
+							"item": "Warming Pan",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Lady Hollowmere",
+									"text": "My mother's warming pan. Use it on the relatives. Then return it. Polished."
+								}
+							]
+						}
+					],
+					"prop": {
+						"kind": "ledger",
+						"title": "The Cook's Ledger, 1806",
+						"text": "Hams: 12. Butter: 3 firkins. Ice: plenty. Gravy: DO NOT LET IT SET. If it sets it will want feeding, and it will not want ham. Relatives (if found in here): warm slowly, NEVER in the oven."
+					},
+					"found": "The cook knew. If the gravy sets, it goes looking for something better than ham. It's in the sink, and it's set.",
+					"found_dialogue": [
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "'If it sets it will want feeding, and it will not want ham.' Two hundred years. It has set."
+						},
+						{
+							"speaker": "Cousin Percival",
+							"text": "Is there a reason I can't feel my surveyor? I mean my feet. Both. Either."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The gravy has been feeding on the family. It has better taste than I expected."
+						}
+					],
+					"cliffhanger": "The gravy has set, it's wearing Percival's hat, and dawn is an hour off. The great sink is next."
+				},
+				{
+					"title": "Episode 8: The Washing Up",
 					"set": "kitchens",
 					"objective": "Reach the great stone sink, free the missing relatives, and wash the gravy boat before dawn.",
 					"intro": "The great stone sink. Two hundred and twenty years of gravy have risen out of it, wearing Cousin Percival's hat, and the missing relatives are inside. Dawn is an hour off.",
@@ -1565,7 +1877,8 @@
 						}
 					]
 				}
-			]
+			],
+			"floors": 8
 		}
 	]
 }

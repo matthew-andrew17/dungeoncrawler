@@ -276,7 +276,7 @@
 			"season": 2,
 			"title": "Asset Recovery",
 			"blurb": "Velocorp bought every chair in the dungeon. Facilities is selling them.",
-			"premise": "Last season Velocorp bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has packed the whole of head office into crates and sent it down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you down the freight lift to the Loading Docks to get Velocorp's chairs back before the last pallet is sold.",
+			"premise": "Last season Velocorp bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has stripped head office bare and sent it all down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you into the empty head office to find out where it went, and to get Velocorp's chairs back before the last pallet is sold.",
 			"host": "Chad",
 			"cast": [
 				{
@@ -296,6 +296,12 @@
 					"role": "One of the 400 lifetime temps",
 					"look": "temp",
 					"line": "Hired by the VP of Synergy's poison pill; Velocorp now employs him forever. Knows the Docks because someone told him to stand there in 2019 and nobody said stop."
+				},
+				{
+					"name": "The VP of Synergy",
+					"role": "Dungeon Management's last executive, who won't give up his chair",
+					"sprite": "vp_of_synergy",
+					"line": "Lost the dungeon to Velocorp last season and kept one thing: his chair. Hasn't stood up since, in case Facilities takes it."
 				},
 				{
 					"name": "The Dock Master",
@@ -322,9 +328,12 @@
 				"enemy_level": 1
 			},
 			"biomes": [
+				"cubicle_farm",
+				"cubicle_farm",
 				"loading_docks",
 				"loading_docks",
 				"loading_docks",
+				"showroom",
 				"showroom",
 				"showroom"
 			],
@@ -350,31 +359,31 @@
 			"chapters": [
 				{
 					"title": "Episode 1: The Empty Office",
-					"set": "loading_docks",
-					"objective": "Take the freight lift down to the Loading Docks and find out where head office's furniture went.",
-					"intro": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: somebody crated them up and sent them down the freight lift. Go get them!",
+					"set": "cubicle_farm",
+					"objective": "Search the stripped head office and find out who took the furniture.",
+					"intro": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: head office is empty. Somebody took the lot. Find out who!",
 					"dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: somebody packed them into crates and sent them down the freight lift."
+							"text": "Great news, champ! Velocorp owns every chair in this dungeon! Bad news: head office is empty. Not a desk. Not a stapler. Find out who did this."
 						},
 						{
 							"speaker": "Temp #212",
-							"text": "Hi! I'm a temp. Lifetime contract. I've been standing on this dock since 2019. The crates went that way."
+							"text": "Hi! I'm a temp. Lifetime contract. I came in this morning and my desk was a rectangle in the carpet."
 						},
 						{
 							"speaker": "Chad",
-							"text": "A temp! Velocorp's temp! Champ, follow the crates. Temp, follow the champ."
+							"text": "A temp! Velocorp's temp! Champ, find who took the furniture. Temp, follow the champ."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Note: the freight lift is rated for furniture. It is not rated for him."
+							"text": "Head office floor area: unchanged. Head office contents: zero. I have filed this as an irregularity."
 						}
 					],
 					"prop": {
 						"kind": "memo",
 						"title": "Facilities Work Order #0001",
-						"text": "FROM: Facilities. TO: Facilities. Nobody has informed Facilities of any sale. Facilities will therefore remove all Facilities property for safekeeping. All property is Facilities property. — G."
+						"text": "FROM: Facilities. TO: Facilities. Nobody has informed Facilities of any sale. Facilities will therefore remove all Facilities property for safekeeping. All property is Facilities property. \u2014 G."
 					},
 					"found": "'All property is Facilities property'? Who is G? ...Temp says G is Gordon, and Gordon has a label maker.",
 					"found_dialogue": [
@@ -391,13 +400,205 @@
 							"text": "The label reads GORDON. Ownership of the temp is now disputed."
 						}
 					],
-					"cliffhanger": "G is Gordon from Facilities, and Gordon has a label maker."
+					"cliffhanger": "G is Gordon from Facilities. And one office upstairs still has a chair in it.",
+					"npc": {
+						"label": "Temp #212",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Temp #212",
+								"text": "They took my desk, my chair and my plant. They left the carpet dents. I'm guarding the dents.",
+								"look": "temp"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The temp is guarding an absence. It is the most productive thing on this floor."
+							}
+						],
+						"after": {
+							"keycard": [
+								{
+									"speaker": "Temp #212",
+									"text": "That's a Facilities keycard! Only Gordon has those. The supply room's at the far end. Mind the dents.",
+									"look": "temp"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "keycard",
+							"kind": "find",
+							"label": "Find a dropped Facilities keycard",
+							"item": "Facilities Keycard",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Chad",
+									"text": "A keycard on the carpet! Somebody was in a hurry, champ."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The keycard reads GORDON. So does its lanyard. So does its clip."
+								}
+							]
+						},
+						{
+							"id": "supply",
+							"kind": "use",
+							"label": "Open the supply room",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"keycard"
+							],
+							"verb": "Swipe the Facilities keycard"
+						},
+						{
+							"id": "order",
+							"kind": "read",
+							"label": "Find the work order",
+							"at": "vault",
+							"requires": [
+								"supply"
+							]
+						}
+					]
 				},
 				{
-					"title": "Episode 2: Inventory",
+					"title": "Episode 2: The Last Chair",
+					"set": "cubicle_farm",
+					"objective": "Reach the corner office and take the last chair in head office from the VP of Synergy.",
+					"intro": "Episode two! Every chair in head office is gone except one, and the VP of Synergy is sitting on it. He hasn't stood up in a week.",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "One chair left in head office, champ, and the VP of Synergy is sitting on it. He hasn't stood up in a week. Go and get it."
+						},
+						{
+							"speaker": "The VP of Synergy",
+							"text": "Possession is nine-tenths of the org chart. I am sitting on the other tenth."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "Facilities came for it four times. He's very good at sitting. It's the only thing he was ever good at."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The VP has been seated for 168 hours. I have reclassified him as furniture."
+						}
+					],
+					"npc": {
+						"label": "Temp #212",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Temp #212",
+								"text": "He drinks from the water cooler with a straw so he never has to get up. The cooler's on his desk. He took the cooler.",
+								"look": "temp"
+							}
+						],
+						"after": {
+							"badge": [
+								{
+									"speaker": "Temp #212",
+									"text": "His visitor badge! If you're wearing that, the corner office has to let you in. It's policy. He wrote the policy.",
+									"look": "temp"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "ask",
+							"kind": "talk",
+							"label": "Ask Temp #212 how to get past the VP's door",
+							"dialogue": [
+								{
+									"speaker": "Temp #212",
+									"text": "The corner office only opens for visitors. He had a badge made for 'a visitor'. He's never had one. It's in a drawer somewhere.",
+									"look": "temp"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "There are no drawers. Facilities took the drawers. Check the floor."
+								}
+							]
+						},
+						{
+							"id": "badge",
+							"kind": "find",
+							"label": "Find the VP's unused visitor badge",
+							"item": "Visitor Badge",
+							"look": "note",
+							"at": "far",
+							"requires": [
+								"ask"
+							],
+							"dialogue": [
+								{
+									"speaker": "Chad",
+									"text": "VISITOR. Laminated. Never worn. Champ, you are now the VP of Synergy's first visitor."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Badge issued 2019. Expiry: when someone visits."
+								}
+							]
+						},
+						{
+							"id": "memo",
+							"kind": "read",
+							"label": "Read the VP's out-of-office",
+							"at": "combat",
+							"requires": [
+								"badge"
+							]
+						}
+					],
+					"prop": {
+						"kind": "memo",
+						"title": "Out of Office: The VP of Synergy",
+						"text": "I am currently in the office and will remain so. I will not be standing up. Messages about the chair will be read sitting down and declined sitting down. Re: Facilities: no."
+					},
+					"found": "He's not leaving that chair, champ. Not for Facilities, not for Velocorp. Let's help him out of it.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "'I will not be standing up.' Champ, I respect it. I also own it. Let's help him out of my chair."
+						},
+						{
+							"speaker": "The VP of Synergy",
+							"text": "Synergy is when two parties agree I keep the chair."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Out-of-office sent from inside the office. I have marked it as spam."
+						}
+					],
+					"boss_dialogue": [
+						{
+							"speaker": "The VP of Synergy",
+							"text": "I... stood up. I never stand up. ...It's down the freight lift. All of it. Gordon took the lot to the Docks."
+						},
+						{
+							"speaker": "Chad",
+							"text": "The last chair is Velocorp's! And the rest went down the freight lift. Follow the crates, champ!"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "The VP has been removed from his chair. The chair has been tagged GORDON. Nobody saw Gordon tag it."
+						}
+					],
+					"cliffhanger": "Everything else went down the freight lift to the Loading Docks, labelled GORDON."
+				},
+				{
+					"title": "Episode 3: Inventory",
 					"set": "loading_docks",
 					"objective": "Search the Docks' crate aisles and find Gordon's inventory.",
-					"intro": "Episode two! Gordon wrote down every single thing he took. Find the list, champ. Then we know what to take back.",
+					"intro": "Down the freight lift! Gordon wrote down every single thing he took. Find the list, champ. Then we know what to take back.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -436,13 +637,145 @@
 							"text": "Champ. The last column says SALE PRICE. Gordon isn't keeping the furniture. He's SELLING it."
 						}
 					],
-					"cliffhanger": "Gordon isn't keeping the furniture. He's selling it."
+					"cliffhanger": "Gordon isn't keeping the furniture. He's selling it, and one pallet is marked FRAGILE: CHAD'S."
 				},
 				{
-					"title": "Episode 3: The Last Pallet",
+					"title": "Episode 4: Goods Out",
+					"set": "loading_docks",
+					"objective": "Follow the pallet labels through Goods Out and find where Chad's chair was sent.",
+					"intro": "Episode four! Somebody's been relabelling the pallets. Follow the labels, champ, and find out where my chair went.",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "My chair has a pallet, champ. FRAGILE: CHAD'S. Somebody's been relabelling everything down here. Follow the labels."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "That was me. Gordon gave me a label maker to stay busy. I've been busy since Tuesday.",
+							"look": "temp"
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities did not authorise the temp to label things. Facilities labels things."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Every crate on this floor now carries four labels. None of them agree. I approve of the confusion."
+						}
+					],
+					"npc": {
+						"label": "Temp #212",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Temp #212",
+								"text": "I can tell you where Chad's pallet went. I'd need my scanner. I put it down to label it.",
+								"look": "temp"
+							}
+						],
+						"after": {
+							"scanner": [
+								{
+									"speaker": "Temp #212",
+									"text": "My scanner! It beeps when you're near the right one. It beeps when you're near the wrong one too, but louder.",
+									"look": "temp"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "scanner",
+							"kind": "find",
+							"label": "Find Temp #212's barcode scanner",
+							"item": "Barcode Scanner",
+							"look": "note",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Chad",
+									"text": "A scanner! Point it at things, champ. That's all scanners are."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The scanner's last reading: 'TEMP, ONE, CHEERFUL'. It has scanned the temp 411 times."
+								}
+							]
+						},
+						{
+							"id": "scan",
+							"kind": "talk",
+							"label": "Bring the scanner back to Temp #212",
+							"requires": [
+								"scanner"
+							],
+							"dialogue": [
+								{
+									"speaker": "Temp #212",
+									"text": "Beep. Beep. There! Chad's pallet went out on the last load. It's on the freight scale, waiting to go down.",
+									"look": "temp"
+								},
+								{
+									"speaker": "Temp #212",
+									"text": "The pallet labels are in the goods-out office. The paperwork always says where things really go.",
+									"look": "temp"
+								}
+							]
+						},
+						{
+							"id": "label",
+							"kind": "read",
+							"label": "Find the label on Chad's pallet",
+							"at": "combat",
+							"requires": [
+								"scan"
+							]
+						},
+						{
+							"id": "beanbag",
+							"kind": "find",
+							"label": "Rescue the beanbag",
+							"item": "Beanbag (unauthorised)",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Temp #212",
+									"text": "My beanbag! You found my beanbag! It's not for sale. It was never for sale.",
+									"look": "temp"
+								}
+							]
+						}
+					],
+					"prop": {
+						"kind": "slide",
+						"title": "Pallet Label (scanned 14 times)",
+						"text": "CONTENTS: Chair, executive, Chad's (1). DESTINATION: SHOWROOM. SALE: LOT 1. RESERVE PRICE: ONE DUNGEON. FRAGILE: CHAD'S. FRAGILE: GORDON'S. THIS WAY UP. NO, THIS WAY."
+					},
+					"found": "Lot one! My chair is LOT ONE! And the reserve price is a whole dungeon. Gordon thinks big.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "My chair is Lot One, champ! Reserve price: one dungeon. Gordon is pricing MY chair at a whole dungeon."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "It's a very good chair. I've never sat in it. I'm not allowed.",
+							"look": "temp"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Correction: the dungeon is not his to sell. It is barely mine."
+						}
+					],
+					"cliffhanger": "Chad's chair is on the freight scale, and the Dock Master signs for everything that leaves."
+				},
+				{
+					"title": "Episode 5: The Last Pallet",
 					"set": "loading_docks",
 					"objective": "Reach the freight scale at the end of the Docks and find the shipping manifest before the last pallet goes down.",
-					"intro": "Episode three! The last pallet is on the freight scale right now, and the Dock Master signs for everything that leaves. Stop that pallet!",
+					"intro": "Episode five! The last pallet is on the freight scale right now, and the Dock Master signs for everything that leaves. Stop that pallet!",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -494,10 +827,10 @@
 					]
 				},
 				{
-					"title": "Episode 4: Follow the Arrows",
+					"title": "Episode 6: Follow the Arrows",
 					"set": "showroom",
 					"objective": "Follow the arrows through the Showroom's model rooms and find the liquidation sale's price list.",
-					"intro": "Episode four! The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
+					"intro": "Episode six! The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -519,7 +852,7 @@
 					"prop": {
 						"kind": "memo",
 						"title": "Liquidation Sale: Price List",
-						"text": "Executive chair, one owner, still warm: 4 gold. Chair, swivel, ordinary: 1 silver. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. — Facilities."
+						"text": "Executive chair, one owner, still warm: 4 gold. Chair, swivel, ordinary: 1 silver. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. \u2014 Facilities."
 					},
 					"found": "FOUR GOLD? That chair cost me the dungeon! The furniture! Same thing! ...One thing isn't on the list: the Big Chair.",
 					"found_dialogue": [
@@ -536,10 +869,136 @@
 							"text": "One thing isn't on the list: the Big Chair. Gordon is sitting in it, in the self-serve warehouse."
 						}
 					],
-					"cliffhanger": "Gordon is sitting in the Big Chair, in the self-serve warehouse."
+					"cliffhanger": "The boardroom table is still in its box, and Gordon is putting it together."
 				},
 				{
-					"title": "Episode 5: Self-Serve",
+					"title": "Episode 7: Some Assembly Required",
+					"set": "showroom",
+					"objective": "Get through the flat-pack aisles and find the boardroom table's assembly instructions before Gordon does.",
+					"intro": "Episode seven! Gordon's got the boardroom table in a box, and he can't build it without the instructions. Get to them first, champ!",
+					"dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "Gordon has the boardroom table in a flat-pack box, champ. No instructions, no table. Find them first!"
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities has assembled four thousand desks. Facilities does not need instructions."
+						},
+						{
+							"speaker": "Temp #212",
+							"text": "He's had it upside down since Tuesday. There's a step one and he skipped it.",
+							"look": "temp"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Monsters are queuing for Velocorp's desks in aisle nine. One is wearing Chad's lanyard. It suits him."
+						}
+					],
+					"npc": {
+						"label": "Temp #212",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Temp #212",
+								"text": "Every box in this warehouse comes with a little hex key. Gordon's took his. Find another one and you can open the instructions cabinet.",
+								"look": "temp"
+							}
+						],
+						"after": {
+							"hexkey": [
+								{
+									"speaker": "Temp #212",
+									"text": "A hex key! It's the right size for everything and nothing. That's the magic of it.",
+									"look": "temp"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "hexkey",
+							"kind": "find",
+							"label": "Find a spare hex key",
+							"item": "Hex Key",
+							"look": "key",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Chad",
+									"text": "A little bent metal thing! Champ, this unlocks EVERYTHING in here."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "It unlocks one cabinet. It will also be found in your pocket for the rest of your life."
+								}
+							]
+						},
+						{
+							"id": "cabinet",
+							"kind": "use",
+							"label": "Open the instructions cabinet",
+							"lock": true,
+							"look": "lock",
+							"at": "vault",
+							"requires": [
+								"hexkey"
+							],
+							"verb": "Turn the hex key"
+						},
+						{
+							"id": "manual",
+							"kind": "read",
+							"label": "Take the boardroom table's instructions",
+							"at": "vault",
+							"requires": [
+								"cabinet"
+							]
+						},
+						{
+							"id": "lanyard",
+							"kind": "find",
+							"label": "Get Chad's lanyard back",
+							"item": "Chad's Lanyard",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Chad",
+									"text": "My LANYARD! Champ, that lanyard has opened doors on six floors. Some of them were doors."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The lanyard has been returned. The monster that wore it has been informed it is no longer an executive."
+								}
+							]
+						}
+					],
+					"prop": {
+						"kind": "slide",
+						"title": "Assembly Instructions: Boardroom Table",
+						"text": "Some assembly required. Step 1: find Gordon. Step 2: ask Gordon for the table. Step 3: Gordon says no. Step 4: see step 1. Parts: legs (4), top (1), authority (sold separately)."
+					},
+					"found": "Step one: find Gordon. Champ, the instructions want what I want. That's synergy.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "'Step one: find Gordon.' Champ, even the INSTRUCTIONS want Gordon. That's synergy."
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities is in the self-serve warehouse. Facilities is not taking visitors."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Authority: sold separately. I checked. It is out of stock."
+						}
+					],
+					"cliffhanger": "Gordon is in the self-serve warehouse on a reach truck, with the Big Chair on its forks."
+				},
+				{
+					"title": "Episode 8: Self-Serve",
 					"set": "showroom",
 					"objective": "Get through the self-serve warehouse to Gordon and take back the Big Chair.",
 					"intro": "The finale! Gordon is in the self-serve warehouse on a reach truck, with the boardroom table on its forks. Get my chair back, champ!",
@@ -568,7 +1027,8 @@
 					},
 					"found": "He sold it all to HIMSELF? For one gold? ...That's a great deal. Take it off him anyway."
 				}
-			]
+			],
+			"floors": 8
 		}
 	]
 }

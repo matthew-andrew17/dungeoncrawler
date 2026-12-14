@@ -67,7 +67,7 @@ static func create(p_seed: int, org: OrgDefinition, p_story_season: int = 1, p_s
 	run.org_id = org.id
 	run.story_season = maxi(1, p_story_season)
 	run.story_rerun = maxi(0, p_story_rerun)
-	run.season_floors = org.season_floors
+	run.season_floors = StoryBook.load_for(org.id, run.story_season, run.story_rerun).floors(org)
 	run.default_bailouts = org.bailouts
 	for key in STAT_KEYS:
 		run.stats[key] = 0

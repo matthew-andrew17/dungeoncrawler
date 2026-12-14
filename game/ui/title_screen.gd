@@ -437,7 +437,7 @@ func _info_continue() -> void:
 func _info_new() -> void:
 	var org := GameContent.org(RunState.chosen_org)
 	var body := "THIS SEASON: %s, %d floors.\n\"%s\"\n\nYou start with your species' weapon (a folding chair, for humans) and nothing else. Class comes at the Casting Call as the first floor opens; skills come from level-ups and the Green Room concierge." % [
-		org.display_name, org.season_floors, org.tagline]
+		org.display_name, airing_floors(org), org.tagline]
 	if _saved:
 		body += "\n\nStarting over replaces your saved season."
 	_show_info("NEW SEASON", body)
@@ -461,6 +461,12 @@ func _info_race() -> void:
 		return
 	_show_info("SPECIES: %s" % race.display_name.to_upper(), "%s\n\n%s\n\nMIG %d  AGI %d  INT %d  VIT %d  CHA %d\n\nClick or D: next.  Right-click or A: previous. Applies to new seasons." % [
 		race.description, race.passive_text, race.might, race.agility, race.intellect, race.vitality, race.charisma] + _locked_note(&"race"))
+
+
+## How many floors the chosen airing of a show runs (a season can set its own length).
+static func airing_floors(org: OrgDefinition) -> int:
+	var pick := chosen_airing(org.id)
+	return StoryBook.load_for(org.id, int(pick[0]), int(pick[1])).floors(org)
 
 
 ## What the show-runner changes, in plain numbers.

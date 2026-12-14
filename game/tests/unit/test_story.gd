@@ -8,7 +8,7 @@ func test_every_story_file_is_valid() -> void:
 	for book in books:
 		var org := GameContent.org(book.org)
 		assert_eq(org.id, book.org, "story %s names a real org" % book.org)
-		var errors := book.validate(org.season_floors, org)
+		var errors := book.validate(book.floors(org), org)
 		assert_true(errors.is_empty(), "%s" % errors)
 
 
@@ -326,3 +326,22 @@ func test_every_set_ends_with_its_boss_and_has_one_guild_hall() -> void:
 		for b: BiomeDefinition in org.biomes:
 			assert_true(bosses.has(b.boss.id), "%s: %s's boss (%s) appears" % [org.id, b.id, b.boss.id])
 		assert_eq(guilds.size(), org.biomes.size(), "%s: a Guild Hall in every set %s" % [org.id, guilds])
+
+
+func test_seasons_can_run_their_own_length() -> void:
+	# Steam Deck playtest (2026-12-14): both Season 2s run 8 floors over three sets; Season 1s keep theirs.
+	for id: StringName in [&"velocorp", &"gravemark"]:
+		var org := GameContent.org(id)
+		assert_eq(StoryBook.load_for(id, 1).floors(org), org.season_floors, "%s season 1 keeps the show's length" % id)
+		var s2 := StoryBook.load_for(id, 2)
+		assert_eq(s2.floors(org), 8, "%s season 2 runs 8 floors" % id)
+		assert_eq(RunState.create(7, org, 2).season_floors, 8, "a Season 2 run knows its length")
+		var sets := {}
+		for d in range(1, 9):
+			var here := s2.biome_for(org, d)
+			sets[here.id] = true
+			if s2.is_boss_floor(org, d):
+				assert_true(s2.has_chapter(d), "%s floor %d has a chapter" % [id, d])
+		assert_eq(sets.size(), 3, "%s season 2 shoots on three sets" % id)
+		assert_true(s2.is_boss_floor(org, 8), "%s season 2's finale has a boss" % id)
+		assert_false(s2.is_boss_floor(org, 6) if id == &"velocorp" else false, "a set's middle floor has no boss")

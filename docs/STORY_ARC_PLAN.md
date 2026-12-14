@@ -1,6 +1,6 @@
 # Story planning and the System AI's long arc (plan for review)
 
-Status: **proposal**, from the Steam Deck playtest notes of 2026-12-13. Nothing here is built yet. Matt's notes:
+Status: **approved by Matt 2026-12-14**, with the additions in Part 3. Part 1 is in use (the Season 2 outlines in [seasons/](seasons/)); Part 2 is not built yet. Matt's notes:
 - "Stories need to be planned out carefully prior to implementation."
 - "System AI should have more variable personality somehow, pursuant to its own aims of 'burn it all down',
   gradually revealed over the long course of the game."
@@ -81,6 +81,37 @@ the roguelike.
 2. Stage 1-2 lines (about 40) and the Incident Reports tab (5 memos).
 3. Item margin notes and the stamp lines.
 4. Stages 3-4 with the campaign Prologue.
+
+## Part 3. Matt's additions (2026-12-14)
+
+### Storytelling devices on every floor
+"Use appropriate storytelling devices, such as findable and interactive NPCs within the level, or findable
+items." Every new chapter gets, where it fits the show's pace:
+- an **NPC on the floor** you can talk to (`npc`, with `after` lines that react to each step), and
+- **findable items** that move the plot (`steps`: find / use / talk / read), plus one optional side find
+  that pays off in a line of dialogue.
+Velocorp now uses these too (Temp #212 on the floor, a keycard, a badge, a scanner, a hex key), kept
+short so the show stays fast. The outlines' floor tables list each floor's NPC and items.
+
+### Swapping between RPG and roguelike
+The campaign (persistent character, *Last Call*) and the seasons (roguelike runs) stay separate modes,
+each with its own save (decided 2026-12-13), but the player can **move between them freely**: leave the
+campaign at any Continuity Pod and you're on the Lot; the Vat (or the title screen, once found) takes
+you back to where you left off. Nothing in a season is spent or lost by playing the campaign, and the
+reverse.
+
+### Secrets hidden in seasons
+Some things for the campaign are hidden in **specific seasons and reruns**, so the roguelike feeds the
+RPG without being required:
+- Each season (and some reruns) hides one **Continuity secret**: a code on a prop, a locked side room
+  (`lock` at the vault) or a cracked wall that only opens on that airing. Finding it records it on the
+  Profile, like the Vat parts (`VaskParts`).
+- In the campaign, each secret opens something: a shortcut, a Pod, a keepsake item, a line from the
+  System AI's Incident Reports, or a side quest.
+- The first ones: Velocorp S2 Rerun 1 (the VP of Synergy's chair has a Board access code taped under
+  it, which opens the Board's tower stairs in Act 3) and Gravemark S2 (the Curator's catalogue lists
+  "Item 1: the Dungeon's founding charter, copy, misfiled", a clue for Act 3).
+- The System AI is the one leaving them (Part 2, stage 2+): it is building its case against the Board.
 
 ## Questions for Matt
 1. Are the stage triggers about right, or should the reveal be slower (e.g. stage 1 after 5 seasons)?

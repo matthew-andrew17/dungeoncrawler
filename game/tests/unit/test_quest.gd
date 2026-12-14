@@ -46,7 +46,7 @@ func test_hollowmere_floors_place_every_step_reachably() -> void:
 	var locked := 0
 	for season in [1, 2]:
 		var story := StoryBook.load_for(org.id, season)
-		for depth in range(1, org.season_floors + 1):
+		for depth in range(1, story.floors(org) + 1):
 			var steps := story.steps(depth)
 			if steps.is_empty():
 				continue
