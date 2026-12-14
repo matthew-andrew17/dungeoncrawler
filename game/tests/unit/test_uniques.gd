@@ -31,7 +31,9 @@ func test_legendary_can_upgrade_into_an_available_unique() -> void:
 	assert_true(u.signature_text() != "")
 	for m in def.fixed_mods:
 		assert_true(u.mods.has(m), "fixed mod %s present" % m)
-	assert_eq(u.mods.size(), GameContent.item_bases()[def.base].implicits.size() + def.fixed_mods.size() + 2, "implicits, fixed mods, two affixes")
+	var floor_size: int = GameContent.item_bases()[def.base].implicits.size() + def.fixed_mods.size() + 2
+	# Two affixes, each of which may carry a drawback line.
+	assert_true(u.mods.size() >= floor_size and u.mods.size() <= floor_size + 2, "implicits, fixed mods, two affixes (+drawbacks)")
 	assert_true(u.sell_value() > Item.new().sell_value())
 
 

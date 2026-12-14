@@ -101,7 +101,7 @@ static func grant_unique(player: PlayerCharacter, id: StringName) -> void:
 		return
 	var rng := Rng.stream(&"debug_items")
 	var item := LootRoller.roll(rng, 12, GameContent.item_bases().values(), GameContent.affixes().values(),
-		[], 0.0, Item.Rarity.LEGENDARY, [], [def], 1.0)
+		[], 0.0, Item.Rarity.LEGENDARY, [], &"", [def], 1.0)
 	if item == null or item.unique != id:
 		push_warning("--unique: could not roll %s" % id)
 		return
