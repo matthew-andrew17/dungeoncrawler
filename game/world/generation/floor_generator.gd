@@ -66,6 +66,16 @@ const WILDS_PONDS_PER_100 := 0.9
 const HUT_SIZES: Array[Vector2i] = [Vector2i(4, 3), Vector2i(5, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(3, 4)]
 ## Dungeon rooms (_roughen_rooms): chance per corner of a shaped cut (up to this many cells), per
 ## side of the wall stepping in, and per side of an alcove.
+# Rivers (BiomeDefinition.rivers): channel width, how often it bends, room around protected rooms,
+# bridge spacing and count.
+const RIVER_WIDTH := 2
+const RIVER_BEND := 0.22
+const RIVER_MARGIN := 2
+const RIVER_TRIES := 14
+const RIVER_BRIDGE_GAP := 7
+const RIVER_BRIDGES_MIN := 2
+const RIVER_BRIDGES_MAX := 4
+const PIT := 126
 const ROUGH_CORNER_CHANCE := 0.8
 const ROUGH_CORNER_MAX := 3
 ## Largest rounded corner (radius in cells).
@@ -166,6 +176,7 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 		_erode_caverns()
 	elif biome.layout_style == "wilds":
 		_grow_wilds()
+	_run_rivers()
 	_wrap_walls()
 	_add_green_room_doors()
 	_gate_boss_arena()
@@ -1102,6 +1113,170 @@ func _carve_line(from: Vector2i, to: Vector2i) -> void:
 		if c == to:
 			break
 		c += step
+
+
+
+# --- Rivers ---
+
+## The Sewers' rivers: a RIVER_WIDTH channel of pit cells from one edge of the map to the other,
+## bending as it goes, with a floor walkway on each bank (so the banks link everything on that side)
+## and bridges where the old routes crossed it, at least RIVER_BRIDGES_MIN. Protected rooms (start,
+## stairs/boss, vault, Green Room, guild) are never touched; if no line misses them, there is no river.
+## Own RNG stream, so other sets' floors are unchanged.
+func _run_rivers() -> void:
+	if biome.rivers <= 0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:river" % _rng.seed)
+	for n in biome.rivers:
+		for attempt in RIVER_TRIES:
+			if _try_river(rng):
+				break
+
+
+func _try_river(rng: RandomNumberGenerator) -> bool:
+	var along_x := rng.randf() < 0.5
+	var length := _w if along_x else _h
+	var span := _h if along_x else _w
+	if span < RIVER_WIDTH + 10 or length < 12:
+		return false
+	var at := func(u: int, v: int) -> Vector2i:
+		return Vector2i(u, v) if along_x else Vector2i(v, u)
+	var guard := {}
+	for room: Dictionary in _plan.rooms:
+		if room.role == "combat":
+			continue
+		var r: Rect2i = (room.rect as Rect2i).grow(RIVER_MARGIN)
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				guard[Vector2i(x, y)] = true
+	for c: Vector2i in [_plan.start_cell, _plan.stairs_cell, _plan.terminal_cell, _plan.guild_cell]:
+		for dy in range(-RIVER_MARGIN, RIVER_MARGIN + 1):
+			for dx in range(-RIVER_MARGIN, RIVER_MARGIN + 1):
+				guard[c + Vector2i(dx, dy)] = true
+	# The course: v (the channel's first row) for each u along the flow.
+	var lo := 3
+	var hi := span - RIVER_WIDTH - 4
+	var v := rng.randi_range(lo + 2, hi - 2)
+	var course := PackedInt32Array()
+	for u in length:
+		if u > 0 and rng.randf() < RIVER_BEND:
+			v = clampi(v + (1 if rng.randf() < 0.5 else -1), lo, hi)
+		course.append(v)
+	# Reject a course through a protected room (with its margin).
+	for u in range(1, length - 1):
+		for k in range(-1, RIVER_WIDTH + 1):
+			if guard.has(at.call(u, course[u] + k)):
+				return false
+	var before := _cells.duplicate()
+	# Where the old floor crossed (walkable on both banks before): bridge candidates.
+	var crossings: Array[int] = []
+	for u in range(2, length - 3):
+		var near := _walkable_byte(_cell_at(at.call(u, course[u] - 1)))
+		var far := _walkable_byte(_cell_at(at.call(u, course[u] + RIVER_WIDTH)))
+		if near and far and course[u] == course[u + 1]:
+			crossings.append(u)
+	for u in range(1, length - 1):
+		for k in RIVER_WIDTH:
+			_set_cell(at.call(u, course[u] + k), PIT)
+		for k: int in [-1, RIVER_WIDTH]:
+			var bank: Vector2i = at.call(u, course[u] + k)
+			if _cell_at(bank) != PIT:
+				_set_cell(bank, FLOOR)
+	# A bend leaves a one-cell kink: fill the corner on each bank so the walkway stays edge-connected.
+	for u in range(2, length - 1):
+		if course[u] != course[u - 1]:
+			var top := mini(course[u], course[u - 1]) - 1
+			var bottom := maxi(course[u], course[u - 1]) + RIVER_WIDTH
+			for c: Vector2i in [at.call(u, top), at.call(u - 1, top), at.call(u, bottom), at.call(u - 1, bottom)]:
+				if _cell_at(c) != PIT:
+					_set_cell(c, FLOOR)
+	# Bridges: the middle of each run of crossings, spaced out; then even gaps up to the minimum.
+	var picks: Array[int] = []
+	var run: Array[int] = []
+	for i in crossings.size() + 1:
+		if i < crossings.size() and (run.is_empty() or crossings[i] == run[-1] + 1):
+			run.append(crossings[i])
+			continue
+		if not run.is_empty():
+			picks.append(run[run.size() / 2])
+		run.clear()
+		if i < crossings.size():
+			run.append(crossings[i])
+	var bridges: Array[int] = []
+	for u in picks:
+		if _far_from(u, bridges, RIVER_BRIDGE_GAP) and bridges.size() < RIVER_BRIDGES_MAX:
+			bridges.append(u)
+	var step := 1
+	while bridges.size() < RIVER_BRIDGES_MIN and step < length:
+		for i in RIVER_BRIDGES_MIN:
+			var u := clampi(roundi(length * (i + 1) / float(RIVER_BRIDGES_MIN + 1)) + (step / 2) * (1 if step % 2 == 0 else -1), length / 5, length * 4 / 5)
+			if bridges.size() < RIVER_BRIDGES_MIN and course[u] == course[u + 1] and _far_from(u, bridges, RIVER_BRIDGE_GAP):
+				bridges.append(u)
+		step += 1
+	var built: Array[Dictionary] = []
+	for u in bridges:
+		var deck: Array[Vector2i] = []
+		for du in 2:
+			for k in RIVER_WIDTH:
+				var c: Vector2i = at.call(u + du, course[u] + k)
+				_set_cell(c, FLOOR)
+				_occupied[c] = true
+				deck.append(c)
+		built.append({"cells": deck, "across": Vector2i(0, 1) if along_x else Vector2i(1, 0)})
+	# Every room must still be reachable, and the river mustn't sit on a room's markers.
+	if not _river_keeps_rooms_linked():
+		_cells = before
+		for b in built:
+			for c: Vector2i in b.cells:
+				_occupied.erase(c)
+		return false
+	for markers: Dictionary in _markers:
+		for kind: String in markers:
+			var kept: Array = []
+			for c: Vector2i in markers[kind]:
+				if _cell_at(c) != PIT:
+					kept.append(c)
+			markers[kind] = kept
+	_plan.bridges.append_array(built)
+	var water: Array[Vector2i] = []
+	for u in range(1, length - 1):
+		for k in RIVER_WIDTH:
+			var c: Vector2i = at.call(u, course[u] + k)
+			if _cell_at(c) == PIT:
+				water.append(c)
+	_plan.rivers.append({"cells": water, "flow": Vector2i(1, 0) if along_x else Vector2i(0, 1)})
+	return true
+
+
+func _far_from(u: int, others: Array[int], gap: int) -> bool:
+	for o in others:
+		if absi(o - u) < gap:
+			return false
+	return true
+
+
+func _walkable_byte(v: int) -> bool:
+	return v != VOID and v != WALL and v != PIT and v != "O".unicode_at(0) and v != "#".unicode_at(0)
+
+
+## Flood from the start over open cells: every room centre's room keeps at least one reachable cell.
+func _river_keeps_rooms_linked() -> bool:
+	var seen := {_plan.start_cell: true}
+	var stack: Array[Vector2i] = [_plan.start_cell]
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := c + d
+			if not seen.has(n) and _walkable_byte(_cell_at(n)):
+				seen[n] = true
+				stack.append(n)
+	for y in _h:
+		for x in _w:
+			var c := Vector2i(x, y)
+			if _walkable_byte(_cell_at(c)) and not seen.has(c):
+				return false
+	return true
 
 
 func _wrap_walls() -> void:
