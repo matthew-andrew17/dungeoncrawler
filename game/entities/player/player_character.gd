@@ -188,6 +188,8 @@ var _dash_spec: DamageSpec
 ## skill id -> {"time": left, "heal_rate": hp/s, "acc": fractional hp}.
 ## Unopened loot boxes (LootBox tiers), opened at the Green Room terminal.
 var boxes: Array[int] = []
+## Why each box was awarded (same order as boxes; "" when unknown), shown when it's opened.
+var box_reasons: Array[String] = []
 var hype := HypeMeter.new()
 ## Sponsoring patron id (PatronDefinition) or &"" and favour points with them.
 var patron: StringName = &""
@@ -545,6 +547,9 @@ func load_record(record: Dictionary) -> void:
 	if not stored.is_empty():
 		build = CharacterBuild.from_dict(stored)
 	boxes.assign(Array(record.get("boxes", [])))
+	box_reasons.clear()
+	for reason: Variant in record.get("box_reasons", []):
+		box_reasons.append(str(reason))
 	hype.value = float(record.get("hype", 0.0))
 	patron = StringName(String(record.get("patron", ""))) if Features.SPONSORS else &""
 	favour = int(record.get("favour", 0))
@@ -570,6 +575,7 @@ func save_record(record: Dictionary) -> void:
 	record.health = float(health.current) / float(health.max_health)
 	record.build = build.to_dict()
 	record.boxes = boxes.duplicate()
+	record.box_reasons = box_reasons.duplicate()
 	record.hype = hype.value
 	record.patron = String(patron)
 	record.favour = favour
@@ -1134,8 +1140,12 @@ func _try_skill(slot: int) -> bool:
 	_pay(def)
 	match def.delivery:
 		&"strike":
+			var radius := float(p.radius)
+			if float(p.reach) <= 0.0:
+				# A spin (Cleave) is centred on you and reaches at least as far as your weapon's own stroke.
+				radius = maxf(radius, weapon_stroke())
 			var step := {"damage": float(p.damage), "windup": p.windup, "active": p.active, "recovery": p.recovery,
-				"reach": p.reach, "radius": p.radius, "lunge": float(p.get("lunge", 0.0))}
+				"reach": p.reach, "radius": radius, "lunge": float(p.get("lunge", 0.0))}
 			_start_attack(def, p, [step], 0, false)
 		&"dash":
 			_start_dash(def, p)
@@ -1648,6 +1658,18 @@ func _ease_out(x: float) -> float:
 	return 1.0 - pow(1.0 - clampf(x, 0.0, 1.0), 3.0)
 
 
+## How far the basic attack's longest step reaches from your centre (reach + hit radius).
+func weapon_stroke() -> float:
+	var best := 0.0
+	var basic := basic_def()
+	if basic == null:
+		return best
+	for step: Variant in basic.params_at(build.basic_rank).get("combo", []):
+		if step is Dictionary:
+			best = maxf(best, float(step.get("reach", 0.0)) + float(step.get("radius", 0.0)))
+	return best
+
+
 ## True on the step of a combo that hits all around (Longsword rank 3: no reach).
 func _is_spin_step() -> bool:
 	return state == State.ATTACK and _combo_index < _combo.size() and float(_combo[_combo_index].get("reach", 1.0)) <= 0.0
@@ -1853,3 +1875,15 @@ func _draw_aim_guide() -> void:
 	if p.has("lure"):
 		# Throw Rock: who will hear it.
 		FastDraw.ring(_aim_guide, target, float(p.lure), Color(col, 0.4), 1.0)
+
+
+## Why the box at index i was awarded ("" when nobody wrote it down).
+func box_reason(i: int) -> String:
+	return box_reasons[i] if i >= 0 and i < box_reasons.size() else ""
+
+
+## Takes the box at index i off the pile (and its reason with it).
+func take_box(i: int) -> void:
+	boxes.remove_at(i)
+	if i < box_reasons.size():
+		box_reasons.remove_at(i)

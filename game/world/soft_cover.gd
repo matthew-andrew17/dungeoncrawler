@@ -3,6 +3,7 @@ extends Node2D
 ## Tall grass on an outdoor floor (FloorPlan.cover): drawn once on the floor-decal layer, blocks the
 ## fog's line of sight (FogOfWar.add_soft_cover) and, from afar, enemy sight (a Layers.COVER body that
 ## nothing walks into: EnemyBase.can_see only adds it to the ray mask beyond COVER_SEE_RANGE).
+## Not top_level: that would draw it over every actor (Matt saw grass over the player).
 
 var cells: Array[Vector2i] = []
 var map: ArenaMap
@@ -14,7 +15,6 @@ func setup(p_cells: Array[Vector2i], p_map: ArenaMap, grass: Color) -> SoftCover
 	map = p_map
 	base_color = grass
 	name = "SoftCover"
-	top_level = true
 	return self
 
 

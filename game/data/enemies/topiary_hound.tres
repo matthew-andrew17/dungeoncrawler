@@ -6,12 +6,12 @@
 script = ExtResource("1_def")
 id = &"topiary_hound"
 display_name = "Topiary Hound"
-description = "A yew hedge clipped into the shape of a hound by a groundskeeper with too much time. Rustles before it lunges. Shears and fire both work. It is, after all, a hedge."
+description = "A yew hedge clipped into the shape of a hound by a groundskeeper with too much time. Rustles before it lunges. Shears and fire both work. It is, after all, a hedge. In good light it holds still while you watch it. Turn your back and it does not."
 color = Color(0.24, 0.42, 0.24, 1)
 sprite = &"topiary_hound"
 body_radius = 6.0
 max_health = 30.0
-move_speed = 80.0
+move_speed = 100.0
 armor = 1.0
 damage = 10.0
 knockback = 110.0

@@ -251,7 +251,7 @@ func _build_name_dialog() -> void:
 	box.add_child(Broadcast.wrapped("Survivors retire. It is in the contract, clause 9. %d star%s, looking for work in The Lot%s. Sign with a stage name." % [
 		stars, "" if stars == 1 else "s", " coaching at the %s" % hall if hall != "" and not hall.begins_with("The ") else (" at %s" % hall if hall != "" else "")], 7, Color(0.85, 0.9, 1.0), 262))
 	_name_field = LineEdit.new()
-	_name_field.max_length = 32
+	_name_field.max_length = MetaRules.NAME_MAX
 	_name_field.placeholder_text = "Stage name"
 	_name_field.add_theme_font_size_override("font_size", UiUtil.font_size(8))
 	_name_field.text_submitted.connect(func(_t: String) -> void: confirm_retire())

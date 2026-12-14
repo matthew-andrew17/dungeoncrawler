@@ -88,7 +88,8 @@ const STYLE_TEXT := {
 ## Puddle spitters: how much a step in the pool slows you (0 = no slow, at most 0.6). A slamming boss
 ## with it leaves a slowing mark where it slams.
 @export_range(0.0, 0.6) var pool_slow: float = 0.0
-## Freezes like a statue while it stands in light at least this bright (LightMap; 0 = never). Only
+## Freezes like a statue while it stands in light at least this bright and a contestant is facing it
+## (LightMap, EnemyBase._watched; 0 = never). Only
 ## on dark floors: in the dark it moves and lunges, in lamplight it can't (the Topiary Hound).
 @export_range(0.0, 1.0) var freeze_in_light: float = 0.0
 

@@ -94,12 +94,33 @@ const PROP_MASTER_FLOOR := 3
 const PROP_MASTER_ORG := &"gravemark"
 
 const FIRST_NAMES := {
-	&"human": ["Dave", "Brenda", "Kyle", "Linda", "Gary", "Tamsin", "Doug", "Sheila"],
-	&"goblin": ["Grub", "Snikt", "Mollo", "Zib", "Nettle", "Gorp", "Skiv", "Bindle"],
-	&"hill_dwarf": ["Bruni", "Thordis", "Gimble", "Hrolf", "Dagna", "Brokk", "Ysolde", "Ottar"],
+	&"human": ["Dave", "Brenda", "Kyle", "Linda", "Gary", "Tamsin", "Doug", "Sheila", "Trevor", "Janice", "Clive",
+		"Moira", "Darren", "Pam", "Nigel", "Bev", "Rodney", "Carol", "Stu", "Deirdre", "Wendell", "Tina", "Barry",
+		"Marjorie", "Keith", "Lorraine", "Graham", "Fiona", "Dennis", "Yvonne", "Colin", "Shaz"],
+	&"goblin": ["Grub", "Snikt", "Mollo", "Zib", "Nettle", "Gorp", "Skiv", "Bindle", "Wort", "Plib", "Krenk", "Mudge",
+		"Sprock", "Fizzle", "Torb", "Yolk", "Rivet", "Snaggle", "Pim", "Grizz", "Lurk", "Dib", "Scab", "Wobbin",
+		"Knuckle", "Sniv", "Pox", "Glim", "Jink", "Mott", "Squib", "Tallow"],
+	&"hill_dwarf": ["Bruni", "Thordis", "Gimble", "Hrolf", "Dagna", "Brokk", "Ysolde", "Ottar", "Hilde", "Grundi",
+		"Torva", "Baldrin", "Ketil", "Sigrun", "Durgan", "Helka", "Orvald", "Runa", "Fask", "Brenna", "Thrain",
+		"Agna", "Mardi", "Ulfa", "Borri", "Kelda", "Stig", "Vigdis", "Hamar", "Edda", "Torgrim", "Ingrid"],
 }
 const EPITHETS := ["the Unwashed", "the Adequate", "Who Lived", "the Twice-Renewed", "of Floor Five", "the Overpaid",
-	"the Merch-Worthy", "the Problematic", "No Relation", "the Syndicated", "the Contractually Obliged", "the Spin-Off"]
+	"the Merch-Worthy", "the Problematic", "No Relation", "the Syndicated", "the Contractually Obliged", "the Spin-Off",
+	"the Mostly Intact", "the Probationary", "Formerly of Accounts", "the Load-Bearing", "the Ungrateful",
+	"the Lightly Haunted", "the Recently Deceased (Briefly)", "of the Third Sewer", "the Rehydrated", "the Unsponsored",
+	"the Tax-Deductible", "the Fire Hazard", "the Non-Refundable", "the Patented", "Who Read the Waiver",
+	"the Insured", "the Uninsurable", "the Clearance Item", "the Damp", "the Second Choice", "the Pending Review",
+	"the Reasonably Priced", "Who Took the Stairs", "the Back-Ordered", "the Slightly Used", "the Ghosted",
+	"the Escalated", "the Out-of-Office", "the Annual", "the Warranty-Voiding", "of No Fixed Address",
+	"the Mandatory", "the Unclaimed", "the Lukewarm", "the Allegedly Brave", "Who Kept the Receipt"]
+## Titles that sometimes go in front of a stage name (MetaRules.retiree_name).
+const TITLES := ["Sir", "Dame", "Doctor", "Captain", "Auntie", "Uncle", "Big", "Little", "Lord", "Lady", "Coach",
+	"Professor", "Deputy", "Former Champion", "Assistant Manager", "Reverend", "Grand", "Old", "Young", "Chef",
+	"Intern", "Senior Associate", "Baron", "Sister"]
+## Longest stage name (the retire panel's name field).
+const NAME_MAX := 32
+## Chance a rolled stage name gets a title in front.
+const TITLE_CHANCE := 0.35
 ## Retirees' barks in The Lot (their own voices: they're NPCs now, not the System AI).
 const BARKS := {
 	&"training_guild": ["Lift with your legs. Then lift with your rage.", "Drills are free. Kidding. Nothing here is free.",
@@ -209,7 +230,16 @@ static func retiree_name(race: StringName, name_seed: int) -> String:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = name_seed
 	var firsts: Array = FIRST_NAMES.get(race, FIRST_NAMES[&"human"])
-	return "%s %s" % [firsts[rng.randi_range(0, firsts.size() - 1)], EPITHETS[rng.randi_range(0, EPITHETS.size() - 1)]]
+	var name := ""
+	for attempt in 8:  # the retire panel takes NAME_MAX characters; long combinations roll again
+		var first: String = firsts[rng.randi_range(0, firsts.size() - 1)]
+		var epithet: String = EPITHETS[rng.randi_range(0, EPITHETS.size() - 1)]
+		name = "%s %s" % [first, epithet]
+		if rng.randf() < TITLE_CHANCE:
+			name = "%s %s" % [TITLES[rng.randi_range(0, TITLES.size() - 1)], name]
+		if name.length() <= NAME_MAX:
+			return name
+	return name.left(NAME_MAX)
 
 
 ## Problems with the Tavern menu (unit test): costs, tiers, modifier strings, and something on every plate.
