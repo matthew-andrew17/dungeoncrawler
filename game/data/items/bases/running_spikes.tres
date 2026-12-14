@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"running_spikes"
+display_name = "Running Spikes"
+description = "Designed for a track. You will be using them on a floor of someone's bones."
+slot = &"feet"
+family = &"armor"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("move_speed +8%", "agility +1")
+min_depth = 2
+color = Color(0.9, 0.4, 0.2, 1)
+weight = &"light"

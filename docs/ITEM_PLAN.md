@@ -180,3 +180,11 @@ alongside damage and time.
 
 Each phase follows AGENTS.md: data first, a validator for every new field, `dev.gd -- ci` green, and
 screenshots for visual changes.
+
+## 8. Status
+
+- **2026-12-14, I1 weights + I2 affix pass (data side):** `ItemBaseDefinition.weight` (light/medium/heavy, carried by the
+  implicits, shown as "Light armour." in the tooltip) and `home_biomes` (twice the drop weight on that set, via
+  `LootDropper.biome` -> `LootRoller.pick_base`); 10 biome armour bases plus 16 more bases; 17 affixes with the new
+  `AffixDefinition.min_rarity` and `drawback` fields. No mechanic affixes yet (ricochet, encores...): each needs a flag
+  stat with a single reader. Tests: `test_item_content`.

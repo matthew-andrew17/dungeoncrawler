@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pallet_gauntlets"
+display_name = "Pallet Jack Gauntlets"
+description = "Rated for forty kilograms of freight, or one kobold."
+slot = &"hands"
+family = &"armor"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("armor +4", "might +1", "move_speed -3%")
+color = Color(0.85, 0.7, 0.3, 1)
+weight = &"heavy"
+home_biomes = Array[StringName]([&"loading_docks"])

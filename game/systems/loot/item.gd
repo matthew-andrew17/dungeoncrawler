@@ -88,6 +88,14 @@ func description() -> String:
 	return def.description if def else ""
 
 
+## "Light armour." for armour pieces; "" for everything else.
+func weight_text() -> String:
+	var def := GameContent.item_bases().get(base) as ItemBaseDefinition
+	if def == null or not ItemBaseDefinition.ARMOUR_SLOTS.has(slot):
+		return ""
+	return "%s armour." % String(def.weight).capitalize()
+
+
 ## A System AI one-liner on this particular copy: picked by rarity, stable for the same item.
 func appraisal() -> String:
 	var lines: Array = APPRAISALS[clampi(rarity, 0, 4)]
@@ -126,6 +134,8 @@ static func attack_label(skill: SkillDefinition) -> String:
 ## own line and its author on the next.
 func flavor_text(klass: ClassDefinition = null) -> String:
 	var bits := PackedStringArray()
+	if weight_text() != "":
+		bits.append(weight_text())
 	if attack_text(klass) != "":
 		bits.append(attack_text(klass))
 	if speed_text() != "":

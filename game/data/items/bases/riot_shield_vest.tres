@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"riot_shield_vest"
+display_name = "Riot Shield Vest"
+description = "Built for crowd control. The crowd, in your case, is you."
+slot = &"body"
+family = &"armor"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("armor +11", "move_speed -5%")
+min_depth = 3
+color = Color(0.2, 0.25, 0.35, 1)
+weight = &"heavy"

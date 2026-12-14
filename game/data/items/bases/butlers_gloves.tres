@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"butlers_gloves"
+display_name = "Butler's Gloves"
+description = "White, spotless, and judging your technique. Smudges are billed to the estate."
+slot = &"hands"
+family = &"armor"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("armor +2", "charisma +1", "resist_arcane +0.1")
+color = Color(0.95, 0.95, 0.9, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])

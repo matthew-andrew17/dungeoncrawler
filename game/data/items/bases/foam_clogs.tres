@@ -11,3 +11,4 @@ slot = &"feet"
 family = &"armor"
 implicits = PackedStringArray("move_speed +6%")
 color = Color(0.3, 0.75, 0.5, 1)
+weight = &"light"

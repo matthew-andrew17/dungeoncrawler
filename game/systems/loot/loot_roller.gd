@@ -40,10 +40,15 @@ static func roll_rarity(rng: RandomNumberGenerator, depth: int, bonus: float = 0
 	return weights.size() - 1
 
 
-static func pick_base(rng: RandomNumberGenerator, depth: int, bases: Array, families: Array, classes: Array = []) -> ItemBaseDefinition:
+static func pick_base(rng: RandomNumberGenerator, depth: int, bases: Array, families: Array, classes: Array = [],
+		biome: StringName = &"") -> ItemBaseDefinition:
 	var open: Array = bases.filter(func(b: ItemBaseDefinition) -> bool: return b.drops and b.min_depth <= depth)
 	if open.is_empty():
 		return null
+	if biome != &"":
+		# Set-flavoured armour is listed twice on its own set: twice the weight in every pick below.
+		var doubled: Array = open.filter(func(b: ItemBaseDefinition) -> bool: return b.home_biomes.has(biome))
+		open = open + doubled
 	if not families.is_empty() and rng.randf() < SMART_LOOT:
 		var favoured: Array = open.filter(func(b: ItemBaseDefinition) -> bool: return families.has(b.family))
 		if not favoured.is_empty():
@@ -72,8 +77,8 @@ static func make_basic(base: ItemBaseDefinition, depth: int = 1) -> Item:
 
 
 static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array = [],
-		bonus: float = 0.0, min_rarity: int = 0, classes: Array = []) -> Item:
-	var base := pick_base(rng, depth, bases, families, classes)
+		bonus: float = 0.0, min_rarity: int = 0, classes: Array = [], biome: StringName = &"") -> Item:
+	var base := pick_base(rng, depth, bases, families, classes, biome)
 	if base == null:
 		return null
 	var item := Item.new()
@@ -92,12 +97,14 @@ static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: 
 	var suffixes := 0
 	for _i in want:
 		var pool: Array = affixes.filter(func(a: AffixDefinition) -> bool:
-			return a.allows(base.slot) and not used.has(a.stat) and (prefixes < 3 if a.prefix else suffixes < 3))
+			return a.allows(base.slot) and item.rarity >= a.min_rarity and not used.has(a.stat) and (prefixes < 3 if a.prefix else suffixes < 3))
 		var affix := _weighted(rng, pool)
 		if affix == null:
 			break
 		used[affix.stat] = true
 		item.mods.append(affix.roll_text(rng.randf(), depth))
+		if affix.drawback != "":
+			item.mods.append(affix.drawback)
 		if affix.prefix:
 			prefixes += 1
 			if prefix_label == "":

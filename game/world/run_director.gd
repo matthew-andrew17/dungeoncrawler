@@ -589,7 +589,7 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 	for f in player.build.class_def().weapon_families:
 		families.append(f)
 	var contents := LootBox.open(tier, rng, plan.depth, GameContent.item_bases().values(),
-		GameContent.affixes().values(), families, org.rarity_bonus, [player.build.klass])
+		GameContent.affixes().values(), families, org.rarity_bonus, [player.build.klass], LootDropper.biome)
 	contents.gold = roundi(int(contents.gold) * org.loot_mult)
 	var notes: Array[String] = []
 	var potion_max := int(ShopCatalog.find("potion").max)

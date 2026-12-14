@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"concrete_overshoes"
+display_name = "Concrete Overshoes"
+description = "Inspected, approved, and not removable. A site safety classic."
+slot = &"feet"
+family = &"armor"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("armor +6", "move_speed -5%")
+color = Color(0.6, 0.6, 0.6, 1)
+weight = &"heavy"
+home_biomes = Array[StringName]([&"condemned_wing"])

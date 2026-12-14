@@ -213,6 +213,7 @@ func _ready() -> void:
 			for c: Vector2i in b.walls:
 				map.building_walls[c] = true
 		map.build(world, Array(plan.rows), biome)
+	LootDropper.biome = biome.id if biome else &""
 	effects_root = Node2D.new()
 	effects_root.name = "Effects"
 	add_child(effects_root)

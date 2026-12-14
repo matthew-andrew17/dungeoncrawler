@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mourning_veil"
+display_name = "Mourning Veil"
+description = "Black lace for the grieving. It's early; you will qualify."
+slot = &"head"
+family = &"armor"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("resist_arcane +0.15", "max_mana +8", "move_speed +2%")
+color = Color(0.2, 0.2, 0.28, 1)
+weight = &"light"
+home_biomes = Array[StringName]([&"ossuary_set"])

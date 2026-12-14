@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sword_of_office"
+display_name = "Sword of Office"
+description = "Ceremonial, ornate, and sharp. Holders are exempt from questions."
+slot = &"weapon"
+family = &"sword"
+class_affinity = Array[StringName]([&"fighter"])
+basic_attack = &"sword_slash"
+attack_speed = 0.9
+implicits = PackedStringArray("damage +14%", "charisma +1")
+min_depth = 4
+color = Color(0.85, 0.8, 0.55, 1)

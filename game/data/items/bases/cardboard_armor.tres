@@ -12,3 +12,4 @@ family = &"armor"
 class_affinity = Array[StringName]([&"fighter"])
 implicits = PackedStringArray("armor +3", "move_speed +4%")
 color = Color(0.7, 0.55, 0.35, 1)
+weight = &"light"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"butchers_apron"
+display_name = "Butcher's Apron"
+description = "Stained in a pattern the stain community calls 'hearty'."
+slot = &"body"
+family = &"armor"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("armor +7", "resist_fire +0.1", "move_speed -3%")
+color = Color(0.9, 0.9, 0.85, 1)
+weight = &"heavy"
+home_biomes = Array[StringName]([&"kitchens"])

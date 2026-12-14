@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"defunct_signet"
+display_name = "Signet of a Defunct Firm"
+description = "The company folded. The seal still gets discounts."
+slot = &"ring"
+family = &"jewelry"
+class_affinity = Array[StringName]([&"contestant"])
+implicits = PackedStringArray("gold_find +0.06", "shop_discount +0.04")
+min_depth = 2
+color = Color(0.85, 0.7, 0.2, 1)

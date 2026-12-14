@@ -17,6 +17,8 @@ static var rarity_bonus := 0.0
 static var item_mult := 1.0
 ## Current floor (item level and rarity shift).
 static var depth := 1
+## The set the current floor is shot on (item bases favour their home sets).
+static var biome: StringName = &""
 const BOSS_ITEMS := 2
 ## Special ammo only drops while some contestant's basic attack can use it.
 const AMMO_DROP_CHANCE := 0.06
@@ -92,7 +94,7 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 			var bonus_p := maxf(0.0, gold_mult - 1.0) + rarity_bonus
 			for i in count:
 				var mine := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
-					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass])
+					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass], biome)
 				if mine:
 					var drop := Pickup.new().setup_item(mine, pos, rng)
 					drop.owner_index = pc.player_index
@@ -110,6 +112,6 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 	var bonus := maxf(0.0, gold_mult - 1.0) + rarity_bonus
 	for i in count:
 		var item := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
-			families, bonus, min_rarity, classes)
+			families, bonus, min_rarity, classes, biome)
 		if item:
 			p_world.add_child.call_deferred(Pickup.new().setup_item(item, pos, rng))
