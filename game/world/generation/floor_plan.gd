@@ -62,6 +62,12 @@ var furniture: Array[Dictionary] = []
 var cover: Array[Vector2i] = []
 ## Roofed buildings (`wilds`): [{rect: Rect2i (inside), walls: Array[Vector2i], door: Array[Vector2i]}].
 var buildings: Array[Dictionary] = []
+## River crossings (`BiomeDefinition.rivers`): [{cells: Array[Vector2i] (walkable deck), across: Vector2i
+## (the way you walk over it)}]. The river itself is pit cells.
+var bridges: Array[Dictionary] = []
+## The rivers themselves: [{cells: Array[Vector2i] (pit cells of the channel), flow: Vector2i}], for the
+## current drawn on top (River).
+var rivers: Array[Dictionary] = []
 ## Continuity Pods (campaign maps): checkpoint cells, solid like a crate.
 var pods: Array[Vector2i] = []
 var budget: int = 0
@@ -105,7 +111,7 @@ func fingerprint() -> String:
 		parts.append("%s%s" % [p.kind, p.cell])
 	for f in furniture:
 		parts.append("%s%s" % [f.kind, f.cell])
-	parts.append(str(cover) + str(buildings))
+	parts.append(str(cover) + str(buildings) + str(bridges))
 	return "|".join(parts)
 
 
@@ -119,6 +125,9 @@ func to_ascii() -> String:
 		grid[cell.y] = line.substr(0, cell.x) + ch + line.substr(cell.x + 1)
 	for c in cover:
 		put.call(c, '"')
+	for b: Dictionary in bridges:
+		for c: Vector2i in b.cells:
+			put.call(c, "=")
 	for p in props:
 		put.call(p.cell, {&"crate": "b", &"chest": "c", &"trap": "t", &"desk": "d", &"plant": "f", &"cooler": "w", &"copier": "x"}.get(p.kind, "?"))
 	for pack in packs:
@@ -166,6 +175,11 @@ func validate() -> PackedStringArray:
 		if not lay.is_walkable(c) or lay.is_door(c):
 			errors.append("tall grass at %s is not open floor" % c)
 			break
+	for b: Dictionary in bridges:
+		for c: Vector2i in b.cells:
+			if not reach.has(c):
+				errors.append("bridge cell %s unreachable" % c)
+				break
 	for b: Dictionary in buildings:
 		for c: Vector2i in b.door:
 			if not reach.has(c):

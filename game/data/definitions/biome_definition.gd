@@ -75,6 +75,10 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## Ambient light on this set, overriding the show's darkness (LightMap): -1 = the show's own,
 ## 0 = full daylight, 0.3 = dusk, 0.6 = night. Outdoor sets pick their time of day here.
 @export_range(-1.0, 0.9) var ambient_darkness: float = -1.0
+## Rivers per floor (the Sewers): a 2-wide channel of sludge from one edge of the map to the other,
+## with a walkway on each bank and bridges where the old routes crossed it (FloorGenerator._run_rivers).
+## Not for the `wilds` or `open_plan` layouts.
+@export_range(0, 2) var rivers: int = 0
 
 @export_group("Encounters")
 ## Enemy kind -> EnemyDefinition (its budget_cost is what packs spend).
@@ -177,6 +181,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: unknown open_plan_banks '%s'" % [id, open_plan_banks])
 	if (soft_cover > 0.0 or buildings > 0) and layout_style != "wilds":
 		errors.append("%s: soft_cover and buildings are for the wilds layout" % id)
+	if rivers > 0 and (layout_style == "wilds" or layout_style == "open_plan"):
+		errors.append("%s: rivers are not for the %s layout" % [id, layout_style])
 	if not ["slate", "thatch", "tin"].has(roof_style):
 		errors.append("%s: unknown roof_style '%s'" % [id, roof_style])
 	for s in exit_styles:

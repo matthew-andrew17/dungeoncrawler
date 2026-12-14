@@ -547,3 +547,31 @@ func test_wilds_grow_grass_and_buildings() -> void:
 	assert_true(grass >= 30 * 40, "outdoor floors have tall grass (%d cells in 30)" % grass)
 	var sewers := FloorGenerator.new(load("res://data/biomes/sewers.tres") as BiomeDefinition).generate(2, 3)
 	assert_true(sewers.cover.is_empty() and sewers.buildings.is_empty(), "indoor sets grow no grass or buildings")
+
+
+func test_sewer_rivers_are_crossed_by_bridges() -> void:
+	var with_river := 0
+	for s in 40:
+		var plan := FloorGenerator.new(_sewers()).generate(2 + s % 4, 9000 + s)
+		assert_eq(plan.validate(), PackedStringArray(), "seed %d valid" % s)
+		if plan.rivers.is_empty():
+			continue
+		with_river += 1
+		var lay := plan.layout()
+		assert_true(plan.bridges.size() >= FloorGenerator.RIVER_BRIDGES_MIN, "seed %d has bridges" % s)
+		for r: Dictionary in plan.rivers:
+			for c: Vector2i in r.cells:
+				assert_true(lay.is_pit(c), "river cell %s is water" % c)
+		for b: Dictionary in plan.bridges:
+			for c: Vector2i in b.cells:
+				assert_true(lay.is_walkable(c), "bridge deck %s walkable" % c)
+				# Water up- and downstream of the deck: it really crosses the river.
+			var flow := Vector2i(b.across.y, b.across.x)
+			var water := 0
+			for c: Vector2i in b.cells:
+				if lay.is_pit(c + flow) or lay.is_pit(c - flow):
+					water += 1
+			assert_true(water > 0, "bridge at %s spans water" % b.cells[0])
+	assert_true(with_river >= 32, "most sewer floors have a river (%d/40)" % with_river)
+	var dry := FloorGenerator.new(load("res://data/biomes/cubicle_farm.tres")).generate(2, 9000)
+	assert_true(dry.rivers.is_empty() and dry.bridges.is_empty(), "sets without rivers stay dry")

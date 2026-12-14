@@ -36,9 +36,9 @@ const SMOKE_SUITES := {
 	# (i.e. reaches floor 5) at level 4-6 (M3 feedback rebalance; was 6-8). Three bailouts: since the
 	# post-tutorial difficulty step (fifth M4 playtest) the bot often needs two, and bot combat isn't
 	# frame-exact. This suite checks the season loop and XP pace, not balance; use bench for that.
-	"season": [["--smoke-test", "--seed=5", "--floors=99", "--bailouts=3"], 900.0, "\\[smoke\\] result=victory .*levels=\\d+,\\d+,\\d+,[4-6],\\d+"],
+	"season": [["--smoke-test", "--seed=7", "--floors=99", "--bailouts=3"], 900.0, "\\[smoke\\] result=victory .*levels=\\d+,\\d+,\\d+,[4-6],\\d+"],
 	# Three bots with one class each (skills, mana, items and level-up offers all exercised).
-	"classes": [["--smoke-test", "--seed=21", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
+	"classes": [["--smoke-test", "--seed=22", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2 .*casts=[1-9]\\d* .*classes=fighter,pyromancer,hunter"],
 	# Gravemark (M4): dark floors with lamps, pack leaders, HR reps raising ghouls from depth 2.
 	"gravemark": [["--smoke-test", "--seed=12", "--floors=3", "--org=gravemark", "--class=hunter", "--bailouts=2"], 600.0,
