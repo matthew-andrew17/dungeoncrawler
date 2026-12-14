@@ -451,8 +451,9 @@ func test_class_kits_are_balanced_on_paper() -> void:
 	for depth in range(1, 6):
 		for id: StringName in [&"contestant", &"fighter", &"pyromancer", &"hunter"]:
 			var ttk := BalanceSim.time_to_kill(id, intern, depth, org)
-			# Floors 2+ carry the post-tutorial health step on purpose.
-			var cap := 3.5 if depth < 2 else 3.5 * (1.0 + org.post_tutorial_health) * 1.1
+			# Floors 2+ carry the post-tutorial health step on purpose; 3.85 s since the Steam Deck
+			# playtest's "a little easy" (+10% enemy health on every show).
+			var cap := 3.85 if depth < 2 else 3.85 * (1.0 + org.post_tutorial_health) * 1.1
 			assert_true(ttk > 0.3 and ttk < cap, "%s kills an intern at depth %d in %.2fs" % [id, depth, ttk])
 
 

@@ -101,6 +101,13 @@ script = ExtResource("1_biome")
 id = &"loading_docks"
 display_name = "The Loading Docks"
 layout_style = "open_plan"
+open_plan_banks = "racking"
+prop_skins = {
+&"copier": &"pallet_stack",
+&"cooler": &"pallet_stack",
+&"desk": &"pallet_rack",
+&"plant": &"pallet_stack"
+}
 tile_art = &"loading_docks"
 floor_decor = &"evac_arrows"
 blurb = "This is the Loading Docks, head office's freight level, where everything upstairs passes through on its way to somewhere worse. Long aisles, good sightlines, crate stacks for cover. Everything here has a barcode. You do not. Yet."

@@ -18,7 +18,9 @@ var _toast_at := {}
 ## Banks a loot box on a contestant (upgraded a tier at Must-See hype or better).
 static func award_box(player: PlayerCharacter, tier: int, reason: String) -> int:
 	var final := LootBox.award_tier(tier, player.hype.value)
+	player.box_reasons.resize(player.boxes.size())
 	player.boxes.append(final)
+	player.box_reasons.append(reason)
 	EventBus.loot_box_awarded.emit(player, final, reason)
 	return final
 
@@ -157,7 +159,7 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 	if boss:
 		for p in _players():
 			if p.is_alive():
-				award_box(p, LootBox.Tier.GOLD, "the boss")
+				award_box(p, LootBox.Tier.GOLD, "beating the boss")
 
 
 func _on_dodged(p: Node) -> void:

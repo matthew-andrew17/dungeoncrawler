@@ -360,6 +360,12 @@ func test_unpersisted_profiles_never_write() -> void:
 func test_retiree_names_are_stable_per_seed() -> void:
 	assert_eq(MetaRules.retiree_name(&"goblin", 4), MetaRules.retiree_name(&"goblin", 4))
 	assert_false(MetaRules.retiree_name(&"human", 1).is_empty())
+	var seen := {}
+	for n in 200:
+		var name := MetaRules.retiree_name(&"human", n)
+		assert_true(name.length() <= MetaRules.NAME_MAX, "%s fits the name field" % name)
+		seen[name] = true
+	assert_true(seen.size() > 150, "the roller has plenty of names (%d of 200 distinct)" % seen.size())
 	assert_false(MetaRules.bark(&"training_guild", 0) == MetaRules.bark(&"training_guild", 1))
 
 

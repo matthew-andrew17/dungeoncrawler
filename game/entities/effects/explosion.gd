@@ -83,7 +83,7 @@ func _ready() -> void:
 	if _spec and FIERY.has(_spec.damage_type) and get_parent():
 		fiery = true
 		if not own_fx:
-			burst(get_parent(), global_position, radius, ring_only, hash(Vector2i(global_position)), pixel)
+			burst(get_parent(), global_position, radius, ring_only, hash(Vector2i(global_position)), true)
 
 
 func _physics_process(delta: float) -> void:
@@ -106,7 +106,14 @@ func _draw() -> void:
 		return
 	if fiery:
 		# The flames are particles; this is only a faint heat ring so the reach stays readable.
-		FastDraw.ring(self, Vector2.ZERO, radius * (0.85 + 0.15 * k), Color(1.0, 0.7, 0.4, 0.45 * (1.0 - k)), 1.5)
+		PixelBrush.ring(self, Vector2.ZERO, radius * (0.6 + 0.4 * k), Color(1.0, 0.6, 0.2, 0.55 * (1.0 - k)), 2)
+		PixelBrush.ring(self, Vector2.ZERO, radius * (0.85 + 0.15 * k), Color(1.0, 0.9, 0.6, 0.5 * (1.0 - k)))
+		# Tongues of flame standing on the blast ring, sinking as it burns out.
+		var tall := (6.0 + radius * 0.25) * (1.0 - k) * minf(1.0, _t / 0.08)
+		for i in clampi(int(radius * 0.4), 8, 18):
+			var a := TAU * float(i) / float(clampi(int(radius * 0.4), 8, 18)) + float(hash(Vector2i(global_position)) % 7)
+			var base := Vector2(cos(a), sin(a) * PixelBrush.ISO) * radius * (0.55 + 0.4 * k)
+			PixelBrush.flame(self, base, 4.5, tall * (0.8 + 0.4 * sin(a * 3.0)), a * 2.0 + _t * 14.0, 1.0 - k)
 		return
 	if ring_only:
 		# A shockwave ring over a faint wash, so whoever set it off stays visible in the middle.

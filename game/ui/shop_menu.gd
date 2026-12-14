@@ -361,14 +361,23 @@ func _fill_box_rows() -> void:
 	if player.boxes.is_empty():
 		_rows.add_child(_label("No boxes. Earn some. The audience rewards spectacle, not attendance.", 8, DIM))
 		return
-	for tier in range(LootBox.Tier.LEGENDARY, -1, -1):
+	# Worst to best: the Bronze pile first, the Legendary at the bottom.
+	for tier in range(LootBox.Tier.BRONZE, LootBox.Tier.LEGENDARY + 1):
 		var count := player.boxes.count(tier)
 		if count == 0:
 			continue
-		var b := _button("Open: %s  (x%d)" % [LootBox.name_of(tier), count], LootBox.color_of(tier), Vector2(WIDTH - 12.0, 16))
+		var next := player.box_reason(player.boxes.find(tier))
+		var b := _button("Open: %s  (x%d)%s" % [LootBox.name_of(tier), count, ("  " + next) if next != "" else ""],
+			LootBox.color_of(tier), Vector2(WIDTH - 12.0, 16))
 		b.icon = LootBoxReveal.icon(tier, false)
 		b.expand_icon = true
-		_hover_text(b, "%s\n%s" % [LootBox.name_of(tier), LootBox.BLURBS[tier]])
+		b.clip_text = true
+		var why := PackedStringArray()
+		for i in player.boxes.size():
+			if player.boxes[i] == tier and player.box_reason(i) != "":
+				why.append("- " + player.box_reason(i))
+		_hover_text(b, "%s\n%s%s" % [LootBox.name_of(tier), LootBox.BLURBS[tier],
+			("\n\nEarned for:\n" + "\n".join(why)) if not why.is_empty() else ""])
 		b.pressed.connect(_open_box.bind(tier))
 		_rows.add_child(b)
 
@@ -382,7 +391,10 @@ func _open_box(tier: int) -> void:
 	var contents := director.open_box(player, tier)
 	if contents.is_empty():
 		return
-	_reveal.play(tier, LootBox.describe(contents), PackedStringArray(contents.get("notes", [])))
+	var lines := LootBox.describe(contents)
+	if str(contents.get("reason", "")) != "":
+		lines.insert(0, "Earned for: %s" % contents.reason)
+	_reveal.play(tier, lines, PackedStringArray(contents.get("notes", [])))
 	_status.text = LootBox.BLURBS[tier]
 	_refresh_gold()
 	_fill_box_rows()

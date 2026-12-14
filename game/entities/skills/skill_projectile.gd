@@ -73,6 +73,8 @@ func _ready() -> void:
 		_flames.auto_free = false
 		_smoke = FxParticles.make(get_parent(), false, 1)
 		_smoke.auto_free = false
+		_flames.pixel = true
+		_smoke.pixel = true
 		# The shot glows: its core is drawn additively too.
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -183,10 +185,11 @@ func _draw() -> void:
 			if _flames:
 				# A churning white-hot core inside an orange halo (additive: it glows).
 				var flick := 1.0 + 0.12 * sin(_age * 47.0) + 0.08 * sin(_age * 71.0)
-				FastDraw.disc(self, c, radius * 1.6 * flick, Color(1.0, 0.35, 0.05, 0.25))
-				FastDraw.disc(self, c, radius * 1.05 * flick, Color(1.0, 0.6, 0.15, 0.6))
-				FastDraw.disc(self, c + direction * 0.8, radius * 0.6, Color(1.0, 0.92, 0.6, 0.95))
-				FastDraw.disc(self, c + direction * 1.2, radius * 0.3, Color(1, 1, 1))
+				FastDraw.disc(self, c, radius * 1.7 * flick, Color(1.0, 0.35, 0.05, 0.22))
+				# Pixel fireball (Flame Nova's palette): layered discs with a licking tail, and
+				# a flame tongue streaming back off the top.
+				PixelBrush.fireball(self, c, radius * 0.95 * flick, -direction, _age * 9.0)
+				PixelBrush.flame(self, c - direction * radius * 1.2 + Vector2(0, radius * 0.4), radius * 1.4, radius * 2.2, _age * 14.0, 0.9)
 				return
 			FastDraw.disc(self, c - direction * 4.0, radius * 0.7, Color(color, 0.35))
 			FastDraw.disc(self, c, radius, color)
@@ -194,9 +197,10 @@ func _draw() -> void:
 		_:
 			if _flames:
 				var flick := 1.0 + 0.15 * sin(_age * 53.0)
-				FastDraw.disc(self, c, radius * 1.2 * flick, Color(1.0, 0.4, 0.08, 0.35))
-				FastDraw.disc(self, c, radius * 0.7, Color(1.0, 0.8, 0.4, 0.9))
-				FastDraw.disc(self, c, radius * 0.35, Color(1, 1, 0.92))
+				FastDraw.disc(self, c, radius * 1.3 * flick, Color(1.0, 0.4, 0.08, 0.3))
+				# A small pixel flame comet: bright head, a tongue streaming behind.
+				PixelBrush.fireball(self, c, radius * 0.8 * flick, -direction, _age * 11.0)
+				PixelBrush.flame(self, c - direction * radius * 1.5 + Vector2(0, radius * 0.3), radius * 1.6, radius * 2.4, _age * 16.0, 0.85)
 				return
 			if trail == &"":
 				# Sparks left behind along the bolt's path.

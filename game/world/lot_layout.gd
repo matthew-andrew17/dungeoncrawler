@@ -11,48 +11,48 @@ extends RefCounted
 ##                         and through a doorway in its far wall the Tavern (The Holding Pen: CAMPAIGN.md
 ##                         C0), a timber-floored room with its own bar, hearth and booths, where retirees
 ##                         looking for work sit about between outings to the Plaza
-##                         (through its far wall: the STAFF ONLY back room and Dr. Vask's Vat: BACK_ROOM)
+##                         (through its far wall: the STAFF ONLY research wing and Dr. Vask's Vat: BACK_ROOM)
 ##   south  Backlot       the Prop Master (a construction plot until it opens) and the Network Door
 ## Cells are (x, y): x runs down-right on screen, y down-left, so north is up-right.
 
 const ROWS := [
-	"          ################                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #####......#####                                       ",
-	"              #......#                                           ",
-	"######### #####......##### #############################         ",
-	"#.......# #..............# #..............#............#         ",
-	"#.......# #..............# #..............#............##########",
-	"#.......# #..............# #..............#............#........#",
-	"#.......###..............###..............#............#........#",
-	"#.........................................#............#........#",
-	"#................~~.......................#............#........#",
-	"#...............~~~~............................................#",
-	"#...............~~~~............................................#",
-	"#................~~.......................#............#........#",
-	"#.........................................#............#........#",
-	"#.......###..............###..............#............#........#",
-	"#.......# #.......P......# #..............#............#........#",
-	"#.......# #..............# #..............#............##########",
-	"#.......# #..............# #..............#............#         ",
-	"######### #####......##### #############################         ",
-	"              #......#                                           ",
-	"          #####......#####                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          #..............#                                       ",
-	"          ################                                       ",
+	"          ################                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #####......#####                                               ",
+	"              #......#                                                   ",
+	"######### #####......##### #############################     ############",
+	"#.......# #..............# #..............#............#     #..........#",
+	"#.......# #..............# #..............#............#     #..........#",
+	"#.......# #..............# #..............#............#######..........#",
+	"#.......###..............###..............#............#.....#..........#",
+	"#.........................................#............#................#",
+	"#................~~.......................#............#................#",
+	"#...............~~~~.........................................#..........#",
+	"#...............~~~~.........................................#..........#",
+	"#................~~.......................#............#.....#..........#",
+	"#.........................................#............#.....############",
+	"#.......###..............###..............#............#.............#   ",
+	"#.......# #.......P......# #..............#............#.............#   ",
+	"#.......# #..............# #..............#............#######.......#   ",
+	"#.......# #..............# #..............#............#     #.......#   ",
+	"######### #####......##### #############################     #.......#   ",
+	"              #......#                                       #.......#   ",
+	"          #####......#####                                   #########   ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          #..............#                                               ",
+	"          ################                                               ",
 ]
 ## Building feet (cells). Each building stands against its room's back bulkhead, facing the Plaza.
 const TOUR := Vector2i(14, 22)
@@ -76,15 +76,24 @@ const TAVERN_ROOM := Rect2i(43, 11, 12, 14)
 const TAVERN_DOOR: Array[Vector2i] = [Vector2i(42, 17), Vector2i(42, 18)]
 ## The Tavern's rug, in the middle of the room.
 const TAVERN_RUG := Rect2i(47, 16, 4, 4)
-## Behind the Tavern, through a door in its far wall: a STAFF ONLY back room, the Board's old research
-## lab, where Dr. Vask's shelved Continuity Engine (the Vat) waits to be found (CAMPAIGN.md: finding it
-## opens the campaign).
-const BACK_ROOM := Rect2i(56, 13, 8, 10)
+## Behind the Tavern, through a door in its far wall: a STAFF ONLY complex, the Board's old research
+## wing, three connected rooms: an entry hall off the Tavern, the lab where Dr. Vask's shelved
+## Continuity Engine (the Vat) waits to be found (CAMPAIGN.md: finding it opens the campaign), and a
+## records store. BACK_ROOM is the whole complex's footprint (what the locked door hides).
+const BACK_ROOM := Rect2i(56, 10, 17, 18)
+const BACK_ENTRY := Rect2i(56, 14, 5, 9)
+const BACK_LAB := Rect2i(62, 11, 10, 9)
+const BACK_RECORDS := Rect2i(62, 21, 7, 6)
 const BACK_DOOR: Array[Vector2i] = [Vector2i(55, 17), Vector2i(55, 18)]
-const VAT := Vector2i(60, 14)
-## The lab's clutter (art id, cell): kept clear of the Vat's front step and the door.
-const BACK_DECOR := [[&"lab_bench", Vector2i(57, 14)], [&"lab_bench", Vector2i(57, 21)], [&"crate", Vector2i(63, 22)],
-	[&"crate", Vector2i(62, 22)], [&"crate", Vector2i(63, 21)], [&"barrels", Vector2i(63, 14)]]
+## The doorways between the rooms (cells in the shared walls).
+const BACK_LINKS: Array[Vector2i] = [Vector2i(61, 15), Vector2i(61, 16), Vector2i(61, 21), Vector2i(61, 22)]
+const VAT := Vector2i(68, 12)
+## The clutter (art id, cell): kept clear of the Vat's front step, the doorways and the doors.
+const BACK_DECOR := [[&"lab_bench", Vector2i(57, 15)], [&"lab_bench", Vector2i(57, 21)], [&"barrels", Vector2i(59, 15)],
+	[&"lab_bench", Vector2i(64, 12)], [&"lab_bench", Vector2i(66, 12)], [&"lab_bench", Vector2i(64, 18)],
+	[&"barrels", Vector2i(71, 12)], [&"crate", Vector2i(71, 18)], [&"crate", Vector2i(70, 18)],
+	[&"crate", Vector2i(63, 22)], [&"crate", Vector2i(64, 22)], [&"crate", Vector2i(63, 25)],
+	[&"barrels", Vector2i(68, 22)], [&"barrels", Vector2i(68, 25)], [&"crate", Vector2i(67, 25)]]
 ## Wood wainscot against the Tavern's back walls (art, cell, wall side): "ne" stands against the row
 ## behind the cell (y - 1), "nw" against the column (x - 1), so no bulkhead shows from inside. The
 ## fireplace hangs on the same wall line.
@@ -196,3 +205,16 @@ static func staff_cell(facility: StringName, k: int) -> Vector2i:
 ## The cell where the nth overflow retiree (past the lounge) stands.
 static func overflow_cell(n: int) -> Vector2i:
 	return OVERFLOW_START + Vector2i((n % 3) * 2, mini(n / 3, 2) * 2)
+
+
+## The rooms of the STAFF ONLY wing.
+static func back_rooms() -> Array[Rect2i]:
+	return [BACK_ENTRY, BACK_LAB, BACK_RECORDS]
+
+
+## True for a cell on the wing's floor (any of its rooms).
+static func in_back_wing(cell: Vector2i) -> bool:
+	for r in back_rooms():
+		if r.has_point(cell):
+			return true
+	return false

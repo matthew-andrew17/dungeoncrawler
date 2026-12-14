@@ -54,6 +54,8 @@ var _origin_world := Vector2.ZERO
 ## Fixed landmarks always shown (The Lot's buildings): {"pos": world position, "color", "label"};
 ## labelled on the big view.
 var markers: Array = []
+## Cells kept off the map until revealed (The Lot's locked STAFF ONLY wing).
+var hidden_rect := Rect2i()
 ## Safe rooms found so far: plan room index -> true (checked against the fog each refresh until seen).
 var _rooms_seen := {}
 
@@ -156,7 +158,18 @@ func _precompute() -> void:
 			_terrain[i] = _terrain_color(cell)
 
 
+## Shows the cells hidden_rect held back (the door opened).
+func reveal_hidden() -> void:
+	var r := hidden_rect
+	hidden_rect = Rect2i()
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			refresh_cell(Vector2i(x, y))
+
+
 func _terrain_color(cell: Vector2i) -> Color:
+	if hidden_rect.has_point(cell):
+		return Color(0, 0, 0, 0)
 	var lay := map.layout
 	if lay.is_wall(cell):
 		return COLORS.wall

@@ -16,6 +16,9 @@ const REPATH_INTERVAL := 0.4
 ## (walls block, pits don't). Noise wakes them through a wall only when very close.
 const NOISE_THROUGH_WALLS := 48.0
 const EYE_HEIGHT := Vector2(0, -8)
+## The statue game (freeze_in_light): a contestant this close, facing within this cone (dot), holds it still.
+const WATCH_RANGE := 220.0
+const WATCH_DOT := 0.5
 ## Idle enemies amble around their spawn point instead of standing still.
 const WANDER_RADIUS := 44.0
 const WANDER_SPEED_FACTOR := 0.35
@@ -582,12 +585,13 @@ func _steer_to(goal: Vector2, delta: float) -> Vector2:
 	return (next - global_position).normalized() * speed
 
 
-## The Topiary Hound's statue game (EnemyDefinition.freeze_in_light): in bright light it stops dead,
-## dropping any wind-up or swing, and it rustles when it can move again.
+## The Topiary Hound's statue game (EnemyDefinition.freeze_in_light): in bright light, while a
+## contestant is facing it, it stops dead, dropping any wind-up or swing; turn away (or leave it in the
+## dark) and it comes for you, and it rustles when it moves again.
 func _frozen_by_light() -> bool:
 	if definition == null or definition.freeze_in_light <= 0.0 or LightMap.current == null or LightMap.current.darkness <= 0.0:
 		return false
-	var frozen := LightMap.light_at_world(global_position) >= definition.freeze_in_light
+	var frozen := LightMap.light_at_world(global_position) >= definition.freeze_in_light and _watched()
 	if frozen and not _light_frozen:
 		if ai == AI.ATTACK:
 			_end_attack()
@@ -597,6 +601,20 @@ func _frozen_by_light() -> bool:
 		get_parent().add_child(FloatingText.new().setup(global_position + Vector2(0, -14), "rustle", Color(0.55, 0.8, 0.5), 6, 0.6))
 	_light_frozen = frozen
 	return frozen
+
+
+## True while a living contestant nearby is facing this enemy (the statue game: look away and it moves).
+func _watched() -> bool:
+	for p in PlayerRegistry.get_alive_players():
+		var pc := p as PlayerCharacter
+		if pc == null:
+			continue
+		var to_me := global_position - pc.global_position
+		if to_me.length_squared() > WATCH_RANGE * WATCH_RANGE:
+			continue
+		if to_me.length_squared() < 1.0 or pc.facing.normalized().dot(to_me.normalized()) >= WATCH_DOT:
+			return true
+	return false
 
 
 func _on_died() -> void:

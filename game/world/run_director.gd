@@ -122,7 +122,7 @@ func _ready() -> void:
 			run.story_found.append(depth)
 			if org.story_box >= 0:
 				for p in PlayerRegistry.get_players():
-					ShowTracker.award_box(p as PlayerCharacter, org.story_box, "the story lead")
+					ShowTracker.award_box(p as PlayerCharacter, org.story_box, "finding the story lead")
 		run.add_stat("story_props"))
 	EventBus.story_choice.connect(func(key: String) -> void:
 		var lines := StoryBook.for_run(run).sign_lines(run.depth) if key == "sign" else []
@@ -138,7 +138,7 @@ func _ready() -> void:
 		if not Achievements.earns_box(title):
 			return
 		for p in PlayerRegistry.get_players():
-			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, title))
+			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Achievement: %s" % title))
 	if run.checkpoint.spawn == "start":
 		_save("stairs")
 
@@ -581,7 +581,8 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 	var at := player.boxes.find(tier)
 	if at < 0:
 		return {}
-	player.boxes.remove_at(at)
+	var reason := player.box_reason(at)
+	player.take_box(at)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([run.run_seed if run else 0, plan.depth, "box", run.stats.get("boxes_opened", 0) if run else 0, tier])
 	var families: Array = []
@@ -616,6 +617,7 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 			notes.append("%s didn't fit in your bag; it's on the floor" % item.name)
 	player.gold += int(contents.gold)
 	contents.notes = notes
+	contents.reason = reason
 	run.add_stat("boxes_opened")
 	run.add_stat("gold", int(contents.gold))
 	EventBus.loot_box_opened.emit(player, tier, contents)

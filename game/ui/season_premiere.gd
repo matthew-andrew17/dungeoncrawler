@@ -7,9 +7,14 @@ extends CanvasLayer
 
 const MIN_AGE := 0.6
 const CARD_WIDTH := 116.0
-## Everything stays inside this width (the 640 px screen less a safe margin; the cast cards narrow to
-## fit a big cast: the Steam Deck playtest found the page spilling off the edges).
+## Everything stays inside this width (the 640 px screen less a safe margin: the Steam Deck playtest
+## found the page spilling off the edges). Cards never get narrower than CARD_MIN_WIDTH; a bigger cast
+## (Gravemark Season 2 has eight) scrolls sideways (d-pad / arrows / sticks), and a tall page scrolls down.
 const PAGE_WIDTH := 596.0
+const CARD_MIN_WIDTH := 112.0
+## Height the page may use above the ROLL CAMERA hint and the ticker.
+const PAGE_HEIGHT := 302.0
+const SCROLL_SPEED := 260.0
 const CARD_GAP := 6
 ## The cast portrait on each card (CastPortrait).
 const PORTRAIT := Vector2(36, 42)
@@ -19,6 +24,8 @@ var story: StoryBook
 var _age := 0.0
 var _closing := false
 var _card_width := CARD_WIDTH
+var _page_scroll: ScrollContainer
+var _cast_scroll: ScrollContainer
 
 
 func setup(p_org: OrgDefinition, p_story: StoryBook) -> SeasonPremiere:
@@ -46,12 +53,17 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_page_scroll = ScrollContainer.new()
+	_page_scroll.position = Vector2((640.0 - PAGE_WIDTH) * 0.5, 12)
+	_page_scroll.size = Vector2(PAGE_WIDTH + 6.0, PAGE_HEIGHT)
+	_page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.add_child(_page_scroll)
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 5)
-	page.position = Vector2((640.0 - PAGE_WIDTH) * 0.5, 12)
 	page.custom_minimum_size.x = PAGE_WIDTH
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(page)
+	_page_scroll.add_child(page)
 
 	var top := HBoxContainer.new()
 	page.add_child(top)
@@ -74,8 +86,18 @@ func _ready() -> void:
 	page.add_child(Broadcast.label("STARRING", 12, org.accent, &"head"))
 	var cast_row := HBoxContainer.new()
 	cast_row.add_theme_constant_override("separation", CARD_GAP)
-	page.add_child(cast_row)
 	_card_width = cast_card_width(story.cast.size())
+	if cast_fits(story.cast.size()):
+		page.add_child(cast_row)
+	else:
+		page.add_child(Broadcast.label("<  %d IN THE CAST: SCROLL WITH THE D-PAD OR STICK  >" % story.cast.size(), 6, Color(1, 1, 1, 0.5), &"bold"))
+		_cast_scroll = ScrollContainer.new()
+		_cast_scroll.custom_minimum_size = Vector2(PAGE_WIDTH, 0)
+		_cast_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_cast_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+		_cast_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+		page.add_child(_cast_scroll)
+		_cast_scroll.add_child(cast_row)
 	for c: Dictionary in story.cast:
 		cast_row.add_child(_cast_card(c))
 
@@ -97,7 +119,13 @@ func _ready() -> void:
 
 static func cast_card_width(count: int) -> float:
 	var n := maxi(1, count)
-	return minf(CARD_WIDTH, floorf((PAGE_WIDTH - (n - 1) * CARD_GAP) / n))
+	return clampf(floorf((PAGE_WIDTH - (n - 1) * CARD_GAP) / n), CARD_MIN_WIDTH, CARD_WIDTH)
+
+
+## True when the whole cast fits across the page without scrolling.
+static func cast_fits(count: int) -> bool:
+	var n := maxi(1, count)
+	return n * cast_card_width(n) + (n - 1) * CARD_GAP <= PAGE_WIDTH
 
 
 func _cast_card(c: Dictionary) -> PanelContainer:
@@ -150,6 +178,20 @@ static func _accept_label() -> String:
 
 func _process(delta: float) -> void:
 	_age += delta
+	# Steam Deck: no mouse wheel, so the d-pad / arrows and both sticks scroll a page that doesn't fit.
+	var stick := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		for axes: Array in [[JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y], [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]]:
+			var v := Vector2(Input.get_joy_axis(device, axes[0]), Input.get_joy_axis(device, axes[1]))
+			if v.length() > stick.length():
+				stick = v
+	if stick.length() <= PlayerInput.DEADZONE:
+		stick = Vector2.ZERO
+	stick += Vector2(Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_up", &"ui_down"))
+	if _cast_scroll and absf(stick.x) > 0.0:
+		_cast_scroll.scroll_horizontal += int(clampf(stick.x, -1.0, 1.0) * SCROLL_SPEED * delta)
+	if _page_scroll and absf(stick.y) > 0.0:
+		_page_scroll.scroll_vertical += int(clampf(stick.y, -1.0, 1.0) * SCROLL_SPEED * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

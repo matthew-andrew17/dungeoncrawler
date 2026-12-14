@@ -38,6 +38,10 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## partitions and some walled rooms entered through gaps (buildings in a hall); "manor" rooms that
 ## fill their space and share thick walls, joined by doorways (very closed).
 @export_enum("dungeon", "caverns", "open_plan", "manor", "wilds") var layout_style: String = "dungeon"
+## What fills an open_plan floor between its rooms: "cubicles" (office banks: a partition spine, short
+## partitions and desks) or "racking" (warehouse aisles: a spine lined with shelving on both sides, in
+## tidy long rows; the desk prop is skinned as a pallet rack by prop_skins).
+@export_enum("cubicles", "racking") var open_plan_banks: String = "cubicles"
 ## Every wall keeps square corners (no free-form slopes or rounding): built interiors, like the Manor.
 @export var square_walls: bool = false
 ## Floor size in cells at depth 1, and growth per extra depth.
@@ -169,6 +173,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: lamp_style '%s' is not work_light or a SpriteMeta.PROPS sprite" % [id, lamp_style])
 	if not LAYOUT_STYLES.has(layout_style):
 		errors.append("%s: unknown layout_style '%s'" % [id, layout_style])
+	if not ["cubicles", "racking"].has(open_plan_banks):
+		errors.append("%s: unknown open_plan_banks '%s'" % [id, open_plan_banks])
 	if (soft_cover > 0.0 or buildings > 0) and layout_style != "wilds":
 		errors.append("%s: soft_cover and buildings are for the wilds layout" % id)
 	if not ["slate", "thatch", "tin"].has(roof_style):

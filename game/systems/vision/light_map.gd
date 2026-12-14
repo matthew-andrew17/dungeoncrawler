@@ -34,6 +34,10 @@ var _light := PackedFloat32Array()
 var map: Node = null
 
 
+## Light around each boss-arena gate (cells): the way in should read from across the room.
+const BOSS_GATE_LAMP_RADIUS := 3.0
+
+
 static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 	var lm := LightMap.new()
 	lm.width = plan.width
@@ -50,6 +54,10 @@ static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 		if not lit and absf(float(hash("lamp:%d:%d" % [plan.floor_seed, i]) % 1000)) / 1000.0 >= ROOM_LAMP_CHANCE:
 			continue
 		lm.add_lamp(room.get("center", rect.get_center()), maxf(rect.size.x, rect.size.y) * 0.5 + 2.0)
+	# The boss arena's gates are lit like a stage entrance so they read on the darkest set.
+	for gate: Array in plan.boss_gates:
+		if not gate.is_empty():
+			lm.add_lamp(gate[gate.size() / 2], BOSS_GATE_LAMP_RADIUS)
 	for c: Vector2i in plan.props_of(&"chest"):
 		lm.add_lamp(c, CHEST_LAMP_RADIUS)
 	var layout := plan.layout() if not plan.secrets.is_empty() else null

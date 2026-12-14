@@ -69,7 +69,7 @@ func complete(id: String, by: Node = null) -> bool:
 	if not QuestLog.is_main(s) and side_box >= 0:
 		for p in PlayerRegistry.get_players():
 			if p is PlayerCharacter:
-				ShowTracker.award_box(p as PlayerCharacter, side_box, "a side lead")
+				ShowTracker.award_box(p as PlayerCharacter, side_box, "finding a side lead")
 	if log.main_done():
 		EventBus.announcer_line.emit("Exit unlocked. Paperwork complete. Leave before you find more of it.")
 	return true
