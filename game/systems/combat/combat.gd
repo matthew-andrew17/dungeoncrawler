@@ -7,9 +7,16 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 	if health == null or not health.is_alive() or health.is_invulnerable():
 		return null
 	var spec := hitbox.spec
-	var armor := hurtbox.stats.get_value(StatBlock.ARMOR) if hurtbox.stats else 0.0
 	var target := hurtbox.get_parent()
+	var wearer := target as PlayerCharacter
+	var attacker := spec.source as PlayerCharacter if is_instance_valid(spec.source) else null
+	if wearer != null and ItemPowers.ignores_hit(wearer.build.powers(), wearer.first_hit_spent):
+		wearer.first_hit_spent = true  # kneepads: the first hit of the floor does nothing
+		return null
+	var armor := hurtbox.stats.get_value(StatBlock.ARMOR) if hurtbox.stats else 0.0
 	var ambush: bool = target.has_method("is_aware") and not target.is_aware()
+	if attacker != null or wearer != null:
+		spec = _with_powers(spec, attacker, wearer, ambush, creature_type_of(target))
 	var result := Damage.resolve(spec, armor, Rng.stream(&"combat").randf(), ambush, creature_type_of(target),
 		resistance_of(hurtbox.stats, spec.damage_type))
 	# EnemyBase.is_aware() is false for AMBUSH_GRACE after the "!", so the waking blow and the
@@ -28,12 +35,37 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 	var source: Node = spec.source if is_instance_valid(spec.source) else null
 	EventBus.damage_dealt.emit(target, result, source)
 	if result.killed:
+		if attacker != null and target is EnemyBase:
+			attacker.on_kill()
 		EventBus.entity_died.emit(target, source)
 	elif not spec.status.is_empty() and target.has_method("apply_status"):
 		target.apply_status(spec.status, source)
 	GameFeel.hitstop(spec.hitstop * (1.5 if result.is_crit else 1.0))
 	GameFeel.shake(spec.shake)
 	return result
+
+
+## A copy of the spec with Celebrity unique powers applied (screech, ladle, tenure, scrutiny, grave dust),
+## or the spec itself when nobody involved wears one.
+static func _with_powers(spec: DamageSpec, attacker: PlayerCharacter, wearer: PlayerCharacter, ambush: bool,
+		target_type: StringName) -> DamageSpec:
+	var mult := 1.0
+	var status := {}
+	if attacker != null:
+		var powers := attacker.build.powers()
+		if not powers.is_empty():
+			var run := RunState.current
+			mult *= ItemPowers.hit_multiplier(powers, run.depth if run else 1, ambush, target_type)
+			attacker.power_hits += 1
+			status = ItemPowers.hit_status(powers, attacker.power_hits)
+	if wearer != null:
+		mult *= ItemPowers.taken_multiplier(wearer.build.powers(), creature_type_of(spec.source if is_instance_valid(spec.source) else null))
+	if is_equal_approx(mult, 1.0) and status.is_empty():
+		return spec
+	var out := spec.copy()
+	out.amount *= mult
+	out.status.merge(status)
+	return out
 
 
 ## The creature type a hit target counts as (Damage.TYPE_CHART); empty for players and props.

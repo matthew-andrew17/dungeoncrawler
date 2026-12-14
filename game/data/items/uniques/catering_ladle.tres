@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"catering_ladle"
+display_name = "Catering's Cursed Ladle"
+base = &"mop_staff"
+signature_id = &"cursed_ladle"
+signature_text = "Every hit leaves the target simmering: burn 3/s for 3 s, and slowed by 25%. Serves one, eventually."
+fixed_mods = PackedStringArray("damage +9%", "max_mana +12")
+min_depth = 3
+orgs = Array[StringName]([])
+description = "Catering swears the recipe was never meant to hurt anyone. The soup disagrees. It is still, technically, lunch."

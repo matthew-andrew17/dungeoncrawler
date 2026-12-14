@@ -9,5 +9,6 @@ display_name = "Sequined Jacket"
 description = "Sparkles under the stage lights. Sponsors notice. So do archers."
 slot = &"body"
 family = &"armor"
-implicits = PackedStringArray("charisma +2", "armor +2")
+implicits = PackedStringArray("charisma +2", "armor +2", "move_speed +3%")
 color = Color(0.85, 0.4, 0.85, 1)
+weight = &"light"

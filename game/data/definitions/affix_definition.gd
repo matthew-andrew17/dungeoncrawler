@@ -16,6 +16,10 @@ extends Resource
 ## Slots it can roll on; empty = any.
 @export var slots: PackedStringArray = []
 @export var weight: int = 10
+## Doesn't roll on items below this rarity (Item.Rarity: 2 = Rare).
+@export_range(0, 4) var min_rarity: int = 0
+## A ModifierText string added alongside the roll: the price of a strong affix ("move_speed -3%").
+@export var drawback: String = ""
 
 
 func allows(slot: StringName) -> bool:
@@ -48,6 +52,8 @@ func validate() -> PackedStringArray:
 			errors.append("%s: unknown slot '%s'" % [who, s])
 	if weight < 1:
 		errors.append("%s: weight must be at least 1" % who)
+	if drawback != "" and ModifierText.parse(drawback) == null:
+		errors.append("%s: bad drawback '%s'" % [who, drawback])
 	if ModifierText.parse(roll_text(0.5, 1)) == null:
 		errors.append("%s: rolls an unparseable modifier '%s'" % [who, roll_text(0.5, 1)])
 	return errors

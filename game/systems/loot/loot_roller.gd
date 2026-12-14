@@ -13,6 +13,8 @@ const EPIC_FULL_AT := 4
 const LEGENDARY_FULL_AT := 6
 ## Chance a drop is picked from the class's families (when there are any).
 const SMART_LOOT := 0.4
+## Chance a Legendary drop is upgraded into an available Celebrity unique (loot boxes add a bonus).
+const UNIQUE_CHANCE := 0.2
 const BRANDS := ["Sponsored", "Limited-Edition", "Influencer's", "Prototype", "Recalled", "Artisanal",
 	"Executive", "Off-Brand"]
 
@@ -40,10 +42,15 @@ static func roll_rarity(rng: RandomNumberGenerator, depth: int, bonus: float = 0
 	return weights.size() - 1
 
 
-static func pick_base(rng: RandomNumberGenerator, depth: int, bases: Array, families: Array, classes: Array = []) -> ItemBaseDefinition:
+static func pick_base(rng: RandomNumberGenerator, depth: int, bases: Array, families: Array, classes: Array = [],
+		biome: StringName = &"") -> ItemBaseDefinition:
 	var open: Array = bases.filter(func(b: ItemBaseDefinition) -> bool: return b.drops and b.min_depth <= depth)
 	if open.is_empty():
 		return null
+	if biome != &"":
+		# Set-flavoured armour is listed twice on its own set: twice the weight in every pick below.
+		var doubled: Array = open.filter(func(b: ItemBaseDefinition) -> bool: return b.home_biomes.has(biome))
+		open = open + doubled
 	if not families.is_empty() and rng.randf() < SMART_LOOT:
 		var favoured: Array = open.filter(func(b: ItemBaseDefinition) -> bool: return families.has(b.family))
 		if not favoured.is_empty():
@@ -72,17 +79,31 @@ static func make_basic(base: ItemBaseDefinition, depth: int = 1) -> Item:
 
 
 static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array = [],
-		bonus: float = 0.0, min_rarity: int = 0, classes: Array = []) -> Item:
-	var base := pick_base(rng, depth, bases, families, classes)
+		bonus: float = 0.0, min_rarity: int = 0, classes: Array = [], biome: StringName = &"", uniques: Array = [],
+		unique_bonus: float = 0.0) -> Item:
+	var base := pick_base(rng, depth, bases, families, classes, biome)
 	if base == null:
 		return null
 	var item := Item.new()
+	item.rarity = roll_rarity(rng, depth, bonus, min_rarity)
+	# A Legendary may turn out to be a Celebrity unique (`uniques`: UniqueDefinitions still available).
+	var unique: UniqueDefinition = null
+	if item.rarity == Item.Rarity.LEGENDARY and not uniques.is_empty() and rng.randf() < UNIQUE_CHANCE + unique_bonus:
+		unique = uniques[rng.randi_range(0, uniques.size() - 1)]
+		for b: ItemBaseDefinition in bases:
+			if b.id == unique.base:
+				base = b
+		if base.id != unique.base:
+			unique = null
 	item.base = base.id
 	item.slot = base.slot
 	item.family = base.family
 	item.item_level = maxi(1, depth)
-	item.rarity = roll_rarity(rng, depth, bonus, min_rarity)
 	item.mods = base.implicits.duplicate()
+	if unique:
+		item.rarity = Item.Rarity.UNIQUE
+		item.unique = unique.id
+		item.mods.append_array(unique.fixed_mods)
 	item.attack_speed = base.attack_speed
 	var want: int = Item.AFFIX_COUNT[item.rarity]
 	var prefix_label := ""
@@ -92,12 +113,14 @@ static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: 
 	var suffixes := 0
 	for _i in want:
 		var pool: Array = affixes.filter(func(a: AffixDefinition) -> bool:
-			return a.allows(base.slot) and not used.has(a.stat) and (prefixes < 3 if a.prefix else suffixes < 3))
+			return a.allows(base.slot) and item.rarity >= a.min_rarity and not used.has(a.stat) and (prefixes < 3 if a.prefix else suffixes < 3))
 		var affix := _weighted(rng, pool)
 		if affix == null:
 			break
 		used[affix.stat] = true
 		item.mods.append(affix.roll_text(rng.randf(), depth))
+		if affix.drawback != "":
+			item.mods.append(affix.drawback)
 		if affix.prefix:
 			prefixes += 1
 			if prefix_label == "":
@@ -106,6 +129,9 @@ static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: 
 			suffixes += 1
 			if suffix_label == "":
 				suffix_label = affix.label
+	if unique:
+		item.name = unique.display_name
+		return item
 	var parts := PackedStringArray()
 	if item.rarity >= Item.Rarity.EPIC:
 		parts.append(BRANDS[rng.randi_range(0, BRANDS.size() - 1)])

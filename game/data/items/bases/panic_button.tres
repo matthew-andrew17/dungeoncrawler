@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"panic_button"
+display_name = "Panic Button Necklace"
+description = "Press it for help. A help desk will log your call."
+slot = &"amulet"
+family = &"jewelry"
+class_affinity = Array[StringName]([&"contestant"])
+implicits = PackedStringArray("cooldown_rate +0.05", "max_health +5")
+min_depth = 2
+color = Color(0.9, 0.2, 0.2, 1)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/affix_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"lead_lined"
+prefix = true
+label = "Lead-Lined"
+stat = &"resist_arcane"
+percent = false
+min_value = 0.12
+max_value = 0.25
+per_depth = 0.01
+slots = PackedStringArray("head", "body", "hands", "feet")
+weight = 5
+drawback = "move_speed -3%"

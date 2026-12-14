@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"commemorative_plaque"
+display_name = "Commemorative Plaque"
+description = "Dedicated to a floor that no longer exists. Heavy with feeling."
+slot = &"weapon"
+family = &"blunt"
+class_affinity = Array[StringName]([&"fighter"])
+basic_attack = &"bludgeon"
+attack_speed = 0.75
+implicits = PackedStringArray("damage +20%", "crit_multiplier +0.15")
+min_depth = 3
+color = Color(0.8, 0.65, 0.3, 1)

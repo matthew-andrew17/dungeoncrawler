@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"warranty_void_bow"
+display_name = "Warranty-Void Recurve"
+description = "Modified at home. The manual said not to. The manual was wrong, but fast."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+basic_attack = &"bow_shot"
+attack_speed = 1.1
+implicits = PackedStringArray("damage +12%", "crit_chance +0.02")
+min_depth = 2
+color = Color(0.55, 0.4, 0.25, 1)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/affix_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"spiteful"
+prefix = true
+label = "Spiteful"
+stat = &"damage"
+percent = true
+min_value = 10.0
+max_value = 18.0
+per_depth = 0.0
+slots = PackedStringArray("weapon", "ring", "amulet")
+weight = 5
+min_rarity = 2
+drawback = "armor -2"

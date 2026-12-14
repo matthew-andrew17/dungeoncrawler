@@ -93,6 +93,23 @@ static func grant_items(player: PlayerCharacter, count: int, depth: int) -> void
 			player.take_item(item)
 
 
+## Hands the player a Celebrity unique and wears it (--unique=ID; tooltip and power checks).
+static func grant_unique(player: PlayerCharacter, id: StringName) -> void:
+	var def := GameContent.uniques().get(id) as UniqueDefinition
+	if def == null:
+		push_warning("--unique: no unique %s" % id)
+		return
+	var rng := Rng.stream(&"debug_items")
+	var item := LootRoller.roll(rng, 12, GameContent.item_bases().values(), GameContent.affixes().values(),
+		[], 0.0, Item.Rarity.LEGENDARY, [], &"", [def], 1.0)
+	if item == null or item.unique != id:
+		push_warning("--unique: could not roll %s" % id)
+		return
+	player.build.bag.append(item)
+	player.build.equip_from_bag(player.build.bag.size() - 1)
+	player.refresh_build()
+
+
 ## Puts a plain copy of a weapon base in the player's hands (--weapon=ID; art checks).
 static func wield(player: PlayerCharacter, base_id: StringName) -> void:
 	var base := GameContent.item_bases().get(base_id) as ItemBaseDefinition

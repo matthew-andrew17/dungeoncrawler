@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"display_blazer"
+display_name = "Display Model Blazer"
+description = "Fits no one. Looks great on a mannequin and, briefly, on you."
+slot = &"body"
+family = &"armor"
+class_affinity = Array[StringName]([&"contestant"])
+implicits = PackedStringArray("charisma +2", "gold_find +0.05", "move_speed +3%")
+color = Color(0.7, 0.7, 0.85, 1)
+weight = &"light"
+home_biomes = Array[StringName]([&"showroom"])

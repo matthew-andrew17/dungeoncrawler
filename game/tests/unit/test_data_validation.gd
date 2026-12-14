@@ -145,6 +145,12 @@ func test_all_build_content_is_valid() -> void:
 		assert_eq(b.validate(), PackedStringArray(), String(b.id))
 		for k in b.class_affinity:
 			assert_true(GameContent.classes().has(k), "%s: class_affinity names unknown class %s" % [b.id, k])
+	assert_true(GameContent.uniques().size() >= 8, "found Celebrity uniques")
+	for u: UniqueDefinition in GameContent.uniques().values():
+		assert_eq(u.validate(GameContent.item_bases()), PackedStringArray(), String(u.id))
+		for o in u.orgs:
+			assert_true(GameContent.orgs().has(o), "%s: unknown org %s" % [u.id, o])
+		assert_true(ItemPowers.IDS.has(u.signature_id))
 	for slot in Item.SLOTS:
 		assert_true(GameContent.item_bases().values().any(func(b: ItemBaseDefinition) -> bool: return b.slot == slot),
 			"some item base fills %s" % slot)

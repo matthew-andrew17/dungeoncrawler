@@ -11,3 +11,4 @@ slot = &"hands"
 family = &"armor"
 implicits = PackedStringArray("armor +2", "max_health +8", "resist_fire +0.15")
 color = Color(0.9, 0.35, 0.3, 1)
+weight = &"medium"

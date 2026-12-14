@@ -143,7 +143,7 @@ drawing to sheets, the same way enemies and pools moved:
 
 | Asset | Pipeline | Notes |
 |---|---|---|
-| Inventory / tooltip icons | new `art/item_art.py` → `game/assets/items/icons.png` + `item_art_meta.gd` (16×16 per base, drawn at 2×) | `WeaponArt` icon code becomes the fallback; the Armory and shop reuse the sheet |
+| Inventory / tooltip icons | new `art/item_art.py` → `game/assets/items/icons.png` + `item_art_meta.gd` (**32×32 per base and unique, built 2026-12-14**, nearest-filtered by `ItemIcon`) | `WeaponArt` icon code becomes the fallback; the Armory and shop reuse the sheet |
 | Held weapons | `WeaponArt.draw_held` stays (it animates with the swing), but new families get baked swing smears in `fx_art.py` | |
 | Paper doll / rig armour | armour weight decides the silhouette (light: no change; medium: shoulder pads; heavy: bulkier sprite layer) in `make_slice.py` | each set gets a palette row in `palette_keys` |
 | Ground drops | rarity-coloured beam + bob; Celebrity drops add a spotlight cone and a short drum-roll sting | beam brightness respects the darkness of Gravemark sets |
@@ -173,10 +173,20 @@ alongside damage and time.
 |---|---|---|---|
 | **I1 – Icons and weights** | icon sheet for the 29 bases; armour weights on existing bases; 4 biome armour bases | `art/item_art.py`, `ItemBaseDefinition.weight` + validator | inventory/shop use the sheet; screenshots checked |
 | **I2 – Affix pass** | ~16 new affixes, including mechanic and class-leaning ones | flags read in one place each; `ItemPowers` scaffold | `test_data_validation`, balance table within bands |
-| **I3 – Celebrity uniques** | first 6 uniques, then the other 6 | `UniqueDefinition`, roller upgrade path, Armory "seen" list, ground spotlight | unit tests for the roll path and each signature hook; a smoke run |
+| **I3 – Celebrity uniques** | first 6 uniques, then the other 6 | `UniqueDefinition`, roller upgrade path, Armory "seen" list, ground spotlight | unit tests for the roll path and each signature hook; a smoke run | **First 8 built (2026-12-14): see data/items/uniques.**
 | **I4 – Story sets** | the 4 sets above | `SetDefinition`, piece counting in `CharacterBuild`, tooltip set block, doll palette | tests for counting and bonuses; screenshot of a 2-piece doll |
 | **I5 – New families** | dagger, lute, wand/tome, fists bases | `WeaponArt` looks, basic attacks | lands with the matching base class from CLASS_CONCEPTS |
 | **I6 – Keepsakes** | one per story season | chapter `keepsake`, Character sheet row | `test_story` validates the field |
 
 Each phase follows AGENTS.md: data first, a validator for every new field, `dev.gd -- ci` green, and
 screenshots for visual changes.
+
+## 8. Status
+
+- **2026-12-14, I1 icons:** `art/item_art.py` paints a 32x32 icon for all 55 bases and the 8 uniques (bespoke designs) into `game/assets/items/icons.png`; `ItemIcon` draws them (unique id, then base id; code drawing is the fallback); `test_item_icons` checks coverage. Run alone: `python3 art/item_art.py`.
+
+- **2026-12-14, I1 weights + I2 affix pass (data side):** `ItemBaseDefinition.weight` (light/medium/heavy, carried by the
+  implicits, shown as "Light armour." in the tooltip) and `home_biomes` (twice the drop weight on that set, via
+  `LootDropper.biome` -> `LootRoller.pick_base`); 10 biome armour bases plus 16 more bases; 17 affixes with the new
+  `AffixDefinition.min_rarity` and `drawback` fields. No mechanic affixes yet (ricochet, encores...): each needs a flag
+  stat with a single reader. Tests: `test_item_content`.

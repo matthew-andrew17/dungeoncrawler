@@ -124,6 +124,9 @@ var _downed_prompt: WorldPrompt
 ## Inside a Green Room: union rules, so no attacking and no taking damage.
 var safe: bool = false
 var dodge_cooldown: float = 0.0
+## Celebrity unique state (ItemPowers): hits landed (screech counts them), the floor's first hit taken.
+var power_hits: int = 0
+var first_hit_spent: bool = false
 ## Set before the node enters the tree to override the default (title-screen race, unclassed).
 var build: CharacterBuild
 var mana := ResourcePool.new()
@@ -409,11 +412,18 @@ func _steer_pad_cursor(def: SkillDefinition) -> void:
 
 # --- Pickups, XP and level-ups ----------------------------------------------------------------------
 
+## Called by Combat when this contestant's hit kills an enemy (encore: the dodge comes back).
+func on_kill() -> void:
+	if ItemPowers.resets_dodge_on_kill(build.powers()):
+		dodge_cooldown = 0.0
+
+
 func collect_pickup(kind: StringName, amount: int) -> void:
 	match kind:
 		Pickup.GOLD:
 			amount = roundi(amount * maxf(0.0, stats.get_value(StatBlock.GOLD_FIND)))
 			gold += amount
+			health.heal(roundi(ItemPowers.gold_heal(build.powers())))
 		Pickup.HEALTH:
 			health.heal(amount)
 		Pickup.XP:

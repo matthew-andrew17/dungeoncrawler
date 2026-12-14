@@ -392,7 +392,9 @@ func test_loot_rolls_named_items_with_rarity_affixes() -> void:
 		var item := LootRoller.roll(rng, 3, bases, affixes)
 		counts[item.rarity] += 1
 		var base := GameContent.item_bases()[item.base] as ItemBaseDefinition
-		assert_eq(item.mods.size(), base.implicits.size() + Item.AFFIX_COUNT[item.rarity], item.name)
+		# Some affixes carry a drawback modifier, so each affix adds one or two lines.
+		var extra: int = item.mods.size() - base.implicits.size()
+		assert_true(extra >= Item.AFFIX_COUNT[item.rarity] and extra <= 2 * Item.AFFIX_COUNT[item.rarity], item.name)
 		assert_true(item.name.contains(base.display_name), item.name)
 		assert_eq(ModifierText.invalid(item.mods), PackedStringArray(), item.name)
 	assert_true(counts[0] > counts[2] and counts[2] > counts[4], "rarer is rarer: %s" % [counts])

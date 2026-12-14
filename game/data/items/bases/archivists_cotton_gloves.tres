@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"archivists_cotton_gloves"
+display_name = "Archivist's Cotton Gloves"
+description = "For handling fragile records. Your record is robust, but they came as a set."
+slot = &"hands"
+family = &"armor"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("attack_speed +0.03", "intellect +1", "cooldown_rate +0.03")
+color = Color(0.92, 0.92, 0.92, 1)
+weight = &"light"
+home_biomes = Array[StringName]([&"archive"])

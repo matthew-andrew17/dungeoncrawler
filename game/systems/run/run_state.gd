@@ -48,6 +48,8 @@ var stats: Dictionary = {}
 var players: Array[Dictionary] = []
 ## The run's AchievementBook (to_dict form).
 var achievements: Dictionary = {}
+## Celebrity uniques found this season (UniqueDefinition ids): each drops once per season.
+var uniques_found: Array[String] = []
 ## Resume point on the current floor: {depth, spawn ("start" / "green_room"), dead: [enemy keys],
 ## broken: [prop keys], fog: {size, data}, timer_left, cleared}.
 var checkpoint: Dictionary = {}
@@ -83,6 +85,12 @@ func player(index: int) -> Dictionary:
 	return players[index]
 
 
+## Notes a unique as found this season (once).
+func note_unique(id: StringName) -> void:
+	if not uniques_found.has(String(id)):
+		uniques_found.append(String(id))
+
+
 func add_stat(key: String, amount: int = 1) -> void:
 	stats[key] = int(stats.get(key, 0)) + amount
 
@@ -113,7 +121,7 @@ func to_dict() -> Dictionary:
 		"version": VERSION, "seed": run_seed, "org": String(org_id), "season_floors": season_floors, "story_season": story_season, "story_rerun": story_rerun, "story_found": story_found, "premiered": premiered,
 		"default_bailouts": default_bailouts, "depth": depth, "elapsed": elapsed, "stats": stats,
 		"players": players, "achievements": achievements, "checkpoint": checkpoint,
-		"floor_log": floor_log, "outcome": outcome,
+		"floor_log": floor_log, "outcome": outcome, "uniques_found": uniques_found,
 	}
 
 
@@ -154,6 +162,8 @@ static func from_dict(d: Dictionary) -> RunState:
 	for entry: Dictionary in d.get("floor_log", []):
 		run.floor_log.append(entry)
 	run.outcome = String(d.get("outcome", ""))
+	for u: Variant in d.get("uniques_found", []):
+		run.uniques_found.append(String(u))
 	return run
 
 
