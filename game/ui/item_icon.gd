@@ -1,6 +1,6 @@
 class_name ItemIcon
 extends Control
-## A small picture of an item, drawn in code (placeholder art until item sprites exist): the shape
+## A small picture of an item: the pre-painted sheet icon (art/item_art.py), falling back to code drawing (placeholder art): the shape
 ## comes from the slot (weapons: the base's own look, PlayerCharacter.WEAPON_LOOKS, drawn with the same
 ## WeaponArt shapes as in the contestant's hand, scaled up; playtest 2026-12-07), the fill from the item base's colour and the rim from
 ## its rarity. With no item it draws the slot's outline, dimmed: an empty box on the paper doll.
@@ -8,6 +8,9 @@ extends Control
 const DIM := Color(0.35, 0.35, 0.42)
 const WOOD := Color("8d6e63")
 const STEEL := Color("cfd2d6")
+const SHEET_PATH := "res://assets/items/icons.png"
+
+static var _sheet: Texture2D = null
 
 var item: Item = null
 var slot: StringName = &"weapon"
@@ -27,6 +30,8 @@ func _draw() -> void:
 
 ## Draws an item (or an empty slot) into rect on any canvas item.
 static func paint(ci: CanvasItem, rect: Rect2, p_item: Item, p_slot: StringName) -> void:
+	if p_item and _paint_sheet(ci, rect, p_item):
+		return
 	var u := minf(rect.size.x, rect.size.y) / 12.0
 	var o := rect.position + (rect.size - Vector2(12, 12) * u) * 0.5
 	var fill := DIM
@@ -86,6 +91,23 @@ static func paint(ci: CanvasItem, rect: Rect2, p_item: Item, p_slot: StringName)
 			ci.draw_polyline(PackedVector2Array([p.call(2, 1), p.call(6, 6.5), p.call(10, 1)]), fill.darkened(0.25), w)
 			ci.draw_circle(p.call(6, 8.5), 2.6 * u, fill)
 			ci.draw_arc(p.call(6, 8.5), 2.6 * u, 0.0, TAU, 14, rim, w)
+
+
+## The pre-painted 32x32 icon (art/item_art.py): the unique's own, else the base's. False when the sheet
+## has none (the code drawing below is the fallback).
+static func _paint_sheet(ci: CanvasItem, rect: Rect2, p_item: Item) -> bool:
+	var key: StringName = p_item.unique if p_item.unique != &"" and ItemArtMeta.RECTS.has(p_item.unique) else p_item.base
+	if not ItemArtMeta.RECTS.has(key):
+		return false
+	if _sheet == null:
+		_sheet = load(SHEET_PATH) as Texture2D
+		if _sheet == null:
+			return false
+	var side := minf(rect.size.x, rect.size.y)
+	var target := Rect2(rect.position + (rect.size - Vector2(side, side)) * 0.5, Vector2(side, side))
+	ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ci.draw_texture_rect_region(_sheet, target, Rect2(ItemArtMeta.RECTS[key]))
+	return true
 
 
 static func _weapon(ci: CanvasItem, p: Callable, w: float, family: StringName, fill: Color, rim: Color, real: bool) -> void:
