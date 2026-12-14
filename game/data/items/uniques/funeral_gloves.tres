@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"funeral_gloves"
+display_name = "Lady Hollowmere's Funeral Gloves"
+base = &"fingerless_gloves"
+signature_id = &"grave_dust"
+signature_text = "Undead take 25% more damage from you. Flesh hits you for 10% more. The dead recognise their own."
+fixed_mods = PackedStringArray("attack_speed +0.08", "resist_arcane +0.1")
+min_depth = 3
+orgs = Array[StringName]([&"gravemark"])
+description = "Black lace, one size, worn to every burial in the family for four generations. Several of them were hers."

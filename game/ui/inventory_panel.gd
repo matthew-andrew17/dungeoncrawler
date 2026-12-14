@@ -315,6 +315,8 @@ func _show_detail() -> void:
 		header += "  -  class weapon (+10% damage)"
 	_detail.add_child(detail_label(header, 6, Color(0.75, 0.75, 0.85), _detail_width()))
 	_detail.add_child(detail_label(", ".join(item.describe_lines()), 7, Color.WHITE, _detail_width()))
+	if item.signature_text() != "":
+		_detail.add_child(detail_label(item.signature_text(), 7, Item.SIGNATURE_COLOR, _detail_width()))
 	if item.slot == &"weapon":
 		_detail.add_child(weapon_line(player, item, _detail_width()))
 	_detail.add_child(detail_label(item.flavor_text(b.class_def()), 6, Color(0.75, 0.75, 0.8), _detail_width()))

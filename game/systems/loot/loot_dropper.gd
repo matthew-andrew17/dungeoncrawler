@@ -13,6 +13,8 @@ static var gold_mult := 1.0
 static var xp_mult := 1.0
 ## The org's extra rarity shift (Gravemark: better loot).
 static var rarity_bonus := 0.0
+## The show on air (which Celebrity uniques can drop).
+static var org_id: StringName = &""
 ## The org's item_drop_mult.
 static var item_mult := 1.0
 ## Current floor (item level and rarity shift).
@@ -79,6 +81,18 @@ static func maybe_drop_ammo(p_world: Node2D, pos: Vector2, chance: float, share:
 	p_world.add_child.call_deferred(Pickup.new().setup_ammo(def.id, rounds, pos, rng))
 
 
+## The Celebrity uniques that can still drop on this floor (once each per season, RunState.uniques_found).
+static func unique_pool() -> Array:
+	var run := RunState.current
+	return UniqueDefinition.available(GameContent.uniques().values(), depth, org_id, run.uniques_found if run else [])
+
+
+## Records a rolled unique on the season so it doesn't drop again.
+static func note_unique(item: Item) -> void:
+	if item != null and item.unique != &"" and RunState.current != null:
+		RunState.current.note_unique(item.unique)
+
+
 ## Rolls `count` items at a spot. Smart loot leans toward the weapon families of the classes in play.
 static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator, count: int, min_rarity: int = 0) -> void:
 	# Co-op (M7): instanced loot. Each contestant gets their own roll, for their own class, that only they
@@ -92,7 +106,8 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 			var bonus_p := maxf(0.0, gold_mult - 1.0) + rarity_bonus
 			for i in count:
 				var mine := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
-					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass])
+					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass], unique_pool())
+				note_unique(mine)
 				if mine:
 					var drop := Pickup.new().setup_item(mine, pos, rng)
 					drop.owner_index = pc.player_index
@@ -110,6 +125,7 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 	var bonus := maxf(0.0, gold_mult - 1.0) + rarity_bonus
 	for i in count:
 		var item := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
-			families, bonus, min_rarity, classes)
+			families, bonus, min_rarity, classes, unique_pool())
+		note_unique(item)
 		if item:
 			p_world.add_child.call_deferred(Pickup.new().setup_item(item, pos, rng))

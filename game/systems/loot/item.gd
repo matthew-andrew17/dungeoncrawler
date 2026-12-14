@@ -6,11 +6,11 @@ extends RefCounted
 const SLOTS: Array[StringName] = [&"weapon", &"head", &"body", &"hands", &"feet", &"ring", &"amulet"]
 const SLOT_LABELS := {&"weapon": "Weapon", &"head": "Head", &"body": "Body", &"hands": "Hands",
 	&"feet": "Feet", &"ring": "Ring", &"amulet": "Amulet"}
-enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
-const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
-const RARITY_COLORS: Array[Color] = [Color("c8c8c8"), Color("6fdc6f"), Color("5fa8ff"), Color("c77dff"), Color("ffb347")]
+enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, UNIQUE }
+const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Celebrity"]
+const RARITY_COLORS: Array[Color] = [Color("c8c8c8"), Color("6fdc6f"), Color("5fa8ff"), Color("c77dff"), Color("ffb347"), Color("ff6fc8")]
 ## Random affixes per rarity.
-const AFFIX_COUNT := [0, 1, 2, 3, 5]
+const AFFIX_COUNT := [0, 1, 2, 3, 5, 2]
 ## The System AI's appraisal, by rarity.
 const APPRAISALS := [
 	["Appraised value: sentimental, and only to you.", "Mass-produced in a facility I won't name. Rhymes with 'your fault'.",
@@ -24,7 +24,11 @@ const APPRAISALS := [
 		"It hums. That's either magic or a recall notice."],
 	["Legendary. I'm required by contract to sound impressed. Wow.", "One of a kind. I checked. I tried to delete the others; it didn't take.",
 		"Do not die holding this. The paperwork is unbearable."],
+	["Celebrity property. Someone signed for this and it wasn't you.", "Authenticated. Provenance: a studio vault, a lawsuit and a body.",
+		"Props department wants it back. Props department can try."],
 ]
+## Gold, the signature line's colour.
+const SIGNATURE_COLOR := Color("ffd24a")
 ## Who signed the appraisal: the System AI, from whichever department lost the coin toss.
 const APPRAISAL_AUTHORS := [
 	"The System AI, Appraisals Desk", "The System AI, Loss Prevention", "The System AI, Legal Department",
@@ -43,6 +47,8 @@ var mods: PackedStringArray = []
 var item_level: int = 1
 ## Weapons: basic attack speed multiplier from the base (1.0 = normal).
 var attack_speed: float = 1.0
+## The UniqueDefinition id of a Celebrity unique ("" for ordinary items).
+var unique: StringName = &""
 
 
 func modifiers(source: StringName) -> Array[Modifier]:
@@ -50,15 +56,32 @@ func modifiers(source: StringName) -> Array[Modifier]:
 
 
 func sell_value() -> int:
-	return 3 + 2 * item_level + [0, 4, 10, 22, 45][clampi(rarity, 0, 4)]
+	return 3 + 2 * item_level + [0, 4, 10, 22, 45, 90][clampi(rarity, 0, Rarity.UNIQUE)]
 
 
 func rarity_name() -> String:
-	return RARITY_NAMES[clampi(rarity, 0, 4)]
+	return RARITY_NAMES[clampi(rarity, 0, Rarity.UNIQUE)]
 
 
 func color() -> Color:
-	return RARITY_COLORS[clampi(rarity, 0, 4)]
+	return RARITY_COLORS[clampi(rarity, 0, Rarity.UNIQUE)]
+
+
+## The unique's definition (null for ordinary items or one gone from the data).
+func unique_def() -> UniqueDefinition:
+	return GameContent.uniques().get(unique) as UniqueDefinition if unique != &"" else null
+
+
+## The signature power id ("" for ordinary items).
+func power() -> StringName:
+	var def := unique_def()
+	return def.signature_id if def else &""
+
+
+## The gold signature line ("" for ordinary items).
+func signature_text() -> String:
+	var def := unique_def()
+	return def.signature_text if def else ""
 
 
 ## Rough worth for auto-equip and comparisons: rarity first, then depth.
@@ -84,13 +107,16 @@ func speed_text() -> String:
 
 ## The base's System AI description ("" if the base is gone from the data).
 func description() -> String:
+	var u := unique_def()
+	if u:
+		return u.description
 	var def := GameContent.item_bases().get(base) as ItemBaseDefinition
 	return def.description if def else ""
 
 
 ## A System AI one-liner on this particular copy: picked by rarity, stable for the same item.
 func appraisal() -> String:
-	var lines: Array = APPRAISALS[clampi(rarity, 0, 4)]
+	var lines: Array = APPRAISALS[clampi(rarity, 0, Rarity.UNIQUE)]
 	return lines[absi(hash(name + "|".join(mods))) % lines.size()]
 
 
@@ -167,7 +193,7 @@ func compare_to(other: Item) -> Array[Modifier]:
 
 func to_dict() -> Dictionary:
 	return {"base": String(base), "slot": String(slot), "family": String(family), "rarity": rarity,
-		"name": name, "mods": Array(mods), "level": item_level, "speed": attack_speed}
+		"name": name, "mods": Array(mods), "level": item_level, "speed": attack_speed, "unique": String(unique)}
 
 
 static func from_dict(d: Dictionary) -> Item:
@@ -175,10 +201,11 @@ static func from_dict(d: Dictionary) -> Item:
 	item.base = StringName(str(d.get("base", "")))
 	item.slot = StringName(str(d.get("slot", "weapon")))
 	item.family = StringName(str(d.get("family", "")))
-	item.rarity = clampi(int(d.get("rarity", 0)), 0, Rarity.LEGENDARY)
+	item.rarity = clampi(int(d.get("rarity", 0)), 0, Rarity.UNIQUE)
 	item.name = str(d.get("name", "Unlabelled Thing"))
 	item.mods = PackedStringArray(d.get("mods", []))
 	item.item_level = maxi(1, int(d.get("level", 1)))
+	item.unique = StringName(str(d.get("unique", "")))
 	var def := GameContent.item_bases().get(item.base) as ItemBaseDefinition
 	item.attack_speed = float(d.get("speed", def.attack_speed if def else 1.0))
 	return item

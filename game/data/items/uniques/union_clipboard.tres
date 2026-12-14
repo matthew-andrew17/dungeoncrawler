@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniqueDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unique_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"union_clipboard"
+display_name = "Union Rep's Clipboard"
+base = &"staff_lanyard"
+signature_id = &"residuals_clause"
+signature_text = "Picking up gold restores 2 health. Per the contract, you are owed something, and so is your health."
+fixed_mods = PackedStringArray("gold_find +0.12", "max_health +10")
+min_depth = 2
+orgs = Array[StringName]([&"velocorp"])
+description = "Section 9, paragraph 4: contestants shall be compensated. Section 9, paragraph 5 is the rest of the page, and it has been crossed out."

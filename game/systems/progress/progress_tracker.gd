@@ -23,6 +23,13 @@ static func start_run() -> void:
 	_last_biome = ""
 
 
+## A found item goes in the armory; a Celebrity unique also gets its own "unique_<id>" entry.
+func _note_item(item: Item) -> void:
+	notes.record_item(item.base)
+	if item.unique != &"":
+		notes.record_item(StringName("unique_" + String(item.unique)))
+
+
 func _ready() -> void:
 	notes = FieldNotes.active
 	if notes == null:
@@ -43,7 +50,7 @@ func _ready() -> void:
 		_count(&"floors")
 		_discover("stairwell"))
 	EventBus.enemy_seen.connect(_on_enemy_seen)
-	EventBus.item_found.connect(func(_p: Node, item: Item, _r: String) -> void: notes.record_item(item.base))
+	EventBus.item_found.connect(func(_p: Node, item: Item, _r: String) -> void: _note_item(item))
 	EventBus.wave_started.connect(func(_i: int, _t: int) -> void: _damage_taken_this_wave = false)
 	EventBus.wave_cleared.connect(func(i: int, _t: int) -> void:
 		if not _damage_taken_this_wave and i > 1:

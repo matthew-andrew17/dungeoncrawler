@@ -15,6 +15,7 @@ extends Node2D
 ##   --race=ID         species for new contestants (human, hill_dwarf, goblin; default: the title-screen pick)
 ##   --body=male|female body type for new contestants (default: the title-screen pick)
 ##   --class=A,B,..    give contestant i class i (cycling) from the start instead of at the Casting Call
+##   --unique=ID       wear a Celebrity unique (data/items/uniques)
 ##   --items=N         each new contestant starts with N random items (inventory testing)
 ##   --ranks=N         each new contestant learns its class's whole skill pool, every skill at rank N
 ##                     (skills past the four slots go to the skill book)
@@ -170,6 +171,7 @@ func _ready() -> void:
 	LootDropper.gold_mult = org.loot_mult if run else 1.0
 	LootDropper.xp_mult = org.xp_mult * StoryBook.for_run(run).reward_mult() if run else 1.0
 	LootDropper.rarity_bonus = org.rarity_bonus if run else 0.0
+	LootDropper.org_id = org.id
 	LootDropper.item_mult = org.item_drop_mult if run else 1.0
 	LootDropper.depth = depth
 	StealthRules.configure(org if run else null)
@@ -390,6 +392,8 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 			player.refresh_build()
 	if _options.has("ranks"):
 		DevTools.grant_ranks(player, int(_options.ranks))
+	if _options.has("unique"):
+		DevTools.grant_unique(player, StringName(String(_options["unique"])))
 	if _options.has("items"):
 		DevTools.grant_items(player, int(_options["items"]), depth)
 	if _options.has("ammo"):

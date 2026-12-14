@@ -29,6 +29,8 @@ const TABLE := [
 	{"gold": Vector2i(150, 250), "potions": 2, "potion_chance": 1.0, "mana_chance": 1.0, "ammo": 2, "items": [3, 2]},
 ]
 ## Hype at or above this when a box is awarded upgrades it one tier.
+## Extra chance that a Legendary from a Platinum or better box is a Celebrity unique.
+const UNIQUE_BONUS := 0.3
 const HYPE_UPGRADE_AT := 75.0
 
 
@@ -48,7 +50,7 @@ static func award_tier(tier: int, hype: float) -> int:
 ## Rolls a box: {gold, potions, mana_potions, ammo (bundles), items: Array[Item]}. Gold before the
 ## org's loot multiplier.
 static func open(tier: int, rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array,
-	families: Array = [], bonus: float = 0.0, classes: Array = []) -> Dictionary:
+	families: Array = [], bonus: float = 0.0, classes: Array = [], uniques: Array = []) -> Dictionary:
 	var row: Dictionary = TABLE[clampi(tier, 0, TABLE.size() - 1)]
 	var range_: Vector2i = row.gold
 	var out := {"gold": rng.randi_range(range_.x, range_.y), "potions": int(row.potions), "mana_potions": 0,
@@ -60,7 +62,8 @@ static func open(tier: int, rng: RandomNumberGenerator, depth: int, bases: Array
 	for min_rarity: int in row.items:
 		if min_rarity < 0 and rng.randf() >= 0.5:
 			continue
-		var item := LootRoller.roll(rng, depth, bases, affixes, families, bonus, maxi(0, min_rarity), classes)
+		var item := LootRoller.roll(rng, depth, bases, affixes, families, bonus, maxi(0, min_rarity), classes, uniques,
+			UNIQUE_BONUS if tier >= Tier.PLATINUM else 0.0)
 		if item:
 			(out.items as Array).append(item)
 	return out

@@ -333,6 +333,15 @@ func equipped(slot: StringName) -> Item:
 	return equipment.get(slot) as Item
 
 
+## Signature power ids of the Celebrity uniques worn (ItemPowers).
+func powers() -> Array:
+	var out: Array = []
+	for item: Item in equipment.values():
+		if item != null and item.unique != &"":
+			out.append(item.power())
+	return out
+
+
 ## A new item: worn at once if the slot is empty, otherwise into the bag. Returns "equipped",
 ## "bagged" or "full".
 func take(item: Item) -> String:

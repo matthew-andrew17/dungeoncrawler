@@ -173,7 +173,7 @@ alongside damage and time.
 |---|---|---|---|
 | **I1 – Icons and weights** | icon sheet for the 29 bases; armour weights on existing bases; 4 biome armour bases | `art/item_art.py`, `ItemBaseDefinition.weight` + validator | inventory/shop use the sheet; screenshots checked |
 | **I2 – Affix pass** | ~16 new affixes, including mechanic and class-leaning ones | flags read in one place each; `ItemPowers` scaffold | `test_data_validation`, balance table within bands |
-| **I3 – Celebrity uniques** | first 6 uniques, then the other 6 | `UniqueDefinition`, roller upgrade path, Armory "seen" list, ground spotlight | unit tests for the roll path and each signature hook; a smoke run |
+| **I3 – Celebrity uniques** | first 6 uniques, then the other 6 | `UniqueDefinition`, roller upgrade path, Armory "seen" list, ground spotlight | unit tests for the roll path and each signature hook; a smoke run | **First 8 built (2026-12-14): see data/items/uniques.**
 | **I4 – Story sets** | the 4 sets above | `SetDefinition`, piece counting in `CharacterBuild`, tooltip set block, doll palette | tests for counting and bonuses; screenshot of a 2-piece doll |
 | **I5 – New families** | dagger, lute, wand/tome, fists bases | `WeaponArt` looks, basic attacks | lands with the matching base class from CLASS_CONCEPTS |
 | **I6 – Keepsakes** | one per story season | chapter `keepsake`, Character sheet row | `test_story` validates the field |
