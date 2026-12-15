@@ -17,6 +17,11 @@ var race: StringName = GameContent.DEFAULT_RACE
 ## The contestant's body (ContestantLook.BODY_TYPES): which sprite rig draws them. Looks only.
 var body_type: StringName = &"male"
 var klass: StringName = GameContent.UNCLASSED
+## The base class this contestant was promoted from (&"" = never promoted): `klass` is then the
+## subclass (Promotion, docs/CLASS_CONCEPTS.md). Saved.
+var promoted_from: StringName = &""
+## The promotion was offered and refused; it is not offered again this run. Saved.
+var promotion_declined: bool = false
 ## skill id -> rank for slottable skills (weapon attacks and the dodge rank separately below).
 var skills: Dictionary = {}
 ## Rank of whatever weapon attack you're using ("weapon training").
@@ -75,6 +80,54 @@ func has_class() -> bool:
 	return klass != GameContent.UNCLASSED
 
 
+func is_promoted() -> bool:
+	return promoted_from != &""
+
+
+## The class the Casting Call gave: the base of a promoted contestant, else the class itself. Guild
+## Halls, loot affinity and the class's identity in the Field Guide go by this.
+func base_class_id() -> StringName:
+	return promoted_from if is_promoted() else klass
+
+
+func base_def() -> ClassDefinition:
+	return GameContent.get_class_def(base_class_id())
+
+
+## Skills the level-up offers treat as "class skills": the base's pool, plus the subclass's.
+func skill_pool() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for s in base_def().skill_pool:
+		out.append(s)
+	if is_promoted():
+		for s in class_def().skill_pool:
+			if not out.has(s):
+				out.append(s)
+	return out
+
+
+## "Pyromancer (promoted from Mage)" or just the class name.
+func class_title() -> String:
+	var c := class_def()
+	if is_promoted():
+		return "%s (promoted from %s)" % [c.display_name, base_def().display_name]
+	return c.display_name
+
+
+## Earns a subclass of the current base class. Keeps skills, ranks, slots and equipment; the subclass's
+## starting skill is taught (promotion paperwork includes homework). False when it isn't a subclass of
+## this contestant's class, or they are already promoted.
+func promote(sub_id: StringName) -> bool:
+	var def := GameContent.classes().get(sub_id) as ClassDefinition
+	if def == null or not def.is_subclass() or is_promoted() or def.promotes_from != klass:
+		return false
+	promoted_from = klass
+	klass = sub_id
+	promotion_declined = false
+	_grant_kit(def)
+	return true
+
+
 ## The attack button: the class's signature attack for the weapon's family, else the weapon's own
 ## attack, else bare fists.
 func basic_attack() -> StringName:
@@ -126,6 +179,7 @@ func set_class(id: StringName) -> bool:
 	if def == null or not def.selectable:
 		return false
 	klass = id
+	promoted_from = &""
 	_grant_kit(def)
 	_grant_weapon(def.starting_weapon)
 	return true
@@ -158,7 +212,7 @@ func _grant_weapon(base_id: StringName) -> void:
 ## their tree requirement met.
 func learnable_skills() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for s in class_def().skill_pool:
+	for s in skill_pool():
 		if not knows(s) and requirement_met(s):
 			out.append(s)
 	for s in GameContent.generic_skills():
@@ -445,14 +499,18 @@ func weapon_affinity() -> bool:
 func apply_to(stats: StatBlock, level: int) -> void:
 	var r := race_def()
 	var c := class_def()
+	var b := base_def()
 	var race_mods := ModifierText.parse_all(r.modifiers)
-	var class_mods := ModifierText.parse_all(c.modifiers)
+	var class_mods := ModifierText.parse_all(b.modifiers)
+	if c != b:
+		class_mods.append_array(ModifierText.parse_all(c.modifiers))
 	var growth_mods: Array[Modifier] = []
 	var trained_mods: Array[Modifier] = []
 	for stat in Attributes.ALL:
 		race_mods.append(Modifier.new(stat, Modifier.Kind.FLAT, r.attribute(stat) - Attributes.BASELINE))
-		if c.attribute_bonus(stat) != 0:
-			class_mods.append(Modifier.new(stat, Modifier.Kind.FLAT, c.attribute_bonus(stat)))
+		var bonus := b.attribute_bonus(stat) + (c.attribute_bonus(stat) if c != b else 0)
+		if bonus != 0:
+			class_mods.append(Modifier.new(stat, Modifier.Kind.FLAT, bonus))
 		var grown := floorf(c.growth(stat) * maxi(0, level - 1))
 		if grown > 0.0:
 			growth_mods.append(Modifier.new(stat, Modifier.Kind.FLAT, grown))
@@ -506,7 +564,8 @@ func to_dict() -> Dictionary:
 		"basic_rank": basic_rank, "dodge_rank": dodge_rank, "stat_points": stat_points,
 		"offer": offer.duplicate(true), "equipment": eq, "bag": bag_out, "ammo": ammo_out,
 		"ammo_selected": String(ammo_selected), "banished": Array(banished), "banishes_left": banishes_left,
-		"rerolls_left": rerolls_left, "boons": Array(boons)}
+		"rerolls_left": rerolls_left, "boons": Array(boons), "promoted_from": String(promoted_from),
+		"promotion_declined": promotion_declined}
 
 
 static func from_dict(d: Dictionary) -> CharacterBuild:
@@ -518,8 +577,16 @@ static func from_dict(d: Dictionary) -> CharacterBuild:
 		build.race = GameContent.DEFAULT_RACE
 	build.body_type = ContestantLook.body_or_default(d.get("body_type", ""))
 	build.klass = StringName(str(d.get("class", GameContent.UNCLASSED)))
+	build.promoted_from = StringName(str(d.get("promoted_from", "")))
+	build.promotion_declined = bool(d.get("promotion_declined", false))
 	if not GameContent.classes().has(build.klass):
-		build.klass = GameContent.UNCLASSED
+		# A subclass that was retuned away falls back to its base; anything else to the unclassed kit.
+		build.klass = build.promoted_from if GameContent.classes().has(build.promoted_from) else GameContent.UNCLASSED
+		build.promoted_from = &""
+	elif build.class_def().is_subclass():
+		build.promoted_from = build.class_def().promotes_from
+	else:
+		build.promoted_from = &""
 	build.basic_rank = maxi(1, int(d.get("basic_rank", 1)))
 	build.dodge_rank = maxi(1, int(d.get("dodge_rank", 1)))
 	build.stat_points = maxi(0, int(d.get("stat_points", 0)))

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"scorched_earth"
+display_name = "Scorched Earth"
+description = "Hold to aim, release to turn a patch of floor into a grievance. A wide, long-lived fire that burns whatever stands in it. The floor was already unionised; now it is on strike."
+tags = PackedStringArray("spell", "fire", "zone")
+delivery = &"zone"
+category = &"magic"
+requires = &"ignite"
+scaling = &"intellect"
+mana_cost = 38.0
+cooldown = 14.0
+noise = 60.0
+damage = 9.0
+params = {"radius": 36.0, "duration": 6.0, "tick": 0.5, "max_range": 150.0, "damage_type": "fire"}
+breakpoints = {3: {"duration": 9.0}}
+breakpoint_text = {3: "burns for 9 seconds."}
+color = Color(1.0, 0.35, 0.05, 1)

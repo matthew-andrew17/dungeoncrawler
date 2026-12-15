@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"encore"
+display_name = "Encore"
+description = "The crowd did not ask for this. A wide ring of sound that hits everyone nearby and shoves them back toward the exit. Short cooldown, because they never stop asking."
+tags = PackedStringArray("spell", "sound", "blunt")
+delivery = &"nova"
+category = &"magic"
+requires = &"feedback"
+scaling = &"charisma"
+mana_cost = 8.0
+cooldown = 5.0
+noise = 150.0
+damage = 30.0
+params = {"radius": 56.0, "knockback": 200.0, "explosion_noise": 150.0}
+breakpoints = {3: {"radius": 70.0}}
+breakpoint_text = {3: "a wider ring."}
+color = Color(1.0, 0.7, 0.35, 1)

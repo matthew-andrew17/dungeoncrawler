@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_unlock")
 id = &"pyromancer"
-display_name = "Class: Pyromancer"
-description = "Puts the Pyromancer on the Casting Call sheet. Fire, mostly. The fee covers the insurance rider, which covers nothing."
+display_name = "Class: Mage"
+description = "Puts the Mage on the Casting Call sheet. Fire, mostly. The fee covers the insurance rider, which covers nothing."
 kind = &"class"
 target = &"pyromancer"
 cost = 80

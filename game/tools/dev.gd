@@ -7,7 +7,7 @@ extends SceneTree
 ## Commands:
 ##   setup            import the project (first run after cloning, and after adding class_name scripts)
 ##   test             unit tests
-##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, gravemark, bureau
+##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau
 ##                    (default: all)
 ##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev (default: all)
 ##   ci               setup + test + every scenario + every smoke suite (what CI runs)
@@ -40,6 +40,9 @@ const SMOKE_SUITES := {
 	# Three bots with one class each (skills, mana, items and level-up offers all exercised).
 	"classes": [["--smoke-test", "--seed=22", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2 .*casts=[1-9]\\d* .*classes=fighter,pyromancer,hunter"],
+	# The three newer bases (Bard, Rogue, Monk): their own suite so the older `classes` seed stays put.
+	"classes2": [["--smoke-test", "--seed=7", "--players=3", "--floors=2", "--class=bard,rogue,monk"], 600.0,
+		"\\[smoke\\] result=descended .*floors=2 .*casts=[1-9]\\d* .*classes=bard,rogue,monk"],
 	# Gravemark (M4): dark floors with lamps, pack leaders, HR reps raising ghouls from depth 2.
 	"gravemark": [["--smoke-test", "--seed=12", "--floors=3", "--org=gravemark", "--class=hunter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=3"],
@@ -123,6 +126,10 @@ func _balance(depths: int) -> void:
 		for e: EnemyDefinition in enemies:
 			line += "  %16.1f" % float(row[String(e.id)])
 		print(line)
+	print("\npromotion check (kit DPS with three skills slotted, bonus and downside included)")
+	for level in [3, 6]:
+		for row in BalanceSim.promotion_table(level):
+			print("  lvl %d  %-10s %-16s %5.1f  %4.0f%% of base" % [level, row.base, row["sub"] if row["sub"] != &"" else "(stay base)", row.dps, row.vs_base * 100.0])
 
 
 func _setup() -> bool:

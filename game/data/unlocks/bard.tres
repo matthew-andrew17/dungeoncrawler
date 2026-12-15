@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UnlockDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unlock_definition.gd" id="1_unlock"]
+
+[resource]
+script = ExtResource("1_unlock")
+id = &"bard"
+display_name = "Class: Bard"
+description = "Puts the Bard on the Casting Call sheet. Lutes, choruses and a mosh pit. Charisma does the lifting. The fee covers the instrument and none of the insurance."
+kind = &"class"
+target = &"bard"
+cost = 120
+fame = 0
+order = 0

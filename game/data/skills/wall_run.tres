@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wall_run"
+display_name = "Wall Run"
+description = "Up the wall, along it and down again, as if it were load-bearing flooring. +30% move speed and +15% attack speed for 6 seconds. The walls have filed a complaint."
+tags = PackedStringArray("buff", "movement")
+delivery = &"buff"
+category = &"utility"
+requires = &"throwing_knives"
+scaling = &"agility"
+mana_cost = 12.0
+cooldown = 16.0
+noise = 0.0
+params = {"duration": 6.0, "modifiers": ["move_speed +30%", "attack_speed +15%"]}
+breakpoints = {3: {"duration": 9.0}}
+breakpoint_text = {3: "lasts 9 seconds."}
+color = Color(0.55, 0.9, 0.7, 1)

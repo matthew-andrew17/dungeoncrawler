@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rented_lute"
+display_name = "Rented Lute"
+description = "Returned in the condition you received it, minus several strings. Lutes favour Bards."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+basic_attack = &"power_chord"
+implicits = PackedStringArray("damage +6%", "charisma +1")
+color = Color(0.71, 0.475, 0.227, 1)

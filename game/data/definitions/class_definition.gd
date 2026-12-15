@@ -15,6 +15,16 @@ extends Resource
 @export var role_text: String = ""
 @export var selectable: bool = true
 
+@export_group("Promotion")
+## A subclass names its base class here (docs/CLASS_CONCEPTS.md): it is never picked at the Casting Call
+## (selectable = false) but earned halfway through a season (Promotion). Its skill_pool EXTENDS the base's,
+## its modifiers add to the base's (bonus and downside), its attribute bonus adds, its growth replaces
+## the base's, and its weapon families must include all of the base's.
+@export var promotes_from: StringName = &""
+## The promotion card's pitch (what the subclass is) and its fine print (the downside).
+@export var fantasy_text: String = ""
+@export var downside_text: String = ""
+
 @export_group("Kit")
 ## Slotted on taking the class; may be empty (the unclassed contestant starts with just a chair).
 @export var starting_skill: StringName = &""
@@ -61,6 +71,10 @@ extends Resource
 @export var accent: Color = Color.WHITE
 
 
+func is_subclass() -> bool:
+	return promotes_from != &""
+
+
 func attribute_bonus(stat: StringName) -> int:
 	return int(get(String(stat)))
 
@@ -99,9 +113,24 @@ func main_attribute() -> StringName:
 
 
 ## item_bases (id -> ItemBaseDefinition) also checks starting_weapon when given.
-func validate(skills: Dictionary, item_bases: Dictionary = {}) -> PackedStringArray:
+func validate(skills: Dictionary, item_bases: Dictionary = {}, classes: Dictionary = {}) -> PackedStringArray:
 	var errors := PackedStringArray()
 	var who := String(id) if id != &"" else resource_path
+	var base: ClassDefinition = null
+	if is_subclass():
+		base = classes.get(promotes_from) as ClassDefinition
+		if selectable:
+			errors.append("%s: a subclass is earned, not selectable" % who)
+		if fantasy_text.strip_edges() == "" or downside_text.strip_edges() == "":
+			errors.append("%s: a subclass needs fantasy_text and downside_text" % who)
+		if modifiers.is_empty():
+			errors.append("%s: a subclass needs modifiers (its bonus and its downside)" % who)
+		if base == null or not base.selectable or base.is_subclass():
+			errors.append("%s: promotes_from '%s' is not a selectable base class" % [who, promotes_from])
+		else:
+			for f in base.weapon_families:
+				if not weapon_families.has(f):
+					errors.append("%s: weapon_families must include the base's '%s'" % [who, f])
 	if id == &"" or display_name.strip_edges() == "" or description.strip_edges() == "" or role_text.strip_edges() == "":
 		errors.append("%s: id, display_name, description and role_text are required" % who)
 	if selectable and (guild_name.strip_edges() == "" or guild_line.strip_edges() == ""):
@@ -126,7 +155,8 @@ func validate(skills: Dictionary, item_bases: Dictionary = {}) -> PackedStringAr
 			errors.append("%s: skill_pool has unknown skill '%s'" % [who, s])
 		elif def.basic or def.generic or def.is_movement():
 			errors.append("%s: skill_pool '%s' must be a class skill (not basic, generic or movement)" % [who, s])
-		elif def.requires != &"" and def.requires != starting_skill and not skill_pool.has(def.requires):
+		elif def.requires != &"" and def.requires != starting_skill and not skill_pool.has(def.requires) \
+				and not (base != null and (base.skill_pool.has(def.requires) or base.starting_skill == def.requires)):
 			errors.append("%s: skill_pool '%s' requires '%s', which this class can't learn" % [who, s, def.requires])
 	var growth_total := 0.0
 	for stat in Attributes.ALL:

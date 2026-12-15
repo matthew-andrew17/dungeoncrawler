@@ -1,6 +1,6 @@
 # Concepts: base classes and subclass promotions
 
-Status: **concepts** (2026-12-09). Nothing here is in the game yet. Follows
+Status: **built 2026-12-15**: promotions and all eighteen subclasses (three per base) ("Build status" at the end), and the Bard, Rogue and Monk bases ("Built: the new bases"). Concepts from 2026-12-09. Follows
 [CONCEPTS.md](CONCEPTS.md) (the Season 2 content run); this is the class-side of the same pass.
 
 ## The ask
@@ -51,6 +51,18 @@ band the validator enforces; the numbers are starting points for `dev.gd -- bala
 Parked (on the books, not in the three): **Paladin** (frontline auras; overlaps Fighter+Mage and
 would want a sixth Casting Call slot at M8), **Warlock** (mana-for-health; wants a life-tax stat).
 
+### Built: the new bases (2026-12-15)
+
+Playable Casting Call classes, bought at The Lot like the Hunter and Pyromancer (`data/unlocks/bard|rogue|monk.tres`, 120 / 140 / 160 Residuals). The table above held; the engine-driven changes:
+
+| Base | Weapons (family) | Skills | Dodge | Notes |
+|---|---|---|---|---|
+| **Bard** | `lute`: Rented Lute, Battered Banjo, Kazoo of War | Power Chord (basic), Rousing Chorus (start; party buff), Feedback (stun nova), Stage Dive, Mosh Pit (slowing zone), Crescendo (piercing fan), Power Ballad (party heal) | Soft Shoe | Charisma-scaled. `party_radius` buff param applies the buff to nearby contestants. Starts on Rousing Chorus, not War Cry (War Cry hangs off the Fighter's tree). |
+| **Rogue** | `dagger`: Prop Dagger, Letter Opener, Shiv | Sickening Steel (basic, 4-hit, bleed finisher), Throwing Knives (start), Backstab (4x ambush), Smoke Bomb, Caltrops, Knife Storm, Adrenaline | Dodge Roll | Starts on Throwing Knives, not Throw Rock (that stays a generic skill everyone can take). Smoke Bomb's `vanish_radius`/`blind_time` makes hunters lose track (`EnemyBase.lose_track`); damage ends the blindness. |
+| **Monk** | `fists`: Hand Wraps, Knuckle Tape, Oven Mitts of Violence | Open Hand (basic), Palm Strike (start; shove, stun at rank 3), Flurry, Meditate (heal + armor), Flying Kick, Chi Blast, Iron Palm | Palm Slide | Might + Vitality. Starts on Palm Strike (Bludgeon is a basic attack and can't be a slotted starter). Fists-family weapons all use Open Hand. |
+
+Any skill can now carry `stun_time`, `root_time`, `slow` + `slow_time` params (`SkillCaster.make_spec`); the validator checks them. Kit DPS sits inside the Fighter/Hunter/Pyromancer band (`dev.gd -- balance`). Bots exercise them in the `classes2` smoke suite.
+
 ## Subclasses (3 per base, all earned)
 
 ### Mage base (`mage`, ex-Pyromancer)
@@ -75,6 +87,8 @@ would want a sixth Casting Call slot at M8), **Warlock** (mana-for-health; wants
 | **Poaker** *(name TBD — venom theme)* | status everything | *venom_vials* (lob), *toxic_quiver* (ammo status) | poison/burn duration +50%, slow immunity | shop ammo prices +15% |
 
 ### Bard base
+*(Built 2026-12-15; the table is the concept, "Build status" has what shipped.)*
+
 | Subclass | Fantasy | New skills | Bonus | Downside |
 |---|---|---|---|---|
 | **Warcaller** | hype as a weapon | *battle_hymn* (party damage aura zone), *encore* (cooldown reset on finisher) | party damage +10%, cooldowns -10% | self damage -10% |
@@ -87,6 +101,13 @@ would want a sixth Casting Call slot at M8), **Warlock** (mana-for-health; wants
 | **Shadow** | unseen bonus, personified | *shadow_step* (blink-dodge with ambush bonus), *vanish* (drop aggro) | ambush damage +50%, stealth duration +50% | light sensitivity: -20% vision in the dark ("the office is lit, you're not") |
 | **Cutpurse** | gold is the real loot | *pickpocket* (gold on hit), *midas_touch* (gold burst nova) | gold_find +30% | XP gain -15% ("you were never here") |
 | ** Acrobat** *(name TBD)* | movement as a build | *wall_run*, *roll_through* (pass through enemies) | move_speed +15%, dodge cooldown -30% | armor -3 ("cloth armour is a statement") |
+
+### Monk base (invented 2026-12-15; the concept had none)
+| Subclass | Fantasy | New skills | Bonus | Downside |
+|---|---|---|---|---|
+| **Iron Body** | a wall that pays rent | *Stone Stance* (armor and damage buff), *Body Slam* (stunning shove ring) | armor +4, max health +10%, damage +6% | move speed -8% |
+| **Drunken Master** | fall over, hit someone | *Tipsy Fist* (heavy lunging punch), *Liquid Courage* (burning bottle lob) | damage +4%, crit chance +4 points | armor -3, max health -5% |
+| **Pressure Point** | precision on a nervous system | *Nerve Strike* (stunning jab), *Pressure Wave* (root nova) | crit chance +7 points, attack speed +8% | max health -12% |
 
 ## Visual concepts
 
@@ -116,3 +137,73 @@ implementation pass paints real costumes.
 3. **Co-op**: each player promotes independently (already co-op-ready: the build is per-player).
 4. **Mage rename**: Pyromancer becomes the Mage base with Pyromancer as its fire subclass — confirm
    the rename doesn't confuse existing saves (the class id would change; saves store the id).
+
+## Build status (2026-12-15)
+
+Built: the promotion flow and the nine subclasses of the three existing bases (Bard, Rogue and Monk are
+a separate pass). Decisions (made for Matt):
+
+- **Mage naming**: the base class id stays `pyromancer` (saves store it) but its display name is **Mage**.
+  The fire subclass is `pyromancer_fire`, shown as "Pyromancer".
+- **Trigger**: once per contestant, at the stairs of floor `ceil(season_floors / 2)` (5 floors: after floor 3;
+  8: after floor 4), never on the finale's floor (`Promotion.offer_floor` / `Promotion.due`). A broadcast-look
+  `CardPicker` shows the three subclass cards (bonus, downside in warning colour, new skills) and "Stay <base>".
+  Refusing is final for the run (`promotion_declined`, saved). Each human promotes independently, one picker at
+  a time; bots sign the first subclass.
+- **Data**: `ClassDefinition.promotes_from`, `fantasy_text`, `downside_text`; modifiers carry bonus and downside and
+  add to the base's; the subclass `skill_pool` extends the base pool (`CharacterBuild.skill_pool()`); its
+  `starting_skill` is taught on promotion; its growth replaces the base's (retroactive, floor of level - 1);
+  `CharacterBuild.promoted_from` is saved (old saves load). `klass` becomes the subclass; loot affinity and Guild
+  Halls go by `base_class_id()`. The skill tree hangs the subclass skills under the base's row.
+- **Retirement**: a promoted retiree is worth one extra star and opens its base class's Guild Hall.
+- New stat `mana_on_kill` (Necromancer), read in `RunDirector._on_entity_died`; the hit-status builder now also
+  carries `slow`/`slow_time` and `root_time` on nova/lob/projectile hits.
+
+As built (bonus / downside; two new skills each):
+
+| Subclass | Bonus | Downside | Skills |
+|---|---|---|---|
+| Pyromancer (Mage) | mana/s +0.5 | max health -10% | Ignite (lob, burn), Scorched Earth (big fire zone) |
+| Geomancer (Mage) | armor +5, fire resistance +15% | move speed -8% | Stone Spikes (root trap), Quake (root nova) |
+| Necromancer (Mage) | max mana +20, mana per kill +4 | shop discount -10%, armor -2 | Raise Dead (two ghoul allies), Cost of Death (slowing nova) |
+| Berserker (Fighter) | damage +10%, attack speed +4% | armor -3, max health -5% | Bloodletting (bleed nova), Last Stand (damage buff) |
+| Gladiator (Fighter) | max health +10%, damage +10%, armor +2 | shop discount -10% | Spotlight (buff that cows nearby enemies), Grand Finale (huge slow strike) |
+| Duelist (Fighter) | crit chance +6 points, attack speed +8% | max health -15% | Riposte (fast thrust), Nimble Step (lunge dash) |
+| Sniper (Hunter) | damage +10%, crit chance +8 points | move speed -5%, attack speed -10% | Headshot (piercing shot), Dead Eye (crit buff) |
+| Beastmaster (Hunter) | max health +10%, cooldown recovery +15% | damage -10% | Panda Army (2-3 raccoons), Alpha Panda (one big one) |
+| Poacher (Hunter) | gold find +15%, crit chance +5 points | shop discount -15% | Venom Vial (poison lob), Toxic Quiver (bleed and slow fan) |
+
+Simplified against the concept table (no mechanic existed; the nearest one was used): Berserker's lifesteal and
+reduced healing, Last Stand's "below 30% health" condition (it works at any health), Gladiator's hype and
+finisher bonuses (Spotlight cows enemies instead of taunting), Duelist's riposte parry window (a quick thrust),
+Sniper's execute mark and vision bonus and "no ammo drops" (Dead Eye is a crit window), Beastmaster's ally taunt
+and damage/leash bonuses, Poacher's longer status durations and slow immunity, Geomancer's slow immunity,
+Necromancer's corpse requirement, ally cap and charisma growth (the downside is prices and armor), Pyromancer's
+"Ignite on burning targets" (a lob that ignites). Subclasses keep the base's weapon signature and dodge. The
+paper balance check (`dev.gd -- balance`) lands subclasses at 90-120% of their base kit.
+
+### The Bard, Rogue and Monk subclasses (built 2026-12-15)
+
+Same machinery as above, data only (`data/classes/<id>.tres`, `data/skills/<id>.tres`); every base now has exactly
+three subclasses (`test_promotion` checks it, and that a base with none is skipped: `Promotion.due` is false, a bot
+signs nothing). Kit DPS sits at 90-115% of the base (`dev.gd -- balance`).
+
+| Subclass | Bonus | Downside | Skills |
+|---|---|---|---|
+| Warcaller (Bard) | cooldown recovery +12%, max mana +10 | damage -8% | Battle Hymn (party buff: damage, move speed), Encore (shoving nova) |
+| Dissident (Bard) | damage +8%, mana/s +0.4 | gold find -20%, shop discount -10% | Dissonance (stun nova), Blackout (heavy slow zone) |
+| Lorekeeper (Bard) | gold find +25%, max mana +15 | damage -10% | Field Notes (remote view eye), Footnote (thrown book) |
+| Shadow (Rogue) | crit chance +6 points, crit damage +20% | max health -12% | Shadow Step (dash with ambush), Vanish (hunters lose track via `vanish_radius`/`blind_time`, speed and crit buff) |
+| Cutpurse (Rogue) | gold find +30%, damage +6% | shop discount -10%, armor -2 | Pickpocket (bleeding lunge), Midas Touch (shoving nova) |
+| Acrobat (Rogue) | move speed +15%, cooldown recovery +15%, damage +5% | armor -3 | Wall Run (move and attack speed buff), Roll Through (rolling dash) |
+| Iron Body (Monk) | armor +4, max health +10%, damage +6% | move speed -8% | Stone Stance, Body Slam |
+| Drunken Master (Monk) | damage +4%, crit chance +4 points | armor -3, max health -5% | Tipsy Fist, Liquid Courage (fire lob) |
+| Pressure Point (Monk) | crit chance +7 points, attack speed +8% | max health -12% | Nerve Strike, Pressure Wave |
+
+Simplified (no mechanic, nearest one used): Warcaller's encore cooldown reset on finishers (Encore is a short-cooldown nova)
+and its party aura (a timed party buff); Dissident's fear, silence and hype/unseen bonuses (stun nova, slow zone; the
+downside is gold and prices, since there is no hype stat); Lorekeeper's minimap room reveal and affix identify
+(Field Notes is the existing remote-view eye; loot quality became gold find) and "charisma growth 0"; Shadow's
+stealth duration, "ambush +50%" and the light-sensitivity downside (crit stats and a health downside; Shadow Step's
+ambush multiplier is a skill param); Cutpurse's gold on hit and the XP downside (there is no XP stat: price and armor
+instead); Acrobat's wall_run (a speed buff) and "dodge cooldown" (general cooldown recovery).

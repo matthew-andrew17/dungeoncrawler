@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"iron_body"
+display_name = "Iron Body"
+order = 26
+description = "Has spent years being hit on purpose. Considers it a form of listening. Cannot be moved, hurried or, as it happens, talked to."
+role_text = "Monk subclass. Stone Stance and Body Slam: a wall of armor and a heavy shove. Tough and tanky; slower on the feet."
+selectable = false
+promotes_from = &"monk"
+fantasy_text = "A wall that pays rent."
+downside_text = "Slow-footed."
+starting_skill = &"stone_stance"
+starting_weapon = &"hand_wraps"
+skill_pool = Array[StringName]([&"stone_stance", &"body_slam"])
+weapon_families = Array[StringName]([&"fists"])
+signature_attacks = {&"fists": &"open_hand"}
+dodge_skill = &"palm_slide"
+vitality_growth = 0.35
+might_growth = 0.25
+agility_growth = 0.05
+modifiers = PackedStringArray("armor +4", "max_health +10%", "damage +6%", "move_speed -8%")
+accent = Color(0.8, 0.7, 0.5, 1)

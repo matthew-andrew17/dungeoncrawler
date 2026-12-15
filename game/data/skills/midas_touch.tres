@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"midas_touch"
+display_name = "Midas Touch"
+description = "Everything nearby is briefly gold, and then briefly much worse. A short ring that hits hard and shoves. The Cutpurse says it was an investment. The investors say it was a mugging."
+tags = PackedStringArray("spell", "explosive")
+delivery = &"nova"
+category = &"combat"
+requires = &"pickpocket"
+scaling = &"agility"
+mana_cost = 18.0
+cooldown = 8.0
+noise = 110.0
+damage = 26.0
+params = {"radius": 50.0, "knockback": 220.0, "explosion_noise": 110.0}
+breakpoints = {3: {"radius": 64.0}}
+breakpoint_text = {3: "a wider ring."}
+color = Color(1.0, 0.9, 0.4, 1)

@@ -55,7 +55,7 @@ static func candidates(build: CharacterBuild) -> Array[Dictionary]:
 
 static func _all_candidates(build: CharacterBuild) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var pool := build.class_def().skill_pool
+	var pool := build.skill_pool()
 	for s in build.learnable_skills():
 		out.append({"type": "skill", "id": String(s),
 			"weight": WEIGHTS.class_skill if pool.has(s) else WEIGHTS.generic_skill})
@@ -110,7 +110,7 @@ static func roll(build: CharacterBuild, rng: RandomNumberGenerator, count: int, 
 	if keep.is_empty() and picked.size() < count:
 		# The next skill of your class tree is always dealt when one is open (playtest 2026-12-07: runs
 		# ended before anyone saw the top of a tree).
-		var tree := build.class_def().skill_pool
+		var tree := build.skill_pool()
 		for i in pool.size():
 			if pool[i].type == "skill" and tree.has(StringName(pool[i].id)):
 				var next: Dictionary = pool[i].duplicate()
@@ -166,7 +166,7 @@ static func describe(build: CharacterBuild, card: Dictionary) -> Dictionary:
 		"skill":
 			var def := GameContent.skill(id)
 			if def:
-				var kind := def.category_name() + (" (class)" if build.class_def().skill_pool.has(id) else "")
+				var kind := def.category_name() + (" (class)" if build.skill_pool().has(id) else "")
 				return {"title": "NEW: %s" % def.display_name, "text": "%s. %s\n%s" % [kind, def.description, def.summary(1)],
 					"color": def.color, "icon": String(def.delivery)}
 		"rank":

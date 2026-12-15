@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"beastmaster"
+display_name = "Beastmaster"
+order = 11
+description = "The raccoon has a union rep now. The Beastmaster has an anxiety. Between them, a functioning kennel of chaos."
+role_text = "Hunter subclass. Panda Army and Alpha Panda: more, bigger allies. Faster cooldowns; weaker on your own."
+selectable = false
+promotes_from = &"hunter"
+fantasy_text = "The Trash Panda, promoted, with benefits."
+downside_text = "You stopped aiming: your own damage is 10% lower."
+starting_skill = &"panda_army"
+starting_weapon = &"hobby_bow"
+skill_pool = Array[StringName]([&"panda_army", &"alpha_panda"])
+weapon_families = Array[StringName]([&"bow"])
+signature_attacks = {&"bow": &"shortbow"}
+dodge_skill = &"tumble"
+might_growth = 0.1
+agility_growth = 0.3
+vitality_growth = 0.3
+charisma_growth = 0.1
+modifiers = PackedStringArray("max_health +10%", "cooldown_rate +0.15", "damage -10%")
+accent = Color(0.62, 0.62, 0.68, 1)

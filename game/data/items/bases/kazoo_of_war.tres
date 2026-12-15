@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"kazoo_of_war"
+display_name = "Kazoo of War"
+description = "Technically a woodwind. Technically a weapon. Rated for ceremonies and for the ceremony's enemies."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+basic_attack = &"power_chord"
+attack_speed = 1.3
+min_depth = 3
+implicits = PackedStringArray("damage +2%", "move_speed +4%")
+color = Color(0.91, 0.757, 0.227, 1)

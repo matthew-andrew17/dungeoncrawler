@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ignite"
+display_name = "Ignite"
+description = "Lobs a flask of accelerant. Whatever it lands on stops being a person and becomes a campfire, then a statistic. Pyromancers call this \"tuition\"."
+tags = PackedStringArray("spell", "fire", "thrown")
+delivery = &"lob"
+category = &"magic"
+requires = &"fireball"
+scaling = &"intellect"
+mana_cost = 22.0
+cooldown = 5.0
+noise = 60.0
+damage = 22.0
+params = {"damage_type": "fire", "flight": 0.4, "radius": 30.0, "min_range": 30.0, "max_range": 150.0, "burn_dps": 10.0, "burn_time": 4.0, "knockback": 60.0, "explosion_noise": 120.0}
+breakpoints = {3: {"burn_dps": 16.0, "radius": 38.0}}
+breakpoint_text = {3: "burns harder and splashes wider."}
+color = Color(1.0, 0.5, 0.1, 1)

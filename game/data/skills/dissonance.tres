@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dissonance"
+display_name = "Dissonance"
+description = "One wrong note, held. A ring of sound that stuns everything near you for 1.2 seconds and hits for a little. It is not music and it was never meant to be. Listeners describe it as 'the truth'."
+tags = PackedStringArray("spell", "sound", "blunt")
+delivery = &"nova"
+category = &"magic"
+requires = &"feedback"
+scaling = &"charisma"
+mana_cost = 20.0
+cooldown = 9.0
+noise = 170.0
+damage = 16.0
+params = {"radius": 66.0, "knockback": 120.0, "stun_time": 1.2, "explosion_noise": 170.0}
+breakpoints = {3: {"radius": 82.0, "stun_time": 1.8}}
+breakpoint_text = {3: "a wider ring and a longer stun (1.8s)."}
+color = Color(0.7, 0.35, 1.0, 1)

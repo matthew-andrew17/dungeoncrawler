@@ -959,6 +959,18 @@ func _title() -> void:
 	_expect(pc.build.has_class(), "the Casting Call pick sets a class")
 	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the Casting Call closes after the pick")
 	get_tree().paused = false
+	# Subclass promotion: the picker shows the base's subclasses plus "Stay", and a card press promotes.
+	var base_id := pc.build.klass
+	var director: RunDirector = game.director
+	var promo := director.open_promotion_picker(pc)
+	await _frames(2)
+	_expect(promo.cards.size() == Promotion.subclasses_of(base_id).size() + 1, "the promotion picker lists every subclass plus Stay")
+	promo._choose(0)
+	await _frames(2)
+	_expect(pc.build.is_promoted() and pc.build.promoted_from == base_id, "a promotion card press promotes the contestant")
+	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the promotion picker closes after the pick")
+	_expect(pc.build.class_title().contains("promoted from"), "the character sheet names the promotion")
+	get_tree().paused = false
 
 
 # --- dev ---

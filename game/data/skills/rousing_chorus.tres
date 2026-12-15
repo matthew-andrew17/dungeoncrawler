@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rousing_chorus"
+display_name = "Rousing Chorus"
+description = "A verse about glory, sung to anyone who can hear it. +15% damage and +10% move speed for 7 seconds, to you and every contestant nearby. Nobody asked for the second verse."
+tags = PackedStringArray("buff", "sound")
+delivery = &"buff"
+scaling = &"charisma"
+category = &"combat"
+mana_cost = 15.0
+cooldown = 14.0
+noise = 140.0
+params = {"duration": 7.0, "modifiers": ["damage +15%", "move_speed +10%"], "party_radius": 140.0}
+breakpoints = {3: {"modifiers": ["damage +15%", "move_speed +10%", "armor +6"]}}
+breakpoint_text = {3: "the chorus also puts +6 armor on everyone singing."}
+color = Color(0.878, 0.667, 1.0, 1)

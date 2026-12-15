@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UnlockDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/unlock_definition.gd" id="1_unlock"]
+
+[resource]
+script = ExtResource("1_unlock")
+id = &"rogue"
+display_name = "Class: Rogue"
+description = "Puts the Rogue on the Casting Call sheet. Daggers, smoke and a flexible relationship with consent. The fee is a deposit; we won't mention it again."
+kind = &"class"
+target = &"rogue"
+cost = 140
+fame = 0
+order = 1

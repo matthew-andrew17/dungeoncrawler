@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"power_ballad"
+display_name = "Power Ballad"
+description = "Slow, sincere and legally binding. Heals you and nearby contestants for 25% of max health over 5 seconds. A union break, but with a key change."
+tags = PackedStringArray("heal", "buff", "sound")
+delivery = &"buff"
+scaling = &"charisma"
+category = &"utility"
+requires = &"rousing_chorus"
+cooldown = 45.0
+params = {"duration": 5.0, "heal": 0.25, "modifiers": [], "party_radius": 120.0}
+breakpoints = {2: {"cooldown_scale": 0.85}, 4: {"cooldown_scale": 0.7, "heal": 0.32}}
+breakpoint_text = {2: "cooldown 38s.", 4: "cooldown 31s, and it heals 32%."}
+color = Color(1.0, 0.761, 0.941, 1)

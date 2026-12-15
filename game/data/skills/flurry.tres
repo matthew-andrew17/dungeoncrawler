@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"flurry"
+display_name = "Flurry"
+description = "A spinning kick-and-elbow blur that hits everything around you. Fast, wide, and more than the contract asks for."
+tags = PackedStringArray("melee", "unarmed", "blunt")
+delivery = &"nova"
+scaling = &"might"
+category = &"combat"
+requires = &"palm_strike"
+mana_cost = 16.0
+cooldown = 5.0
+damage = 16.0
+params = {"radius": 40.0, "knockback": 120.0, "explosion_noise": 90.0}
+breakpoints = {3: {"radius": 52.0}}
+breakpoint_text = {3: "a wider blur."}
+color = Color(1.0, 0.702, 0.278, 1)

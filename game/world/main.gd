@@ -15,6 +15,7 @@ extends Node2D
 ##   --race=ID         species for new contestants (human, hill_dwarf, goblin; default: the title-screen pick)
 ##   --body=male|female body type for new contestants (default: the title-screen pick)
 ##   --class=A,B,..    give contestant i class i (cycling) from the start instead of at the Casting Call
+##   --promote=ID      promote the (classed) contestant into subclass ID at once (berserker, sniper, ...)
 ##   --unique=ID       wear a Celebrity unique (data/items/uniques)
 ##   --items=N         each new contestant starts with N random items (inventory testing)
 ##   --ranks=N         each new contestant learns its class's whole skill pool, every skill at rank N
@@ -39,7 +40,7 @@ extends Node2D
 ##   --demo-profile    automated runs use a sample career (Residuals, retirees, keys) instead of an empty one
 ##   --title           go to the title screen (with --screenshot=PATH: shoots it after 60 frames)
 ##   --open=WHAT       with --screenshot: 30 frames before the shot open "inventory", "character",
-##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
+##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
 ##                     "guild" (teleports P1 to the floor's Guild Hall coach and opens it; needs depth >= 2),
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
 ##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
@@ -391,6 +392,9 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 			input.bot.preferred_class = want
 		if not player.build.has_class() and player.build.set_class(want):
 			player.refresh_build()
+	if _options.has("promote"):
+		if player.build.promote(StringName(str(_options.promote))):
+			player.refresh_build()
 	if _options.has("ranks"):
 		DevTools.grant_ranks(player, int(_options.ranks))
 	if _options.has("unique"):
@@ -677,6 +681,9 @@ func _on_frame() -> void:
 			"summary_death", "summary_win":
 				if director:
 					director.end_run(str(_options.open) == "summary_win")
+			"promotion":
+				if pc and director and pc.build.has_class():
+					director.open_promotion_picker(pc)
 			"level_up":
 				if pc:
 					while pc.build.picks == 0:
@@ -767,7 +774,7 @@ func _finish(code: int, reason: String) -> void:
 			levels.append(str(entry.level))
 		var classes := PackedStringArray()
 		for p in PlayerRegistry.get_players():
-			classes.append(String((p as PlayerCharacter).build.klass))
+			classes.append(String((p as PlayerCharacter).build.base_class_id()))
 		print("[smoke] result=%s time=%.1fs floors=%d kills=%d deaths=%d damage_taken=%d bailouts_used=%d players=%d levels=%s casts=%d items=%d classes=%s show=%s" % [
 			reason, run.elapsed, int(run.stats.floors), int(run.stats.kills), int(run.stats.deaths), int(run.stats.damage_taken),
 			int(run.stats.bailouts_used), PlayerRegistry.count(), ",".join(levels), _casts, int(run.stats.items_found), ",".join(classes),

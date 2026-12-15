@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"feedback"
+display_name = "Feedback"
+description = "An amp pointed at the wrong end of the room. A ring of noise that shoves enemies back and leaves them stunned and ringing. Hearing protection is not provided."
+tags = PackedStringArray("spell", "sound", "blunt")
+delivery = &"nova"
+scaling = &"charisma"
+category = &"magic"
+requires = &"rousing_chorus"
+mana_cost = 22.0
+cooldown = 8.0
+damage = 14.0
+params = {"radius": 62.0, "knockback": 170.0, "stun_time": 0.9, "explosion_noise": 150.0}
+breakpoints = {3: {"radius": 78.0, "stun_time": 1.4}}
+breakpoint_text = {3: "a wider ring and a longer stun (1.4s)."}
+color = Color(1.0, 0.478, 0.851, 1)

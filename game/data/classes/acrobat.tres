@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"acrobat"
+display_name = "Acrobat"
+order = 25
+description = "Treats the floor as a suggestion and the ceiling as a second floor. Has never once been hit by a trap. Has been hit by a lot of things that were not traps."
+role_text = "Rogue subclass. Wall Run and Roll Through: a speed buff and a rolling strike. Faster, quicker cooldowns; cloth for armor."
+selectable = false
+promotes_from = &"rogue"
+fantasy_text = "Movement is a build. The build is a person falling gracefully."
+downside_text = "Cloth is a statement."
+starting_skill = &"wall_run"
+starting_weapon = &"prop_dagger"
+skill_pool = Array[StringName]([&"wall_run", &"roll_through"])
+weapon_families = Array[StringName]([&"dagger"])
+signature_attacks = {&"dagger": &"sickening_steel"}
+dodge_skill = &"dodge_roll"
+agility_growth = 0.4
+vitality_growth = 0.05
+might_growth = 0.1
+intellect_growth = 0.05
+modifiers = PackedStringArray("move_speed +15%", "cooldown_rate +15%", "damage +5%", "armor -3")
+accent = Color(0.5, 0.95, 0.7, 1)

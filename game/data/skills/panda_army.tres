@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"panda_army"
+display_name = "Panda Army"
+description = "Whistle up two raccoons on an even shorter contract. They bite whatever you are fighting. Together they have a union, a grievance procedure and no table manners."
+tags = PackedStringArray("summon", "ally")
+delivery = &"summon"
+category = &"utility"
+requires = &"trash_panda"
+scaling = &"agility"
+cooldown = 24.0
+damage = 11.0
+params = {"duration": 16.0, "speed": 120.0, "bite_radius": 10.0, "interval": 0.7, "count": 2}
+breakpoints = {3: {"count": 3}, 5: {"duration": 24.0}}
+breakpoint_text = {3: "three pandas.", 5: "contracts run 24 seconds."}
+color = Color(0.62, 0.62, 0.68, 1)

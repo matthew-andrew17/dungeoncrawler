@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"palm_slide"
+display_name = "Palm Slide"
+description = "A low slide that ends with an open hand into whatever is in front of you. Invulnerable for the slide, shoving for the hand."
+tags = PackedStringArray("movement", "melee", "unarmed", "blunt")
+delivery = &"dodge"
+scaling = &"might"
+category = &"movement"
+cooldown = 0.9
+noise = 40.0
+damage = 5.0
+params = {"speed": 295.0, "duration": 0.25, "iframes": 0.21, "radius": 11.0, "knockback": 150.0}
+breakpoints = {3: {"root_time": 0.5}, 5: {"cooldown_scale": 0.8, "knockback": 210.0}}
+breakpoint_text = {3: "staggers what it hits (rooted 0.5s).", 5: "20% shorter cooldown and a harder shove."}
+color = Color(0.949, 0.769, 0.427, 1)

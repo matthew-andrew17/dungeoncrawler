@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"open_hand"
+display_name = "Open Hand"
+description = "Four quick strikes and a palm to the chest. The first three are for the audience. The fourth is for the wall behind the enemy."
+tags = PackedStringArray("melee", "unarmed", "blunt")
+delivery = &"melee_combo"
+scaling = &"might"
+basic = true
+category = &"attack"
+noise = 80.0
+params = {"combo": [{"damage": 8.5, "knockback": 50, "windup": 0.05, "active": 0.08, "recovery": 0.1, "hitstop": 0.03, "shake": 0, "lunge": 100, "reach": 11, "radius": 13}, {"damage": 8.5, "knockback": 50, "windup": 0.05, "active": 0.08, "recovery": 0.1, "hitstop": 0.03, "shake": 0, "lunge": 100, "reach": 11, "radius": 13}, {"damage": 8.5, "knockback": 50, "windup": 0.05, "active": 0.08, "recovery": 0.1, "hitstop": 0.03, "shake": 0, "lunge": 100, "reach": 11, "radius": 13}, {"damage": 19, "knockback": 260, "windup": 0.1, "active": 0.1, "recovery": 0.22, "hitstop": 0.08, "shake": 2.5, "lunge": 170, "reach": 12, "radius": 17}], "weapon": "wraps"}
+color = Color(0.949, 0.769, 0.427, 1)

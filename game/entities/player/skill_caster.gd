@@ -29,6 +29,18 @@ static func make_spec(player: PlayerCharacter, def: SkillDefinition, p: Dictiona
 		status["bleed_dps"] = float(p.bleed_dps) * stats.get_value(StatBlock.DAMAGE) * Attributes.scaling(stats, def.scaling)
 		status["bleed_time"] = float(p.get("bleed_time", 3.0))
 		spec.status = status
+	# Crowd-control riders a hit can carry (Feedback's stun, Quake's root, Venom Vial's slow...). A buff's
+	# "slow" is its own aura (Spotlight), and a trap applies its own root, so neither goes on the spec.
+	if def.delivery != &"buff":
+		var control := spec.status.duplicate()
+		for key: String in ["stun_time", "root_time", "slow", "slow_time"]:
+			if key == "root_time" and def.delivery == &"trap":
+				continue
+			if float(p.get(key, 0.0)) > 0.0:
+				control[key] = float(p[key])
+		if control.has("slow_time") and not control.has("slow"):
+			control["slow"] = 0.3
+		spec.status = control
 	spec.source = player
 	return spec
 
@@ -60,6 +72,18 @@ static func cast(player: PlayerCharacter, def: SkillDefinition, rank: int, targe
 				make_spec(player, def, p, float(p.damage)), def.color, float(p.get("explosion_noise", 0.0))))
 		&"buff":
 			player.apply_buff(def, p)
+			# A song or a shout reaches the rest of the party too (Rousing Chorus, Power Ballad).
+			if float(p.get("party_radius", 0.0)) > 0.0:
+				for other in PlayerRegistry.get_alive_players():
+					var mate := other as PlayerCharacter
+					if mate and mate != player and mate.global_position.distance_to(player.global_position) <= float(p.party_radius):
+						mate.apply_buff(def, p)
+			# Smoke Bomb: hunters nearby lose track of you for a few seconds.
+			if float(p.get("vanish_radius", 0.0)) > 0.0:
+				for node in player.get_tree().get_nodes_in_group("enemies"):
+					var foe := node as EnemyBase
+					if foe and foe.is_alive() and foe.global_position.distance_to(player.global_position) <= float(p.vanish_radius):
+						foe.lose_track(float(p.get("blind_time", 3.0)))
 			if p.has("slow_radius"):
 				for node in player.get_tree().get_nodes_in_group("enemies"):
 					var e := node as EnemyBase

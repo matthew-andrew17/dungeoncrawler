@@ -1,7 +1,7 @@
 class_name LootRoller
 extends RefCounted
 ## Rolls items (pure; unit tested). Rarity leans up with depth and the source's bonus; smart loot
-## leans toward the class's families so a Pyromancer mostly finds staves rather than everyone's
+## leans toward the class's families so a Mage mostly finds staves rather than everyone's
 ## swords. Names are built from affix labels, plus a System AI "brand" on Epic and Legendary drops.
 
 const RARITY_WEIGHTS := [70.0, 22.0, 6.5, 1.3, 0.2]

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gladiator"
+display_name = "Gladiator"
+order = 11
+description = "Fights for the people, the people being whoever is looking. Learned showmanship the hard way, which is the only way offered."
+role_text = "Fighter subclass. Spotlight and Grand Finale: a cowing buff and a huge slow blow. Tougher; everything costs more."
+selectable = false
+promotes_from = &"fighter"
+fantasy_text = "The crowd loves it. The crowd is paid to."
+downside_text = "The crowd expects gifts: shop prices rise 10%."
+starting_skill = &"spotlight"
+starting_weapon = &"rusty_longsword"
+skill_pool = Array[StringName]([&"spotlight", &"grand_finale"])
+weapon_families = Array[StringName]([&"sword", &"blunt"])
+signature_attacks = {&"sword": &"longsword"}
+dodge_skill = &"shoulder_check"
+might_growth = 0.3
+agility_growth = 0.1
+vitality_growth = 0.3
+charisma_growth = 0.1
+modifiers = PackedStringArray("max_health +10%", "damage +10%", "armor +2", "shop_discount -0.1")
+accent = Color(1.0, 0.8, 0.3, 1)

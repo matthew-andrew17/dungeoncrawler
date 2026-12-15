@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"riposte"
+display_name = "Riposte"
+description = "A near-instant thrust, fast enough to answer whatever was just attempted. Short reach, no wind-up to speak of, and it hits harder than it has any right to. Fencing is just filing with a point."
+tags = PackedStringArray("melee")
+delivery = &"strike"
+category = &"combat"
+requires = &"cleave"
+scaling = &"agility"
+mana_cost = 8.0
+cooldown = 5.0
+noise = 80.0
+damage = 20.0
+params = {"reach": 14.0, "radius": 22.0, "windup": 0.06, "active": 0.14, "recovery": 0.1, "knockback": 120.0}
+breakpoints = {3: {"radius": 28.0, "reach": 20.0}}
+breakpoint_text = {3: "longer, wider thrust."}
+color = Color(0.75, 0.85, 1.0, 1)

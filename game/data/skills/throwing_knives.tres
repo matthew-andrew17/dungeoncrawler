@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"throwing_knives"
+display_name = "Throwing Knives"
+description = "A fan of three knives, thrown faster than anyone can object. They are not recoverable. Neither is the fan."
+tags = PackedStringArray("ranged", "thrown", "blade")
+delivery = &"projectile"
+scaling = &"agility"
+category = &"ranged"
+mana_cost = 7.0
+cooldown = 1.6
+damage = 7.0
+params = {"speed": 340.0, "range": 190.0, "radius": 4.0, "interval": 0.3, "count": 3, "spread": 0.3, "knockback": 30.0}
+breakpoints = {3: {"bleed_dps": 3.0, "bleed_time": 3.0}}
+breakpoint_text = {3: "the knives leave a bleed."}
+color = Color(0.769, 0.941, 0.847, 1)

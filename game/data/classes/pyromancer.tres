@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"pyromancer"
-display_name = "Pyromancer"
+display_name = "Mage"
 order = 1
 description = "Discovered fire. Then discovered other people's houses. The dungeon has a sprinkler system; it has never once worked."
 role_text = "Ranged caster. Fire bolts, fireballs, a nova and a wall of fire. Intellect; mana hungry."
