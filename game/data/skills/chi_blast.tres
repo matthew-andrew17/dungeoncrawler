@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chi_blast"
+display_name = "Chi Blast"
+description = "Pushes your inner peace through a small, fast, outer-peace-shaped projectile. Punches through the first few things it finds. Peace is not guaranteed."
+tags = PackedStringArray("ranged", "spell")
+delivery = &"projectile"
+scaling = &"might"
+category = &"ranged"
+requires = &"flurry"
+mana_cost = 18.0
+cooldown = 3.0
+damage = 18.0
+params = {"speed": 330.0, "range": 200.0, "radius": 6.0, "interval": 0.3, "count": 1, "knockback": 160.0, "pierce": 1}
+breakpoints = {3: {"pierce": 3, "radius": 8.0}}
+breakpoint_text = {3: "pierces three, and fatter."}
+color = Color(0.545, 0.914, 1.0, 1)

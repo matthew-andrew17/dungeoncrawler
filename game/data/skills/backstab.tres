@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"backstab"
+display_name = "Backstab"
+description = "A short, nasty lunge that hits 4x harder against anything that has not noticed you. Against everything else it is a regular stab with extra steps."
+tags = PackedStringArray("melee", "blade", "stealth")
+delivery = &"strike"
+scaling = &"agility"
+category = &"combat"
+requires = &"throwing_knives"
+mana_cost = 10.0
+cooldown = 5.0
+noise = 50.0
+damage = 20.0
+params = {"reach": 13.0, "radius": 15.0, "windup": 0.07, "active": 0.1, "recovery": 0.2, "knockback": 80.0, "lunge": 160.0, "ambush": 4.0, "hitstop": 0.06, "shake": 2.0}
+breakpoints = {3: {"ambush": 5.0}}
+breakpoint_text = {3: "ambushes hit 5x."}
+color = Color(0.498, 0.839, 0.659, 1)

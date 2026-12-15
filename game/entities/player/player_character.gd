@@ -28,13 +28,18 @@ const PAD_CURSOR_START := 0.6
 const WEAPON_LOOKS := {&"folding_chair": "chair", &"claw_hammer": "hammer", &"rusty_longsword": "sword",
 	&"mop_staff": "staff", &"hobby_bow": "bow", &"bootleg_katana": "katana", &"sledgehammer": "sledgehammer",
 	&"tire_iron": "tire_iron", &"selfie_stick": "selfie_stick", &"compound_bow": "compound_bow",
-	&"repo_crossbow": "crossbow", &"sword": "sword", &"blunt": "hammer", &"staff": "staff", &"bow": "bow"}
+	&"repo_crossbow": "crossbow", &"sword": "sword", &"blunt": "hammer", &"staff": "staff", &"bow": "bow",
+	&"rented_lute": "lute", &"battered_banjo": "banjo", &"kazoo_of_war": "kazoo", &"lute": "lute",
+	&"prop_dagger": "dagger", &"letter_opener": "opener", &"shiv": "shiv", &"dagger": "dagger",
+	&"hand_wraps": "wraps", &"knuckle_tape": "tape", &"oven_mitts_of_violence": "mitts", &"fists": "wraps"}
 ## Half-arc (radians) each weapon sweeps through a melee swing: heavy things swing wide.
 const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iron": 1.3, "sword": 1.1,
-	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5}
+	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5,
+	"lute": 1.3, "banjo": 1.3, "kazoo": 1.2, "dagger": 0.8, "opener": 0.8, "shiv": 0.8, "wraps": 0.5, "tape": 0.5, "mitts": 0.6}
 ## How far each held weapon reaches from the grip (px): the swing smear is drawn out to it.
 const WEAPON_LENGTHS := {"chair": 14.0, "hammer": 16.0, "sledgehammer": 21.0, "tire_iron": 17.0, "sword": 19.0,
-	"katana": 23.0, "staff": 18.0, "selfie_stick": 18.0, "fists": 9.0}
+	"katana": 23.0, "staff": 18.0, "selfie_stick": 18.0, "fists": 9.0,
+	"lute": 17.0, "banjo": 18.0, "kazoo": 11.0, "dagger": 12.0, "opener": 15.0, "shiv": 11.0, "wraps": 9.0, "tape": 9.0, "mitts": 10.0}
 ## Weapon looks drawn by _draw_bow, and the ones held upright at rest like a walking stick.
 const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow"]
 const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick"]

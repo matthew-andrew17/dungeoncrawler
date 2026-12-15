@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"meditate"
+display_name = "Meditate"
+description = "Close your eyes in the middle of a fight. Heals 30% of max health over 5 seconds and puts +6 armor on you while you do it. The enemy is, for the record, still there."
+tags = PackedStringArray("heal", "buff")
+delivery = &"buff"
+scaling = &"vitality"
+category = &"utility"
+requires = &"palm_strike"
+cooldown = 40.0
+params = {"duration": 5.0, "heal": 0.3, "modifiers": ["armor +6"]}
+breakpoints = {2: {"cooldown_scale": 0.85}, 4: {"cooldown_scale": 0.7, "heal": 0.38}}
+breakpoint_text = {2: "cooldown 34s.", 4: "cooldown 28s, and it heals 38%."}
+color = Color(0.624, 0.89, 0.784, 1)

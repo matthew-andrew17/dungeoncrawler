@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"iron_palm"
+display_name = "Iron Palm"
+description = "Toughens the hands, and everything else, for 8 seconds: +25% damage and +8 armor. The doctor calls it conditioning. The doctor was not consulted."
+tags = PackedStringArray("buff")
+delivery = &"buff"
+scaling = &"might"
+category = &"combat"
+requires = &"meditate"
+mana_cost = 14.0
+cooldown = 20.0
+params = {"duration": 8.0, "modifiers": ["damage +25%", "armor +8"]}
+breakpoints = {3: {"duration": 11.0}}
+breakpoint_text = {3: "lasts 11 seconds."}
+color = Color(0.851, 0.851, 0.851, 1)

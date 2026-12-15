@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sickening_steel"
+display_name = "Sickening Steel"
+description = "Four quick cuts and a mean little finisher that leaves a bleed. Not graceful. Efficient, in the way a paper cut is efficient."
+tags = PackedStringArray("melee", "blade", "stealth")
+delivery = &"melee_combo"
+scaling = &"agility"
+basic = true
+category = &"attack"
+noise = 60.0
+params = {"combo": [{"damage": 5.5, "knockback": 40, "windup": 0.04, "active": 0.07, "recovery": 0.09, "hitstop": 0.02, "shake": 0, "lunge": 90, "reach": 11, "radius": 12}, {"damage": 5.5, "knockback": 40, "windup": 0.04, "active": 0.07, "recovery": 0.09, "hitstop": 0.02, "shake": 0, "lunge": 90, "reach": 11, "radius": 12}, {"damage": 5.5, "knockback": 40, "windup": 0.04, "active": 0.07, "recovery": 0.09, "hitstop": 0.02, "shake": 0, "lunge": 90, "reach": 11, "radius": 12}, {"damage": 11, "knockback": 110, "windup": 0.07, "active": 0.09, "recovery": 0.2, "hitstop": 0.05, "shake": 1.5, "lunge": 130, "reach": 12, "radius": 14, "bleed_dps": 3.0, "bleed_time": 2.5}], "weapon": "dagger"}
+color = Color(0.608, 0.878, 0.722, 1)

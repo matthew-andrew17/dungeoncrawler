@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mosh_pit"
+display_name = "Mosh Pit"
+description = "Conjures a patch of floor where everyone is suddenly very sure about their elbows. Slows and scuffs whatever stands in it for five seconds. Aim, then release."
+tags = PackedStringArray("spell", "sound", "blunt")
+delivery = &"zone"
+scaling = &"charisma"
+category = &"magic"
+requires = &"feedback"
+mana_cost = 24.0
+cooldown = 10.0
+damage = 5.0
+params = {"radius": 46.0, "duration": 5.0, "tick": 0.5, "max_range": 150.0, "slow": 0.4, "slow_time": 1.0}
+breakpoints = {3: {"radius": 58.0, "slow": 0.55}}
+breakpoint_text = {3: "a bigger pit and a 55% slow."}
+color = Color(0.824, 0.42, 1.0, 1)

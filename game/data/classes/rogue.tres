@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rogue"
+display_name = "Rogue"
+order = 4
+description = "Prefers things that haven't noticed them yet. Which is most things, until the third stab."
+role_text = "Stealth melee. Quick daggers, throwing knives, a backstab, a smoke bomb and caltrops. Agility; crits."
+starting_skill = &"throwing_knives"
+starting_weapon = &"prop_dagger"
+skill_pool = Array[StringName]([&"throwing_knives", &"backstab", &"smoke_bomb", &"caltrops", &"knife_storm", &"adrenaline"])
+weapon_families = Array[StringName]([&"dagger"])
+signature_attacks = {&"dagger": &"sickening_steel"}
+dodge_skill = &"dodge_roll"
+agility = 4
+vitality = 1
+agility_growth = 0.35
+vitality_growth = 0.1
+might_growth = 0.1
+intellect_growth = 0.05
+modifiers = PackedStringArray("crit_chance +0.05")
+accent = Color(0.45, 0.85, 0.65, 1)
+retire_facility = &"training_guild"
+guild_name = "The Back Alley Annex"
+guild_line = "Door's the other way. If anyone asks, you were never here. Gold on the barrel."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"prop_dagger"
+display_name = "Prop Dagger"
+description = "Rubber, but with a real edge where the paint wore off. Daggers favour Rogues."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+basic_attack = &"sickening_steel"
+implicits = PackedStringArray("damage +6%", "crit_chance +0.02")
+color = Color(0.647, 0.675, 0.71, 1)

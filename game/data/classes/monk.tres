@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"monk"
+display_name = "Monk"
+order = 5
+description = "Brings a calm mind, two fists and no equipment. Has never once been asked to prove the calm part."
+role_text = "Unarmed brawler. Fast fists, a palm strike that shoves, a spin, meditation and iron skin. Might and Vitality."
+starting_skill = &"palm_strike"
+starting_weapon = &"hand_wraps"
+skill_pool = Array[StringName]([&"palm_strike", &"flurry", &"meditate", &"flying_kick", &"chi_blast", &"iron_palm"])
+weapon_families = Array[StringName]([&"fists"])
+signature_attacks = {&"fists": &"open_hand"}
+dodge_skill = &"palm_slide"
+might = 2
+vitality = 2
+might_growth = 0.3
+vitality_growth = 0.25
+agility_growth = 0.1
+modifiers = PackedStringArray("armor +1")
+accent = Color(0.95, 0.78, 0.38, 1)
+retire_facility = &"training_guild"
+guild_name = "The Quiet Dojo"
+guild_line = "Breathe in. Breathe out. Pay up. We hit things after we hit your wallet."

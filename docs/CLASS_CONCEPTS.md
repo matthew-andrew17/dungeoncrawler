@@ -1,6 +1,6 @@
 # Concepts: base classes and subclass promotions
 
-Status: **promotions built** (2026-12-15; see "Build status" at the end). Concepts from 2026-12-09; the Bard, Rogue and Monk bases are still concepts here. Follows
+Status: **built 2026-12-15**: promotions and the subclasses of Fighter, Hunter and Mage ("Build status" at the end), and the Bard, Rogue and Monk bases ("Built: the new bases"). Concepts from 2026-12-09. Follows
 [CONCEPTS.md](CONCEPTS.md) (the Season 2 content run); this is the class-side of the same pass.
 
 ## The ask
@@ -50,6 +50,18 @@ band the validator enforces; the numbers are starting points for `dev.gd -- bala
 
 Parked (on the books, not in the three): **Paladin** (frontline auras; overlaps Fighter+Mage and
 would want a sixth Casting Call slot at M8), **Warlock** (mana-for-health; wants a life-tax stat).
+
+### Built: the new bases (2026-12-15)
+
+Playable Casting Call classes, bought at The Lot like the Hunter and Pyromancer (`data/unlocks/bard|rogue|monk.tres`, 120 / 140 / 160 Residuals). The table above held; the engine-driven changes:
+
+| Base | Weapons (family) | Skills | Dodge | Notes |
+|---|---|---|---|---|
+| **Bard** | `lute`: Rented Lute, Battered Banjo, Kazoo of War | Power Chord (basic), Rousing Chorus (start; party buff), Feedback (stun nova), Stage Dive, Mosh Pit (slowing zone), Crescendo (piercing fan), Power Ballad (party heal) | Soft Shoe | Charisma-scaled. `party_radius` buff param applies the buff to nearby contestants. Starts on Rousing Chorus, not War Cry (War Cry hangs off the Fighter's tree). |
+| **Rogue** | `dagger`: Prop Dagger, Letter Opener, Shiv | Sickening Steel (basic, 4-hit, bleed finisher), Throwing Knives (start), Backstab (4x ambush), Smoke Bomb, Caltrops, Knife Storm, Adrenaline | Dodge Roll | Starts on Throwing Knives, not Throw Rock (that stays a generic skill everyone can take). Smoke Bomb's `vanish_radius`/`blind_time` makes hunters lose track (`EnemyBase.lose_track`); damage ends the blindness. |
+| **Monk** | `fists`: Hand Wraps, Knuckle Tape, Oven Mitts of Violence | Open Hand (basic), Palm Strike (start; shove, stun at rank 3), Flurry, Meditate (heal + armor), Flying Kick, Chi Blast, Iron Palm | Palm Slide | Might + Vitality. Starts on Palm Strike (Bludgeon is a basic attack and can't be a slotted starter). Fists-family weapons all use Open Hand. |
+
+Any skill can now carry `stun_time`, `root_time`, `slow` + `slow_time` params (`SkillCaster.make_spec`); the validator checks them. Kit DPS sits inside the Fighter/Hunter/Pyromancer band (`dev.gd -- balance`). Bots exercise them in the `classes2` smoke suite.
 
 ## Subclasses (3 per base, all earned)
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"knuckle_tape"
+display_name = "Knuckle Tape"
+description = "Industrial grade. Taped on harder than anyone intended; the audience hears every hit."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+basic_attack = &"open_hand"
+attack_speed = 1.15
+min_depth = 2
+implicits = PackedStringArray("damage +4%", "max_health +6")
+color = Color(0.69, 0.722, 0.753, 1)

@@ -14,7 +14,7 @@ const EMBLEMS := {
 	"movement": "boot", "attack": "slash",
 	"staff": "staff", "sword": "sword", "blunt": "mace", "bow": "bow", "jewelry": "ring",
 	"fighter": "sword", "hunter": "bow", "pyromancer": "flame", "mage": "flame",
-	"bard": "note", "rogue": "dagger", "monk": "fist",
+	"bard": "note", "rogue": "dagger", "monk": "fist", "lute": "note", "dagger": "dagger", "fists": "fist",
 }
 
 ## Colours used by the emblems (shared so cards and icons stay consistent).

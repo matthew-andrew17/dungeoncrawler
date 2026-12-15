@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bard"
+display_name = "Bard"
+order = 3
+description = "Brings a lute to a knife fight, and is somehow right. Bards are ninety percent charisma and ten percent a contract clause nobody read."
+role_text = "Support. Lute combo, a rallying chorus for the whole party, a stunning noise ring and a mosh pit. Charisma."
+starting_skill = &"rousing_chorus"
+starting_weapon = &"rented_lute"
+skill_pool = Array[StringName]([&"rousing_chorus", &"feedback", &"stage_dive", &"mosh_pit", &"crescendo", &"power_ballad"])
+weapon_families = Array[StringName]([&"lute"])
+signature_attacks = {&"lute": &"power_chord"}
+dodge_skill = &"soft_shoe"
+charisma = 4
+vitality = 1
+charisma_growth = 0.35
+vitality_growth = 0.15
+agility_growth = 0.1
+might_growth = 0.1
+modifiers = PackedStringArray("move_speed +5%", "max_mana +10")
+accent = Color(0.78, 0.5, 1.0, 1)
+retire_facility = &"training_guild"
+guild_name = "The Open Mic Annex"
+guild_line = "Tune up. Tips are mandatory and the audience is hostile. Gold, then we rehearse."
