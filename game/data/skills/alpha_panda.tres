@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"alpha_panda"
+display_name = "Alpha Panda"
+description = "One very large raccoon. It bites harder, bites wider and lasts longer, and no one at the Lot would say its name out loud. Its kills are yours, as is its outstanding liability."
+tags = PackedStringArray("summon", "ally")
+delivery = &"summon"
+category = &"utility"
+requires = &"panda_army"
+scaling = &"agility"
+cooldown = 30.0
+damage = 24.0
+params = {"duration": 20.0, "speed": 130.0, "bite_radius": 14.0, "interval": 0.9, "count": 1}
+breakpoints = {3: {"bite_radius": 18.0}, 5: {"duration": 30.0}}
+breakpoint_text = {3: "a wider bite.", 5: "the contract runs 30 seconds."}
+color = Color(0.5, 0.5, 0.58, 1)

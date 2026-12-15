@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"last_stand"
+display_name = "Last Stand"
+description = "For when you are nearly dead and rather committed to it: +50% damage, +25% attack speed and +8 armor for 8 seconds. Works at any health, but the System AI will judge you for using it at full."
+tags = PackedStringArray("buff", "shout")
+delivery = &"buff"
+category = &"combat"
+requires = &"bloodletting"
+scaling = &"might"
+mana_cost = 20.0
+cooldown = 40.0
+noise = 150.0
+params = {"duration": 8.0, "modifiers": ["damage +50%", "attack_speed +25%", "armor +8"]}
+breakpoints = {3: {"duration": 11.0}}
+breakpoint_text = {3: "lasts 11 seconds."}
+color = Color(0.9, 0.2, 0.15, 1)

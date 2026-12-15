@@ -76,7 +76,7 @@ static func grant_ranks(player: PlayerCharacter, r: int) -> void:
 	if b.class_def() == null:
 		return
 	for _pass in 2:  # twice: tree skills unlock once their requirement is ranked
-		for s in b.class_def().skill_pool:
+		for s in b.skill_pool():
 			b.learn(s)
 		for s: StringName in b.skills.keys():
 			b.skills[s] = clampi(r, 1, GameContent.skill(s).max_rank)

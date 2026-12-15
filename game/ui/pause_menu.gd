@@ -629,7 +629,7 @@ func _build_inventory_page() -> void:
 	var title := _text("", 10, GOLD)
 	var refresh_title := func() -> void:
 		title.text = "P%d  %s %s  -  $%d" % [pc.player_index + 1, pc.build.race_def().display_name,
-			pc.build.class_def().display_name, pc.gold]
+			pc.build.class_title(), pc.gold]
 	refresh_title.call()
 	head.add_child(title)
 	if PlayerRegistry.count() > 1:
@@ -662,7 +662,7 @@ func _build_character_page() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	head.add_child(_text("P%d  %s %s  -  level %d  -  $%d" % [pc.player_index + 1, b.race_def().display_name,
-		b.class_def().display_name, pc.experience.level, pc.gold], 10, GOLD))
+		b.class_title(), pc.experience.level, pc.gold], 10, GOLD))
 	if PlayerRegistry.count() > 1:
 		var next := _button("Next contestant >", 8)
 		next.set_meta("focus_key", "next_contestant")
@@ -1057,7 +1057,7 @@ func _build_skills_tab() -> void:
 	for id in known:
 		_skill_entry(pc, GameContent.skill(id), true)
 	var tree: Array[StringName] = []
-	for id in b.class_def().skill_pool:
+	for id in b.skill_pool():
 		if not b.knows(id):
 			tree.append(id)
 	var general: Array[StringName] = []
@@ -1162,7 +1162,7 @@ func _build_tree_tab() -> void:
 		for id in held:
 			if not notes.has_skill(id):
 				notes.record_skill(id)
-	var own: StringName = (pc.build.klass if pc.build.klass != &"" else GameContent.UNCLASSED) if pc else &""
+	var own: StringName = (pc.build.base_class_id() if pc.build.klass != &"" else GameContent.UNCLASSED) if pc else &""
 	# Your class first, then the general skills, then everyone else's.
 	var groups: Array[Dictionary] = []
 	for order in 3:

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dead_eye"
+display_name = "Dead Eye"
+description = "Hold your breath: +25 percentage points of crit chance and +50% crit damage for 8 seconds. The target is already dead. They simply have not been told, which is standard for this building."
+tags = PackedStringArray("buff")
+delivery = &"buff"
+category = &"utility"
+requires = &"headshot"
+scaling = &"agility"
+mana_cost = 16.0
+cooldown = 22.0
+params = {"duration": 8.0, "modifiers": ["crit_chance +0.25", "crit_multiplier +0.5"]}
+breakpoints = {3: {"duration": 11.0}}
+breakpoint_text = {3: "lasts 11 seconds."}
+color = Color(1.0, 0.9, 0.5, 1)

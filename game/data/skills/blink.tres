@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"blink"
 display_name = "Blink"
-description = "Pyromancers skip the rolling: they simply stop being here and start being over there. Silent. Walls still apply; physics has a union too."
+description = "Mages skip the rolling: they simply stop being here and start being over there. Silent. Walls still apply; physics has a union too."
 tags = PackedStringArray("movement", "spell", "silent")
 delivery = &"dodge"
 scaling = &"intellect"

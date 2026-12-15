@@ -139,7 +139,7 @@ func test_all_build_content_is_valid() -> void:
 	assert_true(GameContent.selectable_classes().size() >= 3, "found selectable classes")
 	assert_true(GameContent.classes().has(GameContent.UNCLASSED), "the unclassed kit exists")
 	for c: ClassDefinition in GameContent.classes().values():
-		assert_eq(c.validate(skills, GameContent.item_bases()), PackedStringArray(), String(c.id))
+		assert_eq(c.validate(skills, GameContent.item_bases(), GameContent.classes()), PackedStringArray(), String(c.id))
 	assert_true(GameContent.item_bases().size() >= 12, "found item bases")
 	for b: ItemBaseDefinition in GameContent.item_bases().values():
 		assert_eq(b.validate(), PackedStringArray(), String(b.id))

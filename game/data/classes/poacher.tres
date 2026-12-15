@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"poacher"
+display_name = "Poacher"
+order = 12
+description = "Hunts what is not in season, with things that are not on the label. Frequently fined; the fine is paid in what the target dropped."
+role_text = "Hunter subclass. Venom Vial and Toxic Quiver: poison, slows and bleeds. Better gold; worse prices."
+selectable = false
+promotes_from = &"hunter"
+fantasy_text = "Status everything. Ask permission never."
+downside_text = "Shop prices rise 15%: venom is not subsidised."
+starting_skill = &"venom_vial"
+starting_weapon = &"hobby_bow"
+skill_pool = Array[StringName]([&"venom_vial", &"toxic_quiver"])
+weapon_families = Array[StringName]([&"bow"])
+signature_attacks = {&"bow": &"shortbow"}
+dodge_skill = &"tumble"
+might_growth = 0.1
+agility_growth = 0.4
+intellect_growth = 0.1
+vitality_growth = 0.15
+modifiers = PackedStringArray("gold_find +15%", "crit_chance +0.05", "shop_discount -0.15")
+accent = Color(0.5, 0.85, 0.25, 1)

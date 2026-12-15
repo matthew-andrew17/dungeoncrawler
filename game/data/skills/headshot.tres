@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"headshot"
+display_name = "Headshot"
+description = "A slow, careful, high-powered shot that passes through two targets before it loses interest. Costs mana and patience. The loud part comes afterwards."
+tags = PackedStringArray("ranged", "bow")
+delivery = &"projectile"
+category = &"ranged"
+requires = &"volley"
+scaling = &"agility"
+mana_cost = 20.0
+cooldown = 6.0
+noise = 60.0
+damage = 45.0
+params = {"speed": 520.0, "range": 320.0, "radius": 4.0, "interval": 0.3, "pierce": 2, "knockback": 120.0}
+breakpoints = {3: {"pierce": 4, "range": 380.0}}
+breakpoint_text = {3: "pierces four targets, from further."}
+color = Color(0.9, 0.85, 0.4, 1)

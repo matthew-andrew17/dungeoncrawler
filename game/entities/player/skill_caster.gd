@@ -29,6 +29,16 @@ static func make_spec(player: PlayerCharacter, def: SkillDefinition, p: Dictiona
 		status["bleed_dps"] = float(p.bleed_dps) * stats.get_value(StatBlock.DAMAGE) * Attributes.scaling(stats, def.scaling)
 		status["bleed_time"] = float(p.get("bleed_time", 3.0))
 		spec.status = status
+	# Crowd control a hit can carry (Quake's root, Venom Vial's slow); a buff's "slow" has no spec.
+	if p.has("slow_time") and def.delivery != &"buff":
+		var status := spec.status.duplicate()
+		status["slow"] = float(p.get("slow", 0.3))
+		status["slow_time"] = float(p.slow_time)
+		spec.status = status
+	if p.has("root_time") and def.delivery != &"trap":
+		var status := spec.status.duplicate()
+		status["root_time"] = float(p.root_time)
+		spec.status = status
 	spec.source = player
 	return spec
 

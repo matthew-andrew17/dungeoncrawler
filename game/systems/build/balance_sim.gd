@@ -64,8 +64,30 @@ static func skill_dps(def: SkillDefinition, rank: int, stats: StatBlock) -> floa
 
 static func kit_dps(class_id: StringName, level: int, race_id: StringName = GameContent.DEFAULT_RACE) -> float:
 	var s := stats_for(class_id, level, race_id)
-	var stats: StatBlock = s.stats
+	return _build_dps(s.build, s.stats)
+
+
+## A base class's kit with three skills slotted (its start plus the next two of its pool) when `sub_id`
+## is empty, or promoted into `sub_id` (the base start plus the subclass's two skills): the paper check
+## that a subclass lands near its base even with its downside.
+static func promoted_dps(base_id: StringName, sub_id: StringName, level: int) -> float:
+	var s := stats_for(base_id, level)
 	var build: CharacterBuild = s.build
+	if sub_id != &"":
+		build.promote(sub_id)
+		for id in build.class_def().skill_pool:
+			build.learn(id)
+	else:
+		for id in build.class_def().skill_pool:
+			if build.slots.has(&""):
+				build.learn(id)
+	var stats := StatBlock.new(CHARACTER.to_stats())
+	stats.replace_source(LevelCurve.SOURCE, CURVE.modifiers(level))
+	build.apply_to(stats, level)
+	return _build_dps(build, stats)
+
+
+static func _build_dps(build: CharacterBuild, stats: StatBlock) -> float:
 	var weapon := build.equipped(&"weapon")
 	var speed := weapon.attack_speed if weapon else 1.0
 	var basic := GameContent.skill(build.basic_attack())
@@ -102,4 +124,16 @@ static func table(enemies: Array, org: OrgDefinition, depths: int) -> Array[Dict
 			for e: EnemyDefinition in enemies:
 				row[String(e.id)] = time_to_kill(id, e, depth, org)
 			rows.append(row)
+	return rows
+
+
+## [{"base", "sub" (&"" = the base itself), "level", "dps", "vs_base"}] for the promotion check.
+static func promotion_table(level: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for c: ClassDefinition in GameContent.selectable_classes():
+		var base_dps := promoted_dps(c.id, &"", level)
+		rows.append({"base": c.id, "sub": &"", "level": level, "dps": base_dps, "vs_base": 1.0})
+		for sub in Promotion.subclasses_of(c.id):
+			var dps := promoted_dps(c.id, sub.id, level)
+			rows.append({"base": c.id, "sub": sub.id, "level": level, "dps": dps, "vs_base": dps / maxf(0.01, base_dps)})
 	return rows

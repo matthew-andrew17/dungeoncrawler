@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pyromancer_fire"
+display_name = "Pyromancer"
+order = 10
+description = "Found out what fire is for. It is for houses. Pyromancers do not carry insurance; insurance carries them, out, on a stretcher."
+role_text = "Mage subclass. Ignite and Scorched Earth: sustained fire. Faster mana, a thinner constitution."
+selectable = false
+promotes_from = &"pyromancer"
+fantasy_text = "Burn everything, then the paperwork."
+downside_text = "Fireproof except you."
+starting_skill = &"ignite"
+starting_weapon = &"mop_staff"
+skill_pool = Array[StringName]([&"ignite", &"scorched_earth"])
+weapon_families = Array[StringName]([&"staff"])
+signature_attacks = {&"staff": &"fire_bolt"}
+dodge_skill = &"blink"
+agility_growth = 0.1
+intellect_growth = 0.4
+vitality_growth = 0.15
+modifiers = PackedStringArray("mana_regen +0.5", "max_health -10%")
+accent = Color(1.0, 0.45, 0.1, 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"spotlight"
+display_name = "Spotlight"
+description = "Strike a pose. +15% damage and +10 armor for 7 seconds, and the monsters nearby are cowed (35% slower for 2 seconds) because someone told them there are cameras. There are not. Nobody is watching you but me."
+tags = PackedStringArray("buff", "shout")
+delivery = &"buff"
+category = &"combat"
+requires = &"cleave"
+scaling = &"might"
+mana_cost = 18.0
+cooldown = 18.0
+noise = 160.0
+params = {"duration": 7.0, "modifiers": ["damage +15%", "armor +10"], "slow_radius": 110.0, "slow": 0.35, "slow_time": 2.0}
+breakpoints = {3: {"duration": 10.0, "slow_radius": 140.0}}
+breakpoint_text = {3: "lasts 10 seconds and cows from further."}
+color = Color(1.0, 0.85, 0.3, 1)

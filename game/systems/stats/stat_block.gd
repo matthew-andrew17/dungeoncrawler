@@ -30,6 +30,8 @@ const SHOP_DISCOUNT := &"shop_discount"
 const COOLDOWN_RATE := &"cooldown_rate"
 ## Resistances: the fraction of that damage type shrugged off (Damage.RESIST_STATS, capped at Damage.RESIST_CAP).
 const RESIST_FIRE := &"resist_fire"
+## Mana restored to a contestant for each kill they get (the Necromancer).
+const MANA_ON_KILL := &"mana_on_kill"
 const RESIST_ARCANE := &"resist_arcane"
 const RESIST_ACID := &"resist_acid"
 

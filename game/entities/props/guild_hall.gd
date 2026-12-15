@@ -57,7 +57,7 @@ func _draw() -> void:
 
 ## The guild serving this contestant (their class; unclassed contestants have none yet).
 static func class_for(pc: PlayerCharacter) -> ClassDefinition:
-	return pc.build.class_def() if pc and pc.build.has_class() else null
+	return pc.build.base_def() if pc and pc.build.has_class() else null
 
 
 func bought(pc: PlayerCharacter) -> int:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"toxic_quiver"
+display_name = "Toxic Quiver"
+description = "Looses a fan of three envenomed arrows. Each one bleeds and slows what it hits. The arrows were dipped in the vial. The vial was dipped in something. Do not ask what."
+tags = PackedStringArray("ranged", "bow", "poison")
+delivery = &"projectile"
+category = &"ranged"
+requires = &"venom_vial"
+scaling = &"agility"
+mana_cost = 14.0
+cooldown = 5.0
+noise = 40.0
+damage = 9.0
+params = {"speed": 340.0, "range": 220.0, "radius": 4.0, "interval": 0.3, "count": 3, "spread": 0.4, "bleed_dps": 7.0, "bleed_time": 4.0, "slow": 0.25, "slow_time": 2.0, "knockback": 30.0}
+breakpoints = {3: {"count": 5, "spread": 0.6}}
+breakpoint_text = {3: "five arrows instead of three."}
+color = Color(0.55, 0.8, 0.25, 1)

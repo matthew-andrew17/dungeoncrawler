@@ -20,6 +20,8 @@ const ROW_CARD_SIZE := Vector2(122, 66)
 const SAFE_WIDTH := 600.0
 const CARD_GAP := 6
 const GOLD := Color(1.0, 0.85, 0.3)
+## A card's "warn" line (a subclass's downside).
+const WARNING := Color(1.0, 0.45, 0.35)
 const SLOW_TIME_SCALE := 0.15
 
 var player: PlayerCharacter
@@ -227,7 +229,8 @@ func _build_cards() -> void:
 			pad.add_theme_constant_override("margin_" + side, 6 if side != "top" else 4)
 		pad.add_child(body)
 		box.add_child(pad)
-		if text[1] != "":
+		var warn := str(card.get("warn", ""))
+		if text[1] != "" or warn != "":
 			# The facts sit at the bottom of the card on a tinted strip, in the card's accent.
 			var spacer := Control.new()
 			spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -241,7 +244,14 @@ func _build_cards() -> void:
 			fs.corner_radius_bottom_right = 3
 			foot.add_theme_stylebox_override("panel", fs)
 			foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			foot.add_child(Broadcast.wrapped(text[1], 6, color.lightened(0.55), size.x - 12))
+			var foot_box := VBoxContainer.new()
+			foot_box.add_theme_constant_override("separation", 1)
+			foot.add_child(foot_box)
+			if text[1] != "":
+				foot_box.add_child(Broadcast.wrapped(text[1], 6, color.lightened(0.55), size.x - 12))
+			if warn != "":
+				# A downside (promotion cards): its own colour, so nobody can say it was hidden.
+				foot_box.add_child(Broadcast.wrapped(warn, 6, WARNING, size.x - 12))
 			box.add_child(foot)
 		line.add_child(panel)
 		_panels.append(panel)

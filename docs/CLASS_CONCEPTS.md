@@ -1,6 +1,6 @@
 # Concepts: base classes and subclass promotions
 
-Status: **concepts** (2026-12-09). Nothing here is in the game yet. Follows
+Status: **promotions built** (2026-12-15; see "Build status" at the end). Concepts from 2026-12-09; the Bard, Rogue and Monk bases are still concepts here. Follows
 [CONCEPTS.md](CONCEPTS.md) (the Season 2 content run); this is the class-side of the same pass.
 
 ## The ask
@@ -116,3 +116,47 @@ implementation pass paints real costumes.
 3. **Co-op**: each player promotes independently (already co-op-ready: the build is per-player).
 4. **Mage rename**: Pyromancer becomes the Mage base with Pyromancer as its fire subclass — confirm
    the rename doesn't confuse existing saves (the class id would change; saves store the id).
+
+## Build status (2026-12-15)
+
+Built: the promotion flow and the nine subclasses of the three existing bases (Bard, Rogue and Monk are
+a separate pass). Decisions (made for Matt):
+
+- **Mage naming**: the base class id stays `pyromancer` (saves store it) but its display name is **Mage**.
+  The fire subclass is `pyromancer_fire`, shown as "Pyromancer".
+- **Trigger**: once per contestant, at the stairs of floor `ceil(season_floors / 2)` (5 floors: after floor 3;
+  8: after floor 4), never on the finale's floor (`Promotion.offer_floor` / `Promotion.due`). A broadcast-look
+  `CardPicker` shows the three subclass cards (bonus, downside in warning colour, new skills) and "Stay <base>".
+  Refusing is final for the run (`promotion_declined`, saved). Each human promotes independently, one picker at
+  a time; bots sign the first subclass.
+- **Data**: `ClassDefinition.promotes_from`, `fantasy_text`, `downside_text`; modifiers carry bonus and downside and
+  add to the base's; the subclass `skill_pool` extends the base pool (`CharacterBuild.skill_pool()`); its
+  `starting_skill` is taught on promotion; its growth replaces the base's (retroactive, floor of level - 1);
+  `CharacterBuild.promoted_from` is saved (old saves load). `klass` becomes the subclass; loot affinity and Guild
+  Halls go by `base_class_id()`. The skill tree hangs the subclass skills under the base's row.
+- **Retirement**: a promoted retiree is worth one extra star and opens its base class's Guild Hall.
+- New stat `mana_on_kill` (Necromancer), read in `RunDirector._on_entity_died`; the hit-status builder now also
+  carries `slow`/`slow_time` and `root_time` on nova/lob/projectile hits.
+
+As built (bonus / downside; two new skills each):
+
+| Subclass | Bonus | Downside | Skills |
+|---|---|---|---|
+| Pyromancer (Mage) | mana/s +0.5 | max health -10% | Ignite (lob, burn), Scorched Earth (big fire zone) |
+| Geomancer (Mage) | armor +5, fire resistance +15% | move speed -8% | Stone Spikes (root trap), Quake (root nova) |
+| Necromancer (Mage) | max mana +20, mana per kill +4 | shop discount -10%, armor -2 | Raise Dead (two ghoul allies), Cost of Death (slowing nova) |
+| Berserker (Fighter) | damage +10%, attack speed +4% | armor -3, max health -5% | Bloodletting (bleed nova), Last Stand (damage buff) |
+| Gladiator (Fighter) | max health +10%, damage +10%, armor +2 | shop discount -10% | Spotlight (buff that cows nearby enemies), Grand Finale (huge slow strike) |
+| Duelist (Fighter) | crit chance +6 points, attack speed +8% | max health -15% | Riposte (fast thrust), Nimble Step (lunge dash) |
+| Sniper (Hunter) | damage +10%, crit chance +8 points | move speed -5%, attack speed -10% | Headshot (piercing shot), Dead Eye (crit buff) |
+| Beastmaster (Hunter) | max health +10%, cooldown recovery +15% | damage -10% | Panda Army (2-3 raccoons), Alpha Panda (one big one) |
+| Poacher (Hunter) | gold find +15%, crit chance +5 points | shop discount -15% | Venom Vial (poison lob), Toxic Quiver (bleed and slow fan) |
+
+Simplified against the concept table (no mechanic existed; the nearest one was used): Berserker's lifesteal and
+reduced healing, Last Stand's "below 30% health" condition (it works at any health), Gladiator's hype and
+finisher bonuses (Spotlight cows enemies instead of taunting), Duelist's riposte parry window (a quick thrust),
+Sniper's execute mark and vision bonus and "no ammo drops" (Dead Eye is a crit window), Beastmaster's ally taunt
+and damage/leash bonuses, Poacher's longer status durations and slow immunity, Geomancer's slow immunity,
+Necromancer's corpse requirement, ally cap and charisma growth (the downside is prices and armor), Pyromancer's
+"Ignite on burning targets" (a lob that ignites). Subclasses keep the base's weapon signature and dodge. The
+paper balance check (`dev.gd -- balance`) lands subclasses at 90-120% of their base kit.

@@ -123,6 +123,10 @@ func _balance(depths: int) -> void:
 		for e: EnemyDefinition in enemies:
 			line += "  %16.1f" % float(row[String(e.id)])
 		print(line)
+	print("\npromotion check (kit DPS with three skills slotted, bonus and downside included)")
+	for level in [3, 6]:
+		for row in BalanceSim.promotion_table(level):
+			print("  lvl %d  %-10s %-16s %5.1f  %4.0f%% of base" % [level, row.base, row["sub"] if row["sub"] != &"" else "(stay base)", row.dps, row.vs_base * 100.0])
 
 
 func _setup() -> bool:

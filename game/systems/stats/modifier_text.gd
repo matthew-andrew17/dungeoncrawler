@@ -12,7 +12,7 @@ const LABELS := {
 	&"intellect": "Intellect", &"vitality": "Vitality", &"charisma": "Charisma", &"max_mana": "max mana",
 	&"mana_regen": "mana/s", &"attack_speed": "attack speed", &"gold_find": "gold find",
 	&"shop_discount": "shop discount", &"cooldown_rate": "cooldown recovery",
-	&"resist_fire": "fire resistance", &"resist_arcane": "arcane resistance", &"resist_acid": "acid resistance",
+	&"mana_on_kill": "mana per kill", &"resist_fire": "fire resistance", &"resist_arcane": "arcane resistance", &"resist_acid": "acid resistance",
 }
 ## Stats whose FLAT values are fractions and read better as percentages.
 const PERCENT_FLAT := [&"crit_chance", &"crit_multiplier", &"attack_speed", &"gold_find", &"shop_discount",

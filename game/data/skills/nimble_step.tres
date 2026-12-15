@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"nimble_step"
+display_name = "Nimble Step"
+description = "A quick, untouchable lunge that hits whatever is in the way. The Duelist insists it is footwork. The injured insist it is rude."
+tags = PackedStringArray("melee", "movement")
+delivery = &"dash"
+category = &"combat"
+requires = &"riposte"
+scaling = &"agility"
+mana_cost = 8.0
+cooldown = 5.0
+noise = 80.0
+damage = 16.0
+params = {"distance": 100.0, "radius": 12.0, "speed": 520.0, "knockback": 100.0}
+breakpoints = {3: {"radius": 18.0}}
+breakpoint_text = {3: "a wider path."}
+color = Color(0.7, 0.9, 1.0, 1)

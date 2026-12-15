@@ -57,6 +57,7 @@ var floor_ambushes := 0
 var _last_hit_by := {}
 var _casting_done := false
 var _casting_opened := false
+var _promotion_queue: Array = []
 ## This floor's gear stock (rolled on first visit; bought items leave the shelf).
 var _stock: Array[Item] = []
 var _stock_rolled := false
@@ -269,10 +270,15 @@ func _on_floor_cleared() -> void:
 	EventBus.announcer_line.emit(CLEAR_LINES[Rng.stream(&"announcer").randi() % CLEAR_LINES.size()])
 
 
-func _on_entity_died(entity: Node, _killer: Node) -> void:
+func _on_entity_died(entity: Node, killer: Node) -> void:
 	var enemy := entity as EnemyBase
 	if enemy == null:
 		return
+	var killer_pc := killer as PlayerCharacter
+	if killer_pc and killer_pc.is_alive():
+		var refund := killer_pc.stats.get_value(StatBlock.MANA_ON_KILL)
+		if refund > 0.0:
+			killer_pc.mana.restore(refund)
 	run.add_stat("kills")
 	_floor_kills += 1
 	_count("kills")
@@ -391,7 +397,65 @@ func _on_stairs_used(used_depth: int) -> void:
 	if run.is_final_floor():
 		end_run(true)
 	else:
-		game.next_floor()
+		_promotions_then_next_floor()
+
+
+# --- Subclass promotion ---
+
+## At the stairs of the offer floor (Promotion.offer_floor) every living contestant who is due is offered
+## a subclass, one at a time; bots sign the first one. The next floor loads once all have answered.
+func _promotions_then_next_floor() -> void:
+	_promotion_queue.clear()
+	for p in PlayerRegistry.get_alive_players():
+		var pc := p as PlayerCharacter
+		if pc and Promotion.due(pc.build, run.depth, run.season_floors):
+			_promotion_queue.append(pc)
+	_promotion_step()
+
+
+func _promotion_step() -> void:
+	if ended or not is_inside_tree():
+		return
+	while not _promotion_queue.is_empty():
+		var pc: PlayerCharacter = _promotion_queue[0]
+		if not is_instance_valid(pc) or not Promotion.due(pc.build, run.depth, run.season_floors):
+			_promotion_queue.pop_front()
+			continue
+		if pc.input.source == PlayerInput.Source.BOT:
+			_promotion_queue.pop_front()
+			promote(pc, Promotion.bot_choice(pc.build))
+			continue
+		if get_tree().get_first_node_in_group("modal_prompt") != null:
+			get_tree().create_timer(0.3, true).timeout.connect(_promotion_step)
+			return
+		_promotion_queue.pop_front()
+		open_promotion_picker(pc).tree_exited.connect(_promotion_step, CONNECT_DEFERRED)
+		return
+	write_players()
+	game.next_floor()
+
+
+## The promotion picker for one contestant (the subclass cards plus "Stay"); also what `--open=promotion` shows.
+func open_promotion_picker(pc: PlayerCharacter) -> CardPicker:
+	var choose := func(i: int) -> bool:
+		return promote(pc, i)
+	var subtitle := "PROMOTION, P%d. Floor %d of %d: HR has found a form for you. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final for this season." % [
+		pc.player_index + 1, run.depth, run.season_floors]
+	var picker := CardPicker.new().setup(pc, "PROMOTION", subtitle, Promotion.cards(pc.build), choose, false)
+	game.add_child(picker)
+	return picker
+
+
+## Applies promotion card `index` (see Promotion.cards): a subclass, or the last card to decline.
+func promote(pc: PlayerCharacter, index: int) -> bool:
+	if not Promotion.choose(pc.build, index):
+		return false
+	pc.refresh_build()
+	if pc.build.is_promoted():
+		run.add_stat("promotions")
+		EventBus.announcer_line.emit("Contestant %d is now a %s, promoted from %s. The bonus is real. So is the fine print." % [
+			pc.player_index + 1, pc.build.class_def().display_name, pc.build.base_def().display_name])
+	return true
 
 
 # --- Saves ---
@@ -485,7 +549,7 @@ func shop_stock() -> Array[Item]:
 			for f in (p as PlayerCharacter).build.class_def().weapon_families:
 				if not families.has(f):
 					families.append(f)
-			var k: StringName = (p as PlayerCharacter).build.klass
+			var k: StringName = (p as PlayerCharacter).build.base_class_id()
 			if not klasses.has(k):
 				klasses.append(k)
 		_stock = ShopCatalog.roll_stock(rng, plan.depth, GameContent.item_bases().values(),
@@ -589,7 +653,7 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 	for f in player.build.class_def().weapon_families:
 		families.append(f)
 	var contents := LootBox.open(tier, rng, plan.depth, GameContent.item_bases().values(),
-		GameContent.affixes().values(), families, org.rarity_bonus, [player.build.klass], LootDropper.biome,
+		GameContent.affixes().values(), families, org.rarity_bonus, [player.build.base_class_id()], LootDropper.biome,
 		LootDropper.unique_pool())
 	for boxed: Item in contents.items:
 		LootDropper.note_unique(boxed)

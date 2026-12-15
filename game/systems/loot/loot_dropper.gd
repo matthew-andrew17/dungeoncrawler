@@ -108,7 +108,7 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 			var bonus_p := maxf(0.0, gold_mult - 1.0) + rarity_bonus
 			for i in count:
 				var mine := LootRoller.roll(rng, depth, GameContent.item_bases().values(), GameContent.affixes().values(),
-					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.klass], biome, unique_pool())
+					pc.build.class_def().weapon_families.duplicate(), bonus_p, min_rarity, [pc.build.base_class_id()], biome, unique_pool())
 				note_unique(mine)
 				if mine:
 					var drop := Pickup.new().setup_item(mine, pos, rng)
@@ -121,7 +121,7 @@ static func drop_items(p_world: Node2D, pos: Vector2, rng: RandomNumberGenerator
 		for f in (p as PlayerCharacter).build.class_def().weapon_families:
 			if not families.has(f):
 				families.append(f)
-		var k: StringName = (p as PlayerCharacter).build.klass
+		var k: StringName = (p as PlayerCharacter).build.base_class_id()
 		if not classes.has(k):
 			classes.append(k)
 	var bonus := maxf(0.0, gold_mult - 1.0) + rarity_bonus

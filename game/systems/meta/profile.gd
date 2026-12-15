@@ -364,8 +364,8 @@ func retire(record: Dictionary, org: OrgDefinition, bailouts_used: int, stage_na
 			best = item
 	# A new retiree is looking for work: the player hires them at a Help Wanted sign in The Lot.
 	var retiree := {"name": stage_name, "race": String(build.race), "body_type": String(build.body_type),
-		"class": String(build.klass),
-		"facility": "", "stars": MetaRules.retirement_stars(org, bailouts_used),
+		"class": String(build.base_class_id()), "subclass": String(build.klass) if build.is_promoted() else "",
+		"facility": "", "stars": MetaRules.retirement_stars(org, bailouts_used, build.is_promoted()),
 		"org": String(org.id), "level": level, "item": best.to_dict() if best else {}, "season": seasons, "wear": wear}
 	retirees.append(retiree)
 	claim_challenges()
@@ -461,7 +461,7 @@ func drill_level(attribute: StringName) -> int:
 func drill_blocker(attribute: StringName) -> String:
 	var tier := facility_tier(&"training_guild")
 	if tier <= 0:
-		return "The Training Guild isn't open. Retire a Fighter or Pyromancer."
+		return "The Training Guild isn't open. Retire a Fighter or Mage."
 	if drill_level(attribute) >= tier:
 		return "Tier %d caps drills at +%d. Retire more students to raise it." % [tier, tier]
 	if residuals < MetaRules.drill_cost(drill_level(attribute) + 1):

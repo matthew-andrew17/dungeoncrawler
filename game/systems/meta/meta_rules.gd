@@ -164,9 +164,10 @@ static func next_title_at(fame: int) -> int:
 	return -1
 
 
-## Stars a retirement is worth: 1, +1 on a show that pays above base (Gravemark), +1 without a Bailout.
-static func retirement_stars(org: OrgDefinition, bailouts_used: int) -> int:
-	return mini(MAX_TIER, 1 + (1 if org and org.residuals_mult > 1.0 else 0) + (1 if bailouts_used == 0 else 0))
+## Stars a retirement is worth: 1, +1 on a show that pays above base (Gravemark), +1 without a Bailout,
+## +1 for a contestant who earned a subclass promotion.
+static func retirement_stars(org: OrgDefinition, bailouts_used: int, promoted: bool = false) -> int:
+	return mini(MAX_TIER, 1 + (1 if org and org.residuals_mult > 1.0 else 0) + (1 if bailouts_used == 0 else 0) + (1 if promoted else 0))
 
 
 static func guild_rank_cost(current_rank: int) -> int:

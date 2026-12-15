@@ -245,9 +245,9 @@ func _build_name_dialog() -> void:
 	box.add_theme_constant_override("separation", 5)
 	_name_dialog.add_child(box)
 	box.add_child(Broadcast.label("RETIREMENT PAPERWORK", 9, Color(1.0, 0.8, 0.2), &"head"))
-	var stars := MetaRules.retirement_stars(org, int(run.stats.bailouts_used))
 	var build := CharacterBuild.from_dict(run.player(0).get("build", {}))
-	var hall := build.class_def().guild_name if build.class_def() else ""
+	var stars := MetaRules.retirement_stars(org, int(run.stats.bailouts_used), build.is_promoted())
+	var hall := build.base_def().guild_name if build.base_def() else ""
 	box.add_child(Broadcast.wrapped("Survivors retire. It is in the contract, clause 9. %d star%s, looking for work in The Lot%s. Sign with a stage name." % [
 		stars, "" if stars == 1 else "s", " coaching at the %s" % hall if hall != "" and not hall.begins_with("The ") else (" at %s" % hall if hall != "" else "")], 7, Color(0.85, 0.9, 1.0), 262))
 	_name_field = LineEdit.new()

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"grand_finale"
+display_name = "Grand Finale"
+description = "A slow, enormous overhead blow with a wind-up you could set a watch by. It hits everything in front of you very hard and sends it somewhere else. The crowd rises. I stay seated."
+tags = PackedStringArray("melee")
+delivery = &"strike"
+category = &"combat"
+requires = &"spotlight"
+scaling = &"might"
+mana_cost = 24.0
+cooldown = 9.0
+noise = 160.0
+damage = 60.0
+params = {"reach": 18.0, "radius": 48.0, "windup": 0.45, "active": 0.25, "recovery": 0.3, "knockback": 320.0, "hitstop": 0.1, "shake": 4.0}
+breakpoints = {3: {"radius": 60.0}}
+breakpoint_text = {3: "a wider swing."}
+color = Color(1.0, 0.75, 0.2, 1)
