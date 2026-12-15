@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"roll_through"
+display_name = "Roll Through"
+description = "A long forward tumble that passes straight through enemies and whacks them with whatever is in hand on the way. Not a dodge, though it dodges. A pratfall with a business plan."
+tags = PackedStringArray("melee", "blade", "movement")
+delivery = &"dash"
+category = &"combat"
+requires = &"wall_run"
+scaling = &"agility"
+mana_cost = 8.0
+cooldown = 5.0
+noise = 20.0
+damage = 16.0
+params = {"distance": 130.0, "radius": 14.0, "speed": 540.0, "knockback": 90.0}
+breakpoints = {3: {"distance": 160.0, "radius": 20.0}}
+breakpoint_text = {3: "a longer roll and a wider path."}
+color = Color(0.5, 0.85, 0.8, 1)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pressure_point"
+display_name = "Pressure Point"
+order = 28
+description = "Does not hit hard. Hits correctly. The distinction is lost on the target, who has also lost the ability to describe it."
+role_text = "Monk subclass. Nerve Strike and Pressure Wave: a stunning jab and a rooting pulse. Quick, critical; softer under a hit."
+selectable = false
+promotes_from = &"monk"
+fantasy_text = "Precision, applied to somebody else's nervous system."
+downside_text = "Delicate."
+starting_skill = &"nerve_strike"
+starting_weapon = &"hand_wraps"
+skill_pool = Array[StringName]([&"nerve_strike", &"pressure_wave"])
+weapon_families = Array[StringName]([&"fists"])
+signature_attacks = {&"fists": &"open_hand"}
+dodge_skill = &"palm_slide"
+might_growth = 0.25
+agility_growth = 0.3
+vitality_growth = 0.1
+modifiers = PackedStringArray("crit_chance +0.07", "attack_speed +8%", "max_health -12%")
+accent = Color(0.65, 0.85, 0.95, 1)

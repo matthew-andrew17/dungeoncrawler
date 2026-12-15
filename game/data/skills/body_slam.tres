@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"body_slam"
+display_name = "Body Slam"
+description = "Fall on them. A ring of belly that hits hard, throws everyone back and stuns them for half a second while they process it. Requires a body. Yours qualifies."
+tags = PackedStringArray("melee", "unarmed", "blunt")
+delivery = &"nova"
+category = &"combat"
+requires = &"flurry"
+scaling = &"might"
+mana_cost = 16.0
+cooldown = 7.0
+noise = 130.0
+damage = 24.0
+params = {"radius": 46.0, "knockback": 260.0, "stun_time": 0.5, "explosion_noise": 130.0}
+breakpoints = {3: {"radius": 58.0, "stun_time": 0.9}}
+breakpoint_text = {3: "a wider slam and a longer stun (0.9s)."}
+color = Color(0.8, 0.7, 0.5, 1)

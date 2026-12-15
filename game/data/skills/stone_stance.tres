@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"stone_stance"
+display_name = "Stone Stance"
+description = "Plant the feet and decide to be a wall. +10 armor and +10% damage for 9 seconds. You cannot be moved, which is mostly a figure of speech and entirely a liability if the figure is a monster."
+tags = PackedStringArray("buff")
+delivery = &"buff"
+category = &"combat"
+requires = &"meditate"
+scaling = &"vitality"
+mana_cost = 14.0
+cooldown = 20.0
+noise = 0.0
+params = {"duration": 9.0, "modifiers": ["armor +10", "damage +10%"]}
+breakpoints = {3: {"duration": 12.0, "modifiers": ["armor +14", "damage +10%"]}}
+breakpoint_text = {3: "lasts 12 seconds and armor +14."}
+color = Color(0.7, 0.65, 0.55, 1)

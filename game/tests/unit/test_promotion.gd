@@ -2,7 +2,7 @@ extends TestCase
 ## Subclass promotions (docs/CLASS_CONCEPTS.md): the offer floor, the class swap, the pool merge, saves,
 ## the validator and every shipped subclass.
 
-const BASES: Array[StringName] = [&"fighter", &"hunter", &"pyromancer"]
+const BASES: Array[StringName] = [&"fighter", &"hunter", &"pyromancer", &"bard", &"rogue", &"monk"]
 
 
 func _build(base: StringName) -> CharacterBuild:
@@ -39,6 +39,35 @@ func test_every_base_has_three_subclasses() -> void:
 		assert_eq(Promotion.cards(_build(base)).size(), 4, "%s: three cards plus Stay" % base)
 
 
+func test_every_selectable_base_is_covered_and_has_exactly_three() -> void:
+	var seen: Array[StringName] = []
+	for c in GameContent.selectable_classes():
+		seen.append((c as ClassDefinition).id)
+		assert_eq(Promotion.subclasses_of((c as ClassDefinition).id).size(), 3, "%s has exactly three subclasses" % (c as ClassDefinition).id)
+	for base in BASES:
+		assert_true(seen.has(base), "%s is a selectable base" % base)
+	assert_eq(seen.size(), BASES.size(), "the base list in this test is the whole Casting Call")
+
+
+func test_a_base_without_subclasses_is_skipped_safely() -> void:
+	var build := CharacterBuild.create()
+	build.set_class(&"contestant")
+	assert_true(Promotion.subclasses_of(&"contestant").is_empty())
+	assert_false(Promotion.due(build, 3, 5), "no subclasses: never due")
+	assert_eq(Promotion.bot_choice(build), -1, "a bot signs nothing")
+	assert_false(build.promote(&"duelist"))
+
+
+func test_every_subclass_skill_hangs_off_its_own_or_the_bases_tree() -> void:
+	for base in BASES:
+		var base_pool := _build(base).skill_pool()
+		for sub in Promotion.subclasses_of(base):
+			var own: Array = sub.skill_pool
+			for id in own:
+				var req := GameContent.skill(id).requires
+				assert_true(req == &"" or own.has(req) or base_pool.has(req), "%s: %s requires %s" % [sub.id, id, req])
+
+
 func test_promotion_swaps_the_class_and_keeps_the_build() -> void:
 	var build := _build(&"fighter")
 	build.rank_up(&"cleave")
@@ -64,6 +93,18 @@ func test_promotion_swaps_the_class_and_keeps_the_build() -> void:
 	assert_eq(build.class_title(), "Berserker (promoted from Fighter)")
 	assert_eq(build.basic_attack(), &"longsword", "the base's signature attack stays")
 	assert_false(build.promote(&"duelist"), "only one promotion")
+
+
+func test_every_subclass_of_every_base_promotes_and_learns_its_start() -> void:
+	for base in BASES:
+		for sub in Promotion.subclasses_of(base):
+			var build := _build(base)
+			assert_true(build.promote(sub.id), "%s promotes" % sub.id)
+			assert_true(build.knows(sub.starting_skill), "%s starts on %s" % [sub.id, sub.starting_skill])
+			assert_eq(build.base_class_id(), base)
+			assert_eq(build.basic_attack(), _build(base).basic_attack(), "%s keeps the base's signature" % sub.id)
+			var stats := StatBlock.new(CharacterDefinition.new().to_stats())
+			build.apply_to(stats, 5)
 
 
 func test_promote_rejects_the_wrong_class() -> void:
@@ -196,7 +237,7 @@ func test_the_validator_catches_a_bad_subclass() -> void:
 
 func test_every_subclass_is_valid() -> void:
 	var subs: Array = GameContent.classes().values().filter(func(c: ClassDefinition) -> bool: return c.is_subclass())
-	assert_eq(subs.size(), 9, "nine subclasses")
+	assert_eq(subs.size(), 18, "eighteen subclasses")
 	for c: ClassDefinition in subs:
 		assert_eq(c.validate(GameContent.skills(), GameContent.item_bases(), GameContent.classes()), PackedStringArray(), String(c.id))
 		assert_false(c.selectable, "%s is earned" % c.id)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pressure_wave"
+display_name = "Pressure Wave"
+description = "A flat-hand pulse that arrives through the ground. It hits everything around you and roots it in place for 1.5 seconds, as if reminding it that standing still is a choice nobody made."
+tags = PackedStringArray("melee", "unarmed", "earth")
+delivery = &"nova"
+category = &"combat"
+requires = &"flurry"
+scaling = &"might"
+mana_cost = 16.0
+cooldown = 8.0
+noise = 100.0
+damage = 12.0
+params = {"radius": 50.0, "knockback": 60.0, "root_time": 1.5, "explosion_noise": 100.0}
+breakpoints = {3: {"radius": 64.0, "root_time": 2.2}}
+breakpoint_text = {3: "a wider pulse and a longer root (2.2s)."}
+color = Color(0.6, 0.8, 0.9, 1)

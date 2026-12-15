@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"drunken_master"
+display_name = "Drunken Master"
+order = 27
+description = "Fights best when everything else is wobbling. This is a technique. It is also a symptom. The paperwork lists both."
+role_text = "Monk subclass. Tipsy Fist and Liquid Courage: a heavy, lurching punch and a thrown bottle. Hard hits; looser guard."
+selectable = false
+promotes_from = &"monk"
+fantasy_text = "Fall over, hit someone. Repeat until it counts as a style."
+downside_text = "Loose guard."
+starting_skill = &"tipsy_fist"
+starting_weapon = &"hand_wraps"
+skill_pool = Array[StringName]([&"tipsy_fist", &"liquid_courage"])
+weapon_families = Array[StringName]([&"fists"])
+signature_attacks = {&"fists": &"open_hand"}
+dodge_skill = &"palm_slide"
+might_growth = 0.4
+vitality_growth = 0.15
+agility_growth = 0.1
+modifiers = PackedStringArray("damage +4%", "crit_chance +0.04", "armor -3", "max_health -5%")
+accent = Color(0.95, 0.65, 0.3, 1)

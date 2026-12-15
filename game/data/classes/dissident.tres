@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dissident"
+display_name = "Dissident"
+order = 21
+description = "Wrote one song the network did not clear. It is the only one anyone remembers, which is how the network knows it was a problem."
+role_text = "Bard subclass. Dissonance and Blackout: a stunning ring and a slowing dark. Sharper songs; worse pay."
+selectable = false
+promotes_from = &"bard"
+fantasy_text = "The banned song. The ban is the marketing."
+downside_text = "Blacklisted."
+starting_skill = &"dissonance"
+starting_weapon = &"rented_lute"
+skill_pool = Array[StringName]([&"dissonance", &"blackout"])
+weapon_families = Array[StringName]([&"lute"])
+signature_attacks = {&"lute": &"power_chord"}
+dodge_skill = &"soft_shoe"
+charisma_growth = 0.3
+intellect_growth = 0.1
+agility_growth = 0.15
+vitality_growth = 0.1
+modifiers = PackedStringArray("damage +8%", "mana_regen +0.4", "gold_find -20%", "shop_discount -10%")
+accent = Color(0.6, 0.3, 0.9, 1)

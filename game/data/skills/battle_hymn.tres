@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"battle_hymn"
+display_name = "Battle Hymn"
+description = "A marching song with the verses in the order of the casualties. +12% damage and +8% move speed for 9 seconds, for you and everyone close enough to hear it. The chorus is mandatory."
+tags = PackedStringArray("buff", "sound")
+delivery = &"buff"
+category = &"combat"
+requires = &"rousing_chorus"
+scaling = &"charisma"
+mana_cost = 18.0
+cooldown = 20.0
+noise = 150.0
+params = {"duration": 9.0, "modifiers": ["damage +12%", "move_speed +8%"], "party_radius": 150.0}
+breakpoints = {3: {"duration": 12.0, "modifiers": ["damage +12%", "move_speed +8%", "armor +4"]}}
+breakpoint_text = {3: "lasts 12 seconds and adds armor +4."}
+color = Color(1.0, 0.55, 0.3, 1)

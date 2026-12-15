@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/class_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cutpurse"
+display_name = "Cutpurse"
+order = 24
+description = "Believes every wallet is a vote of no confidence in the person holding it. Has a ledger, a pocket and a very flexible definition of 'tip'."
+role_text = "Rogue subclass. Pickpocket and Midas Touch: a bleeding lunge and a golden shove. Much more gold; no one would sell to you."
+selectable = false
+promotes_from = &"rogue"
+fantasy_text = "Gold is the real loot. The monsters are just where it was parked."
+downside_text = "The fences take a cut."
+starting_skill = &"pickpocket"
+starting_weapon = &"prop_dagger"
+skill_pool = Array[StringName]([&"pickpocket", &"midas_touch"])
+weapon_families = Array[StringName]([&"dagger"])
+signature_attacks = {&"dagger": &"sickening_steel"}
+dodge_skill = &"dodge_roll"
+agility_growth = 0.35
+charisma_growth = 0.1
+might_growth = 0.1
+vitality_growth = 0.05
+modifiers = PackedStringArray("gold_find +30%", "damage +6%", "shop_discount -10%", "armor -2")
+accent = Color(0.95, 0.8, 0.4, 1)

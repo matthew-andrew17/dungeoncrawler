@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"vanish"
+display_name = "Vanish"
+description = "Gone. Hunters within range lose track of you for 5 seconds, and you get +20% move speed and +15% crit chance for the same time. Damage ends the blindness. Mostly yours."
+tags = PackedStringArray("buff", "stealth")
+delivery = &"buff"
+category = &"utility"
+requires = &"smoke_bomb"
+scaling = &"agility"
+mana_cost = 14.0
+cooldown = 18.0
+noise = 0.0
+params = {"duration": 5.0, "modifiers": ["move_speed +20%", "crit_chance +0.15"], "vanish_radius": 140.0, "blind_time": 5.0}
+breakpoints = {3: {"duration": 7.0, "blind_time": 6.5}}
+breakpoint_text = {3: "lasts 7 seconds and the hunters stay lost for 6.5."}
+color = Color(0.25, 0.3, 0.45, 1)
