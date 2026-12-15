@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"letter_opener"
+display_name = "Letter Opener"
+description = "Opens mail and, with a sufficiently disagreeable temperament, people. Engraved: 'World's Okayest Employee'."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+basic_attack = &"sickening_steel"
+attack_speed = 1.25
+min_depth = 2
+implicits = PackedStringArray("damage +3%", "crit_chance +0.03")
+color = Color(0.812, 0.847, 0.863, 1)

@@ -1083,6 +1083,93 @@ def i_union_clipboard(c):
     c.px(8, 8, "ffffff") if False else None
 
 
+# --- weapons: lutes, daggers, fists (the Bard, Rogue and Monk bases) ----------------------------------
+def i_rented_lute(c):
+    c.stick((16, 16), (27, 5), 3, 3, "6d4c41")
+    c.rect(25, 2, 29, 6, "4e342e")
+    c.ell(4, 14, 18, 29, "b5793a")
+    c.ell(8, 18, 14, 25, "d99a52")
+    c.ell(9, 20, 13, 24, "2b1b12")
+    c.line((15, 18), (26, 7), "f3e9d0")
+    c.px(7, 17, "ffe0b0")
+
+
+def i_battered_banjo(c):
+    c.stick((15, 17), (28, 4), 3, 3, "8d6e63")
+    c.rect(26, 1, 30, 5, "5d4037")
+    c.ell(3, 13, 19, 29, "9e9e9e")
+    c.ell(5, 15, 17, 27, "efe6d8")
+    c.line((11, 21), (27, 5), "ffffff")
+    for x, y in ((8, 19), (13, 24), (9, 25)):
+        c.px(x, y, "c9bfa9")
+    c.px(14, 18, "a1887f")
+
+
+def i_kazoo_of_war(c):
+    c.poly([(4, 24), (6, 19), (24, 9), (28, 11), (26, 17), (8, 27)], "e8c13a")
+    c.rect(13, 12, 17, 16, "bdbdbd")
+    c.line((7, 22), (24, 12), "fff4b0")
+    c.ell(27, 9, 30, 14, "8d6e1f")
+    c.px(15, 14, "6d6d6d")
+
+
+def i_prop_dagger(c):
+    c.poly([(14, 17), (25, 4), (28, 4), (27, 8), (17, 20)], "dfe5ea")
+    c.line((16, 17), (26, 5), "ffffff")
+    c.stick((12, 19), (20, 23), 3, 3, "8d97a6")
+    c.stick((13, 20), (6, 28), 4, 4, "4e342e")
+    c.dot(5, 29, "b0792a")
+    c.px(21, 10, "d6403a")
+
+
+def i_letter_opener(c):
+    c.poly([(11, 21), (26, 3), (28, 3), (28, 5), (13, 23)], "cfd8dc")
+    c.line((13, 20), (26, 4), "ffffff")
+    c.stick((10, 22), (4, 28), 5, 5, "37474f")
+    c.ell(9, 20, 13, 24, "8d97a6")
+    c.px(6, 26, "ffd166")
+
+
+def i_shiv(c):
+    c.stick((6, 27), (18, 15), 4, 4, "4fc3f7")
+    for t in (0.25, 0.5, 0.75):
+        x, y = along((6, 27), (18, 15), t)
+        c.px(round(x), round(y), "ffffff")
+    c.poly([(17, 17), (27, 4), (29, 5), (22, 18), (19, 19)], "b0bec5")
+    c.line((20, 14), (27, 5), "ffffff")
+    c.stick((16, 16), (20, 20), 3.5, 3.5, "e8e8e8")
+
+
+def i_hand_wraps(c):
+    c.ell(7, 9, 25, 27, "ead9bd")
+    for y in (12, 16, 20, 24):
+        c.line((8, y), (24, y - 3), "c7b28c")
+    c.rect(11, 5, 21, 10, "ead9bd")
+    c.px(12, 7, "ffffff")
+    c.rect(14, 26, 18, 30, "d6c5a2")
+
+
+def i_knuckle_tape(c):
+    c.ringshape(16, 16, 13, 7, "9aa3ab")
+    c.ringshape(16, 16, 9, 7, "b4bcc3", bevel=False)
+    c.line((6, 10), (26, 10), "5f6b73")
+    c.line((5, 20), (27, 20), "5f6b73")
+    c.rect(24, 13, 30, 25, "9aa3ab")
+    c.px(8, 12, "ffffff")
+
+
+def i_oven_mitts_of_violence(c):
+    c.ell(4, 10, 20, 28, "e0705a")
+    c.rect(9, 3, 17, 14, "e0705a")
+    c.ell(14, 10, 29, 26, "d4604a")
+    c.rect(19, 4, 27, 14, "d4604a")
+    for x, y in ((9, 18), (12, 22), (20, 18), (23, 22)):
+        c.px(x, y, "ffd9c9")
+    c.line((6, 12), (18, 12), "ffd9c9")
+    c.px(25, 7, "ffb300")
+    c.px(23, 5, "ff6f00")
+
+
 ICONS = {}
 for _n, _f in list(globals().items()):
     if _n.startswith("i_") and callable(_f):

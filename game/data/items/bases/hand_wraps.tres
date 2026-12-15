@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hand_wraps"
+display_name = "Hand Wraps"
+description = "Medical tape in a tasteful beige. Protects the knuckles and nothing else. Fists favour Monks."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+basic_attack = &"open_hand"
+implicits = PackedStringArray("damage +6%", "armor +1")
+color = Color(0.878, 0.788, 0.651, 1)

@@ -9,7 +9,8 @@ extends RefCounted
 const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow"]
 ## How far each held look reaches from the grip, in pixels (fitting an icon; the smear uses it too).
 const LENGTHS := {"chair": 14.0, "hammer": 16.0, "sledgehammer": 22.0, "tire_iron": 17.0, "sword": 19.0,
-	"katana": 23.5, "staff": 19.5, "selfie_stick": 18.0, "fists": 9.0}
+	"katana": 23.5, "staff": 19.5, "selfie_stick": 18.0, "fists": 9.0, "lute": 17.0, "banjo": 18.0,
+	"kazoo": 11.0, "dagger": 12.0, "opener": 14.0, "shiv": 10.0, "wraps": 9.0, "tape": 9.0, "mitts": 10.0}
 
 
 ## A held (non-bow) look in the current transform. kick (0..1) flares a staff's orb or flashes the
@@ -52,6 +53,51 @@ static func draw_held(ci: CanvasItem, look: String, kick: float = 0.0, glow: Col
 			ci.draw_line(Vector2(14, 0), Vector2(16, -4), steel, 2.0)
 			ci.draw_rect(Rect2(14.5, -7, 3, 3), Color("3c4043"))
 			ci.draw_rect(Rect2(2, -1, 2, 2), Color("3c4043"))
+		"lute":
+			# A pear-shaped body at the hand, a neck running out, a bent peg head and a soundhole.
+			var wood := Color("b5793a")
+			ci.draw_line(Vector2(5, 0), Vector2(16, 0), Color("6d4c41"), 1.5)
+			ci.draw_rect(Rect2(15, -2, 3, 2), Color("4e342e"))
+			FastDraw.disc(ci, Vector2(3, 0), 4.0, wood)
+			FastDraw.ring(ci, Vector2(3, 0), 4.0, Color("5d4037"), 1.0)
+			FastDraw.disc(ci, Vector2(3, 0), 1.3, Color("2b1b12"))
+			ci.draw_line(Vector2(5, -0.5), Vector2(15, -0.5), Color(1, 1, 1, 0.5), 1.0)
+		"banjo":
+			# A round drum head, a long neck and a few strings.
+			ci.draw_line(Vector2(5, 0), Vector2(18, 0), Color("8d6e63"), 1.5)
+			FastDraw.disc(ci, Vector2(3, 0), 4.5, Color("d7ccc8"))
+			FastDraw.ring(ci, Vector2(3, 0), 4.5, Color("9e9e9e"), 1.0)
+			ci.draw_line(Vector2(2, 0), Vector2(16, 0), Color(1, 1, 1, 0.7), 1.0)
+			ci.draw_rect(Rect2(17, -2, 2, 2), Color("5d4037"))
+		"kazoo":
+			# A little tin rocket with a membrane bump.
+			ci.draw_rect(Rect2(3, -2, 8, 4), Color("e8c13a"))
+			ci.draw_rect(Rect2(3, -2, 8, 4), Color("8d6e1f"), false, 1.0)
+			ci.draw_rect(Rect2(6, -3, 2, 1), Color("bdbdbd"))
+			ci.draw_line(Vector2(4, -1), Vector2(10, -1), Color("fff4b0"), 1.0)
+		"dagger":
+			ci.draw_rect(Rect2(3, -1, 3, 2), Color("4e342e"))
+			ci.draw_rect(Rect2(6, -3, 1, 6), Color("8d97a6"))
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(7, -1.5), Vector2(12, -1), Vector2(14, 0), Vector2(12, 1), Vector2(7, 1.5)]), Color("dfe5ea"))
+			ci.draw_line(Vector2(7, -0.5), Vector2(12, -0.3), Color("ffffff"), 1.0)
+		"opener":
+			# A long, flat, thin blade with a fat office-issue handle.
+			ci.draw_rect(Rect2(2, -2, 5, 4), Color("37474f"))
+			ci.draw_line(Vector2(7, 0), Vector2(16, 0), Color("cfd8dc"), 2.0)
+			ci.draw_line(Vector2(7, -0.5), Vector2(15, -0.5), Color("ffffff"), 1.0)
+		"shiv":
+			# A toothbrush handle with a taped, sharpened end.
+			ci.draw_line(Vector2(2, 0), Vector2(8, 0), Color("4fc3f7"), 2.5)
+			ci.draw_line(Vector2(8, 0), Vector2(12, 0), Color("b0bec5"), 1.5)
+			ci.draw_line(Vector2(5, -1.5), Vector2(5, 1.5), Color("f5f5f5"), 1.0)
+		"wraps", "tape", "mitts":
+			# A fist in a wrap (beige), tape (grey) or a quilted mitt (red) that jabs out on the active frames.
+			var skin: Color = {"wraps": Color("ead9bd"), "tape": Color("9aa3ab"), "mitts": Color("e0705a")}[look]
+			var rad := 3.4 if look == "mitts" else 3.0
+			FastDraw.disc(ci, Vector2(5 + jab, 0), rad, skin)
+			FastDraw.ring(ci, Vector2(5 + jab, 0), rad, skin.darkened(0.45), 1.0)
+			ci.draw_line(Vector2(3.5 + jab, -2), Vector2(3.5 + jab, 2), skin.darkened(0.25), 1.0)
+			ci.draw_line(Vector2(6.5 + jab, -2), Vector2(6.5 + jab, 2), skin.darkened(0.25), 1.0)
 		"fists":
 			# Bare knuckles: a fist that jabs out on the active frames.
 			FastDraw.disc(ci, Vector2(5 + jab, 0), 2.5, Color("e0b48c"))

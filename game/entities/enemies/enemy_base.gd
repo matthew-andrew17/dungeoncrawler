@@ -111,6 +111,8 @@ var _wander_time: float = 0.0
 var _seen_reported := false
 var _last_seen := Vector2.INF
 var _search_time := 0.0
+## Seconds left in which this enemy can't notice anyone (a Smoke Bomb's cloud).
+var _blind_time := 0.0
 var _last_damage_type: StringName = &"physical"
 ## Set when the definition has a sprite sheet (ActorSprite); otherwise the script draws the body.
 var sprite: ActorSprite
@@ -246,7 +248,7 @@ func _nearest_target() -> Node2D:
 
 ## Wakes this enemy (and its pack) and points it at the nearest player.
 func alert(propagate: bool = true) -> void:
-	if target != null or not is_alive():
+	if target != null or not is_alive() or _blind_time > 0.0:
 		return
 	target = _nearest_target()
 	if target == null:
@@ -288,6 +290,7 @@ func _on_damaged(result: DamageResult) -> void:
 		killed_unseen = true
 	super(result)
 	_last_damage_type = result.damage_type
+	_blind_time = 0.0
 	alert()
 
 
@@ -461,7 +464,22 @@ func _update_sprite(delta: float) -> void:
 		sprite.show_status(self)
 
 
+## Drops the target and searches the last known spot while unable to notice anyone for `blind` seconds
+## (Smoke Bomb). Bosses and always-aggro enemies ignore it.
+func lose_track(blind: float) -> void:
+	if always_aggro or definition.behavior == &"boss" or not is_alive():
+		return
+	_blind_time = maxf(_blind_time, blind)
+	if target != null:
+		target = null
+		_search_time = SEARCH_TIME
+
+
 func _acquire_target() -> void:
+	if _blind_time > 0.0:
+		_blind_time -= get_physics_process_delta_time()
+		target = null
+		return
 	var nearest := _nearest_target()
 	if nearest == null:
 		if target != null and not always_aggro:

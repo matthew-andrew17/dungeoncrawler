@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"palm_strike"
+display_name = "Palm Strike"
+description = "One open hand, delivered like a verdict. Shoves whatever it hits well backwards, and from rank 3 leaves it dazed for half a second."
+tags = PackedStringArray("melee", "unarmed", "blunt")
+delivery = &"strike"
+scaling = &"might"
+category = &"combat"
+mana_cost = 10.0
+cooldown = 4.0
+noise = 90.0
+damage = 28.0
+params = {"reach": 14.0, "radius": 17.0, "windup": 0.09, "active": 0.12, "recovery": 0.2, "knockback": 330.0, "lunge": 120.0, "hitstop": 0.09, "shake": 3.0}
+breakpoints = {3: {"stun_time": 0.5}}
+breakpoint_text = {3: "stuns what it hits for 0.5s."}
+color = Color(1.0, 0.824, 0.498, 1)

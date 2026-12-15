@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"adrenaline"
+display_name = "Adrenaline"
+description = "A surge of whatever the show serves backstage: +15% crit chance and +25% attack speed for 6 seconds. Side effects are the next contestant's problem."
+tags = PackedStringArray("buff")
+delivery = &"buff"
+scaling = &"agility"
+category = &"combat"
+requires = &"backstab"
+mana_cost = 12.0
+cooldown = 20.0
+params = {"duration": 6.0, "modifiers": ["crit_chance +0.15", "attack_speed +25%"]}
+breakpoints = {3: {"duration": 9.0}}
+breakpoint_text = {3: "lasts 9 seconds."}
+color = Color(1.0, 0.82, 0.4, 1)

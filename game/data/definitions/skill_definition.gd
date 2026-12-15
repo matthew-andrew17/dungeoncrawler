@@ -217,6 +217,17 @@ func validate() -> PackedStringArray:
 		var scale := float(params_at(r).get("cooldown_scale", 1.0))
 		if scale <= 0.0 or scale > 1.0:
 			errors.append("%s: cooldown_scale at rank %d must be within (0, 1]" % [who, r])
+	for key: String in ["stun_time", "root_time", "slow_time", "party_radius", "vanish_radius", "blind_time"]:
+		if float(params.get(key, 0.0)) < 0.0:
+			errors.append("%s: param '%s' can't be negative" % [who, key])
+	if params.has("slow") and (float(params.slow) < 0.0 or float(params.slow) > 0.9):
+		errors.append("%s: param 'slow' must be 0..0.9" % who)
+	if params.has("slow") and float(params.get("slow_time", 0.0)) <= 0.0 and not params.has("slow_radius"):
+		errors.append("%s: a 'slow' param needs a slow_time" % who)
+	if (params.has("party_radius") or params.has("vanish_radius")) and delivery != &"buff":
+		errors.append("%s: party_radius and vanish_radius belong to buff skills" % who)
+	if params.has("vanish_radius") and float(params.get("blind_time", 0.0)) <= 0.0:
+		errors.append("%s: vanish_radius needs a blind_time" % who)
 	if delivery == &"melee_combo" and params.has("combo"):
 		var combo: Array = params.combo
 		if combo.is_empty():

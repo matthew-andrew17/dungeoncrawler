@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"battered_banjo"
+display_name = "Battered Banjo"
+description = "Previously owned by a man who learned one song, forty years ago, and defended it."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+basic_attack = &"power_chord"
+attack_speed = 1.15
+min_depth = 2
+implicits = PackedStringArray("damage +4%", "crit_chance +0.02")
+color = Color(0.769, 0.604, 0.322, 1)
