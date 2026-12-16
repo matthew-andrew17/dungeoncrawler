@@ -83,3 +83,29 @@ func test_pods_are_checkpoints_and_move_the_start() -> void:
 	assert_true(woke.start_cell.distance_to(pod) <= 3.0, "waking at a Pod starts beside it (%s vs %s)" % [woke.start_cell, pod])
 	assert_eq(woke.layout().spawn_cells.size(), 1, "still one spawn")
 	assert_eq(woke.validate(), PackedStringArray())
+
+
+func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
+	assert_eq(CampaignState.FIRST_MAP, &"vat_room")
+	var route: Array[StringName] = []
+	var at := CampaignState.FIRST_MAP
+	for i in 3:
+		var m := load("res://data/campaign/%s.tres" % at) as CampaignMap
+		assert_true(m != null, "%s exists" % at)
+		if m == null:
+			return
+		assert_eq(m.validate(), PackedStringArray())
+		assert_false(m.intro.is_empty(), "%s says where you are on arrival" % at)
+		route.append(at)
+		at = m.next_map
+	assert_eq(route, [&"vat_room", &"service_shaft", &"camp"] as Array[StringName])
+	var vat := (load("res://data/campaign/vat_room.tres") as CampaignMap).to_plan()
+	assert_eq(vat.enemy_count(), 0, "you wake somewhere quiet")
+	assert_true(vat.pods.size() >= 1, "the Vat is a Pod")
+
+
+func test_a_map_intro_plays_once_per_campaign() -> void:
+	var c := CampaignState.new()
+	assert_true(c.first_visit(&"camp"))
+	assert_false(c.first_visit(&"camp"), "only the first time")
+	assert_true(c.first_visit(&"service_shaft"))

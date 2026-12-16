@@ -145,6 +145,9 @@ func _system(event: String, vars: Dictionary = {}, index: int = -1) -> void:
 
 
 func _showrunner(event: String, vars: Dictionary = {}) -> void:
+	# The campaign borrows a show's rules, not its host: nobody is on air out there.
+	if CampaignState.current != null:
+		return
 	var text := book.line("showrunner", event, _time, Rng.stream(&"announcer"), Settings.max_spice(), -1, vars)
 	if text != "":
 		EventBus.showrunner_line.emit(text)

@@ -1068,7 +1068,7 @@ func _dev() -> void:
 	get_tree().paused = false
 
 
-## The campaign (--campaign, automated: fresh and never saved), starting in the town (camp): no strike
+## The campaign (--campaign, automated: fresh and never saved): the Prologue (Vat room, service shaft), then the town (camp): no strike
 ## clock, a Pod checkpoints and is where you wake after a death (gear on the corpse), the save round-trips,
 ## the Warden issues a ticket and pays it out, the vendor is open, and the exit travels map to map keeping
 ## the character; back in town you start at the Pod.
@@ -1079,7 +1079,19 @@ func _campaign() -> void:
 	_expect(c != null and director != null and director.campaign == c, "--campaign starts the campaign")
 	if c == null or director == null or pc == null:
 		return
-	_expect(c.map_id == CampaignState.FIRST_MAP, "a new campaign starts in town (%s)" % c.map_id)
+	# The Prologue: Dr. Vask's Vat, then the service shaft up through the Sewers, then the camp. Each map's
+	# intro plays once.
+	_expect(c.map_id == CampaignState.FIRST_MAP and c.map_id == &"vat_room", "a new campaign starts in Dr. Vask's Vat (%s)" % c.map_id)
+	_expect(c.flags.has("seen:vat_room"), "the Prologue's intro plays on arrival")
+	_expect(get_tree().get_nodes_in_group("enemies").is_empty(), "the Vat room is quiet")
+	await _take_exit(director, c)
+	_expect(c.map_id == &"service_shaft" and c.flags.has("seen:service_shaft"), "the Vat room leads into the service shaft (%s)" % c.map_id)
+	await _take_exit(game.get("director") as RunDirector, c)
+	_expect(c.map_id == &"camp" and c.flags.has("seen:camp"), "the shaft comes up at the camp (%s)" % c.map_id)
+	director = game.get("director") as RunDirector
+	pc = _player()
+	if director == null or pc == null:
+		return
 	_expect(RunState.current == c.run and not c.run.persist and not c.persist, "the campaign's run never writes the season save")
 	var left := director.clock.left
 	await _frames(30)

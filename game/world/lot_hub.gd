@@ -657,7 +657,7 @@ func _vat_rows() -> Array:
 		"step": func(dir: int) -> String: return _step_race(races, dir)})
 	rows.append({"text": "Grow a new contestant" if _confirm != "vat" else "Grow a new one: sure? (drops your campaign save)",
 		"color": VAT_COLOR,
-		"detail": "A fresh %s, grown overnight in the Vat, wakes in the camp with nothing but their species' weapon. When they die, they wake at the last Continuity Pod they used; their gear waits where they fell.\nThe campaign is its own save. Your seasons are not affected." % race.display_name,
+		"detail": "A fresh %s, grown overnight in the Vat, wakes in the Vat with nothing but their species' weapon. When they die, they wake at the last Continuity Pod they used; their gear waits where they fell.\nThe campaign is its own save. Your seasons are not affected." % race.display_name,
 		"action": func() -> String:
 			if saved and _confirm != "vat":
 				_confirm = "vat"

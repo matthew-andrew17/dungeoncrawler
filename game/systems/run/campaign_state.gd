@@ -8,8 +8,9 @@ extends RefCounted
 
 const VERSION := 1
 const SAVE_PATH := "user://campaign.json"
-## Where a new campaign begins (until the Prologue map exists).
-const FIRST_MAP := &"camp"
+## Where a new campaign begins: the Prologue, in Dr. Vask's Vat behind the Tavern (then the service shaft
+## up through the Sewers to the camp).
+const FIRST_MAP := &"vat_room"
 ## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
 const RULES_ORG := &"gravemark"
 
@@ -78,6 +79,15 @@ func activate_pod(p_map: StringName, cell: Vector2i) -> void:
 func travel(to_map: StringName) -> void:
 	map_id = to_map
 	run.begin_floor(run.depth)
+
+
+## True the first time a map is reached (then marks it seen): its intro plays once per campaign.
+func first_visit(p_map: StringName) -> bool:
+	var key := "seen:%s" % p_map
+	if flags.has(key):
+		return false
+	flags[key] = true
+	return true
 
 
 ## Pays out the season secrets not yet claimed (`found`: Profile.secrets): marks them claimed and sets

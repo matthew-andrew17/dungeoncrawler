@@ -717,7 +717,7 @@ Questions for the next playtest:
 - ✅ **Menus:** loot box openings show each achievement they unlocked beside the contents (title, what you did,
   remark; `Achievements.goal`); shop rows lead with the price and trail long names; bag tiles show the whole
   name over three lines; the Tavern lists TALK before TRADE; quest locks are boarded, full-height doors.
-- Open: how the campaign should begin (it starts on the C3 test map, `test_grounds`, with no intro).
+- ✅ **Campaign start** (Matt chose the planned Prologue): a new campaign wakes in Dr. Vask's Vat (`vat_room`, no enemies), climbs the service shaft through the Sewers (`service_shaft`) and comes up at the Gatehouse Camp. Each map has an `intro` (`CampaignMap.intro`, played once, `CampaignState.first_visit`) saying where you are and why. The campaign has no LIVE bug or show-runner barks; the HUD names the map.
 
 ## M5 — Meta (as built, 2026-12-16)
 
