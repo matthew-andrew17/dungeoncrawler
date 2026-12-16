@@ -14,8 +14,8 @@ const DEFAULT := &"waiver"
 const STYLES := {
 	&"waiver": {"name": "Liability Waiver Plate", "damage": 1.0, "radius": 1.0, "telegraph": 0.6, "knockback": 1.0,
 		"status": {}, "type": &"physical"},
-	&"steam_vent": {"name": "Pressure Relief Grate", "damage": 0.6, "radius": 1.25, "telegraph": 0.7, "knockback": 0.6,
-		"status": {"burn_dps": 4.0, "burn_time": 2.0}, "type": &"fire"},
+	&"steam_vent": {"name": "Pressure Relief Grate", "damage": 0.5, "radius": 1.15, "telegraph": 0.7, "knockback": 0.6,
+		"status": {"burn_dps": 3.0, "burn_time": 1.5}, "type": &"fire"},
 	&"strap_snare": {"name": "Ratchet Strap Snare", "damage": 0.5, "radius": 1.0, "telegraph": 0.5, "knockback": 0.0,
 		"status": {"root_time": 1.2}, "type": &"physical"},
 	&"turntable": {"name": "Display Turntable", "damage": 0.7, "radius": 1.2, "telegraph": 0.6, "knockback": 3.0,
