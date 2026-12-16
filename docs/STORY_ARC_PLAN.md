@@ -1,6 +1,7 @@
 # Story planning and the System AI's long arc (plan for review)
 
-Status: **approved by Matt 2026-12-14**, with the additions in Part 3. Part 1 is in use (the Season 2 outlines in [seasons/](seasons/)); Part 2 is not built yet. Matt's notes:
+Status: **approved by Matt 2026-12-14**, with the additions in Part 3. Part 1 is in use (the Season 2 outlines in [seasons/](seasons/)).
+**Built 2026-12-16:** Part 2 build steps 1-3 and the season side of step 4: `Profile.arc_stage()` (stage triggers as proposed below, kept monotonic in `arc_reached`), per-season temperament (`SystemArc.mood_for`, hashed from the run seed), `arc_min` / `arc_max` / `mood` on barks (one arc line per floor), about 50 new System AI lines (moods, stages 1-4, a taste for fire kills and broken props from stage 2), the Notebook's **Incidents** tab (5 memos), the stamp addendum (once per stage) and item margin notes (rare items, stage 1+). Part 3: four Continuity secrets (`ContinuitySecrets`) and free swapping (the pause menu's Back to The Lot from the campaign; the Vat and the title bring you back). Not built yet: the campaign Prologue's stage 3-4 content, `Profile.campaign_act` being set (no Act 2 yet, so Last Call can't open in play), tips' tone by mood, Tavern terminal static. Matt's notes:
 - "Stories need to be planned out carefully prior to implementation."
 - "System AI should have more variable personality somehow, pursuant to its own aims of 'burn it all down',
   gradually revealed over the long course of the game."
@@ -112,6 +113,12 @@ RPG without being required:
   it, which opens the Board's tower stairs in Act 3) and Gravemark S2 (the Curator's catalogue lists
   "Item 1: the Dungeon's founding charter, copy, misfiled", a clue for Act 3).
 - The System AI is the one leaving them (Part 2, stage 2+): it is building its case against the Board.
+- Built (2026-12-16), four secrets: Gravemark S1 Rerun 1 (Hollowmere Survey Map), Velocorp S2 Rerun 1 (Board
+  Access Code), Gravemark S2 first airing (Catalogue Entry No. 1), Bureau S1 Rerun 1 (Form 0, the expired
+  Dungeon Permit). Each lies on one floor (2+) of its airing, in the vault when there is one, with a CLASSIFIED
+  label; it is filed on the Profile at once. The next campaign Pod pays each out once (gold, XP, a keepsake)
+  and sets a flag for later acts (`CampaignState.flags`: `board_lift`, `charter_clue`, ...). The Notebook's
+  Incidents tab lists them; from stage 2 it names the airing of the ones still missing.
 
 ## Questions for Matt
 1. Are the stage triggers about right, or should the reveal be slower (e.g. stage 1 after 5 seasons)?

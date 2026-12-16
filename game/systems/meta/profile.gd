@@ -57,6 +57,15 @@ var part_airings: Dictionary = {}
 var aired: Dictionary = {}
 ## Orientation tips already shown (tip id -> true): each appears once per career.
 var tips_seen: Dictionary = {}
+## The System AI's arc (SystemArc): the furthest stage reached (stages never go back), the last stage
+## whose line went on a season stamp, and the furthest campaign act reached (Last Call opens at Act 2).
+var arc_reached := 0
+var arc_stamped := 0
+var campaign_act := 0
+## Continuity secrets found in seasons (ContinuitySecrets id -> true): kept for good, read by the campaign.
+var secrets: Dictionary = {}
+## Forces the arc stage for screenshots and checks (--arc=N, Dev Tools); -1 = the career's own.
+static var arc_override := -1
 
 
 func _init() -> void:
@@ -349,7 +358,47 @@ func record_season(org: OrgDefinition, floors: int, kills: int, achievements: in
 	if victory and grant_key(org.victory_key):
 		key_name = org.victory_key_name
 	return {"residuals": pay, "fame_before": before, "fame_after": fame(), "key_name": key_name,
-		"earned": claim_challenges()}
+		"earned": claim_challenges(), "arc_line": take_arc_stamp()}
+
+
+# --- The System AI's arc ------------------------------------------------------------------------
+
+## The career's arc stage (SystemArc, 0-4): worked out from seasons played, shows won, the Vat talks
+## and the campaign, and never lower than the furthest stage already reached.
+func arc_stage() -> int:
+	if arc_override >= 0:
+		return clampi(arc_override, 0, SystemArc.STAGE_COUNT - 1)
+	var won := 0
+	for org: String in series:
+		if int(series[org].get("victories", 0)) > 0:
+			won += 1
+	var stage := SystemArc.stage_from(seasons, won, vat_talks, campaign_found, campaign_act)
+	arc_reached = maxi(arc_reached, stage)
+	return arc_reached
+
+
+## The season stamp's arc line, once per stage: "" when this stage has already had its line.
+func take_arc_stamp() -> String:
+	var stage := arc_stage()
+	if stage <= arc_stamped:
+		return ""
+	arc_stamped = stage
+	return SystemArc.stamp_line(stage)
+
+
+## The secret this airing hides, if it hasn't been found yet ({} otherwise).
+func secret_wanted(org: StringName, story_season: int, rerun: int) -> Dictionary:
+	var s := ContinuitySecrets.for_airing(org, story_season, rerun)
+	return s if not s.is_empty() and not secrets.has(str(s.id)) else {}
+
+
+## Files a found secret (saved at once). False if it was already on file.
+func find_secret(id: String) -> bool:
+	if id == "" or secrets.has(id) or ContinuitySecrets.def(id).is_empty():
+		return false
+	secrets[id] = true
+	save()
+	return true
 
 
 ## Turns a winning contestant (a RunState player record) into a Lot NPC. Returns the retiree.
@@ -666,7 +715,8 @@ func to_dict() -> Dictionary:
 		"training": training, "starting_skill": starting_skill, "preorder": preorder, "loadout": loadout, "tavern_order": tavern_order,
 		"retirees": retirees, "tips_seen": tips_seen, "campaign_found": campaign_found,
 		"vat_talks": vat_talks, "vat_talk_season": vat_talk_season, "aired": aired,
-		"vat_parts": vat_parts, "part_airings": part_airings}
+		"vat_parts": vat_parts, "part_airings": part_airings, "arc_reached": arc_reached, "arc_stamped": arc_stamped,
+		"campaign_act": campaign_act, "secrets": secrets}
 
 
 ## Brings older save data up to VERSION. Version 0 is the pre-M5 field_notes.json itself.
@@ -717,6 +767,14 @@ static func from_dict(data: Dictionary) -> Profile:
 		if r is Dictionary:
 			p.retirees.append(r)
 	p.campaign_found = bool(d.get("campaign_found", false))
+	p.arc_reached = clampi(int(d.get("arc_reached", 0)), 0, SystemArc.STAGE_COUNT - 1)
+	p.arc_stamped = clampi(int(d.get("arc_stamped", 0)), 0, SystemArc.STAGE_COUNT - 1)
+	p.campaign_act = maxi(0, int(d.get("campaign_act", 0)))
+	var raw_secrets: Variant = d.get("secrets", {})
+	if raw_secrets is Dictionary:
+		for key: Variant in raw_secrets:
+			if not ContinuitySecrets.def(str(key)).is_empty():
+				p.secrets[str(key)] = true
 	p.vat_talks = clampi(int(d.get("vat_talks", 0)), 0, VAT_TALKS)
 	p.vat_talk_season = int(d.get("vat_talk_season", -1))
 	p.vat_parts = clampi(int(d.get("vat_parts", 0)), 0, VaskParts.count())

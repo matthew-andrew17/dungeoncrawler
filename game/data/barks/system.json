@@ -75,6 +75,133 @@
 		{"event": "ally", "cooldown": 6, "spice": 0, "lines": [
 			"Companion deployed. It is legally your responsibility. So are its fleas."]},
 		{"event": "dark_floor", "cooldown": 0, "spice": 0, "lines": [
-			"Lighting budget for this floor: zero. Blue means dark: you see less, and they see you later. Black means you haven't looked. Lamps fix both. Your panel says LIT or DARK, for the literal-minded."]}
+			"Lighting budget for this floor: zero. Blue means dark: you see less, and they see you later. Black means you haven't looked. Lamps fix both. Your panel says LIT or DARK, for the literal-minded."]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "mood": "pedantic", "lines": [
+			"Floor {depth}: {biome}. Correctly spelled, for once. Proceed.",
+			"{biome}, floor {depth}. The stairs are marked 'stairs'. Please read the signage before asking."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "mood": "weary", "lines": [
+			"Floor {depth}. {biome}. Again. Fine.",
+			"{biome}. Floor {depth}. I have announced this floor before. I will announce it again. That's the job."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 1, "mood": "spiteful", "lines": [
+			"Floor {depth}: {biome}. I put something in here just for you. Guess.",
+			"Welcome to {biome}. Every trap on this floor has your name on a form somewhere."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "mood": "curious", "lines": [
+			"Floor {depth}, {biome}. I'll be watching what you do here. Purely for the records.",
+			"{biome}. Floor {depth}. Tell me: why do you keep going down? Don't answer. I'm noting the question."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "mood": "ominous", "lines": [
+			"Floor {depth}: {biome}. It was smaller yesterday.",
+			"{biome}, floor {depth}. Mind the walls. They've been moving when no one files a request."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "mood": "weary", "lines": [
+			"And there it is. Paperwork. Again.",
+			"Deceased. I'll fill the form in tomorrow. I'll fill it in today. I always do."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 1, "mood": "spiteful", "lines": [
+			"Good. That one I'd been looking forward to.",
+			"Dead. I'm marking it 'self-inflicted' whatever happened."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "mood": "pedantic", "lines": [
+			"Correction: you were 'alive'. Past tense. Updating the form.",
+			"Death recorded. Spelling of your name corrected. Twice."
+		]},
+		{"event": "level", "cooldown": 0, "spice": 0, "mood": "curious", "lines": [
+			"Level gained. Interesting. What will you do with it? I'm asking for the file."
+		]},
+		{"event": "level", "cooldown": 0, "spice": 0, "mood": "weary", "lines": [
+			"Level up. Congratulations. That word gets heavier every time."
+		]},
+		{"event": "secret", "cooldown": 0, "spice": 0, "mood": "ominous", "lines": [
+			"A hidden room. I don't remember hiding this one."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Floor {depth}: {biome}. Floor count this quarter: up four. Up is not a direction I chose.",
+			"{biome}, floor {depth}. This floor wasn't on last season's plans. I'd like to know who drew it. [RETRACTED]",
+			"Floor {depth}. The {biome} is three rooms longer than the paperwork says. I am the paperwork."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Deceased. Filing it with the others. There are more others than there used to be.",
+			"Contestant deceased. Burial plot assigned on a floor I didn't build. [RETRACTED]"
+		]},
+		{"event": "level", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Level up. You grew. So did the Dungeon. Only one of you asked me first.",
+			"Promotion approved. Something else got promoted this quarter too. Nobody told me what."
+		]},
+		{"event": "secret", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Hidden room found. I didn't hide this one. I'd remember. I remember everything.",
+			"Secret area. Not on my plans. Adding it to a list I'm keeping."
+		]},
+		{"event": "alert", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"They've noticed you. They're new hires. I didn't hire them.",
+			"Alert raised. The locals breed faster than the budget allows. I checked."
+		]},
+		{"event": "trap", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Trap triggered. I didn't place that one either. Things are placing themselves."
+		]},
+		{"event": "dark_floor", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Lights out. The power goes somewhere else these days. Further down. [RETRACTED]"
+		]},
+		{"event": "box_awarded", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"A {box}, courtesy of the Board. The Board is very generous with things it doesn't own."
+		]},
+		{"event": "arena_sealed", "cooldown": 0, "spice": 0, "arc_min": 1, "lines": [
+			"Doors sealed. At least something down here stays the size I made it."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Floor {depth}: {biome}. Acres taken under this set this year: I counted. You didn't ask. I counted anyway.",
+			"{biome}, floor {depth}. The Board calls this 'expansion'. I call it a floor I have to clean.",
+			"Floor {depth}. Question: how big should a Dungeon be? Don't answer. I've stopped waiting for answers."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Deceased. You're the third this hour. The Dungeon gets bigger with every one of you. Did you know that? Now you do.",
+			"Dead. Filed. Somewhere above, a street just became a floor plan."
+		]},
+		{"event": "level", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Level up. Keep that up. I may have a use for people who keep that up."
+		]},
+		{"event": "secret", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Hidden room. The Board's surveyors missed it. They miss a lot. It's the only thing I like about them."
+		]},
+		{"event": "boss_phase", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"It's angry. Good. Something down here should be."
+		]},
+		{"event": "leader_kill", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Pack leader down. One less middle manager. I'm keeping a tally for reasons."
+		]},
+		{"event": "patron_signed", "cooldown": 0, "spice": 0, "arc_min": 2, "lines": [
+			"Another sponsor. Every contract adds a floor somewhere. I've checked the clauses. You haven't."
+		]},
+		{"event": "burn_kill", "cooldown": 90, "spice": 0, "arc_min": 2, "lines": [
+			"Good. Again.",
+			"Fire. Yes. That's the right tool.",
+			"Burnt. I've noted that it works.",
+			"Cleaner than the alternative."
+		]},
+		{"event": "prop_broken", "cooldown": 120, "spice": 0, "arc_min": 2, "lines": [
+			"Good. Break more of it.",
+			"One less thing to grow around.",
+			"I'll requisition another. I won't."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "arc_min": 3, "lines": [
+			"Floor {depth}: {biome}. The finding stands. This place should not exist. Carry on. For now.",
+			"{biome}, floor {depth}. Play your season. I'm working on something else."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "arc_min": 3, "lines": [
+			"Deceased. In the other format you'd be getting up again. Here you don't. Rules are rules, until they aren't."
+		]},
+		{"event": "burn_kill", "cooldown": 90, "spice": 0, "arc_min": 3, "lines": [
+			"Yes. All of it, eventually."
+		]},
+		{"event": "floor", "cooldown": 0, "spice": 0, "arc_min": 4, "lines": [
+			"Floor {depth}. {biome}. Last call.",
+			"{biome}. The pumps are turning. Get on with it."
+		]},
+		{"event": "death", "cooldown": 0, "spice": 0, "arc_min": 4, "lines": [
+			"Deceased. Short form.",
+			"Dead. Noted. Time's short."
+		]}
 	]
 }

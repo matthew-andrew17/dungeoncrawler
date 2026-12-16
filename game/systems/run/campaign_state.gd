@@ -25,6 +25,10 @@ var pod: Dictionary = {}
 var pods: Array[String] = []
 ## Quest tickets (CampaignQuests): id -> {"state", "count"}.
 var quests: Dictionary = {}
+## Continuity secrets paid out at a Pod (ContinuitySecrets id -> true), and the flags they opened for
+## later acts (e.g. "board_lift" -> true).
+var claimed: Dictionary = {}
+var flags: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -76,8 +80,19 @@ func travel(to_map: StringName) -> void:
 	run.begin_floor(run.depth)
 
 
+## Pays out the season secrets not yet claimed (`found`: Profile.secrets): marks them claimed and sets
+## their flags. Returns the secrets just claimed (the caller pays gold, XP and keepsakes).
+func claim_secrets(found: Dictionary) -> Array[Dictionary]:
+	var out := ContinuitySecrets.unclaimed(found, claimed)
+	for s in out:
+		claimed[str(s.id)] = true
+		flags[str(s.opens)] = true
+	return out
+
+
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "run": run.to_dict()}
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags,
+		"run": run.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> CampaignState:
@@ -92,6 +107,8 @@ static func from_dict(d: Dictionary) -> CampaignState:
 	c.map_id = StringName(str(d.get("map", FIRST_MAP)))
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
+	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
+	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	return c
 

@@ -157,6 +157,13 @@ func _ready() -> void:
 		FieldNotes.active = Profile.active.notes
 	# Automated runs (bots, smoke tests, screenshots) never touch the player's saved profile or notes.
 	Profile.ensure(_is_automated())
+	# The System AI's arc for screenshots and checks: --arc=N forces the stage, --secrets=all files every
+	# Continuity secret (automated runs only; the player's profile is never touched).
+	if _options.has("arc"):
+		Profile.arc_override = clampi(int(_options.arc), 0, SystemArc.STAGE_COUNT - 1)
+	if _options.has("secrets") and _is_automated():
+		for s in ContinuitySecrets.ALL:
+			Profile.active.secrets[str(s.id)] = true
 	if _is_lot():
 		run_seed = 0
 	elif _is_arena():
@@ -284,6 +291,7 @@ func _ready() -> void:
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
 		_place_vask_part(plan, run)
+		_place_secret(plan, run)
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
 	camera = GameCamera.new()
@@ -510,7 +518,10 @@ func quit_to_title() -> void:
 
 
 ## The summary screen's way out: to The Lot (the season is already booked and its save deleted).
+## From the campaign too (the modes swap freely, STORY_ARC_PLAN Part 3): the campaign waits at its last
+## Pod save, and the Vat or the title screen takes you back.
 func go_to_lot() -> void:
+	CampaignState.current = null
 	RunState.current = null
 	LotHub.pending = true
 	get_tree().paused = false
@@ -590,7 +601,7 @@ func _on_frame() -> void:
 	if _shot_frames == at - int(_options.get("open-lead", 30)) and _options.has("open"):
 		var pc := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
 		match str(_options.open):
-			"inventory", "character", "show", "notebook", "notebook_rules", "notebook_story", "show_quests", "show_cast", "controls", "guide", "guide_skills", "guide_tree", "guide_armory", "guide_bestiary", "dev":
+			"inventory", "character", "show", "notebook", "notebook_rules", "notebook_story", "notebook_incidents", "show_quests", "show_cast", "controls", "guide", "guide_skills", "guide_tree", "guide_armory", "guide_bestiary", "dev":
 				if str(_options.open) == "guide_tree" and FieldNotes.active:
 					FieldNotes.active.record_discovery("skill_tree")
 				var hud := get_tree().get_first_node_in_group("hud") as Hud
@@ -821,6 +832,23 @@ func _place_vask_part(plan: FloorPlan, run: RunState) -> void:
 ## The season's story on a generated floor; none on a hand-built campaign map (its quests come with C4).
 func _floor_story() -> StoryBook:
 	return StoryBook.new() if _campaign_map_id() != "" else StoryBook.for_run(run)
+
+
+## Continuity secrets (ContinuitySecrets): the one airing that hides one puts it on one floor, in the vault
+## if there is one. Never on the campaign or the arena; quietly, with no announcement.
+func _place_secret(plan: FloorPlan, run: RunState) -> void:
+	var p := Profile.active
+	if _cmap or run.campaign or p == null:
+		return
+	var s := p.secret_wanted(run.org_id, run.story_season, run.story_rerun)
+	if s.is_empty() or run.depth != ContinuitySecrets.floor_for(run.run_seed, run.season_floors):
+		return
+	var avoid: Array = []
+	for part in get_tree().get_nodes_in_group("vask_parts"):
+		avoid.append(map.world_to_cell((part as Node2D).position))
+	var cell := ContinuitySecrets.pick_cell(plan, avoid)
+	if cell.x >= 0:
+		world.add_child(ContinuitySecret.new().setup(map.cell_to_world(cell), str(s.id)))
 
 
 ## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.

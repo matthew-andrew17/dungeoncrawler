@@ -5,17 +5,24 @@ extends RefCounted
 ## event, a cooldown (seconds between lines for that event), a spice level (0 mild, 1 snarky,
 ## 2 crude; Settings "commentary" caps it) and its lines ({biome}, {depth}, {box}, {name}
 ## placeholders). "ordered": true picks by index (wave n says line n). Pure; unit tested.
+## The System AI's arc (SystemArc): a bark may set `arc_min` / `arc_max` (the career stages it plays at)
+## and `mood` (the season's temperament it belongs to). Arc lines (arc_min 1+) are rationed: at most
+## `arc_budget` per floor (the Announcer refills it). Mood lines weigh double in their own season.
 
 const DIR := "res://data/barks"
 const SPEAKERS: Array[String] = ["system", "showrunner"]
 const EVENTS: Array[String] = ["death", "respawn", "bailout", "level", "boss_phase", "wave", "floor", "alert",
 	"trap", "ambush", "secret", "panic", "ghoul", "leader_kill", "box_awarded", "box_opened", "patron_signed",
 	"ally", "dark_floor", "hype_viral", "finisher", "boss_kill", "green_room", "low_hp",
-	"super_effective", "resisted", "arena_sealed"]
+	"super_effective", "resisted", "arena_sealed", "burn_kill", "prop_broken"]
 
 ## "speaker:event" -> Array of {lines: Array[String], cooldown: float, spice: int, ordered: bool}
 var entries := {}
 var _last := {}
+## The career's arc stage and this season's temperament (SystemArc); arc lines left this floor.
+var stage := 0
+var mood := ""
+var arc_budget := 1
 
 
 ## Loads the System AI's barks plus the given org's show-runner barks.
@@ -50,7 +57,9 @@ func add(d: Dictionary) -> void:
 		if not entries.has(key):
 			entries[key] = []
 		(entries[key] as Array).append({"lines": lines, "cooldown": float(bark.get("cooldown", 0.0)),
-			"spice": int(bark.get("spice", 0)), "ordered": bool(bark.get("ordered", false))})
+			"spice": int(bark.get("spice", 0)), "ordered": bool(bark.get("ordered", false)),
+			"arc_min": int(bark.get("arc_min", 0)), "arc_max": int(bark.get("arc_max", SystemArc.STAGE_COUNT - 1)),
+			"mood": String(bark.get("mood", ""))})
 
 
 func has_event(speaker: String, event: String) -> bool:
@@ -63,23 +72,41 @@ func line(speaker: String, event: String, now: float, rng: RandomNumberGenerator
 		index: int = -1, vars: Dictionary = {}) -> String:
 	var key := "%s:%s" % [speaker, event]
 	var pool: Array[String] = []
+	var arc_from := -1  # pool index where arc lines start (they're appended last)
+	var arc_pool: Array[String] = []
 	var cooldown := 0.0
 	for bark: Dictionary in entries.get(key, []):
-		if int(bark.spice) > max_spice:
+		if int(bark.spice) > max_spice or stage < int(bark.arc_min) or stage > int(bark.arc_max):
+			continue
+		if String(bark.mood) != "" and String(bark.mood) != mood:
+			continue
+		var arc := int(bark.arc_min) > 0
+		if arc and arc_budget <= 0:
 			continue
 		cooldown = maxf(cooldown, float(bark.cooldown))
 		if bark.ordered and index >= 0:
 			var lines: Array = bark.lines
 			pool = [String(lines[mini(index, lines.size() - 1)])]
+			arc_pool.clear()
 			break
+		var weight := 2 if String(bark.mood) != "" else 1
 		for l: Variant in bark.lines:
-			pool.append(String(l))
+			for w in weight:
+				if arc:
+					arc_pool.append(String(l))
+				else:
+					pool.append(String(l))
+	arc_from = pool.size()
+	pool.append_array(arc_pool)
 	if pool.is_empty():
 		return ""
 	if _last.has(key) and now - float(_last[key]) < cooldown:
 		return ""
 	_last[key] = now
-	return pool[rng.randi() % pool.size()].format(vars)
+	var pick := rng.randi() % pool.size()
+	if pick >= arc_from:
+		arc_budget -= 1
+	return pool[pick].format(vars)
 
 
 ## Problems with one speaker file (empty = valid).
@@ -113,6 +140,15 @@ static func validate(d: Dictionary, file: String = "") -> PackedStringArray:
 			errors.append("%s: '%s' spice %d is outside 0..2" % [file, event, spice])
 		if float(bark.get("cooldown", 0.0)) < 0.0:
 			errors.append("%s: '%s' cooldown can't be negative" % [file, event])
+		var lo := int(bark.get("arc_min", 0))
+		var hi := int(bark.get("arc_max", SystemArc.STAGE_COUNT - 1))
+		if lo < 0 or hi >= SystemArc.STAGE_COUNT or lo > hi:
+			errors.append("%s: '%s' arc_min/arc_max %d..%d is outside 0..%d" % [file, event, lo, hi, SystemArc.STAGE_COUNT - 1])
+		var bark_mood := String(bark.get("mood", ""))
+		if bark_mood != "" and not SystemArc.MOODS.has(bark_mood):
+			errors.append("%s: '%s' mood '%s' is not one of %s" % [file, event, bark_mood, SystemArc.MOODS])
+		if (lo > 0 or bark_mood != "") and speaker != "system":
+			errors.append("%s: '%s' arc and mood lines are the System AI's alone" % [file, event])
 	return errors
 
 
