@@ -34,6 +34,8 @@ var _a := Vector2.ZERO
 var _b := Vector2.ZERO
 var _flicker := 0.0
 var _frame := 0
+## Why the gate is down before the fight (BossArena: the floor's quest isn't done), over the arch.
+var _note: WorldPrompt
 
 
 func setup(p_cells: Array, p_map: ArenaMap) -> BossGate:
@@ -72,7 +74,16 @@ func _ready() -> void:
 		poly.polygon = PackedVector2Array([p + Vector2(0, -hy), p + Vector2(hx, 0), p + Vector2(0, hy), p + Vector2(-hx, 0)])
 		_body.add_child(poly)
 	add_child(_body)
+	_note = WorldPrompt.new()
+	_note.position = Vector2(0, -HEIGHT - ARCH_RISE - 14.0)
+	_note.color = Color(1.0, 0.85, 0.4)
+	add_child(_note)
 	set_physics_process(false)
+
+
+func set_note(text: String) -> void:
+	if _note:
+		_note.text = text
 
 
 func _process(delta: float) -> void:

@@ -3,14 +3,21 @@ extends Node
 ## Locks the boss arena for the fight. The gates (BossGate) stay up until a contestant is inside the
 ## arena with the boss; then they drop, anyone still outside is pulled in (co-op: nobody watches
 ## from the corridor), and they lift again when the boss falls (or when nobody alive is left inside).
+## On a floor with a quest (QuestTracker), the gates stay down until its main steps are done: the boss is
+## the end of the floor's story, not a way round it (playtest 2026-12-16).
 
 enum State { OPEN, SEALED, DONE }
+
+## How close a contestant must be to a quest-held gate to read why it's shut.
+const GATE_NOTE_RADIUS := 70.0
 
 var rect: Rect2i
 var map: ArenaMap
 var boss: EnemyBase
 var gates: Array[BossGate] = []
 var state := State.OPEN
+## The gates are down because the floor's quest isn't finished.
+var quest_held := false
 
 
 func setup(p_rect: Rect2i, gate_cells: Array[Array], p_map: ArenaMap, world: Node, p_boss: EnemyBase) -> BossArena:
@@ -39,6 +46,8 @@ func _physics_process(_delta: float) -> void:
 			EventBus.boss_arena_opened.emit(boss if is_instance_valid(boss) else null)
 		state = State.DONE
 		return
+	if state == State.OPEN and _hold_for_quest():
+		return
 	var someone_inside := false
 	for p in PlayerRegistry.get_alive_players():
 		if contains(p.global_position):
@@ -51,6 +60,30 @@ func _physics_process(_delta: float) -> void:
 		state = State.OPEN
 		for g in gates:
 			g.set_closed(false)
+
+
+## Keeps the gates down while the floor's quest still has main steps open (true while held), and
+## says why on any gate a contestant walks up to.
+func _hold_for_quest() -> bool:
+	var quest := QuestTracker.of(get_tree())
+	var held := quest != null and not quest.log.main_done()
+	if held != quest_held:
+		quest_held = held
+		for g in gates:
+			g.set_closed(held)
+			g.set_note("")
+		if not held:
+			EventBus.announcer_line.emit("The gates to %s are open. You did the errand first. Novel." % \
+				(boss.definition.display_name if is_instance_valid(boss) and boss.definition else "the boss"))
+	if not held:
+		return false
+	for g in gates:
+		var near := false
+		for p in PlayerRegistry.get_alive_players():
+			if p.global_position.distance_to(g.global_position) < GATE_NOTE_RADIUS:
+				near = true
+		g.set_note(quest.gate_text() if near else "")
+	return true
 
 
 func _seal() -> void:

@@ -83,6 +83,14 @@ func blocker_text() -> String:
 	return "Exit locked until you %s." % _lower_first(str(next.get("label", "finish up here")))
 
 
+## What a boss gate says while the floor's quest holds it shut (BossArena).
+func gate_text() -> String:
+	var next := log.next_main()
+	if next.is_empty():
+		return "SEALED. FINISH THE FLOOR'S BUSINESS FIRST"
+	return "SEALED UNTIL YOU: %s" % str(next.get("label", "finish up here")).to_upper()
+
+
 ## Where a bot should go next ({} = nowhere): the next main step's object, and whether to press
 ## Interact there (talking, using a lock or a prop) rather than walk over it.
 func bot_goal() -> Dictionary:

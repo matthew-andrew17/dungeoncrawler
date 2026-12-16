@@ -172,9 +172,13 @@ static func row_button(name: String, price: int, color: Color, width: float, gol
 	b.add_theme_color_override("font_hover_color", lit)
 	b.add_theme_color_override("font_pressed_color", lit)
 	b.add_theme_color_override("font_hover_pressed_color", lit)
-	b.text = "%s  -  $%d" % [name, price] if price > 0 else name
+	# Price first: a long item name trails off with "..." and never pushes the price out of sight
+	# (playtest 2026-12-16: "Riot Shield Vest of Unpaid Overtime" hid its price).
+	b.text = "$%d  %s" % [price, name] if price > 0 else name
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text = name
 	b.custom_minimum_size = Vector2(width, 15)
 	return b
 

@@ -972,23 +972,11 @@ func _open_tavern(_pc: PlayerCharacter) -> LotMenu:
 	return _facility_menu(&"tavern", "THE HOLDING PEN", TAVERN_COLOR, _tavern_rows)
 
 
-## The dish of the season (one order, eaten by player 1's next contestant) and who is drinking here.
+## Talk first (the barman's back-room talks, rumours, gossip; playtest 2026-12-16: talking belongs at the
+## top of a menu with a person behind it), then the dish of the season (one order, eaten by player 1's next contestant).
 func _tavern_rows() -> Array:
 	var p := Profile.active
-	var rows: Array = [{"header": "TRADE", "color": TAVERN_COLOR}]
-	if p.tavern_order != "":
-		var ordered: Dictionary = MetaRules.TAVERN_MENU[StringName(p.tavern_order)]
-		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
-			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
-	for id: StringName in MetaRules.TAVERN_MENU:
-		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
-		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
-			"detail": "%s\n%s, for player 1's whole next season. One dish per season.%s" % [dish.text, MetaRules.tavern_effect(id),
-				" Needs the %s at tier %d." % [MetaRules.facility_name(&"tavern"), int(dish.tier)] if int(dish.tier) > 1 else ""],
-			"blocker": p.tavern_blocker(id),
-			"action": func() -> String:
-				return "Ordered. It will be waiting, congealing, at the start of your next season." if p.buy_tavern(id) else "No."})
-	rows.append({"header": "TALK", "color": VAT_COLOR})
+	var rows: Array = [{"header": "TALK", "color": VAT_COLOR}]
 	if p.vat_talks < Profile.VAT_TALKS:
 		var handing := p.vat_talks >= 1
 		rows.append({"text": "Hand over the %s" % VaskParts.title(p.vat_talks - 1) if handing else "Ask about the STAFF ONLY door", "color": VAT_COLOR,
@@ -1014,6 +1002,19 @@ func _tavern_rows() -> Array:
 		"action": func() -> String:
 			gossip_talk.call_deferred()
 			return ""})
+	rows.append({"header": "TRADE", "color": TAVERN_COLOR})
+	if p.tavern_order != "":
+		var ordered: Dictionary = MetaRules.TAVERN_MENU[StringName(p.tavern_order)]
+		rows.append({"text": "On order: %s" % ordered.name, "color": Color(0.6, 1.0, 0.7),
+			"detail": "Player 1's next contestant eats it before the season starts: %s, all season." % MetaRules.tavern_effect(StringName(p.tavern_order))})
+	for id: StringName in MetaRules.TAVERN_MENU:
+		var dish: Dictionary = MetaRules.TAVERN_MENU[id]
+		rows.append({"text": "%s  -  R%d" % [dish.name, int(dish.cost)], "color": TAVERN_COLOR if p.tavern_order != String(id) else Color(0.6, 1.0, 0.7),
+			"detail": "%s\n%s, for player 1's whole next season. One dish per season.%s" % [dish.text, MetaRules.tavern_effect(id),
+				" Needs the %s at tier %d." % [MetaRules.facility_name(&"tavern"), int(dish.tier)] if int(dish.tier) > 1 else ""],
+			"blocker": p.tavern_blocker(id),
+			"action": func() -> String:
+				return "Ordered. It will be waiting, congealing, at the start of your next season." if p.buy_tavern(id) else "No."})
 	return rows
 
 

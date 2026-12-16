@@ -34,6 +34,8 @@ const SAFE_ROOMS := [
 	["guild_room", "guild", Color(1.0, 0.68, 0.32), "GUILD HALL"],
 ]
 const UNDRAWN := 255
+const QUEST_MAIN := Color(1.0, 0.82, 0.3)
+const QUEST_SIDE := Color(0.75, 0.85, 1.0)
 
 var map: ArenaMap
 var fog: FogOfWar
@@ -232,6 +234,42 @@ func _draw_room_marker(row: Array, at: Vector2, dot: float) -> void:
 		_view.draw_string(ThemeDB.fallback_font, at + Vector2(r + 2.0, 3.0), str(row[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 
 
+## Quest objects (QuestTracker) you have already laid eyes on and not yet dealt with: a gold "!" badge
+## where each one stands (the next main step pulses), labelled with the step on the big map. Nothing
+## shows before its spot is explored, so the map never gives the search away (playtest 2026-12-16).
+func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
+	var quest := QuestTracker.of(get_tree())
+	if quest == null:
+		return
+	var next := str(quest.log.next_main().get("id", ""))
+	for id: String in quest.positions:
+		if quest.log.is_done(id) or not quest.is_revealed(id):
+			continue
+		var pos: Vector2 = quest.positions[id]
+		if not fog.grid.is_explored(map.world_to_cell(pos)):
+			continue
+		var m: Vector2 = to_view.call(pos)
+		if not screen.has_point(m):
+			continue
+		var s := quest.log.step(id)
+		var col := QUEST_MAIN if QuestLog.is_main(s) else QUEST_SIDE
+		var r := dot * 1.5
+		if id == next:
+			r *= 1.0 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
+		var diamond := PackedVector2Array([m + Vector2(0, -r - 1), m + Vector2(r + 1, 0), m + Vector2(0, r + 1), m + Vector2(-r - 1, 0)])
+		_view.draw_colored_polygon(diamond, Color(0.03, 0.02, 0.06, 0.9))
+		_view.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r), m + Vector2(r, 0), m + Vector2(0, r), m + Vector2(-r, 0)]), col)
+		var w := maxf(1.0, r * 0.3)
+		_view.draw_rect(Rect2(m + Vector2(-w * 0.5, -r * 0.6), Vector2(w, r * 0.7)), Color(0.05, 0.03, 0.02))
+		_view.draw_rect(Rect2(m + Vector2(-w * 0.5, r * 0.25), Vector2(w, w)), Color(0.05, 0.03, 0.02))
+		if big:
+			var font := ThemeDB.fallback_font
+			var at := m + Vector2(r + 3.0, 3.0)
+			var label := str(s.get("label", id))
+			_view.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
+			_view.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+
+
 func _draw_view() -> void:
 	var view := _view.get_viewport_rect().size
 	var zoom := SMALL_SCALE
@@ -266,6 +304,7 @@ func _draw_view() -> void:
 				var m: Vector2 = to_view.call(center)
 				if screen.has_point(m):
 					_draw_room_marker(row, m, dot)
+	_draw_quest_marks(to_view, screen, dot)
 	for marker: Dictionary in markers:
 		var m: Vector2 = to_view.call(marker.pos)
 		if not screen.has_point(m):

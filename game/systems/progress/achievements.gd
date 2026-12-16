@@ -114,6 +114,37 @@ const ONE_OFFS := {
 }
 
 
+## What each counter's tiers ask for, for the line that says what you did ("Open 5 loot boxes").
+## %d is the tier's `at`; the singular form is used when it's 1.
+const GOALS := {
+	"kills": ["Kill %d enemy", "Kill %d enemies"], "crates": ["Smash %d crate", "Smash %d crates"],
+	"chests": ["Loot %d vault cache", "Loot %d vault caches"], "gold": ["Pick up $%d", "Pick up $%d"],
+	"deaths": ["Die %d time", "Die %d times"], "floors": ["Clear %d floor", "Clear %d floors"],
+	"ambushes": ["Land %d ambush", "Land %d ambushes"], "grenade_kills": ["Kill %d enemy with a thrown blast", "Kill %d enemies with thrown blasts"],
+	"traps": ["Set off %d trap", "Set off %d traps"], "dodges": ["Dodge %d attack", "Dodge %d attacks"],
+	"species": ["Catalogue %d species", "Catalogue %d species"], "secrets": ["Find %d secret room", "Find %d secret rooms"],
+	"leader_kills": ["Kill %d pack leader", "Kill %d pack leaders"], "panics": ["Break %d pack's nerve", "Break %d packs' nerve"],
+	"ghoul_kills": ["Put down %d raised ghoul", "Put down %d raised ghouls"], "boxes": ["Open %d loot box", "Open %d loot boxes"],
+	"finishers": ["Land %d sponsor finisher", "Land %d sponsor finishers"], "dark_floors": ["Clear %d dark floor", "Clear %d dark floors"],
+}
+
+
+## What an unlocked achievement (by its shown title, " (career)" and all) asked you to do, e.g.
+## "Open 5 loot boxes in one season" or "Open 25 loot boxes, career total"; "" for one-offs (their text says it).
+static func goal(title: String) -> String:
+	var career := title.ends_with(" (career)")
+	var bare := title.trim_suffix(" (career)")
+	for def: Dictionary in (CAREER if career else RUN):
+		if String(def.title) != bare:
+			continue
+		var forms: Array = GOALS.get(str(def.counter), [])
+		if forms.is_empty():
+			return ""
+		var at := int(def.at)
+		return (str(forms[0 if at == 1 else 1]) % at) + (", career total" if career else " in one season")
+	return ""
+
+
 ## Whether an unlocked achievement (by its shown title) earns a Bronze loot box: one-offs and career
 ## milestones do; the many run tiers only give XP (24 boxes in three floors was a gold fountain).
 static func earns_box(title: String) -> bool:
@@ -141,6 +172,8 @@ static func validate(defs: Array) -> PackedStringArray:
 		var counter := str(def.get("counter", ""))
 		if not COUNTERS.has(counter):
 			errors.append("%s: unknown counter '%s'" % [id, counter])
+		elif not GOALS.has(counter):
+			errors.append("%s: counter '%s' has no GOALS wording" % [id, counter])
 		var at := int(def.get("at", 0))
 		if at < 1 or at <= int(last_at.get(counter, 0)):
 			errors.append("%s: 'at' %d must be >= 1 and above the previous tier of '%s'" % [id, at, counter])
