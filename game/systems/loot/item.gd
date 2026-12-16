@@ -171,7 +171,17 @@ func flavor_text(klass: ClassDefinition = null) -> String:
 	bits = PackedStringArray([" ".join(bits)]) if not bits.is_empty() else PackedStringArray()
 	bits.append("\"%s\"" % appraisal())
 	bits.append("- %s" % appraisal_author())
+	var note := margin_note()
+	if note != "":
+		bits.append("\"%s\" - margin note, the System AI" % note)
 	return "\n".join(bits)
+
+
+## The System AI's scribble on a rare item once its arc has started (SystemArc.margin_note): "" for most.
+func margin_note(stage: int = -1) -> String:
+	if stage < 0:
+		stage = Profile.active.arc_stage() if Profile.active else maxi(0, Profile.arc_override)
+	return SystemArc.margin_note(name + "|".join(mods), rarity, stage)
 
 
 func describe_lines() -> PackedStringArray:

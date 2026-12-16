@@ -486,10 +486,41 @@ func _on_pod_used(_player: Node, pod: Node) -> void:
 		pc.spawn_position = p.global_position + Vector2(0, 18)
 		pc.health.heal(pc.health.max_health)
 		pc.mana.fill()
+	_claim_secrets()
 	write_players()
 	if campaign.persist and campaign.save():
 		EventBus.run_saved.emit("pod")
 	EventBus.announcer_line.emit("Continuity Pod registered. Your pattern is on file. Should you die, and you will, you'll be reprinted here.")
+
+
+## Campaign: the Pod reads the Continuity secrets found in seasons (Profile.secrets) and pays each one
+## out once: gold to every contestant, party XP, a keepsake for player 1, and the flag later acts read.
+func _claim_secrets() -> void:
+	if Profile.active == null:
+		return
+	var got := campaign.claim_secrets(Profile.active.secrets)
+	if got.is_empty():
+		return
+	var lines: Array[Dictionary] = []
+	var p1 := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
+	for s in got:
+		var reward: Dictionary = s.get("reward", {})
+		for node in PlayerRegistry.get_alive_players():
+			(node as PlayerCharacter).gold += int(reward.get("gold", 0))
+		_grant_party_xp(int(reward.get("xp", 0)))
+		var keepsake := ""
+		if p1 and int(reward.get("rarity", -1)) >= 0:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash([run.run_seed, str(s.id), "keepsake"])
+			var item := LootRoller.roll(rng, maxi(2, run.depth), GameContent.item_bases().values(), GameContent.affixes().values(),
+				[], 0.0, int(reward.rarity))
+			if item and p1.build.take(item) != "full":
+				p1.refresh_build()
+				keepsake = " Keepsake: %s." % item.name
+		lines.append({"speaker": "The System AI", "text": "Continuity secret on file: %s. %s" % [s.title, s.campaign]})
+		EventBus.announcer_line.emit("%s: $%d, %d XP.%s" % [s.title, int(reward.get("gold", 0)), int(reward.get("xp", 0)), keepsake])
+	if StoryDialogue.enabled:
+		EventBus.story_dialogue.emit(lines, "Continuity Secrets", "")
 
 
 func write_players() -> void:

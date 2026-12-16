@@ -1202,6 +1202,7 @@ Done. See the detailed plan above. Original scope:
   - ✅ C0, the Lot's **Tavern** (The Holding Pen: unemployed retirees, hired barman, a one-per-season Residuals menu) landed on 2026-12-09, before M7. Decisions: the player chooses the ending, retirees can start a campaign, campaign difficulty scales by zone.
   - C1, the **`wilds` outdoor layout** (soft cover, daylight) with Wychwood as the first outdoor biome, and C2, **corpse-run death**, can run alongside M7.
   - C3, the **hand-built `CampaignMap` -> `FloorPlan`** pipeline with a perf check on a big outdoor map.
+  - ✅ 2026-12-16, the **System AI's arc** and the season-to-campaign links ([STORY_ARC_PLAN.md](STORY_ARC_PLAN.md) Parts 2-3): career arc stages (`Profile.arc_stage`, `SystemArc`), a seeded temperament per season, arc/mood-gated System AI barks, the Notebook's Incidents tab, stamp addenda, item margin notes; four **Continuity secrets** hidden on specific airings and paid out at the campaign's next Pod; Back to The Lot from the campaign (the Vat and title bring you back).
   - C4, the `CampaignState` save with Pods, towns and quests, then C5, the Prologue + Act 1 *Wychwood*, are the campaign's vertical slice; C6 is Acts 2-4 (Lowfield, Ashgate streets, the Root).
 - **Enemy variety follow-ups** (from the 2026-12-10 enemy review; the first pass is under M7 above):
   - *Secondary quick attacks:* an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move

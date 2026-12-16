@@ -12,7 +12,7 @@ extends Node
 const LOW_HP := 0.3
 ## System AI events that are colour, not information: rate-limited and dropped by a busy HUD.
 const ASIDES: Array[String] = ["super_effective", "resisted", "alert", "trap", "secret", "ambush", "wave", "level", "panic", "ghoul",
-	"ally", "leader_kill", "dark_floor", "patron_signed", "box_awarded"]
+	"ally", "leader_kill", "dark_floor", "patron_signed", "box_awarded", "burn_kill", "prop_broken"]
 const ASIDE_GAP := 20.0
 ## Seconds into a floor before the storyline's beat is told on the ON AIR banner (automated runs).
 const STORY_DELAY := 1.0
@@ -30,6 +30,9 @@ var _last_aside := -INF
 func _ready() -> void:
 	var org_id := RunState.current.org_id if RunState.current else &""
 	book = BarkBook.load_for(GameContent.org(org_id).id)
+	# The System AI's arc (SystemArc): the career's stage, and this season's mood from its seed.
+	book.stage = Profile.active.arc_stage() if Profile.active else maxi(0, Profile.arc_override)
+	book.mood = SystemArc.mood_for(RunState.current.run_seed) if RunState.current else ""
 	story = StoryBook.for_run(RunState.current)
 	EventBus.player_died.connect(func(_p: Node) -> void:
 		_system("death")
@@ -46,6 +49,7 @@ func _ready() -> void:
 	EventBus.wave_started.connect(func(index: int, _total: int) -> void: _system("wave", {}, index - 1))
 	EventBus.floor_started.connect(func(depth: int, biome_name: String, _seed: int) -> void:
 		var vars := {"biome": biome_name, "depth": depth}
+		book.arc_budget = 1
 		_system("floor", vars)
 		var resumed := RunState.current != null and str(RunState.current.checkpoint.get("spawn", "")) == "green_room"
 		if story.has_chapter(depth) and not resumed:
@@ -62,6 +66,7 @@ func _ready() -> void:
 	EventBus.trap_triggered.connect(func(_t: Node) -> void: _system("trap"))
 	EventBus.secret_found.connect(func(_k: String, _p: Vector2) -> void: _system("secret"))
 	EventBus.entity_died.connect(_on_died)
+	EventBus.prop_broken.connect(func(_k: StringName, _p: Vector2) -> void: _system("prop_broken"))
 	EventBus.enemy_feared.connect(func(_e: Node) -> void:
 		_system("panic")
 		_showrunner("panic"))
@@ -104,6 +109,8 @@ func _on_died(entity: Node, _killer: Node) -> void:
 	var enemy := entity as EnemyBase
 	if enemy == null:
 		return
+	if enemy.last_damage_type() == &"fire":
+		_system("burn_kill")
 	if enemy.definition.behavior == &"boss":
 		var run := RunState.current
 		if story.finale != "" and run != null and run.is_final_floor():

@@ -1091,8 +1091,18 @@ func _campaign() -> void:
 		return
 	var pod := pods[0] as ContinuityPod
 	var pod_at := pod.cell
+	# A Continuity secret found in a season pays out at the next Pod, once (STORY_ARC_PLAN Part 3).
+	Profile.active.secrets["board_code"] = true
+	var gold_before := pc.gold
 	pod.use(pc)
 	await _frames(2)
+	_expect(c.claimed.has("board_code") and c.flags.has("board_lift"), "the Pod claims a season's Continuity secret")
+	_expect(pc.gold > gold_before, "and pays it out")
+	gold_before = pc.gold
+	pod.use(pc)
+	await _frames(2)
+	_expect(pc.gold == gold_before, "a secret pays once")
+	Profile.active.secrets.erase("board_code")
 	_expect(c.pod_cell(c.map_id) == pod.cell and pod.active, "using a Pod makes it the checkpoint")
 	_expect(pc.spawn_position.distance_to(pod.global_position) < 40.0, "the party will wake at the Pod")
 	var path := "user://scenario_campaign.json"

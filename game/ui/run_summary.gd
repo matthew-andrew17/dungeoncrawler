@@ -334,6 +334,12 @@ func confirm_retire() -> Dictionary:
 
 
 func _sign_off() -> String:
+	# The System AI's arc: the first season to end at a new stage gets one addendum (SystemArc).
+	var arc := str(payout.get("arc_line", ""))
+	return _plain_sign_off() + ("\n" + arc if arc != "" else "")
+
+
+func _plain_sign_off() -> String:
 	if victory:
 		return "Your gold, levels and potions do not carry over. Nothing does. That's the format."
 	return "Your gold, levels and potions have been confiscated. Retirement is for survivors (clause 9); the deceased are not eligible for The Lot. Please collect your dignity at the exit; it wasn't found."

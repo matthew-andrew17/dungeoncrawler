@@ -741,3 +741,9 @@ func _make_spec() -> DamageSpec:
 	spec.hitstop = 0.05
 	spec.shake = 1.5
 	return spec
+
+
+## The damage type of the last hit taken (the killing blow's, once dead): the corpse and the System AI's
+## taste for fire (Announcer "burn_kill") read it.
+func last_damage_type() -> StringName:
+	return _last_damage_type

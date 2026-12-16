@@ -58,6 +58,8 @@ signal boss_arena_opened(boss: Node)
 signal run_ended(victory: bool)
 ## A cracked wall was smashed open (key = its checkpoint id).
 signal secret_found(key: String, position: Vector2)
+## A Continuity secret (ContinuitySecrets) was picked up and filed on the profile for the first time.
+signal secret_filed(id: String)
 signal skill_cast(player: Node, skill_id: StringName)
 ## The contestant pressed Level Up (or a pick was banked); the picker UI listens.
 signal level_up_requested(player: Node)

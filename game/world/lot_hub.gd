@@ -627,6 +627,14 @@ func gossip_talk() -> StoryDialogue:
 	return _play_tavern_talk(TavernTalk.gossip_lines(_barman_name(), regulars, staff, p.seasons), "Gossip from the lounge")
 
 
+## "N Continuity secrets wait at the next Pod." for the Vat's continue row ("" when none).
+func _secrets_waiting(saved: CampaignState) -> String:
+	var n := ContinuitySecrets.unclaimed(Profile.active.secrets, saved.claimed).size()
+	if n <= 0:
+		return ""
+	return "\n%d Continuity secret%s from your seasons wait%s at the next Pod you use." % [n, "" if n == 1 else "s", "s" if n == 1 else ""]
+
+
 func _vat_rows() -> Array:
 	var p := Profile.active
 	var rows: Array = []
@@ -634,8 +642,9 @@ func _vat_rows() -> Array:
 	if saved:
 		var who := saved.run.player(0)
 		rows.append({"text": "Continue the campaign", "color": Color(0.6, 1.0, 0.7),
-			"detail": "Level %d, $%d, last seen at %s. Wakes at the last Pod you used." % [
-				Experience.new(PlayerCharacter.LEVEL_CURVE, int(who.xp)).level, int(who.gold), String(saved.map_id).capitalize()],
+			"detail": "Level %d, $%d, last seen at %s. Wakes at the last Pod you used.%s" % [
+				Experience.new(PlayerCharacter.LEVEL_CURVE, int(who.xp)).level, int(who.gold), String(saved.map_id).capitalize(),
+				_secrets_waiting(saved)],
 			"action": func() -> String: return _enter_campaign(false)})
 	var race := GameContent.race(RunState.chosen_race)
 	if race == null or not p.is_available(&"race", race.id):

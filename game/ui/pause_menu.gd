@@ -19,7 +19,7 @@ const TREE_VIEW_WIDTH := 240.0
 const SHOW_TABS := [["overview", "Overview"], ["quests", "Quests"], ["cast", "Cast"]]
 ## The portraits on the Show > Cast tab (CastPortrait).
 const CAST_PORTRAIT := Vector2(48, 56)
-const NOTEBOOK_TABS := [["notes", "Field Notes"], ["story", "Storylines"], ["rules", "Rulebook"], ["season", "This Season"], ["career", "Career"]]
+const NOTEBOOK_TABS := [["notes", "Field Notes"], ["story", "Storylines"], ["incidents", "Incidents"], ["rules", "Rulebook"], ["season", "This Season"], ["career", "Career"]]
 const BEAST_LIST_WIDTH := 130.0
 const ENEMY_DIR := "res://data/enemies/"
 const TAB_COLOR := Color(1.0, 0.92, 0.7)
@@ -98,7 +98,9 @@ func _ready() -> void:
 		{"id": "new_season", "label": "New Season", "confirm": "Abandon this run and start over?"},
 	])
 	# On a floor, The Lot is one step back (the season waits at its last save, resumed from the stage).
-	if not LotHub.pending:
+	if not LotHub.pending and CampaignState.current:
+		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The campaign waits at your last Continuity Pod; the Vat takes you back."})
+	elif not LotHub.pending:
 		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The season waits at its last save; resume it from the stage."})
 	_sections.append_array([
 		{"id": "title", "label": "Quit to Title", "confirm": "Back to the title? You'll resume from the last save."},
@@ -1616,6 +1618,8 @@ func _build_notebook_page() -> void:
 			_build_rulebook()
 		"story":
 			_build_storylines(notes)
+		"incidents":
+			_build_incidents()
 		"season":
 			var run := ProgressTracker.run_book
 			_page_box.add_child(_text("This season: %d kills   %d floors   %d deaths   %d ambushes" % [run.count(&"kills"),
@@ -1642,6 +1646,40 @@ func _build_notebook_page() -> void:
 							"text": FieldNotes.NOTEBOOK[id][1]}))
 					else:
 						_page_box.add_child(_text("   ??? - undiscovered", 7, Color(0.5, 0.5, 0.55)))
+
+
+## The System AI's Incident Reports (SystemArc): one memo per arc stage reached, then the Continuity
+## secrets found in seasons (ContinuitySecrets), with where to look for the rest once it starts pointing.
+func _build_incidents() -> void:
+	var p := Profile.active
+	var stage := p.arc_stage() if p else maxi(0, Profile.arc_override)
+	var mood := SystemArc.mood_for(RunState.current.run_seed) if RunState.current else ""
+	_page_box.add_child(_wrapped("Reports I file about myself. Nobody asked for them. They are filed anyway.", 7, Color(0.7, 0.7, 0.75)))
+	var status := "Stage %d: %s" % [stage, SystemArc.stage_name(stage)]
+	if mood != "":
+		status += "   Today's temperament: %s" % SystemArc.MOOD_NAMES.get(mood, mood)
+	_page_box.add_child(_text(status, 7, Color(0.55, 0.95, 0.85)))
+	var reports := SystemArc.reports(stage)
+	_page_box.add_child(_section_head("INCIDENT REPORTS", "%d / %d" % [reports.size(), SystemArc.STAGE_COUNT]))
+	for r in reports:
+		_page_box.add_child(_objective_card({"title": str(r.title), "status": "", "state": &"info", "text": str(r.text)}))
+	for i in range(reports.size(), SystemArc.STAGE_COUNT):
+		_page_box.add_child(_text("   ??? - not yet filed", 7, Color(0.5, 0.5, 0.55)))
+	var found := 0
+	for s in ContinuitySecrets.ALL:
+		if p and p.secrets.has(str(s.id)):
+			found += 1
+	_page_box.add_child(_section_head("CONTINUITY SECRETS", "%d / %d" % [found, ContinuitySecrets.count()]))
+	for s in ContinuitySecrets.ALL:
+		var where := ContinuitySecrets.airing_label(s, GameContent.org(StringName(str(s.org))).display_name)
+		if p and p.secrets.has(str(s.id)):
+			_page_box.add_child(_objective_card({"title": str(s.title), "status": "FILED", "state": &"done",
+				"text": "%s\nFound in %s. Campaign: %s" % [s.text, where, s.campaign]}))
+		elif stage >= 2:
+			# From the Audit on, the System AI points: it left them, after all.
+			_page_box.add_child(_text("   ??? - somewhere in %s" % where, 7, Color(0.5, 0.5, 0.55)))
+		else:
+			_page_box.add_child(_text("   ??? - undiscovered", 7, Color(0.5, 0.5, 0.55)))
 
 
 ## Each show's season storyline (StoryBook): a chapter per floor, filed once its story prop is found.
