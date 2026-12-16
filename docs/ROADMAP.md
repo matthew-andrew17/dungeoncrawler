@@ -703,6 +703,22 @@ Questions for the next playtest:
 4. Throw Rock: useful for setting up ambushes? Is the lure radius readable?
 5. Offices: busier now; does fighting between desk pods feel good or cramped?
 
+### Playtest 2026-12-16 (traps, Grounds, quests, menus)
+
+- ✅ **A trap per set** (`TrapStyles`, `BiomeDefinition.trap_style`, drawn by `SpikeTrap`): waiver plate (Cubicle Farm),
+  steam grate (Sewers, burns), strap snare (Docks, roots), display turntable (Showroom, flings), bone spikes
+  (Ossuary, bleed), loose floorboard (Manor, slows), gamekeeper's mantrap (Grounds, roots + bleed), chip pan
+  (Kitchens, burns), paper guillotine (Archive, heavy, long tell), unsecured hod (Condemned Wing, heavy, long tell).
+- ✅ **Grounds:** lone trees become clipped topiary on a 4-cell grid (`BiomeDefinition.tidy_trees`). Topiary Hounds
+  circle round to your side and back while you face them and rush 40% faster when you look away; bigger hound
+  packs and a bigger Grounds budget so they can surround you.
+- ✅ **Quests matter:** a floor's quest holds the boss gates down until its main steps are done (the gate says
+  which step); quest objects you have seen are marked on the minimap and big map (gold main, blue side).
+- ✅ **Menus:** loot box openings show each achievement they unlocked beside the contents (title, what you did,
+  remark; `Achievements.goal`); shop rows lead with the price and trail long names; bag tiles show the whole
+  name over three lines; the Tavern lists TALK before TRADE; quest locks are boarded, full-height doors.
+- Open: how the campaign should begin (it starts on the C3 test map, `test_grounds`, with no intro).
+
 ## M5 — Meta (as built, 2026-12-16)
 
 ### Status: implemented; awaiting its first playtest

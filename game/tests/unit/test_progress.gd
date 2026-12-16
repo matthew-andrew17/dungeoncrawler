@@ -42,6 +42,27 @@ func test_achievement_data_is_valid() -> void:
 		assert_true(text.contains(expected), "expected '%s' in: %s" % [expected, text])
 
 
+func test_achievement_goal_says_what_you_did() -> void:
+	assert_eq(Achievements.goal("Unboxing Video"), "Open 1 loot box in one season")
+	assert_eq(Achievements.goal("Box Collector (career)"), "Open 25 loot boxes, career total")
+	assert_eq(Achievements.goal("Legendary Pull"), "", "one-offs say it in their own text")
+	for def: Dictionary in Achievements.RUN + Achievements.CAREER:
+		assert_true(Achievements.goal(String(def.title) + ("" if Achievements.RUN.has(def) else " (career)")) != "",
+			"%s has a goal line" % def.id)
+
+
+func test_trap_styles_are_valid_and_every_biome_has_its_own() -> void:
+	assert_eq(TrapStyles.validate(), PackedStringArray())
+	var seen := {}
+	for path in DirAccess.get_files_at("res://data/biomes"):
+		if not path.ends_with(".tres"):
+			continue
+		var biome := load("res://data/biomes/" + path) as BiomeDefinition
+		assert_true(TrapStyles.STYLES.has(biome.trap_style), "%s: known trap style" % biome.id)
+		assert_false(seen.has(biome.trap_style), "%s: its own trap (shared with %s)" % [biome.id, seen.get(biome.trap_style, "")])
+		seen[biome.trap_style] = biome.id
+
+
 func test_field_notes_track_first_sightings_kills_and_discoveries() -> void:
 	var notes := FieldNotes.new()
 	assert_true(notes.record_seen(&"unpaid_intern", "Unpaid Intern"), "first sighting")

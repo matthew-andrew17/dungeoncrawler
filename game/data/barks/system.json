@@ -39,7 +39,7 @@
 			"You have been detected. Stealth was never in your file.",
 			"Local fauna engaged. Try hitting them with the chair. Harder."]},
 		{"event": "trap", "cooldown": 8, "spice": 0, "lines": [
-			"Liability Waiver Plate triggered. By stepping on it you consented. I checked.",
+			"Trap triggered. By stepping on it you consented. I checked.",
 			"Trap activated. It was labelled. Technically.",
 			"Someone read the fine print with their feet."]},
 		{"event": "ambush", "cooldown": 8, "spice": 0, "lines": [

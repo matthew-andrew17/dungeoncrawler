@@ -67,6 +67,9 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## Outdoor sets (`wilds`): clumps of tall grass per 100 open cells. Tall grass is soft cover: it
 ## blocks sight (yours and the enemies') but not movement; enemies right next to you still see you.
 @export_range(0.0, 5.0) var soft_cover: float = 0.0
+## Outdoor (`wilds`) sets: lone trees become clipped topiary standing in rows on a grid (a kept
+## garden like the Grounds) instead of scattered at random (a wood).
+@export var tidy_trees: bool = false
 ## Outdoor sets (`wilds`): small roofed buildings per floor (FloorPlan.buildings). The roof hides the
 ## inside until a player walks in through the door.
 @export_range(0, 4) var buildings: int = 0
@@ -97,6 +100,9 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 @export_group("Props")
 @export_range(0.0, 1.0) var crate_marker_chance: float = 0.4
 @export_range(0.0, 1.0) var trap_marker_chance: float = 0.8
+## The set's floor trap (TrapStyles.STYLES): waiver plates in offices, steam grates in the Sewers, a
+## mantrap on the Grounds.
+@export var trap_style: StringName = &"waiver"
 ## Random traps per procedural room = depth * this (rounded down, at most 2).
 @export var traps_per_depth: float = 0.5
 ## Chance that a dead-end vault is hidden behind a cracked, destructible wall.
@@ -135,6 +141,8 @@ func prefabs_with_tag(tag: String, depth: int) -> Array[RoomPrefab]:
 ## Returns a list of data problems; empty means valid.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
+	if not TrapStyles.STYLES.has(trap_style):
+		errors.append("%s: unknown trap_style '%s' (TrapStyles.STYLES)" % [id, trap_style])
 	for tag: String in ["start", "stairs", "vault", "combat"]:
 		if prefabs_with_tag(tag, 1).is_empty():
 			errors.append("%s: no '%s' prefab available at depth 1" % [id, tag])

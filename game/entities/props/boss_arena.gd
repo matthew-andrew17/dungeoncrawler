@@ -10,6 +10,7 @@ enum State { OPEN, SEALED, DONE }
 
 ## How close a contestant must be to a quest-held gate to read why it's shut.
 const GATE_NOTE_RADIUS := 70.0
+const GROUP := &"boss_arena"
 
 var rect: Rect2i
 var map: ArenaMap
@@ -30,6 +31,16 @@ func setup(p_rect: Rect2i, gate_cells: Array[Array], p_map: ArenaMap, world: Nod
 		world.add_child(gate)
 		gates.append(gate)
 	return self
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+
+
+## True for a point behind gates the floor's quest still holds shut (bots leave what's in there alone).
+static func held_shut(tree: SceneTree, point: Vector2) -> bool:
+	var arena := tree.get_first_node_in_group(GROUP) as BossArena if tree else null
+	return arena != null and arena.state == State.OPEN and arena.quest_held and arena.contains(point)
 
 
 func contains(point: Vector2) -> bool:

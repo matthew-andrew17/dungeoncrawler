@@ -99,6 +99,7 @@ min_depth = 2
 [resource]
 script = ExtResource("1_biome")
 id = &"condemned_wing"
+trap_style = &"falling_hod"
 display_name = "The Condemned Wing"
 layout_style = "open_plan"
 tile_art = &"condemned_wing"
