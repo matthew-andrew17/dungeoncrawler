@@ -5,12 +5,12 @@ extends SceneTree
 ##   godot --headless --path game -s res://tools/dev.gd -- <command> [args]
 ##
 ## Commands:
-##   setup            import the project (first run after cloning, and after adding class_name scripts)
+##   setup            import the project (the first command after cloning, and after adding class_name scripts)
 ##   test             unit tests
-##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau
+##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign
 ##                    (default: all)
-##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev (default: all)
-##   ci               setup + test + every scenario + every smoke suite (what CI runs)
+##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev, campaign (default: all)
+##   ci               setup + test + every scenario + every smoke suite (GitHub CI runs the same, split into jobs)
 ##   bench [N]        difficulty benchmark: the bot plays N full seasons (default 3) and prints the
 ##                    average damage taken, time and level per floor (should rise gently)
 ##   balance [N]      M3 balance table: expected level, kit DPS and seconds-to-kill per class and enemy
@@ -116,19 +116,22 @@ func _balance(depths: int) -> void:
 	for file in DirAccess.get_files_at("res://data/enemies"):
 		if file.ends_with(".tres"):
 			enemies.append(load("res://data/enemies/" + file))
-	var org: OrgDefinition = load("res://data/orgs/velocorp.tres")
+	# Untyped on purpose: dev.gd must parse on a fresh clone, before the import has registered the
+	# project's class_name scripts, or `setup` itself could never run.
+	var balance_sim: Script = load("res://systems/build/balance_sim.gd")
+	var org: Resource = load("res://data/orgs/velocorp.tres")
 	var header := "depth  lvl  class          dps"
-	for e: EnemyDefinition in enemies:
+	for e: Resource in enemies:
 		header += "  %16s" % String(e.id)
 	print(header + "   (seconds to kill)")
-	for row in BalanceSim.table(enemies, org, depths):
+	for row: Dictionary in balance_sim.call("table", enemies, org, depths):
 		var line := "%5d  %3d  %-12s %5.1f" % [row.depth, row.level, row["class"], row.dps]
-		for e: EnemyDefinition in enemies:
+		for e: Resource in enemies:
 			line += "  %16.1f" % float(row[String(e.id)])
 		print(line)
 	print("\npromotion check (kit DPS with three skills slotted, bonus and downside included)")
 	for level in [3, 6]:
-		for row in BalanceSim.promotion_table(level):
+		for row: Dictionary in balance_sim.call("promotion_table", level):
 			print("  lvl %d  %-10s %-16s %5.1f  %4.0f%% of base" % [level, row.base, row["sub"] if row["sub"] != &"" else "(stay base)", row.dps, row.vs_base * 100.0])
 
 
