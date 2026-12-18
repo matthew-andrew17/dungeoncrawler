@@ -23,6 +23,9 @@ var map_id: StringName = FIRST_MAP
 var pod: Dictionary = {}
 ## Every Pod ever activated, as "map:x,y" (fast travel later).
 var pods: Array[String] = []
+## Unrecovered corpses, by player index ("0".."3"): {"map", "x", "y" (world position), "held"
+## (CorpseRules.held_to_dict)}. Written at every campaign save, rebuilt when that map loads.
+var corpses: Dictionary = {}
 ## Quest tickets (CampaignQuests): id -> {"state", "count"}.
 var quests: Dictionary = {}
 ## Continuity secrets paid out at a Pod (ContinuitySecrets id -> true), and the flags they opened for
@@ -91,7 +94,7 @@ func claim_secrets(found: Dictionary) -> Array[Dictionary]:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses,
 		"run": run.to_dict()}
 
 
@@ -119,6 +122,7 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
+	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	return c
 

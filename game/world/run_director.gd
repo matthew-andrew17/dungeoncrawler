@@ -140,6 +140,8 @@ func _ready() -> void:
 			return
 		for p in PlayerRegistry.get_players():
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Achievement: %s" % title))
+	if campaign:
+		_restore_corpses.call_deferred()
 	if run.checkpoint.spawn == "start":
 		_save("stairs")
 
@@ -531,6 +533,34 @@ func write_players() -> void:
 		record.source = int(pc.input.source)
 		record.device = pc.input.device
 	run.achievements = ProgressTracker.run_book.to_dict()
+	if campaign:
+		campaign.corpses = _corpse_records()
+
+
+## Campaign: every unrecovered corpse, so a quit after a death doesn't lose the gear on it.
+func _corpse_records() -> Dictionary:
+	var out := {}
+	for p in PlayerRegistry.get_players():
+		var pc := p as PlayerCharacter
+		if is_instance_valid(pc.corpse) and not pc.corpse.is_queued_for_deletion():
+			var corpse := pc.corpse as PlayerCorpse
+			out[str(pc.player_index)] = {"map": String(campaign.map_id), "x": corpse.position.x, "y": corpse.position.y,
+				"held": CorpseRules.held_to_dict(corpse.held)}
+	return out
+
+
+## Campaign: lays the saved corpses of this map back where they fell.
+func _restore_corpses() -> void:
+	for p in PlayerRegistry.get_players():
+		var pc := p as PlayerCharacter
+		var rec: Variant = campaign.corpses.get(str(pc.player_index))
+		if not rec is Dictionary or str(rec.get("map", "")) != String(campaign.map_id) or is_instance_valid(pc.corpse):
+			continue
+		var held := CorpseRules.held_from_dict(rec.get("held", {}) if rec.get("held", {}) is Dictionary else {})
+		if CorpseRules.is_empty(held):
+			continue
+		pc.corpse = PlayerCorpse.new().setup(pc, held, Vector2(float(rec.get("x", 0.0)), float(rec.get("y", 0.0))), pc.look())
+		world.add_child(pc.corpse)
 
 
 func _save(reason: String) -> void:

@@ -68,3 +68,19 @@ func test_full_bag_leaves_the_rest_on_the_corpse() -> void:
 	assert_false(CorpseRules.is_empty(left), "the old bag doesn't fit")
 	assert_eq((left.bag as Array).size(), carried)
 	assert_true(build.equipped(&"weapon") != null, "never left unarmed")
+
+
+func test_a_saved_corpse_restores_everything_it_held() -> void:
+	var build := _geared()
+	var worn := build.equipment.duplicate()
+	var carried := build.bag.size()
+	var held := CorpseRules.strip(build)
+	var saved: Variant = JSON.parse_string(JSON.stringify(CorpseRules.held_to_dict(held)))
+	var loaded := CorpseRules.held_from_dict(saved)
+	assert_eq((loaded.equipment as Dictionary).size(), worn.size(), "every worn slot survives a save")
+	assert_eq((loaded.bag as Array).size(), carried, "and the bag")
+	var left := CorpseRules.restore(build, loaded)
+	assert_true(CorpseRules.is_empty(left), "it all goes back on")
+	for slot: StringName in worn:
+		assert_eq(build.equipped(slot).base, (worn[slot] as Item).base, "slot %s" % slot)
+	assert_true(CorpseRules.is_empty(CorpseRules.held_from_dict({"equipment": "junk", "bag": 3})), "bad data reads as empty")
