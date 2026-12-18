@@ -6,7 +6,7 @@ changes until this is approved.
 
 **Logline (unchanged):** Velocorp bought every chair in the dungeon. Facilities is selling them.
 
-**Premise (one sentence added for the new set):** Last season Velocorp bought Dungeon Management, which
+**Premise (one sentence added for the new set):** Velocorp has just bought Dungeon Management, which
 turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the
 Facilities Manager, has stripped head office bare, crated it and sent it down the freight lift to a
 liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs.

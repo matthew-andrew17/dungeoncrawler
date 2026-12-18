@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"dramatic_entrance"
 display_name = "Dramatic Entrance"
-description = "Charge forward, untouchable, hitting everything in the way. The cameras love it. I love that it ends."
+description = "Charge forward, untouchable, hitting everything in the way. You love it. I love that it ends."
 tags = PackedStringArray("melee", "movement")
 delivery = &"dash"
 category = &"combat"

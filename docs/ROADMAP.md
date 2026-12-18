@@ -974,6 +974,13 @@ Done. See the detailed plan above. Original scope:
     and holds only the shopper's controls (like the level-up picker). Other pads can still steer the open menu.
   - Checked by the `show` scenario (a bot teammate revives P1) and the `coop` and `classes` smoke suites.
   - *Still open:* co-op retirement, per-device menu focus, enemy count scaling, co-op hype synergy beyond revives.
+- **Review fixes (2026-12-18):** GitHub CI now runs every scenario and smoke suite (it had skipped half; the
+  `campaign` smoke had been failing since the 2026-12-15 difficulty bump and now runs with `--god`); crash-safe
+  saves (`SaveFile`) with a `migrate` step on run and campaign saves; unrecovered campaign corpses are saved;
+  no show-runner barks in the campaign; less show talk in Velocorp S2 and item text; the Bureau becomes a
+  quest-led show (Mavis Penhallow and the Foreman, quest steps on floors 1-4; [seasons/bureau_s1.md](seasons/bureau_s1.md)). Still open from the review: campaign
+  ticket kinds beyond `kill` (with the Act 1 maps), splitting the largest scripts, per-floor statics before M9,
+  concept art out of git.
 - 2–4 local players (drop in/out), shared camera with leash, per-player HUD panels.
 - Downed/revive mechanic, enemy HP/count scaling per player, per-player instanced loot.
 - Co-op-specific hype bonuses (synergy kills, "friendly fire incidents" as jokes).

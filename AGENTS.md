@@ -34,13 +34,13 @@ Use the **console** executable on Windows so output is visible.
 
 Everything goes through one error-checked entry point. Run from the `game/` folder:
 ```
-godot --headless -s res://tools/dev.gd -- setup        # import; needed after cloning and after adding a class_name script
-godot --headless -s res://tools/dev.gd -- test         # unit tests (~11 min)
+godot --headless -s res://tools/dev.gd -- setup        # import; the first command after cloning, and after adding a class_name script
+godot --headless -s res://tools/dev.gd -- test         # unit tests (~11 min on the Windows PC, ~5 min in the cloud)
 godot --headless -s res://tests/run_tests.gd -- --only=meta,builds   # only the test files whose names contain these words
 godot --headless -s res://tools/dev.gd -- smoke        # bot smoke suites: floor, floors3, coop, arena, season, classes, gravemark (~8-9 min)
 godot --headless -s res://tools/dev.gd -- smoke floor  # one suite
 godot --headless -s res://tools/dev.gd -- scenario     # in-game scripted checks that press real buttons: menus, show, title, lot, dev (~40 s)
-godot --headless -s res://tools/dev.gd -- ci           # exactly what CI runs: setup + test + scenarios + all smoke suites
+godot --headless -s res://tools/dev.gd -- ci           # setup + test + scenarios + all smoke suites; GitHub CI runs the same as parallel jobs
 godot --headless -s res://tools/dev.gd -- bench 3      # difficulty benchmark: N bot seasons, average damage/time/level per floor
 godot --headless -s res://tools/dev.gd -- balance 5    # paper balance table (BalanceSim): kit DPS and seconds-to-kill by depth
 godot --headless -s res://tools/dev.gd -- run --smoke-test --seed=7 --players=4   # any game run, checked
@@ -121,7 +121,8 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 7. **Two voices** (GAME_DESIGN §6): world text, item descriptions, achievements and barks are written by the
    **System AI**: sarcastic, insulting, bureaucratic, indifferent to ratings. Only show-runner components
    talk about the show (hype, ratings, sponsors), and sparingly: see `docs/STORY_GUIDE.md`. Satire punches at systems and the show, not real groups.
-8. **Placeholder art** is drawn in code until M6; don't add art assets without a plan.
+8. **Art comes from the painters in `art/*.py`** (see "New sprite / art"); code drawing is the fallback. Don't add
+   hand-made art assets without a plan.
 9. **Fun and accessible, not easy:** fights should be fair and readable, not uniform. Vary enemy attacks
    (quick jabs, bursts, sweeps, charges, lobs, area denial, ambushes): a heavy hit needs a tell to match its
    weight, a light one doesn't need a wind-up at all (`telegraph_time` can be 0). Nothing hits from outside
@@ -165,7 +166,7 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 | New stat | A constant on `StatBlock`, a base in `CharacterDefinition.to_stats`, a label in `ModifierText.LABELS`, and the code that **reads** it (a stat nobody reads does nothing; `gold_find` was silently ignored until M3 shipped). |
 | New shop item | A row in `ShopCatalog.ITEMS` (System AI text) and a `match` branch in `RunDirector.buy`. Gear stock (`ShopCatalog.roll_stock`, seeded per floor) and skill licenses (generic skills) need no code. |
 | Tuning XP / difficulty | `data/progression/contestant_curve.tres`, the org's ramp fields, enemy `xp_value`. Check with the `season` smoke suite (asserts the level band) and `dev.gd -- bench`. |
-| New run-state field | Add it to `RunState` (`to_dict`/`from_dict`, keep old saves loading or bump `VERSION`) and to `test_run_loop.gd`. |
+| New run-state field | Add it to `RunState` (`to_dict`/`from_dict`; a format change bumps `VERSION` and adds a step to `RunState.migrate` so old saves keep loading; `CampaignState` works the same) and to `test_run_loop.gd`. Saves go through `SaveFile` (temp file + rename; unreadable saves are kept as `<path>.unreadable`). |
 | New class_name script | Run `dev.gd -- setup` afterwards or other scripts won't resolve it. |
 | New player action | Add it to `Keybinds.ACTIONS` (label, two key defaults, two pad defaults; Start and Guide are reserved), read it in `PlayerInput._read_kbm` (`Keybinds.is_pressed`) / `_read_pad` (`Keybinds.is_pad_pressed`) as an intent. `ControlsPanel` (pause menu and title Options) picks it up automatically. Prompts should use `Keybinds.short_label(action)` / `pad_label`, never a hard-coded key. |
 | New weapon look | Draw it in `WeaponArt` (`draw_held`, or `draw_bow` for bows) and map the base in `PlayerCharacter.WEAPON_LOOKS`: the hand, the inventory icon and the paper doll all use it. Check with `--weapon=<base>,<base> --open=inventory --screenshot=...`. |
@@ -203,6 +204,9 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 - **Never `free()` UI children in a rebuild.** A button rebuilding its own list is still emitting `pressed`. Use
   `UiUtil.clear(node)` (detach now, `queue_free`), and `UiUtil.focus_later(control)` instead of
   `grab_focus.call_deferred()`, because a later rebuild can detach the control before the deferred call runs.
+- **GitHub CI lists its suites by name** (`.github/workflows/ci.yml`, one matrix job per group). A new smoke suite
+  or scenario in `tools/dev.gd` must be added there too, or GitHub never runs it (until 2026-12-18 it skipped
+  half of them, and the `campaign` smoke failed unnoticed).
 - **Scenarios** (`game/world/scenario_runner.gd`, `--scenario=menus|show|title`) drive the real game. Add a check
   there when you add a menu or button flow; they redirect saves/settings/keybinds (`RunState.save_path`,
   `Settings.path`, `Keybinds`) to `user://scenario_*` so the player's files are never touched.

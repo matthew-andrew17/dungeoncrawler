@@ -126,8 +126,18 @@ func to_dict() -> Dictionary:
 
 
 ## Returns null (with a warning) if the data is from another version or malformed.
-static func from_dict(d: Dictionary) -> RunState:
-	if int(d.get("version", -1)) != VERSION or not d.has("seed") or not d.has("checkpoint"):
+## Brings an older save up to VERSION, or returns {} for one this build can't read (a newer one).
+## When the format changes: bump VERSION and add a step here, so players keep their run.
+static func migrate(d: Dictionary) -> Dictionary:
+	var version := int(d.get("version", -1))
+	if version < 1 or version > VERSION:
+		return {}
+	return d
+
+
+static func from_dict(data: Dictionary) -> RunState:
+	var d := migrate(data)
+	if d.is_empty() or not d.has("seed") or not d.has("checkpoint"):
 		push_warning("RunState: save data is from another version or incomplete; ignoring it")
 		return null
 	var run := RunState.new()
@@ -171,31 +181,25 @@ func save(path: String = "") -> bool:
 	if not persist:
 		return false
 	path = path if path != "" else save_path
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_warning("RunState: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
-		return false
-	file.store_string(JSON.stringify(to_dict()))
-	return true
+	return SaveFile.write_json(path, to_dict())
 
 
 static func has_save(path: String = "") -> bool:
-	return FileAccess.file_exists(path if path != "" else save_path)
+	return SaveFile.exists(path if path != "" else save_path)
 
 
 ## Returns null (with a warning) if there's no readable save.
 static func load_from(path: String = "") -> RunState:
 	path = path if path != "" else save_path
-	if not FileAccess.file_exists(path):
+	if not SaveFile.exists(path):
 		return null
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not (json.data is Dictionary):
-		push_warning("RunState: %s is corrupt (%s); ignoring it" % [path, json.get_error_message()])
-		return null
-	return from_dict(json.data)
+	var data: Variant = SaveFile.read_json(path)
+	var run: RunState = from_dict(data) if data is Dictionary else null
+	if run == null:
+		SaveFile.quarantine(path)
+	return run
 
 
 static func delete_save(path: String = "") -> void:
 	path = path if path != "" else save_path
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
+	SaveFile.remove(path)

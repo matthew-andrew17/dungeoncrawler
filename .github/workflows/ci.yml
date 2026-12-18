@@ -12,9 +12,27 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  # The same checks as `dev.gd -- ci` (unit tests, every scenario, every smoke suite), split into parallel
+  # jobs so the whole run stays well under the timeout. A new smoke suite or scenario in tools/dev.gd must be
+  # added to a job below, or GitHub won't run it.
   test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Unit tests
+            command: test
+          - name: Scenarios (menus, show, title, lot, dev, campaign)
+            command: scenario
+          - name: Smoke (floor, floors3, coop, arena)
+            command: smoke floor floors3 coop arena
+          - name: Smoke (full season with the boss; checks the XP level band)
+            command: smoke season
+          - name: Smoke (classes, classes2, gravemark, bureau, campaign)
+            command: smoke classes classes2 gravemark bureau campaign
     steps:
       - uses: actions/checkout@v4
 
@@ -33,32 +51,12 @@ jobs:
           unzip -q /tmp/godot.zip -d ~/godot
           mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
 
+      # Every run goes through tools/dev.gd, which fails on any SCRIPT ERROR / ERROR line, a timeout
+      # (a parse error otherwise makes Godot hang), a bad exit code or missing output.
       - name: Import project
         working-directory: game
-        run: ~/godot/godot --headless --import
+        run: ~/godot/godot --headless -s res://tools/dev.gd -- setup
 
-      # Every run below goes through tools/dev.gd, which fails on any SCRIPT ERROR / ERROR line,
-      # a timeout (a parse error otherwise makes Godot hang), a bad exit code or missing output.
-      - name: Unit tests
+      - name: ${{ matrix.name }}
         working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- test
-
-      - name: Smoke test (bot clears a generated floor and takes the stairs)
-        working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- smoke floor
-
-      - name: Smoke test (three floors in a row)
-        working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- smoke floors3
-
-      - name: Smoke test (co-op, 2 bots)
-        working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- smoke coop
-
-      - name: Smoke test (M0 wave arena)
-        working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- smoke arena
-
-      - name: Smoke test (full 5-floor season with the boss; checks the XP level band)
-        working-directory: game
-        run: ~/godot/godot --headless -s res://tools/dev.gd -- smoke season
+        run: ~/godot/godot --headless -s res://tools/dev.gd -- ${{ matrix.command }}

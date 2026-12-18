@@ -84,6 +84,35 @@ static func restore(build: CharacterBuild, held: Dictionary) -> Dictionary:
 	return left
 
 
+## A holding as save data (the campaign keeps unrecovered corpses across a quit). The gown weapon
+## isn't saved: it's in the player's own record, and restore() bags it when the real weapon comes back.
+static func held_to_dict(held: Dictionary) -> Dictionary:
+	var worn := {}
+	var equipment: Dictionary = held.get("equipment", {})
+	for slot: StringName in equipment:
+		worn[String(slot)] = (equipment[slot] as Item).to_dict()
+	var bag: Array = []
+	for item: Item in held.get("bag", []):
+		bag.append(item.to_dict())
+	return {"equipment": worn, "bag": bag}
+
+
+## The holding held_to_dict saved.
+static func held_from_dict(d: Dictionary) -> Dictionary:
+	var held := {"equipment": {}, "bag": [], "gown": null}
+	var worn: Variant = d.get("equipment", {})
+	if worn is Dictionary:
+		for slot: Variant in worn:
+			if worn[slot] is Dictionary:
+				held.equipment[StringName(str(slot))] = Item.from_dict(worn[slot])
+	var bag: Variant = d.get("bag", [])
+	if bag is Array:
+		for v: Variant in bag:
+			if v is Dictionary:
+				(held.bag as Array).append(Item.from_dict(v))
+	return held
+
+
 ## True when a holding has nothing left in it.
 static func is_empty(held: Dictionary) -> bool:
 	return (held.get("equipment", {}) as Dictionary).is_empty() and (held.get("bag", []) as Array).is_empty()

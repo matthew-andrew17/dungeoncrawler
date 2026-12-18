@@ -1144,6 +1144,17 @@ func _campaign() -> void:
 	_expect(pc.corpse != null and pc.corpse.global_position.distance_to(fell_at) < 1.0 and pc.build.equipment.size() <= worn,
 		"the corpse keeps the gear where the contestant fell")
 	_expect(pc.global_position.distance_to(pod.global_position) < 40.0, "the contestant wakes at the Pod")
+	# A quit before the corpse is reached keeps it: the save holds it, and the map lays it back down.
+	director.write_players()
+	_expect(c.corpses.has(str(pc.player_index)), "an unrecovered corpse goes into the campaign save")
+	var saved_corpse := pc.corpse
+	saved_corpse.queue_free()
+	pc.corpse = null
+	await _frames(2)
+	director.call("_restore_corpses")
+	await _frames(2)
+	_expect(pc.corpse != null and pc.corpse != saved_corpse and pc.corpse.global_position.distance_to(fell_at) < 1.0
+		and not CorpseRules.is_empty((pc.corpse as PlayerCorpse).held), "a saved corpse is laid back where it fell, gear and all")
 	(pc.corpse as PlayerCorpse).recover()
 	await _frames(2)
 	var level := pc.experience.level

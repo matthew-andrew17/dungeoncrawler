@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"soft_shoe"
 display_name = "Soft Shoe"
-description = "A quick, light-footed sidestep with a little flourish. Invulnerable for the flourish; the audience is not invited to clap."
+description = "A quick, light-footed sidestep with a little flourish. Invulnerable for the flourish; nobody is invited to clap."
 tags = PackedStringArray("movement")
 delivery = &"dodge"
 category = &"movement"

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"open_hand"
 display_name = "Open Hand"
-description = "Four quick strikes and a palm to the chest. The first three are for the audience. The fourth is for the wall behind the enemy."
+description = "Four quick strikes and a palm to the chest. The first three are a formality. The fourth is for the wall behind the enemy."
 tags = PackedStringArray("melee", "unarmed", "blunt")
 delivery = &"melee_combo"
 scaling = &"might"

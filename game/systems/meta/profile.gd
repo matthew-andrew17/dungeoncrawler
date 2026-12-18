@@ -803,13 +803,14 @@ static func from_dict(data: Dictionary) -> Profile:
 ## Loads the profile, or migrates the pre-M5 field notes into a new (grandfathered) one, or starts fresh.
 static func load_from(p_path: String = DEFAULT_PATH, legacy_path: String = LEGACY_NOTES_PATH) -> Profile:
 	var profile := Profile.new()
-	var source := p_path if FileAccess.file_exists(p_path) else (legacy_path if legacy_path != "" and FileAccess.file_exists(legacy_path) else "")
+	var source := p_path if SaveFile.exists(p_path) else (legacy_path if legacy_path != "" and FileAccess.file_exists(legacy_path) else "")
 	if source != "":
-		var json := JSON.new()
-		if json.parse(FileAccess.get_file_as_string(source)) == OK and json.data is Dictionary:
-			profile = from_dict(json.data)
+		var data: Variant = SaveFile.read_json(source)
+		if data is Dictionary:
+			profile = from_dict(data)
 		else:
 			push_warning("Profile: %s is unreadable; starting fresh" % source)
+			SaveFile.quarantine(source)
 	profile.path = p_path
 	return profile
 
@@ -832,8 +833,8 @@ static func reset_career() -> Profile:
 ## bindings are left alone.
 static func wipe(p_path: String = DEFAULT_PATH, legacy_path: String = LEGACY_NOTES_PATH, run_path: String = "") -> Profile:
 	for file: String in [p_path, legacy_path]:
-		if file != "" and FileAccess.file_exists(file):
-			DirAccess.remove_absolute(file)
+		if file != "":
+			SaveFile.remove(file)
 	RunState.delete_save(run_path)
 	RunState.current = null
 	var profile := Profile.new()
@@ -903,9 +904,4 @@ func find_part(org: StringName, story_season: int) -> int:
 func save() -> bool:
 	if not persist:
 		return false
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_warning("Profile: can't write %s" % path)
-		return false
-	file.store_string(JSON.stringify(to_dict(), "\t"))
-	return true
+	return SaveFile.write_json(path, to_dict(), "\t")

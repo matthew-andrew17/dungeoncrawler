@@ -36,12 +36,14 @@ func test_save_round_trip() -> void:
 	var c := _campaign()
 	c.activate_pod(&"test_grounds", Vector2i(5, 6))
 	c.run.player(0).gold = 321
+	c.corpses = {"0": {"map": "test_grounds", "x": 12.0, "y": 34.0, "held": {"equipment": {}, "bag": []}}}
 	assert_true(c.save(PATH))
 	var back := CampaignState.load_from(PATH)
 	assert_true(back != null)
 	assert_eq(back.map_id, c.map_id)
 	assert_eq(back.pod_cell(&"test_grounds"), Vector2i(5, 6))
 	assert_eq(int(back.run.player(0).gold), 321)
+	assert_eq(str(back.corpses["0"].map), "test_grounds", "an unrecovered corpse survives a quit")
 	assert_false(back.run.persist)
 	CampaignState.delete_save(PATH)
 	assert_false(CampaignState.has_save(PATH))
