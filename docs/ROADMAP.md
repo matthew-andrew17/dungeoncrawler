@@ -978,7 +978,7 @@ Done. See the detailed plan above. Original scope:
   `campaign` smoke had been failing since the 2026-12-15 difficulty bump and now runs with `--god`); crash-safe
   saves (`SaveFile`) with a `migrate` step on run and campaign saves; unrecovered campaign corpses are saved;
   no show-runner barks in the campaign; less show talk in Velocorp S2 and item text; the Bureau becomes a
-  quest-led show (outline in [seasons/bureau_s1.md](seasons/bureau_s1.md)). Still open from the review: campaign
+  quest-led show (Mavis Penhallow and the Foreman, quest steps on floors 1-4; [seasons/bureau_s1.md](seasons/bureau_s1.md)). Still open from the review: campaign
   ticket kinds beyond `kill` (with the Act 1 maps), splitting the largest scripts, per-floor statics before M9,
   concept art out of git.
 - 2–4 local players (drop in/out), shared camera with leash, per-player HUD panels.

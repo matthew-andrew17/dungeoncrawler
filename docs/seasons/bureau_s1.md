@@ -1,6 +1,6 @@
 # Season outline: The Bureau Season 1, *The Annual Inspection* (5 floors, quest pass)
 
-Status: **proposal, 2026-12-18, waiting for Matt's approval.** Matt (2026-12-18): "make bureau a slow show
+Status: **approved 2026-12-18 ("Build as outlined") and built.** The Foreman wears the existing NPC outfit for now. Matt (2026-12-18): "make bureau a slow show
 around quests." The season is built, but it was written before quests existed, with one report per floor.
 This outline adds quests in the QUEST_PLAN shape and keeps the plot, props, dialogue and bosses as they are.
 Process: [../STORY_ARC_PLAN.md](../STORY_ARC_PLAN.md) Part 1. No JSON changes until approved.

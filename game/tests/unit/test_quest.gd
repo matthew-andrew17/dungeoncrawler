@@ -42,9 +42,17 @@ func test_validator_catches_broken_steps() -> void:
 
 
 func test_hollowmere_floors_place_every_step_reachably() -> void:
-	var org := GameContent.org(&"gravemark")
+	_check_placement(&"gravemark", [1, 2])
+
+
+func test_bureau_floors_place_every_step_reachably() -> void:
+	_check_placement(&"bureau", [1])
+
+
+func _check_placement(org_id: StringName, seasons: Array) -> void:
+	var org := GameContent.org(org_id)
 	var locked := 0
-	for season in [1, 2]:
+	for season: int in seasons:
 		var story := StoryBook.load_for(org.id, season)
 		for depth in range(1, story.floors(org) + 1):
 			var steps := story.steps(depth)
@@ -55,7 +63,7 @@ func test_hollowmere_floors_place_every_step_reachably() -> void:
 				gen.boss_floor = story.is_boss_floor(org, depth)
 				gen.quest_steps = steps
 				var plan := gen.generate(depth, 500 + s)
-				var where := "season %d depth %d seed %d" % [season, depth, 500 + s]
+				var where := "%s season %d depth %d seed %d" % [org_id, season, depth, 500 + s]
 				assert_true(plan.validate().is_empty(), "%s: %s" % [where, plan.validate()])
 				for st: Dictionary in steps:
 					assert_true(plan.quest_cells.has(str(st.id)), "%s: step %s placed" % [where, st.id])
@@ -65,7 +73,7 @@ func test_hollowmere_floors_place_every_step_reachably() -> void:
 						assert_true(int(room_pack.room) != int(l.room), "%s: nobody waits inside the locked room" % where)
 				var again := gen.generate(depth, 500 + s)
 				assert_eq(again.fingerprint(), plan.fingerprint(), "%s: deterministic" % where)
-	assert_true(locked > 0, "some floor locks Edmund's study")
+	assert_true(locked > 0, "%s: some floor locks its vault" % org_id)
 
 
 func test_quests_dont_move_floors_without_them() -> void:

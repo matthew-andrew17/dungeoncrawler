@@ -27,10 +27,22 @@
 					"line": "Has kept the dungeon's records for three hundred years. Has never lost a form and never let a floor fail inspection. The two are related."
 				},
 				{
+					"name": "Mavis Penhallow",
+					"role": "Junior Archivist",
+					"line": "The Clerk's assistant for forty-one years, still on probation. Knows where everything in the Archive is, because she filed it.",
+					"look": "intern"
+				},
+				{
 					"name": "The Great File",
 					"role": "Guards the Clerk's desk",
 					"sprite": "the_great_file",
 					"line": "Every form the Archive ever passed, folded into one enormous clerk-shaped objection. Stands between you and the desk."
+				},
+				{
+					"name": "The Foreman",
+					"role": "Site foreman, 1712",
+					"line": "Started the Condemned Wing in 1712 and is two weeks from finishing it. Has been for three hundred years.",
+					"look": "facilities"
 				},
 				{
 					"name": "The System AI",
@@ -68,6 +80,10 @@
 					"text": "Did you countersign? In ink? Good. I'd like to go home now. My lunch has gone off."
 				},
 				{
+					"speaker": "Mavis Penhallow",
+					"text": "I've been promoted. Off probation, after forty-one years. My first job is closing the Archive. I've never been happier."
+				},
+				{
 					"speaker": "The System AI",
 					"text": "The dungeon has failed its safety inspection. It will remain open. Only the paperwork has changed, which is the only thing that ever does."
 				}
@@ -76,7 +92,7 @@
 				{
 					"title": "Form 7B",
 					"set": "archive",
-					"objective": "Enter the Archive with Harold's spare clipboard and find his last filed report.",
+					"objective": "Get Harold's visitor's pass from the front desk's returns, get into the Reading Room and find his last report.",
 					"intro": "For the record: Acting Inspector, you are deputised, insured and liable. Harold's forms stopped in the Archive. Find his last report.",
 					"dialogue": [
 						{
@@ -112,12 +128,128 @@
 							"text": "Look at the margin. 'This is not my handwriting.' Somebody filed this for him. I need to sit down. I won't, but I need to."
 						}
 					],
-					"cliffhanger": "His next form was filed too, but not by Harold. The handwriting is three hundred years old."
+					"cliffhanger": "His next form was filed too, but not by Harold. The handwriting is three hundred years old.",
+					"npc": {
+						"label": "Mavis Penhallow",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Mavis Penhallow",
+								"text": "Front desk. Readers need a pass, and a pass needs the Clerk's stamp, and the Clerk is... not to be disturbed."
+							},
+							{
+								"speaker": "The System AI",
+								"text": "Junior Archivist, probationary, year forty-one. Her review is pending. Everything here is pending."
+							}
+						],
+						"after": {
+							"pass": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "That's Harold's pass. He always handed it back. He didn't, this time. That isn't like him at all."
+								}
+							],
+							"report": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "If it isn't his handwriting, then whose... No. I'm sure it's nothing. Please don't tell the Clerk I said that."
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "mavis",
+							"kind": "talk",
+							"label": "Ask Mavis for a reader's pass",
+							"dialogue": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "I can't issue a pass without the Clerk's stamp. But Harold left his visitor's pass in the returns trolley. Somewhere."
+								},
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "The trolley goes round the far stacks on its own. Nobody pushes it. Please don't ask who does."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The returns trolley is self-propelled. It was approved in 1712. It has never been inspected."
+								}
+							]
+						},
+						{
+							"id": "pass",
+							"kind": "find",
+							"label": "Find Harold's visitor's pass",
+							"item": "Visitor's Pass: H. Bligh",
+							"look": "note",
+							"at": "far",
+							"requires": [
+								"mavis"
+							],
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "Harold's pass. Laminated, initialled, signed out at nine. Never signed back in. For the record, my blood is running cold."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "An unreturned pass. I have fined him. He will pay when he is found, or posthumously."
+								}
+							]
+						},
+						{
+							"id": "gate",
+							"kind": "use",
+							"label": "Show the pass at the gate",
+							"verb": "Show Harold's pass",
+							"look": "gate",
+							"lock": true,
+							"at": "vault",
+							"requires": [
+								"pass"
+							],
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Pass accepted. Reader: H. Bligh. You are not H. Bligh. The gate does not check. Nothing here checks."
+								}
+							]
+						},
+						{
+							"id": "report",
+							"kind": "read",
+							"label": "Find Harold's last report",
+							"at": "vault",
+							"requires": [
+								"gate"
+							]
+						},
+						{
+							"id": "lunch",
+							"kind": "find",
+							"label": "Find Harold's packed lunch",
+							"item": "Packed Lunch (Untouched)",
+							"look": "note",
+							"at": "combat",
+							"main": false,
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "His packed lunch. Cheese and pickle, crusts off, still in the wrapper. Harold never skips lunch. Never."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The sandwich has been filed under Perishable. It will be inspected in 2340."
+								}
+							]
+						}
+					]
 				},
 				{
 					"title": "Pre-Approved",
 					"set": "archive",
-					"objective": "Search the Archive stacks for the forms filed after Harold's.",
+					"objective": "Find the index card for 'Inspections, future', crank open the rolling stacks and find what was filed after Harold.",
 					"intro": "Harold's next form was filed in a hand three hundred years old. Search the stacks for what came after it.",
 					"dialogue": [
 						{
@@ -153,12 +285,109 @@
 							"text": "Every one is signed by the Clerk of Records. And Harold's last note is pinned to the stack: 'Going to ask the Clerk.'"
 						}
 					],
-					"cliffhanger": "Every form is signed by the Clerk of Records. Harold's last note: 'Going to ask the Clerk.'"
+					"cliffhanger": "Every form is signed by the Clerk of Records. Harold's last note: 'Going to ask the Clerk.'",
+					"npc": {
+						"label": "Mavis Penhallow",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Mavis Penhallow",
+								"text": "Future inspections? There's no such section. There's an index card for it, though. Somewhere it shouldn't be."
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The Archive's catalogue is complete and correct. I approved it in advance. Like everything."
+							}
+						],
+						"after": {
+							"card": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "Stack 9-F. The crank's stiff. Nobody's opened that aisle since... well. Since Tuesday."
+								}
+							],
+							"confess": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "I'm sorry. I'll fetch my coat. I'm not allowed a coat. I'll fetch my cardigan."
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "card",
+							"kind": "find",
+							"label": "Find the misfiled index card",
+							"item": "Index Card: Inspections, future",
+							"look": "note",
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "Filed under F, for 'Fire, also present'. Somebody wanted this card found by nobody. It says Stack 9-F."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The card is misfiled. The misfiling is correctly filed. I see no problem."
+								}
+							]
+						},
+						{
+							"id": "crank",
+							"kind": "use",
+							"label": "Open the rolling stacks",
+							"verb": "Turn the crank",
+							"look": "lock",
+							"lock": true,
+							"at": "vault",
+							"requires": [
+								"card"
+							],
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "The stacks are moving. Please keep your arms, legs and opinions out of the aisle."
+								}
+							]
+						},
+						{
+							"id": "future",
+							"kind": "read",
+							"label": "Find what was filed next",
+							"at": "vault",
+							"requires": [
+								"crank"
+							]
+						},
+						{
+							"id": "confess",
+							"kind": "talk",
+							"label": "Show Mavis the future form",
+							"requires": [
+								"future"
+							],
+							"dialogue": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "Every Tuesday the Clerk gives me a stack of next year's forms and a stamp. PASSED, PASSED, PASSED. I thought it was filing."
+								},
+								{
+									"speaker": "Prudence Vellum",
+									"text": "For the record, Mavis, it is fraud. Beautifully kept fraud. I've never seen tidier fraud."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "I was also pre-approved, in 1712. I have never been inspected. I found the experience relaxing."
+								}
+							]
+						}
+					]
 				},
 				{
 					"title": "The Clerk's Desk",
 					"set": "archive",
-					"objective": "Reach the Clerk of Records' desk at the bottom of the Archive and find Harold's file.",
+					"objective": "Take a number, get the Now Serving board to call the Clerk's lift, and find Harold's file at the desk.",
 					"intro": "Harold went to ask the Clerk. The Clerk's desk is at the bottom of the Archive, and something enormous is guarding it.",
 					"dialogue": [
 						{
@@ -208,12 +437,109 @@
 							"speaker": "The System AI",
 							"text": "The door is not on any plan. It is load-bearing. Please do not open it. I see that you have opened it."
 						}
+					],
+					"npc": {
+						"label": "Mavis Penhallow",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Mavis Penhallow",
+								"text": "The Clerk only sees people with a number. The numbers come off a roll by the stacks. They're all 1712."
+							},
+							{
+								"speaker": "The System AI",
+								"text": "Please take a number. Your number is 1712. All numbers are 1712. Waiting time: indefinite."
+							}
+						],
+						"after": {
+							"file": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "Filed. They filed Harold. Under P for Pending. That's my handwriting on the label. He made me."
+								}
+							],
+							"complaint": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "My complaint's in the tray. First one in forty-one years. I feel sick. I feel wonderful."
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "ticket",
+							"kind": "find",
+							"label": "Take a number",
+							"item": "Ticket No. 1712",
+							"look": "note",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "Ticket number 1712. For the record, so is the next one, and the one after that."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Now serving: 1712. Still serving: 1712. It has been a long morning."
+								}
+							]
+						},
+						{
+							"id": "board",
+							"kind": "use",
+							"label": "Hand in your ticket",
+							"verb": "Hand in the ticket",
+							"look": "lift",
+							"at": "near:ticket",
+							"requires": [
+								"ticket"
+							],
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Number 1712, please proceed to the desk. The desk is guarded. The guard is made of forms. Proceed anyway."
+								}
+							]
+						},
+						{
+							"id": "file",
+							"kind": "read",
+							"label": "Find Harold's file at the desk",
+							"at": "combat",
+							"requires": [
+								"board"
+							]
+						},
+						{
+							"id": "complaint",
+							"kind": "talk",
+							"label": "Help Mavis file a complaint",
+							"main": false,
+							"requires": [
+								"file"
+							],
+							"dialogue": [
+								{
+									"speaker": "Mavis Penhallow",
+									"text": "Form 12, Complaint Against a Superior. I've filed ten thousand. I've never filled one in. Is it 'Clerk' with a capital C?"
+								},
+								{
+									"speaker": "Prudence Vellum",
+									"text": "Capital C, block letters, and press hard. It goes through three copies."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Complaint received. It has been placed in the Clerk's in-tray, which nobody has emptied since 1712."
+								}
+							]
+						}
 					]
 				},
 				{
 					"title": "Not On Any Map",
 					"set": "condemned_wing",
-					"objective": "Go through the door behind the Clerk's desk and find the wing's building permit.",
+					"objective": "Find the site foreman, get his delivery note signed off, get into the site office and find the wing's building permit.",
 					"intro": "Behind the Clerk's desk: a building site from 1712 that was never signed off. Find out what it is.",
 					"dialogue": [
 						{
@@ -249,7 +575,105 @@
 							"text": "And the hazard list says 'everything'. The Clerk filed every danger in the dungeon here so the rest could pass. Harold worked it out."
 						}
 					],
-					"cliffhanger": "Harold is on Shelf 9, at the far end. The Clerk has gone to file him permanently."
+					"cliffhanger": "Harold is on Shelf 9, at the far end. The Clerk has gone to file him permanently.",
+					"npc": {
+						"label": "The Foreman",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "The Foreman",
+								"text": "Morning! Inspector, is it? We're nearly there. Two more weeks, tops. Mind the hole. And that hole."
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The Foreman's estimate has been 'two weeks' since 1712. It is the most consistent thing in the dungeon."
+							}
+						],
+						"after": {
+							"note": [
+								{
+									"speaker": "The Foreman",
+									"text": "My delivery note! The bricks came in 1713. Nobody signed for them, so I couldn't use them. Rules are rules."
+								}
+							],
+							"permit": [
+								{
+									"speaker": "The Foreman",
+									"text": "Failed? The whole wing? Well. At least it's finished being pending. Fancy a tea? Kettle's been on since 1712."
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "foreman",
+							"kind": "talk",
+							"label": "Ask the Foreman for the permit",
+							"dialogue": [
+								{
+									"speaker": "The Foreman",
+									"text": "The permit's in the site office. I'll show anyone who signs for my delivery. Bricks. Arrived 1713. Still waiting."
+								},
+								{
+									"speaker": "The Foreman",
+									"text": "The delivery note's out on the scaffold somewhere. Wind took it. In 1714."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The Foreman cannot build without bricks, and cannot use the bricks without a signature. This is called a system."
+								}
+							]
+						},
+						{
+							"id": "note",
+							"kind": "find",
+							"label": "Find the delivery note",
+							"item": "Delivery Note: Bricks (1713)",
+							"look": "note",
+							"at": "far",
+							"requires": [
+								"foreman"
+							],
+							"trail": true,
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "The delivery note. 'Bricks, ten thousand. Received: ____.' Three hundred years of nobody signing. I'll sign it. In ink."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "A signature. On a delivery. In this wing. The building does not know how to feel."
+								}
+							]
+						},
+						{
+							"id": "office",
+							"kind": "use",
+							"label": "Hand in the signed note",
+							"verb": "Hand in the signed note",
+							"look": "lock",
+							"lock": true,
+							"at": "vault",
+							"requires": [
+								"note"
+							],
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "Delivery signed for. The site office is open. It contains one permit, one kettle and three centuries of dust."
+								}
+							]
+						},
+						{
+							"id": "permit",
+							"kind": "read",
+							"label": "Find the building permit",
+							"at": "vault",
+							"requires": [
+								"office"
+							]
+						}
+					]
 				},
 				{
 					"title": "Shelf 9",
