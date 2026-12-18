@@ -25,7 +25,7 @@ with ranks, level-up cards, items with affixes, inventory) and M4 (the show: Gra
 hype meter and finisher, data-driven barks with an ON AIR show-runner banner, loot boxes, two patrons, pack leaders,
 morale/fear, the ghoul-raising Generator, the Trash Panda ally, M4 achievements) and M5 (meta: Profile save with
 Residuals/Fame/unlocks in `systems/meta`, The Lot space-deck hub, retirement, Help Wanted staffing of the Merch Store and Craft Services, the Network Door, the Tavern (Holding Pen: idle retirees, a hired barman, one Residuals dish a season); retirees also open in-run class Guild Halls) are
-done, with seven M3 and five M4 playtest passes (see the ROADMAP). M6 (vertical slice) was closed on 2026-12-08 with audio, an Act 1 special floor and the external playtest deferred; the title key art and logo landed just after. Next: M7 (local co-op).
+done, with seven M3 and five M4 playtest passes (see the ROADMAP). M6 (vertical slice) was closed on 2026-12-08 with audio, an Act 1 special floor and the external playtest deferred; the title key art and logo landed just after. M7 (local co-op: downed/revive, party scaling of enemy health and pack sizes in `PartyScaling`, instanced loot, an unpaused co-op shop, per-controller menus, co-op hype and retirement) was closed on 2026-12-18. Next: M8 (content).
 
 ## 2. Commands
 Godot 4.7.2 standard build (not .NET). On this dev machine it lives at
@@ -226,6 +226,10 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
   the window's top off-screen. Picker cards carry painted emblems (`ui/card_art.gd`, keyed by skill
   delivery / item family / class id via the card dict's `icon`); item bases have a `class_affinity`
   tag that smart loot, loot boxes and the shop's gear stock lean toward for that class.
+- **Menus belong to one contestant** (M7, `ui/menu_owner.gd`): a menu opened for a player swallows other players'
+  keys and pad events in `_input` (`MenuOwner.swallow_foreign_input`) so they can't move its focus. A new
+  per-player menu needs that one line; anything that must still hear another pad while it's open has to take
+  it from `MenuOwner` (card pickers get `take_forwarded`).
 - **Card pickers** (`CardPicker`) pause the tree only with one player (the level-up picker sets `slow_time` and
   runs the game at 15% through `GameFeel.set_slow_motion` instead); they always lock that player's input
   (`PlayerInput.menu_lock`). Queue them; the Casting Call opens one player at a time.

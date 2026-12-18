@@ -11,7 +11,8 @@ extends Resource
 ## Moments a patron can react to (PatronWatcher emits them; validate() checks likes/dislikes).
 const TAGS: Array[StringName] = [&"kill_physical", &"kill_fire", &"kill_frost", &"kill_blast", &"kill_poison",
 	&"crit_kill", &"ambush", &"trap_kill", &"leader_kill", &"flee_kill", &"ghoul_kill", &"low_hp_kill",
-	&"potion", &"green_room", &"finisher", &"bailout", &"secret", &"boss_kill", &"item_bought", &"sneak_kill", &"guild_training"]
+	&"potion", &"green_room", &"finisher", &"bailout", &"secret", &"boss_kill", &"item_bought", &"sneak_kill", &"guild_training",
+	&"assist", &"tag_team", &"rescue"]
 
 @export var id: StringName = &""
 @export var display_name: String = ""

@@ -32,6 +32,9 @@ var _stick_held := false
 var saves_profile := true
 
 
+## Co-op (M7): the contestant who opened it (null: anyone); other players' pads and keys can't steer it.
+var owner_input: PlayerInput = null
+
 func setup(p_title: String, p_blurb: String, p_accent: Color, p_rows: Callable, p_header: Callable) -> LotMenu:
 	title = p_title
 	blurb = p_blurb
@@ -166,6 +169,8 @@ func _set_detail(text: String) -> void:
 ## Left / right on a row with a `step` (Show, Species) cycles it. Runs in _input because the GUI's own
 ## focus navigation would otherwise eat ui_left / ui_right and jump to some other row.
 func _input(event: InputEvent) -> void:
+	if MenuOwner.swallow_foreign_input(self, owner_input, event):
+		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus == null or focus.get_parent() != _rows:
 		return

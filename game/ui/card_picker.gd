@@ -311,17 +311,24 @@ func uses_pad() -> bool:
 	return Keybinds.pad_prompts_for(input)
 
 
+## Only this picker's player's controls (MenuOwner; player 1 on any device leaves teammates' pads alone).
+## A pad player's picker ignores the mouse (it had before M7).
 func _accepts(event: InputEvent) -> bool:
 	if not is_instance_valid(player) or player.input == null:
 		return true
 	match player.input.source:
-		PlayerInput.Source.KEYBOARD_MOUSE:
-			return event is InputEventKey or event is InputEventMouse
-		PlayerInput.Source.GAMEPAD:
-			return event is InputEventJoypadButton and event.device == player.input.device
 		PlayerInput.Source.BOT:
 			return false
-	return true
+		PlayerInput.Source.GAMEPAD:
+			if event is InputEventMouse:
+				return false
+	return MenuOwner.accepts_input(get_tree(), player.input, event)
+
+
+## An event another contestant's menu swallowed in _input before it reached us (MenuOwner).
+func take_forwarded(event: InputEvent) -> void:
+	if is_inside_tree() and _accepts(event):
+		_unhandled_input(event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
