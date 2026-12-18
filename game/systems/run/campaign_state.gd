@@ -95,8 +95,18 @@ func to_dict() -> Dictionary:
 		"run": run.to_dict()}
 
 
-static func from_dict(d: Dictionary) -> CampaignState:
-	if int(d.get("version", 0)) != VERSION or not d.get("run") is Dictionary:
+## Brings an older save up to VERSION, or returns {} for one this build can't read (a newer one).
+## When the format changes: bump VERSION and add a step here, so players keep their campaign.
+static func migrate(d: Dictionary) -> Dictionary:
+	var version := int(d.get("version", 0))
+	if version < 1 or version > VERSION:
+		return {}
+	return d
+
+
+static func from_dict(data: Dictionary) -> CampaignState:
+	var d := migrate(data)
+	if d.is_empty() or not d.get("run") is Dictionary:
 		return null
 	var c := CampaignState.new()
 	c.run = RunState.from_dict(d.run)
@@ -114,26 +124,24 @@ static func from_dict(d: Dictionary) -> CampaignState:
 
 
 func save(path: String = "") -> bool:
-	var f := FileAccess.open(path if path != "" else save_path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(to_dict()))
-	return true
+	return SaveFile.write_json(path if path != "" else save_path, to_dict())
 
 
 static func has_save(path: String = "") -> bool:
-	return FileAccess.file_exists(path if path != "" else save_path)
+	return SaveFile.exists(path if path != "" else save_path)
 
 
 static func load_from(path: String = "") -> CampaignState:
 	var p := path if path != "" else save_path
-	if not FileAccess.file_exists(p):
+	if not SaveFile.exists(p):
 		return null
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
-	return from_dict(parsed) if parsed is Dictionary else null
+	var parsed: Variant = SaveFile.read_json(p)
+	var state: CampaignState = from_dict(parsed) if parsed is Dictionary else null
+	if state == null:
+		SaveFile.quarantine(p)
+	return state
 
 
 static func delete_save(path: String = "") -> void:
 	var p := path if path != "" else save_path
-	if FileAccess.file_exists(p):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveFile.remove(p)
