@@ -24,6 +24,8 @@ const GAINS := {
 	&"kill": 2.4, &"low_hp_kill": 4.0, &"crit_kill": 1.6, &"ambush": 4.0, &"trap_kill": 4.0, &"sneak_kill": 2.4,
 	&"leader_kill": 6.5, &"flee_kill": 1.6, &"ghoul_kill": 0.4, &"close_dodge": 1.6, &"boss_hit": 0.4,
 	&"hit": 0.24, &"super_effective": 0.8, &"secret": 5.0, &"story": 6.5, &"revive": 6.0, &"boss_kill": 40.0,
+	# Co-op (M7): helping a teammate's kill, landing one a teammate helped with, saving a teammate.
+	&"assist": 2.0, &"tag_team": 1.6, &"rescue": 4.0,
 }
 ## Finishers air from this floor of a season on (the pilot doesn't get one): a full meter on floor 1
 ## holds until then. Runs without floors (the arena) have no gate. Playtest 2026-12-07.

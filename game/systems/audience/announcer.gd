@@ -41,6 +41,8 @@ func _ready() -> void:
 		if (p as PlayerCharacter) and (p as PlayerCharacter).bailouts < 0:
 			_system("respawn"))
 	EventBus.bailout_used.connect(func(_p: Node) -> void: _system("bailout"))
+	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: _system("revive"))
+	EventBus.teammate_rescued.connect(func(_p: Node, _m: Node) -> void: _system("rescue"))
 	EventBus.player_leveled.connect(func(_p: Node, _level: int) -> void: _system("level"))
 	EventBus.boss_phase_changed.connect(func(_b: Node, phase: int) -> void:
 		if phase == 2:

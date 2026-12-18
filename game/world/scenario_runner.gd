@@ -514,6 +514,7 @@ func _show() -> void:
 	await _ghouls(pc)
 	await _attack_styles(pc)
 	await _coop_revive(pc)
+	await _coop_shop(pc, director)
 	await _death_restart(director)
 
 
@@ -544,6 +545,36 @@ func _coop_revive(pc: PlayerCharacter) -> void:
 	_expect(pc.is_alive(), "the teammate walks over and revives the downed contestant (downed %.1f s left)" % pc.downed_left)
 	_expect(pc.bailouts == bailouts and pc.global_position.distance_to(spot) < 4.0, "a revive spends no Bailout and keeps you where you fell")
 	_expect(pc.health.current < pc.health.max_health, "a revive stands you up hurt")
+	mate.queue_free()
+	await _frames(2)
+
+
+## Co-op (M7): a contestant's shop answers only to their own pad. Another pad can't move its focus.
+func _coop_shop(pc: PlayerCharacter, director: RunDirector) -> void:
+	var mate := game.call("spawn_player", PlayerInput.Source.GAMEPAD, 1) as PlayerCharacter
+	await _frames(3)
+	if mate == null:
+		_expect(false, "a pad contestant joins")
+		return
+	mate.global_position = pc.global_position + Vector2(40, 0)
+	var shop := ShopMenu.new().setup(mate, director)
+	game.add_child(shop)
+	await _frames(4)
+	_expect(not get_tree().paused and mate.input.menu_lock, "the co-op shop holds only the shopper")
+	var start := get_viewport().gui_get_focus_owner()
+	_pad_press(JOY_BUTTON_DPAD_DOWN, 0)
+	await _frames(2)
+	_expect(start != null and get_viewport().gui_get_focus_owner() == start, "another contestant's pad can't steer the shop")
+	_pad_press(JOY_BUTTON_DPAD_DOWN, 1)
+	await _frames(2)
+	_expect(get_viewport().gui_get_focus_owner() != start, "the shopper's own pad moves the selection")
+	_pad_press(JOY_BUTTON_START, 0)
+	await _frames(2)
+	_expect(is_instance_valid(shop) and shop.is_inside_tree(), "another pad's START doesn't close it")
+	_pad_press(JOY_BUTTON_START, 1)
+	await _frames(3)
+	_expect(not is_instance_valid(shop) or not shop.is_inside_tree(), "the shopper's START closes it")
+	_expect(not mate.input.menu_lock, "closing frees the shopper's controls")
 	mate.queue_free()
 	await _frames(2)
 
@@ -1504,6 +1535,9 @@ func _lot() -> void:
 	_expect(p.preorder.is_empty() and p.loadout.is_empty(), "the pre-order and kit are used up")
 	var before := p.residuals
 	var director := game.get("director") as RunDirector
+	# Co-op retirement (M7): a second contestant on pad 1 signs their own paperwork after player 1.
+	var mate := game.call("spawn_player", PlayerInput.Source.GAMEPAD, 1) as PlayerCharacter
+	await _frames(2)
 	director.end_run(true)
 	await _frames(5)
 	_expect(p.residuals > before and p.seasons == 1, "a won season pays Residuals (spent %d, now %d)" % [spent, p.residuals])
@@ -1545,6 +1579,16 @@ func _lot() -> void:
 	Keybinds.last_input_pad = was_pad
 	_expect(not retiree.is_empty() and p.retirees.size() == 5, "Retire adds an NPC")
 	_expect(rolled != "", "the naming dialog suggests a stage name")
+	_expect(mate != null and summary.can_retire() and summary.signing() == 1, "then player 2's paperwork opens")
+	Keybinds.last_input_pad = true
+	await _frames(2)
+	_pad_press(JOY_BUTTON_A, 0)
+	await _frames(2)
+	_expect(p.retirees.size() == 5, "player 1's pad can't sign for player 2")
+	_pad_press(JOY_BUTTON_A, 1)
+	await _frames(2)
+	Keybinds.last_input_pad = was_pad
+	_expect(p.retirees.size() == 6 and summary.retired_all.size() == 2, "player 2 signs on their own pad: both retire")
 	_expect(not summary.can_retire(), "a contestant retires once")
 	game.go_to_lot()
 	hub = null
@@ -1555,7 +1599,7 @@ func _lot() -> void:
 		hub = get_tree().get_first_node_in_group("lot_hub") as LotHub
 	_expect(hub != null, "the summary goes back to The Lot")
 	await _frames(10)
-	_expect(get_tree().get_nodes_in_group("lot_retirees").size() == 5, "every retiree stands in The Lot")
+	_expect(get_tree().get_nodes_in_group("lot_retirees").size() == 6, "every retiree stands in The Lot")
 	_expect(get_tree().get_nodes_in_group("lot_kiosks").size() >= 10, "the buildings are up (tour, stage, accounts, fame, two facilities and their Help Wanted signs, the prop plot, the Network Door)")
 	_expect(get_tree().get_nodes_in_group("lot_props").size() >= 20, "the deck is furnished")
 	_expect(get_tree().get_nodes_in_group("lot_signposts").size() == LotLayout.DISTRICTS.size() + 1, "every district has a signpost (and the back room its STAFF ONLY sign)")
@@ -1585,9 +1629,10 @@ func _fail(what: String) -> void:
 
 
 ## A real gamepad button press and release through the viewport (GUI focus sees it like a pad would).
-func _pad_press(button: JoyButton) -> void:
+func _pad_press(button: JoyButton, device: int = 0) -> void:
 	for down in [true, false]:
 		var ev := InputEventJoypadButton.new()
+		ev.device = device
 		ev.button_index = button
 		ev.pressed = down
 		get_viewport().push_input(ev)

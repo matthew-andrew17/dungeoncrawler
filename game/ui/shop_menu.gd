@@ -451,6 +451,12 @@ static func _tag_list(table: Dictionary) -> String:
 
 # --- Input and widgets ---
 
+## Co-op (M7): only the shopper's pad or keyboard steers the Concierge (MenuOwner).
+func _input(event: InputEvent) -> void:
+	if is_instance_valid(player):
+		MenuOwner.swallow_foreign_input(self, player.input, event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton

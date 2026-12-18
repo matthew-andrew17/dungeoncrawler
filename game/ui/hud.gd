@@ -478,14 +478,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().get_first_node_in_group("modal_prompt") != null:
 		return
 	if not get_tree().paused and Keybinds.matches(&"character", event) and not _pause_menu.is_capturing():
+		_pause_menu.opened_by(event)
 		_pause_menu.open_character()
 		get_tree().paused = true
 		return
 	if not get_tree().paused and Keybinds.matches(&"guide", event) and not _pause_menu.is_capturing():
+		_pause_menu.opened_by(event)
 		open_pause_page("guide")
 		return
 	match key.keycode:
 		KEY_ESCAPE:
+			if not get_tree().paused:
+				_pause_menu.opened_by(event)
 			get_tree().paused = not get_tree().paused
 		KEY_R:
 			if _cleared and not get_tree().paused:
@@ -507,16 +511,19 @@ func _pad_input(pad: InputEventJoypadButton) -> void:
 		elif scene.has_method("owns_device") and not scene.owns_device(pad.device):
 			scene.join_gamepad(pad.device)
 		else:
+			_pause_menu.opened_by(pad)
 			get_tree().paused = true
 		return
 	if get_tree().paused:
 		return
 	if Keybinds.matches(&"character", pad):
 		get_viewport().set_input_as_handled()
+		_pause_menu.opened_by(pad)
 		_pause_menu.open_character()
 		get_tree().paused = true
 	elif Keybinds.matches(&"guide", pad):
 		get_viewport().set_input_as_handled()
+		_pause_menu.opened_by(pad)
 		open_pause_page("guide")
 
 

@@ -10,6 +10,8 @@ signal player_died(player: Node)
 signal player_respawned(player: Node)
 ## Co-op (M7): a downed contestant was stood back up by a teammate where they fell (no Bailout spent).
 signal player_revived(player: Node, by: Node)
+## Co-op (M7): a contestant killed an enemy that was after a teammate low on health (ShowTracker).
+signal teammate_rescued(player: Node, mate: Node)
 ## Corpse runs (CorpseRules): a contestant died and left a corpse holding their gear; later picked it up.
 signal player_corpse_left(player: Node, corpse: Node)
 signal player_corpse_recovered(player: Node)
