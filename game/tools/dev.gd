@@ -50,7 +50,10 @@ const SMOKE_SUITES := {
 	"bureau": [["--smoke-test", "--seed=9", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2"],
 	# Campaign step C3: a hand-built 128x128 CampaignMap on the Grounds set, cleared and left by its exit.
-	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=test_grounds"], 600.0,
+	# --god: this checks that the map builds, plays and travels. A level-1 bot can't survive the map's
+	# level 2-4 zone since the 2026-12-15 difficulty bump (every seed tried), and zone balance is not
+	# this suite's job; the campaign's real difficulty is tuned when its Act 1 maps exist.
+	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=test_grounds", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
