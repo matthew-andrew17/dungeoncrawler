@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"bludgeon"
 display_name = "Bludgeon"
-description = "Hit it with the heavy bit until it stops being a problem. Slow, wide, and extremely satisfying for the audience."
+description = "Hit it with the heavy bit until it stops being a problem. Slow, wide, and extremely satisfying for everyone not standing in front of it."
 tags = PackedStringArray("melee", "blunt")
 delivery = &"melee_combo"
 scaling = &"might"
