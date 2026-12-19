@@ -102,7 +102,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 			continue
 		match prop.kind:
 			&"trap":
-				decals.add_child(SpikeTrap.new().setup(map.cell_to_world(prop.cell)))
+				decals.add_child(SpikeTrap.new().setup(map.cell_to_world(prop.cell), biome.trap_style if biome else TrapStyles.DEFAULT))
 			&"crate", &"chest", &"desk", &"plant", &"cooler", &"copier":
 				world.add_child(Breakable.new().setup(prop.kind, prop.cell, map, world, prop_skin(biome, prop)))
 	if story and plan.story_cell.x >= 0 and not broken.has(STORY_KEY):

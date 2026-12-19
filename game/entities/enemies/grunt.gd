@@ -35,6 +35,13 @@ const FLURRY_SHARE := 0.55
 const FLURRY_DAMAGE := 0.6
 const FLURRY_SPEED := 0.6
 const RISE_TIME := 0.3
+## The statue game (EnemyDefinition.freeze_in_light, the Topiary Hound): while the target is facing it, a
+## hound circles out to its side and back instead of walking into the stare (they surround you); once
+## the target looks away it rushes in this much faster. Playtest 2026-12-16: freezing alone left them
+## harmless unless they already had you surrounded.
+const STALK_ANGLE := 1.9
+const STALK_DISTANCE := 46.0
+const STALK_RUSH := 1.4
 
 var _lunge_dir := Vector2.RIGHT
 ## Double lunge: which half we're in (0, 1).
@@ -65,7 +72,27 @@ func _chase(delta: float) -> Vector2:
 			and map.has_line_of_sight(global_position, target.global_position, 0.0):
 		_set_ai(AI.TELEGRAPH)
 		return Vector2.ZERO
+	if definition and definition.freeze_in_light > 0.0:
+		return _stalk(delta)
 	return _steer_to(target.global_position, delta)
+
+
+## The statue game's hunt: watched, flank (each hound picks a side by its spawn key, so a pack splits round
+## you); unwatched, rush.
+func _stalk(delta: float) -> Vector2:
+	var pc := target as PlayerCharacter
+	if pc == null:
+		return _steer_to(target.global_position, delta)
+	var to_me := global_position - pc.global_position
+	var watched := to_me.length_squared() <= WATCH_RANGE * WATCH_RANGE and to_me.length_squared() > 1.0 \
+		and pc.facing.normalized().dot(to_me.normalized()) >= WATCH_DOT
+	if not watched:
+		return _steer_to(target.global_position, delta) * STALK_RUSH
+	var side := 1.0 if absi(hash(spawn_key)) % 2 == 0 else -1.0
+	var flank := pc.global_position + pc.facing.normalized().rotated(STALK_ANGLE * side) * STALK_DISTANCE
+	if map and not map.layout.is_walkable(map.world_to_cell(flank)):
+		flank = pc.global_position + pc.facing.normalized().rotated(-STALK_ANGLE * side) * STALK_DISTANCE
+	return _steer_to(flank, delta)
 
 
 func _telegraph_duration() -> float:

@@ -11,8 +11,16 @@ var world: Node2D
 var runs: Array[Array] = []
 ## Where you stand to unlock it (the floor cell in front of a doorway): bots walk here.
 var approach_position := Vector2.ZERO
+var approach_cell := Vector2i.ZERO
 var _body: StaticBody2D
 var _open := false
+
+const WOOD_LEFT := Color("5a3a22")
+const WOOD_RIGHT := Color("472d1a")
+const WOOD_TOP := Color("7a5232")
+const WOOD_SEAM := Color("3a2414")
+const DOOR_DARK := Color("2e1c10")
+const IRON := Color("2a2b30")
 
 
 func setup_lock(p_runs: Array, approach: Vector2i, p_step: Dictionary, p_map: ArenaMap, p_world: Node2D) -> QuestLock:
@@ -24,6 +32,7 @@ func setup_lock(p_runs: Array, approach: Vector2i, p_step: Dictionary, p_map: Ar
 			cells.append(c)
 		runs.append(cells)
 	approach_position = map.cell_to_world(approach)
+	approach_cell = approach
 	var front: Vector2i = all_cells()[0]
 	for c in all_cells():
 		if map.cell_to_world(c).y > map.cell_to_world(front).y:
@@ -120,19 +129,59 @@ func open_cells(with_effects: bool) -> void:
 func _draw() -> void:
 	if _open:
 		return
-	# A stout door with a brass padlock on each locked doorway, drawn up from the cell like a wall face.
+	# Each locked cell is boarded up to the full height of the wall it stands in: an iso block of oak
+	# planks with iron bands (it covers whatever wall art the map draws there), and the doorway's middle
+	# cell carries a door frame and a brass padlock on the face that looks at the approach. Playtest
+	# 2026-12-16: the old flat 14x18 door floated in the gap and read as a glitch.
+	var hx := ArenaTiles.TILE_SIZE.x * 0.5
+	var hy := ArenaTiles.TILE_SIZE.y * 0.5
+	var pulse := 0.6 + 0.4 * sin(_t * 3.0) if is_available() else 1.0
 	for run in runs:
+		var mid: Vector2i = run[run.size() / 2]
 		for c: Vector2i in run:
 			var p := map.cell_to_world(c) - position
-			var h := 18.0
-			draw_rect(Rect2(p + Vector2(-7, -h), Vector2(14, h)), OUTLINE)
-			draw_rect(Rect2(p + Vector2(-6, -h + 1), Vector2(12, h - 1)), Color("5a3a22"))
-			draw_rect(Rect2(p + Vector2(-6, -h + 1), Vector2(12, 2)), Color("7a5232"))
-			draw_rect(Rect2(p + Vector2(-1, -h + 1), Vector2(1, h - 1)), Color("3a2414"))
-		var mid: Vector2i = run[run.size() / 2]
-		var m := map.cell_to_world(mid) - position
-		var pulse := 0.6 + 0.4 * sin(_t * 3.0) if is_available() else 1.0
-		draw_rect(Rect2(m + Vector2(-3, -12), Vector2(6, 5)), OUTLINE)
-		draw_rect(Rect2(m + Vector2(-2, -11), Vector2(4, 3)), Color(BRASS, pulse))
-		draw_rect(Rect2(m + Vector2(-2, -14), Vector2(4, 2)), OUTLINE)
-		draw_rect(Rect2(m + Vector2(-1, -14), Vector2(2, 1)), BRASS)
+			var h := maxf(float(map.wall_art_height(c)), 10.0)
+			var n := p + Vector2(0, -hy)
+			var e := p + Vector2(hx, 0)
+			var s := p + Vector2(0, hy)
+			var w := p + Vector2(-hx, 0)
+			var up := Vector2(0, -h)
+			# Faces: the right one (s-e) looks down-right (+x), the left one (w-s) down-left (+y).
+			draw_colored_polygon(PackedVector2Array([w, s, s + up, w + up]), WOOD_LEFT)
+			draw_colored_polygon(PackedVector2Array([s, e, e + up, s + up]), WOOD_RIGHT)
+			draw_colored_polygon(PackedVector2Array([n + up, e + up, s + up, w + up]), WOOD_TOP)
+			# Plank seams down each face and two iron bands across both.
+			for k in [0.25, 0.5, 0.75]:
+				draw_line(w.lerp(s, k), w.lerp(s, k) + up, WOOD_SEAM, 1.0)
+				draw_line(s.lerp(e, k), s.lerp(e, k) + up, WOOD_SEAM, 1.0)
+			for band in [0.25, 0.75]:
+				draw_polyline(PackedVector2Array([w + up * band, s + up * band, e + up * band]), IRON, 1.0)
+			draw_polyline(PackedVector2Array([w, w + up, n + up, e + up, e, s, w]), OUTLINE, 1.0)
+			draw_line(s, s + up, OUTLINE, 1.0)
+			if c != mid:
+				continue
+			# The door frame and padlock go on the face the approach looks at (top cap if it's behind).
+			var d := approach_cell - c
+			var a := w
+			var b := s
+			if d.x > 0 and absi(d.x) >= absi(d.y):
+				a = s
+				b = e
+			elif not (d.y > 0):
+				var top := p + up
+				_draw_padlock(top, pulse)
+				continue
+			var lo := a.lerp(b, 0.22)
+			var hi := a.lerp(b, 0.78)
+			var door_h := up * 0.82
+			draw_colored_polygon(PackedVector2Array([lo, hi, hi + door_h, lo + door_h]), DOOR_DARK)
+			draw_polyline(PackedVector2Array([lo, lo + door_h, hi + door_h, hi]), BRASS_DARK, 1.0)
+			_draw_padlock(a.lerp(b, 0.5) + up * 0.45, pulse)
+
+
+func _draw_padlock(at: Vector2, pulse: float) -> void:
+	draw_rect(Rect2(at + Vector2(-3, -2), Vector2(6, 5)), OUTLINE)
+	draw_rect(Rect2(at + Vector2(-2, -1), Vector2(4, 3)), Color(BRASS, pulse))
+	draw_rect(Rect2(at + Vector2(-2, -4), Vector2(4, 2)), OUTLINE)
+	draw_rect(Rect2(at + Vector2(-1, -4), Vector2(2, 1)), BRASS)
+	draw_rect(Rect2(at + Vector2(-0.5, 0), Vector2(1, 1)), OUTLINE)

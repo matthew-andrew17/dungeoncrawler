@@ -330,7 +330,9 @@ func clean_exit_xp() -> int:
 func _describe(source: Node) -> String:
 	if source is EnemyBase:
 		return (source as EnemyBase).definition.display_name
-	return "the set (a falling rig or a Liability Waiver Plate)"
+	if source is SpikeTrap:
+		return "the set (a %s)" % (source as SpikeTrap).display_name()
+	return "the set (a falling rig)"
 
 
 func _count(counter: String, amount: int = 1) -> void:

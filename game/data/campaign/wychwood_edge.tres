@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"wychwood_edge"
+display_name = "The Edge of Wychwood"
+biome = &"wychwood"
+rows_file = "res://data/campaign/maps/wychwood_edge.txt"
+depth = 3
+level_min = 3
+level_max = 5
+next_map = &"camp"
+intro = [{"speaker": "The System AI", "text": "Wychwood. Old oaks, a stream, ruins older than the paperwork and, somewhere in the middle, Doctor Vask. Mind the undergrowth; the undergrowth minds you."}, {"speaker": "The System AI", "text": "Those are not the estate's dogs. The brass tags read PROPERTY OF THE BOARD. Warden Ashby is in these woods, and he is looking for the same woman you are."}]
+npc = {"label": "Tamsin, charcoal-burner", "outfit": "intern", "giver": "tamsin", "lines": [{"speaker": "Tamsin", "look": "facilities", "text": "Smoke's the only thing that keeps the wasps off. Stand downwind and you'll live. Stand upwind and you'll smell like me."}]}

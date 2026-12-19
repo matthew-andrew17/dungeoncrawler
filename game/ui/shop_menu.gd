@@ -200,11 +200,11 @@ func _build_frame(with_buy: bool, _list_height: float = -1.0) -> void:
 	side.add_child(column)
 	if with_buy:
 		_buy_row = HBoxContainer.new()
-		_buy_row.custom_minimum_size.y = 15
+		_buy_row.custom_minimum_size.y = 20
 		_buy_row.add_theme_constant_override("separation", 6)
 		column.add_child(_buy_row)
 	var detail_scroll := ScrollContainer.new()
-	detail_scroll.custom_minimum_size = Vector2(DETAIL_PANE - 8.0, height - 8.0 - (18.0 if with_buy else 0.0))
+	detail_scroll.custom_minimum_size = Vector2(DETAIL_PANE - 8.0, height - 8.0 - (23.0 if with_buy else 0.0))
 	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	detail_scroll.add_to_group(UiUtil.STICK_SCROLL_GROUP)
@@ -264,7 +264,7 @@ func _build_gear() -> void:
 	if _gear_pick and not stock.has(_gear_pick):
 		_gear_pick = null
 	for item in stock:
-		var b := _row("%s  (%s %s)" % [item.name, item.rarity_name(), Item.SLOT_LABELS[item.slot]],
+		var b := _row("%s  (%s)" % [item.name, Item.SLOT_LABELS[item.slot]],
 			director.gear_price(item, player), item.color())
 		b.set_meta(&"item", item)
 		b.pressed.connect(func() -> void:
@@ -317,13 +317,16 @@ func _show_gear_detail() -> void:
 		else:
 			_refresh_gold())
 	_buy_row.add_child(buy)
-	# Clipped and expanding: a long item name must never widen the window.
-	var name_label := _label(item.name, 9, item.color())
-	name_label.clip_text = true
+	# Expanding and wrapping: a long item name must never widen the window, and must stay readable
+	# (playtest 2026-12-16), so it wraps onto a second line at a smaller size instead of being cut.
+	var long_name := item.name.length() > 22
+	var name_label := _label("%s  (%s)" % [item.name, item.rarity_name()], 8 if long_name else 9, item.color())
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.custom_minimum_size.x = 1
 	_buy_row.add_child(name_label)
-	_buy_row.add_child(_label("(B: back to the list)", 7, DIM))
+	if not long_name:
+		_buy_row.add_child(_label("(B: back to the list)", 7, DIM))
 
 
 # --- Sell ---

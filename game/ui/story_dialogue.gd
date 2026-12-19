@@ -88,7 +88,9 @@ func _ready() -> void:
 		var head_row := HBoxContainer.new()
 		head_row.add_theme_constant_override("separation", 4)
 		top.add_child(head_row)
-		head_row.add_child(Broadcast.live_bug())
+		# The campaign isn't on air: no LIVE bug over its scenes.
+		if CampaignState.current == null:
+			head_row.add_child(Broadcast.live_bug())
 		if heading != "":
 			head_row.add_child(Broadcast.slab(heading.to_upper(), 14, accent, Color.WHITE, 0.0, Vector4(6, 1, 8, 0)))
 		if goal != "":

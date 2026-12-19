@@ -312,6 +312,9 @@ func _nearest_enemy(player: PlayerCharacter) -> EnemyBase:
 		var e := node as EnemyBase
 		if e == null or not e.is_alive():
 			continue
+		# Behind boss gates the floor's quest still holds: unreachable until the quest is done.
+		if BossArena.held_shut(player.get_tree(), e.global_position):
+			continue
 		var d := player.global_position.distance_squared_to(e.global_position)
 		if d < best_d:
 			best_d = d

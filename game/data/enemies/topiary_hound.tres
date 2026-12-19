@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"topiary_hound"
 display_name = "Topiary Hound"
-description = "A yew hedge clipped into the shape of a hound by a groundskeeper with too much time. Rustles before it lunges. Shears and fire both work. It is, after all, a hedge. In good light it holds still while you watch it. Turn your back and it does not."
+description = "A yew hedge clipped into the shape of a hound by a groundskeeper with too much time. Rustles before it lunges. Shears and fire both work. It is, after all, a hedge. In good light it holds still while you watch it. Turn your back and it does not. Hold one's stare and the rest of the pack goes round you."
 color = Color(0.24, 0.42, 0.24, 1)
 sprite = &"topiary_hound"
 body_radius = 6.0

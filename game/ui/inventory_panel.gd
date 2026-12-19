@@ -11,6 +11,9 @@ extends VBoxContainer
 
 const SLOT_WIDTH := 150.0
 const CELL := Vector2(62, 30)
+## Letters per line, and lines, of a bag tile's name (the icon takes the left of the tile).
+const TILE_CHARS := 10
+const TILE_LINES := 3
 ## Bag cells beside a side detail panel (the shop's Sell tab): shorter, so the whole panel fits the
 ## shop body without scrolling (a scrolling body jumps as the d-pad moves focus).
 const SIDE_CELL := Vector2(62, 26)
@@ -110,13 +113,19 @@ func rebuild() -> void:
 			continue
 		var item: Item = b.bag[i]
 		var mark := "+ " if _is_upgrade(item) else ""
-		var cell := _slot_button("%s%s\n%s" % [mark, _short(item.name), Item.SLOT_LABELS[item.slot]], item.color(), _cell())
+		# The whole name over up to three lines (the icon already says the slot; playtest 2026-12-16: names cut to
+		# ten letters couldn't be read). The tooltip and the detail box below give it in full.
+		var cell := _slot_button(wrap_name(item.name, TILE_CHARS, TILE_LINES, mark), item.color(), _cell())
+		cell.tooltip_text = "%s (%s %s)" % [item.name, item.rarity_name(), Item.SLOT_LABELS[item.slot]]
+		cell.add_theme_constant_override("line_spacing", -2)
 		cell.add_theme_font_size_override("font_size", Term.size(7))
 		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
 			var style := cell.get_theme_stylebox(state) as StyleBoxFlat
 			if style:
 				style.content_margin_left = ICON + 4
+				style.content_margin_top = 0
+				style.content_margin_bottom = 0
 		cell.add_child(_icon(item, item.slot, Vector2(ICON + 4, _cell().y)))
 		_wire(cell, {"kind": "bag", "key": i})
 		grid.add_child(cell)
@@ -507,8 +516,25 @@ func _is_upgrade(item: Item) -> bool:
 	return worn == null or item.score() > worn.score()
 
 
-func _short(text: String) -> String:
-	return text if text.length() <= 10 else text.substr(0, 9) + "."
+## A name word-wrapped into at most `max_lines` lines of `width` letters (`mark` leads the first line);
+## what doesn't fit ends in ".".
+static func wrap_name(text: String, width: int, max_lines: int, mark: String = "") -> String:
+	var lines: Array[String] = [mark.strip_edges()]
+	for word in text.split(" ", false):
+		var line := lines[lines.size() - 1]
+		if line == "":
+			lines[lines.size() - 1] = word
+		elif line.length() + 1 + word.length() <= width:
+			lines[lines.size() - 1] = line + " " + word
+		else:
+			lines.append(word)
+	if lines.size() > max_lines:
+		lines[max_lines - 1] = lines[max_lines - 1] + " " + " ".join(lines.slice(max_lines))
+		lines.resize(max_lines)
+	for i in lines.size():
+		if lines[i].length() > width:
+			lines[i] = lines[i].substr(0, width - 1).strip_edges() + "."
+	return "\n".join(lines)
 
 
 ## An item picture filling a box (inset), ignoring the mouse so the button underneath gets it.

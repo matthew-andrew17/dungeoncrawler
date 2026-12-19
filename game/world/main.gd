@@ -332,13 +332,14 @@ func _ready() -> void:
 	EventBus.entity_died.connect(_on_entity_died)
 	EventBus.arena_cleared.connect(_on_arena_cleared)
 	if plan:
-		EventBus.floor_started.emit(depth, biome.display_name, run_seed)
+		EventBus.floor_started.emit(depth, _cmap.display_name if _cmap else biome.display_name, run_seed)
 		var story := _floor_story()
 		if not run.premiered and not story.is_empty() and (not _is_automated() or _options.has("premiere")):
 			run.premiered = true
 			add_child(SeasonPremiere.new().setup(org, story))
 		if _cmap == null and biome.blurb != "" and (depth == 1 or StoryBook.for_run(run).biome_for(org, depth - 1) != biome) and str(run.checkpoint.get("spawn", "")) != "green_room":
 			get_tree().create_timer(2.0).timeout.connect(func() -> void: EventBus.announcer_line.emit(biome.blurb))
+		_play_campaign_intro()
 		print("[floor] seed=%d depth=%d/%d size=%dx%d rooms=%d enemies=%d budget=%d boss=%s attempts=%d players=%d level=%d" % [
 			run_seed, depth, run.season_floors, plan.width, plan.height, plan.rooms.size(), plan.enemy_count(), plan.budget,
 			not plan.boss.is_empty(), plan.attempts, PlayerRegistry.count(), director.max_level()])
@@ -861,6 +862,22 @@ func _campaign_map_id() -> String:
 	if CampaignState.current:
 		return String(CampaignState.current.map_id)
 	return str(_options.get("campaign-map", ""))
+
+
+## A campaign map's intro (CampaignMap.intro), the first time this campaign gets there: the dialogue box
+## with a person playing, the ON AIR banner's one line otherwise.
+func _play_campaign_intro() -> void:
+	var c := CampaignState.current
+	if _cmap == null or c == null or _cmap.intro.is_empty() or not c.first_visit(_cmap.id):
+		return
+	if c.persist:
+		c.save()
+	var lines := StoryBook._lines(_cmap.intro)
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if StoryDialogue.enabled:
+			EventBus.story_dialogue.emit(lines, _cmap.display_name, "")
+		else:
+			EventBus.story_line.emit(str(lines[0].get("text", "")), _cmap.display_name, StoryBook.read_time(str(lines[0].get("text", "")))))
 
 
 ## Opens the campaign: the saved one, or a new one (automated runs always start fresh and never save).

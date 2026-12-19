@@ -98,6 +98,7 @@ min_depth = 2
 [resource]
 script = ExtResource("1_biome")
 id = &"archive"
+trap_style = &"guillotine"
 display_name = "The Archive"
 layout_style = "dungeon"
 tile_art = &"archive"

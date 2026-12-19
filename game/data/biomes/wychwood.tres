@@ -202,3 +202,4 @@ soft_cover = 1.8
 buildings = 2
 roof_style = "thatch"
 ambient_darkness = 0.18
+trap_style = &"deadfall"

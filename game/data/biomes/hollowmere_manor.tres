@@ -103,6 +103,7 @@ min_depth = 3
 [resource]
 script = ExtResource("1_biome")
 id = &"hollowmere_manor"
+trap_style = &"floorboard"
 display_name = "Hollowmere Manor"
 layout_style = "manor"
 square_walls = true

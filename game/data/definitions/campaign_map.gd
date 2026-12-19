@@ -41,6 +41,10 @@ const MARKS := "SXB\"cCt?n*$"
 @export var next_map: StringName = &""
 ## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
 @export var npc: Dictionary = {}
+## Played once, the first time a campaign arrives here (CampaignState.flags "seen:<id>"): dialogue lines
+## [{speaker, text (<= 200 chars), look?}] that say where you are and why (playtest 2026-12-16: "why am I
+## starting in the grounds? what's happening?").
+@export var intro: Array = []
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -142,6 +146,11 @@ func validate() -> PackedStringArray:
 	for mark: String in ["B", "?", "n"]:
 		if int(counts.get(mark, 0)) > 1:
 			errors.append("%s: at most one '%s'" % [id, mark])
+	for line: Variant in intro:
+		if not (line is Dictionary) or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "":
+			errors.append("%s: an intro line needs a speaker and text" % id)
+		elif str(line.text).length() > 200:
+			errors.append("%s: intro line over 200 characters" % id)
 	if not errors.is_empty():
 		return errors
 	for e in to_plan().validate():

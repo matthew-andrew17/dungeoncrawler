@@ -113,6 +113,7 @@ rows = PackedStringArray("..........", ".~~....~~.", ".~~.e..~~.", "..........",
 [resource]
 script = ExtResource("1_biome")
 id = &"sewers"
+trap_style = &"steam_vent"
 tile_art = &"sewers"
 rivers = 1
 display_name = "The Sewers"

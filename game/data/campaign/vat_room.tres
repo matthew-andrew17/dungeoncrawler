@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"vat_room"
+display_name = "Dr. Vask's Back Room"
+biome = &"cubicle_farm"
+rows_file = "res://data/campaign/maps/vat_room.txt"
+depth = 1
+level_min = 1
+level_max = 1
+next_map = &"service_shaft"
+intro = [{"speaker": "The System AI", "text": "Continuity Engine, prototype, borrowed. You are its first customer who isn't Doctor Vask. Congratulations. You're damp."}, {"speaker": "The System AI", "text": "The Board wants me to take Ashgate. Forty thousand people. I have counted them twice, which is once more than the Board has."}, {"speaker": "The System AI", "text": "Vask took the rest of her machine into the woods above the Dungeon. The service shaft behind this room goes up the old drain. Go and find her."}, {"speaker": "The System AI", "text": "If you die out there, you wake at the last Pod you used. Your gear stays where you fell. Do not make a habit of it. I am not paying for the towels."}]

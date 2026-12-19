@@ -61,6 +61,8 @@ const CAVE_COLUMNS := 0.04
 ## per bordering cell), then trees stand in it and ponds sit in the middle of it (CAMPAIGN.md §4).
 const WILDS_GROWTH: Array[float] = [0.95, 0.85, 0.7, 0.55, 0.4, 0.25]
 const WILDS_TREES := 0.07
+## Cells between clipped topiary on a tidy_trees set (the Grounds).
+const TOPIARY_STEP := 4
 const WILDS_PONDS_PER_100 := 0.9
 ## A wilds building's inside, in cells (width and height are picked from these).
 const HUT_SIZES: Array[Vector2i] = [Vector2i(4, 3), Vector2i(5, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(3, 4)]
@@ -824,9 +826,18 @@ func _grow_wilds() -> void:
 				if absi(dx) + absi(dy) <= 2 + _rng.randi_range(0, 1) - 1 + (1 if absi(dx) < 2 and absi(dy) < 2 else 0):
 					_set_cell(c + Vector2i(dx, dy), "~".unicode_at(0))
 	for c: Vector2i in cells:
-		if _cell_at(c) == FLOOR and _open_neighbours(c, true) == 8 and deep.call(c, 1) and _rng.randf() < WILDS_TREES:
-			_set_cell(c, WALL)
+		if _cell_at(c) == FLOOR and _open_neighbours(c, true) == 8 and deep.call(c, 1):
+			var roll := _rng.randf()
+			# A kept garden (BiomeDefinition.tidy_trees, the Grounds): clipped topiary stands in rows on a
+			# grid, not wherever it seeded itself (playtest 2026-12-16).
+			if (_on_topiary_grid(c) if biome.tidy_trees else roll < WILDS_TREES):
+				_set_cell(c, WALL)
 	_sow_cover(ground)
+
+
+## Topiary rows for tidy_trees: every TOPIARY_STEP cells along both axes (a lattice of avenues).
+func _on_topiary_grid(c: Vector2i) -> bool:
+	return posmod(c.x, TOPIARY_STEP) == 0 and posmod(c.y, TOPIARY_STEP) == 0
 
 
 ## Wilds: small buildings stand in the open ground between clearings (never in a room, so packs, the

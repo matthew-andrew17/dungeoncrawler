@@ -24,6 +24,10 @@ var tier := -1
 var lines := PackedStringArray()
 var notes := PackedStringArray()
 var hint := ""
+## Achievements this box unlocked: [title, text], shown in a panel to the right of the contents once
+## they have landed (playtest 2026-12-16: the toast hid behind the shop and said too little).
+var unlocked: Array = []
+var _pending: Array = []
 var _t := 0.0
 
 
@@ -33,11 +37,27 @@ func _init(p_size: Vector2) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func _ready() -> void:
+	EventBus.achievement_unlocked.connect(_on_achievement)
+
+
+## Opening a box can unlock an achievement before play() starts (the counter ticks as the box opens), so
+## anything that arrives between shows waits for the next one; during a show it joins the current one.
+func _on_achievement(title: String, text: String) -> void:
+	if tier >= 0 and _t < _end_time() + AFTERGLOW:
+		unlocked.append([title, text])
+		queue_redraw()
+	else:
+		_pending.append([title, text])
+
+
 ## Starts the ceremony for an opened box.
 func play(p_tier: int, p_lines: PackedStringArray, p_notes: PackedStringArray = PackedStringArray()) -> void:
 	tier = p_tier
 	lines = p_lines
 	notes = p_notes
+	unlocked = _pending
+	_pending = []
 	_t = 0.0
 	queue_redraw()
 
@@ -102,6 +122,7 @@ func _draw() -> void:
 		draw_circle(center + Vector2(0, -14), 34.0 * burst + 6.0, Color(1, 1, 1, 0.55 * (1.0 - burst)))
 	draw_string(font, Vector2(104, 14), LootBox.name_of(tier).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, size.x - 110, 9, color)
 	var shown := floori((_t - SHAKE_TIME - BURST_TIME) / LINE_DELAY) + 1
+	var text_width := (_panel_x() - 4.0 if not unlocked.is_empty() else size.x) - 114.0
 	var y := 28.0
 	var all := Array(lines) + Array(notes)
 	for i in mini(shown, all.size()):
@@ -110,10 +131,49 @@ func _draw() -> void:
 		var age := (_t - SHAKE_TIME - BURST_TIME) - LINE_DELAY * i
 		var slide := (1.0 - clampf(age / 0.12, 0.0, 1.0)) * 14.0
 		draw_string(font, Vector2(108 + slide, y), ("" if is_note else "+ ") + String(all[i]), HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - 114, 7 if is_note else 8, Color(0.75, 0.75, 0.8) if is_note else Color.WHITE)
+			text_width, 7 if is_note else 8, Color(0.75, 0.75, 0.8) if is_note else Color.WHITE)
 		y += 10.0 if not is_note else 9.0
 		if y > size.y - 2.0:
 			break
+	_draw_achievements(font)
+
+
+func _panel_x() -> float:
+	return floorf(size.x * 0.56)
+
+
+## The achievements the box unlocked, to the right of the contents: title, what you did and the System
+## AI's remark, sliding in once the last line has landed.
+func _draw_achievements(font: Font) -> void:
+	if unlocked.is_empty():
+		return
+	var age := _t - _end_time()
+	if age < 0.0:
+		return
+	var k := clampf(age / 0.25, 0.0, 1.0)
+	var x := _panel_x() + (1.0 - k) * 16.0
+	var w := size.x - _panel_x() - 6.0
+	var y := 6.0
+	for entry: Array in unlocked:
+		var title := str(entry[0])
+		var did := Achievements.goal(title)
+		var text := str(entry[1])
+		var text_h := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 7).y
+		var did_h := font.get_multiline_string_size(did, HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 7).y if did != "" else 0.0
+		var h := 24.0 + did_h + text_h
+		if y + h > size.y - 2.0 and y > 6.0:
+			break
+		draw_rect(Rect2(x, y, w, h), Color(0.05, 0.04, 0.02, 0.85 * k))
+		draw_rect(Rect2(x, y, w, h), Color(1.0, 0.82, 0.3, k), false, 1.0)
+		draw_rect(Rect2(x, y, 3.0, h), Color(1.0, 0.82, 0.3, k))
+		draw_string(font, Vector2(x + 7.0, y + 9.0), "ACHIEVEMENT UNLOCKED", HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 6, Color(1.0, 0.82, 0.3, 0.8 * k))
+		draw_string(font, Vector2(x + 7.0, y + 19.0), title, HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 9, Color(1.0, 0.9, 0.5, k))
+		var ty := y + 27.0
+		if did != "":
+			draw_multiline_string(font, Vector2(x + 7.0, ty), did, HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 7, -1, Color(1, 1, 1, k))
+			ty += did_h
+		draw_multiline_string(font, Vector2(x + 7.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, w - 10.0, 7, -1, Color(0.75, 0.75, 0.8, k))
+		y += h + 4.0
 
 
 ## Anticipation: the closed box rattles harder and harder, light leaks round the lid's seam, and it

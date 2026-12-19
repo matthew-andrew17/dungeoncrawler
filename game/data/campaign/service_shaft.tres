@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"service_shaft"
+display_name = "The Service Shaft"
+biome = &"sewers"
+rows_file = "res://data/campaign/maps/service_shaft.txt"
+depth = 1
+level_min = 1
+level_max = 2
+next_map = &"camp"
+intro = [{"speaker": "The System AI", "text": "The service shaft. It used to drain the Tavern. Now it drains the Tavern into the Dungeon, which is worse for everyone."}, {"speaker": "The System AI", "text": "Things live down here. They were here first and have no paperwork either. The drain comes up by the gatehouse on the old Hollowmere estate. Climb."}]

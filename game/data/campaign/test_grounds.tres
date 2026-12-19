@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_cmap")
 id = &"test_grounds"
-display_name = "Test Grounds"
+display_name = "The Hollowmere Grounds"
 biome = &"grounds"
 rows_file = "res://data/campaign/maps/test_grounds.txt"
 depth = 2
 level_min = 2
 level_max = 4
-next_map = &"camp"
+next_map = &"wychwood_edge"

@@ -148,7 +148,7 @@ func _system(event: String, vars: Dictionary = {}, index: int = -1) -> void:
 
 func _showrunner(event: String, vars: Dictionary = {}) -> void:
 	# The campaign is played straight (STORY_GUIDE): no show-runner talks over it.
-	if RunState.current != null and RunState.current.campaign:
+	if CampaignState.current != null or (RunState.current != null and RunState.current.campaign):
 		return
 	var text := book.line("showrunner", event, _time, Rng.stream(&"announcer"), Settings.max_spice(), -1, vars)
 	if text != "":

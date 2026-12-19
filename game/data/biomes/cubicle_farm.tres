@@ -96,6 +96,7 @@ rows = PackedStringArray("...........", ".##.##.##..", ".e.........", ".##.##.##
 [resource]
 script = ExtResource("1_biome")
 id = &"cubicle_farm"
+trap_style = &"waiver"
 display_name = "The Cubicle Farm"
 layout_style = "open_plan"
 tile_art = &"cubicle_farm"
