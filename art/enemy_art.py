@@ -2759,6 +2759,288 @@ def topiary_dragon():
 
 
 # ===================================================================================================
+# Wychwood (the campaign's woods, Act 1)
+# ===================================================================================================
+
+def board_hound():
+    """The Board's retrieval hound: a lean grey-brown mastiff in a studded leather collar with a brass
+    Board tag, red eyes when angry."""
+    fur, fur_lo, fur_hi = hexc("7a6a5a"), hexc("544638"), hexc("9a8a76")
+    leather, brass = hexc("3a2418"), hexc("d8b040")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1 - 3, 7.0, fur_lo, 3.8)
+        c.disc(cx + 0.4, b.y1 - 3.6, 6.3, fur, 3.3)
+        c.line((cx - 5, b.y1 - 5), (cx + 4, b.y1 - 5.5), fur_hi, 0.4)
+        c.line((cx - 7, b.y1 - 3), (cx - 10, b.y1 - 6), fur_lo, 0.6)                                   # tail
+        for x in (-4, 4):
+            c.rect(cx + x - 1, b.y1 - 1, cx + x, b.y1 + 1, fur_lo)                                      # legs
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 3
+        c.disc(cx, cy, 3.6, fur_lo, 3.2)
+        c.disc(cx + 0.4, cy - 0.4, 3.0, fur, 2.7)
+        c.poly([(cx - 3, cy - 2), (cx - 3.5, cy - 5.5), (cx - 0.8, cy - 2.5)], fur_lo)                  # drop ears
+        c.poly([(cx + 1.5, cy - 2.5), (cx + 3.5, cy - 5), (cx + 4, cy - 1.5)], fur_lo)
+        c.rect(cx - 3, cy + 2.4, cx + 3, cy + 3.8, leather)                                              # the collar
+        for x in (-2, 0, 2):
+            c.px(cx + x, cy + 3, hexc("a8a8a0"))
+        if f:
+            c.poly([(cx + 2, cy - 0.5), (cx + 6.5, cy + 0.5), (cx + 2, cy + 2.4)], fur_hi)
+            c.px(cx + 6, cy + 0.6, hexc("1a1a1a"))
+            c.disc(cx + 0.5, cy + 5.2, 0.9, brass)                                                       # the tag
+            if b.mood != "dead":
+                eye = hexc("ff3030") if b.mood == "angry" else hexc("c8a040")
+                c.px(cx + 1, cy - 0.8, eye)
+                c.px(cx + 2, cy - 0.8, eye)
+
+    rest = dict(hand=(21, 19), back_hand=(11, 19))
+    return dict(k=6 / 6, sleeve=fur_lo, skin=fur, hand_col=fur_lo, arm_w=1.2, legs=("trousers", fur_lo),
+                shoes=fur_lo, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def tusked_boar():
+    """A bristly dark-brown wild boar, low and wide, with pale curved tusks and a ridge of hair."""
+    hide, hide_lo, bristle, tusk = hexc("4a3020"), hexc("2e1c12"), hexc("6a4a30"), hexc("ece0c0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx, b.y1 - 3, 8.0, hide_lo, 4.6)
+        c.disc(cx + 0.4, b.y1 - 3.6, 7.3, hide, 4.1)
+        for i in range(6):                                                                               # the ridge
+            x = cx - 6 + i * 2.2
+            c.poly([(x - 1, b.y1 - 6.5), (x, b.y1 - 9.5), (x + 1, b.y1 - 6.5)], bristle)
+        for x in (-5, 5):
+            c.rect(cx + x - 1, b.y1 - 1, cx + x + 1, b.y1 + 1, hide_lo)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 4.2, hide_lo, 3.4)
+        c.disc(cx + 0.4, cy - 0.4, 3.7, hide, 3.0)
+        c.poly([(cx - 3, cy - 2.5), (cx - 3, cy - 5.5), (cx - 0.5, cy - 3)], hide_lo)                    # ears
+        c.poly([(cx + 1, cy - 3), (cx + 3, cy - 5.5), (cx + 3.5, cy - 2)], hide)
+        if f:
+            c.disc(cx + 4, cy + 1, 2.2, hexc("8a5a4a"), 1.8)                                              # snout
+            c.px(cx + 5, cy + 0.6, hide_lo)
+            c.poly([(cx + 3, cy + 2), (cx + 4.5, cy + 4), (cx + 6.5, cy + 0.8), (cx + 5.5, cy + 2)], tusk)
+            if b.mood != "dead":
+                c.px(cx + 1.5, cy - 1, hexc("ff4a30") if b.mood == "angry" else hexc("e8d0a0"))
+
+    rest = dict(hand=(21, 19), back_hand=(11, 19))
+    return dict(k=7 / 6, sleeve=hide_lo, skin=hide, hand_col=hide_lo, arm_w=1.4, legs=("trousers", hide_lo),
+                shoes=hide_lo, wide=1, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def bramble_shambler():
+    """A walking thicket: a tangle of dark thorny vines in a rough humanoid hump, purple blackberries
+    and thorns as pale pixels."""
+    vine, vine_lo, vine_hi = hexc("3a2a38"), hexc("221a24"), hexc("5a4458")
+    berry, thorn = hexc("7a2a8a"), hexc("e0d8b8")
+
+    def tangle(c, cx, cy, rx, ry, salt):
+        c.disc(cx, cy, rx, vine_lo, ry)
+        c.disc(cx + 0.4, cy - 0.4, rx - 0.7, vine, ry - 0.7)
+        for i in range(5):
+            a = (i * 71 + salt * 37) % 360
+            x, y = cx + math.cos(math.radians(a)) * rx * 0.8, cy + math.sin(math.radians(a)) * ry * 0.8
+            c.line((x, y), (x + math.cos(math.radians(a)) * 2, y + math.sin(math.radians(a)) * 2), vine_hi, 0.4)
+            c.px(x + math.cos(math.radians(a)) * 2.4, y + math.sin(math.radians(a)) * 2.4, thorn)
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        tangle(c, cx, b.y1 - 3, 8.0, 7.0, 1)
+        tangle(c, cx - 1, b.y0 + 2, 6.0, 4.5, 2)
+        for (x, y) in ((-4, 1), (3, 4), (5, -1), (-2, 7)):
+            c.disc(cx + x, b.y0 + y, 1.1, berry)
+            c.px(cx + x - 0.4, b.y0 + y - 0.5, hexc("c07ad0"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        tangle(c, cx, cy + 1, 3.8, 3.4, 3)
+        if f:
+            if b.mood != "dead":
+                c.px(cx - 0.5, cy + 0.5, hexc("e8e060"))
+                c.px(cx + 2, cy + 0.5, hexc("e8e060"))
+            c.px(cx + 1, cy + 2.6, thorn)
+
+    rest = dict(hand=(23, 17), back_hand=(9, 17))
+    return dict(k=8 / 6, sleeve=vine_lo, skin=vine, hand_col=vine_hi, arm_w=2.0, legs=("trousers", vine_lo),
+                shoes=vine_lo, wide=1, torso=torso, head=head, attack="overhead", rest=rest)
+
+
+def spriggan():
+    """A small bark-skinned woodland sprite with a leafy crown, glowing green eyes and a bundle of
+    thorn darts."""
+    bark, bark_lo, leaf, leaf_hi = hexc("7a5a3a"), hexc("4e3624"), hexc("5a8a30"), hexc("8aba48")
+
+    def torso(c, b, f):
+        coat(c, b, bark)
+        c.line((b.x0 + 2, b.y0 + 1), (b.x0 + 2, b.y1 - 1), bark_lo, 0.4)
+        c.line((b.x1 - 2, b.y0 + 2), (b.x1 - 2, b.y1 - 2), bark_lo, 0.4)
+        c.px(b.x0 + 4, b.y0 + 3, leaf)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, bark_lo)
+        c.disc(cx + 0.4, cy - 0.4, 3.6, bark)
+        for i, dx in enumerate((-4, -2, 0, 2, 4)):                                                       # leafy crown
+            c.poly([(cx + dx - 1.2, cy - 2.5), (cx + dx, cy - 7 - (i % 2)), (cx + dx + 1.2, cy - 2.5)],
+                   leaf if i % 2 else leaf_hi)
+        c.poly([(cx - 4.5, cy), (cx - 7, cy - 2.5), (cx - 3.5, cy - 1)], bark_lo)                       # pointed ears
+        c.poly([(cx + 3.5, cy - 1), (cx + 6.5, cy - 2.5), (cx + 4.5, cy + 0.5)], bark)
+        if f:
+            if b.mood != "dead":
+                for ex in (cx - 0.8, cx + 2):
+                    c.blk(ex, cy - 0.5, 1, 2, hexc("7aff5a"))
+            c.line((cx - 0.5, cy + 2.4), (cx + 3, cy + 2.4), bark_lo, 0.4)
+
+    def prop(c, b, f):
+        hx, hy = b.hand
+        for dy in (-1.5, 0, 1.5):
+            c.line((hx - 1, hy + dy), (hx + 3, hy + dy - 1), hexc("d8d0a8"), 0.4)                         # darts
+        c.px(hx + 3, hy - 2.5, hexc("ece4c0"))
+
+    rest = dict(hand=(21, 16), back_hand=(11, 16))
+    return dict(k=5 / 6, sleeve=bark_lo, skin=bark, hand_col=bark_lo, arm_w=0.8, legs=("trousers", bark_lo),
+                shoes=leaf, torso=torso, head=head, prop=prop, attack="throw", rest=rest)
+
+
+def huntsman():
+    """The Warden's Huntsman: a dark green hunting coat, a brown leather bandolier, a feathered hunter's
+    hat and a heavy billhook."""
+    green, leather, hatc, skin = hexc("2e4a30"), hexc("6a4428"), hexc("3a3024"), hexc("c89a78")
+
+    def torso(c, b, f):
+        coat(c, b, green)
+        c.line((b.x0, b.y0), (b.x1, b.y1), leather, 0.9)                                                  # the bandolier
+        for t in (0.3, 0.6):
+            c.px(b.x0 + (b.x1 - b.x0) * t, b.y0 + (b.y1 - b.y0) * t - 1, hexc("d8b040"))
+        c.rect(b.x0, b.y1 - 1, b.x1, b.y1, hexc("2a1a10"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.4, front=f, mouth=lo(skin, 0.6))
+        c.disc(cx, cy - 3.2, 5.6, hatc, 1.2)                                                              # brim
+        c.poly([(cx - 3, cy - 3.5), (cx - 2, cy - 7.5), (cx + 3, cy - 7.5), (cx + 4, cy - 3.5)], hatc)
+        c.line((cx + 3, cy - 6), (cx + 7, cy - 10), hexc("d8503a"), 0.6)                                  # the feather
+        c.line((cx + 3, cy - 6), (cx + 6, cy - 8), hexc("e8e0c0"), 0.4)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 11, hexc("5a3a22"), w=0.8)
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        c.poly([tip, (tip[0] - ay / n * 3.5, tip[1] + ax / n * 3.5),
+                (tip[0] - ax / n * 3, tip[1] - ay / n * 3)], hexc("b8bcc4"))                              # the hooked blade
+        c.px(tip[0], tip[1], hexc("eef0f4"))
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=8 / 6, sleeve=green, skin=skin, hand_col=leather, legs=("trousers", hexc("3a3022")),
+                shoes=hexc("2a1c12"), torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def wasp_nest():
+    """A papery grey-ochre wasp nest hanging from a broken branch stump, banded, with a dark entrance
+    hole and a couple of wasps circling."""
+    paper, paper_lo, paper_hi, wood = hexc("b8a478"), hexc("847450"), hexc("d8c898"), hexc("4e3624")
+    yel, blk = hexc("f0d020"), hexc("1a1a1a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.rect(cx - 6, b.y0 - 8, cx + 5, b.y0 - 6, wood)                                                  # the branch stump
+        c.rect(cx - 1, b.y0 - 6, cx + 1, b.y0 - 4, wood)
+        c.poly([(cx - 2, b.y0 - 4), (cx + 2, b.y0 - 4), (cx + 6, b.y1 - 4), (cx + 3, b.y1 + 1),
+                (cx - 3, b.y1 + 1), (cx - 6, b.y1 - 4)], paper_lo)
+        c.poly([(cx - 1.5, b.y0 - 4), (cx + 2, b.y0 - 4), (cx + 5, b.y1 - 4), (cx + 2, b.y1),
+                (cx - 3, b.y1), (cx - 5, b.y1 - 4)], paper)
+        for i, y in enumerate((b.y0, b.y0 + 3, b.y0 + 6)):                                                # bands
+            c.line((cx - 5 + i * 0.5, y), (cx + 5 - i * 0.5, y + 1), paper_lo, 0.4)
+        c.px(cx - 2, b.y0 - 1, paper_hi)
+        c.disc(cx + 0.5, b.y1 - 1.5, 1.7, blk, 1.3)                                                       # the hole
+        ang = 2 if b.mood in ("swell", "spit", "angry") else 0
+        for (x, y) in ((-8, -2), (8, 1 + ang), (7, -5)):
+            c.px(cx + x, b.y0 + y, yel)
+            c.px(cx + x + 1, b.y0 + y, blk)
+
+    def head(c, b, f):
+        pass
+
+    return dict(k=6 / 6, sleeve=wood, skin=paper, hand_col=wood, arm_w=0.1, legs=("trousers", wood),
+                shoes=wood, wide=1, torso=torso, head=head, attack="spit")
+
+
+def wasp():
+    """A single oversized wasp: a yellow and black striped body hung under a buzz of pale wings, a
+    stinger, and no patience."""
+    yel, yel_lo, blk, wing, wing_lo = hexc("f0d020"), hexc("a08810"), hexc("1e1a14"), hexc("d8ecf0"), hexc("9ab8c4")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        flap = -2 if b.bob else 1
+        for side in (-1, 1):                                                                              # the wings
+            x = cx + side * 1.5
+            c.poly([(x, b.y0 + 1), (x + side * 8, b.y0 - 4 + flap), (x + side * 9, b.y0 + 1 + flap),
+                    (x + side * 3, b.y0 + 4)], wing if side > 0 else wing_lo)
+        c.disc(cx, b.y0 + 2, 2.4, blk, 2.2)                                                                 # thorax
+        c.disc(cx + 0.3, b.y0 + 7, 3.4, yel_lo, 4.2)                                                       # abdomen
+        c.disc(cx + 0.5, b.y0 + 6.6, 3.0, yel, 3.8)
+        for dy in (5.0, 7.5, 10.0):
+            c.rect(cx - 3, b.y0 + dy, cx + 3.5, b.y0 + dy + 0.9, blk)
+        c.poly([(cx - 1, b.y0 + 10.5), (cx + 1.5, b.y0 + 10.5), (cx + 0.3, b.y0 + 14)], blk)             # the stinger
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 4
+        c.disc(cx, cy, 2.8, blk, 2.5)
+        c.disc(cx + 0.4, cy - 0.2, 2.2, yel, 2.0)
+        c.line((cx + 1, cy - 2), (cx + 3, cy - 5), blk, 0.4)                                                # feelers
+        c.line((cx - 1, cy - 2), (cx - 3, cy - 5), blk, 0.4)
+        if f and b.mood != "dead":
+            c.disc(cx - 1, cy, 0.8, hexc("2a1010"))
+            c.disc(cx + 1.6, cy, 0.8, hexc("2a1010"))
+            c.px(cx + 0.3, cy + 2, blk)                                                                    # mandibles
+
+    rest = dict(hand=(19, 18), back_hand=(13, 18))
+    return dict(k=5 / 6, sleeve=blk, skin=yel, hand_col=blk, arm_w=0.4, legs=("trousers", blk),
+                shoes=blk, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def warden_ashby():
+    """The Board's retrieval agent: a tall stern man in a long dark-grey greatcoat with brass buttons and
+    a deep red Board armband, a peaked warden's cap, a grey moustache and an iron-shod staff."""
+    coatc, brass, red, skin = hexc("3e424a"), hexc("d8b040"), hexc("9a1c24"), hexc("c8a888")
+
+    def torso(c, b, f):
+        coat(c, b, coatc, trim=hexc("5a5e68"))
+        for y in (b.y0 + 3, b.y0 + 6, b.y0 + 9):
+            c.px(b.x0 + 4, y, brass)
+            c.px(b.x0 + 6, y, brass)
+        c.rect(b.x0, b.y0 + 2, b.x0 + 2, b.y0 + 4, red)                                                   # the armband
+        c.rect(b.x0, b.y1 - 2, b.x1, b.y1, lo(coatc, 0.7))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.6, front=f, mouth=lo(skin, 0.6))
+        c.disc(cx, cy - 3.6, 5.4, hexc("2a2c32"), 1.6)                                                    # the cap
+        c.rect(cx - 4, cy - 6, cx + 5, cy - 3.6, hexc("2a2c32"))
+        c.rect(cx - 1, cy - 5.4, cx + 2, cy - 4.4, brass)                                                 # badge
+        c.rect(cx - 1, cy - 3.2, cx + 7, cy - 2.4, hexc("14161a"))                                        # the peak
+        if f:
+            c.rect(cx - 0.5, cy + 2.2, cx + 4, cy + 3.2, hexc("a8a8a8"))                                  # moustache
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 16, hexc("6a4a2c"), w=1.0)
+        c.disc(tip[0], tip[1], 1.6, hexc("8a8e96"))                                                       # the iron shoe
+        c.px(tip[0], tip[1], hexc("c8ccd4"))
+
+    rest = dict(hand=(22, 17), back_hand=(10, 18), aim=(0.4, -1.0))
+    return dict(k=14 / 6, sleeve=coatc, skin=skin, hand_col=hexc("2a2a2a"), legs=("trousers", hexc("2a2c32")),
+                shoes=hexc("14161a"), torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+# ===================================================================================================
 # The Bureau (third show-runner): the Archive and the Condemned Wing
 # ===================================================================================================
 
@@ -3207,6 +3489,7 @@ ENEMIES = {
     "gordon_reach_truck": gordon_reach_truck,
     "topiary_hound": topiary_hound, "lake_toad": lake_toad, "scarecrow": scarecrow, "marsh_wisp": marsh_wisp,
     "groundskeeper": groundskeeper, "chapel_bell": chapel_bell, "topiary_dragon": topiary_dragon,
+    "board_hound": board_hound, "tusked_boar": tusked_boar, "bramble_shambler": bramble_shambler, "spriggan": spriggan, "huntsman": huntsman, "wasp_nest": wasp_nest, "wasp": wasp, "warden_ashby": warden_ashby,
     "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records, "the_great_file": the_great_file,
 }
 

@@ -312,7 +312,7 @@ func unalerted_enemies() -> Array[EnemyBase]:
 	var out: Array[EnemyBase] = []
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
-		if e and e.is_alive() and not e.ever_alerted and not e.is_ghoul and e.definition and e.definition.behavior != &"boss":
+		if e and e.is_alive() and not e.ever_alerted and not e.is_ghoul and not e.is_brood and e.definition and e.definition.behavior != &"boss":
 			out.append(e)
 	return out
 

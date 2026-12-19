@@ -211,6 +211,9 @@ func _ready() -> void:
 	else:
 		var story := StoryBook.for_run(run)
 		biome = story.biome_for(org, depth)
+		if _options.has("biome"):
+			# --biome=ID: shoot this floor on any set (a look at a set no season uses yet, e.g. Wychwood).
+			biome = load("res://data/biomes/%s.tres" % str(_options["biome"])) as BiomeDefinition
 		var gen := FloorGenerator.new(biome, org)
 		# Every set's last floor has its boss at the exit; the season's final floor is the finale.
 		gen.boss_floor = run.is_final_floor() or story.is_boss_floor(org, depth)
@@ -250,7 +253,9 @@ func _ready() -> void:
 		for def: EnemyDefinition in biome.enemies.values():
 			if not roster.has(def):
 				roster.append(def)
-			if def.behavior == &"generator":
+			if def.spawns and not roster.has(def.spawns):
+				roster.append(def.spawns)
+			elif def.behavior == &"generator" and def.spawns == null:
 				for raised in Generator.raised_defs():
 					if not roster.has(raised):
 						roster.append(raised)

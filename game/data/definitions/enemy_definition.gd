@@ -24,6 +24,8 @@ const FAMILIES := {
 	&"fixtures": ["Fixtures & Fittings", "Furniture, freight and fitted units that have stopped waiting to be moved. Not on any inventory. Will not be signed out."],
 	&"paperwork": ["Records & Paperwork", "Forms, files and the things that eat them. Everything in the Archive has been filed. Some of it has been filed with teeth."],
 	&"site": ["The Building Site", "Hazards pending since 1712: signs, materials and tools that were never signed off and never put away. None of it is up to code. All of it is up to something."],
+	&"woods": ["The Wychwood", "Everything that lives in the old woods above the Dungeon and resents the traffic. None of it was hired. All of it has teeth, thorns or a sting, and some of it has all three."],
+	&"board": ["The Board's Men", "Retrieval staff of the Board, the people who own the Dungeon's charter. They recover Board property. You are, according to a form you never saw, Board property."],
 	&"household": ["The Household", "Hollowmere Manor's family and staff, all in period costume, all in mourning, all in your way."],
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),
@@ -93,6 +95,10 @@ const STYLE_TEXT := {
 ## on dark floors: in the dark it moves and lunges, in lamplight it can't (the Topiary Hound).
 @export_range(0.0, 1.0) var freeze_in_light: float = 0.0
 
+## Generators only: hatch this enemy from the generator itself instead of raising corpses
+## (a Wasp Nest's wasps). Null = the Inhuman Resources way (corpses get up as ghouls).
+@export var spawns: EnemyDefinition = null
+
 @export_group("Drops")
 @export var gold_min: int = 1
 @export var gold_max: int = 2
@@ -143,7 +149,7 @@ func attack_text() -> String:
 		return "Boss: %s; at half health, calls for backup. Every move is telegraphed." % ", ".join(parts)
 	var text: String = STYLE_TEXT.get(style(), "")
 	if behavior == &"generator":
-		text += " Raises corpses as ghouls."
+		text += (" Hatches %ss." % spawns.display_name.to_lower()) if spawns else " Raises corpses as ghouls."
 	if buried:
 		text += " Lies buried until you're close enough to regret it."
 	if pool_slow > 0.0:
@@ -211,6 +217,11 @@ func validate() -> PackedStringArray:
 		var styles := MELEE_STYLES if behavior == &"grunt" else RANGED_STYLES
 		if not styles.has(attack_style):
 			errors.append("%s: attack_style '%s' doesn't fit behavior %s (allowed: %s)" % [who, attack_style, behavior, styles])
+	if spawns != null:
+		if behavior != &"generator":
+			errors.append("%s: only generators can have spawns" % who)
+		elif spawns.behavior != &"grunt" or spawns.gold_max > 0 or spawns.item_drop_chance > 0.0:
+			errors.append("%s: spawns must be a grunt with no gold or item drops (it's brood, not a loot farm)" % who)
 	if budget_cost < 1:
 		errors.append("%s: budget_cost must be at least 1" % who)
 	if xp_value < 0:

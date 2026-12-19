@@ -5,11 +5,16 @@ extends Spitter
 ## for RAISE_TIME, then the corpse gets up as a ghoul. Fire / blast corpses come back as fast,
 ## fragile Crispy Rehires; everything else as shambling Rehired Interns. Ghouls drop no gold or
 ## loot, give little XP and can't be raised again. At most MAX_GHOULS alive per rep.
+## A generator whose definition `spawns` something (the Wasp Nest) hatches that instead, from itself,
+## every RAISE_INTERVAL while it's aware: at most MAX_BROOD alive and MAX_HATCHES in all (a nest runs
+## out; kill it early and it runs out sooner), no corpse needed.
 
 const RAISE_INTERVAL := 4.5
 const RAISE_TIME := 0.8
 const RAISE_RADIUS := 160.0
 const MAX_GHOULS := 4
+const MAX_BROOD := 3
+const MAX_HATCHES := 8
 const SHAMBLER: EnemyDefinition = preload("res://data/enemies/rehired_intern.tres")
 const CRISPY: EnemyDefinition = preload("res://data/enemies/crispy_rehire.tres")
 const BEAM_COLOR := Color(0.5, 1.0, 0.7)
@@ -21,6 +26,7 @@ var _raise_left := 0.0
 ## typed lambda params choke on freed instances.
 var _ghouls: Array = []
 var _health_mult := 1.0
+var _hatched := 0
 
 
 ## The ghoul a corpse of this damage type comes back as (pure; unit tested).
@@ -65,6 +71,11 @@ func _physics_process(delta: float) -> void:
 	if _raise_timer > 0.0:
 		return
 	_raise_timer = RAISE_INTERVAL
+	if definition.spawns != null:
+		if live_ghouls() < MAX_BROOD and _hatched < MAX_HATCHES:
+			_hatched += 1
+			_hatch(definition.spawns)
+		return
 	if live_ghouls() >= MAX_GHOULS:
 		return
 	var corpse := _pick_corpse()
@@ -113,6 +124,21 @@ func _raise(corpse: Corpse) -> void:
 	world.add_child(Puff.new().setup(spot, BEAM_COLOR))
 	world.add_child(FloatingText.new().setup(spot + Vector2(0, -20), "REHIRED!", BEAM_COLOR, 8, 0.9))
 	EventBus.ghoul_raised.emit(ghoul, from_type)
+
+
+## A brood enemy comes out of the generator itself (the nest), already after whoever woke it.
+func _hatch(def: EnemyDefinition) -> void:
+	var spot := global_position + facing.normalized() * (definition.body_radius + def.body_radius + 2.0)
+	if not map.layout.is_walkable(map.world_to_cell(spot)):
+		spot = global_position
+	var brood := EnemyFactory.create(def, world, map, spot)
+	brood.is_brood = true
+	brood.always_aggro = true
+	brood.set_level(level, level_gap)
+	world.add_child(brood)
+	brood.scale_for_depth(_health_mult, damage_scale)
+	_ghouls.append(brood)
+	world.add_child(Puff.new().setup(spot, definition.color))
 
 
 func _wants_redraw() -> bool:
