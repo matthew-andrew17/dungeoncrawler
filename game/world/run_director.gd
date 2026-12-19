@@ -211,7 +211,7 @@ func _open_casting_call(pc: PlayerCharacter) -> void:
 				if s:
 					FieldNotes.active.record_skill(s.id)
 		cards.append({"title": c.display_name.to_upper(), "color": c.accent, "icon": String(c.id),
-			"text": "%s\n\nAttack: %s\nFirst skill (earned): %s\nDodge: %s\nMain: %s" % [c.role_text, basic.display_name, start.display_name,
+			"text": "%s\n\nAttack: %s\nFirst skill (next level): %s\nDodge: %s\nMain: %s" % [c.role_text, basic.display_name, start.display_name,
 				dodge.display_name if dodge else "Dodge Roll",
 				ModifierText.LABELS.get(c.main_attribute(), String(c.main_attribute()))]})
 	var choose := func(i: int) -> bool:

@@ -174,7 +174,7 @@ func free_slot() -> int:
 
 ## Picks a class at the Casting Call: hands over the class weapon (its signature attack) and the class
 ## dodge. The starting skill is NOT taught (playtest 2026-12-19: "you should only start with the base
-## attack; the secondary has to be earned"): it is the root of the class tree, dealt at the first level-up.
+## attack; the secondary has to be earned"): it comes with the next level-up (on_level).
 ## Weapon training and dodge ranks carry over.
 func set_class(id: StringName) -> bool:
 	var def := GameContent.classes().get(id) as ClassDefinition
@@ -334,6 +334,10 @@ func add_perk(id: StringName) -> bool:
 ## levels were added.
 func on_level(level: int) -> int:
 	var gained := maxi(0, level - levels_banked)
+	# The class's first skill is earned, not handed out at the Casting Call (playtest 2026-12-19): it
+	# arrives with the first level-up after picking the class, on top of that level's pick.
+	if gained > 0 and not is_promoted() and class_def() and class_def().selectable:
+		_grant_kit(class_def())
 	picks += gained
 	stat_points += gained * STAT_POINTS_PER_LEVEL
 	levels_banked = maxi(levels_banked, level)

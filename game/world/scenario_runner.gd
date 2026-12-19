@@ -1526,6 +1526,7 @@ func _lot() -> void:
 	hall.coach = coach
 	_expect(GreenRoom.is_safe(get_tree(), pc.global_position), "a Guild Hall is a safe room")
 	pc.build.set_class(&"hunter")
+	pc.build.learn(&"volley")
 	pc.refresh_build()
 	pc.gold = 1000
 	var guild_menu: LotMenu = hall.open_for(pc)
