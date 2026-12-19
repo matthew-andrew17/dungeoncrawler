@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"huntsman"
+display_name = "The Warden's Huntsman"
+description = "Warden Ashby's man in the woods: green coat, a feather in his hat and a billhook for a wide, careful swing. He runs the hounds. When he falls, they remember they were never paid either."
+color = Color(0.22, 0.32, 0.22, 1)
+sprite = &"huntsman"
+body_radius = 8.0
+max_health = 95.0
+move_speed = 62.0
+armor = 2.0
+damage = 19.0
+knockback = 170.0
+aggro_radius = 150.0
+attack_range = 36.0
+telegraph_time = 0.6
+attack_time = 0.2
+recover_time = 1.0
+attack_cooldown = 0.6
+xp_value = 16
+budget_cost = 5
+behavior = &"grunt"
+family = &"board"
+creature_type = &"flesh"
+attack_style = &"cleave"
+gold_min = 5
+gold_max = 9
+health_orb_chance = 0.5
+item_drop_chance = 0.25

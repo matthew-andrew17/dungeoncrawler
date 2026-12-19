@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"board_hound"
+display_name = "Board Hound"
+description = "A retrieval mastiff with a brass tag that reads PROPERTY OF THE BOARD, which is also how it regards you. Crouches, then lunges. It has been trained to bring things back. It has not been trained to bring them back in one piece."
+color = Color(0.46, 0.4, 0.34, 1)
+sprite = &"board_hound"
+body_radius = 6.0
+max_health = 30.0
+move_speed = 104.0
+armor = 0.0
+damage = 10.0
+knockback = 110.0
+aggro_radius = 160.0
+attack_range = 34.0
+telegraph_time = 0.35
+attack_time = 0.18
+recover_time = 0.6
+attack_cooldown = 0.6
+xp_value = 4
+budget_cost = 1
+behavior = &"grunt"
+family = &"board"
+creature_type = &"flesh"
+attack_style = &"lunge"
+gold_min = 1
+gold_max = 2
+health_orb_chance = 0.12

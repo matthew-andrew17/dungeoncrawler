@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bramble_shambler"
+display_name = "Bramble Shambler"
+description = "A thicket that got up and walked. Slow, thorny and full of blackberries, none of which you are allowed. It drags itself up, then slams down, and the ring of thorns around it hurts. Fire works. Asking it to move does not."
+color = Color(0.26, 0.2, 0.26, 1)
+sprite = &"bramble_shambler"
+body_radius = 8.0
+max_health = 62.0
+move_speed = 42.0
+armor = 2.0
+damage = 15.0
+knockback = 170.0
+aggro_radius = 130.0
+attack_range = 40.0
+telegraph_time = 0.75
+attack_time = 0.2
+recover_time = 1.1
+attack_cooldown = 1.2
+xp_value = 8
+budget_cost = 3
+behavior = &"grunt"
+family = &"woods"
+creature_type = &"construct"
+attack_style = &"slam"
+gold_min = 2
+gold_max = 4
+health_orb_chance = 0.2
+item_drop_chance = 0.06

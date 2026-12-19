@@ -153,7 +153,7 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 	_coop_kill(enemy, player, tags)
 	if player.finisher_window > 0.0:
 		player.finisher_kills += 1
-	elif not enemy.is_ghoul:
+	elif not enemy.is_ghoul and not enemy.is_brood:
 		player.add_hype(&"kill")
 	for tag in tags:
 		if not (player.finisher_window > 0.0 and tag != &"boss_kill"):

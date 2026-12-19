@@ -1,7 +1,7 @@
 extends TestCase
 ## M6 biome art after the Sewers: painted tilesets (art/biome_art.py), prop sprites, floor decoration.
 
-const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds"]
+const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds", "wychwood"]
 
 
 func _biome(id: String) -> BiomeDefinition:

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"spriggan"
+display_name = "Spriggan"
+description = "Knee-high, bark-skinned and nobody's friend. Waits in the undergrowth and throws a fan of thorn darts, then moves before you find it. The woods keep these the way a house keeps a dog, if the dog threw things."
+color = Color(0.42, 0.32, 0.2, 1)
+sprite = &"spriggan"
+body_radius = 5.0
+max_health = 20.0
+move_speed = 70.0
+armor = 0.0
+damage = 8.0
+knockback = 60.0
+aggro_radius = 180.0
+attack_range = 160.0
+telegraph_time = 0.4
+attack_time = 0.05
+recover_time = 0.6
+attack_cooldown = 1.6
+opener_telegraph = 0.2
+xp_value = 5
+budget_cost = 2
+behavior = &"spitter"
+family = &"woods"
+creature_type = &"flesh"
+attack_style = &"fan"
+gold_min = 1
+gold_max = 2
+health_orb_chance = 0.12

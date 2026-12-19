@@ -91,6 +91,8 @@ var leader: EnemyBase = null
 var is_leader: bool = false
 ## Raised from a corpse by an Inhuman Resources rep (low XP, no loot, little hype).
 var is_ghoul: bool = false
+## Hatched by a generator with `spawns` (a Wasp Nest): no loot, little hype, not a ghoul.
+var is_brood: bool = false
 ## Killed by a blow that landed before it noticed anyone (StealthRules.unseen_bonus).
 var killed_unseen: bool = false
 ## Set the first time it notices a contestant (Clean Exit pays only for enemies that never did).
