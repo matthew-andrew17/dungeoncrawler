@@ -8,14 +8,14 @@
 			"goal": {"kill": "topiary_hound", "count": 6, "map": "test_grounds"},
 			"reward": {"gold": 120, "xp": 150},
 			"offer": [
-				{"speaker": "The Warden", "look": "facilities", "text": "The hedges out past the gate have started hunting the deer. Then the deer stopped coming. Now they hunt whoever's left."},
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "The hedges out past the gate have started hunting the deer. Then the deer stopped coming. Now they hunt whoever's left."},
 				{"speaker": "The System AI", "text": "Ticket 0001 raised: cut back six Topiary Hounds. Gardening, with extra steps and teeth."}
 			],
 			"waiting": [
-				{"speaker": "The Warden", "look": "facilities", "text": "Still barking out there. I can hear them from here. Shears are sharper than they look."}
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Still barking out there. I can hear them from here. Shears are sharper than they look."}
 			],
 			"done": [
-				{"speaker": "The Warden", "look": "facilities", "text": "Quiet. First quiet night in a month. Here, it's not much, but it's the estate's money and the estate isn't using it."},
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Quiet. First quiet night in a month. Here, it's not much, but it's the estate's money and the estate isn't using it."},
 				{"speaker": "The System AI", "text": "Ticket 0001 closed. Payment issued. Satisfaction not measured."}
 			]
 		},
@@ -28,15 +28,35 @@
 			"goal": {"kill": "chapel_bell", "count": 2, "map": "test_grounds"},
 			"reward": {"gold": 180, "xp": 220},
 			"offer": [
-				{"speaker": "The Warden", "look": "facilities", "text": "The chapel bells ring every time something new crawls out of the Dungeon. They've been ringing all week."},
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "The chapel bells ring every time something new crawls out of the Dungeon. They've been ringing all week."},
 				{"speaker": "The System AI", "text": "Ticket 0002 raised: two bells, permanently on mute. I'd do it myself, but I'm a voice."}
 			],
 			"waiting": [
-				{"speaker": "The Warden", "look": "facilities", "text": "Still ringing. Each one wakes the whole lawn. Mind the echo."}
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Still ringing. Each one wakes the whole lawn. Mind the echo."}
 			],
 			"done": [
-				{"speaker": "The Warden", "look": "facilities", "text": "There. Now I can hear myself worry. Take this; you've earned a decent pair of boots, at least."},
+				{"speaker": "The Gatekeeper", "look": "facilities", "text": "There. Now I can hear myself worry. Take this; you've earned a decent pair of boots, at least."},
 				{"speaker": "The System AI", "text": "Ticket 0002 closed. The Dungeon noticed. It's going to keep growing anyway."}
+			]
+		},
+		{
+			"id": "call_off_the_dogs",
+			"giver": "tamsin",
+			"title": "Ticket 0003: Call Off the Dogs",
+			"text": "Put down 6 Board Hounds at the edge of Wychwood.",
+			"goal": {"kill": "board_hound", "count": 6, "map": "wychwood_edge"},
+			"reward": {"gold": 200, "xp": 260},
+			"offer": [
+				{"speaker": "Tamsin", "look": "facilities", "text": "A man in a grey coat came through last week with a warrant and a pack of hounds. Asked after a lady doctor. We told him nothing. He let the dogs ask instead."},
+				{"speaker": "Tamsin", "look": "facilities", "text": "She bought charcoal off us all winter. Paid in coin and odd advice. Went north, past the stones. The dogs haven't found her. Yet."},
+				{"speaker": "The System AI", "text": "Ticket 0003 raised: six Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."}
+			],
+			"waiting": [
+				{"speaker": "Tamsin", "look": "facilities", "text": "Still hear them at night, quartering the clearings. They're looking for her trail. Don't give them yours."}
+			],
+			"done": [
+				{"speaker": "Tamsin", "look": "facilities", "text": "Quiet woods. Ashby will send for more, but they'll have to walk. Take this, and tell the doctor the Coalers still owe her for the cough mixture."},
+				{"speaker": "The System AI", "text": "Ticket 0003 closed. Warden Ashby has been informed of the loss of Board property. He has filed a form. I have filed it under fire."}
 			]
 		}
 	]

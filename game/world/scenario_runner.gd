@@ -1101,7 +1101,7 @@ func _dev() -> void:
 
 ## The campaign (--campaign, automated: fresh and never saved): the Prologue (Vat room, service shaft), then the town (camp): no strike
 ## clock, a Pod checkpoints and is where you wake after a death (gear on the corpse), the save round-trips,
-## the Warden issues a ticket and pays it out, the vendor is open, and the exit travels map to map keeping
+## the Gatekeeper issues a ticket and pays it out, the vendor is open, and the exit travels map to map keeping
 ## the character; back in town you start at the Pod.
 func _campaign() -> void:
 	var c := CampaignState.current
@@ -1155,7 +1155,7 @@ func _campaign() -> void:
 		"the campaign save loads back")
 	CampaignState.delete_save(path)
 	_expect(not RunState.has_save(), "the season save is untouched")
-	# The Warden's first ticket: accepted by talking, ready once its kills are in, paid out on the next talk.
+	# The Gatekeeper's first ticket: accepted by talking, ready once its kills are in, paid out on the next talk.
 	var npc: CampaignNpc = null
 	for n in get_tree().current_scene.find_children("*", "", true, false):
 		if n is CampaignNpc:
@@ -1164,7 +1164,7 @@ func _campaign() -> void:
 	if npc:
 		npc.talk()
 		await _frames(2)
-		_expect(CampaignQuests.state(c, "hedge_cull") == "active", "talking to the Warden takes the first ticket")
+		_expect(CampaignQuests.state(c, "hedge_cull") == "active", "talking to the Gatekeeper takes the first ticket")
 		var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
 		for i in int(goal.count):
 			CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
@@ -1205,6 +1205,8 @@ func _campaign() -> void:
 	await _take_exit(director, c)
 	_expect(c.map_id != town and CampaignState.current == c and RunState.current == c.run, "the exit travels to the next map (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _take_exit(game.get("director") as RunDirector, c)
+	_expect(c.map_id == &"wychwood_edge", "past the Grounds the road enters Wychwood (%s)" % c.map_id)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "and the road leads back to town")
 	var lit: ContinuityPod = null

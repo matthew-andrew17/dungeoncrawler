@@ -131,6 +131,7 @@ func _draw() -> void:
 		&"chip_pan": _draw_chip_pan(r, flash, fired, spent)
 		&"guillotine": _draw_guillotine(r, flash, fired, spent)
 		&"falling_hod": _draw_falling_hod(r, flash, fired, spent)
+		&"deadfall": _draw_deadfall(r, flash, fired, spent)
 		_: _draw_spike_plate(r, flash, fired, spent, Color("5a5f66"), Color("d8dde3"), Color(0.95, 0.8, 0.2, 0.8))
 	if phase == Phase.TELEGRAPH:
 		FastDraw.ring(self, Vector2.ZERO, r * (1.0 - telegraph_progress()) + 2.0, Color(1, 0.3, 0.2, 0.9), 1.0)
@@ -303,3 +304,21 @@ func _draw_falling_hod(r: float, flash: bool, fired: bool, spent: bool) -> void:
 		for i in 5:
 			var p := Vector2((i - 2) * r * 0.35, ((i * 3) % 5 - 2) * 1.5)
 			draw_rect(Rect2(p - Vector2(2, 1), Vector2(4, 2.5)), Color("9a4a32").darkened(0.2 if spent else 0.0))
+
+
+## Wychwood: a poacher's deadfall. A trip cord across the path; a propped log above it. Its shadow
+## grows while the prop slips, then the log comes down across the cord.
+func _draw_deadfall(r: float, flash: bool, fired: bool, spent: bool) -> void:
+	var k := telegraph_progress() if phase == Phase.TELEGRAPH else (1.0 if fired else 0.2)
+	draw_colored_polygon(_oval(r * (0.5 + 0.6 * k), r * (0.18 + 0.25 * k)), Color(0, 0, 0, 0.2 + 0.3 * k))
+	var cord := Color(1, 0.3, 0.2) if flash else Color(0.85, 0.8, 0.6, 0.7)
+	draw_line(Vector2(-r, r * 0.2), Vector2(r, -r * 0.2), cord, 1.0)
+	for p: Vector2 in [Vector2(-r, r * 0.2), Vector2(r, -r * 0.2)]:
+		draw_line(p, p + Vector2(0, -3), Color("4a3420"), 1.5)
+	var bark := Color("5a4028").darkened(0.25 if spent else 0.0)
+	var y := 0.0 if (fired or spent) else lerpf(-34.0, -6.0, k * k)
+	var a := Vector2(-r * 0.9, y + r * 0.1)
+	var b := Vector2(r * 0.9, y - r * 0.1)
+	draw_line(a, b, Color("2a1c10"), 5.0)
+	draw_line(a, b, bark, 3.0)
+	draw_circle(b, 2.0, Color("c8a878"))

@@ -30,6 +30,8 @@ const STYLES := {
 		"status": {"burn_dps": 5.0, "burn_time": 2.5}, "type": &"fire"},
 	&"guillotine": {"name": "Paper Guillotine", "damage": 1.5, "radius": 0.85, "telegraph": 0.85, "knockback": 0.8,
 		"status": {"bleed_dps": 2.0, "bleed_time": 2.0}, "type": &"physical"},
+	&"deadfall": {"name": "Poacher's Deadfall", "damage": 1.3, "radius": 1.1, "telegraph": 0.8, "knockback": 1.4,
+		"status": {"slow": 0.4, "slow_time": 1.2}, "type": &"blunt"},
 	&"falling_hod": {"name": "Unsecured Hod", "damage": 1.6, "radius": 1.2, "telegraph": 0.9, "knockback": 1.5,
 		"status": {"slow": 0.3, "slow_time": 1.0}, "type": &"physical"},
 }
