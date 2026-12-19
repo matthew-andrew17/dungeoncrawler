@@ -276,14 +276,14 @@
 			"season": 2,
 			"title": "Asset Recovery",
 			"blurb": "Velocorp bought every chair in the dungeon. Facilities is selling them.",
-			"premise": "Last season Velocorp bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has stripped head office bare and sent it all down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you into the empty head office to find out where it went, and to get Velocorp's chairs back before the last pallet is sold.",
+			"premise": "Velocorp has just bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has stripped head office bare and sent it all down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you into the empty head office to find out where it went, and to get Velocorp's chairs back before the last pallet is sold.",
 			"host": "Chad",
 			"cast": [
 				{
 					"name": "Chad",
 					"role": "Velocorp's Executive Producer",
 					"look": "corporate_bro",
-					"line": "Bought every chair in the dungeon last season and hasn't sat in one yet. Wants them back before Friday's asset count."
+					"line": "Bought every chair in the dungeon last month and hasn't sat in one yet. Wants them back before Friday's asset count."
 				},
 				{
 					"name": "Gordon from Facilities",
@@ -301,7 +301,7 @@
 					"name": "The VP of Synergy",
 					"role": "Dungeon Management's last executive, who won't give up his chair",
 					"sprite": "vp_of_synergy",
-					"line": "Lost the dungeon to Velocorp last season and kept one thing: his chair. Hasn't stood up since, in case Facilities takes it."
+					"line": "Lost the dungeon to Velocorp last month and kept one thing: his chair. Hasn't stood up since, in case Facilities takes it."
 				},
 				{
 					"name": "The Dock Master",
@@ -471,7 +471,7 @@
 					"title": "Episode 2: The Last Chair",
 					"set": "cubicle_farm",
 					"objective": "Reach the corner office and take the last chair in head office from the VP of Synergy.",
-					"intro": "Episode two! Every chair in head office is gone except one, and the VP of Synergy is sitting on it. He hasn't stood up in a week.",
+					"intro": "Every chair in head office is gone except one, and the VP of Synergy is sitting on it. He hasn't stood up in a week.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -643,7 +643,7 @@
 					"title": "Episode 4: Goods Out",
 					"set": "loading_docks",
 					"objective": "Follow the pallet labels through Goods Out and find where Chad's chair was sent.",
-					"intro": "Episode four! Somebody's been relabelling the pallets. Follow the labels, champ, and find out where my chair went.",
+					"intro": "Somebody's been relabelling the pallets. Follow the labels, champ, and find out where my chair went.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -775,7 +775,7 @@
 					"title": "Episode 5: The Last Pallet",
 					"set": "loading_docks",
 					"objective": "Reach the freight scale at the end of the Docks and find the shipping manifest before the last pallet goes down.",
-					"intro": "Episode five! The last pallet is on the freight scale right now, and the Dock Master signs for everything that leaves. Stop that pallet!",
+					"intro": "Big news, champ! The last pallet is on the freight scale right now, and the Dock Master signs for everything that leaves. Stop that pallet!",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -830,7 +830,7 @@
 					"title": "Episode 6: Follow the Arrows",
 					"set": "showroom",
 					"objective": "Follow the arrows through the Showroom's model rooms and find the liquidation sale's price list.",
-					"intro": "Episode six! The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
+					"intro": "The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
@@ -875,7 +875,7 @@
 					"title": "Episode 7: Some Assembly Required",
 					"set": "showroom",
 					"objective": "Get through the flat-pack aisles and find the boardroom table's assembly instructions before Gordon does.",
-					"intro": "Episode seven! Gordon's got the boardroom table in a box, and he can't build it without the instructions. Get to them first, champ!",
+					"intro": "Gordon's got the boardroom table in a box, and he can't build it without the instructions. Get to them first, champ!",
 					"dialogue": [
 						{
 							"speaker": "Chad",

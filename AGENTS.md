@@ -25,7 +25,7 @@ with ranks, level-up cards, items with affixes, inventory) and M4 (the show: Gra
 hype meter and finisher, data-driven barks with an ON AIR show-runner banner, loot boxes, two patrons, pack leaders,
 morale/fear, the ghoul-raising Generator, the Trash Panda ally, M4 achievements) and M5 (meta: Profile save with
 Residuals/Fame/unlocks in `systems/meta`, The Lot space-deck hub, retirement, Help Wanted staffing of the Merch Store and Craft Services, the Network Door, the Tavern (Holding Pen: idle retirees, a hired barman, one Residuals dish a season); retirees also open in-run class Guild Halls) are
-done, with seven M3 and five M4 playtest passes (see the ROADMAP). M6 (vertical slice) was closed on 2026-12-08 with audio, an Act 1 special floor and the external playtest deferred; the title key art and logo landed just after. Next: M7 (local co-op).
+done, with seven M3 and five M4 playtest passes (see the ROADMAP). M6 (vertical slice) was closed on 2026-12-08 with audio, an Act 1 special floor and the external playtest deferred; the title key art and logo landed just after. M7 (local co-op: downed/revive, party scaling of enemy health and pack sizes in `PartyScaling`, instanced loot, an unpaused co-op shop, per-controller menus, co-op hype and retirement) was closed on 2026-12-18. Next: M8 (content).
 
 ## 2. Commands
 Godot 4.7.2 standard build (not .NET). On this dev machine it lives at
@@ -34,13 +34,13 @@ Use the **console** executable on Windows so output is visible.
 
 Everything goes through one error-checked entry point. Run from the `game/` folder:
 ```
-godot --headless -s res://tools/dev.gd -- setup        # import; needed after cloning and after adding a class_name script
-godot --headless -s res://tools/dev.gd -- test         # unit tests (~11 min)
+godot --headless -s res://tools/dev.gd -- setup        # import; the first command after cloning, and after adding a class_name script
+godot --headless -s res://tools/dev.gd -- test         # unit tests (~11 min on the Windows PC, ~5 min in the cloud)
 godot --headless -s res://tests/run_tests.gd -- --only=meta,builds   # only the test files whose names contain these words
 godot --headless -s res://tools/dev.gd -- smoke        # bot smoke suites: floor, floors3, coop, arena, season, classes, gravemark (~8-9 min)
 godot --headless -s res://tools/dev.gd -- smoke floor  # one suite
 godot --headless -s res://tools/dev.gd -- scenario     # in-game scripted checks that press real buttons: menus, show, title, lot, dev (~40 s)
-godot --headless -s res://tools/dev.gd -- ci           # exactly what CI runs: setup + test + scenarios + all smoke suites
+godot --headless -s res://tools/dev.gd -- ci           # setup + test + scenarios + all smoke suites; GitHub CI runs the same as parallel jobs
 godot --headless -s res://tools/dev.gd -- bench 3      # difficulty benchmark: N bot seasons, average damage/time/level per floor
 godot --headless -s res://tools/dev.gd -- balance 5    # paper balance table (BalanceSim): kit DPS and seconds-to-kill by depth
 godot --headless -s res://tools/dev.gd -- run --smoke-test --seed=7 --players=4   # any game run, checked
@@ -57,7 +57,7 @@ godot --path game -- --seed=7 --class=fighter --items=12 --open=inventory --scre
 godot --path game -- --seed=7 --depth=2 --screenshot=out.png --screenshot-frames=200     # the Casting Call picker
 ```
 Useful game options (after `--`): `--seed=N --depth=N --arena --bot --players=N --lazy-bot --debug
---genview --fog=los|radius|off --vision=PX --smoke-test --floors=N --org=velocorp|gravemark|bureau --race=ID --body=male|female --class=A,B,C --promote=ID --items=N --unique=ID --weapon=A,B --ranks=N --prompts=auto|keyboard|controller --perf=N --crowd=N --scenario=menus|show|title|lot|dev|campaign --story-season=N --rerun=N --premiere --dialogue --arc=N --secrets=all --dev-tools --god --corpse-runs --campaign --campaign-map=ID --title --lot --demo-profile --tips --open-lead=N --finisher=KIND --screenshot-burst=N --screenshot-step=S --open=inventory|character|controls|guide|guide_tree|guide_armory|guide_bestiary|exit|shop|shop_gear|shop_sell|shop_boxes|shop_sponsors|shop_unbox|level_up|promotion|summary_death|summary_win|finisher|guild|green_room|guild_room|lot_stage|lot_tour|lot_accounts|lot_fame|lot_merch|lot_craft|lot_help_merch|lot_help_craft|lot_tavern|lot_help_tavern|tavern_room|back_room|lot_prop|lot_network|lot_vat|notebook_rules|notebook_story|notebook_incidents|show_quests|show_cast|dev|options_game` (`dev` needs `--dev-tools`; `options_game` needs `--title`). Without `--seed`/`--depth` or an automation
+--genview --fog=los|radius|off --vision=PX --smoke-test --floors=N --org=velocorp|gravemark|bureau --biome=ID --race=ID --body=male|female --class=A,B,C --promote=ID --items=N --unique=ID --weapon=A,B --ranks=N --prompts=auto|keyboard|controller --perf=N --crowd=N --scenario=menus|show|title|lot|dev|campaign --story-season=N --rerun=N --premiere --dialogue --arc=N --secrets=all --dev-tools --god --corpse-runs --campaign --campaign-map=ID --title --lot --demo-profile --tips --open-lead=N --finisher=KIND --screenshot-burst=N --screenshot-step=S --open=inventory|character|controls|guide|guide_tree|guide_armory|guide_bestiary|exit|shop|shop_gear|shop_sell|shop_boxes|shop_sponsors|shop_unbox|level_up|promotion|summary_death|summary_win|finisher|guild|green_room|guild_room|lot_stage|lot_tour|lot_accounts|lot_fame|lot_merch|lot_craft|lot_help_merch|lot_help_craft|lot_tavern|lot_help_tavern|tavern_room|back_room|lot_prop|lot_network|lot_vat|notebook_rules|notebook_story|notebook_incidents|show_quests|show_cast|dev|options_game` (`dev` needs `--dev-tools`; `options_game` needs `--title`). Without `--seed`/`--depth` or an automation
 flag, the game opens the title screen (new season / continue). In-game admin keys are listed on the pause menu's Controls page (Esc).
 
 ## 3. Architecture in one screen
@@ -121,7 +121,8 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 7. **Two voices** (GAME_DESIGN §6): world text, item descriptions, achievements and barks are written by the
    **System AI**: sarcastic, insulting, bureaucratic, indifferent to ratings. Only show-runner components
    talk about the show (hype, ratings, sponsors), and sparingly: see `docs/STORY_GUIDE.md`. Satire punches at systems and the show, not real groups.
-8. **Placeholder art** is drawn in code until M6; don't add art assets without a plan.
+8. **Art comes from the painters in `art/*.py`** (see "New sprite / art"); code drawing is the fallback. Don't add
+   hand-made art assets without a plan.
 9. **Fun and accessible, not easy:** fights should be fair and readable, not uniform. Vary enemy attacks
    (quick jabs, bursts, sweeps, charges, lobs, area denial, ambushes): a heavy hit needs a tell to match its
    weight, a light one doesn't need a wind-up at all (`telegraph_time` can be 0). Nothing hits from outside
@@ -131,7 +132,7 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 ## 5. Adding things
 | Task | How |
 |---|---|
-| New enemy type | `data/enemies/<id>.tres` (EnemyDefinition, incl. `behavior`, an `attack_style` from `MELEE_STYLES` / `RANGED_STYLES` (vary them: a set with one style per pack plays flat), `budget_cost` and `creature_type`: flesh/undead/construct/ooze for `Damage.TYPE_CHART`); add it to a biome's `enemies` and `packs`. New behaviour = subclass `EnemyBase`, add it to `EnemyDefinition.KNOWN_BEHAVIORS` and `EnemyFactory`. |
+| New enemy type | `data/enemies/<id>.tres` (EnemyDefinition, incl. `behavior`, an `attack_style` from `MELEE_STYLES` / `RANGED_STYLES` (vary them: a set with one style per pack plays flat), `budget_cost` and `creature_type`: flesh/undead/construct/ooze for `Damage.TYPE_CHART`); add it to a biome's `enemies` and `packs`. A generator with `spawns` (an EnemyDefinition: a no-loot grunt) hatches that from itself instead of raising corpses (the Wasp Nest). New behaviour = subclass `EnemyBase`, add it to `EnemyDefinition.KNOWN_BEHAVIORS` and `EnemyFactory`. |
 | New room prefab | Add a `RoomPrefab` sub-resource to `data/biomes/<biome>.tres`: ASCII legend in `room_prefab.gd`, outer ring must be floor, exactly one role tag. Run `dev.gd -- test` (validator + 1,000-seed test) and `dev.gd -- dump`. |
 | New biome | New `BiomeDefinition` `.tres` with prefabs (start/stairs/vault/combat), `enemies` (must include a `grunt`: the boss summons them; the kind keys `grunt`/`spitter`/`supervisor`/`hr_rep` are what packs use), `packs`, a `boss`, a palette (`floor_colors` x3, `wall_colors` top/left/right, `pit_colors` deep/edge; `ArenaTiles.create_tileset(biome)`), a `layout_style` (`dungeon`, `caverns`, `open_plan`, `manor`, `wilds` (outdoors: grown lawns, tree lines, ponds; `_grow_wilds`); see `FloorGenerator` "Layout styles"; `dungeon` rooms get irregular outlines from `_roughen_rooms`) an `elevation` (where the set sits relative to the others: exits lead toward the next floor's set, `StoryBook.exit_goes_up`) and a System AI `blurb` (read when a season first enters it). Optional looks: `tile_art` (a painted sheet from `art/biome_art.py`; source 21 is the inner wall, 22/23 the cracked wall and cracked inner wall for secret walls; an empty region leaves a source out), `floor_decor` (`FloorDecor.KINDS`), `prop_skins` (prop kind -> `SpriteMeta.PROPS` sprite) and `lamp_style` (Gravemark lamps); outdoor (`wilds`) sets also take `soft_cover` (tall-grass clumps per 100 open cells), `buildings` (roofed huts per floor, `roof_style`) and `ambient_darkness` (time of day; -1 = the show's darkness). Non-outdoor sets can take `rivers` (the Sewers: a sludge channel with bank walkways and bridges, `FloorGenerator._run_rivers`; `FloorPlan.rivers`/`bridges`, drawn by `River` and `Bridge`). Add it to an org's `biomes` list (floors are split evenly by `OrgDefinition.biome_for`; the last set hosts the boss floor). The data test validates every biome; `test_show` checks each org's sets. |
 | New layout style | Add it to `BiomeDefinition.LAYOUT_STYLES` and the `layout_style` enum, then branch in `FloorGenerator._build` (after rooms are stamped, before `_wrap_walls`). Keep room rects meaningful (packs, props and the Green Room use them), give the Green Room and vault clean openings of at most `DOOR_MAX_WIDTH` (doors and cracked walls are made from them) and only carve VOID. Extend `test_layout_styles_are_playable_and_distinct`; eyeball with `godot --headless -s res://tools/dump_floor.gd -- --seed=7 --depth=2 --biome=<id>`. |
@@ -165,7 +166,7 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 | New stat | A constant on `StatBlock`, a base in `CharacterDefinition.to_stats`, a label in `ModifierText.LABELS`, and the code that **reads** it (a stat nobody reads does nothing; `gold_find` was silently ignored until M3 shipped). |
 | New shop item | A row in `ShopCatalog.ITEMS` (System AI text) and a `match` branch in `RunDirector.buy`. Gear stock (`ShopCatalog.roll_stock`, seeded per floor) and skill licenses (generic skills) need no code. |
 | Tuning XP / difficulty | `data/progression/contestant_curve.tres`, the org's ramp fields, enemy `xp_value`. Check with the `season` smoke suite (asserts the level band) and `dev.gd -- bench`. |
-| New run-state field | Add it to `RunState` (`to_dict`/`from_dict`, keep old saves loading or bump `VERSION`) and to `test_run_loop.gd`. |
+| New run-state field | Add it to `RunState` (`to_dict`/`from_dict`; a format change bumps `VERSION` and adds a step to `RunState.migrate` so old saves keep loading; `CampaignState` works the same) and to `test_run_loop.gd`. Saves go through `SaveFile` (temp file + rename; unreadable saves are kept as `<path>.unreadable`). |
 | New class_name script | Run `dev.gd -- setup` afterwards or other scripts won't resolve it. |
 | New player action | Add it to `Keybinds.ACTIONS` (label, two key defaults, two pad defaults; Start and Guide are reserved), read it in `PlayerInput._read_kbm` (`Keybinds.is_pressed`) / `_read_pad` (`Keybinds.is_pad_pressed`) as an intent. `ControlsPanel` (pause menu and title Options) picks it up automatically. Prompts should use `Keybinds.short_label(action)` / `pad_label`, never a hard-coded key. |
 | New weapon look | Draw it in `WeaponArt` (`draw_held`, or `draw_bow` for bows) and map the base in `PlayerCharacter.WEAPON_LOOKS`: the hand, the inventory icon and the paper doll all use it. Check with `--weapon=<base>,<base> --open=inventory --screenshot=...`. |
@@ -203,6 +204,9 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 - **Never `free()` UI children in a rebuild.** A button rebuilding its own list is still emitting `pressed`. Use
   `UiUtil.clear(node)` (detach now, `queue_free`), and `UiUtil.focus_later(control)` instead of
   `grab_focus.call_deferred()`, because a later rebuild can detach the control before the deferred call runs.
+- **GitHub CI lists its suites by name** (`.github/workflows/ci.yml`, one matrix job per group). A new smoke suite
+  or scenario in `tools/dev.gd` must be added there too, or GitHub never runs it (until 2026-12-18 it skipped
+  half of them, and the `campaign` smoke failed unnoticed).
 - **Scenarios** (`game/world/scenario_runner.gd`, `--scenario=menus|show|title`) drive the real game. Add a check
   there when you add a menu or button flow; they redirect saves/settings/keybinds (`RunState.save_path`,
   `Settings.path`, `Keybinds`) to `user://scenario_*` so the player's files are never touched.
@@ -222,6 +226,10 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
   the window's top off-screen. Picker cards carry painted emblems (`ui/card_art.gd`, keyed by skill
   delivery / item family / class id via the card dict's `icon`); item bases have a `class_affinity`
   tag that smart loot, loot boxes and the shop's gear stock lean toward for that class.
+- **Menus belong to one contestant** (M7, `ui/menu_owner.gd`): a menu opened for a player swallows other players'
+  keys and pad events in `_input` (`MenuOwner.swallow_foreign_input`) so they can't move its focus. A new
+  per-player menu needs that one line; anything that must still hear another pad while it's open has to take
+  it from `MenuOwner` (card pickers get `take_forwarded`).
 - **Card pickers** (`CardPicker`) pause the tree only with one player (the level-up picker sets `slow_time` and
   runs the game at 15% through `GameFeel.set_slow_motion` instead); they always lock that player's input
   (`PlayerInput.menu_lock`). Queue them; the Casting Call opens one player at a time.

@@ -57,7 +57,7 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 		var chunk := mini(XP_ORB_MAX, xp)
 		world.add_child.call_deferred(Pickup.new().setup(Pickup.XP, chunk, pos, rng))
 		xp -= chunk
-	if enemy.is_ghoul:
+	if enemy.is_ghoul or enemy.is_brood:
 		return
 	if def.behavior == &"boss":
 		drop_items(world, pos, rng, BOSS_ITEMS, Item.Rarity.RARE)

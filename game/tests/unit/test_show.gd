@@ -216,6 +216,22 @@ func test_ghouls_depend_on_how_their_corpse_died() -> void:
 	assert_false(Generator.is_ghoul_id(&"grunt"))
 
 
+func test_wasp_nest_hatches_brood_not_ghouls() -> void:
+	var nest := load("res://data/enemies/wasp_nest.tres") as EnemyDefinition
+	assert_eq(nest.behavior, &"generator")
+	assert_eq(nest.spawns.id, &"wasp")
+	assert_true(nest.attack_text().contains("Hatches wasps."), nest.attack_text())
+	assert_eq([nest.spawns.gold_max, nest.spawns.item_drop_chance], [0, 0.0], "brood isn't a loot farm")
+	assert_false(Generator.is_ghoul_id(&"wasp"))
+	var wrong := nest.spawns.duplicate() as EnemyDefinition
+	wrong.spawns = nest.spawns
+	assert_false(wrong.validate().is_empty(), "only generators hatch brood")
+	var wychwood := load("res://data/biomes/wychwood.tres") as BiomeDefinition
+	assert_true(wychwood.validate().is_empty(), str(wychwood.validate()))
+	assert_eq(wychwood.boss.id, &"warden_ashby")
+	assert_eq(wychwood.enemies[&"grunt"].id, &"board_hound", "the boss whistles up his hounds")
+
+
 func test_generator_prunes_freed_and_dead_ghouls() -> void:
 	# Regression: pruning used to assign filter() (untyped) to Array[EnemyBase] and crash once a ghoul died.
 	var rep := Generator.new()

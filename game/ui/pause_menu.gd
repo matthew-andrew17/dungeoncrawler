@@ -45,6 +45,8 @@ var _confirm_id := ""
 var _confirm_left := 0.0
 ## Whose sheet the Character page shows.
 var _char_index := 0
+## Co-op (M7): whose controls opened the menu (null: anyone's). Only they steer it until it closes.
+var owner_input: PlayerInput = null
 var _guide_tab := "skills"
 var _tree_group: StringName = &""
 var _beast_family := "workforce"
@@ -148,6 +150,7 @@ func _on_visibility_changed() -> void:
 		if is_instance_valid(_controls):
 			_controls.cancel_capture()
 		_confirm_id = ""
+		owner_input = null
 		return
 	_refresh_info()
 	_show_page(_page)
@@ -208,6 +211,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## whichever sidebar row sits level with the control that had focus (Boots used to land on Dev Tools).
 ## _input, because key / pad events only reach the focused control's gui_input. Playtest 2026-12-07.
 func _input(event: InputEvent) -> void:
+	if visible and not is_capturing() and MenuOwner.swallow_foreign_input(self, owner_input, event):
+		return
 	if not visible or is_capturing() or not event.is_action_pressed(&"ui_left", true) or not _buttons.has(_page):
 		return
 	var focus := get_viewport().gui_get_focus_owner()
@@ -598,6 +603,18 @@ func _dev_button(parent: Control, label: String, action: Callable) -> void:
 
 
 # --- Character (build, equipment, bag) ---
+
+## Co-op (M7): the menu belongs to whoever pressed pause (their sheet first on the Character pages).
+func opened_by(event: InputEvent) -> void:
+	var pc := MenuOwner.player_for(get_tree(), event) as PlayerCharacter
+	if pc == null:
+		return
+	owner_input = pc.input
+	var players := PlayerRegistry.get_players()
+	var i := players.find(pc)
+	if i >= 0:
+		_char_index = i
+
 
 ## Opens straight onto the Inventory page (the "character" key).
 func open_character() -> void:

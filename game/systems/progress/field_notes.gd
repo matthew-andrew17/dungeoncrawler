@@ -151,12 +151,13 @@ static func from_dict(data: Dictionary) -> FieldNotes:
 ## Loads notes from p_path, or returns fresh notes if the file is missing or unreadable.
 static func load_from(p_path: String = DEFAULT_PATH) -> FieldNotes:
 	var notes := FieldNotes.new()
-	if FileAccess.file_exists(p_path):
-		var json := JSON.new()
-		if json.parse(FileAccess.get_file_as_string(p_path)) == OK and json.data is Dictionary:
-			notes = from_dict(json.data)
+	if SaveFile.exists(p_path):
+		var data: Variant = SaveFile.read_json(p_path)
+		if data is Dictionary:
+			notes = from_dict(data)
 		else:
 			push_warning("FieldNotes: %s is unreadable; starting fresh" % p_path)
+			SaveFile.quarantine(p_path)
 	notes.path = p_path
 	return notes
 
@@ -166,9 +167,4 @@ func save() -> bool:
 		return owner_save.call()
 	if not persist:
 		return false
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_warning("FieldNotes: can't write %s" % path)
-		return false
-	file.store_string(JSON.stringify(to_dict(), "\t"))
-	return true
+	return SaveFile.write_json(path, to_dict(), "\t")

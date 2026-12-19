@@ -41,6 +41,8 @@ func _ready() -> void:
 		if (p as PlayerCharacter) and (p as PlayerCharacter).bailouts < 0:
 			_system("respawn"))
 	EventBus.bailout_used.connect(func(_p: Node) -> void: _system("bailout"))
+	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: _system("revive"))
+	EventBus.teammate_rescued.connect(func(_p: Node, _m: Node) -> void: _system("rescue"))
 	EventBus.player_leveled.connect(func(_p: Node, _level: int) -> void: _system("level"))
 	EventBus.boss_phase_changed.connect(func(_b: Node, phase: int) -> void:
 		if phase == 2:
@@ -145,8 +147,8 @@ func _system(event: String, vars: Dictionary = {}, index: int = -1) -> void:
 
 
 func _showrunner(event: String, vars: Dictionary = {}) -> void:
-	# The campaign borrows a show's rules, not its host: nobody is on air out there.
-	if CampaignState.current != null:
+	# The campaign is played straight (STORY_GUIDE): no show-runner talks over it.
+	if CampaignState.current != null or (RunState.current != null and RunState.current.campaign):
 		return
 	var text := book.line("showrunner", event, _time, Rng.stream(&"announcer"), Settings.max_spice(), -1, vars)
 	if text != "":

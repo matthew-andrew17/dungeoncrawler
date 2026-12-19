@@ -586,6 +586,7 @@ func save_record(record: Dictionary) -> void:
 	record.mana_potions = mana_potions
 	record.bailouts = bailouts
 	record.xp = experience.total
+	record.level = experience.level
 	record.alive = is_alive()
 	record.health = float(health.current) / float(health.max_health)
 	record.build = build.to_dict()

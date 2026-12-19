@@ -32,14 +32,9 @@ static func pack_leader(plan: FloorPlan, pack: Dictionary, biome: BiomeDefinitio
 
 
 ## Returns {stairs: Stairs, boss: Boss or null, green_room: GreenRoom or null, terminal: ShopTerminal or null}.
-## Co-op (M7): contestants on the floor when it's built. Enemy health grows by PARTY_HEALTH per extra
-## contestant (someone who drops in mid-floor counts from the next floor).
+## Co-op (M7): contestants on the floor when it's built. Enemy health and pack sizes grow with it
+## (PartyScaling; someone who drops in mid-floor counts from the next floor).
 static var party_size := 1
-const PARTY_HEALTH := 0.5
-
-
-static func party_health(size: int) -> float:
-	return 1.0 + PARTY_HEALTH * float(maxi(1, size) - 1)
 
 
 static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, world: Node2D, decals: Node2D,
@@ -47,7 +42,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 	var dead: Array = checkpoint.get("dead", [])
 	var broken: Array = checkpoint.get("broken", [])
 	# The story season makes the whole show harder (StoryBook difficulty, plus the rerun ramp).
-	var season_health := (story.health_mult() if story else 1.0) * party_health(party_size)
+	var season_health := (story.health_mult() if story else 1.0) * PartyScaling.health_mult(party_size)
 	var season_damage := story.damage_mult() if story else 1.0
 	var level_bonus := story.level_bonus() if story else 0
 	var health_scale := (org.enemy_health_scale(plan.depth + level_bonus, plan.depth) if org else 1.0) * season_health
@@ -130,15 +125,20 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		if broken.has(wall.key()):
 			wall.open_cells(false)
 			wall.queue_free()
+	var taken := PartyScaling.taken_cells(plan)
 	for pack in plan.packs:
 		var members: Array = pack.enemies
+		# Co-op: the pack's extra members (keys "<pack>:x<n>", so a resume remembers which fell).
+		var extras := PartyScaling.extras(pack, map.layout, party_size, taken)
+		var all_members: Array = members.duplicate()
+		all_members.append_array(extras)
 		var level := int(pack.get("level", plan.depth)) + level_bonus
 		var leader_index := pack_leader(plan, pack, biome, org.elite_chance if org else 0.0)
 		var spawned: Array[EnemyBase] = []
 		var leader: EnemyBase = null
-		for i in members.size():
-			var e: Dictionary = members[i]
-			var key := "%d:%d" % [pack.id, i]
+		for i in all_members.size():
+			var e: Dictionary = all_members[i]
+			var key := "%d:%d" % [pack.id, i] if i < members.size() else "%d:x%d" % [pack.id, i - members.size()]
 			if dead.has(key):
 				continue
 			var def := biome.enemies.get(e.kind) as EnemyDefinition
@@ -153,7 +153,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 			if org:
 				enemy.scale_for_depth(org.enemy_health_scale(level, plan.depth) * season_health,
 					org.enemy_damage_scale(level, plan.depth) * season_damage)
-			enemy.pack_size = members.size()
+			enemy.pack_size = all_members.size()
 			spawned.append(enemy)
 			if i == leader_index:
 				enemy.make_leader()

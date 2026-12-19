@@ -78,7 +78,9 @@ func _physics_process(delta: float) -> void:
 		if pc and is_near(pc):
 			near = true
 			if pc.input.interact_pressed and open.is_valid() and get_tree().get_first_node_in_group("modal_prompt") == null:
-				open.call(pc)
+				var menu: Variant = open.call(pc)
+				if menu is LotMenu:
+					(menu as LotMenu).owner_input = pc.input
 	_prompt.text = "[%s] %s" % [Keybinds.short_label(&"interact"), label.to_upper()] if near else (idle_text if in_range else "")
 	_prompt.color = color if near else Color(color, 0.6)
 	if art == &"":

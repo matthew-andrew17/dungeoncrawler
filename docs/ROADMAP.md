@@ -36,7 +36,7 @@ What changed after reviewing the first draft, and why:
 | M4 | The Show ✅ | Game identity | Hype meter, ~30 achievements, announcer, loot boxes, 2 orgs, 2 patrons |
 | M5 | Meta ✅ | Long-term goal | Profile save, Residuals, The Lot hub, retirement creates an NPC + 2 facilities, unlock pool |
 | M6 | Vertical Slice ✅ | Quality bar | Act 1 (3 floors + boss) with final art for one biome, audio, juice; external playtest |
-| M7 | Local Co-op | Couch play | 2–4 players, shared camera, per-player HUD, revives, enemy scaling by player count |
+| M7 | Local Co-op ✅ | Couch play | 2–4 players, shared camera, per-player HUD, revives, enemy scaling by player count |
 | M8 | Content | Breadth | Acts 1–4, 8 races, 10 classes, all 6 orgs, special floors, ~8 patrons, balance sim tuned |
 | M9 | Online Co-op | Remote play | Host-authoritative online co-op for 2–4 players, lobby/invites, reconnect on stairs transitions |
 | M10 | Polish & Release | Ship | Accessibility, Broadcast Standards filter, performance, save migration, store page/build pipeline |
@@ -759,7 +759,7 @@ Questions for the next playtest:
   load / migration, corrupt files, unpersisted profiles); unlock data validation; a `lot` scenario that walks the booths.
 
 ### Decisions and deferrals
-- Only a win can retire a character, and only player 1 (co-op retirement comes with M7).
+- Only a win can retire a character. (Until M7 only player 1 retired; now every contestant does.)
 - The campaign series format, legacy / descendant starts, retirees appearing in runs, the Workshop / Library / Kennel
   facilities and the content behind the Network Door are deferred to M8.
 - (Fixed since: The Lot is a furnished, painted space deck.)
@@ -973,7 +973,7 @@ Done. See the detailed plan above. Original scope:
 - Audio pass (SFX, 2 music tracks, announcer VO placeholder or TTS).
 - External playtest with 5+ people. **Go/no-go gate before content breadth.**
 
-### M7 — Local Co-op (next)
+### M7 — Local Co-op (done 2026-12-18)
 - **Already in (groundwork):** `PlayerRegistry` (no global player), START on a free pad joins, the camera zooms out
   to keep everyone on screen, a HUD panel per player, Sponsor Bailouts as the only respawn, the `coop` and
   `classes` smoke suites (2 and 3 bot players), and the pad binding for cycling ammo (D-pad left).
@@ -989,7 +989,35 @@ Done. See the detailed plan above. Original scope:
   - *Unpaused co-op shop:* with two or more contestants up, the Green Room Concierge doesn't pause the floor
     and holds only the shopper's controls (like the level-up picker). Other pads can still steer the open menu.
   - Checked by the `show` scenario (a bot teammate revives P1) and the `coop` and `classes` smoke suites.
-  - *Still open:* co-op retirement, per-device menu focus, enemy count scaling, co-op hype synergy beyond revives.
+  - *Still open (closed 2026-12-18 below):* co-op retirement, per-device menu focus, enemy count scaling, co-op hype synergy beyond revives.
+- **Built 2026-12-18 (second M7 pass, closes the milestone):**
+  - *Enemy count scaling* (`PartyScaling`, pure, `test_coop`): every pack gains 25% of its size per extra
+    contestant (rounded; a lone enemy stays alone until a party of three), copies of its cheapest member on the
+    free cells nearest its anchor (no RNG, so floors stay seeded; extras are keyed `<pack>:x<n>` in the
+    checkpoint). Health per extra contestant went from +50% to +35% to make room: two players face about
+    1.7x the floor's total health, four about 3.6x.
+  - *Co-op hype:* a kill pays an **assist** (+2) to every teammate who hit that enemy in the last 4 s, and a
+    **tag-team** bonus (+1.6) to the killer; killing an enemy that was after a teammate under half health is a
+    **rescue** (+4, `EventBus.teammate_rescued`). `CoopMoments` keeps the bookkeeping pure. The three are
+    patron tags too (none of today's patrons cares yet). The System AI now remarks on revives and rescues
+    (`revive` / `rescue` barks).
+  - *Co-op retirement:* a win retires every contestant a person played (bots only when nobody did), one after
+    another on the same paperwork (`RunSummary.retiring`, "RETIREMENT PAPERWORK: P2"), each at their own
+    level. Leaving early still signs everyone under the suggested names.
+  - *Per-controller menus* (`MenuOwner`): a menu opened for one contestant answers only to their controls. The
+    Green Room shop, Guild Hall and Lot booths, the pause menu (whoever pressed pause; its Character pages open
+    on their sheet), level-up and Casting Call cards, and each contestant's retirement paperwork. Player 1 on
+    any device keeps everything except teammates' pads; solo play is unchanged. A menu that swallows another
+    pad's button hands it to that player's open card picker, so a level-up next to an open shop still works.
+  - Checked by `test_coop` and the `show` (another pad can't steer or close a teammate's shop) and `lot`
+    (player 2 signs their own paperwork) scenarios.
+- **Review fixes (2026-12-18):** GitHub CI now runs every scenario and smoke suite (it had skipped half; the
+  `campaign` smoke had been failing since the 2026-12-15 difficulty bump and now runs with `--god`); crash-safe
+  saves (`SaveFile`) with a `migrate` step on run and campaign saves; unrecovered campaign corpses are saved;
+  no show-runner barks in the campaign; less show talk in Velocorp S2 and item text; the Bureau becomes a
+  quest-led show (Mavis Penhallow and the Foreman, quest steps on floors 1-4; [seasons/bureau_s1.md](seasons/bureau_s1.md)). Still open from the review: campaign
+  ticket kinds beyond `kill` (with the Act 1 maps), splitting the largest scripts, per-floor statics before M9,
+  concept art out of git.
 - 2–4 local players (drop in/out), shared camera with leash, per-player HUD panels.
 - Downed/revive mechanic, enemy HP/count scaling per player, per-player instanced loot.
 - Co-op-specific hype bonuses (synergy kills, "friendly fire incidents" as jokes).
@@ -1216,7 +1244,7 @@ Done. See the detailed plan above. Original scope:
   breakpoints for the whole roster.
 - **Campaign format and the central thread** (plan, decisions taken 2026-12-09: [CAMPAIGN.md](CAMPAIGN.md)): steps C0-C6.
   - ✅ C0, the Lot's **Tavern** (The Holding Pen: unemployed retirees, hired barman, a one-per-season Residuals menu) landed on 2026-12-09, before M7. Decisions: the player chooses the ending, retirees can start a campaign, campaign difficulty scales by zone.
-  - C1, the **`wilds` outdoor layout** (soft cover, daylight) with Wychwood as the first outdoor biome, and C2, **corpse-run death**, can run alongside M7.
+  - C1, the **`wilds` outdoor layout** (soft cover, daylight) with Wychwood as the first outdoor biome, and C2, **corpse-run death**, can run alongside M7. ✅ 2026-12-19: the **Wychwood** set (6 enemies + Wasp brood, boss Warden Ashby, painted tiles; Wasp Nests hatch brood via `EnemyDefinition.spawns`); `--biome=ID` shoots any floor on any set.
   - C3, the **hand-built `CampaignMap` -> `FloorPlan`** pipeline with a perf check on a big outdoor map.
   - ✅ 2026-12-16, the **System AI's arc** and the season-to-campaign links ([STORY_ARC_PLAN.md](STORY_ARC_PLAN.md) Parts 2-3): career arc stages (`Profile.arc_stage`, `SystemArc`), a seeded temperament per season, arc/mood-gated System AI barks, the Notebook's Incidents tab, stamp addenda, item margin notes; four **Continuity secrets** hidden on specific airings and paid out at the campaign's next Pod; Back to The Lot from the campaign (the Vat and title bring you back).
   - C4, the `CampaignState` save with Pods, towns and quests, then C5, the Prologue + Act 1 *Wychwood*, are the campaign's vertical slice; C6 is Acts 2-4 (Lowfield, Ashgate streets, the Root).

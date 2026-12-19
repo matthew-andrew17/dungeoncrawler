@@ -85,8 +85,11 @@ func test_bad_saves_are_ignored() -> void:
 	file.store_string("{ not json")
 	file.close()
 	assert_true(RunState.load_from(TEMP_PATH) == null, "corrupt file")
-	assert_true(RunState.from_dict({"version": RunState.VERSION + 1, "seed": 1, "checkpoint": {}}) == null, "other version")
+	assert_true(FileAccess.file_exists(TEMP_PATH + SaveFile.QUARANTINE_SUFFIX), "an unreadable save is kept aside, not lost")
+	assert_true(RunState.from_dict({"version": RunState.VERSION + 1, "seed": 1, "checkpoint": {}}) == null, "newer version")
+	assert_true(RunState.from_dict({"seed": 1, "checkpoint": {}}) == null, "no version")
 	RunState.delete_save(TEMP_PATH)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_PATH + SaveFile.QUARANTINE_SUFFIX))
 	assert_false(RunState.has_save(TEMP_PATH))
 
 

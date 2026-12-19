@@ -13,6 +13,7 @@ const CLOSE_DODGE_RADIUS := 40.0
 
 var _time := 0.0
 var _toast_at := {}
+var _coop := CoopMoments.new()
 
 
 ## Banks a loot box on a contestant (upgraded a tier at Must-See hype or better).
@@ -121,6 +122,7 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 	if player == null or not player.is_alive():
 		return
 	var boss := enemy.definition.behavior == &"boss"
+	_coop.note_hit(enemy.get_instance_id(), player.get_instance_id(), _time)
 	if result.effectiveness > 1.0 and player.finisher_window <= 0.0:
 		player.add_hype(&"super_effective")
 	if not result.killed:
@@ -148,9 +150,10 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 		tags.append(&"low_hp_kill")
 	if player.is_sneaking():
 		tags.append(&"sneak_kill")
+	_coop_kill(enemy, player, tags)
 	if player.finisher_window > 0.0:
 		player.finisher_kills += 1
-	elif not enemy.is_ghoul:
+	elif not enemy.is_ghoul and not enemy.is_brood:
 		player.add_hype(&"kill")
 	for tag in tags:
 		if not (player.finisher_window > 0.0 and tag != &"boss_kill"):
@@ -160,6 +163,25 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 		for p in _players():
 			if p.is_alive():
 				award_box(p, LootBox.Tier.GOLD, "beating the boss")
+
+
+## Co-op (M7): assists for everyone else who hit it lately, a tag-team bonus for the killer, and a
+## rescue when the enemy was after a teammate in trouble.
+func _coop_kill(enemy: EnemyBase, player: PlayerCharacter, tags: Array[StringName]) -> void:
+	var helpers := _coop.assists(enemy.get_instance_id(), player.get_instance_id(), _time)
+	for id in helpers:
+		var mate := instance_from_id(id) as PlayerCharacter
+		if mate and mate.is_alive():
+			mate.add_hype(&"assist")
+			_tag(mate, &"assist")
+	if not helpers.is_empty():
+		tags.append(&"tag_team")
+	var mate := enemy.target as PlayerCharacter
+	if mate and mate.is_alive():
+		var ratio := float(mate.health.current) / float(maxi(1, mate.health.max_health))
+		if CoopMoments.is_rescue(player.get_instance_id(), mate.get_instance_id(), ratio):
+			tags.append(&"rescue")
+			EventBus.teammate_rescued.emit(player, mate)
 
 
 func _on_dodged(p: Node) -> void:

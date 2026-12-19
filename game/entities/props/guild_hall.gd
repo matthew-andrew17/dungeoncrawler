@@ -81,6 +81,7 @@ func open_for(pc: PlayerCharacter) -> LotMenu:
 	var menu := LotMenu.new().setup(title, said, ACCENT, rows_for.bind(pc), func() -> String:
 		return "P%d gold $%d   Ranks bought here this floor: %d of %d" % [pc.player_index + 1, pc.gold, bought(pc), tier])
 	menu.saves_profile = false
+	menu.owner_input = pc.input
 	get_tree().current_scene.add_child(menu)
 	EventBus.tip_moment.emit("booth_guild_coach")
 	return menu

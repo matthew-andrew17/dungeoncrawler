@@ -1154,6 +1154,119 @@ def grounds_tiles():
 
 
 # ==================================================================================================
+# Wychwood (the campaign's Act 1, and any season that wants woods): old oaks at dusk
+# ==================================================================================================
+
+WW = hx({
+    "moss": "2c3c22", "moss_hi": "3a4c2a", "moss_lo": "222f1a", "litter": "5a3e20", "litter_hi": "7a5428",
+    "litter_lo": "40301a", "dirt": "4e3e2c", "dirt_hi": "62503a", "dirt_lo": "3a2e20", "root": "2e2216",
+    "leaf": "24361c", "leaf_hi": "34502a", "leaf_lo": "18261a", "leaf_dk": "0e180e", "leaf_au": "6a4a1e",
+    "bark": "4a3a2a", "bark_hi": "5e4a36", "bark_lo": "30261a", "stone": "7a7c70", "stone_lo": "5a5c52",
+    "stone_moss": "4a6a34", "water": "10202a", "water_hi": "22404a", "foam": "8ab0b0", "cap": "6a2a1a",
+})
+
+
+def ww_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # A dirt path, rutted and rooty.
+            n = h32(x, y // 2, 5) % 9
+            c = WW["dirt_hi"] if n == 0 else (WW["dirt_lo"] if n < 3 else WW["dirt"])
+            if h32(x // 3, y, 21) % 37 == 0:
+                c = WW["root"]
+            return c
+        n = h32(x // 2, y, 3 + variant) % 11
+        c = WW["moss_lo"] if n < 3 else (WW["moss_hi"] if n > 8 else WW["moss"])
+        if variant == 1:
+            # Leaf litter under the oaks.
+            m = h32(x // 2, y // 2, 31) % 7
+            if m < 2:
+                c = WW["litter"] if m == 0 else WW["litter_lo"]
+            elif h32(x, y, 33) % 29 == 0:
+                c = WW["litter_hi"]
+        elif h32(x, y, 41) % 53 == 0:
+            c = WW["cap"] if h32(x, y, 2) % 2 else hexc("d8d0b8")     # a toadstool, a white flower
+        return c
+    return diamond(fn)
+
+
+def ww_pit():
+    """The stream: dark, quick water with pale ripples running one way."""
+    def fn(x, y, u, v):
+        n = h32((x + y * 2) // 4, y, 13) % 23
+        return WW["foam"] if n == 0 else (WW["water_hi"] if n < 4 else WW["water"])
+    return diamond(fn)
+
+
+def ww_leaf(u, vy, salt=0):
+    n = h32(int(u) // 2 + salt, int(vy) // 2, 19) % 10
+    return (WW["leaf"], WW["leaf_hi"], WW["leaf_lo"], WW["leaf"], WW["leaf_dk"], WW["leaf"], WW["leaf_hi"],
+            WW["leaf_lo"], WW["leaf"], WW["leaf_hi"])[n] if h32(int(u) // 2, int(vy) // 2, 23) % 19 else WW["leaf_au"]
+
+
+def ww_face(variant, height):
+    def face(u, vy, left):
+        c = ww_leaf(u, vy)
+        if height <= 10:
+            return c
+        if variant == "oaks" and vy >= WALL_H - 10 and 4 <= int(u) <= 9:
+            # A fat old trunk under the canopy.
+            c = WW["bark_hi"] if int(u) == 4 else (WW["bark_lo"] if int(u) == 9 or h32(int(u), int(vy), 7) % 5 == 0 else WW["bark"])
+        elif variant == "ruin" and vy >= 6:
+            # Mossy ruined stonework the woods grew over.
+            course = int(vy // 4)
+            su = u + (3 if course % 2 else 0)
+            if vy % 4 < 1 or su % 6 < 1:
+                c = WW["stone_lo"]
+            else:
+                c = WW["stone_moss"] if h32(int(su // 6), course, 3) % 3 == 0 else WW["stone"]
+        elif variant == "birch" and vy >= WALL_H - 9 and int(u) % 8 in (2, 3):
+            c = hexc("c8c4b0") if h32(int(u), int(vy) // 2, 5) % 4 else hexc("2a2a24")
+        return c
+    return face
+
+
+def ww_cap(x, y):
+    return ww_leaf(x, y * 2, 44)
+
+
+def ww_decal(side, variant):
+    d = Decal(side, 83 + variant * 7)
+    if variant == 0:
+        # Ferns along the tree line.
+        for i in range(6):
+            x, y = d.edge(0.1 + i * 0.15, 1.0 + d.h(i) % 3)
+            d.blob(x, y, 1.0, hexc("2e5a26"), hexc("4a7a34"))
+    else:
+        # Toadstools in a little ring.
+        for t in (0.35, 0.5, 0.65):
+            x, y = d.edge(t, 2.0)
+            d.blob(x, y, 1.0, WW["cap"], hexc("e0d8c0"))
+    return d.img
+
+
+def ww_cracked_face(u, vy, left):
+    """A gap in the undergrowth that somebody wove shut with fresh, paler hazel."""
+    c = ww_face("plain", WALL_H)(u, vy, left)
+    if 3 <= u <= 12 and 4 <= vy < WALL_H:
+        return hexc("5a6a30") if h32(int(u) // 2, int(vy), 61) % 3 else hexc("3e4a22")
+    return c
+
+
+def wychwood_tiles():
+    face = ww_face("plain", WALL_H)
+    low_face = ww_face("plain", LOW_H)
+    return [ww_floor(0), ww_floor(1), ww_floor(2), ww_pit(), block(WALL_H, ww_cap, face),
+            block(LOW_H, ww_cap, low_face),
+            block(WALL_H, ww_cap, ww_face("oaks", WALL_H)), block(WALL_H, ww_cap, ww_face("ruin", WALL_H)),
+            block(WALL_H, ww_cap, ww_face("birch", WALL_H))] \
+        + [wedge(WALL_H, k, ww_cap, face, WW["leaf_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, ww_cap, low_face, WW["leaf_hi"]) for k in WEDGES] \
+        + [ww_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(ww_cap, WW["leaf_dk"], 11), ww_cracked_face)]
+
+
+# ==================================================================================================
 # The Bureau (third show-runner): the Archive records vault and the Condemned Wing
 # ==================================================================================================
 
@@ -1897,7 +2010,7 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
-            "grounds": grounds_tiles,
+            "grounds": grounds_tiles, "wychwood": wychwood_tiles,
             "archive": archive_tiles, "condemned_wing": condemned_tiles}
 
 

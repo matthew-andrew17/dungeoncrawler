@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/enemies/wasp.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wasp_nest"
+display_name = "Wasp Nest"
+description = "Grey paper, chewed and glued by a queen with no planning permission. Hangs off a dead branch and bursts a ring of angry little shots at anyone close. Every few seconds it lets out another wasp. Burn it first. Everybody says that about wasp nests, and everybody is right."
+color = Color(0.66, 0.58, 0.42, 1)
+sprite = &"wasp_nest"
+body_radius = 6.0
+max_health = 46.0
+move_speed = 10.0
+armor = 1.0
+damage = 6.0
+knockback = 50.0
+aggro_radius = 170.0
+attack_range = 110.0
+telegraph_time = 0.45
+attack_time = 0.05
+recover_time = 0.6
+attack_cooldown = 2.8
+xp_value = 8
+budget_cost = 3
+behavior = &"generator"
+family = &"woods"
+creature_type = &"construct"
+attack_style = &"burst"
+gold_min = 3
+gold_max = 5
+health_orb_chance = 0.2
+item_drop_chance = 0.1
+spawns = ExtResource("2_spawn")

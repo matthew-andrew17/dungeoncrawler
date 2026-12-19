@@ -3,8 +3,9 @@ extends CanvasLayer
 ## End-of-run screen. The notice and the stats are the System AI's (it administers the game); the
 ## stamp is the show-runners' (the season's org: "CANCELLED" on death, "RENEWED" on victory), the
 ## first small show-runner component (GAME_DESIGN §6 "Voices"). M5: the Residuals the season paid,
-## Fame and any new key. A win retires player 1 into an NPC for The Lot automatically; the player
-## only picks the stage name.
+## Fame and any new key. A win retires every contestant (bots only when nobody else played) into an
+## NPC for The Lot automatically; each one only picks a stage name, one after another, on their own
+## controls (M7 co-op retirement).
 ## Enter / A: The Lot. Esc / B: title screen. After a death R / Y (or the RESTART RUN button) starts a
 ## new season on the same show straight away (Steam Deck playtest). After a win the RETIRE TO THE LOT button opens a
 ## naming dialog: type a stage name, Enter signs it, Tab moves between the buttons, Esc cancels.
@@ -26,12 +27,18 @@ var _hint: Label
 ## "": offer -> "naming" (the dialog is open) -> "done".
 var _retire_state := ""
 var _name_seed := 0
+## The last contestant signed, and everyone signed this season.
 var retired: Dictionary = {}
+var retired_all: Array[Dictionary] = []
+## run.players indices still to sign, in order (the first is on the paperwork now).
+var _queue: Array[int] = []
 ## The naming dialog and its stage-name field (built in _ready; freed in _exit_tree).
 var _name_dialog: PanelContainer
 var _name_field: LineEdit
 var _sign_button: Button
 var _roll_button: Button
+var _dialog_head: Label
+var _dialog_body: Label
 
 
 func setup(p_run: RunState, p_org: OrgDefinition, p_victory: bool, p_cause: String, p_level: int, p_payout: Dictionary = {}) -> RunSummary:
@@ -47,6 +54,23 @@ func setup(p_run: RunState, p_org: OrgDefinition, p_victory: bool, p_cause: Stri
 
 func can_retire() -> bool:
 	return victory and Profile.active != null and _retire_state != "done" and run != null and not run.players.is_empty()
+
+
+## Who retires: every contestant a person played (records with a build), else player 1 (automated runs).
+static func retiring(p_run: RunState) -> Array[int]:
+	var out: Array[int] = []
+	for i in p_run.players.size():
+		var record: Dictionary = p_run.players[i]
+		if int(record.get("source", -1)) != PlayerInput.Source.BOT and not (record.get("build", {}) as Dictionary).is_empty():
+			out.append(i)
+	if out.is_empty() and not p_run.players.is_empty():
+		out.append(0)
+	return out
+
+
+## The run.players index on the paperwork now (0 before it opens).
+func signing() -> int:
+	return _queue[0] if not _queue.is_empty() else 0
 
 
 func _ready() -> void:
@@ -207,7 +231,7 @@ func _hint_text() -> String:
 
 
 func _stage_name() -> String:
-	var build: Dictionary = run.player(0).get("build", {})
+	var build: Dictionary = run.player(signing()).get("build", {})
 	return MetaRules.retiree_name(StringName(str(build.get("race", GameContent.DEFAULT_RACE))), _name_seed)
 
 
@@ -220,7 +244,13 @@ func _refresh_retire() -> void:
 		"":
 			_retire_label.text = ""
 		"done":
-			_retire_label.text = "%s has retired to The Lot. Hire them at a Help Wanted sign in The Lot to open a facility. Their residuals are a rounding error; yours just went up." % retired.get("name", "?")
+			var names: Array[String] = []
+			for r in retired_all:
+				names.append(str(r.get("name", "?")))
+			if names.size() > 1:
+				_retire_label.text = "%s have retired to The Lot. Hire them at the Help Wanted signs in The Lot to open facilities. Their residuals are a rounding error; yours just went up." % (", ".join(names.slice(0, -1)) + " and " + names[-1])
+			else:
+				_retire_label.text = "%s has retired to The Lot. Hire them at a Help Wanted sign in The Lot to open a facility. Their residuals are a rounding error; yours just went up." % retired.get("name", "?")
 		_:
 			_retire_label.text = ""
 	if _name_dialog:
@@ -244,12 +274,10 @@ func _build_name_dialog() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 5)
 	_name_dialog.add_child(box)
-	box.add_child(Broadcast.label("RETIREMENT PAPERWORK", 9, Color(1.0, 0.8, 0.2), &"head"))
-	var build := CharacterBuild.from_dict(run.player(0).get("build", {}))
-	var stars := MetaRules.retirement_stars(org, int(run.stats.bailouts_used), build.is_promoted())
-	var hall := build.base_def().guild_name if build.base_def() else ""
-	box.add_child(Broadcast.wrapped("Survivors retire. It is in the contract, clause 9. %d star%s, looking for work in The Lot%s. Sign with a stage name." % [
-		stars, "" if stars == 1 else "s", " coaching at the %s" % hall if hall != "" and not hall.begins_with("The ") else (" at %s" % hall if hall != "" else "")], 7, Color(0.85, 0.9, 1.0), 262))
+	_dialog_head = Broadcast.label("RETIREMENT PAPERWORK", 9, Color(1.0, 0.8, 0.2), &"head")
+	box.add_child(_dialog_head)
+	_dialog_body = Broadcast.wrapped("", 7, Color(0.85, 0.9, 1.0), 262)
+	box.add_child(_dialog_body)
 	_name_field = LineEdit.new()
 	_name_field.max_length = MetaRules.NAME_MAX
 	_name_field.placeholder_text = "Stage name"
@@ -264,6 +292,19 @@ func _build_name_dialog() -> void:
 	_sign_button = _dialog_button(row, "SIGN", Color(0.5, 1.0, 0.6))
 	_sign_button.pressed.connect(func() -> void: confirm_retire())
 	_retire_label.get_parent().add_child(_name_dialog)
+
+
+## The paperwork's heading and terms for the contestant signing now.
+func _fill_dialog() -> void:
+	if _dialog_body == null:
+		return
+	var who := signing()
+	_dialog_head.text = "RETIREMENT PAPERWORK" if retiring(run).size() <= 1 else "RETIREMENT PAPERWORK: P%d" % (who + 1)
+	var build := CharacterBuild.from_dict(run.player(who).get("build", {}))
+	var stars := MetaRules.retirement_stars(org, int(run.stats.bailouts_used), build.is_promoted())
+	var hall := build.base_def().guild_name if build.base_def() else ""
+	_dialog_body.text = "Survivors retire. It is in the contract, clause 9. %d star%s, looking for work in The Lot%s. Sign with a stage name." % [
+		stars, "" if stars == 1 else "s", " coaching at the %s" % hall if hall != "" and not hall.begins_with("The ") else (" at %s" % hall if hall != "" else "")]
 
 
 func _dialog_button(row: HBoxContainer, text: String, color: Color) -> Button:
@@ -285,9 +326,17 @@ func start_retire() -> void:
 	if not can_retire():
 		return
 	_retire_state = "naming"
+	if _queue.is_empty():
+		_queue = retiring(run)
+	_open_paperwork()
+
+
+## Fresh paperwork for the contestant at the front of the queue.
+func _open_paperwork() -> void:
 	_name_seed = 0
 	if _name_field != null:
 		_name_field.text = _stage_name()
+	_fill_dialog()
 	_refresh_retire()
 	_focus_name()
 
@@ -298,7 +347,7 @@ func start_retire() -> void:
 func _focus_name() -> void:
 	if _name_field == null:
 		return
-	var pad := Keybinds.pad_prompts()
+	var pad := Keybinds.pad_prompts() or int(run.player(signing()).get("source", -1)) == PlayerInput.Source.GAMEPAD
 	_name_field.virtual_keyboard_enabled = not pad
 	if pad and _sign_button != null:
 		UiUtil.focus_later(_sign_button)
@@ -326,10 +375,18 @@ func confirm_retire() -> Dictionary:
 	var name := _name_field.text.strip_edges() if _name_field != null else ""
 	if name == "":
 		name = _stage_name()
-	retired = Profile.active.retire(run.player(0), org, int(run.stats.bailouts_used), name, level)
+	var who := signing()
+	var record := run.player(who)
+	retired = Profile.active.retire(record, org, int(run.stats.bailouts_used), name, int(record.get("level", level)))
+	retired_all.append(retired)
 	Profile.active.save()
-	_retire_state = "done"
-	_refresh_retire()
+	if not _queue.is_empty():
+		_queue.pop_front()
+	if _queue.is_empty():
+		_retire_state = "done"
+		_refresh_retire()
+	else:
+		_open_paperwork()  # the next contestant's turn
 	return retired
 
 
@@ -350,8 +407,10 @@ func _exit_tree() -> void:
 	# at exit log as leaks (checked_run.gd ignores those lines; they are shutdown noise, not a game
 	# bug). Free the dialog now so a real session doesn't keep it either.
 	# Leaving without signing still retires the winner, under the name in the field.
-	if _retire_state == "naming" and Profile.active != null:
+	var guard := 8
+	while _retire_state == "naming" and Profile.active != null and guard > 0:
 		confirm_retire()
+		guard -= 1
 	_name_field = null
 	if _name_dialog != null:
 		_name_dialog.free()
@@ -365,6 +424,9 @@ func _process(delta: float) -> void:
 ## Pad buttons are read before the GUI: the focused stage-name LineEdit takes A (ui_accept) to start
 ## editing, so on a pad the paperwork could never be signed (Steam Deck playtest).
 func _input(event: InputEvent) -> void:
+	# Co-op (M7): each contestant signs their own paperwork on their own controls.
+	if _retire_state == "naming" and _swallow_foreign(event):
+		return
 	var pad := event as InputEventJoypadButton
 	if pad == null or not pad.pressed:
 		return
@@ -379,6 +441,18 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if _age >= 0.6:
 		_act(action)
+
+
+## True (and handled) when a key or pad event isn't from the contestant signing now.
+func _swallow_foreign(event: InputEvent) -> bool:
+	var who := signing()
+	var others: Array[int] = []
+	for i in run.players.size():
+		var r: Dictionary = run.players[i]
+		if i != who and int(r.get("source", -1)) == PlayerInput.Source.GAMEPAD:
+			others.append(int(r.get("device", 0)))
+	var record := run.player(who)
+	return MenuOwner.swallow_foreign(self, int(record.get("source", PlayerInput.Source.ANY)), int(record.get("device", 0)), event, others)
 
 
 func _unhandled_input(event: InputEvent) -> void:
