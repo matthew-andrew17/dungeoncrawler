@@ -39,9 +39,11 @@ const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"
 ## row of blasts towards you).
 const BOSS_MOVES: Array[StringName] = [&"slam", &"charge", &"cleave", &"barrage", &"line"]
 ## Creature types (Damage.TYPE_CHART keys) and their bestiary names.
-const CREATURE_TYPES := {&"flesh": "Flesh", &"undead": "Undead", &"construct": "Construct", &"ooze": "Ooze"}
+## Construct = stone and metal; paper and wood (plants included) burn; spirits have no body to hit.
+const CREATURE_TYPES := {&"flesh": "Flesh", &"undead": "Undead", &"spirit": "Spirit", &"construct": "Construct",
+	&"paper": "Paper", &"wood": "Wood", &"ooze": "Ooze"}
 const DAMAGE_TYPE_NAMES := {&"physical": "physical", &"fire": "fire", &"blast": "blast", &"arcane": "arcane", &"blunt": "blunt",
-	&"acid": "acid"}
+	&"acid": "acid", &"magic": "magic"}
 const STYLE_TEXT := {
 	&"lunge": "Lunges after a wind-up.", &"double": "Lunges twice in a row; the second one is the one that gets you.",
 	&"cleave": "Swings a wide arc in front of itself. Get behind it.", &"slam": "Slams the ground; the ring around it hurts.",

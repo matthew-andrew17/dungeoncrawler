@@ -19,8 +19,14 @@ var explode_radius: float = 0.0
 var explosion_noise: float = 0.0
 var zone_dps: float = 0.0
 var zone_time: float = 0.0
-## &"bolt", &"arrow" or &"ball" (look only).
+## &"bolt", &"arrow", &"ball", &"missile" (Magic Missile), &"orb" (Arcane Orb), &"rock" (Stone Shard)
+## or &"wisp" (Grave Bolt): look only.
 var style: StringName = &"bolt"
+## Turn rate in radians a second toward the nearest enemy ahead (Magic Missile); 0 flies straight.
+var homing: float = 0.0
+const HOMING_RANGE := 150.0
+## Only enemies within this angle of the flight line are chased, so a missile never U-turns.
+const HOMING_CONE := 1.2
 ## Special-ammo look on top of the style: &"fire", &"glue", &"steel", &"confetti" or none.
 var trail: StringName = &""
 ## Recent chest-height positions (local to the world) for the trail.
@@ -51,7 +57,9 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 	explosion_noise = float(params.get("explosion_noise", 0.0))
 	zone_dps = float(params.get("zone_dps", 0.0))
 	zone_time = float(params.get("zone_time", 0.0))
-	style = &"ball" if explode_radius > 0.0 else StringName(str(params.get("style", "bolt")))
+	var look := StringName(str(params.get("style", "bolt")))
+	style = &"ball" if explode_radius > 0.0 and look == &"bolt" else look
+	homing = float(params.get("homing", 0.0))
 	trail = StringName(str(params.get("trail", "")))
 	return self
 
@@ -104,6 +112,8 @@ func _physics_process(delta: float) -> void:
 	if explode_radius > 0.0 and _touching_enemy():
 		_finish()
 		return
+	if homing > 0.0:
+		_steer(delta)
 	var step := direction * speed * delta
 	var hit := get_world_2d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters2D.create(global_position, global_position + step, Layers.WORLD))
@@ -116,7 +126,7 @@ func _physics_process(delta: float) -> void:
 	if _flames:
 		_emit_flames(delta)
 	_age += delta
-	if trail != &"" or style == &"arrow" or style == &"bolt":
+	if trail != &"" or style in [&"arrow", &"bolt", &"missile", &"wisp", &"orb"]:
 		_history.append(global_position)
 		if _history.size() > 7:
 			_history.remove_at(0)
@@ -124,6 +134,26 @@ func _physics_process(delta: float) -> void:
 		_finish()
 		return
 	queue_redraw()
+
+
+## Magic Missile: bend toward the nearest living target ahead, at most `homing` radians a second.
+func _steer(delta: float) -> void:
+	var best: Node2D = null
+	var best_d := HOMING_RANGE
+	var group := &"enemies" if faction == Faction.PLAYER else &"players"
+	for node in get_tree().get_nodes_in_group(group):
+		var target := node as Node2D
+		if target == null or not target.has_method("is_alive") or not target.is_alive():
+			continue
+		var to := target.global_position - global_position
+		var d := to.length()
+		if d < best_d and absf(direction.angle_to(to)) <= HOMING_CONE:
+			best = target
+			best_d = d
+	if best == null:
+		return
+	var want := direction.angle_to(best.global_position - global_position)
+	direction = direction.rotated(clampf(want, -homing * delta, homing * delta)).normalized()
 
 
 func _touching_enemy() -> bool:
@@ -194,6 +224,56 @@ func _draw() -> void:
 			FastDraw.disc(self, c - direction * 4.0, radius * 0.7, Color(color, 0.35))
 			FastDraw.disc(self, c, radius, color)
 			FastDraw.disc(self, c + Vector2(-1, -1), radius * 0.45, Color(1, 0.95, 0.7))
+		&"missile":
+			# A violet dart with a sparkling tail: thin streak, bright diamond head.
+			var n := _history.size()
+			for i in n:
+				var t := float(i + 1) / float(n + 1)
+				var p := _history[i] - global_position + c
+				FastDraw.disc(self, p, 0.6 + 1.6 * t, Color(color, 0.12 + 0.45 * t))
+				if i % 2 == 0:
+					PixelBrush.dot(self, p + direction.orthogonal() * sin(_age * 30.0 + i) * 2.5, Color(1, 1, 1, 0.6 * t))
+			var side := direction.orthogonal() * 2.2
+			draw_colored_polygon(PackedVector2Array([c + direction * 5.0, c + side, c - direction * 3.0, c - side]), color)
+			draw_colored_polygon(PackedVector2Array([c + direction * 3.0, c + side * 0.45, c - direction * 1.0, c - side * 0.45]),
+				Color(1, 1, 1, 0.95))
+		&"orb":
+			# A humming sphere of force: soft halo, rotating motes, white core.
+			var n := _history.size()
+			for i in n:
+				var t := float(i + 1) / float(n + 1)
+				FastDraw.disc(self, _history[i] - global_position + c, radius * 0.6 * t, Color(color, 0.1 + 0.25 * t))
+			var pulse := 1.0 + 0.1 * sin(_age * 25.0)
+			FastDraw.disc(self, c, radius * 1.6 * pulse, Color(color, 0.2))
+			FastDraw.disc(self, c, radius * pulse, color)
+			FastDraw.disc(self, c, radius * 0.5, Color(1, 1, 1, 0.9))
+			for i in 3:
+				var a := _age * 9.0 + TAU * i / 3.0
+				PixelBrush.dot(self, c + Vector2(cos(a), sin(a) * 0.5) * radius * 1.5, Color(1, 1, 1, 0.85), 1)
+		&"rock":
+			# A tumbling chunk of stone with grit falling off it.
+			var spin := _age * 14.0
+			var pts := PackedVector2Array()
+			for i in 6:
+				var a := spin + TAU * i / 6.0
+				var r := radius * (0.85 + 0.3 * float((i * 7) % 3) / 2.0)
+				pts.append(c + Vector2(cos(a), sin(a)) * r)
+			draw_colored_polygon(pts, color.darkened(0.25))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.25, 0.2, 0.15), 1.0)
+			FastDraw.disc(self, c + Vector2(-1.5, -1.5), radius * 0.35, color.lightened(0.3))
+			for i in 3:
+				var fall := fmod(_age * 3.0 + i * 0.33, 1.0)
+				PixelBrush.dot(self, c - direction * (4.0 + 6.0 * fall) + Vector2(i - 1, fall * 6.0), Color(0.55, 0.47, 0.35, 1.0 - fall))
+		&"wisp":
+			# A cold green wisp: a wavering head and a ghostly tail that curls behind it.
+			var n := _history.size()
+			for i in n:
+				var t := float(i + 1) / float(n + 1)
+				var wave := direction.orthogonal() * sin(_age * 18.0 - i * 0.9) * 2.5 * (1.0 - t)
+				FastDraw.disc(self, _history[i] - global_position + c + wave, radius * (0.3 + 0.5 * t), Color(color, 0.1 + 0.35 * t))
+			FastDraw.disc(self, c, radius * 1.2, Color(color, 0.3))
+			FastDraw.disc(self, c, radius * 0.75, color)
+			FastDraw.disc(self, c + direction * 1.0, radius * 0.3, Color(0.9, 1, 0.9))
 		_:
 			if _flames:
 				var flick := 1.0 + 0.15 * sin(_age * 53.0)

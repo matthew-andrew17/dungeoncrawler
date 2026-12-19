@@ -11,6 +11,11 @@ const LINGER := 0.4
 ## The hitbox reaches a little past the drawn front: feet are inside the tongue line, bodies stand above it.
 const REACH_PAD := 6.0
 
+## fire (Flame Nova), earth (Quake: rock spikes and dust), sound (Bard: rolling rings and notes),
+## arcane (Repulse, Cost of Death: a rune ring), blood (droplets), gold (Midas Touch: coins) or impact
+## (Monk: a dust shockwave). Only fire throws embers and scorches the floor.
+const LOOKS: Array[StringName] = [&"fire", &"earth", &"sound", &"arcane", &"blood", &"gold", &"impact"]
+var look: StringName = &"fire"
 var radius: float = 60.0
 var color: Color = Color(1, 0.35, 0.1)
 var hitbox: Hitbox
@@ -57,7 +62,7 @@ func _ready() -> void:
 	hitbox.activate(_spec)
 	if _noise > 0.0 and _spec and is_instance_valid(_spec.source) and _spec.source is PlayerCharacter:
 		EventBus.noise_emitted.emit(global_position, _noise, _spec.source)
-	if get_parent():
+	if get_parent() and look == &"fire":
 		_fire = FxParticles.make(get_parent(), true)
 		_smoke = FxParticles.make(get_parent(), false, 1)
 		_fire.pixel = true
@@ -75,7 +80,7 @@ func _physics_process(delta: float) -> void:
 			hitbox.deactivate()
 	if _t < EXPAND_TIME and is_instance_valid(_fire):
 		_throw_off(r)
-	elif not _scorched:
+	elif not _scorched and look == &"fire":
 		_scorched = true
 		_scorch()
 	if _t >= EXPAND_TIME + LINGER:
@@ -111,6 +116,9 @@ func _scorch() -> void:
 func _draw() -> void:
 	var r := front(_t, radius)
 	var fade := 1.0 if _t < EXPAND_TIME else clampf(1.0 - (_t - EXPAND_TIME) / LINGER, 0.0, 1.0)
+	if look != &"fire":
+		_draw_look(r, fade)
+		return
 	# The floor under the front glows, a faint heat wash trailing inside it.
 	PixelBrush.ring(self, Vector2.ZERO, r * 0.82, Color(color, 0.25 * fade), 2)
 	PixelBrush.ring(self, Vector2.ZERO, r, Color(1.0, 0.6, 0.2, 0.85 * fade), 2)
@@ -124,3 +132,73 @@ func _draw() -> void:
 		var base := Vector2(cos(a) * r, sin(a) * r * PixelBrush.ISO)
 		PixelBrush.flame(self, base, float(tongue.width), tall * float(tongue.height), float(tongue.phase) + _t * 14.0,
 			fade)
+
+
+func _iso(a: float, r: float) -> Vector2:
+	return Vector2(cos(a) * r, sin(a) * r * PixelBrush.ISO)
+
+
+## The non-fire novas, all on the same rolling front so the reach reads the same.
+func _draw_look(r: float, fade: float) -> void:
+	if r < 2.0:
+		return
+	match look:
+		&"earth":
+			# Cracks run out from the caster, and a ring of rock spikes punches up on the front.
+			for i in 8:
+				var a := TAU * i / 8.0 + 0.2
+				PixelBrush.line(self, Vector2.ZERO, _iso(a, r * 0.9), Color(0.2, 0.15, 0.1, 0.7 * fade))
+			PixelBrush.ring(self, Vector2.ZERO, r, Color(0.6, 0.5, 0.35, 0.5 * fade), 2)
+			var rise := clampf(_t / 0.1, 0.0, 1.0) * (0.3 + 0.7 * fade)
+			for tongue in _tongues:
+				var a := float(tongue.angle)
+				var base := _iso(a, r)
+				var h := (6.0 + radius * 0.1) * float(tongue.height) * rise
+				var w := float(tongue.width) * 0.6
+				var rock := color.darkened(0.15 + 0.2 * float(tongue.height - 0.75))
+				draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), base + Vector2(0, -h), base + Vector2(w, 0)]),
+					Color(rock, fade))
+				PixelBrush.line(self, base + Vector2(0, -h), base + Vector2(w * 0.6, -h * 0.4), Color(1, 0.95, 0.8, 0.5 * fade))
+				if int(float(tongue.phase) * 10.0) % 3 == 0:
+					PixelBrush.dot(self, base + Vector2(0, -h - 3.0 - _t * 20.0), Color(0.6, 0.5, 0.4, 0.6 * fade), 2)
+		&"sound":
+			# Three rings rolling out one after another, with notes riding the front.
+			for i in 3:
+				var rr := r * (1.0 - 0.22 * i)
+				PixelBrush.ring(self, Vector2.ZERO, rr, Color(color, (0.85 - 0.25 * i) * fade), 2 if i == 0 else 1)
+			for i in 6:
+				var a := TAU * i / 6.0 + _t * 2.0
+				var p := _iso(a, r) + Vector2(0, -6.0 - 4.0 * sin(_t * 20.0 + i))
+				FastDraw.disc(self, p, 1.6, Color(1, 1, 1, fade))
+				PixelBrush.line(self, p + Vector2(1, 0), p + Vector2(1, -5), Color(1, 1, 1, fade))
+		&"arcane":
+			# A ring of force with turning rune marks and a soft inner wash.
+			PixelBrush.disc(self, Vector2.ZERO, r * 0.95, r * 0.95 * PixelBrush.ISO, Color(color, 0.12 * fade))
+			PixelBrush.ring(self, Vector2.ZERO, r, Color(color, 0.9 * fade), 2)
+			PixelBrush.ring(self, Vector2.ZERO, r * 0.7, Color(1, 1, 1, 0.5 * fade))
+			for i in 10:
+				var a := TAU * i / 10.0 + _t * 3.0
+				var p := _iso(a, r * 0.85)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(0, -3), p + Vector2(2, 0), p + Vector2(0, 3), p + Vector2(-2, 0)]),
+					Color(1, 1, 1, 0.85 * fade))
+		&"blood":
+			PixelBrush.ring(self, Vector2.ZERO, r, Color(0.7, 0.05, 0.08, 0.8 * fade), 2)
+			for tongue in _tongues:
+				var a := float(tongue.angle)
+				var p := _iso(a, r * (0.9 + 0.1 * sin(float(tongue.phase))))
+				FastDraw.disc(self, p + Vector2(0, -2.0 * fade), 1.2 + float(tongue.height), Color(0.75, 0.05, 0.1, fade))
+		&"gold":
+			PixelBrush.ring(self, Vector2.ZERO, r, Color(1.0, 0.85, 0.3, 0.85 * fade), 2)
+			for i in 12:
+				var a := TAU * i / 12.0 + _t
+				var p := _iso(a, r) + Vector2(0, -4.0 - 6.0 * absf(sin(_t * 12.0 + i)))
+				FastDraw.disc(self, p, 2.0, Color(1.0, 0.82, 0.25, fade))
+				PixelBrush.dot(self, p + Vector2(-1, -1), Color(1, 1, 0.8, fade))
+		_:
+			# A plain shockwave: a dust wash, a pale band and streaks thrown off the front.
+			PixelBrush.disc(self, Vector2.ZERO, r, r * PixelBrush.ISO, Color(0.85, 0.8, 0.7, 0.12 * fade))
+			PixelBrush.ring(self, Vector2.ZERO, r, Color(1, 1, 1, 0.85 * fade), 2)
+			PixelBrush.ring(self, Vector2.ZERO, r * 0.8, Color(color, 0.6 * fade))
+			for i in 12:
+				var a := TAU * i / 12.0
+				PixelBrush.line(self, _iso(a, r * 0.9), _iso(a, r * 1.08), Color(1, 1, 1, 0.6 * fade))

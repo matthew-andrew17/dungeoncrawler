@@ -89,10 +89,14 @@ func test_class_pick_swaps_the_kit_and_keeps_ranks() -> void:
 	assert_eq(build.basic_attack(), &"longsword", "the Fighter's signature sword attack")
 	assert_eq(build.rank(&"longsword"), 2, "weapon training carries over to every weapon attack")
 	assert_eq(build.dodge_skill(), &"shoulder_check")
-	assert_eq(build.slots[0], &"cleave")
+	assert_eq(build.slots[0], &"", "the starting skill is earned, not handed out (playtest 2026-12-19)")
+	assert_false(build.knows(&"cleave"))
+	assert_true(build.learnable_skills().has(&"cleave"), "the class tree's root is learnable from the first level-up")
 	assert_eq(build.equipped(&"weapon").base, &"rusty_longsword", "the class weapon is worn")
 	assert_eq(build.bag.size(), 1, "the chair goes into the bag")
 	assert_true(build.learnable_skills().has(&"grenade"), "the grenade is a findable generic skill")
+	assert_false(build.learnable_skills().has(&"dramatic_entrance"), "tree: Dramatic Entrance needs Cleave first")
+	assert_true(build.learn(&"cleave"))
 	assert_true(build.learnable_skills().has(&"dramatic_entrance"))
 	assert_false(build.learnable_skills().has(&"war_cry"), "tree: War Cry needs Dramatic Entrance first")
 	assert_true(build.learn(&"dramatic_entrance"))
@@ -129,9 +133,17 @@ func test_the_weapon_picks_the_attack_and_the_class_its_signature() -> void:
 	assert_eq(hunter.basic_attack(), &"staff_zap")
 	var pyro := CharacterBuild.create()
 	pyro.set_class(&"pyromancer")
-	assert_eq(pyro.basic_attack(), &"fire_bolt")
-	assert_true(GameContent.skill(&"fire_bolt").mana_cost > 0.0, "the Fire Bolt signature costs mana")
+	assert_eq(pyro.basic_attack(), &"magic_missile", "the base Mage's attack has no element (playtest 2026-12-19)")
+	assert_eq(GameContent.skill(&"magic_missile").damage_type_in(GameContent.skill(&"magic_missile").params), &"magic")
+	assert_true(GameContent.skill(&"magic_missile").mana_cost > 0.0, "the Magic Missile signature costs mana")
 	assert_eq(pyro.plain_attack(), &"staff_zap", "out of mana, the staff's own zap")
+	var subs := {&"pyromancer_fire": &"fire_bolt", &"geomancer": &"stone_shard", &"necromancer": &"grave_bolt"}
+	for sub: StringName in subs:
+		var mage := CharacterBuild.create()
+		mage.set_class(&"pyromancer")
+		assert_true(mage.promote(sub))
+		assert_eq(mage.basic_attack(), subs[sub], "%s has its own attack" % sub)
+		assert_true(mage.dodge_skill() != &"blink" or sub == &"necromancer", "%s has its own dodge" % sub)
 	for c: StringName in [&"contestant", &"fighter", &"hunter", &"pyromancer"]:
 		var k := GameContent.classes()[c] as ClassDefinition
 		assert_true(GameContent.skill(k.dodge_skill).is_movement(), "%s dodge" % c)
@@ -182,10 +194,10 @@ func test_the_next_class_tree_skill_is_always_dealt() -> void:
 	build.set_class(&"pyromancer")
 	for seed_value in 20:
 		var ids := LevelUpOffers.deal(build, _rng(seed_value)).map(func(c: Dictionary) -> String: return "%s:%s" % [c.type, c.id])
-		assert_true(ids.has("skill:flame_nova"), "flame_nova is on the table (seed %d): %s" % [seed_value, ids])
-	build.learn(&"flame_nova")
+		assert_true(ids.has("skill:arcane_orb"), "arcane_orb is on the table (seed %d): %s" % [seed_value, ids])
+	build.learn(&"arcane_orb")
 	var later := LevelUpOffers.deal(build, _rng(1)).map(func(c: Dictionary) -> String: return "%s:%s" % [c.type, c.id])
-	assert_true(later.has("skill:fire_wall"), "then fire_wall: %s" % [later])
+	assert_true(later.has("skill:repulse"), "then repulse: %s" % [later])
 
 
 func test_level_up_offers_are_varied_and_apply() -> void:
@@ -233,7 +245,7 @@ func test_level_up_offers_are_varied_and_apply() -> void:
 func test_full_slots_learn_into_the_skill_book_and_slots_can_be_edited() -> void:
 	var build := CharacterBuild.create()
 	build.set_class(&"fighter")
-	for s: StringName in [&"grenade", &"war_cry", &"dramatic_entrance"]:
+	for s: StringName in [&"cleave", &"grenade", &"war_cry", &"dramatic_entrance"]:
 		build.learn(s)
 	assert_eq(build.free_slot(), -1)
 	assert_true(LevelUpOffers.candidates(build).any(func(c: Dictionary) -> bool: return c.type == "skill"),
@@ -315,7 +327,10 @@ func test_item_text_puts_the_quote_on_its_own_line_with_an_author() -> void:
 func test_a_fresh_hunter_can_learn_the_bear_trap() -> void:
 	var build := CharacterBuild.create(&"human")
 	assert_true(build.set_class(&"hunter"))
-	assert_true(build.learnable_skills().has(&"bear_trap"), "only needs Volley, which the Hunter starts with")
+	assert_false(build.learnable_skills().has(&"bear_trap"), "needs Volley, which is earned now (playtest 2026-12-19)")
+	assert_true(build.learnable_skills().has(&"volley"), "Volley is dealt at the first level-up")
+	assert_true(build.learn(&"volley"))
+	assert_true(build.learnable_skills().has(&"bear_trap"), "then the bear trap")
 
 
 func test_build_round_trips_through_a_dictionary() -> void:

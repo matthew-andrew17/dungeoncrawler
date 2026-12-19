@@ -42,7 +42,7 @@ band the validator enforces; the numbers are starting points for `dev.gd -- bala
 
 | Base | Role | Weapon family | Starting skill | Dodge | Attributes (bonus / growth) | Signature line |
 |---|---|---|---|---|---|---|
-| **Mage** *(Pyromancer re-concepted as the base)* | Ranged caster, mana | staff | fire_bolt | blink | intellect 4 / 0.35 | Fire Bolt |
+| **Mage** *(Pyromancer re-concepted as the base)* | Ranged caster, mana | staff | magic_missile | blink | intellect 4 / 0.35 | Arcane Orb (earned at the first level-up; element-free kit since 2026-12-19) |
 | **Bard** *(new)* | Support, crowd, hype | lute (blunt) | war_cry | tumble | charisma 4 / 0.35 | Power Chord |
 | **Rogue** *(new)* | Stealth, crits, mobility | dagger (blade) | throw_rock | dodge_roll | agility 4 / 0.35 | Sickening Steel |
 | **Monk** *(new)* | Unarmed brawler, status | fists (blunt) | bludgeon | shoulder_check | might 2 / 0.3, vitality 2 / 0.3 | Open Hand |

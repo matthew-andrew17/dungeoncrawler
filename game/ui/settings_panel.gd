@@ -62,9 +62,11 @@ func _build() -> void:
 		add_child(_text("PLAY", 9, GOLD))
 		_difficulty()
 		_cycle("aim_assist", "Aim assist (gamepad)", Settings.AIM_ASSIST, AIM_LABELS)
+		_toggle("telegraphs", "Red attack warnings")
 		add_child(_wrapped("Difficulty scales the damage you take; enemies, loot and Residuals stay the same, " +
 			"so nobody has to know. Aim assist nudges a stick's aim toward the enemy nearest to where it points; " +
-			"the mouse never needs it.", 7, DIM))
+			"the mouse never needs it. Red attack warnings mark where a wind-up will land; off, you read the " +
+			"enemy's own wind-up instead.", 7, DIM))
 	else:
 		add_child(_text("VIDEO", 9, GOLD))
 		_cycle("window_mode", "Window", Settings.WINDOW_MODES, WINDOW_LABELS)
@@ -109,7 +111,7 @@ func _keys() -> Array[String]:
 	if section == "sound":
 		return ["master_volume", "music_volume", "sfx_volume", "mute", "commentary"]
 	if section == "play":
-		return ["difficulty", "aim_assist"]
+		return ["difficulty", "aim_assist", "telegraphs"]
 	return ["window_mode", "resolution", "text_size", "vsync", "pixel_perfect", "screen_shake", "hitstop", "prompts", "dpad_legend", "tips"]
 
 

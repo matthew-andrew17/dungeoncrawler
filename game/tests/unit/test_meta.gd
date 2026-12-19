@@ -141,6 +141,7 @@ func test_guild_halls_open_per_class_and_price_ranks_in_gold() -> void:
 	assert_true(MetaRules.guild_rank_cost(3) > MetaRules.guild_rank_cost(1), "higher ranks cost more")
 	var build := CharacterBuild.new()
 	build.set_class(&"hunter")
+	build.learn(&"volley")
 	var offered := MetaRules.guild_skills(build)
 	assert_true(offered.has(&"volley"), "the starting skill can be ranked")
 	assert_true(offered.has(build.basic_attack()) and offered.has(build.dodge_skill()), "so can the weapon attack and the dodge")

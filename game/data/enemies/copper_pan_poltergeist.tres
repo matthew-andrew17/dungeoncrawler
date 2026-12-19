@@ -29,5 +29,5 @@ xp_value = 7
 budget_cost = 2
 behavior = &"spitter"
 family = &"household"
-creature_type = &"undead"
+creature_type = &"spirit"
 attack_style = &"fan"

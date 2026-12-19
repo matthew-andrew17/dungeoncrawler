@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"arcane_ward"
+display_name = "Arcane Ward"
+description = "A shell of humming force for a few seconds: blows land soft, fire and acid slide off. It does nothing for your dignity, which was never covered."
+tags = PackedStringArray("spell", "buff")
+delivery = &"buff"
+category = &"magic"
+requires = &"repulse"
+scaling = &"intellect"
+mana_cost = 20.0
+cooldown = 18.0
+params = {"duration": 6.0, "modifiers": ["armor +20", "resist_fire +0.2", "resist_arcane +0.2", "resist_acid +0.2"]}
+breakpoints = {3: {"duration": 9.0}}
+breakpoint_text = {3: "lasts 9 seconds."}
+color = Color(0.6, 0.7, 1, 1)

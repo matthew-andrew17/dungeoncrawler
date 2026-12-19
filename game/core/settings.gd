@@ -15,7 +15,7 @@ const DEFAULTS := {
 	"master_volume": 0.8, "music_volume": 0.7, "sfx_volume": 1.0, "mute": false, "commentary": "snarky",
 	"window_mode": "fullscreen", "vsync": true, "pixel_perfect": true, "screen_shake": 1.0, "hitstop": true,
 	"prompts": "auto", "dpad_legend": true, "text_size": 1.0, "resolution": "1280x720", "dev_tools": false,
-	"tips": true, "difficulty": 1.0, "aim_assist": "light",
+	"tips": true, "difficulty": 1.0, "aim_assist": "light", "telegraphs": true,
 }
 ## Damage the contestants take, as a multiplier (Settings "difficulty"); labels in DIFFICULTY_LABELS.
 const DIFFICULTIES: Array[float] = [0.5, 0.7, 0.85, 1.0, 1.2, 1.4]
@@ -211,3 +211,10 @@ static func difficulty_label(value: float) -> String:
 
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(value * 100.0)
+
+
+## Whether enemies flag their wind-ups with the red ground markers and red flicker (Settings
+## "telegraphs", Play page). Off keeps the wind-up animations; only the red signal goes. Purely visual,
+## so bots and smoke seeds play the same either way.
+static func show_telegraphs() -> bool:
+	return bool(get_value("telegraphs"))

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"magic_missile"
+display_name = "Magic Missile"
+description = "A dart of raw magic that finds its own way to the nearest problem. No element, no weakness, no excuses: it hurts paper, stone and the dead exactly the same, which is the closest thing down here to fairness. Costs a sliver of mana; when you're out, the staff goes back to zapping."
+tags = PackedStringArray("spell", "ranged")
+delivery = &"projectile"
+category = &"attack"
+scaling = &"intellect"
+basic = true
+mana_cost = 1.0
+noise = 40.0
+damage = 12.0
+params = {"speed": 270.0, "range": 230.0, "radius": 5.0, "interval": 0.42, "damage_type": "magic", "knockback": 40.0, "weapon": "staff", "style": "missile", "homing": 4.0}
+breakpoints = {3: {"homing": 7.0, "speed": 320.0}, 5: {"count": 2, "spread": 0.35}}
+breakpoint_text = {3: "missiles turn harder and fly faster.", 5: "two missiles per cast."}
+color = Color(0.72, 0.6, 1, 1)

@@ -298,7 +298,7 @@ func _wander(delta: float) -> Vector2:
 
 
 func _draw() -> void:
-	if ai == AI.TELEGRAPH:
+	if ai == AI.TELEGRAPH and Settings.show_telegraphs():
 		match style():
 			&"slam": _draw_ring_marker(Vector2.ZERO, SLAM_RADIUS, telegraph_progress())
 			&"cleave": _draw_cleave_marker(telegraph_progress())
@@ -332,7 +332,7 @@ func _draw() -> void:
 	var s := body_radius / 6.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
 	var base := definition.color
-	if ai == AI.TELEGRAPH and int(_state_time * 20.0) % 2 == 0:
+	if ai == AI.TELEGRAPH and int(_state_time * 20.0) % 2 == 0 and Settings.show_telegraphs():
 		base = Color(1.0, 0.25, 0.2)
 	var body := _body_color(base)
 	var hunch := 2.0 if ai == AI.TELEGRAPH else 0.0

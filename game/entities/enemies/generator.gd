@@ -6,10 +6,13 @@ extends Spitter
 ## fragile Crispy Rehires; everything else as shambling Rehired Interns. Ghouls drop no gold or
 ## loot, give little XP and can't be raised again. At most MAX_GHOULS alive per rep.
 ## A generator whose definition `spawns` something (the Wasp Nest) hatches that instead, from itself,
-## every RAISE_INTERVAL while it's aware: at most MAX_BROOD alive and MAX_HATCHES in all (a nest runs
+## every HATCH_INTERVAL while it's aware (the first one FIRST_HATCH after it notices you; playtest
+## 2026-12-19: nests were too slow to launch): at most MAX_BROOD alive and MAX_HATCHES in all (a nest runs
 ## out; kill it early and it runs out sooner), no corpse needed.
 
 const RAISE_INTERVAL := 4.5
+const HATCH_INTERVAL := 1.8
+const FIRST_HATCH := 0.6
 const RAISE_TIME := 0.8
 const RAISE_RADIUS := 160.0
 const MAX_GHOULS := 4
@@ -27,6 +30,12 @@ var _raise_left := 0.0
 var _ghouls: Array = []
 var _health_mult := 1.0
 var _hatched := 0
+
+
+func _ready() -> void:
+	super()
+	if definition and definition.spawns != null:
+		_raise_timer = FIRST_HATCH
 
 
 ## The ghoul a corpse of this damage type comes back as (pure; unit tested).
@@ -72,6 +81,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_raise_timer = RAISE_INTERVAL
 	if definition.spawns != null:
+		_raise_timer = HATCH_INTERVAL
 		if live_ghouls() < MAX_BROOD and _hatched < MAX_HATCHES:
 			_hatched += 1
 			_hatch(definition.spawns)

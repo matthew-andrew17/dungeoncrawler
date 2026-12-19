@@ -28,5 +28,5 @@ xp_value = 90
 budget_cost = 20
 behavior = &"boss"
 family = &"household"
-creature_type = &"construct"
+creature_type = &"wood"
 boss_moves = Array[StringName]([&"slam", &"charge", &"cleave"])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"flame_blink"
+display_name = "Flame Blink"
+description = "The Pyromancer's blink: gone in a puff of smoke, back in a burst of flame. Silent, unless you count the screaming."
+tags = PackedStringArray("movement", "spell", "silent", "fire")
+delivery = &"dodge"
+scaling = &"intellect"
+category = &"movement"
+cooldown = 1.1
+damage = 10.0
+params = {"speed": 0.0, "duration": 0.12, "iframes": 0.15, "blink": 62.0, "damage_type": "fire", "arrival_blast": 18.0}
+breakpoints = {3: {"blink": 80.0}, 5: {"arrival_blast": 26.0, "burn_dps": 3.0, "burn_time": 2.0}}
+breakpoint_text = {3: "blinks further.", 5: "a bigger burst that sets things on fire."}
+color = Color(1, 0.55, 0.25, 1)

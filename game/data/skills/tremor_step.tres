@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"tremor_step"
+display_name = "Tremor Step"
+description = "The Geomancer doesn't blink; the floor carries them a short way and slams down where they land. Short range, heavy landing. The floor is billing by the metre."
+tags = PackedStringArray("movement", "spell", "earth", "blunt")
+delivery = &"dodge"
+scaling = &"intellect"
+category = &"movement"
+cooldown = 1.3
+damage = 12.0
+params = {"speed": 0.0, "duration": 0.16, "iframes": 0.2, "blink": 48.0, "damage_type": "blunt", "arrival_blast": 24.0, "knockback": 120.0}
+breakpoints = {3: {"blink": 62.0}, 5: {"arrival_blast": 32.0, "root_time": 0.8}}
+breakpoint_text = {3: "carries you further.", 5: "a wider landing that pins enemies for 0.8s."}
+color = Color(0.75, 0.62, 0.4, 1)

@@ -3,17 +3,21 @@ class_name Damage
 
 const ARMOR_CONSTANT := 100.0
 ## Super effective / resisted hits (GAME_DESIGN §12): damage type -> enemy creature type -> multiplier.
-## Anything not listed is 1. Fire cooks the dead and boils ooze but bounces off machinery; blunt cracks
-## constructs and bones but splashes through ooze; arcane shorts out constructs and the dead shrug it off.
+## Anything not listed is 1. The chart follows what things are made of (playtest 2026-12-19: "paper
+## files should burn"): fire burns paper, wood and plants, cooks the dead and boils ooze, but bounces off
+## stone and metal; blunt cracks stone, metal and bones, but splashes through ooze, crumples into paper
+## and passes through ghosts; arcane shorts out machinery and unbinds spirits while the corporeal dead
+## shrug it off; acid eats metal and is wasted on ooze. Physical, blast and magic (Magic Missile) are neutral.
 const SUPER := 1.5
 const RESISTED := 0.5
 ## Damage types armour can resist (StatBlock resist_*), and the most any resistance takes off.
 const RESIST_STATS := {&"fire": &"resist_fire", &"arcane": &"resist_arcane", &"acid": &"resist_acid"}
 const RESIST_CAP := 0.75
 const TYPE_CHART := {
-	&"fire": {&"undead": SUPER, &"ooze": SUPER, &"construct": RESISTED},
-	&"blunt": {&"construct": SUPER, &"undead": SUPER, &"ooze": RESISTED},
-	&"arcane": {&"construct": SUPER, &"undead": RESISTED},
+	&"fire": {&"paper": SUPER, &"wood": SUPER, &"undead": SUPER, &"ooze": SUPER, &"construct": RESISTED},
+	&"blunt": {&"construct": SUPER, &"undead": SUPER, &"ooze": RESISTED, &"paper": RESISTED, &"spirit": RESISTED},
+	&"arcane": {&"construct": SUPER, &"spirit": SUPER, &"undead": RESISTED},
+	&"acid": {&"construct": SUPER, &"ooze": RESISTED},
 }
 
 

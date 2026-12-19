@@ -450,7 +450,7 @@ func _update_sprite(delta: float) -> void:
 	match ai:
 		AI.TELEGRAPH:
 			sprite.play(&"windup")
-			red = int(_state_time * 20.0) % 2 == 0
+			red = int(_state_time * 20.0) % 2 == 0 and Settings.show_telegraphs()
 		AI.ATTACK:
 			sprite.show_progress(&"attack", _state_time / maxf(0.01, _attack_duration()))
 		_:

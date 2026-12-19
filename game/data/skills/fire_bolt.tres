@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"fire_bolt"
 display_name = "Fire Bolt"
-description = "Throws a bolt of fire. The most basic spell there is, and still more than most contestants can spell. Costs a sliver of mana; when you're out, the staff goes back to zapping."
+description = "The Pyromancer's signature: a bolt of fire instead of a missile. Burns paper, wood and the dead; bounces off stone, which takes it personally. Costs a sliver of mana; when you're out, the staff goes back to zapping."
 tags = PackedStringArray("spell", "fire", "ranged")
 delivery = &"projectile"
 category = &"attack"

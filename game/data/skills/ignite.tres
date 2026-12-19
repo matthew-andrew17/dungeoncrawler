@@ -10,7 +10,6 @@ description = "Lobs a flask of accelerant. Whatever it lands on stops being a pe
 tags = PackedStringArray("spell", "fire", "thrown")
 delivery = &"lob"
 category = &"magic"
-requires = &"fireball"
 scaling = &"intellect"
 mana_cost = 22.0
 cooldown = 5.0
