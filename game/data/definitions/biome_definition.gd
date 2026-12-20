@@ -105,6 +105,11 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 @export var trap_style: StringName = &"waiver"
 ## Random traps per procedural room = depth * this (rounded down, at most 2).
 @export var traps_per_depth: float = 0.5
+## Moving hazards on ordinary floors (Matt, 2026-12-20: "hazards outside quests"): how this set's
+## MovingHazard looks (QuestLog.HAZARD_LOOKS; "" = none) and how many sweep its combat rooms per floor,
+## from floor 2 on (floor 1 stays clean), one more from floor 4.
+@export var hazard_look: String = ""
+@export_range(0, 3) var hazards_per_floor: int = 0
 ## Chance that a dead-end vault is hidden behind a cracked, destructible wall.
 @export_range(0.0, 1.0) var secret_room_chance: float = 0.75
 
@@ -143,6 +148,8 @@ func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if not TrapStyles.STYLES.has(trap_style):
 		errors.append("%s: unknown trap_style '%s' (TrapStyles.STYLES)" % [id, trap_style])
+	if hazards_per_floor > 0 and not QuestLog.HAZARD_LOOKS.has(hazard_look):
+		errors.append("%s: hazard_look '%s' isn't one of %s" % [id, hazard_look, QuestLog.HAZARD_LOOKS])
 	for tag: String in ["start", "stairs", "vault", "combat"]:
 		if prefabs_with_tag(tag, 1).is_empty():
 			errors.append("%s: no '%s' prefab available at depth 1" % [id, tag])

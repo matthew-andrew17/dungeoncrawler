@@ -19,8 +19,10 @@ extends RefCounted
 const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed"]
 const PUZZLE_KINDS: Array[String] = ["sequence", "timed"]
 ## How a moving hazard looks (MovingHazard): a swinging blade, a runaway filing cart, a floor polisher,
-## a cleaver on a chain, a mower.
-const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower"]
+## a cleaver on a chain, a mower, a forklift, a rolling sludge barrel, a wrecking ball, a swinging censer,
+## a log on ropes. Sets use them outside quests too (BiomeDefinition.hazard_look).
+const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower", "forklift", "barrel",
+	"wrecking", "censer", "log"]
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 ## How quest objects are drawn (QuestItem for find, QuestTarget for use).
 const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift",

@@ -129,3 +129,26 @@ func test_quests_dont_move_floors_without_them() -> void:
 	var gen := FloorGenerator.new(org.biome_for(1), org)
 	gen.quest_steps = []
 	assert_eq(gen.generate(1, 77).fingerprint(), plain.fingerprint())
+
+
+func test_every_set_gets_moving_hazards_from_floor_two() -> void:
+	var dir := DirAccess.open("res://data/biomes")
+	var org: OrgDefinition = load("res://data/orgs/velocorp.tres")
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var biome: BiomeDefinition = load("res://data/biomes/" + file)
+		if biome.hazards_per_floor <= 0:
+			continue
+		assert_true(FloorGenerator.new(biome, org).generate(1, 31).hazards.is_empty(), "%s: no hazards on floor 1" % file)
+		var placed := 0
+		for s in 6:
+			var plan := FloorGenerator.new(biome, org).generate(3, 40 + s)
+			var layout := plan.layout()
+			var start_room := plan.room_at(plan.start_cell)
+			for h: Dictionary in plan.hazards:
+				placed += 1
+				assert_eq(str(h.look), biome.hazard_look, "%s: hazard look" % file)
+				assert_true(layout.is_walkable(h.a) and layout.is_walkable(h.b), "%s seed %d: track on floor" % [file, 40 + s])
+				assert_true(plan.room_at(h.a) != start_room, "%s seed %d: not in the start room" % [file, 40 + s])
+		assert_true(placed >= 4, "%s: hazards placed on most floors (%d in 6)" % [file, placed])

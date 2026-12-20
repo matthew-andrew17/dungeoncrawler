@@ -203,3 +203,5 @@ buildings = 2
 roof_style = "thatch"
 ambient_darkness = 0.18
 trap_style = &"deadfall"
+hazard_look = "log"
+hazards_per_floor = 1

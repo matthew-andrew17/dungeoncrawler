@@ -192,6 +192,7 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 	_place_story()
 	_place_npc()
 	_place_quest()
+	_place_hazards(depth)
 	_furnish_safe_rooms()
 	return _plan
 
@@ -1821,6 +1822,53 @@ func _place_puzzle(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Di
 			continue
 		_plan.hazards.append({"id": id, "a": lo, "b": hi, "look": str(st.get("hazard_look", "blade")),
 			"phase": float(absi(hash("hazard:%s:%d" % [id, k])) % 100) / 100.0})
+
+
+## The set's moving hazards (BiomeDefinition.hazard_look): from floor 2, sweeping across the middle of
+## combat rooms (never the start room, a hidden room, the boss's or a puzzle's), along the room's longer
+## open run. Hash-picked after everything else, so the rest of the floor is unchanged.
+func _place_hazards(depth: int) -> void:
+	if biome.hazards_per_floor <= 0 or biome.hazard_look == "" or depth < 2:
+		return
+	var want := biome.hazards_per_floor + (1 if depth >= 4 else 0)
+	var start_room := _plan.room_at(_plan.start_cell)
+	var skip := {start_room: true, _plan.room_at(_plan.stairs_cell): true}
+	for h: Dictionary in _plan.hazards:
+		skip[_plan.room_at(h.a)] = true
+	var rooms: Array[int] = []
+	for i in _plan.rooms.size():
+		var room: Dictionary = _plan.rooms[i]
+		if room.role == "combat" and not room.get("hidden", false) and not skip.has(i):
+			rooms.append(i)
+	rooms.sort_custom(func(x: int, y: int) -> bool:
+		return hash("hazard_room:%d:%d:%d" % [_plan.floor_seed, depth, x]) < hash("hazard_room:%d:%d:%d" % [_plan.floor_seed, depth, y]))
+	for i in rooms:
+		if want <= 0:
+			break
+		var run := _room_sweep(i)
+		if run.is_empty():
+			continue
+		_plan.hazards.append({"id": "", "a": run[0], "b": run[1], "look": biome.hazard_look,
+			"phase": float(absi(hash("hazard_phase:%d:%d" % [_plan.floor_seed, i])) % 100) / 100.0})
+		want -= 1
+
+
+## The longest straight floor run (5-12 cells) through a room's centre, along x or y: [a, b], or [].
+func _room_sweep(i: int) -> Array[Vector2i]:
+	var center: Vector2i = _plan.rooms[i].center
+	var best: Array[Vector2i] = []
+	if _cell_at(center) != FLOOR:
+		return best
+	for along: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+		var lo := center
+		var hi := center
+		while _cell_at(lo - along) == FLOOR and _plan.room_at(lo - along) == i and (hi - lo).length() < 12:
+			lo -= along
+		while _cell_at(hi + along) == FLOOR and _plan.room_at(hi + along) == i and (hi - lo).length() < 12:
+			hi += along
+		if (hi - lo).length() >= 5.0 and (best.is_empty() or (hi - lo).length() > (best[1] - best[0]).length()):
+			best = [lo, hi]
+	return best
 
 
 func _has_role(role: String) -> bool:
