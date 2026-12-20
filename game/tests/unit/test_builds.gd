@@ -148,7 +148,7 @@ func test_the_weapon_picks_the_attack_and_the_class_its_signature() -> void:
 		mage.set_class(&"pyromancer")
 		assert_true(mage.promote(sub))
 		assert_eq(mage.basic_attack(), subs[sub], "%s has its own attack" % sub)
-		assert_true(mage.dodge_skill() != &"blink" or sub == &"necromancer", "%s has its own dodge" % sub)
+		assert_true(mage.dodge_skill() != &"blink", "%s has its own dodge" % sub)
 	for c: StringName in [&"contestant", &"fighter", &"hunter", &"pyromancer"]:
 		var k := GameContent.classes()[c] as ClassDefinition
 		assert_true(GameContent.skill(k.dodge_skill).is_movement(), "%s dodge" % c)

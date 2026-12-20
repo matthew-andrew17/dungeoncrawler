@@ -92,7 +92,7 @@ func test_promotion_swaps_the_class_and_keeps_the_build() -> void:
 			assert_eq(build.slots[i], slots[i], "slotted skills stay put")
 	assert_true(build.knows(&"bloodletting"), "the subclass's first skill comes with the paperwork")
 	assert_eq(build.class_title(), "Berserker (promoted from Fighter)")
-	assert_eq(build.basic_attack(), &"longsword", "the base's signature attack stays")
+	assert_eq(build.basic_attack(), &"reaving_swing", "the Berserker swings its own signature")
 	assert_false(build.promote(&"duelist"), "only one promotion")
 
 
@@ -103,12 +103,11 @@ func test_every_subclass_of_every_base_promotes_and_learns_its_start() -> void:
 			assert_true(build.promote(sub.id), "%s promotes" % sub.id)
 			assert_true(build.knows(sub.starting_skill), "%s starts on %s" % [sub.id, sub.starting_skill])
 			assert_eq(build.base_class_id(), base)
-			# Mage subclasses have their own attack (playtest 2026-12-19); the rest still keep the base's
-			# signature until PLAYTEST_PLAN_2026-12-19 Plan A.
-			if base == &"pyromancer":
-				assert_true(build.basic_attack() != _build(base).basic_attack(), "%s has its own attack" % sub.id)
-			else:
-				assert_eq(build.basic_attack(), _build(base).basic_attack(), "%s keeps the base's signature" % sub.id)
+			# Every subclass has its own attack and dodge (playtest 2026-12-19: distinct playstyles).
+			assert_true(build.basic_attack() != _build(base).basic_attack(), "%s has its own attack" % sub.id)
+			assert_true(GameContent.skill(build.basic_attack()).basic, "%s's attack is a weapon attack" % sub.id)
+			assert_true(build.dodge_skill() != _build(base).dodge_skill(), "%s has its own dodge" % sub.id)
+			assert_true(GameContent.skill(build.dodge_skill()).is_movement(), "%s's dodge is a movement skill" % sub.id)
 			var stats := StatBlock.new(CharacterDefinition.new().to_stats())
 			build.apply_to(stats, 5)
 

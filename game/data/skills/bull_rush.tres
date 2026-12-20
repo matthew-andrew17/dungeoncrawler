@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bull_rush"
+display_name = "Bull Rush"
+description = "Not a dodge so much as a disagreement with the floor plan. A short charge that bowls over whatever is in the way."
+tags = PackedStringArray("movement", "melee", "blunt")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"might"
+cooldown = 1.0
+noise = 80.0
+damage = 10.0
+params = {"speed": 340.0, "duration": 0.3, "iframes": 0.2, "radius": 12.0, "knockback": 260.0}
+breakpoints = {3: {"stun_time": 0.4}, 5: {"cooldown_scale": 0.75}}
+breakpoint_text = {3: "stuns what it hits for 0.4s.", 5: "recovers faster."}
+color = Color(0.85, 0.25, 0.2, 1)

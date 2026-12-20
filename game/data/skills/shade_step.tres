@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"shade_step"
+display_name = "Shade Step"
+description = "Fold into your own shadow and unfold a short way off. Silent. Leaves no footprints, which the cleaners appreciate."
+tags = PackedStringArray("movement", "silent")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"agility"
+cooldown = 1.0
+params = {"speed": 0.0, "duration": 0.12, "iframes": 0.18, "blink": 58.0}
+breakpoints = {3: {"blink": 76.0}, 5: {"cooldown_scale": 0.75}}
+breakpoint_text = {3: "steps further.", 5: "ready again sooner."}
+color = Color(0.45, 0.35, 0.75, 1)

@@ -20,7 +20,7 @@ var explosion_noise: float = 0.0
 var zone_dps: float = 0.0
 var zone_time: float = 0.0
 ## &"bolt", &"arrow", &"ball", &"missile" (Magic Missile), &"orb" (Arcane Orb), &"rock" (Stone Shard)
-## or &"wisp" (Grave Bolt): look only.
+## &"wisp" (Grave Bolt), &"note" (Feedback Riff) or &"page" (Citation): look only.
 var style: StringName = &"bolt"
 ## Turn rate in radians a second toward the nearest enemy ahead (Magic Missile); 0 flies straight.
 var homing: float = 0.0
@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 	if _flames:
 		_emit_flames(delta)
 	_age += delta
-	if trail != &"" or style in [&"arrow", &"bolt", &"missile", &"wisp", &"orb"]:
+	if trail != &"" or style in [&"arrow", &"bolt", &"missile", &"wisp", &"orb", &"note"]:
 		_history.append(global_position)
 		if _history.size() > 7:
 			_history.remove_at(0)
@@ -264,6 +264,26 @@ func _draw() -> void:
 			for i in 3:
 				var fall := fmod(_age * 3.0 + i * 0.33, 1.0)
 				PixelBrush.dot(self, c - direction * (4.0 + 6.0 * fall) + Vector2(i - 1, fall * 6.0), Color(0.55, 0.47, 0.35, 1.0 - fall))
+		&"note":
+			# A thrown screech: a quaver riding three shaking sound arcs.
+			var a := direction.angle()
+			for i in 3:
+				var rr := 3.0 + i * 3.0 + sin(_age * 40.0) * 0.8
+				draw_arc(c - direction * (i * 3.0), rr, a - 0.8, a + 0.8, 6, Color(color, 0.8 - 0.22 * i), 1.0)
+			var head := c + Vector2(0, 2)
+			FastDraw.disc(self, head, 2.2, Color(1, 1, 1))
+			draw_line(head + Vector2(2, 0), head + Vector2(2, -7), Color(1, 1, 1), 1.0)
+			draw_line(head + Vector2(2, -7), head + Vector2(5, -5), Color(1, 1, 1), 1.0)
+		&"page":
+			# A tumbling sheet of paper with lines of small print on it.
+			var spin := sin(_age * 16.0)
+			var w := Vector2(4.0 * spin, 0.0)
+			var h := Vector2(0.0, -5.0)
+			var o := c - w * 0.5 - h * 0.5
+			draw_colored_polygon(PackedVector2Array([o, o + w, o + w + h, o + h]), Color(0.97, 0.94, 0.85))
+			for i in 3:
+				var y := h * (0.25 + 0.25 * i)
+				draw_line(o + y + w * 0.15, o + y + w * 0.85, Color(0.3, 0.3, 0.4, 0.8), 1.0)
 		&"wisp":
 			# A cold green wisp: a wavering head and a ghostly tail that curls behind it.
 			var n := _history.size()

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"footnote_step"
+display_name = "Footnote Step"
+description = "A small hop to the bottom of the page. Silent and short. See also: running away."
+tags = PackedStringArray("movement", "silent")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"charisma"
+cooldown = 0.8
+params = {"speed": 0.0, "duration": 0.12, "iframes": 0.16, "blink": 46.0}
+breakpoints = {3: {"blink": 60.0}, 5: {"cooldown_scale": 0.7}}
+breakpoint_text = {3: "hops further.", 5: "ready again sooner."}
+color = Color(0.95, 0.9, 0.7, 1)

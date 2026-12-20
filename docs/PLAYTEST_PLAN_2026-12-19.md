@@ -16,32 +16,31 @@ on Matt's pick.
 | Option to turn telegraphs off | Settings > Play > **Red attack warnings**. Off hides the red ground markers, the red flicker and the occluded-silhouette flash; wind-up animations stay. |
 | Wasp nests should launch faster | First wasp 0.6 s after the nest notices you, then one every 1.8 s (was 2.25 s / 4.5 s). Brood caps unchanged (3 alive, 8 total). |
 
-## Plan A: distinct kits for every subclass (same directive as the Mage)
+## Plan A: distinct kits for every subclass (built 2026-12-20, Matt's pick)
 
-Today every subclass outside the Mage still copies its base's signature attack and dodge. Proposal:
-each subclass gets its own attack and dodge (and a look to match), base classes keep a neutral kit.
+Every subclass now has its own signature attack and its own dodge (weapon families stay the base's).
+Signature combos with `params.tint` trail their own colour; the Bard's thrown attacks have new
+projectile looks (`note`, `page`). Damage was tuned with `dev.gd -- balance` so each subclass sits
+near or above its base on paper (riders such as bleed, slow, stun and pierce are extra).
 
-| Subclass | Attack (new) | Dodge (new) |
+| Subclass | Attack | Dodge |
 |---|---|---|
-| Berserker | Reaving Swing: wide, slow two-hit sword combo, blood nova look | Bull Rush: short charge that knocks back |
-| Duelist | Thrust: fast single-target lunge, pierces one | Sidestep: very short, long i-frames, riposte window |
-| Gladiator | Crowd Pleaser: spinning sword combo that pays hype | Showboat Roll: roll that taunts nearby enemies |
-| Sniper | Long Draw: slower, longer-range charged shot | Fall Back: backward hop |
-| Beastmaster | Whistle Shot: arrow that marks for the panda | Call Off: swap places with the panda |
-| Poacher | Barbed Shot: arrow that bleeds | Snare Roll: leaves a slowing trap behind |
-| Shadow | Shiv: fast stab, big ambush bonus | Shadow Step dodge (blink to behind a target) |
-| Acrobat | Flip Kick: dagger + kick combo | Wall Run as the dodge |
-| Cutpurse | Lift: stab that knocks gold loose | Slip: roll that steals a coin on contact |
-| Warcaller | Battle Drum: lute strike with a war-cry ring | March: dash that buffs allies passed |
-| Dissident | Feedback Riff: lute shot that disrupts casters | Stage Exit: blink that leaves a noise decoy |
-| Lorekeeper | Citation: slow bolt that reveals weakness (bonus vs type) | Footnote: short blink back to a placed mark |
-| Drunken Master | Stagger Fist: erratic, wide combo | Stumble: random-angle roll, long i-frames |
-| Iron Body | Iron Fist: slow heavy punch, blunt, stun | Brace: no movement, short full block |
-| Pressure Point | Needle Jab: fast jabs that stack a slow | Palm Slide kept but roots on contact |
-
-Each row is a new basic skill and dodge `.tres` plus a projectile or melee look; about a day of work
-for all 15 with tests and screenshots. Base classes: the Fighter, Hunter, Bard, Rogue and Monk kits
-are already element-free, so only the Mage needed the base rework.
+| Berserker | Reaving Swing: two huge, slow swings; the second bleeds | Bull Rush: a charge that bowls enemies over (stuns at rank 3) |
+| Duelist | Thrust: four narrow, long-reach lunges | Sidestep: very short, long i-frames, quick cooldown |
+| Gladiator | Crowd Pleaser: two flourishes and a full spin | Showboat Roll: slows whatever you roll past |
+| Sniper | Long Draw: slower, longer charged shot that pierces at full draw | Fall Back: a long hop with a quick draw after |
+| Beastmaster | Pack Shot: two arrows in a fan (three at rank 3) | Bound: a leaping roll that shoves small things aside |
+| Poacher | Barbed Shot: arrows that bleed and slow | Snare Roll: roots what you roll through |
+| Shadow | Shiv: two quiet stabs with a 3x ambush | Shade Step: a silent short blink |
+| Acrobat | Flip Kick: two slashes and a spinning kick | Somersault: a long flip, untouchable for most of it |
+| Cutpurse | Lift: three jabs, the last one stuns | Slip: a short, fast duck on a 0.7 s cooldown |
+| Warcaller | Battle Drum: a thump, then a shove ring | March: shoulders through the front row |
+| Dissident | Feedback Riff: a thrown screech that briefly stuns | Stage Exit: a silent short blink |
+| Lorekeeper | Citation: a slow arcane page that pierces and slows | Footnote Step: a short silent hop |
+| Drunken Master | Stagger Fist: off-rhythm punches, a lurching stun haymaker | Stumble: a long, loose lurch with long i-frames |
+| Iron Body | Iron Fist: two slow punches, the second stuns | Brace: barely moves, untouchable, shoves hard |
+| Pressure Point | Needle Jab: five fast slowing jabs, the last roots | Palm Glide: roots what you glide past |
+| Necromancer | Grave Bolt (built 2026-12-19) | Grave Step: a blink that chills where you surface |
 
 ## Plan B: the Gatehouse Camp as a gate hub
 

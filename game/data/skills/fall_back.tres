@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fall_back"
+display_name = "Fall Back"
+description = "A long, low hop away from trouble with the bow kept up. Snipers keep their distance professionally."
+tags = PackedStringArray("movement", "bow")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"agility"
+cooldown = 0.8
+params = {"speed": 340.0, "duration": 0.24, "iframes": 0.2, "quickdraw": 1.5}
+breakpoints = {3: {"quickdraw": 2.0}, 5: {"cooldown_scale": 0.75}}
+breakpoint_text = {3: "draws even faster after.", 5: "ready again sooner."}
+color = Color(0.75, 0.85, 1.0, 1)

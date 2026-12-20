@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pack_shot"
+display_name = "Pack Shot"
+description = "Two arrows at once, in a loose fan, the way you'd throw scraps to the pack. Less precise, more generous. The panda approves."
+tags = PackedStringArray("ranged", "bow")
+delivery = &"projectile"
+category = &"attack"
+scaling = &"agility"
+basic = true
+noise = 50.0
+damage = 8.0
+params = {"speed": 360.0, "range": 230.0, "radius": 4.0, "interval": 0.45, "count": 2, "spread": 0.22, "charge_time": 0.6, "charge_damage": 1.8, "charge_range": 1.3, "knockback": 40.0, "weapon": "bow"}
+breakpoints = {3: {"count": 3, "spread": 0.3}}
+breakpoint_text = {3: "three arrows per shot."}
+color = Color(0.5, 0.85, 0.45, 1)

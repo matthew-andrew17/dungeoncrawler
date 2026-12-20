@@ -1744,7 +1744,8 @@ func _update_weapon_angle(delta: float) -> void:
 			_smear_to = a
 			_smear_left = SMEAR_FADE
 			_smear_length = float(WEAPON_LENGTHS.get(weapon, 16.0))
-			_smear_color = Color(1, 1, 1) if _attack_chains else _attack_def.color
+			# Subclass signatures (params.tint) trail their own colour so each one reads apart.
+			_smear_color = _attack_def.color if not _attack_chains or bool(_attack_params.get("tint", false)) else Color(1, 1, 1)
 		_weapon_angle = a
 		return
 	var target := _swing_angle(weapon) if state == State.ATTACK else _weapon_target_angle(weapon)
