@@ -22,6 +22,7 @@ PlayerRegistry="*res://core/player_registry.gd"
 Rng="*res://core/rng.gd"
 GameFeel="*res://core/game_feel.gd"
 DebugFlags="*res://core/debug_flags.gd"
+AudioDirector="*res://core/audio_director.gd"
 
 [display]
 

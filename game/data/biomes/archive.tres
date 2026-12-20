@@ -98,6 +98,7 @@ min_depth = 2
 [resource]
 script = ExtResource("1_biome")
 id = &"archive"
+music = &"archive"
 trap_style = &"guillotine"
 hazard_look = "cart"
 hazards_per_floor = 1

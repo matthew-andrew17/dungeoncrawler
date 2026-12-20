@@ -11,6 +11,9 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 
 @export var id: StringName = &""
 @export var display_name: String = ""
+## The set's music (SoundBank.music_path): an explore loop and a fight layer in assets/audio/music,
+## made by audio/music.py. Every set has its own.
+@export var music: StringName = &""
 ## System AI intro read out the first time a season enters this biome.
 @export_multiline var blurb: String = ""
 @export var prefabs: Array[RoomPrefab] = []
@@ -146,6 +149,8 @@ func prefabs_with_tag(tag: String, depth: int) -> Array[RoomPrefab]:
 ## Returns a list of data problems; empty means valid.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
+	if not SoundBank.has_music(music):
+		errors.append("%s: music '%s' has no calm/fight loops in %s" % [id, music, SoundBank.MUSIC_DIR])
 	if not TrapStyles.STYLES.has(trap_style):
 		errors.append("%s: unknown trap_style '%s' (TrapStyles.STYLES)" % [id, trap_style])
 	if hazards_per_floor > 0 and not QuestLog.HAZARD_LOOKS.has(hazard_look):

@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_org")
 id = &"gravemark"
+boss_music = &"boss_gravemark"
 display_name = "Gravemark Pictures"
 tagline = "A prestige limited series. Six slow-burn episodes shot by available light, because lighting is a crutch. Fewer, meaner monsters and better loot. Critics reward restraint, and will call it 'unwatchable', which is the point."
 cancelled_line = "Gravemark considers your death a bold narrative choice. It will be discussed in the director's commentary."

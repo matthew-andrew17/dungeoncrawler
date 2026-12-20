@@ -99,6 +99,7 @@ min_depth = 2
 [resource]
 script = ExtResource("1_biome")
 id = &"wychwood"
+music = &"wychwood"
 display_name = "Wychwood"
 layout_style = "wilds"
 tile_art = &"wychwood"

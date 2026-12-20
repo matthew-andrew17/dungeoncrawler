@@ -1,0 +1,286 @@
+extends Node
+## Autoload: plays the music and the sound effects. Every set has its own track (BiomeDefinition.music):
+## an explore loop that always plays and a fight layer that fades in while enemies are hunting a
+## contestant. A sealed boss arena swaps to the show's boss track (OrgDefinition.boss_music), whose
+## second layer joins at phase 2. Sound effects are cues (SoundBank.CUES) fired from EventBus.
+## Presentation only: nothing here feeds back into gameplay, so bot runs stay frame-exact.
+
+const FADE_TIME := 1.2
+const FIGHT_IN := 1.0
+const FIGHT_OUT := 3.0
+## An enemy this close to a contestant and hunting counts as a fight.
+const FIGHT_RADIUS := 360.0
+const POLL_TIME := 0.25
+const SILENT_DB := -60.0
+
+var _players: Array[AudioStreamPlayer] = []
+var _active := 0
+var _track: StringName = &""
+## The set's track while a boss track plays, to come back to.
+var _set_track: StringName = &""
+var _boss_track: StringName = SoundBank.DEFAULT_BOSS
+var _boss := false
+var _boss_phase2 := false
+var _fight := 0.0
+var _fight_target := 0.0
+var _poll := 0.0
+var _fading: AudioStreamPlayer = null
+
+var _streams: Dictionary = {}
+var _voices: Dictionary = {}
+var _last_played: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+var _hype_tiers: Dictionary = {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()  # pitch variety only; never read by gameplay
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.bus = &"Music"
+		p.volume_db = SILENT_DB
+		add_child(p)
+		_players.append(p)
+	_connect_events()
+	get_tree().node_added.connect(_on_node_added)
+
+
+## The music for a floor: its set's track, and the boss track a sealed arena switches to.
+func play_floor(set_track: StringName, boss_track: StringName = &"") -> void:
+	_boss = false
+	_boss_phase2 = false
+	_set_track = set_track
+	_boss_track = boss_track if SoundBank.has_music(boss_track) else SoundBank.DEFAULT_BOSS
+	play_music(set_track)
+
+
+## Crossfades to a track (SoundBank.music_path); the same track keeps playing where it is.
+func play_music(track: StringName) -> void:
+	if track == _track and _players[_active].playing:
+		return
+	if not SoundBank.has_music(track):
+		stop_music()
+		return
+	_track = track
+	_fight = 0.0
+	_fight_target = 0.0
+	var old := _players[_active]
+	_active = 1 - _active
+	var p := _players[_active]
+	var sync := AudioStreamSynchronized.new()
+	sync.stream_count = SoundBank.LAYERS.size()
+	for i in SoundBank.LAYERS.size():
+		sync.set_sync_stream(i, _stream(SoundBank.music_path(track, SoundBank.LAYERS[i]), true))
+	sync.set_sync_stream_volume(1, SILENT_DB)
+	p.stream = sync
+	p.volume_db = SILENT_DB
+	p.play()
+	_tween_volume(p, 0.0, FADE_TIME)
+	if old.playing:
+		_tween_volume(old, SILENT_DB, FADE_TIME).finished.connect(old.stop)
+
+
+func stop_music(fade: float = FADE_TIME) -> void:
+	_track = &""
+	for p: AudioStreamPlayer in _players:
+		if p.playing:
+			_tween_volume(p, SILENT_DB, fade).finished.connect(p.stop)
+
+
+## Plays a cue (SoundBank.CUES). With a position it's heard from there (quieter far off screen).
+func sfx(cue: StringName, at: Variant = null) -> void:
+	if not SoundBank.CUES.has(cue):
+		push_warning("AudioDirector: unknown cue %s" % cue)
+		return
+	var c: Dictionary = SoundBank.CUES[cue]
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(cue, -100000)) < int(float(c.cooldown) * 1000.0):
+		return
+	_last_played[cue] = now
+	var positional: bool = c.positional and at is Vector2
+	var player := _voice(cue, int(c.voices), positional)
+	player.stream = _stream(SoundBank.sfx_path(cue), false)
+	player.volume_db = float(c.db)
+	var jitter := float(c.jitter)
+	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
+	if positional:
+		(player as AudioStreamPlayer2D).global_position = at
+	player.play()
+
+
+func _process(delta: float) -> void:
+	_poll -= delta
+	if _poll <= 0.0:
+		_poll = POLL_TIME
+		_fight_target = 1.0 if _boss_phase2 or (not _boss and _enemies_hunting()) else 0.0
+	var rate := delta / (FIGHT_IN if _fight_target > _fight else FIGHT_OUT)
+	var before := _fight
+	_fight = move_toward(_fight, _fight_target, rate)
+	if _fight != before:
+		var sync := _players[_active].stream as AudioStreamSynchronized
+		if sync:
+			sync.set_sync_stream_volume(1, linear_to_db(maxf(_fight, 0.001)))
+
+
+func _enemies_hunting() -> bool:
+	if not is_inside_tree():
+		return false
+	var players := PlayerRegistry.get_alive_players()
+	if players.is_empty():
+		return false
+	for e: Variant in get_tree().get_nodes_in_group(&"enemies"):
+		if not is_instance_valid(e) or not (e is Node2D) or not e.has_method("is_hunting") or not e.is_hunting():
+			continue
+		for p: Node2D in players:
+			if (e as Node2D).global_position.distance_to(p.global_position) <= FIGHT_RADIUS:
+				return true
+	return false
+
+
+func _stream(path: String, loop: bool) -> AudioStream:
+	if not _streams.has(path):
+		var s := load(path) as AudioStream
+		if s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = loop
+		_streams[path] = s
+	return _streams[path]
+
+
+## A free player for the cue, or its oldest one when all its voices are busy.
+func _voice(cue: StringName, voices: int, positional: bool) -> Node:
+	var key := "%s%s" % [cue, "@" if positional else ""]
+	var pool: Array = _voices.get(key, [])
+	for p: Node in pool:
+		if not p.playing:
+			pool.erase(p)
+			pool.append(p)
+			return p
+	if pool.size() < voices:
+		var p: Node
+		if positional:
+			var p2 := AudioStreamPlayer2D.new()
+			p2.max_distance = 900.0
+			p2.attenuation = 1.5
+			p = p2
+		else:
+			p = AudioStreamPlayer.new()
+		p.set("bus", &"SFX")
+		add_child(p)
+		pool.append(p)
+		_voices[key] = pool
+		return p
+	var oldest: Node = pool.pop_front()
+	pool.append(oldest)
+	return oldest
+
+
+func _tween_volume(p: AudioStreamPlayer, db: float, time: float) -> Tween:
+	var t := create_tween()
+	t.tween_property(p, "volume_db", db, time)
+	return t
+
+
+func _connect_events() -> void:
+	EventBus.damage_dealt.connect(_on_damage)
+	EventBus.entity_died.connect(_on_died)
+	EventBus.player_died.connect(func(_p: Node) -> void: sfx(&"player_down"))
+	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: sfx(&"revive"))
+	EventBus.player_respawned.connect(func(_p: Node) -> void: sfx(&"revive"))
+	EventBus.player_dodged.connect(func(_p: Node) -> void: sfx(&"dodge"))
+	EventBus.skill_cast.connect(func(_p: Node, _id: StringName) -> void: sfx(&"cast"))
+	EventBus.pickup_collected.connect(_on_pickup)
+	EventBus.potion_used.connect(func(_p: Node) -> void: sfx(&"potion"))
+	EventBus.player_leveled.connect(func(_p: Node, _l: int) -> void: sfx(&"level_up"))
+	EventBus.stairs_used.connect(func(_d: int) -> void: sfx(&"stairs"))
+	EventBus.trap_triggered.connect(func(t: Node) -> void: sfx(&"trap", (t as Node2D).global_position if t is Node2D else null))
+	EventBus.prop_broken.connect(func(_k: StringName, at: Vector2) -> void: sfx(&"prop_break", at))
+	EventBus.enemy_alerted.connect(func(e: Node, _t: Node) -> void: sfx(&"alert", (e as Node2D).global_position if e is Node2D else null))
+	EventBus.boss_arena_sealed.connect(_on_boss_sealed)
+	EventBus.boss_arena_opened.connect(_on_boss_opened)
+	EventBus.boss_phase_changed.connect(_on_boss_phase)
+	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.loot_box_awarded.connect(func(_p: Node, _t: int, _r: String) -> void: sfx(&"loot_box"))
+	EventBus.loot_box_opened.connect(func(_p: Node, _t: int, _c: Dictionary) -> void: sfx(&"unbox"))
+	EventBus.finisher_used.connect(func(_p: Node, _k: int) -> void: sfx(&"finisher"))
+	EventBus.hype_tier_changed.connect(_on_hype)
+	EventBus.achievement_unlocked.connect(func(_t: String, _d: String) -> void: sfx(&"achievement"))
+	EventBus.secret_found.connect(func(_k: String, _at: Vector2) -> void: sfx(&"secret"))
+	EventBus.item_found.connect(func(_p: Node, _i: Item, _r: String) -> void: sfx(&"item_found"))
+	EventBus.item_bought.connect(func(_p: Node, _i: String) -> void: sfx(&"buy"))
+	EventBus.guild_rank_bought.connect(func(_p: Node, _s: StringName) -> void: sfx(&"buy"))
+	EventBus.strike_warning.connect(func(_s: int) -> void: sfx(&"strike_warning"))
+	EventBus.quest_step.connect(func(_d: int, _id: String, _l: String) -> void: sfx(&"quest_step"))
+	EventBus.story_found.connect(func(_p: Node, _o: StringName, _d: int) -> void: sfx(&"quest_step"))
+	EventBus.story_dialogue.connect(func(_l: Array, _h: String, _g: String) -> void: sfx(&"story_sting"))
+
+
+func _on_damage(target: Node, result: DamageResult, _source: Node) -> void:
+	if result == null or result.amount <= 0:
+		return
+	if target.is_in_group(&"players"):
+		sfx(&"player_hurt")
+	elif not result.killed:
+		sfx(&"hit_heavy" if result.is_crit or result.is_ambush else &"hit", result.position)
+
+
+func _on_died(entity: Node, _killer: Node) -> void:
+	if entity is Boss:
+		sfx(&"boss_die")
+	elif entity.is_in_group(&"enemies"):
+		sfx(&"enemy_die", (entity as Node2D).global_position if entity is Node2D else null)
+
+
+func _on_pickup(_p: Node, kind: StringName, _amount: int) -> void:
+	match kind:
+		Pickup.GOLD:
+			sfx(&"pickup_gold")
+		Pickup.HEALTH:
+			sfx(&"pickup_health")
+		Pickup.XP:
+			sfx(&"pickup_xp")
+
+
+func _on_hype(player: Node, tier: int) -> void:
+	var was := int(_hype_tiers.get(player.get_instance_id(), 0))
+	_hype_tiers[player.get_instance_id()] = tier
+	if tier > was:
+		sfx(&"hype_up")
+
+
+func _on_boss_sealed(_boss_node: Node) -> void:
+	sfx(&"boss_intro")
+	_boss = true
+	_boss_phase2 = false
+	play_music(_boss_track)
+
+
+func _on_boss_phase(_boss_node: Node, phase: int) -> void:
+	if phase >= 2:
+		sfx(&"boss_phase")
+		_boss_phase2 = true
+
+
+func _on_boss_opened(_boss_node: Node) -> void:
+	if _boss:
+		_boss = false
+		_boss_phase2 = false
+		play_music(_set_track)
+
+
+func _on_run_ended(victory: bool) -> void:
+	sfx(&"victory" if victory else &"defeat")
+	stop_music(0.6)
+
+
+## Menu ticks: every button clicks when pressed and ticks when focus lands on it.
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton:
+		var b := node as BaseButton
+		b.pressed.connect(func() -> void: sfx(&"ui_confirm"))
+		b.focus_entered.connect(func() -> void: sfx(&"ui_move"))
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and get_viewport().gui_get_focus_owner() != null:
+		sfx(&"ui_back")

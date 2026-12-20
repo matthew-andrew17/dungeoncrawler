@@ -99,6 +99,7 @@ min_depth = 2
 [resource]
 script = ExtResource("1_biome")
 id = &"condemned_wing"
+music = &"condemned_wing"
 trap_style = &"falling_hod"
 hazard_look = "wrecking"
 hazards_per_floor = 1

@@ -946,6 +946,12 @@ Done. See the detailed plan above. Original scope:
   contestant at bay in the Sewers under one work lamp, interns closing in, and a gold pixel logo
   (`art/title_art.py`, `ui/title_backdrop.gd`; ART_DIRECTION "Title key art"). The lamp flickers and the interns
   play their wind-ups. Still open: the cold open and the music sting (with the audio pass).
+- **Audio pass landed 2026-12-20:** every set has its own music (16 tracks from `audio/music.py`: 11 sets, a boss
+  track per show, The Lot and the title), each an explore loop plus a fight layer that fades in while enemies hunt
+  a contestant; a sealed boss arena swaps to the show's boss track and its second layer joins at phase 2. 38 sound
+  effects (`audio/sfx.py`) fire from EventBus (hits, deaths, pickups, level-ups, bosses, loot boxes, menus). Played
+  by the `AudioDirector` autoload; data in `SoundBank`, `BiomeDefinition.music`, `OrgDefinition.boss_music`. No voice
+  (Matt, 2026-12-08). Still open: the cold open, door and thrown-rock sounds (cues exist, no event yet), footsteps.
 - **Started:** four art-direction options with concept mockups in [ART_DIRECTION.md](ART_DIRECTION.md).
   **Style locked**: A Prime-Time 16-bit base + B broadcast UI/lighting + D impact FX, with per-biome dials
   (accent ramps, ambient light, overlay strength, chyron, impact flavour, props).
@@ -970,7 +976,7 @@ Done. See the detailed plan above. Original scope:
 - **Pause menu and inventory art** (second M3 playtest): a styled pause screen, and a **paper-doll** equipment
   layout (slots placed on a body figure) in place of the equipment list, and a **graphical Skill Tree**
   (nodes and connectors) in place of the M3 text tab.
-- Audio pass (SFX, 2 music tracks, announcer VO placeholder or TTS).
+- Audio pass (SFX, 2 music tracks, announcer VO placeholder or TTS). ✅ 2026-12-20 (music per set + SFX, no VO).
 - External playtest with 5+ people. **Go/no-go gate before content breadth.**
 
 ### M7 — Local Co-op (done 2026-12-18)
