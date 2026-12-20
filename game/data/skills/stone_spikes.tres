@@ -10,7 +10,6 @@ description = "Hold to aim, release to raise a patch of spikes from the floor. T
 tags = PackedStringArray("spell", "earth", "trap")
 delivery = &"trap"
 category = &"magic"
-requires = &"fireball"
 scaling = &"intellect"
 mana_cost = 14.0
 cooldown = 7.0

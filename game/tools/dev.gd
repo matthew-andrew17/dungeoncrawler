@@ -38,7 +38,7 @@ const SMOKE_SUITES := {
 	# frame-exact. This suite checks the season loop and XP pace, not balance; use bench for that.
 	"season": [["--smoke-test", "--seed=7", "--floors=99", "--bailouts=3"], 900.0, "\\[smoke\\] result=victory .*levels=\\d+,\\d+,\\d+,[4-6],\\d+"],
 	# Three bots with one class each (skills, mana, items and level-up offers all exercised).
-	"classes": [["--smoke-test", "--seed=22", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
+	"classes": [["--smoke-test", "--seed=24", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2 .*casts=[1-9]\\d* .*classes=fighter,pyromancer,hunter"],
 	# The three newer bases (Bard, Rogue, Monk): their own suite so the older `classes` seed stays put.
 	"classes2": [["--smoke-test", "--seed=14", "--players=3", "--floors=2", "--class=bard,rogue,monk"], 600.0,

@@ -17,6 +17,8 @@ signal player_corpse_left(player: Node, corpse: Node)
 signal player_corpse_recovered(player: Node)
 ## Campaign: a contestant registered with a Continuity Pod (the checkpoint; RunDirector saves).
 signal pod_used(player: Node, pod: Node)
+## Campaign hub: a contestant went through an open gate to the map `map_id` (CampaignGate).
+signal campaign_gate_used(player: Node, map_id: StringName)
 ## Campaign quest tickets (CampaignQuests): accepted / advanced / ready, and turned in for {gold, xp}.
 signal campaign_quest_changed(id: String)
 signal campaign_quest_turned_in(id: String, reward: Dictionary)

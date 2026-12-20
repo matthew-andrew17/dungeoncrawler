@@ -293,6 +293,8 @@ func _ready() -> void:
 			var terminal := ShopTerminal.new().setup(map.cell_to_world(plan.terminal_cell))
 			world.add_child(terminal)
 			built.terminal = terminal
+		if _cmap and not _cmap.gates.is_empty():
+			_place_gates(built)
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
 		_place_vask_part(plan, run)
@@ -857,6 +859,33 @@ func _place_secret(plan: FloorPlan, run: RunState) -> void:
 		world.add_child(ContinuitySecret.new().setup(map.cell_to_world(cell), str(s.id)))
 
 
+## A hub (the Gatehouse Camp): its gates instead of an exit. Each leads to one map; locked ones say what
+## opens them. Gates opened since the last trip home are announced.
+func _place_gates(built: Dictionary) -> void:
+	var stairs := built.get("stairs") as Node
+	if stairs:
+		stairs.queue_free()
+		built.erase("stairs")
+	var c := CampaignState.current
+	var cells := _cmap.gate_cells()
+	for i in mini(cells.size(), _cmap.gates.size()):
+		var to := CampaignState.map(_cmap.gates[i])
+		if to == null:
+			continue
+		var opener := CampaignState.map(CampaignState.opener_of(to.id))
+		var open := c != null and c.is_gate_open(to.id)
+		var fresh := c != null and c.just_opened.has(String(to.id))
+		world.add_child(CampaignGate.new().setup(map.cell_to_world(cells[i]), to, open, fresh, opener.display_name if opener else ""))
+	if c and not c.just_opened.is_empty():
+		var names: Array[String] = []
+		for g in c.just_opened:
+			var m := CampaignState.map(StringName(g))
+			names.append(m.display_name if m else g)
+		c.just_opened.clear()
+		get_tree().create_timer(1.5).timeout.connect(func() -> void:
+			EventBus.announcer_line.emit("Gate unbarred: %s. The Gatekeeper has updated the rota. Nobody asked the woods." % ", ".join(names)))
+
+
 ## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.
 func _campaign_map_id() -> String:
 	if CampaignState.current:
@@ -886,15 +915,18 @@ func _begin_campaign() -> void:
 	ProgressTracker.start_run()
 
 
-## Campaign: the map's exit was taken. The party (already written into the run) travels to the next map.
-func campaign_travel() -> void:
+## Campaign: the map's exit was taken (or a hub gate, or a death sent the party home: `to_map`). The party
+## (already written into the run) travels to the next map.
+func campaign_travel(to_map: StringName = &"") -> void:
 	if _leaving:
 		return
 	if _options.has("smoke-test") and int(run.stats.floors) >= int(_options.get("floors", 1)):
 		_finish(0, "descended")
 		return
 	var c := CampaignState.current
-	c.travel(_cmap.next_map if _cmap and _cmap.next_map != &"" else c.map_id)
+	if to_map == &"":
+		to_map = _cmap.next_map if _cmap and _cmap.next_map != &"" else c.map_id
+	c.travel(to_map)
 	if c.persist:
 		c.save()
 	_leaving = true

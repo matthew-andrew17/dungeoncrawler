@@ -343,7 +343,7 @@ func _wants_redraw() -> bool:
 
 
 func _draw() -> void:
-	if ai == AI.TELEGRAPH:
+	if ai == AI.TELEGRAPH and Settings.show_telegraphs():
 		var k := telegraph_progress()
 		if _move == Move.SLAM or _move == Move.CLEAVE:
 			var c := Vector2.ZERO if _move == Move.SLAM else _charge_dir * CLEAVE_REACH
@@ -377,7 +377,7 @@ func _draw() -> void:
 			_draw_steam(-body_radius * 4.6)
 		return
 	var suit := definition.color
-	if ai == AI.TELEGRAPH and int(_state_time * 16.0) % 2 == 0:
+	if ai == AI.TELEGRAPH and int(_state_time * 16.0) % 2 == 0 and Settings.show_telegraphs():
 		suit = Color(1.0, 0.3, 0.25)
 	suit = _body_color(suit)
 	var skin := _body_color(Color("e0b08a") if phase == 1 else Color("e8806a"))

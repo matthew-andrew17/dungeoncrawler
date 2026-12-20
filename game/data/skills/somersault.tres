@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"somersault"
+display_name = "Somersault"
+description = "A long, high flip clean over trouble. Untouchable for nearly the whole of it. Show-off."
+tags = PackedStringArray("movement")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"agility"
+cooldown = 1.0
+params = {"speed": 330.0, "duration": 0.34, "iframes": 0.32}
+breakpoints = {3: {"speed": 370.0}, 5: {"cooldown_scale": 0.75}}
+breakpoint_text = {3: "flips further.", 5: "ready again sooner."}
+color = Color(0.4, 0.9, 0.85, 1)

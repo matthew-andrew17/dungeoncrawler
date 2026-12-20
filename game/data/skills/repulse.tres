@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"repulse"
+display_name = "Repulse"
+description = "A ring of force that throws everything close away from you. Personal space, enforced by physics, which owes you nothing but is in a giving mood."
+tags = PackedStringArray("spell", "explosive")
+delivery = &"nova"
+category = &"magic"
+requires = &"arcane_orb"
+scaling = &"intellect"
+mana_cost = 24.0
+cooldown = 7.0
+damage = 24.0
+params = {"radius": 62.0, "knockback": 320.0, "damage_type": "magic", "explosion_noise": 140.0, "look": "arcane"}
+breakpoints = {3: {"radius": 80.0}}
+breakpoint_text = {3: "a wider ring."}
+color = Color(0.7, 0.58, 1, 1)

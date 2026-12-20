@@ -6,11 +6,14 @@ extends RefCounted
 ## (CorpseRules). Inside it is a RunState that is never persisted on its own: the floor code reads the
 ## character records and the checkpoint from it as it does for a season. Pure: no scene or autoload access.
 
-const VERSION := 1
+const VERSION := 2
 const SAVE_PATH := "user://campaign.json"
 ## Where a new campaign begins: the Prologue, in Dr. Vask's Vat behind the Tavern (then the service shaft
 ## up through the Sewers to the camp).
 const FIRST_MAP := &"vat_room"
+## The hub (the Gatehouse Camp): its gates lead to the campaign's maps, a death on a gate map sends the
+## party home, and every gate map's exit leads back (PLAYTEST_PLAN_2026-12-19 Plan B).
+const HUB := &"camp"
 ## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
 const RULES_ORG := &"gravemark"
 
@@ -33,6 +36,11 @@ var quests: Dictionary = {}
 ## later acts (e.g. "board_lift" -> true).
 var claimed: Dictionary = {}
 var flags: Dictionary = {}
+## Hub gates that are open (map ids). The hub's first gate is open from the start; reaching a map's exit
+## opens its `unlocks` (clear_map).
+var open_gates: Array[String] = []
+## Gates opened since the party last stood in the hub (not saved: the hub announces them on arrival).
+var just_opened: Array[String] = []
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -45,6 +53,7 @@ static func create(p_seed: int, org: OrgDefinition) -> CampaignState:
 	c.run.campaign = true
 	c.run.default_bailouts = 0
 	c.run.season_floors = 999
+	c.ensure_gates()
 	return c
 
 
@@ -54,8 +63,9 @@ static func begin(p_seed: int, fresh: bool, p_persist: bool) -> CampaignState:
 	var c: CampaignState = null if fresh else load_from()
 	if c == null:
 		c = create(p_seed, GameContent.org(RULES_ORG))
-		var first := load("res://data/campaign/%s.tres" % c.map_id) as CampaignMap
+		var first := map(c.map_id)
 		c.run.begin_floor(first.depth if first else 1)
+	c.ensure_gates()
 	c.persist = p_persist
 	current = c
 	return c
@@ -79,9 +89,72 @@ func activate_pod(p_map: StringName, cell: Vector2i) -> void:
 
 ## Leaves for another map: what was cleared here comes back next time (CAMPAIGN.md "Cleared areas stay
 ## mostly cleared; packs come back when you leave the map and return").
+## Going through a gate starts the map at its start: a Pod on another map stops being where you wake (the
+## hub's own Pod stays, so a trip home wakes there).
 func travel(to_map: StringName) -> void:
+	if not pod.is_empty() and StringName(str(pod.map)) != to_map and StringName(str(pod.map)) != HUB:
+		pod = {}
 	map_id = to_map
 	run.begin_floor(run.depth)
+
+
+## A campaign map by id (null if there is none).
+static func map(p_id: StringName) -> CampaignMap:
+	var path := "res://data/campaign/%s.tres" % p_id
+	return load(path) as CampaignMap if ResourceLoader.exists(path) else null
+
+
+## The hub's gates, in order (map ids).
+static func hub_gates() -> Array[StringName]:
+	var hub := map(HUB)
+	return hub.gates if hub else ([] as Array[StringName])
+
+
+## The map whose exit opens gate `p_id` ("" for the first gate, or none).
+static func opener_of(p_id: StringName) -> StringName:
+	for g in hub_gates():
+		var m := map(g)
+		if m and m.unlocks.has(p_id):
+			return g
+	return &""
+
+
+## Opens the hub's first gate (a new campaign, or an old save from before the gates); an old save also
+## gets every gate map it already reached.
+func ensure_gates() -> void:
+	var gates := hub_gates()
+	if gates.is_empty():
+		return
+	if not open_gates.has(String(gates[0])):
+		open_gates.append(String(gates[0]))
+	for g in gates:
+		if (flags.has("seen:%s" % g) or map_id == g) and not open_gates.has(String(g)):
+			open_gates.append(String(g))
+
+
+func is_gate_open(p_id: StringName) -> bool:
+	return open_gates.has(String(p_id))
+
+
+## The party reached `p_map`'s exit: its `unlocks` open. Returns the gates opened just now.
+func clear_map(p_map: StringName) -> Array[String]:
+	var out: Array[String] = []
+	flags["cleared:%s" % p_map] = true
+	var m := map(p_map)
+	if m == null:
+		return out
+	for g in m.unlocks:
+		if not open_gates.has(String(g)):
+			open_gates.append(String(g))
+			out.append(String(g))
+	just_opened.append_array(out)
+	return out
+
+
+## Whether a death on `p_map` sends the party home to the hub: any death once the camp has been reached
+## (Matt, 2026-12-20). Before that, in the Prologue, you wake at the last Pod or the map's start.
+func home_on_death(p_map: StringName) -> bool:
+	return p_map != HUB and flags.has("seen:%s" % HUB)
 
 
 ## True the first time a map is reached (then marks it seen): its intro plays once per campaign.
@@ -104,7 +177,7 @@ func claim_secrets(found: Dictionary) -> Array[Dictionary]:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates,
 		"run": run.to_dict()}
 
 
@@ -114,6 +187,11 @@ static func migrate(d: Dictionary) -> Dictionary:
 	var version := int(d.get("version", 0))
 	if version < 1 or version > VERSION:
 		return {}
+	if version < 2:
+		# Version 2 added hub gates: from_dict opens the first gate and every gate map already reached.
+		d = d.duplicate()
+		d["gates"] = []
+		d["version"] = 2
 	return d
 
 
@@ -134,6 +212,8 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
+	c.open_gates.assign(Array(d.get("gates", []) if d.get("gates", []) is Array else []).map(func(v: Variant) -> String: return str(v)))
+	c.ensure_gates()
 	return c
 
 

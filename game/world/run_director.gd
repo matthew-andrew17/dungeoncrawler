@@ -94,6 +94,8 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 func _ready() -> void:
 	name = "RunDirector"
 	EventBus.pod_used.connect(_on_pod_used)
+	EventBus.campaign_gate_used.connect(_on_gate_used)
+	EventBus.player_respawned.connect(_on_player_respawned)
 	EventBus.campaign_quest_turned_in.connect(_on_quest_turned_in)
 	add_to_group("run_director")
 	EventBus.entity_died.connect(_on_entity_died)
@@ -211,7 +213,7 @@ func _open_casting_call(pc: PlayerCharacter) -> void:
 				if s:
 					FieldNotes.active.record_skill(s.id)
 		cards.append({"title": c.display_name.to_upper(), "color": c.accent, "icon": String(c.id),
-			"text": "%s\n\nAttack: %s\nSkill: %s\nDodge: %s\nMain: %s" % [c.role_text, basic.display_name, start.display_name,
+			"text": "%s\n\nAttack: %s\nFirst skill (next level): %s\nDodge: %s\nMain: %s" % [c.role_text, basic.display_name, start.display_name,
 				dodge.display_name if dodge else "Dodge Roll",
 				ModifierText.LABELS.get(c.main_attribute(), String(c.main_attribute()))]})
 	var choose := func(i: int) -> bool:
@@ -373,6 +375,7 @@ func _on_stairs_used(used_depth: int) -> void:
 		return
 	run.add_stat("floors")
 	if campaign:
+		campaign.clear_map(campaign.map_id)
 		write_players()
 		game.campaign_travel()
 		return
@@ -478,6 +481,24 @@ func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
 		campaign.save()
 
 
+## Campaign hub: through an open gate to its map (CampaignGate refuses a locked one).
+func _on_gate_used(_player: Node, to_map: StringName) -> void:
+	if campaign == null or ended or not campaign.is_gate_open(to_map):
+		return
+	write_players()
+	game.campaign_travel(to_map)
+
+
+## Campaign: a death sends the party home to the hub (the corpse stays on the map for a corpse run). In
+## co-op a downed teammate can still be revived on the spot; getting up by respawning means going home.
+func _on_player_respawned(_player: Node) -> void:
+	if campaign == null or ended or not campaign.home_on_death(campaign.map_id):
+		return
+	write_players()
+	EventBus.announcer_line.emit("Reprinted at the Gatehouse Camp. The gear stayed on the old you, back through the gate.")
+	game.campaign_travel(CampaignState.HUB)
+
+
 ## Campaign: a Pod becomes the checkpoint. The party is patched up, wakes here after a death, and the
 ## campaign is saved (the season save is never touched).
 func _on_pod_used(_player: Node, pod: Node) -> void:
@@ -539,9 +560,14 @@ func write_players() -> void:
 		campaign.corpses = _corpse_records()
 
 
-## Campaign: every unrecovered corpse, so a quit after a death doesn't lose the gear on it.
+## Campaign: every unrecovered corpse, so a quit after a death doesn't lose the gear on it. Corpses left on
+## other maps (a death on a gate map sends you home) keep their records until that map lays them down.
 func _corpse_records() -> Dictionary:
 	var out := {}
+	for key: String in campaign.corpses:
+		var rec: Variant = campaign.corpses[key]
+		if rec is Dictionary and str(rec.get("map", "")) != String(campaign.map_id):
+			out[key] = rec
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
 		if is_instance_valid(pc.corpse) and not pc.corpse.is_queued_for_deletion():

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"arcane_orb"
+display_name = "Arcane Orb"
+description = "A slow, humming orb of raw magic that bursts on the first thing it meets. No element: the dungeon cannot resist it and cannot complain about it, although it has filed the forms."
+tags = PackedStringArray("spell", "ranged", "explosive")
+delivery = &"projectile"
+category = &"magic"
+scaling = &"intellect"
+mana_cost = 14.0
+cooldown = 1.0
+noise = 40.0
+damage = 32.0
+params = {"speed": 200.0, "range": 220.0, "radius": 6.0, "interval": 0.3, "explode_radius": 32.0, "damage_type": "magic", "knockback": 140.0, "explosion_noise": 140.0, "style": "orb"}
+breakpoints = {3: {"explode_radius": 42.0}, 5: {"count": 2, "spread": 0.3}}
+breakpoint_text = {3: "a bigger burst.", 5: "two orbs per cast."}
+color = Color(0.68, 0.55, 1, 1)

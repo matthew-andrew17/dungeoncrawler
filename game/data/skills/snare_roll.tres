@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"snare_roll"
+display_name = "Snare Roll"
+description = "A roll through the legs of whatever is closest, leaving a loop of wire around them. They stay put; you don't."
+tags = PackedStringArray("movement", "bow")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"agility"
+cooldown = 0.9
+damage = 2.0
+params = {"speed": 300.0, "duration": 0.3, "iframes": 0.22, "radius": 11.0, "knockback": 20.0, "root_time": 0.8}
+breakpoints = {3: {"root_time": 1.4}, 5: {"cooldown_scale": 0.75}}
+breakpoint_text = {3: "holds them longer.", 5: "ready again sooner."}
+color = Color(0.6, 0.8, 0.3, 1)

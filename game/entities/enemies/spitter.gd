@@ -150,7 +150,7 @@ func _draw() -> void:
 		FastDraw.disc(self, Vector2(0, -4), 4.0 + inflate * 0.5, body.lightened(0.25))
 		FastDraw.disc(self, Vector2(facing.x * 2.5 - 1.5, -9 - inflate), 1.2, Color.YELLOW)
 		FastDraw.disc(self, Vector2(facing.x * 2.5 + 1.5, -9 - inflate), 1.2, Color.YELLOW)
-	if ai == AI.TELEGRAPH:
+	if ai == AI.TELEGRAPH and Settings.show_telegraphs():
 		if sprite == null:
 			FastDraw.ring(self, Vector2(0, -6 - inflate * 0.5), 8.0 + inflate, Color(1, 0.3, 0.9, 0.8), 1.0)
 		match style():

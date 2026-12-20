@@ -172,15 +172,16 @@ func free_slot() -> int:
 	return slots.find(&"")
 
 
-## Picks a class at the Casting Call: teaches the starting skill, hands over the class weapon and
-## the class dodge. Weapon training and dodge ranks carry over.
+## Picks a class at the Casting Call: hands over the class weapon (its signature attack) and the class
+## dodge. The starting skill is NOT taught (playtest 2026-12-19: "you should only start with the base
+## attack; the secondary has to be earned"): it comes with the next level-up (on_level).
+## Weapon training and dodge ranks carry over.
 func set_class(id: StringName) -> bool:
 	var def := GameContent.classes().get(id) as ClassDefinition
 	if def == null or not def.selectable:
 		return false
 	klass = id
 	promoted_from = &""
-	_grant_kit(def)
 	_grant_weapon(def.starting_weapon)
 	return true
 
@@ -333,6 +334,10 @@ func add_perk(id: StringName) -> bool:
 ## levels were added.
 func on_level(level: int) -> int:
 	var gained := maxi(0, level - levels_banked)
+	# The class's first skill is earned, not handed out at the Casting Call (playtest 2026-12-19): it
+	# arrives with the first level-up after picking the class, on top of that level's pick.
+	if gained > 0 and not is_promoted() and class_def() and class_def().selectable:
+		_grant_kit(class_def())
 	picks += gained
 	stat_points += gained * STAT_POINTS_PER_LEVEL
 	levels_banked = maxi(levels_banked, level)
@@ -633,6 +638,8 @@ static func from_dict(d: Dictionary) -> CharacterBuild:
 	for a: Variant in stored_ammo:
 		build.add_ammo(StringName(str(a)), int(stored_ammo[a]))
 	build.select_ammo(StringName(str(d.get("ammo_selected", ""))))
-	# Old saves or retuned data: make sure the class kit is intact.
-	build._grant_kit(build.class_def())
+	# Old saves or retuned data: a promoted contestant keeps the skill the promotion taught. Base classes
+	# earn their starting skill at a level-up, so nothing is handed back on load.
+	if build.is_promoted():
+		build._grant_kit(build.class_def())
 	return build

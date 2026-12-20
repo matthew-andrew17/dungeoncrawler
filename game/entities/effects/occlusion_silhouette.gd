@@ -71,7 +71,7 @@ func _draw() -> void:
 		return
 	var c := color
 	var enemy := actor as EnemyBase
-	if enemy and enemy.is_telegraphing():
+	if enemy and enemy.is_telegraphing() and Settings.show_telegraphs():
 		c = Color(1.0, 0.2, 0.15) if int(Time.get_ticks_msec() / 80.0) % 2 == 0 else Color.WHITE
 		var zone := enemy.danger_zone()
 		if not zone.is_empty():

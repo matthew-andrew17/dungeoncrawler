@@ -68,8 +68,10 @@ static func cast(player: PlayerCharacter, def: SkillDefinition, rank: int, targe
 			lob.lure = float(p.get("lure", 0.0))
 			world.add_child(lob)
 		&"nova":
-			world.add_child(FlameNova.new().setup(Faction.PLAYER, player.global_position, float(p.radius),
-				make_spec(player, def, p, float(p.damage)), def.color, float(p.get("explosion_noise", 0.0))))
+			var nova := FlameNova.new().setup(Faction.PLAYER, player.global_position, float(p.radius),
+				make_spec(player, def, p, float(p.damage)), def.color, float(p.get("explosion_noise", 0.0)))
+			nova.look = nova_look(def, p)
+			world.add_child(nova)
 		&"buff":
 			player.apply_buff(def, p)
 			# A song or a shout reaches the rest of the party too (Rousing Chorus, Power Ballad).
@@ -146,13 +148,33 @@ static func apply_ammo(player: PlayerCharacter, def: SkillDefinition, shot: Dict
 
 ## Fires `count` shots fanned over `spread` radians around a direction. A "color" param (special
 ## ammo) overrides the skill's colour.
+## How a nova is drawn (FlameNova.LOOKS; playtest 2026-12-19: every class's nova was a ring of fire).
+## params.look wins; otherwise the damage type and tags pick it.
+static func nova_look(def: SkillDefinition, p: Dictionary) -> StringName:
+	if p.has("look"):
+		return StringName(str(p.look))
+	var dt := def.damage_type_in(p)
+	if Explosion.FIERY.has(dt):
+		return &"fire"
+	if def.tags.has("earth"):
+		return &"earth"
+	if def.tags.has("sound"):
+		return &"sound"
+	if def.tags.has("bleed"):
+		return &"blood"
+	if dt == &"arcane" or dt == &"magic":
+		return &"arcane"
+	if def.id == &"midas_touch":
+		return &"gold"
+	return &"impact"
+
+
 static func fire_projectiles(player: PlayerCharacter, def: SkillDefinition, p: Dictionary, spec: DamageSpec,
 		direction: Vector2) -> void:
 	var count := maxi(1, int(p.get("count", 1)))
 	var spread := float(p.get("spread", 0.0))
-	var style := "arrow" if def.tags.has("bow") else "bolt"
 	var shot := p.duplicate()
-	shot["style"] = style
+	shot["style"] = str(p.get("style", "arrow" if def.tags.has("bow") else "bolt"))
 	for i in count:
 		var angle := 0.0 if count == 1 else lerpf(-spread * 0.5, spread * 0.5, float(i) / (count - 1))
 		var dir := direction.rotated(angle)

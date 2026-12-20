@@ -10,7 +10,6 @@ description = "Whistle up two ghouls on a short-term contract. They bite what yo
 tags = PackedStringArray("summon", "ally", "spell")
 delivery = &"summon"
 category = &"magic"
-requires = &"fireball"
 scaling = &"intellect"
 mana_cost = 26.0
 cooldown = 20.0

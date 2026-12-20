@@ -70,6 +70,7 @@ func test_every_subclass_skill_hangs_off_its_own_or_the_bases_tree() -> void:
 
 func test_promotion_swaps_the_class_and_keeps_the_build() -> void:
 	var build := _build(&"fighter")
+	build.learn(&"cleave")
 	build.rank_up(&"cleave")
 	build.basic_rank = 3
 	build.dodge_rank = 2
@@ -91,7 +92,7 @@ func test_promotion_swaps_the_class_and_keeps_the_build() -> void:
 			assert_eq(build.slots[i], slots[i], "slotted skills stay put")
 	assert_true(build.knows(&"bloodletting"), "the subclass's first skill comes with the paperwork")
 	assert_eq(build.class_title(), "Berserker (promoted from Fighter)")
-	assert_eq(build.basic_attack(), &"longsword", "the base's signature attack stays")
+	assert_eq(build.basic_attack(), &"reaving_swing", "the Berserker swings its own signature")
 	assert_false(build.promote(&"duelist"), "only one promotion")
 
 
@@ -102,7 +103,11 @@ func test_every_subclass_of_every_base_promotes_and_learns_its_start() -> void:
 			assert_true(build.promote(sub.id), "%s promotes" % sub.id)
 			assert_true(build.knows(sub.starting_skill), "%s starts on %s" % [sub.id, sub.starting_skill])
 			assert_eq(build.base_class_id(), base)
-			assert_eq(build.basic_attack(), _build(base).basic_attack(), "%s keeps the base's signature" % sub.id)
+			# Every subclass has its own attack and dodge (playtest 2026-12-19: distinct playstyles).
+			assert_true(build.basic_attack() != _build(base).basic_attack(), "%s has its own attack" % sub.id)
+			assert_true(GameContent.skill(build.basic_attack()).basic, "%s's attack is a weapon attack" % sub.id)
+			assert_true(build.dodge_skill() != _build(base).dodge_skill(), "%s has its own dodge" % sub.id)
+			assert_true(GameContent.skill(build.dodge_skill()).is_movement(), "%s's dodge is a movement skill" % sub.id)
 			var stats := StatBlock.new(CharacterDefinition.new().to_stats())
 			build.apply_to(stats, 5)
 
@@ -120,11 +125,12 @@ func test_the_pool_merges_and_offers_subclass_skills() -> void:
 	var build := _build(&"pyromancer")
 	build.promote(&"geomancer")
 	var pool := build.skill_pool()
-	for s in [&"fireball", &"flame_nova", &"fire_wall", &"stone_spikes", &"quake"]:
+	for s in [&"arcane_orb", &"repulse", &"arcane_ward", &"stone_spikes", &"quake"]:
 		assert_true(pool.has(s), "pool has %s" % s)
+	assert_false(pool.has(&"fireball"), "fire is the Pyromancer's school, not the Geomancer's")
 	build.skills[&"stone_spikes"] = 1
 	assert_true(build.learnable_skills().has(&"quake"), "the next subclass skill is learnable")
-	assert_true(build.learnable_skills().has(&"fireball") or build.knows(&"fireball"))
+	assert_true(build.learnable_skills().has(&"arcane_orb") or build.knows(&"arcane_orb"))
 	var offer_ids := []
 	for c: Dictionary in LevelUpOffers.candidates(build):
 		offer_ids.append(str(c.id))
@@ -241,7 +247,8 @@ func test_every_subclass_is_valid() -> void:
 	for c: ClassDefinition in subs:
 		assert_eq(c.validate(GameContent.skills(), GameContent.item_bases(), GameContent.classes()), PackedStringArray(), String(c.id))
 		assert_false(c.selectable, "%s is earned" % c.id)
-		assert_eq(c.skill_pool.size(), 2, "%s: two new skills" % c.id)
+		# The Pyromancer took the whole fire school from the base Mage (playtest 2026-12-19).
+		assert_eq(c.skill_pool.size(), 5 if c.id == &"pyromancer_fire" else 2, "%s: its new skills" % c.id)
 		assert_true(Promotion.bonus_lines(c).size() > 0 and Promotion.downside_lines(c).size() > 0, "%s has a bonus and a downside" % c.id)
 		for s in c.skill_pool:
 			var def := GameContent.skill(s)

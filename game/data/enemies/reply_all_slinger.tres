@@ -29,5 +29,5 @@ xp_value = 5
 budget_cost = 2
 behavior = &"spitter"
 family = &"workforce"
-creature_type = &"construct"
+creature_type = &"paper"
 attack_style = &"fan"

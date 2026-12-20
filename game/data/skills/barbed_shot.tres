@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"barbed_shot"
+display_name = "Barbed Shot"
+description = "An arrow with a hook in it and something unpleasant on the hook. Bleeds and slows. Poachers find this humane; nothing else does."
+tags = PackedStringArray("ranged", "bow", "poison")
+delivery = &"projectile"
+category = &"attack"
+scaling = &"agility"
+basic = true
+noise = 50.0
+damage = 11.0
+params = {"speed": 360.0, "range": 240.0, "radius": 4.0, "interval": 0.42, "charge_time": 0.7, "charge_damage": 2.0, "charge_range": 1.3, "knockback": 30.0, "weapon": "bow", "trail": "glue", "bleed_dps": 3.0, "bleed_time": 3.0, "slow": 0.25, "slow_time": 1.5}
+breakpoints = {3: {"bleed_dps": 5.0}}
+breakpoint_text = {3: "bleeds harder."}
+color = Color(0.6, 0.8, 0.3, 1)

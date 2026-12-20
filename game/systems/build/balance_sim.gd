@@ -19,6 +19,9 @@ static func stats_for(class_id: StringName, level: int, race_id: StringName = Ga
 	var build := CharacterBuild.create(race_id)
 	if class_id != GameContent.UNCLASSED:
 		build.set_class(class_id)
+		# The class's first skill is earned at the first level-up (playtest 2026-12-19).
+		if level >= 2:
+			build.learn(build.class_def().starting_skill)
 		# Level-up attribute points, all into the main attribute (what the bots do).
 		build.train(build.class_def().main_attribute(), (level - 1) * CharacterBuild.STAT_POINTS_PER_LEVEL)
 	var stats := StatBlock.new(CHARACTER.to_stats())

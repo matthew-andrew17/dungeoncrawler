@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"showboat_roll"
+display_name = "Showboat Roll"
+description = "A roll with a flourish at the end: whatever you tumble past gets a faceful of cape and slows down to watch."
+tags = PackedStringArray("movement")
+delivery = &"dodge"
+category = &"movement"
+scaling = &"might"
+cooldown = 1.0
+noise = 60.0
+damage = 3.0
+params = {"speed": 290.0, "duration": 0.28, "iframes": 0.22, "radius": 14.0, "knockback": 80.0, "slow": 0.35, "slow_time": 1.5}
+breakpoints = {3: {"cooldown_scale": 0.8}, 5: {"slow_time": 2.5}}
+breakpoint_text = {3: "ready again sooner.", 5: "the slow lasts longer."}
+color = Color(1.0, 0.8, 0.3, 1)
