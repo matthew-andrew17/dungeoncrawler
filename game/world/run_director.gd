@@ -489,14 +489,11 @@ func _on_gate_used(_player: Node, to_map: StringName) -> void:
 	game.campaign_travel(to_map)
 
 
-## Campaign: a death on a gate map sends the party home to the hub once nobody is left standing there
-## (the corpse stays on the map for a corpse run). With a teammate still up you get back up beside them.
-func _on_player_respawned(player: Node) -> void:
-	if campaign == null or ended or not CampaignState.home_on_death(campaign.map_id):
+## Campaign: a death sends the party home to the hub (the corpse stays on the map for a corpse run). In
+## co-op a downed teammate can still be revived on the spot; getting up by respawning means going home.
+func _on_player_respawned(_player: Node) -> void:
+	if campaign == null or ended or not campaign.home_on_death(campaign.map_id):
 		return
-	for p in PlayerRegistry.get_alive_players():
-		if p != player:
-			return
 	write_players()
 	EventBus.announcer_line.emit("Reprinted at the Gatehouse Camp. The gear stayed on the old you, back through the gate.")
 	game.campaign_travel(CampaignState.HUB)

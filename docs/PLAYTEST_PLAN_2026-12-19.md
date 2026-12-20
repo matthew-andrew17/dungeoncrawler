@@ -47,7 +47,7 @@ near or above its base on paper (riders such as bleed, slow, stun and pierce are
 **Built 2026-12-20 (Matt picked it).** The camp has two gates (`G` in `camp.txt`, `CampaignMap.gates`, drawn by
 `CampaignGate`): the Hollowmere Grounds open from the start, Wychwood opened by reaching the Grounds' exit
 (`CampaignMap.unlocks`, `CampaignState.open_gates`, save version 2; old saves open every gate map they reached).
-Every gate map's exit leads home. A death on a gate map (with nobody left standing) wakes the party at the
+Every gate map's exit leads home. Any death once the camp is reached (Matt, 2026-12-20: not only on gate maps, and in co-op too unless revived) wakes the party at the
 camp (its Pod if used, else the start); the corpse waits on the map. Answers to the open questions (my call):
 Pods inside a gate map only count while you're on it (a quit and Continue wakes you there); going through a
 gate always starts the map at its start; cleared maps stay replayable with packs refilled. The Prologue

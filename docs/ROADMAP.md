@@ -1241,7 +1241,7 @@ Done. See the detailed plan above. Original scope:
   per-element nova looks, material-based creature types (Paper, Wood, Spirit), base-attack-only starts, a toggle
   for red attack warnings, faster wasp nests. ✅ 2026-12-20 (Matt's pick): every subclass has its own
   signature attack and dodge. ✅ 2026-12-20 (Matt's pick): the Gatehouse Camp is a gate hub (gates unlock map by
-  map, a death on a gate map wakes you at the camp). Still planned: more prologue maps, moving hazards and puzzles
+  map, any death wakes you at the camp). Still planned: more prologue maps, moving hazards and puzzles
   ([PLAYTEST_PLAN_2026-12-19.md](PLAYTEST_PLAN_2026-12-19.md)).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.

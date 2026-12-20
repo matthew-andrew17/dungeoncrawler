@@ -89,10 +89,13 @@ func test_the_camp_gates_open_one_by_one() -> void:
 	assert_eq(c.clear_map(&"test_grounds").size(), 0, "a gate opens once")
 
 
-func test_deaths_on_gate_maps_go_home() -> void:
-	assert_true(CampaignState.home_on_death(&"wychwood_edge"))
-	assert_false(CampaignState.home_on_death(CampaignState.HUB), "the camp is home already")
-	assert_false(CampaignState.home_on_death(&"service_shaft"), "the Prologue keeps its own Pods")
+func test_deaths_go_home_once_the_camp_is_reached() -> void:
+	var c := _campaign()
+	assert_false(c.home_on_death(&"service_shaft"), "in the Prologue there's no camp yet")
+	c.first_visit(CampaignState.HUB)
+	assert_true(c.home_on_death(&"wychwood_edge"))
+	assert_true(c.home_on_death(&"service_shaft"), "any death, any map")
+	assert_false(c.home_on_death(CampaignState.HUB), "the camp is home already")
 
 
 func test_a_gate_starts_its_map_at_the_start() -> void:

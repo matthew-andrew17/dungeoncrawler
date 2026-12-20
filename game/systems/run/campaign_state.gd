@@ -151,10 +151,10 @@ func clear_map(p_map: StringName) -> Array[String]:
 	return out
 
 
-## Whether a death on `p_map` sends the party home to the hub: on any of its gate maps (the Prologue and
-## the hub itself keep the old rule, waking at the last Pod or the start).
-static func home_on_death(p_map: StringName) -> bool:
-	return p_map != HUB and hub_gates().has(p_map)
+## Whether a death on `p_map` sends the party home to the hub: any death once the camp has been reached
+## (Matt, 2026-12-20). Before that, in the Prologue, you wake at the last Pod or the map's start.
+func home_on_death(p_map: StringName) -> bool:
+	return p_map != HUB and flags.has("seen:%s" % HUB)
 
 
 ## True the first time a map is reached (then marks it seen): its intro plays once per campaign.
