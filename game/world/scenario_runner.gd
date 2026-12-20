@@ -1206,8 +1206,8 @@ func _campaign() -> void:
 	var gates := {}
 	for n in get_tree().get_nodes_in_group("campaign_gates"):
 		gates[(n as CampaignGate).target.id] = n
-	_expect(gates.size() == 2 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
-	_expect(c.is_gate_open(&"test_grounds") and not c.is_gate_open(&"wychwood_edge"), "only the first gate starts open")
+	_expect(gates.size() == 4 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
+	_expect(c.open_gates.size() == 1 and c.is_gate_open(&"test_grounds"), "only the first gate starts open (%s)" % [c.open_gates])
 	if gates.has(&"wychwood_edge"):
 		(gates[&"wychwood_edge"] as CampaignGate).use(pc)
 		await _frames(5)

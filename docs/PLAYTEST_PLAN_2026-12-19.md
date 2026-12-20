@@ -76,6 +76,9 @@ cleared map stay replayable for farming (we'd say yes, with packs refilled)?
 
 ## Plan C: more first levels before the camp
 
+**2026-12-20 (Matt's pick: more maps behind the gates):** built as Act 1's last two gate maps, `deep_wychwood` and
+`vask_lab` (CAMPAIGN.md C5); the camp now has four gates.
+
 The road to the camp is two maps (Vask's back room, the service shaft). Proposal: two more short
 maps between them, each teaching one thing with no new art needed:
 
