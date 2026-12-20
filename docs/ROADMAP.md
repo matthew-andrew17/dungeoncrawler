@@ -1242,7 +1242,8 @@ Done. See the detailed plan above. Original scope:
   for red attack warnings, faster wasp nests. ✅ 2026-12-20 (Matt's pick): every subclass has its own
   signature attack and dodge. ✅ 2026-12-20 (Matt's pick): the Gatehouse Camp is a gate hub (gates unlock map by
   map, any death wakes you at the camp). ✅ 2026-12-20 (Matt's pick): two more gate maps finish Act 1 (The Heart
-  of Wychwood with Warden Ashby, Vask's Hidden Lab). Still planned: moving hazards and puzzles
+  of Wychwood with Warden Ashby, Vask's Hidden Lab). ✅ 2026-12-20: puzzle quest steps
+  (ordered `sequence`, `timed` plates) with moving hazards, in five chapters across the three shows
   ([PLAYTEST_PLAN_2026-12-19.md](PLAYTEST_PLAN_2026-12-19.md)).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.

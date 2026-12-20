@@ -1,0 +1,103 @@
+class_name MovingHazard
+extends Node2D
+## A moving hazard guarding a puzzle step (FloorPlan.hazards, QuestLog `hazards`): it sweeps to and fro
+## between two cells on a fixed rhythm (driven by floor time, so a seed always plays the same), hurting
+## contestants it touches. Its path is painted on the floor (HazardTrack) and it has a clear shape, so you
+## time your crossing. Looks: blade (a pendulum), cart (a runaway filing cart), polisher, cleaver, mower.
+
+const RADIUS := 12.0
+const KNOCKBACK := 140.0
+## Seconds per full swing there and back, per cell of path.
+const SECONDS_PER_CELL := 0.45
+const HIT_COOLDOWN := 0.8
+
+var a := Vector2.ZERO
+var b := Vector2.ZERO
+var look := "blade"
+var phase := 0.0
+var period := 3.0
+var damage := 10.0
+var _t := 0.0
+var _rehit := 0.0
+var _hitbox: Hitbox
+
+
+func setup(p_a: Vector2, p_b: Vector2, cells: float, p_look: String, p_phase: float, p_damage: float) -> MovingHazard:
+	a = p_a
+	b = p_b
+	look = p_look
+	phase = p_phase
+	period = maxf(2.4, cells * SECONDS_PER_CELL * 2.0)
+	damage = p_damage
+	position = at(0.0)
+	return self
+
+
+## Where it is `t` seconds into the floor: an eased swing between a and b.
+func at(t: float) -> Vector2:
+	var k := 0.5 - 0.5 * cos(TAU * (t / period + phase))
+	return a.lerp(b, k)
+
+
+func _ready() -> void:
+	add_to_group("moving_hazards")
+	_hitbox = Hitbox.new()
+	_hitbox.occluder_mask = 0
+	add_child(_hitbox)
+	_hitbox.setup(Faction.ENEMY, RADIUS)
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	position = at(_t)
+	_rehit -= delta
+	if _rehit <= 0.0:
+		_rehit = HIT_COOLDOWN
+		var spec := DamageSpec.new(damage, KNOCKBACK)
+		spec.hitstop = 0.03
+		spec.shake = 1.5
+		_hitbox.activate(spec)
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	FastDraw.disc(self, Vector2.ZERO, RADIUS, Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2.ZERO)
+	var steel := Color("c8ccd2")
+	var dark := Color("2a2a30")
+	match look:
+		"blade", "cleaver":
+			# Hung from the dark above: the chain, then the blade, tilted with the swing.
+			var swing := sin(TAU * (_t / period + phase))
+			var tip := Vector2(swing * 6.0, -10)
+			draw_line(Vector2(swing * 2.0, -80), tip, Color(0.25, 0.25, 0.28), 1.0)
+			if look == "blade":
+				draw_colored_polygon(PackedVector2Array([tip + Vector2(-11, -2), tip + Vector2(11, -2), tip + Vector2(6, 6), tip + Vector2(-6, 6)]), dark)
+				draw_colored_polygon(PackedVector2Array([tip + Vector2(-10, -1), tip + Vector2(10, -1), tip + Vector2(5, 5), tip + Vector2(-5, 5)]), steel)
+			else:
+				draw_rect(Rect2(tip + Vector2(-8, -3), Vector2(16, 10)), dark)
+				draw_rect(Rect2(tip + Vector2(-7, -2), Vector2(14, 8)), steel)
+				draw_rect(Rect2(tip + Vector2(-7, -2), Vector2(14, 2)), Color("6b4f34"))
+		"cart":
+			draw_rect(Rect2(-10, -16, 20, 13), dark)
+			draw_rect(Rect2(-9, -15, 18, 11), Color("6f7782"))
+			for i in 3:
+				draw_rect(Rect2(-7, -13 + i * 3, 14, 1), Color(0.92, 0.9, 0.82))
+			FastDraw.disc(self, Vector2(-6, -2), 2.0, dark)
+			FastDraw.disc(self, Vector2(6, -2), 2.0, dark)
+		"mower":
+			draw_rect(Rect2(-9, -10, 18, 8), dark)
+			draw_rect(Rect2(-8, -9, 16, 6), Color("4f8a3a"))
+			draw_line(Vector2(6, -9), Vector2(10, -22), dark, 1.0)
+			var spin := _t * 30.0
+			for k in 3:
+				var d := Vector2.from_angle(spin + k * TAU / 3.0) * 8.0
+				draw_line(Vector2.ZERO, Vector2(d.x, d.y * 0.5), steel, 1.0)
+		_:
+			draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.5))
+			FastDraw.disc(self, Vector2.ZERO, 11.0, dark)
+			FastDraw.disc(self, Vector2.ZERO, 10.0, Color("b8bcc4"))
+			draw_set_transform(Vector2.ZERO)
+			draw_line(Vector2(0, -6), Vector2(-4, -24), dark, 2.0)
+			draw_rect(Rect2(-8, -26, 8, 2), dark)

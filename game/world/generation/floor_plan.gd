@@ -41,6 +41,10 @@ var npc_cell: Vector2i = Vector2i(-1, -1)
 var quest_cells := {}
 var locks: Array[Dictionary] = []
 var quest_trails := {}
+## Moving hazards guarding puzzle steps: {id (the step), a, b (the cells it sweeps between), look
+## (QuestLog.HAZARD_LOOKS), phase (0..1, where in its swing it starts)}. A puzzle's parts after the first are
+## quest_cells "<id>#1", "<id>#2"...
+var hazards: Array[Dictionary] = []
 ## {kind: StringName, cell: Vector2i} on the boss floor, else empty.
 var boss: Dictionary = {}
 ## Green Room doors: each an Array[Vector2i] of adjacent '+' cells (one door per corridor mouth).
@@ -104,7 +108,7 @@ func room_at(cell: Vector2i) -> int:
 func fingerprint() -> String:
 	var parts := PackedStringArray()
 	parts.append("\n".join(rows))
-	parts.append(str(start_cell) + str(stairs_cell) + str(terminal_cell) + str(guild_cell) + str(story_cell) + str(boss) + str(quest_cells))
+	parts.append(str(start_cell) + str(stairs_cell) + str(terminal_cell) + str(guild_cell) + str(story_cell) + str(boss) + str(quest_cells) + str(hazards))
 	for pack in packs:
 		parts.append(str(pack.anchor) + str(pack.enemies))
 	for p in props:

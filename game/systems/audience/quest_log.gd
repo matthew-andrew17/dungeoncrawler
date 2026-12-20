@@ -11,11 +11,20 @@ extends RefCounted
 ## its object is drawn: LOOKS), verb (use: the prompt), lock (use at the vault: its doorways are locked),
 ## trail (footprints from the start to it), dialogue ([{speaker, text}], played when it's done)}.
 ## `read` is the chapter's story prop (its document); `talk` is the chapter's npc.
+## Puzzles (Matt, 2026-12-20: "finding and fetching seems dull and samey"): `sequence` (2-4 `parts` in one
+## room, worked with Interact in the right order; the order is hinted by `clue`; a wrong one resets them all)
+## and `timed` (2-4 `parts` (plates) to step on within `time` seconds). Either can take `hazards` (0-2 moving
+## hazards that sweep the room between the parts, drawn as `hazard_look`). QuestPuzzle is the pure state.
 
-const KINDS: Array[String] = ["find", "use", "talk", "read"]
+const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed"]
+const PUZZLE_KINDS: Array[String] = ["sequence", "timed"]
+## How a moving hazard looks (MovingHazard): a swinging blade, a runaway filing cart, a floor polisher,
+## a cleaver on a chain, a mower.
+const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower"]
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 ## How quest objects are drawn (QuestItem for find, QuestTarget for use).
-const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift"]
+const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift",
+	"lever", "brazier", "stamp", "valve", "plate", "reader"]
 const MAX_STEPS := 6
 
 var steps: Array[Dictionary] = []
@@ -173,6 +182,20 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String) ->
 				reads += 1
 				if not has_prop:
 					errors.append("%s: a read step needs the chapter's prop" % where)
+			"sequence", "timed":
+				var parts: Variant = s.get("parts", [])
+				if not (parts is Array) or (parts as Array).size() < 2 or (parts as Array).size() > 4:
+					errors.append("%s: a puzzle has 2-4 parts" % where)
+				if kind == "sequence" and str(s.get("clue", "")) == "":
+					errors.append("%s: a sequence needs a clue (the order, hinted)" % where)
+				if kind == "timed" and (float(s.get("time", 0)) < 4.0 or float(s.get("time", 0)) > 30.0):
+					errors.append("%s: a timed puzzle needs a time of 4-30 seconds" % where)
+				if int(s.get("hazards", 0)) < 0 or int(s.get("hazards", 0)) > 2:
+					errors.append("%s: 0-2 hazards" % where)
+				if int(s.get("hazards", 0)) > 0 and not HAZARD_LOOKS.has(str(s.get("hazard_look", ""))):
+					errors.append("%s: hazard_look must be one of %s" % [where, HAZARD_LOOKS])
+				if place == "vault" or place.begins_with("near:"):
+					errors.append("%s: a puzzle needs a room of its own (combat, far, start or prefab:)" % where)
 		seen[id] = is_main(s)
 	if reads > 1:
 		errors.append("%s: one read step per chapter (it's the chapter's prop)" % at)

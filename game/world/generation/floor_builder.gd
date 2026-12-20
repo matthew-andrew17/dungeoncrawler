@@ -207,6 +207,20 @@ static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: N
 					world.add_child(QuestItem.new().setup_step(at, st))
 			"use":
 				world.add_child(QuestTarget.new().setup_step(at, st))
+			"sequence", "timed":
+				var count := (st.get("parts", []) as Array).size()
+				for i in count:
+					var pc: Vector2i = cell if i == 0 else plan.quest_cells.get("%s#%d" % [id, i], Vector2i(-1, -1))
+					if pc.x >= 0:
+						world.add_child(PuzzlePart.new().setup_part(map.cell_to_world(pc), st, i))
+				for h: Dictionary in plan.hazards:
+					if str(h.id) != id:
+						continue
+					var ha := map.cell_to_world(h.a)
+					var hb := map.cell_to_world(h.b)
+					decals.add_child(HazardTrack.new().setup(ha, hb))
+					var cells := float((h.b as Vector2i - h.a as Vector2i).length())
+					world.add_child(MovingHazard.new().setup(ha, hb, cells, str(h.look), float(h.phase), 8.0 + 2.0 * plan.depth))
 			"read":
 				if story_prop is StoryProp:
 					(story_prop as StoryProp).read_step = id
