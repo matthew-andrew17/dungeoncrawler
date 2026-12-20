@@ -1772,8 +1772,55 @@ func _place_quest() -> void:
 			story_moved = true
 		if bool(st.get("trail", false)):
 			_plan.quest_trails[id] = _trail(lay, blocked, _plan.start_cell, cell)
+		if QuestLog.PUZZLE_KINDS.has(kind):
+			_place_puzzle(st, cell, reach, taken)
 	if not story_moved and _plan.story_cell != NO_CELL:
 		taken[_plan.story_cell] = true
+
+
+## A puzzle's other parts, spread out in the first part's room (each as far from the others as the room
+## allows), then its moving hazards: each sweeps the room's full width (or depth) through the middle of
+## two parts, so the walk between them crosses its path. Hash-picked, so `_rng` isn't shifted.
+func _place_puzzle(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Dictionary) -> void:
+	var id := str(st.id)
+	var parts: Array[Vector2i] = [first]
+	var count := (st.get("parts", []) as Array).size()
+	for i in range(1, count):
+		var pool := _free_cells_around(first, 2, 7, reach, taken)
+		var best := NO_CELL
+		var best_score := -1.0
+		for c in pool:
+			var score := 1000.0
+			for other in parts:
+				score = minf(score, _cell_distance(c, other))
+			if _open_neighbours(c, true) == 8:
+				score += 0.5
+			score += float(absi(hash("puzzle:%s:%d:%d:%d" % [id, i, c.x, c.y])) % 100) * 0.001
+			if score > best_score:
+				best_score = score
+				best = c
+		if best == NO_CELL:
+			break
+		parts.append(best)
+		taken[best] = true
+		_plan.quest_cells["%s#%d" % [id, i]] = best
+	var room := _plan.room_at(first)
+	for k in mini(int(st.get("hazards", 0)), parts.size() - 1 if parts.size() > 2 else 1):
+		var a := parts[k % parts.size()]
+		var b := parts[(k + 1) % parts.size()]
+		var mid := Vector2i(roundi((a.x + b.x) * 0.5), roundi((a.y + b.y) * 0.5))
+		# Sweep across the line between the two parts: along x when they're apart in y, else along y.
+		var along := Vector2i(1, 0) if absi(a.y - b.y) >= absi(a.x - b.x) else Vector2i(0, 1)
+		var lo := mid
+		var hi := mid
+		while _cell_at(lo - along) == FLOOR and _plan.room_at(lo - along) == room and (hi - lo).length() < 12:
+			lo -= along
+		while _cell_at(hi + along) == FLOOR and _plan.room_at(hi + along) == room and (hi - lo).length() < 12:
+			hi += along
+		if (hi - lo).length() < 3.0:
+			continue
+		_plan.hazards.append({"id": id, "a": lo, "b": hi, "look": str(st.get("hazard_look", "blade")),
+			"phase": float(absi(hash("hazard:%s:%d" % [id, k])) % 100) / 100.0})
 
 
 func _has_role(role: String) -> bool:

@@ -90,6 +90,13 @@ With Plan B, these stay a one-time prologue; the gates start at the camp.
 
 ## Plan D: moving elements and puzzles
 
+**Built 2026-12-20 inside the quest structure** (Matt: "the finding and fetching seems dull and samey - puzzles might be
+fun"): quest steps `sequence` (levers, gas taps, rubber stamps, flat-pack panels worked in a hinted order) and `timed`
+(sundial plates, badge readers within N seconds), guarded by moving hazards (mower, cleaver, filing cart, floor
+polisher, pendulum blade) that sweep the puzzle room on a fixed rhythm. Five chapters swap their key hunt for a puzzle:
+Gravemark S2 ep 1 and 6, the Bureau S1 ep 2, Velocorp S2 ep 1 and 7. Not built yet: pushable crates, light puzzles,
+hazards outside quests.
+
 All sets are static today. Ideas that fit the existing tech (grid + `ArenaMap.open_cell`, props, quests):
 
 - **Moving hazards:** swinging blades / pendulum lamps (Gravemark), conveyor belts that push actors

@@ -902,22 +902,30 @@
 					"cliffhanger": "The grounds have a groundskeeper. He hasn't been paid since 1806, and he still trims the hedges. Into shapes.",
 					"steps": [
 						{
-							"id": "key",
-							"kind": "find",
-							"label": "Find the boathouse key",
-							"item": "Boathouse Key",
-							"look": "key",
+							"kind": "timed",
+							"label": "Work the sundial plates",
+							"parts": [
+								"Morning plate",
+								"Noon plate",
+								"Evening plate"
+							],
+							"look": "plate",
+							"time": 12,
 							"at": "far",
+							"hazards": 1,
+							"hazard_look": "mower",
+							"fail": "The sundial clicks back to midnight. Three plates, one day, twelve seconds. The estate's mower disagrees with all of it.",
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "The boathouse key! Hung on a statue's finger. Her Ladyship's filing system extends to the garden."
+									"text": "The sundial's base has slid open. And inside: the boathouse key. Her Ladyship's filing system extends to the garden."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Key located. Statue unimpressed."
+									"text": "Key located. The mower has not been informed that you won."
 								}
-							]
+							],
+							"id": "key"
 						},
 						{
 							"id": "door",
@@ -1586,22 +1594,31 @@
 					"cliffhanger": "Something in the great sink is breathing. The relatives it caught first are frozen in the cold store.",
 					"steps": [
 						{
-							"id": "key",
-							"kind": "find",
-							"label": "Find the scullery key",
-							"item": "Scullery Key",
-							"look": "key",
+							"kind": "sequence",
+							"label": "Light Cook's range in her order",
+							"parts": [
+								"Oven tap",
+								"Hob tap",
+								"Grill tap"
+							],
+							"look": "valve",
+							"verb": "Turn",
 							"at": "far",
+							"hazards": 1,
+							"hazard_look": "cleaver",
+							"clue": "Chalked over the range in Cook's hand: 'Warm it, boil it, brown it. Do it any other way and cook your own supper.'",
+							"fail": "The taps hiss shut. Cook's range refuses to be lit out of order. It has outlived Cook on that principle.",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The scullery key, in a pie dish, under a cockroach. The cockroach was guarding it. Or eating it."
+									"text": "The range is lit, and the warming drawer has dropped open. In it: the scullery key, kept warm for two hundred years."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Key recovered. Cockroach unrepentant."
+									"text": "Key recovered. Range left on. Somebody else's problem, as is the house."
 								}
-							]
+							],
+							"id": "key"
 						},
 						{
 							"id": "scullery",

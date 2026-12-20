@@ -316,22 +316,31 @@
 					},
 					"steps": [
 						{
-							"id": "card",
-							"kind": "find",
-							"label": "Find the misfiled index card",
-							"item": "Index Card: Inspections, future",
-							"look": "note",
+							"kind": "sequence",
+							"label": "Stamp the requisition for Stack 9-F",
+							"parts": [
+								"RECEIVED",
+								"APPROVED",
+								"FILED"
+							],
+							"look": "stamp",
+							"verb": "Stamp",
 							"at": "combat",
+							"hazards": 1,
+							"hazard_look": "cart",
+							"clue": "A sign over the stamping desks: 'Nothing is filed until it is approved. Nothing is approved until it is received.'",
+							"fail": "The requisition is void. Stamped out of order. A fresh one has been issued, and so has a carbon copy of your failure.",
 							"dialogue": [
 								{
 									"speaker": "Prudence Vellum",
-									"text": "Filed under F, for 'Fire, also present'. Somebody wanted this card found by nobody. It says Stack 9-F."
+									"text": "Requisition approved. The tray coughs up an index card, misfiled under F for 'Fire, also present'. It says Stack 9-F."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The card is misfiled. The misfiling is correctly filed. I see no problem."
+									"text": "The card is misfiled. The misfiling is correctly filed. This is what we call a system."
 								}
-							]
+							],
+							"id": "card"
 						},
 						{
 							"id": "crank",

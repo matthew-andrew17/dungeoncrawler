@@ -427,22 +427,30 @@
 					},
 					"steps": [
 						{
-							"id": "keycard",
-							"kind": "find",
-							"label": "Find a dropped Facilities keycard",
-							"item": "Facilities Keycard",
-							"look": "key",
+							"kind": "timed",
+							"label": "Badge in before the system logs you out",
+							"parts": [
+								"Lobby reader",
+								"Copier reader",
+								"Kitchen reader"
+							],
+							"look": "reader",
+							"time": 11,
 							"at": "far",
+							"hazards": 1,
+							"hazard_look": "polisher",
+							"fail": "Session timed out. Please badge in again at all three readers. Facilities thanks you for your continued presence.",
 							"dialogue": [
 								{
 									"speaker": "Chad",
-									"text": "A keycard on the carpet! Somebody was in a hurry, champ."
+									"text": "All three readers green, champ! And the one by the kitchen spat out a keycard. Somebody left in a hurry."
 								},
 								{
 									"speaker": "The System AI",
 									"text": "The keycard reads GORDON. So does its lanyard. So does its clip."
 								}
-							]
+							],
+							"id": "keycard"
 						},
 						{
 							"id": "supply",
@@ -917,22 +925,31 @@
 					},
 					"steps": [
 						{
-							"id": "hexkey",
-							"kind": "find",
-							"label": "Find a spare hex key",
-							"item": "Hex Key",
-							"look": "key",
+							"kind": "sequence",
+							"label": "Assemble the display wardrobe",
+							"parts": [
+								"Panel B",
+								"Panel A",
+								"Hinge C"
+							],
+							"look": "lever",
+							"verb": "Fit",
 							"at": "far",
+							"hazards": 1,
+							"hazard_look": "polisher",
+							"clue": "Instructions, step 1: a drawing of a man crying. Step 2: B goes in before A. Step 3: C, then regret.",
+							"fail": "The wardrobe collapses into its flat-pack form. It looks relieved. Start again from the man crying.",
 							"dialogue": [
 								{
 									"speaker": "Chad",
-									"text": "A little bent metal thing! Champ, this unlocks EVERYTHING in here."
+									"text": "It stands! It's a wardrobe! And taped inside the door: a spare hex key. Champ, this unlocks EVERYTHING in here."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "It unlocks one cabinet. It will also be found in your pocket for the rest of your life."
+									"text": "It unlocks one cabinet. The wardrobe will be dismantled at close of business."
 								}
-							]
+							],
+							"id": "hexkey"
 						},
 						{
 							"id": "cabinet",

@@ -98,7 +98,7 @@ func bot_goal() -> Dictionary:
 	if next.is_empty() or not positions.has(str(next.id)):
 		return {}
 	var kind := str(next.get("kind", ""))
-	return {"position": positions[str(next.id)], "interact": kind == "talk" or kind == "use", "id": str(next.id)}
+	return {"position": positions[str(next.id)], "interact": kind == "talk" or kind == "use" or kind == "sequence", "id": str(next.id)}
 
 
 static func _lower_first(text: String) -> String:

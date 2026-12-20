@@ -49,9 +49,47 @@ func test_bureau_floors_place_every_step_reachably() -> void:
 	_check_placement(&"bureau", [1])
 
 
+func test_velocorp_floors_place_every_step_reachably() -> void:
+	_check_placement(&"velocorp", [2])
+
+
+func test_a_sequence_puzzle_wants_its_order() -> void:
+	var p := QuestPuzzle.from_step({"kind": "sequence", "parts": ["a", "b", "c"]})
+	assert_eq(p.next_part(), 0)
+	assert_eq(p.press(0), QuestPuzzle.Result.PROGRESS)
+	assert_eq(p.press(2), QuestPuzzle.Result.RESET, "out of order resets")
+	assert_eq(p.lit.size(), 0)
+	assert_eq(p.press(1), QuestPuzzle.Result.RESET, "a wrong first part resets too")
+	p.press(0)
+	p.press(1)
+	assert_eq(p.press(2), QuestPuzzle.Result.SOLVED)
+	assert_eq(p.next_part(), -1)
+	assert_eq(p.press(0), QuestPuzzle.Result.NOTHING, "solved stays solved")
+
+
+func test_a_timed_puzzle_runs_against_the_clock() -> void:
+	var p := QuestPuzzle.from_step({"kind": "timed", "parts": ["a", "b"], "time": 5.0})
+	assert_eq(p.tick(10.0), QuestPuzzle.Result.NOTHING, "the clock starts on the first plate")
+	assert_eq(p.press(1), QuestPuzzle.Result.PROGRESS, "any order")
+	assert_eq(p.tick(3.0), QuestPuzzle.Result.NOTHING)
+	assert_true(p.time_left() > 1.9 and p.time_left() < 2.1)
+	assert_eq(p.tick(2.5), QuestPuzzle.Result.RESET, "too slow")
+	p.press(0)
+	assert_eq(p.press(1), QuestPuzzle.Result.SOLVED)
+
+
+func test_puzzle_steps_are_validated() -> void:
+	var ok := [{"id": "p", "kind": "sequence", "label": "Pull", "parts": ["a", "b"], "clue": "a then b", "hazards": 1, "hazard_look": "blade"}]
+	assert_eq(QuestLog.validate(ok, false, false, "t"), PackedStringArray())
+	var bad := [{"id": "p", "kind": "timed", "label": "Run", "parts": ["a"], "hazards": 3, "at": "vault"}]
+	assert_eq(QuestLog.validate(bad, false, false, "t").size(), 5, "%s" % [QuestLog.validate(bad, false, false, "t")])
+
+
 func _check_placement(org_id: StringName, seasons: Array) -> void:
 	var org := GameContent.org(org_id)
 	var locked := 0
+	var puzzles := 0
+	var hazards := 0
 	for season: int in seasons:
 		var story := StoryBook.load_for(org.id, season)
 		for depth in range(1, story.floors(org) + 1):
@@ -67,6 +105,13 @@ func _check_placement(org_id: StringName, seasons: Array) -> void:
 				assert_true(plan.validate().is_empty(), "%s: %s" % [where, plan.validate()])
 				for st: Dictionary in steps:
 					assert_true(plan.quest_cells.has(str(st.id)), "%s: step %s placed" % [where, st.id])
+					if QuestLog.PUZZLE_KINDS.has(str(st.kind)):
+						puzzles += 1
+						for i in range(1, (st.parts as Array).size()):
+							assert_true(plan.quest_cells.has("%s#%d" % [st.id, i]), "%s: puzzle %s part %d placed" % [where, st.id, i])
+						for h in plan.hazards:
+							hazards += 1
+							assert_true(plan.layout().is_walkable(h.a) and plan.layout().is_walkable(h.b), "%s: hazard track on floor" % where)
 				for l in plan.locks:
 					locked += 1
 					for room_pack in plan.packs:
@@ -74,6 +119,7 @@ func _check_placement(org_id: StringName, seasons: Array) -> void:
 				var again := gen.generate(depth, 500 + s)
 				assert_eq(again.fingerprint(), plan.fingerprint(), "%s: deterministic" % where)
 	assert_true(locked > 0, "%s: some floor locks its vault" % org_id)
+	assert_true(puzzles > 0 and hazards > 0, "%s: some floor has a puzzle with a hazard (%d, %d)" % [org_id, puzzles, hazards])
 
 
 func test_quests_dont_move_floors_without_them() -> void:
