@@ -44,6 +44,17 @@ near or above its base on paper (riders such as bleed, slow, stun and pierce are
 
 ## Plan B: the Gatehouse Camp as a gate hub
 
+**Built 2026-12-20 (Matt picked it).** The camp has two gates (`G` in `camp.txt`, `CampaignMap.gates`, drawn by
+`CampaignGate`): the Hollowmere Grounds open from the start, Wychwood opened by reaching the Grounds' exit
+(`CampaignMap.unlocks`, `CampaignState.open_gates`, save version 2; old saves open every gate map they reached).
+Every gate map's exit leads home. A death on a gate map (with nobody left standing) wakes the party at the
+camp (its Pod if used, else the start); the corpse waits on the map. Answers to the open questions (my call):
+Pods inside a gate map only count while you're on it (a quit and Continue wakes you there); going through a
+gate always starts the map at its start; cleared maps stay replayable with packs refilled. The Prologue
+(Vat room, service shaft) keeps its own Pods. More gates need more maps (Plan C).
+
+Original proposal:
+
 Today the campaign is a line: vat_room -> service_shaft -> camp -> test_grounds -> wychwood_edge -> camp.
 Proposal (Matt's idea):
 

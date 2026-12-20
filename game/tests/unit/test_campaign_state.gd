@@ -77,3 +77,39 @@ func test_tickets_accept_advance_and_pay() -> void:
 	assert_true(c.save(PATH))
 	assert_eq(CampaignQuests.state(CampaignState.load_from(PATH), "hedge_cull"), "done", "tickets are saved")
 	CampaignState.delete_save(PATH)
+
+
+func test_the_camp_gates_open_one_by_one() -> void:
+	var c := _campaign()
+	assert_true(c.is_gate_open(&"test_grounds"), "the first gate is open from the start")
+	assert_false(c.is_gate_open(&"wychwood_edge"), "the rest are locked")
+	assert_eq(CampaignState.opener_of(&"wychwood_edge"), &"test_grounds", "the Grounds open the Wychwood gate")
+	assert_eq(c.clear_map(&"test_grounds"), ["wychwood_edge"] as Array[String])
+	assert_true(c.is_gate_open(&"wychwood_edge"))
+	assert_eq(c.clear_map(&"test_grounds").size(), 0, "a gate opens once")
+
+
+func test_deaths_on_gate_maps_go_home() -> void:
+	assert_true(CampaignState.home_on_death(&"wychwood_edge"))
+	assert_false(CampaignState.home_on_death(CampaignState.HUB), "the camp is home already")
+	assert_false(CampaignState.home_on_death(&"service_shaft"), "the Prologue keeps its own Pods")
+
+
+func test_a_gate_starts_its_map_at_the_start() -> void:
+	var c := _campaign()
+	c.activate_pod(&"wychwood_edge", Vector2i(4, 4))
+	c.travel(CampaignState.HUB)
+	assert_true(c.pod.is_empty(), "a Pod on another map no longer sets where you wake")
+	c.activate_pod(CampaignState.HUB, Vector2i(5, 5))
+	c.travel(&"wychwood_edge")
+	assert_eq(c.pod_cell(CampaignState.HUB), Vector2i(5, 5), "the camp's Pod stays the way home")
+
+
+func test_an_old_save_gets_the_gates_it_reached() -> void:
+	var c := _campaign()
+	var d := c.to_dict()
+	d.version = 1
+	d.erase("gates")
+	d.flags = {"seen:wychwood_edge": true}
+	var back := CampaignState.from_dict(d)
+	assert_true(back != null and back.is_gate_open(&"test_grounds") and back.is_gate_open(&"wychwood_edge"))

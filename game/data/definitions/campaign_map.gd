@@ -9,6 +9,7 @@ extends Resource
 ## Legend (on top of ArenaLayout's '#' wall, 'O' pillar or lone tree, '~' pit or water, '.' floor,
 ## ' ' void, '+' door, '%' cracked wall):
 ##   S start                         X map exit (to next_map)   B the set's boss
+##   G a gate (hub maps: each G, in reading order, leads to the map named in `gates`; a hub needs no X)
 ##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
@@ -25,7 +26,7 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCt?n*$"
+const MARKS := "SXB\"cCt?n*$G"
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -39,6 +40,11 @@ const MARKS := "SXB\"cCt?n*$"
 @export var level_max: int = 1
 ## The map its exit (X) leads to; empty = the end of the road for now (the exit just checkpoints).
 @export var next_map: StringName = &""
+## A hub (the Gatehouse Camp): the maps its gates lead to, one per 'G' in reading order. Each is locked
+## until a cleared map opens it (`unlocks`); the first is open from the start (CampaignState.open_gates).
+@export var gates: Array[StringName] = []
+## Gate maps this one opens when its exit is reached (CampaignState.clear_map).
+@export var unlocks: Array[StringName] = []
 ## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
 @export var npc: Dictionary = {}
 ## Played once, the first time a campaign arrives here (CampaignState.flags "seen:<id>"): dialogue lines
@@ -73,6 +79,9 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	plan.width = width
 	plan.height = src.size()
 	var fighters := {}
+	var src_has_exit := false
+	for row in src:
+		src_has_exit = src_has_exit or row.contains("X")
 	var rows := PackedStringArray()
 	for y in src.size():
 		var row := src[y].rpad(width)
@@ -97,6 +106,11 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					plan.npc_cell = cell
 				"*":
 					plan.pods.append(cell)
+				"G":
+					# A hub's gates are its exits: the first stands in for the stairs (minimap, checks).
+					if not src_has_exit:
+						plan.stairs_cell = cell
+						src_has_exit = true
 				"$":
 					plan.terminal_cell = cell
 				_:
@@ -140,9 +154,13 @@ func validate() -> PackedStringArray:
 				errors.append("%s: unknown map char '%s'" % [id, ch])
 				return errors
 			counts[ch] = int(counts.get(ch, 0)) + 1
-	for mark: String in ["S", "X"]:
-		if int(counts.get(mark, 0)) != 1:
-			errors.append("%s: needs exactly one '%s' (has %d)" % [id, mark, int(counts.get(mark, 0))])
+	if int(counts.get("S", 0)) != 1:
+		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
+	var exits := int(counts.get("X", 0))
+	if exits > 1 or (exits == 0 and gates.is_empty()):
+		errors.append("%s: needs exactly one 'X' (has %d)" % [id, exits])
+	if int(counts.get("G", 0)) != gates.size():
+		errors.append("%s: %d gate marks 'G' for %d gates" % [id, int(counts.get("G", 0)), gates.size()])
 	for mark: String in ["B", "?", "n"]:
 		if int(counts.get(mark, 0)) > 1:
 			errors.append("%s: at most one '%s'" % [id, mark])
@@ -156,6 +174,17 @@ func validate() -> PackedStringArray:
 	for e in to_plan().validate():
 		errors.append("%s: %s" % [id, e])
 	return errors
+
+
+## The hub's gate cells, in reading order (gate i leads to gates[i]).
+func gate_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var src := source_rows()
+	for y in src.size():
+		for x in src[y].length():
+			if src[y][x] == "G":
+				out.append(Vector2i(x, y))
+	return out
 
 
 ## Wakes the party beside a Pod instead of at S: the nearest free floor cell to it.

@@ -109,3 +109,17 @@ func test_a_map_intro_plays_once_per_campaign() -> void:
 	assert_true(c.first_visit(&"camp"))
 	assert_false(c.first_visit(&"camp"), "only the first time")
 	assert_true(c.first_visit(&"service_shaft"))
+
+
+func test_every_gate_map_returns_to_the_camp_and_can_be_opened() -> void:
+	var hub := CampaignState.map(CampaignState.HUB)
+	assert_eq(hub.gate_cells().size(), hub.gates.size(), "one G per gate")
+	assert_eq(hub.to_plan().stairs_cell, hub.gate_cells()[0], "the first gate stands in for the exit")
+	for i in hub.gates.size():
+		var m := CampaignState.map(hub.gates[i])
+		assert_true(m != null, "%s exists" % hub.gates[i])
+		if m == null:
+			continue
+		assert_eq(m.next_map, CampaignState.HUB, "%s's exit leads home" % m.id)
+		if i > 0:
+			assert_true(CampaignState.opener_of(m.id) != &"", "some map opens %s" % m.id)

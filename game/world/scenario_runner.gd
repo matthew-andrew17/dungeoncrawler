@@ -1202,25 +1202,65 @@ func _campaign() -> void:
 	await _frames(2)
 	var level := pc.experience.level
 	var town := c.map_id
-	await _take_exit(director, c)
-	_expect(c.map_id != town and CampaignState.current == c and RunState.current == c.run, "the exit travels to the next map (%s)" % c.map_id)
+	# The camp is a gate hub: one gate open at the start, the next opened by clearing the map before it.
+	var gates := {}
+	for n in get_tree().get_nodes_in_group("campaign_gates"):
+		gates[(n as CampaignGate).target.id] = n
+	_expect(gates.size() == 2 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
+	_expect(c.is_gate_open(&"test_grounds") and not c.is_gate_open(&"wychwood_edge"), "only the first gate starts open")
+	if gates.has(&"wychwood_edge"):
+		(gates[&"wychwood_edge"] as CampaignGate).use(pc)
+		await _frames(5)
+		_expect(c.map_id == town, "a locked gate goes nowhere")
+	await _use_gate(&"test_grounds", c)
+	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
 	await _take_exit(game.get("director") as RunDirector, c)
-	_expect(c.map_id == &"wychwood_edge", "past the Grounds the road enters Wychwood (%s)" % c.map_id)
-	await _take_exit(game.get("director") as RunDirector, c)
-	_expect(c.map_id == town, "and the road leads back to town")
+	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
+	_expect(c.is_gate_open(&"wychwood_edge"), "clearing the Grounds opens the Wychwood gate")
 	var lit: ContinuityPod = null
 	for n in get_tree().get_nodes_in_group("continuity_pods"):
 		if (n as ContinuityPod).cell == pod_at:
 			lit = n
 	_expect(lit != null and lit.active and _player() != null and _player().global_position.distance_to(lit.global_position) < 40.0,
 		"back in town, the party starts at the last Pod, lit")
+	await _use_gate(&"wychwood_edge", c)
+	_expect(c.map_id == &"wychwood_edge", "the new gate leads into Wychwood (%s)" % c.map_id)
+	# A death on a gate map sends the party home; the gear waits on the corpse in Wychwood.
+	pc = _player()
+	if pc:
+		var old := get_tree().current_scene
+		var index := str(pc.player_index)
+		pc.health.invulnerable = false
+		pc.health.shielded = false
+		pc.health.set_current(0)
+		pc.health.died.emit()
+		await _frames(2)
+		pc.respawn()
+		await _wait_scene(old)
+		_expect(c.map_id == town, "a death in Wychwood wakes the party at the camp (%s)" % c.map_id)
+		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
+			"the corpse stays in Wychwood for a corpse run")
 	CampaignState.current = null
 
 
 func _take_exit(director: RunDirector, c: CampaignState) -> void:
 	var old := get_tree().current_scene
 	director._on_stairs_used(c.run.depth)
+	await _wait_scene(old)
+
+
+## Campaign hub: through the gate to `to_map` (and on to the map's scene).
+func _use_gate(to_map: StringName, _c: CampaignState) -> void:
+	var old := get_tree().current_scene
+	for n in get_tree().get_nodes_in_group("campaign_gates"):
+		if (n as CampaignGate).target.id == to_map:
+			(n as CampaignGate).use(_player())
+	await _wait_scene(old)
+
+
+## Waits for the scene after `old` to have its director and party.
+func _wait_scene(old: Node) -> void:
 	var guard := 0
 	while guard < 600:
 		await _frames(1)
