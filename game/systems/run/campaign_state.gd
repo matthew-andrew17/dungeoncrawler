@@ -36,7 +36,7 @@ var quests: Dictionary = {}
 ## later acts (e.g. "board_lift" -> true).
 var claimed: Dictionary = {}
 var flags: Dictionary = {}
-## Hub gates that are open (map ids). The hub's first gate is open from the start; reaching a map's exit
+## Hub gates that are open (map ids). Gates no map opens are open from the start; reaching a map's exit
 ## opens its `unlocks` (clear_map).
 var open_gates: Array[String] = []
 ## Gates opened since the party last stood in the hub (not saved: the hub announces them on arrival).
@@ -119,16 +119,12 @@ static func opener_of(p_id: StringName) -> StringName:
 	return &""
 
 
-## Opens the hub's first gate (a new campaign, or an old save from before the gates); an old save also
-## gets every gate map it already reached.
+## Opens the hub's starting gates (those no map's exit opens) for a new campaign, and for an old save from
+## before the gates every gate map it already reached.
 func ensure_gates() -> void:
-	var gates := hub_gates()
-	if gates.is_empty():
-		return
-	if not open_gates.has(String(gates[0])):
-		open_gates.append(String(gates[0]))
-	for g in gates:
-		if (flags.has("seen:%s" % g) or map_id == g) and not open_gates.has(String(g)):
+	for g in hub_gates():
+		var start := opener_of(g) == &""
+		if (start or flags.has("seen:%s" % g) or map_id == g) and not open_gates.has(String(g)):
 			open_gates.append(String(g))
 
 

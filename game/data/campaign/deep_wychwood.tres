@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"deep_wychwood"
+display_name = "The Heart of Wychwood"
+biome = &"wychwood"
+rows_file = "res://data/campaign/maps/deep_wychwood.txt"
+depth = 4
+level_min = 5
+level_max = 7
+next_map = &"camp"
+unlocks = Array[StringName]([&"vask_lab"])
+intro = [{"speaker": "The System AI", "text": "North of the stones the woods stop pretending to be a park. The oaks here are older than the estate, and the estate was old when the Board bought it."}, {"speaker": "Warden Ashby", "look": "warden", "text": "I have a warrant for Ottoline Vask and her machine. Anyone standing between me and either is an accessory. You're standing."}, {"speaker": "The System AI", "text": "Warden Ashby, Board security. He has hounds, a huntsman and the patience of a man paid by the day. Vask's trail runs past his camp. So does yours."}]

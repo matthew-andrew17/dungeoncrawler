@@ -115,11 +115,35 @@ func test_every_gate_map_returns_to_the_camp_and_can_be_opened() -> void:
 	var hub := CampaignState.map(CampaignState.HUB)
 	assert_eq(hub.gate_cells().size(), hub.gates.size(), "one G per gate")
 	assert_eq(hub.to_plan().stairs_cell, hub.gate_cells()[0], "the first gate stands in for the exit")
-	for i in hub.gates.size():
-		var m := CampaignState.map(hub.gates[i])
-		assert_true(m != null, "%s exists" % hub.gates[i])
+	for g in hub.gates:
+		var m := CampaignState.map(g)
+		assert_true(m != null, "%s exists" % g)
 		if m == null:
 			continue
 		assert_eq(m.next_map, CampaignState.HUB, "%s's exit leads home" % m.id)
-		if i > 0:
-			assert_true(CampaignState.opener_of(m.id) != &"", "some map opens %s" % m.id)
+		assert_eq(m.validate(), PackedStringArray())
+	# Every gate can be opened: walk the unlocks from the gates that start open.
+	var open: Array[StringName] = []
+	for g in hub.gates:
+		if CampaignState.opener_of(g) == &"":
+			open.append(g)
+	assert_eq(open, [&"test_grounds"] as Array[StringName], "one gate starts open")
+	var i := 0
+	while i < open.size():
+		for g in CampaignState.map(open[i]).unlocks:
+			if not open.has(g):
+				open.append(g)
+		i += 1
+	assert_eq(open.size(), hub.gates.size(), "clearing maps opens every gate")
+
+
+func test_act_one_runs_grounds_edge_heart_lab() -> void:
+	var route: Array[StringName] = [&"test_grounds"]
+	while not CampaignState.map(route[-1]).unlocks.is_empty():
+		route.append(CampaignState.map(route[-1]).unlocks[0])
+	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"vask_lab"] as Array[StringName])
+	var heart := CampaignState.map(&"deep_wychwood").to_plan()
+	assert_false(heart.boss.is_empty(), "Warden Ashby waits in the Heart of Wychwood")
+	assert_true(heart.pods.size() >= 1, "with a Pod on the way")
+	var lab := CampaignState.map(&"vask_lab")
+	assert_eq(str(lab.npc.get("giver", "")), "vask", "Vask is in her lab and hands out a ticket")

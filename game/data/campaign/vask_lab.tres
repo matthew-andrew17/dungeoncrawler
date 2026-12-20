@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"vask_lab"
+display_name = "Vask's Hidden Lab"
+biome = &"cubicle_farm"
+rows_file = "res://data/campaign/maps/vask_lab.txt"
+depth = 5
+level_min = 6
+level_max = 8
+next_map = &"camp"
+intro = [{"speaker": "The System AI", "text": "Under the hill: a Board research annexe, decommissioned on paper, still drawing power. Vask never handed in her keys. The Board has sent people to collect them."}, {"speaker": "The System AI", "text": "Those are Board temps and a middle manager, inventorying her equipment for disposal. She is somewhere behind the second door, and she is not cooperating."}]
+npc = {"label": "Dr. Ottoline Vask", "outfit": "intern", "giver": "vask", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "The Engine works. It always worked. It simply costs more than the Board likes to spend on people. Go on, get back to the camp. I'll keep the lights on."}]}

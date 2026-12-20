@@ -94,6 +94,8 @@ func _draw() -> void:
 			"facilities": _draw_facilities()
 			"commissioner": _draw_commissioner()
 			"inspector": _draw_inspector()
+			"scientist": _draw_scientist()
+			"warden": _draw_warden()
 			_: _draw_contestant()
 		draw_set_transform(Vector2.ZERO)
 	var edge := accent
@@ -344,6 +346,55 @@ func _draw_inspector() -> void:
 	draw_rect(Rect2(27, 23, 3, 2), Color(0.15, 0.12, 0.1))
 	draw_rect(Rect2(19, 29, 10, 2), Color(0.55, 0.55, 0.55))
 	draw_line(Vector2(21, 32), Vector2(27, 32), Color(0.5, 0.3, 0.25), 1.0)
+
+
+## Dr. Ottoline Vask: a scorched lab coat over a dark jumper, brass goggles pushed up into wild grey-streaked
+## hair, and a soldering burn on one cheek.
+func _draw_scientist() -> void:
+	var skin := Color(0.88, 0.7, 0.58)
+	_shoulders(Color(0.93, 0.92, 0.88))
+	_poly([Vector2(19, 40), Vector2(29, 40), Vector2(27, 56), Vector2(21, 56)], Color(0.2, 0.22, 0.3))
+	draw_line(Vector2(19, 40), Vector2(16, 56), Color(0.7, 0.68, 0.64), 1.0)
+	draw_line(Vector2(29, 40), Vector2(32, 56), Color(0.7, 0.68, 0.64), 1.0)
+	draw_rect(Rect2(33, 46, 5, 1), Color(0.35, 0.3, 0.25))
+	draw_rect(Rect2(10, 50, 6, 2), Color(0.55, 0.5, 0.42))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+	var hair := Color(0.3, 0.27, 0.27)
+	_poly([Vector2(11, 30), Vector2(12, 14), Vector2(18, 7), Vector2(30, 6), Vector2(37, 13), Vector2(37, 30), Vector2(33, 18), Vector2(15, 18)], hair)
+	draw_line(Vector2(14, 12), Vector2(20, 7), Color(0.75, 0.75, 0.78), 1.0)
+	draw_line(Vector2(31, 8), Vector2(36, 15), Color(0.75, 0.75, 0.78), 1.0)
+	# Goggles pushed up on the forehead.
+	draw_rect(Rect2(14, 13, 20, 2), Color(0.35, 0.25, 0.15))
+	draw_circle(Vector2(19, 14), 3.0, Color(0.72, 0.55, 0.25))
+	draw_circle(Vector2(29, 14), 3.0, Color(0.72, 0.55, 0.25))
+	draw_circle(Vector2(19, 14), 2.0, Color(0.55, 0.85, 0.8))
+	draw_circle(Vector2(29, 14), 2.0, Color(0.55, 0.85, 0.8))
+	draw_rect(Rect2(18, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(27, 23, 3, 2), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(30, 28, 2, 1), Color(0.7, 0.35, 0.3))
+	draw_line(Vector2(21, 31), Vector2(27, 30), Color(0.5, 0.3, 0.25), 1.0)
+
+
+## Warden Ashby: a long grey Board greatcoat with a brass badge, a flat cap and a clipped grey moustache.
+func _draw_warden() -> void:
+	var skin := Color(0.84, 0.64, 0.52)
+	_shoulders(Color(0.36, 0.38, 0.4))
+	_poly([Vector2(18, 39), Vector2(24, 50), Vector2(30, 39), Vector2(28, 42), Vector2(24, 46), Vector2(20, 42)], Color(0.24, 0.26, 0.28))
+	draw_rect(Rect2(31, 45, 4, 5), Color(0.82, 0.66, 0.25))
+	draw_rect(Rect2(10, 41, 8, 2), Color(0.28, 0.3, 0.32))
+	draw_rect(Rect2(30, 41, 8, 2), Color(0.28, 0.3, 0.32))
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+	# Flat cap with a short peak.
+	_poly([Vector2(13, 18), Vector2(15, 11), Vector2(24, 8), Vector2(34, 11), Vector2(36, 17)], Color(0.3, 0.3, 0.32))
+	_poly([Vector2(13, 18), Vector2(36, 17), Vector2(38, 20), Vector2(14, 20)], Color(0.22, 0.22, 0.24))
+	draw_rect(Rect2(17, 23, 4, 1), Color(0.4, 0.4, 0.42))
+	draw_rect(Rect2(27, 23, 4, 1), Color(0.4, 0.4, 0.42))
+	draw_rect(Rect2(18, 24, 3, 2), Color(0.12, 0.12, 0.12))
+	draw_rect(Rect2(27, 24, 3, 2), Color(0.12, 0.12, 0.12))
+	draw_rect(Rect2(19, 29, 10, 2), Color(0.7, 0.7, 0.72))
+	draw_line(Vector2(21, 32), Vector2(27, 32), Color(0.45, 0.28, 0.24), 1.0)
 
 
 ## You: a buzz cut, an orange contestant jumpsuit and a number on a lanyard.
