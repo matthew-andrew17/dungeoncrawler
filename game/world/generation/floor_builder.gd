@@ -172,7 +172,20 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		out.boss = boss
 		if not plan.boss_gates.is_empty():
 			world.add_child(BossArena.new().setup(plan.boss_arena, plan.boss_gates, map, world, boss))
+	# The set's own moving hazards (a puzzle's are built with its quest step).
+	for h: Dictionary in plan.hazards:
+		if str(h.id) == "":
+			add_hazard(h, plan.depth, map, world, decals)
 	return out
+
+
+## One MovingHazard and its painted track.
+static func add_hazard(h: Dictionary, depth: int, map: ArenaMap, world: Node2D, decals: Node2D) -> void:
+	var ha := map.cell_to_world(h.a)
+	var hb := map.cell_to_world(h.b)
+	decals.add_child(HazardTrack.new().setup(ha, hb))
+	var cells := float(((h.b as Vector2i) - (h.a as Vector2i)).length())
+	world.add_child(MovingHazard.new().setup(ha, hb, cells, str(h.look), float(h.phase), 8.0 + 2.0 * depth))
 
 
 ## The floor's quest (docs/QUEST_PLAN.md): a QuestTracker over the chapter's steps, then each step's thing
@@ -214,13 +227,8 @@ static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: N
 					if pc.x >= 0:
 						world.add_child(PuzzlePart.new().setup_part(map.cell_to_world(pc), st, i))
 				for h: Dictionary in plan.hazards:
-					if str(h.id) != id:
-						continue
-					var ha := map.cell_to_world(h.a)
-					var hb := map.cell_to_world(h.b)
-					decals.add_child(HazardTrack.new().setup(ha, hb))
-					var cells := float((h.b as Vector2i - h.a as Vector2i).length())
-					world.add_child(MovingHazard.new().setup(ha, hb, cells, str(h.look), float(h.phase), 8.0 + 2.0 * plan.depth))
+					if str(h.id) == id:
+						add_hazard(h, plan.depth, map, world, decals)
 			"read":
 				if story_prop is StoryProp:
 					(story_prop as StoryProp).read_step = id

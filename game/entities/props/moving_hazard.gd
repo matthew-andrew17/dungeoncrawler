@@ -3,7 +3,9 @@ extends Node2D
 ## A moving hazard guarding a puzzle step (FloorPlan.hazards, QuestLog `hazards`): it sweeps to and fro
 ## between two cells on a fixed rhythm (driven by floor time, so a seed always plays the same), hurting
 ## contestants it touches. Its path is painted on the floor (HazardTrack) and it has a clear shape, so you
-## time your crossing. Looks: blade (a pendulum), cart (a runaway filing cart), polisher, cleaver, mower.
+## time your crossing. It also hits enemies that are hunting someone (lure them in), but not idle ones, so
+## a pack standing in a room isn't ground down before you arrive. Bots steer around it ("hazards" group).
+## Looks: QuestLog.HAZARD_LOOKS.
 
 const RADIUS := 12.0
 const KNOCKBACK := 140.0
@@ -20,6 +22,9 @@ var damage := 10.0
 var _t := 0.0
 var _rehit := 0.0
 var _hitbox: Hitbox
+## Hits on enemies: resolved by hand (only hunting ones), with their own cooldowns.
+var _enemy_hitbox: Hitbox
+var _enemy_rehit := {}
 
 
 func setup(p_a: Vector2, p_b: Vector2, cells: float, p_look: String, p_phase: float, p_damage: float) -> MovingHazard:
@@ -41,10 +46,28 @@ func at(t: float) -> Vector2:
 
 func _ready() -> void:
 	add_to_group("moving_hazards")
+	add_to_group("hazards")
 	_hitbox = Hitbox.new()
 	_hitbox.occluder_mask = 0
 	add_child(_hitbox)
 	_hitbox.setup(Faction.ENEMY, RADIUS)
+	_enemy_hitbox = Hitbox.new()
+	_enemy_hitbox.occluder_mask = 0
+	add_child(_enemy_hitbox)
+	_enemy_hitbox.setup(Faction.PLAYER, RADIUS)
+
+
+## The bot hazard interface (BotBrain._threat): always live, never urgent; bots just keep clear.
+func is_telegraphing() -> bool:
+	return true
+
+
+func telegraph_progress() -> float:
+	return 0.0
+
+
+func danger_zone() -> Dictionary:
+	return {"position": global_position, "radius": RADIUS + 4.0, "lingering": true}
 
 
 func _physics_process(delta: float) -> void:
@@ -57,7 +80,27 @@ func _physics_process(delta: float) -> void:
 		spec.hitstop = 0.03
 		spec.shake = 1.5
 		_hitbox.activate(spec)
+	_hit_enemies(delta)
 	queue_redraw()
+
+
+func _hit_enemies(delta: float) -> void:
+	for id: int in _enemy_rehit.keys():
+		_enemy_rehit[id] = float(_enemy_rehit[id]) - delta
+		if float(_enemy_rehit[id]) <= 0.0:
+			_enemy_rehit.erase(id)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e == null or not is_instance_valid(e) or e.is_queued_for_deletion() or e.hurtbox == null:
+			continue
+		if _enemy_rehit.has(e.get_instance_id()) or not e.is_hunting():
+			continue
+		if e.global_position.distance_to(global_position) > RADIUS + 6.0:
+			continue
+		_enemy_rehit[e.get_instance_id()] = HIT_COOLDOWN
+		var spec := DamageSpec.new(damage, KNOCKBACK)
+		_enemy_hitbox.spec = spec
+		Combat.apply_hit(_enemy_hitbox, e.hurtbox)
 
 
 func _draw() -> void:
@@ -86,6 +129,44 @@ func _draw() -> void:
 				draw_rect(Rect2(-7, -13 + i * 3, 14, 1), Color(0.92, 0.9, 0.82))
 			FastDraw.disc(self, Vector2(-6, -2), 2.0, dark)
 			FastDraw.disc(self, Vector2(6, -2), 2.0, dark)
+		"forklift":
+			draw_rect(Rect2(-10, -14, 16, 11), dark)
+			draw_rect(Rect2(-9, -13, 14, 9), Color("d9a21b"))
+			draw_rect(Rect2(-7, -22, 8, 8), dark)
+			draw_rect(Rect2(-6, -21, 6, 6), Color(0.6, 0.75, 0.85, 0.6))
+			draw_rect(Rect2(6, -16, 2, 14), dark)
+			draw_rect(Rect2(6, -4, 8, 2), steel)
+			FastDraw.disc(self, Vector2(-6, -2), 2.5, dark)
+			FastDraw.disc(self, Vector2(3, -2), 2.5, dark)
+		"barrel":
+			var roll := _t * 6.0
+			draw_rect(Rect2(-7, -16, 14, 15), dark)
+			draw_rect(Rect2(-6, -15, 12, 13), Color("5d6b3a"))
+			for k in 2:
+				var y := -15.0 + fposmod(roll * 3.0 + k * 6.5, 13.0)
+				draw_rect(Rect2(-6, y, 12, 1), Color("3a4224"))
+			draw_rect(Rect2(-6, -16, 12, 2), Color("8fb03a"))
+		"wrecking", "censer", "log":
+			var swing2 := sin(TAU * (_t / period + phase))
+			var top := Vector2(swing2 * 3.0, -90)
+			var at := Vector2(swing2 * 8.0, -12)
+			if look == "log":
+				draw_line(top + Vector2(-8, 0), at + Vector2(-8, 0), Color(0.45, 0.35, 0.22), 1.0)
+				draw_line(top + Vector2(8, 0), at + Vector2(8, 0), Color(0.45, 0.35, 0.22), 1.0)
+				draw_rect(Rect2(at + Vector2(-13, -4), Vector2(26, 8)), dark)
+				draw_rect(Rect2(at + Vector2(-12, -3), Vector2(24, 6)), Color("6e4a2a"))
+				FastDraw.disc(self, at + Vector2(12, 0), 3.0, Color("a07a4a"))
+			elif look == "wrecking":
+				draw_line(top, at, Color(0.2, 0.2, 0.22), 2.0)
+				FastDraw.disc(self, at, 9.0, dark)
+				FastDraw.disc(self, at + Vector2(-2, -2), 7.0, Color("4a4d55"))
+			else:
+				draw_line(top, at, Color("8a6a2a"), 1.0)
+				draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -3), at + Vector2(5, -3), at + Vector2(3, 5), at + Vector2(-3, 5)]), Color("b08a3a"))
+				FastDraw.disc(self, at + Vector2(0, 1), 2.0, Color(1.0, 0.6, 0.2))
+				for k in 3:
+					var puff := at + Vector2(sin(_t * 2.0 + k) * 3.0, -6.0 - k * 5.0)
+					FastDraw.disc(self, puff, 2.5, Color(0.8, 0.8, 0.8, 0.25))
 		"mower":
 			draw_rect(Rect2(-9, -10, 18, 8), dark)
 			draw_rect(Rect2(-8, -9, 16, 6), Color("4f8a3a"))
