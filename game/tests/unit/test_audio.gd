@@ -1,0 +1,33 @@
+extends TestCase
+## The sound data: every cue has its file, every set and every show has its own music.
+
+
+func test_sound_bank_is_valid() -> void:
+	assert_eq(SoundBank.validate(), PackedStringArray())
+
+
+func test_every_set_has_its_own_music() -> void:
+	var seen := {}
+	for path: String in DirAccess.get_files_at("res://data/biomes"):
+		if not path.ends_with(".tres"):
+			continue
+		var biome := load("res://data/biomes/" + path) as BiomeDefinition
+		assert_true(SoundBank.has_music(biome.music), "%s has music" % biome.id)
+		assert_false(seen.has(biome.music), "%s shares its music with %s" % [biome.id, seen.get(biome.music, "")])
+		seen[biome.music] = biome.id
+
+
+func test_every_show_has_its_own_boss_music() -> void:
+	var seen := {}
+	for path: String in DirAccess.get_files_at("res://data/orgs"):
+		if not path.ends_with(".tres"):
+			continue
+		var org := load("res://data/orgs/" + path) as OrgDefinition
+		assert_true(SoundBank.has_music(org.boss_music), "%s has boss music" % org.id)
+		assert_false(seen.has(org.boss_music), "%s has its own boss music" % org.id)
+		seen[org.boss_music] = true
+
+
+func test_missing_music_is_reported() -> void:
+	assert_false(SoundBank.has_music(&""))
+	assert_false(SoundBank.has_music(&"no_such_track"))

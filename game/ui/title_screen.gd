@@ -58,6 +58,7 @@ static var _reopen_tab := ""
 
 func _ready() -> void:
 	Keybinds.install_ui_actions()
+	AudioDirector.play_music(SoundBank.TITLE)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = Term.theme()
 	add_child(TitleBackdrop.new())

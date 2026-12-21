@@ -113,6 +113,7 @@ rows = PackedStringArray("..........", ".~~....~~.", ".~~.e..~~.", "..........",
 [resource]
 script = ExtResource("1_biome")
 id = &"sewers"
+music = &"sewers"
 trap_style = &"steam_vent"
 hazard_look = "barrel"
 hazards_per_floor = 1

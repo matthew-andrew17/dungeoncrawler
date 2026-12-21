@@ -16,6 +16,8 @@ const DEFAULT_BIOME := "res://data/biomes/sewers.tres"
 ## Colour of the show-runner's ON AIR banner and picker entry.
 @export var accent: Color = Color(1.0, 0.35, 0.35)
 ## Who speaks for the show-runner on air (bark speaker "showrunner").
+## The boss fight music (SoundBank.music_path): phase 1 loop plus a phase-2 layer.
+@export var boss_music: StringName = &""
 @export var showrunner_name: String = "The Producer"
 ## Genre the show-runner thinks it is making (title-screen picker).
 @export var genre: String = ""
@@ -159,6 +161,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: id and display_name are required" % who)
 	if cancelled_line.strip_edges() == "" or renewed_line.strip_edges() == "":
 		errors.append("%s: cancelled_line and renewed_line are required (death/victory screens)" % who)
+	if not SoundBank.has_music(boss_music):
+		errors.append("%s: boss_music '%s' has no loops in %s" % [who, boss_music, SoundBank.MUSIC_DIR])
 	if season_floors < 1:
 		errors.append("%s: season_floors must be at least 1" % who)
 	if bailouts < 0:

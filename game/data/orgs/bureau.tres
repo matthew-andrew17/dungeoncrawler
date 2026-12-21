@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_org")
 id = &"bureau"
+boss_music = &"boss_bureau"
 display_name = "The Bureau of Spectacle"
 tagline = "Public-access procedural, five floors, read into the record. Every floor comes with Form 7B: two contracts that pay at the stairs, and a box if you file the lot. Loot is standard issue; the shop charges a processing fee."
 cancelled_line = "The Bureau has noted your death in triplicate. Two copies have been lost. The third is pending."

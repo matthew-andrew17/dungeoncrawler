@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_org")
 id = &"velocorp"
+boss_music = &"boss_velocorp"
 display_name = "Velocorp Productions"
 tagline = "A five-episode mini-season! Fast floors, fat loot, zero filler. Our focus groups have the attention span of a ferret, and so do we."
 cancelled_line = "Velocorp thanks you for your sacrifice and has already greenlit your replacement."
