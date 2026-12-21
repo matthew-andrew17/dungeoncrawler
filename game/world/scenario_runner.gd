@@ -1182,6 +1182,10 @@ func _campaign() -> void:
 		await _frames(2)
 		_expect(CampaignQuests.state(c, "hedge_cull") == "done" and pc.gold > gold, "handing it in pays out")
 		_expect(CampaignQuests.offer_for(c, "warden") == "bell_silence", "the next ticket opens")
+	# Nothing lives in the camp, so arriving isn't clearing a floor (it used to pay XP on every visit).
+	_expect(not bool(c.run.checkpoint.get("cleared", false)), "a map with no enemies is never 'cleared'")
+	for look in QuestLog.HAZARD_LOOKS:
+		_expect(MovingHazard.NAMES.has(look), "a death by %s has a name for it" % look)
 	var worn := pc.build.equipment.size()
 	pc.global_position += Vector2(60, 0)
 	var fell_at := pc.global_position
@@ -1235,6 +1239,30 @@ func _campaign() -> void:
 		"back in town, the party starts at the last Pod, lit")
 	await _use_gate(&"wychwood_edge", c)
 	_expect(c.map_id == &"wychwood_edge", "the new gate leads into Wychwood (%s)" % c.map_id)
+	_expect(c.run.depth == CampaignState.map(c.map_id).depth and _player() != null and not _player().finisher_locked(),
+		"the run plays at the map's depth, so finishers are off the leash (%d)" % c.run.depth)
+	# The first deep map's exit offers a subclass, like the stairs past a season's midpoint.
+	pc = _player()
+	_expect(pc != null, "the party is in Wychwood")
+	if pc:
+		if not pc.build.has_class():
+			(game.get("director") as RunDirector).pick_class(pc, &"fighter")
+		_close_pickers()
+		await _frames(2)
+		var wood := get_tree().current_scene
+		(game.get("director") as RunDirector)._on_stairs_used(c.run.depth)
+		await _frames(5)
+		var picker: CardPicker = null
+		for n in get_tree().get_nodes_in_group("modal_prompt"):
+			if n is CardPicker:
+				picker = n
+		_expect(picker != null, "leaving Wychwood offers a promotion")
+		if picker:
+			(game.get("director") as RunDirector).promote(pc, 0)
+			picker.queue_free()
+			await _wait_scene(wood)
+			_expect(c.map_id == town and _player().build.is_promoted(), "and the road goes on once it's signed (%s)" % c.map_id)
+			await _use_gate(&"wychwood_edge", c)
 	# A death on a gate map sends the party home; the gear waits on the corpse in Wychwood.
 	pc = _player()
 	if pc:
@@ -1251,6 +1279,12 @@ func _campaign() -> void:
 		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
 			"the corpse stays in Wychwood for a corpse run")
 	CampaignState.current = null
+
+
+func _close_pickers() -> void:
+	for n in get_tree().get_nodes_in_group("modal_prompt"):
+		if n is CardPicker:
+			n.queue_free()
 
 
 func _take_exit(director: RunDirector, c: CampaignState) -> void:

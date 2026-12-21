@@ -4,8 +4,8 @@
 		{
 			"season": 1,
 			"title": "The Hollowmere Inheritance",
-			"blurb": "A cursed house, a missing heir, and a matriarch who flatly refuses to die.",
-			"premise": "The Hollowmere curse is simple: the head of the family cannot die until an heir signs for the house, and the house comes with its debts, its ghosts and a gravy boat nobody has washed since 1806. Lady Hollowmere has been refusing to die for twenty years, because her only son, Edmund, ran away rather than sign. She has hired you to find him and bring him home to a pen.",
+			"blurb": "A cursed house, a missing heir, and a matriarch who cannot die until somebody signs.",
+			"premise": "The Hollowmere curse is simple: the head of the family cannot die until an heir signs for the house, and the house comes with its debts, its ghosts and a gravy boat nobody has washed since 1806. Lady Hollowmere has been ready to die for twenty years and can't, because her only son, Edmund, ran away rather than sign. She has hired you to find him and bring him home to a pen.",
 			"host": "Viktor Gravemark",
 			"cast": [
 				{
@@ -16,7 +16,7 @@
 				},
 				{
 					"name": "Lady Hollowmere",
-					"role": "The Matriarch Who Won't Die",
+					"role": "The Matriarch Who Can't Die",
 					"sprite": "lady_hollowmere",
 					"line": "Head of the family. Cursed to stay alive, and in charge, until an heir signs for the house. It has been twenty years. She is very cross about it."
 				},
@@ -64,7 +64,7 @@
 				},
 				{
 					"speaker": "Viktor Gravemark",
-					"text": "Twenty years of refusing, ended by someone who refused better. The curse is broken, and the house is no one's."
+					"text": "Twenty years waiting for a signature, ended by someone who wouldn't give one. The curse is broken, and the house is no one's."
 				},
 				{
 					"speaker": "The System AI",
@@ -398,7 +398,7 @@
 					"prop": {
 						"kind": "ledger",
 						"title": "The Butler's Ledger",
-						"text": "Wages paid: cook, maid, gardener. Unpaid: one intern, engaged the night the young master left, who winds the Curator each season and asks no questions. Name left blank, at his request. Last seen going down to the crypt with the key. Has not come back up."
+						"text": "Wages paid: cook, maid, butler. Unpaid: one intern, engaged the night the young master left, who winds the Curator each season and asks no questions. Name left blank, at his request. Goes down to the crypt most nights. Has never said why. Has never been asked."
 					},
 					"found": "The intern. The heir hid in the one job nobody looks at. He's still on this floor. Show him the ledger.",
 					"found_dialogue": [
@@ -415,7 +415,7 @@
 							"text": "Twenty years, my lady. He winds the Curator, and the Curator guards the stair. He's still here. Show him the ledger."
 						}
 					],
-					"cliffhanger": "Edmund went down to the crypt and never came back up.",
+					"cliffhanger": "Edmund has gone down to the crypt ahead of you. He asked you not to tell his mother.",
 					"boss_dialogue": [
 						{
 							"speaker": "The Ossuary Curator",
@@ -481,7 +481,7 @@
 					"title": "Episode 4: The Family Crypt",
 					"set": "ossuary_set",
 					"objective": "Find Edmund in the family crypt, then search his mother's empty tomb for her orders before she finds you.",
-					"intro": "The ossuary. Edmund came down here with the winding key. Find him, then find the orders his mother left for the day he came home.",
+					"intro": "The ossuary. Edmund has come down here to hide from his mother beside her own tomb. Find him, then find the orders she left for the day he came home.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
@@ -502,12 +502,12 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "Don't tell Mother I'm down here. She'll want a pen.",
+								"text": "That's hers. The one marked 'NOT YET'. I've dusted it every week for twenty years and never once looked inside.",
 								"look": "intern"
 							},
 							{
 								"speaker": "The System AI",
-								"text": "Heir located. Heir requests not to be located. I have logged both and will act on neither."
+								"text": "He has dusted his own mother's tomb for twenty years, unpaid. I have met warmer families in the Sewers."
 							}
 						],
 						"after": {
@@ -647,7 +647,7 @@
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "I read that clause in 1806. It is in VERY small print, and I do not consent."
+							"text": "My grandmother wrote that clause in 1806, in VERY small print, so that nobody would read it. I do not consent."
 						},
 						{
 							"speaker": "Viktor Gravemark",
@@ -768,7 +768,7 @@
 			"season": 2,
 			"title": "The Reading of the Will",
 			"blurb": "Lady Hollowmere is dead at last. Her will is worse.",
-			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the estate, furious about being dead. Her will leaves the house, its debts and the curse to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
+			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the estate, furious about being dead. Her will leaves the house, its debts and a brand-new curse, all her own work, to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
 			"host": "Viktor Gravemark",
 			"cast": [
 				{
@@ -805,7 +805,7 @@
 					"name": "The Topiary Dragon",
 					"role": "The Groundskeeper's Masterpiece",
 					"sprite": "topiary_dragon",
-					"line": "Forty years of yew, clipped into a dragon by a groundskeeper who hasn't been paid since 1806. Guards the lawn between the lake and the house."
+					"line": "Forty years of yew, clipped into a dragon by a groundskeeper whose wages are forty years late. Guards the lawn between the lake and the house."
 				},
 				{
 					"name": "The Ossuary Curator",
@@ -979,11 +979,11 @@
 					"title": "Episode 2: The Empty Grave",
 					"set": "grounds",
 					"objective": "Find the knot garden by the lake and Lady Hollowmere's grave at its centre, and see who has been at it.",
-					"intro": "Lady Hollowmere was buried in her knot garden by the lake, among the clipped yew. The gardener says the earth moved last night. Find the grave.",
+					"intro": "Lady Hollowmere was buried in her knot garden by the lake, among the clipped yew. The groundskeeper says the earth moved last night, and so did his yew dragon. Find the grave.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The knot garden, by the black lake. She asked to be buried among her clipped yew. The gardener says the earth moved last night."
+							"text": "The knot garden, by the black lake. She asked to be buried among her clipped yew. The groundskeeper says the earth moved last night. So did his dragon."
 						},
 						{
 							"speaker": "Lady Hollowmere",
@@ -1037,14 +1037,14 @@
 						{
 							"id": "lantern",
 							"kind": "find",
-							"label": "Borrow the gardener's lantern",
-							"item": "Gardener's Lantern",
+							"label": "Borrow the groundskeeper's lantern",
+							"item": "Groundskeeper's Lantern",
 							"look": "key",
 							"at": "far",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The gardener's lantern, still warm. He left in a hurry. People do, on reading nights."
+									"text": "The groundskeeper's lantern, still warm. He left in a hurry. People do, on reading nights."
 								}
 							]
 						},
@@ -1121,7 +1121,7 @@
 					"prop": {
 						"kind": "deed",
 						"title": "The Last Will and Testament of Elspeth Hollowmere",
-						"text": "'To whoever holds the gravy boat at dawn: the house, its debts, its ghosts and my curse. To my executor: the washing up. I hope it hurts.'"
+						"text": "'To whoever holds the gravy boat at dawn: the house, its debts, its ghosts and a new curse. I wrote it myself. To my executor: the washing up. I hope it hurts.'"
 					},
 					"found": "Twelve relatives, one gravy boat. Somebody has just picked it up.",
 					"found_dialogue": [
@@ -1480,7 +1480,7 @@
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "My umbrella. Labelled 'UMBRELLA, SOLICITOR, ONE'. I shall be billing the house for the label."
+									"text": "My umbrella. Again. It is now labelled 'UMBRELLA, SOLICITOR, ONE'. I shall be billing the house for the label."
 								}
 							]
 						}
@@ -1519,6 +1519,10 @@
 						{
 							"speaker": "The System AI",
 							"text": "Clockwork guardian decommissioned, again. The heir has been asked to stop winding things."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Cousin Percival has been released from the cabinet. He asked which way the gravy boat went, and ran."
 						}
 					]
 				},
@@ -1841,19 +1845,19 @@
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Is there a reason I can't feel my surveyor? I mean my feet. Both. Either."
+							"text": "I only came down for the boat! It was RIGHT THERE! Is there a reason I can't feel my feet? Both. Either."
 						},
 						{
 							"speaker": "The System AI",
 							"text": "The gravy has been feeding on the family. It has better taste than I expected."
 						}
 					],
-					"cliffhanger": "The gravy has set, it's wearing Percival's hat, and dawn is an hour off. The great sink is next."
+					"cliffhanger": "Percival thawed first and ran straight for the boat. The gravy has set, it's wearing his hat, and dawn is an hour off."
 				},
 				{
 					"title": "Episode 8: The Washing Up",
 					"set": "kitchens",
-					"objective": "Reach the great stone sink, free the missing relatives, and wash the gravy boat before dawn.",
+					"objective": "Find out how to finish the gravy, get the hot tap running, then wash the boat and free the relatives before dawn.",
 					"intro": "The great stone sink. Two hundred and twenty years of gravy have risen out of it, wearing Cousin Percival's hat, and the missing relatives are inside. Dawn is an hour off.",
 					"dialogue": [
 						{
@@ -1862,7 +1866,7 @@
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Get me OUT of here! I'll put it in writing! I'll give up the flats! Some of the flats!"
+							"text": "I had it by the HANDLE! Get me OUT of here! I'll give up the flats! I'll put it in writing! Some of the flats!"
 						},
 						{
 							"speaker": "Lady Hollowmere",
@@ -1871,6 +1875,85 @@
 						{
 							"speaker": "The System AI",
 							"text": "Opponent: one sauce. I have checked the regulations. There are no regulations."
+						}
+					],
+					"npc": {
+						"label": "Edmund Hollowmere",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "Cold water only makes it angry. There's a hot tap, but nobody's turned it since the scullery maid left. She wrote a very firm letter.",
+								"look": "intern"
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The heir knows where the washing-up is and has not done it. The bloodline is confirmed."
+							}
+						],
+						"after": {
+							"soap": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "Carbolic. That'll take the skin off anything. Mother washed me with it once.",
+									"look": "intern"
+								}
+							],
+							"tap": [
+								{
+									"speaker": "Edmund Hollowmere",
+									"text": "It's hot. It's soapy. It's looking at you. I'll dry.",
+									"look": "intern"
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "soap",
+							"kind": "find",
+							"label": "Find the carbolic soap",
+							"item": "Carbolic Soap",
+							"look": "note",
+							"at": "far",
+							"dialogue": [
+								{
+									"speaker": "Lady Hollowmere",
+									"text": "Soap? In MY kitchen? Who let that in?"
+								},
+								{
+									"speaker": "The System AI",
+									"text": "One bar, unopened, 1806. It is the only thing in this house without a curse on it. I checked twice."
+								}
+							]
+						},
+						{
+							"id": "letter",
+							"kind": "read",
+							"label": "Read the scullery maid's letter",
+							"at": "combat"
+						},
+						{
+							"id": "tap",
+							"kind": "use",
+							"label": "Run the hot tap",
+							"verb": "Turn the hot tap",
+							"look": "valve",
+							"at": "near:soap",
+							"requires": [
+								"soap",
+								"letter"
+							],
+							"dialogue": [
+								{
+									"speaker": "Viktor Gravemark",
+									"text": "Hot water. The first in this house for two hundred years. The pipes are screaming. So is the sauce."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "The gravy is loosening. It has noticed who did that."
+								}
+							]
 						}
 					],
 					"prop": {

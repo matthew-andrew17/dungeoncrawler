@@ -14,3 +14,5 @@ level_max = 7
 next_map = &"camp"
 unlocks = Array[StringName]([&"vask_lab"])
 intro = [{"speaker": "The System AI", "text": "North of the stones the woods stop pretending to be a park. The oaks here are older than the estate, and the estate was old when the Board bought it."}, {"speaker": "Warden Ashby", "look": "warden", "text": "I have a warrant for Ottoline Vask and her machine. Anyone standing between me and either is an accessory. You're standing."}, {"speaker": "The System AI", "text": "Warden Ashby, Board security. He has hounds, a huntsman and the patience of a man paid by the day. Vask's trail runs past his camp. So does yours."}]
+journal = "Warden Ashby has a warrant for Vask and her machine, and his camp is on her trail. He will not step aside. Neither, I assume, will you."
+journal_done = "Ashby is off the case. Beyond his camp there was a door in the hill, and the lights behind it were on."

@@ -6,6 +6,11 @@ extends RefCounted
 ## with `promotes_from`; CharacterBuild.promote swaps the class and keeps everything else.
 
 
+## The campaign has no season to be halfway through: from maps of this depth on (the Edge of Wychwood),
+## the exit makes the offer.
+const CAMPAIGN_DEPTH := 3
+
+
 ## The floor whose stairs open the offer: ceil(season_floors / 2) (5 floors: after floor 3; 8: after floor 4).
 static func offer_floor(season_floors: int) -> int:
 	return ceili(maxi(1, season_floors) / 2.0)
@@ -22,6 +27,13 @@ static func due(build: CharacterBuild, depth: int, season_floors: int) -> bool:
 	if not build.has_class() or build.is_promoted() or build.promotion_declined:
 		return false
 	if depth < offer_floor(season_floors) or depth >= season_floors:
+		return false
+	return not subclasses_of(build.klass).is_empty()
+
+
+## The same for a campaign map's exit (`depth`: CampaignMap.depth).
+static func due_in_campaign(build: CharacterBuild, depth: int) -> bool:
+	if not build.has_class() or build.is_promoted() or build.promotion_declined or depth < CAMPAIGN_DEPTH:
 		return false
 	return not subclasses_of(build.klass).is_empty()
 
@@ -57,7 +69,7 @@ static func cards(build: CharacterBuild) -> Array:
 			"warn": "Fine print: %s. %s" % [", ".join(downside_lines(def)), def.downside_text]})
 	var base := build.class_def()
 	out.append({"title": "Stay %s" % base.display_name, "color": base.accent.darkened(0.3), "icon": String(base.id),
-		"text": "Decline the paperwork.\nNo bonus, no downside, no second chances this season."})
+		"text": "Decline the paperwork.\nNo bonus, no downside, no second chances."})
 	return out
 
 

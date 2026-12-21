@@ -9,31 +9,46 @@
 		{"event": "hype_viral", "cooldown": 20, "spice": 0, "lines": [
 			"You're on FIRE! Do the thing! DO THE FINISHER!",
 			"Unstoppable! I'm getting goosebumps! Finish them!",
-			"That's the energy I pay for! Well. Don't pay for. Finisher time!"]},
+			"That's the energy I pay for! Well. Don't pay for. Finisher time!",
+			"You're glowing! Is that you? Use it before it wears off!"]},
 		{"event": "finisher", "cooldown": 4, "spice": 0, "lines": [
 			"BOOM! Did everyone see that? I saw that!",
 			"That's going on my vision board.",
-			"Absolutely flattened. Love it. Love you. Keep going."]},
+			"Absolutely flattened. Love it. Love you. Keep going.",
+			"Is that legal? Don't tell me. Do it again!"]},
 		{"event": "finisher", "cooldown": 4, "spice": 2, "lines": [
 			"Holy sh- okay. Okay! Wow."]},
 		{"event": "death", "cooldown": 0, "spice": 0, "lines": [
 			"Oof. Somebody get a mop.",
-			"Down! You're down! ...Is there a version of this where you're fine?"]},
+			"Down! You're down! ...Is there a version of this where you're fine?",
+			"Okay! Okay. Walk it off. ...Can they walk it off? Somebody check."]},
 		{"event": "boss_kill", "cooldown": 0, "spice": 0, "lines": [
-			"YOU DID IT! I'm crying! It's contractual but I'm crying!"]},
+			"YOU DID IT! I'm crying! It's contractual but I'm crying!",
+			"That's a big one off the org chart! Who's next? Don't answer that, they can hear us!",
+			"DOWN! Get their parking space! Before anyone else asks!"]},
 		{"event": "leader_kill", "cooldown": 15, "spice": 0, "lines": [
-			"You took out the Team Lead! Somebody's getting promoted, and it's nobody!"]},
+			"You took out the Team Lead! Somebody's getting promoted, and it's nobody!",
+			"No boss, no plan! Look at them! It's like my first startup!",
+			"And THAT is a flat management structure!"]},
 		{"event": "panic", "cooldown": 20, "spice": 0, "lines": [
-			"They're RUNNING! Chase them!"]},
+			"They're RUNNING! Chase them!",
+			"Look at them go! That's the fastest anyone's moved in this building all year!",
+			"They're leaving early! Nobody leaves early! AFTER THEM!"]},
 		{"event": "box_opened", "cooldown": 6, "spice": 0, "lines": [
 			"Ooh, what'd you get? Hold it up! Look SURPRISED!",
-			"Free stuff! The best kind of stuff!"]},
+			"Free stuff! The best kind of stuff!",
+			"Is it a watch? Tell me it's a watch."]},
 		{"event": "green_room", "cooldown": 60, "spice": 0, "lines": [
-			"Quick break! Hydrate, shop, and buy something. Please. Buy something."]},
+			"Quick break! Hydrate, shop, and buy something. Please. Buy something.",
+			"Take five! Take four! Okay, that's enough, how are we feeling?",
+			"Snacks are on the left. They're mine. Everything else is for sale."]},
 		{"event": "low_hp", "cooldown": 25, "spice": 0, "lines": [
 			"Oh, this is TENSE! Don't die, champ, we have plans!",
-			"You're bleeding on the carpet. Drink something red. Not that. A potion."]},
+			"You're bleeding on the carpet. Drink something red. Not that. A potion.",
+			"Red is NOT your colour, champ! Potion! Potion potion potion!"]},
 		{"event": "ghoul", "cooldown": 30, "spice": 0, "lines": [
-			"Zombie coworkers! Honestly, not the worst coworkers I've had."]}
+			"Zombie coworkers! Honestly, not the worst coworkers I've had.",
+			"That one was dead! I saw it be dead! Who approved this?",
+			"They came back! That's commitment. Kill it again, but respectfully."]}
 	]
 }

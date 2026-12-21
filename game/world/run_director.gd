@@ -165,7 +165,7 @@ func _physics_process(delta: float) -> void:
 			EventBus.announcer_line.emit(STRIKE_LINES.get(w, ""))
 		if clock.is_overtime():
 			_tick_overtime(delta)
-	if not bool(run.checkpoint.get("cleared", false)) and _floor_time > 0.5 and get_tree().get_nodes_in_group("enemies").is_empty():
+	if not bool(run.checkpoint.get("cleared", false)) and _floor_time > 0.5 and _had_enemies() and get_tree().get_nodes_in_group("enemies").is_empty():
 		_on_floor_cleared()
 	if not _casting_done and _floor_time > CASTING_DELAY:
 		_casting_call()
@@ -263,6 +263,11 @@ func _grant_party_xp(amount: int) -> void:
 		(p as PlayerCharacter).gain_xp(amount)
 
 
+## False on a map with nothing to kill (the camp, the Vat room): being let in isn't clearing it.
+func _had_enemies() -> bool:
+	return not plan.packs.is_empty() or not plan.boss.is_empty()
+
+
 func floor_clear_xp() -> int:
 	return roundi((10 + 4 * plan.depth) * org.xp_mult * StoryBook.for_run(run).reward_mult())
 
@@ -334,6 +339,8 @@ func _describe(source: Node) -> String:
 		return (source as EnemyBase).definition.display_name
 	if source is SpikeTrap:
 		return "the set (a %s)" % (source as SpikeTrap).display_name()
+	if source is MovingHazard:
+		return "the set (a %s)" % (source as MovingHazard).display_name()
 	return "the set (a falling rig)"
 
 
@@ -376,8 +383,7 @@ func _on_stairs_used(used_depth: int) -> void:
 	run.add_stat("floors")
 	if campaign:
 		campaign.clear_map(campaign.map_id)
-		write_players()
-		game.campaign_travel()
+		_promotions_then_next_floor()
 		return
 	var entry := {"depth": used_depth, "time": snappedf(_floor_time, 0.1), "damage_taken": _floor_damage,
 		"kills": _floor_kills, "level": max_level(), "alerts": floor_alerts, "ambushes": floor_ambushes}
@@ -409,13 +415,14 @@ func _on_stairs_used(used_depth: int) -> void:
 
 # --- Subclass promotion ---
 
-## At the stairs of the offer floor (Promotion.offer_floor) every living contestant who is due is offered
-## a subclass, one at a time; bots sign the first one. The next floor loads once all have answered.
+## At the stairs of the offer floor (Promotion.offer_floor; in the campaign, Promotion.due_in_campaign)
+## every living contestant who is due is offered a subclass, one at a time; bots sign the first one. The
+## next floor (or campaign map) loads once all have answered.
 func _promotions_then_next_floor() -> void:
 	_promotion_queue.clear()
 	for p in PlayerRegistry.get_alive_players():
 		var pc := p as PlayerCharacter
-		if pc and Promotion.due(pc.build, run.depth, run.season_floors):
+		if pc and _promotion_due(pc):
 			_promotion_queue.append(pc)
 	_promotion_step()
 
@@ -425,7 +432,7 @@ func _promotion_step() -> void:
 		return
 	while not _promotion_queue.is_empty():
 		var pc: PlayerCharacter = _promotion_queue[0]
-		if not is_instance_valid(pc) or not Promotion.due(pc.build, run.depth, run.season_floors):
+		if not is_instance_valid(pc) or not _promotion_due(pc):
 			_promotion_queue.pop_front()
 			continue
 		if pc.input.source == PlayerInput.Source.BOT:
@@ -439,7 +446,16 @@ func _promotion_step() -> void:
 		open_promotion_picker(pc).tree_exited.connect(_promotion_step, CONNECT_DEFERRED)
 		return
 	write_players()
-	game.next_floor()
+	if campaign:
+		game.campaign_travel()
+	else:
+		game.next_floor()
+
+
+func _promotion_due(pc: PlayerCharacter) -> bool:
+	if campaign:
+		return Promotion.due_in_campaign(pc.build, run.depth)
+	return Promotion.due(pc.build, run.depth, run.season_floors)
 
 
 ## The promotion picker for one contestant (the subclass cards plus "Stay"); also what `--open=promotion` shows.
@@ -448,6 +464,8 @@ func open_promotion_picker(pc: PlayerCharacter) -> CardPicker:
 		return promote(pc, i)
 	var subtitle := "PROMOTION, P%d. Floor %d of %d: HR has found a form for you. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final for this season." % [
 		pc.player_index + 1, run.depth, run.season_floors]
+	if campaign:
+		subtitle = "PROMOTION, P%d. You have outlived your job description. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final, and so are you." % (pc.player_index + 1)
 	var picker := CardPicker.new().setup(pc, "PROMOTION", subtitle, Promotion.cards(pc.build), choose, false)
 	game.add_child(picker)
 	return picker

@@ -18,7 +18,8 @@
 			"spice": 0,
 			"lines": [
 				"That is an irregularity. I adore an irregularity.",
-				"I'm writing all of this down. Every word. Faster, please."
+				"I'm writing all of this down. Every word. Faster, please.",
+				"This is extremely out of order. Please continue at once."
 			]
 		},
 		{
@@ -28,7 +29,8 @@
 			"lines": [
 				"Noted.",
 				"Entered into the record, underlined twice.",
-				"That will need its own form."
+				"That will need its own form.",
+				"I have run out of boxes to tick. I drew one. I ticked it."
 			]
 		},
 		{
@@ -37,7 +39,8 @@
 			"spice": 0,
 			"lines": [
 				"For the record: deceased. I'll start the paperwork. I've already started the paperwork.",
-				"The Acting Inspector has been filed under Pending."
+				"The Acting Inspector has been filed under Pending.",
+				"Time of death: noted. Cause: see attached. There is quite a lot attached."
 			]
 		},
 		{
@@ -45,7 +48,9 @@
 			"cooldown": 0,
 			"spice": 0,
 			"lines": [
-				"Closed. Stamped. Countersigned. I may need a moment."
+				"Closed. Stamped. Countersigned. I may need a moment.",
+				"The obstruction has been removed. I have ticked the box so hard it tore.",
+				"Case closed. For the record, I have never said that aloud before. Case closed."
 			]
 		},
 		{
@@ -53,7 +58,9 @@
 			"cooldown": 15,
 			"spice": 0,
 			"lines": [
-				"Their supervisor has been relieved of duty. Permanently. I'll note it."
+				"Their supervisor has been relieved of duty. Permanently. I'll note it.",
+				"The person in charge is no longer in charge. The org chart will need correction fluid.",
+				"A vacancy has arisen. Applications are not being accepted."
 			]
 		},
 		{
@@ -61,7 +68,9 @@
 			"cooldown": 20,
 			"spice": 0,
 			"lines": [
-				"They're fleeing the inspection. Classic."
+				"They're fleeing the inspection. Classic.",
+				"Running in the corridors. That's a separate form.",
+				"Witnesses are leaving the scene. Please take their statements, or their legs."
 			]
 		},
 		{
@@ -70,7 +79,8 @@
 			"spice": 0,
 			"lines": [
 				"Contents of the box, for the record, please. Itemised.",
-				"Remember to declare that."
+				"Remember to declare that.",
+				"One box, opened without a permit. I'll allow it. Once."
 			]
 		},
 		{
@@ -78,7 +88,9 @@
 			"cooldown": 60,
 			"spice": 0,
 			"lines": [
-				"A rest stop. Hydrate. The shop charges a processing fee; that's not me, that's the regulations."
+				"A rest stop. Hydrate. The shop charges a processing fee; that's not me, that's the regulations.",
+				"A designated rest area. You may be at ease until the kettle clicks.",
+				"Please sit. The chairs passed inspection. I checked which inspection. Perch, perhaps."
 			]
 		},
 		{
@@ -87,7 +99,8 @@
 			"spice": 0,
 			"lines": [
 				"Acting Inspector, your health is below the statutory minimum. Please correct that.",
-				"You're bleeding on the forms."
+				"You're bleeding on the forms.",
+				"For the record: that is more blood than the form has room for."
 			]
 		},
 		{
@@ -95,7 +108,9 @@
 			"cooldown": 30,
 			"spice": 0,
 			"lines": [
-				"The dead are getting up. That's a code violation, at least."
+				"The dead are getting up. That's a code violation, at least.",
+				"That resident was signed off as deceased. Somebody has reopened the file.",
+				"Deceased, crossed out, 'active' written above it. In pencil. I'm appalled."
 			]
 		}
 	]

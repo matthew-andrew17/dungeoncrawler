@@ -3,6 +3,8 @@
 Status: **built 2026-12-15**: promotions and all eighteen subclasses (three per base) ("Build status" at the end), and the Bard, Rogue and Monk bases ("Built: the new bases"). Concepts from 2026-12-09. Follows
 [CONCEPTS.md](CONCEPTS.md) (the Season 2 content run); this is the class-side of the same pass.
 
+In the campaign (2026-12-21) the offer comes at the exit of the first map of depth 3 or more (the Edge of Wychwood).
+
 ## The ask
 
 Start a run with a **base class**; earn a **subclass promotion** later in the dungeon. Subclasses are

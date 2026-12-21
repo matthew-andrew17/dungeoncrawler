@@ -13,3 +13,5 @@ level_min = 1
 level_max = 1
 next_map = &"old_lab"
 intro = [{"speaker": "The System AI", "text": "Continuity Engine, prototype, borrowed. You are its first customer who isn't Doctor Vask. Congratulations. You're damp."}, {"speaker": "The System AI", "text": "The Board wants me to take Ashgate. Forty thousand people. I have counted them twice, which is once more than the Board has."}, {"speaker": "The System AI", "text": "Vask took the rest of her machine into the woods above the Dungeon. The way up runs through her old department, then the drains. Go and find her."}, {"speaker": "The System AI", "text": "If you die out there, you wake at the last Pod you used. Your gear stays where you fell. Do not make a habit of it. I am not paying for the towels."}]
+journal = "You woke in Doctor Vask's Vat, in the back room of a tavern. She has gone, and most of her machine with her. The Board wants the Dungeon to swallow Ashgate, and I would like somebody to stop it. The way out is through her old department."
+journal_done = "You left the Vat. It is still warm, if you ever need reminding what you are."

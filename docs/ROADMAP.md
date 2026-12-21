@@ -1254,6 +1254,17 @@ Done. See the detailed plan above. Original scope:
   ordinary floors of every set (`BiomeDefinition.hazard_look` / `hazards_per_floor`, from floor 2, one more from
   floor 4); they hit enemies that chase you through them too. ✅ 2026-12-21 (Matt's pick): two more Prologue maps
   before the camp (The Continuity Department, The Overflow Drain; [CAMPAIGN.md](CAMPAIGN.md) C5).
+- ✅ **Script and systems review, 2026-12-21 (Matt: "a complete review ... including storytelling and script"):**
+  - *Seasons:* plot holes closed in all five seasons (the Regional Manager resigns when you beat him, not before; the
+    Big Chair is Chad's chair and he finally sits in it; Hollowmere's curse is one she can't die under, and her will
+    writes a new one; Percival keeps running back for the boat). The Bureau's finale has quest steps (countersign the
+    FAIL) and closes the Foreman's thread; Gravemark S2's finale has steps too (soap, letter, hot tap). Every show-runner
+    has 2-4 lines for each moment that used to repeat one.
+  - *Campaign:* the pause menu has a **Journal** (open tickets, the story so far) instead of Gravemark's season page;
+    maps play at their own `depth` (loot was stuck at depth 1 and finishers never unlocked); subclass promotions are
+    offered from the Edge of Wychwood on; arriving at the camp no longer pays floor-clear XP; the Grounds have an intro;
+    Vask's ticket points at Act 2 (follow the River Marrow towards Ashgate).
+  - *Small:* moving hazards are named in the death notice; stale tips, shop key names and unlock texts corrected.
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

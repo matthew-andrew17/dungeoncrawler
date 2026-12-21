@@ -6,7 +6,7 @@
 script = ExtResource("1_unlock")
 id = &"rogue"
 display_name = "Class: Rogue"
-description = "Puts the Rogue on the Casting Call sheet. Daggers, smoke and a flexible relationship with consent. The fee is a deposit; we won't mention it again."
+description = "Puts the Rogue on the Casting Call sheet. Daggers, smoke and a flexible relationship with property. The fee is a deposit; we won't mention it again."
 kind = &"class"
 target = &"rogue"
 cost = 140

@@ -116,3 +116,28 @@ func test_an_old_save_gets_the_gates_it_reached() -> void:
 	d.flags = {"seen:wychwood_edge": true}
 	var back := CampaignState.from_dict(d)
 	assert_true(back != null and back.is_gate_open(&"test_grounds") and back.is_gate_open(&"wychwood_edge"))
+
+
+func test_travel_plays_at_the_maps_own_depth() -> void:
+	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
+	c.travel(&"vask_lab")
+	assert_eq(c.run.depth, CampaignState.map(&"vask_lab").depth, "loot, finishers and promotions read the map's depth")
+	assert_false(c.run.is_final_floor())
+	var old := c.to_dict()
+	old.run["depth"] = 1
+	assert_eq(CampaignState.from_dict(old).run.depth, c.run.depth, "a save from when every map was depth 1 is put right")
+
+
+func test_journal_tells_the_story_in_order() -> void:
+	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
+	assert_eq(CampaignState.story_order()[0], CampaignState.FIRST_MAP)
+	assert_eq(CampaignState.story_order().back(), &"vask_lab", "gate maps come in the order they open")
+	assert_eq(c.journal().size(), 1, "nothing you haven't reached")
+	c.first_visit(c.map_id)
+	var before: String = c.journal()[0].text
+	c.clear_map(c.map_id)
+	c.travel(&"old_lab")
+	var rows := c.journal()
+	assert_eq(rows.size(), 2)
+	assert_true(rows[0].cleared and rows[0].text != before, "a cleared map says how it went")
+	assert_true(rows[1].here and not rows[0].here)

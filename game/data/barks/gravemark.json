@@ -5,36 +5,53 @@
 		{"event": "floor", "cooldown": 0, "spice": 0, "lines": [
 			"Floor {depth}. Cold. Dark. Something is breathing that should not be.",
 			"Floor {depth}. Mind the stairs. The stairs have killed more Hollowmeres than the curse.",
-			"Floor {depth}. Walk softly. The house is listening."]},
+			"Floor {depth}. Walk softly. Something down here is listening."]},
 		{"event": "hype_viral", "cooldown": 20, "spice": 0, "lines": [
 			"Yes. YES. This is the moment. Take it.",
-			"Everything has led to this. Do not waste it."]},
+			"Everything has led to this. Do not waste it.",
+			"The whole dark is holding its breath. Strike."]},
 		{"event": "finisher", "cooldown": 4, "spice": 0, "lines": [
 			"Catharsis.",
 			"Magnificent. Terrible. Magnificent.",
-			"Breathtaking. Truly. I will claim I planned it."]},
+			"Breathtaking. Truly. I will claim I planned it.",
+			"I have nothing to add. I will add it anyway. Superb."]},
 		{"event": "finisher", "cooldown": 4, "spice": 2, "lines": [
 			"Fucking magnificent. Pardon my French. I am not French. I am an artist."]},
 		{"event": "death", "cooldown": 0, "spice": 0, "lines": [
 			"A tragic ending. Not the one I wrote. Better.",
-			"And so another soul joins the house."]},
+			"And so another soul joins the house.",
+			"You fell as you lived. Loudly.",
+			"Somebody close their eyes. No. Leave them. It's better."]},
 		{"event": "boss_kill", "cooldown": 0, "spice": 0, "lines": [
-			"The tyrant falls. The house exhales. So, for once, do I."]},
+			"The tyrant falls. The candles lean in to look. So, for once, do I.",
+			"So ends a reign. Somebody will have to tell the furniture.",
+			"It took a long time to die. I would not have cut a second."]},
 		{"event": "leader_kill", "cooldown": 15, "spice": 0, "lines": [
-			"Regicide. Very Shakespearean. Very tidy."]},
+			"Regicide. Very Shakespearean. Very tidy.",
+			"Cut off the head and the body looks around, embarrassed.",
+			"The captain is dead. The crew have begun to reconsider."]},
 		{"event": "panic", "cooldown": 20, "spice": 0, "lines": [
-			"Look at them flee. Fear is the purest motivation. Besides dinner."]},
+			"Look at them flee. Fear is the purest motivation. Besides dinner.",
+			"They run. In the dark. Into the walls. Exquisite.",
+			"Let one go. Someone must carry the story. ...No? Very well."]},
 		{"event": "box_opened", "cooldown": 6, "spice": 0, "lines": [
 			"A box. How... commercial. Open it slowly.",
-			"Treasure, they call it. I call it clutter with ambition."]},
+			"Treasure, they call it. I call it clutter with ambition.",
+			"Every box is a small coffin, if you hold it right."]},
 		{"event": "green_room", "cooldown": 60, "spice": 0, "lines": [
-			"Rest. Reflect on your choices. Then purchase something. The studio insisted."]},
+			"Rest. Reflect on your choices. Then purchase something. The studio insisted.",
+			"A warm lamp. A closed door. Neither will last. Buy a potion.",
+			"Sit. The dark will keep. It has kept for centuries."]},
 		{"event": "low_hp", "cooldown": 25, "spice": 0, "lines": [
 			"Yes. Bleed. Bleed with intention.",
-			"Your mortality is showing. It suits you."]},
+			"Your mortality is showing. It suits you.",
+			"One more wound and it's a eulogy. I have one ready. I would rather not read it."]},
 		{"event": "ghoul", "cooldown": 30, "spice": 0, "lines": [
-			"The dead return. In this house they always do."]},
+			"The dead return. Around here they always do.",
+			"It was at peace. Briefly. We should all be so brief.",
+			"Someone has woken the help."]},
 		{"event": "dark_floor", "cooldown": 0, "spice": 0, "lines": [
-			"No light. Only lamps. Stay in their glow if you must. Coward."]}
+			"No light. Only lamps. Stay in their glow if you must. Coward.",
+			"The lamps are few and they are not your friends. But they are honest about it."]}
 	]
 }

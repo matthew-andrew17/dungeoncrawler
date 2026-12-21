@@ -487,7 +487,10 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 		if said.is_empty():
 			errors.append("%s: missing dialogue (the floor's beat, played in the dialogue box)" % at)
 		errors.append_array(_validate_lines(said, "%s dialogue" % at))
-		errors.append_array(_validate_lines(_lines(c.get("found_dialogue", [])), "%s found_dialogue" % at))
+		var found_said := _lines(c.get("found_dialogue", []))
+		if found_said.is_empty():
+			errors.append("%s: missing found_dialogue (what the story item changes)" % at)
+		errors.append_array(_validate_lines(found_said, "%s found_dialogue" % at))
 		var boss_said := _lines(c.get("boss_dialogue", []))
 		errors.append_array(_validate_lines(boss_said, "%s boss_dialogue" % at))
 		if not boss_said.is_empty():
@@ -495,6 +498,8 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 				errors.append("%s: the last floor's boss plays the finale_dialogue, not a boss_dialogue" % at)
 			elif p_org and not is_boss_floor(p_org, i + 1):
 				errors.append("%s: boss_dialogue on floor %d, which has no boss" % [at, i + 1])
+		elif p_org and i < chapters.size() - 1 and is_boss_floor(p_org, i + 1):
+			errors.append("%s: floor %d has a set boss, so it needs a boss_dialogue for its fall" % [at, i + 1])
 		for key: String in ["title", "set", "objective", "intro", "found"]:
 			if str(c.get(key, "")) == "":
 				errors.append("%s: missing %s" % [at, key])
