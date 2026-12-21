@@ -78,6 +78,7 @@ func _build() -> void:
 		_toggle("hitstop", "Hit-stop (freeze on big hits)")
 		_cycle("prompts", "On-screen prompts", Settings.PROMPT_STYLES, PROMPT_LABELS)
 		_toggle("dpad_legend", "Quick-action legend on the HUD")
+		_toggle("cold_open", "Opening scene on the title screen")
 		_toggle("tips", "Orientation tips")
 		var again := _button("Show every tip again", 8)
 		again.pressed.connect(func() -> void:
@@ -112,7 +113,7 @@ func _keys() -> Array[String]:
 		return ["master_volume", "music_volume", "sfx_volume", "mute", "commentary"]
 	if section == "play":
 		return ["difficulty", "aim_assist", "telegraphs"]
-	return ["window_mode", "resolution", "text_size", "vsync", "pixel_perfect", "screen_shake", "hitstop", "prompts", "dpad_legend", "tips"]
+	return ["window_mode", "resolution", "text_size", "vsync", "pixel_perfect", "screen_shake", "hitstop", "prompts", "dpad_legend", "cold_open", "tips"]
 
 
 ## Left / right stay inside a row (wrapping at its ends). Without this Godot's geometric focus search

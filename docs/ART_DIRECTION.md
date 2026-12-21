@@ -299,6 +299,7 @@ Way Up, Management; files in the project's `title-key-art` folder). Matt picked 
 | The logo: Bebas Neue drawn without anti-aliasing, a five-step gold-to-rust ramp, a two-step coloured outline and a hard drop shadow | `logo.png` |
 | Placement: hero feet, lamp, and each intern's sheet, feet, facing, animation and baked light level | `title_art_meta.gd` (`TitleArtMeta`) |
 | In game: interns play their own sheets (wind-ups, idles) at 2× with their light level as a modulate; the lamp cone flickers every few seconds; dust drifts through the beam | `ui/title_backdrop.gd` (`TitleBackdrop`), added first by `TitleScreen` |
+| The cold open (2026-12-21): the first time the title opens in a launch, the same set plays a 7-second scene at 2× zoom. The contestant rests a sword under the lamp, eyes open in the dark, the lamp fails, then the key art slams on with the logo and the sting | `hero_ready.png`, `ui/cold_open.gd` (`ColdOpen`) directing `TitleBackdrop`; sound from `audio/cold_open.py` |
 
 Run `py art\title_art.py` after changing the contestant, intern sheets or Sewers tiles (make_slice.py also runs it
 last), then `dev.gd -- setup`. Keep the hero and interns clear of the info panel (bottom right, y ≥ 222) and the

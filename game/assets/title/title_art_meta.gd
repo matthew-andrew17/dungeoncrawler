@@ -7,7 +7,12 @@ const HERO := "res://assets/title/hero.png"
 const LOGO := "res://assets/title/logo.png"
 const HERO_FEET := Vector2(470, 206)
 const HERO_SIZE := Vector2i(54, 126)
+const HERO_READY := "res://assets/title/hero_ready.png"
+## Top left of the ready still from the hero's feet, so the two poses stand on the same spot.
+const HERO_READY_OFFSET := Vector2(-24, -90)
 const LOGO_SIZE := Vector2i(164, 88)
+## The second word starts at this row of the logo (the cold open lands the words one at a time).
+const LOGO_SPLIT := 44
 const LAMP := Vector2(470, 0)
 ## TitleScreen's info panel starts at this y (bottom right); the art keeps its actors above it.
 const PANEL_TOP := 222.0

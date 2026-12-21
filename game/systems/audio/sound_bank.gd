@@ -12,11 +12,14 @@ const LAYERS: Array[String] = ["calm", "fight"]
 ## Tracks that aren't a set's or a boss's.
 const TITLE := &"title"
 const LOT := &"lot"
+## Seconds from the title sting's first hit to its landing, where the title track starts (audio/cold_open.py).
+const TITLE_STING_LENGTH := 4.0
 ## A boss track for an org without its own.
 const DEFAULT_BOSS := &"boss_velocorp"
 
 ## cue -> volume_db, pitch jitter (+/- fraction), cooldown (s, the same cue won't restart sooner),
 ## positional (heard from where it happens, quieter off screen) and voices (how many may overlap).
+## Optional: bus (default SFX).
 const CUES := {
 	&"hit": {"db": -6.0, "jitter": 0.12, "cooldown": 0.04, "positional": true, "voices": 4},
 	&"hit_heavy": {"db": -4.0, "jitter": 0.08, "cooldown": 0.06, "positional": true, "voices": 2},
@@ -56,6 +59,8 @@ const CUES := {
 	&"story_sting": {"db": -6.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
 	&"door": {"db": -8.0, "jitter": 0.08, "cooldown": 0.15, "positional": true, "voices": 2},
 	&"noise": {"db": -10.0, "jitter": 0.12, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"cold_open": {"db": -2.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"title_sting": {"db": 0.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1, "bus": &"Music"},
 }
 
 

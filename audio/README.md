@@ -8,6 +8,7 @@ Never hand-edit the outputs: change a spec or cue function and re-run, like the 
 | `synth.py` | The tiny numpy synth (oscillators, envelopes, filters, reverb, drums, textures). Shared by the others. |
 | `music.py` | `game/assets/audio/music/<id>_calm.ogg` + `<id>_fight.ogg` for 16 tracks (32 files). |
 | `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for 38 cues (mono, 16-bit, 44.1 kHz). |
+| `cold_open.py` | The title cold open's sound bed (`cold_open.wav`, timed to `ui/cold_open.gd`) and the music sting (`title_sting.wav`, two bars that land on the title track's first beat: same tempo and key, so change both together). |
 
 ## Running
 Needs Python 3 + numpy and `ffmpeg` with libvorbis (music only). From the repo root:
@@ -16,6 +17,7 @@ python3 audio/music.py                  # all tracks (~20 s on 4 cores, per-trac
 python3 audio/music.py sewers kitchens  # some tracks
 python3 audio/sfx.py                    # all cues (~1 s)
 python3 audio/sfx.py hit buy            # some cues
+python3 audio/cold_open.py              # the title cold open and its sting
 ```
 Then `dev.gd -- setup` in Godot to import new files.
 
