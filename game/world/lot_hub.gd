@@ -1151,10 +1151,10 @@ func _network_rows() -> Array:
 			"color": Color(0.6, 1.0, 0.7) if p.has_key(key) else Color(0.6, 0.6, 0.68), "detail": key_hint(key)})
 	if p.has_key(MetaRules.NETWORK_OPENED):
 		rows.append({"text": "The door is open", "color": NETWORK_COLOR,
-			"detail": "Behind it: the network's boardroom, a whiteboard of future shows and an empty chair with your name misspelled on it. (Season 2 content: M8.)"})
+			"detail": "Behind it: the network's boardroom, a whiteboard of future shows and an empty chair with your name misspelled on it."})
 	else:
 		rows.append({"text": "Open the Network Door", "color": NETWORK_COLOR,
-			"detail": "Pays R%d and %d Fame. What's behind it is a future milestone's problem." % [MetaRules.NETWORK_REWARD, MetaRules.NETWORK_FAME],
+			"detail": "Pays R%d and %d Fame. What's behind it is not covered by your insurance." % [MetaRules.NETWORK_REWARD, MetaRules.NETWORK_FAME],
 			"blocker": "" if p.network_ready() else "You need every key.",
 			"action": func() -> String:
 				return "The door opens. Someone inside says \"oh no\". R%d paid for your discretion." % MetaRules.NETWORK_REWARD if p.open_network() else "No."})

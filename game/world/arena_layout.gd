@@ -131,8 +131,10 @@ func find_cell_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 
 
 ## Cells reachable from a start cell using edge-adjacent steps (flood fill).
-func reachable_from(start: Vector2i) -> Dictionary:
+func reachable_from(start: Vector2i, avoid: Array[Vector2i] = []) -> Dictionary:
 	var seen := {start: true}
+	for c in avoid:
+		seen[c] = true
 	var frontier: Array[Vector2i] = [start]
 	while not frontier.is_empty():
 		var c: Vector2i = frontier.pop_back()
@@ -141,6 +143,8 @@ func reachable_from(start: Vector2i) -> Dictionary:
 			if is_passable(n) and not seen.has(n):
 				seen[n] = true
 				frontier.append(n)
+	for c in avoid:
+		seen.erase(c)
 	return seen
 
 

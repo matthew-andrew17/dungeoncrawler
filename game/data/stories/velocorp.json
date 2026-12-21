@@ -172,14 +172,32 @@
 					],
 					"prop": {
 						"kind": "letter",
-						"title": "The Regional Manager's Resignation",
-						"text": "TO: The Board, Dungeon Management. I resign. The contestant got past forty interns, three hoodie drops and my door, which is a grate. I will not be voting. I will be in the drain. / P.S. The VP of Synergy has a poison pill. Ask him. Or don't. Please don't."
+						"title": "The Regional Manager's Resignation (Draft)",
+						"text": "TO: The Board, Dungeon Management. I will resign if the contestant gets past forty interns, three hoodie drops and my door, which is a grate. Until then I vote NO. / P.S. The VP of Synergy has a poison pill. Ask him. Or don't. Please don't."
 					},
-					"found": "He RESIGNED! That's one vote down! The Sewers are OURS! ...Somebody tell the interns. Nobody tell the interns.",
+					"found": "He's already WRITTEN his resignation! He just hasn't meant it yet! Go and help him mean it!",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "He RESIGNED! One vote down! The Sewers are OURS!"
+							"text": "He's already written his resignation! He just hasn't MEANT it yet. Go and help him mean it."
+						},
+						{
+							"speaker": "The System AI",
+							"text": "It is conditional on forty interns, three hoodie drops and a grate. You have done the interns. The grate is ajar."
+						},
+						{
+							"speaker": "Chad",
+							"text": "And there's a P.S. The VP of Synergy has a 'poison pill'. I assume it's a supplement."
+						}
+					],
+					"boss_dialogue": [
+						{
+							"speaker": "The Regional Manager",
+							"text": "Fine! I resign! Effective... immediately. Tell HR... I want... my stapler... back."
+						},
+						{
+							"speaker": "Chad",
+							"text": "One vote DOWN! The Sewers are OURS! Somebody tell the interns! Nobody tell the interns!"
 						},
 						{
 							"speaker": "The System AI",
@@ -187,7 +205,7 @@
 						},
 						{
 							"speaker": "Chad",
-							"text": "Upstairs, the VP of Synergy just called an emergency board meeting. He said 'poison pill'. I assume it's a supplement."
+							"text": "Upstairs, the VP of Synergy just called an emergency board meeting. One item on the agenda. It's you!"
 						}
 					],
 					"cliffhanger": "the Regional Manager resigned and the Sewers are ours. Upstairs, in the Cubicle Farm, the VP of Synergy called an emergency board meeting. He mentioned a 'poison pill'."
@@ -236,7 +254,7 @@
 				{
 					"title": "Episode 5: Slide 47",
 					"set": "cubicle_farm",
-					"objective": "Take the Cubicle Farm floor by floor to the VP of Synergy's glass office, find slide 47, and win the last vote.",
+					"objective": "Fight your way across the Cubicle Farm to the VP of Synergy's glass office, find slide 47, and win the last vote.",
 					"intro": "THE FINALE! One vote left, and he's upstairs. Show the VP of Synergy what 'organic engagement' looks like! For Velocorp! For me! Mostly for me!",
 					"dialogue": [
 						{
@@ -283,7 +301,7 @@
 					"name": "Chad",
 					"role": "Velocorp's Executive Producer",
 					"look": "corporate_bro",
-					"line": "Bought every chair in the dungeon last month and hasn't sat in one yet. Wants them back before Friday's asset count."
+					"line": "Bought every chair in the dungeon last month, including the Big Chair, and hasn't sat in one yet. Wants them back before Friday's asset count."
 				},
 				{
 					"name": "Gordon from Facilities",
@@ -295,7 +313,7 @@
 					"name": "Temp #212",
 					"role": "One of the 400 lifetime temps",
 					"look": "temp",
-					"line": "Hired by the VP of Synergy's poison pill; Velocorp now employs him forever. Knows the Docks because someone told him to stand there in 2019 and nobody said stop."
+					"line": "Hired by the VP of Synergy's poison pill; Velocorp now employs him forever. Knows the Docks because someone told him to stand there on his first day and nobody said stop."
 				},
 				{
 					"name": "The VP of Synergy",
@@ -341,15 +359,19 @@
 			"finale_dialogue": [
 				{
 					"speaker": "Chad",
-					"text": "The chairs are BACK! Every chair in this dungeon is Velocorp's again! Everybody, be seated!"
+					"text": "The chairs are BACK! And the Big Chair! Champ, look! I'm sitting in it! I'm finally SITTING in it!"
 				},
 				{
 					"speaker": "Gordon from Facilities",
-					"text": "You can't sit in those. They haven't been signed back in."
+					"text": "That hasn't been signed back in. Also, Facilities never tightened the bolts."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "The chairs have been recovered. The 400 temps will carry them back upstairs. Their contracts are lifetime. They have time."
+					"text": "The 400 temps will carry the rest upstairs. Their contracts are lifetime. They have time."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "That leaves storage: every item, every day, one month. The total is one dungeon. I accept chairs."
 				},
 				{
 					"speaker": "Temp #212",
@@ -655,7 +677,7 @@
 					"dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "My chair has a pallet, champ. FRAGILE: CHAD'S. Somebody's been relabelling everything down here. Follow the labels."
+							"text": "The Big Chair has a pallet, champ. MY chair. FRAGILE: CHAD'S. Somebody's been relabelling everything down here. Follow the labels."
 						},
 						{
 							"speaker": "Temp #212",
@@ -759,13 +781,13 @@
 					"prop": {
 						"kind": "slide",
 						"title": "Pallet Label (scanned 14 times)",
-						"text": "CONTENTS: Chair, executive, Chad's (1). DESTINATION: SHOWROOM. SALE: LOT 1. RESERVE PRICE: ONE DUNGEON. FRAGILE: CHAD'S. FRAGILE: GORDON'S. THIS WAY UP. NO, THIS WAY."
+						"text": "CONTENTS: The Big Chair (1). DESTINATION: SHOWROOM. SALE: LOT 1. RESERVE PRICE: ONE DUNGEON. FRAGILE: CHAD'S. FRAGILE: GORDON'S. THIS WAY UP. NO, THIS WAY."
 					},
 					"found": "Lot one! My chair is LOT ONE! And the reserve price is a whole dungeon. Gordon thinks big.",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "My chair is Lot One, champ! Reserve price: one dungeon. Gordon is pricing MY chair at a whole dungeon."
+							"text": "The Big Chair is Lot One, champ! Reserve price: one dungeon. That's what I paid! I ALREADY PAID THAT!"
 						},
 						{
 							"speaker": "Temp #212",
@@ -801,13 +823,13 @@
 					"prop": {
 						"kind": "ledger",
 						"title": "Shipping Manifest",
-						"text": "Destination: THE SHOWROOM, freight level -1. Contents: everything. Weight: everything. Signed for by: Facilities. Countersigned by: The Dock Master (weighed it)."
+						"text": "RESERVED FOR BUYERS: Desks, 12 (a troll; he has a start-up). Chairs, 8 (one spider). Lamp, 1 (a swamp, 'for ambience'). Delivery: Showroom. Signed: Facilities. Weighed: the Dock Master."
 					},
 					"found": "He's selling my chairs to MONSTERS! ...The last pallet went down to the Showroom. The sale opens tomorrow.",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "Destination: the Showroom. He's selling my chairs to MONSTERS!"
+							"text": "These are BUYERS. A spider's reserved eight chairs. EIGHT! He's selling my chairs to MONSTERS!"
 						},
 						{
 							"speaker": "Temp #212",
@@ -860,13 +882,13 @@
 					"prop": {
 						"kind": "memo",
 						"title": "Liquidation Sale: Price List",
-						"text": "Executive chair, one owner, still warm: 4 gold. Chair, swivel, ordinary: 1 silver. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. \u2014 Facilities."
+						"text": "Lot 1, the Big Chair: WITHDRAWN (Facilities is sitting in it). Chair, swivel: 4 gold. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. \u2014 Facilities."
 					},
-					"found": "FOUR GOLD? That chair cost me the dungeon! The furniture! Same thing! ...One thing isn't on the list: the Big Chair.",
+					"found": "FOUR GOLD a chair? I paid a DUNGEON for those! ...And Lot One's been withdrawn. Gordon is SITTING in it.",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "FOUR GOLD? That chair cost me the dungeon! The furniture! Same thing!"
+							"text": "FOUR GOLD a chair? I paid a whole DUNGEON for those! Well, for the furniture! Same thing!"
 						},
 						{
 							"speaker": "Temp #212",
@@ -874,7 +896,7 @@
 						},
 						{
 							"speaker": "Chad",
-							"text": "One thing isn't on the list: the Big Chair. Gordon is sitting in it, in the self-serve warehouse."
+							"text": "And Lot One's been withdrawn! The Big Chair! Because Gordon is SITTING in it! I haven't even sat in it!"
 						}
 					],
 					"cliffhanger": "The boardroom table is still in its box, and Gordon is putting it together."
@@ -1012,17 +1034,17 @@
 							"text": "Authority: sold separately. I checked. It is out of stock."
 						}
 					],
-					"cliffhanger": "Gordon is in the self-serve warehouse on a reach truck, with the Big Chair on its forks."
+					"cliffhanger": "Gordon is in the self-serve warehouse on a reach truck. The boardroom table is on the forks, and the Big Chair is bolted on as the driver's seat."
 				},
 				{
 					"title": "Episode 8: Self-Serve",
 					"set": "showroom",
 					"objective": "Get through the self-serve warehouse to Gordon and take back the Big Chair.",
-					"intro": "The finale! Gordon is in the self-serve warehouse on a reach truck, with the boardroom table on its forks. Get my chair back, champ!",
+					"intro": "The finale! Gordon is in the self-serve warehouse on a reach truck, with my table on the forks and my chair for a driver's seat. Get it back, champ!",
 					"dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "Gordon's in the self-serve warehouse, champ. On a reach truck. With MY boardroom table on the forks."
+							"text": "Gordon's on a reach truck, champ. MY boardroom table's on the forks, and he's bolted the Big Chair on as the DRIVER'S SEAT."
 						},
 						{
 							"speaker": "Gordon from Facilities",
@@ -1034,7 +1056,7 @@
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Reach truck: rated two tonnes. Operator: unlicensed. Proceed."
+							"text": "Reach truck: rated two tonnes. Operator: unlicensed. Seat: genuine leather. Proceed."
 						}
 					],
 					"prop": {
@@ -1042,7 +1064,21 @@
 						"title": "Gordon's Receipt",
 						"text": "SOLD: everything. BUYER: Facilities. PRICE: 1 gold. Paid in full. Signed for by: Facilities. Thank you for shopping at the Showroom."
 					},
-					"found": "He sold it all to HIMSELF? For one gold? ...That's a great deal. Take it off him anyway."
+					"found": "He sold it all to HIMSELF? For one gold? ...That's a great deal. Take it off him anyway.",
+					"found_dialogue": [
+						{
+							"speaker": "Chad",
+							"text": "He sold it all to HIMSELF? For ONE GOLD? ...That's a great deal. I'm furious. Take it off him anyway."
+						},
+						{
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities kept the receipt. Did Velocorp keep the receipt?"
+						},
+						{
+							"speaker": "The System AI",
+							"text": "Velocorp's receipt reads 'one dungeon, as seen'. Nobody at Velocorp looked."
+						}
+					]
 				}
 			],
 			"floors": 8

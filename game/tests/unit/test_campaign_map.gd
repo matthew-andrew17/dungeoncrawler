@@ -17,6 +17,9 @@ func test_every_campaign_map_is_valid() -> void:
 			if m:
 				found += 1
 				assert_eq(m.validate(), PackedStringArray(), file)
+				assert_false(m.journal.is_empty(), "%s: has a Journal entry" % file)
+				assert_false(m.intro.is_empty(), "%s: says where you are on arrival" % file)
+				assert_true(CampaignState.story_order().has(m.id), "%s: is on the campaign's road" % file)
 				assert_true(ResourceLoader.exists("res://data/biomes/%s.tres" % m.biome), "%s: its set exists" % file)
 				var set_def := load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition
 				for pack: Dictionary in m.to_plan().packs:

@@ -84,11 +84,13 @@ func _ready() -> void:
 	side.add_theme_constant_override("separation", 2)
 	side.custom_minimum_size = Vector2(104, 0)
 	row.add_child(side)
+	var in_campaign := not LotHub.pending and CampaignState.current != null
 	_sections = [
 		{"id": "resume", "label": "Resume"},
 		{"id": "inventory", "label": "Inventory", "page": true},
 		{"id": "character", "label": "Character", "page": true},
-		{"id": "show", "label": "The Show", "page": true},
+		# The campaign's story page is a journal, not a show.
+		{"id": "show", "label": "Journal" if in_campaign else "The Show", "page": true},
 		{"id": "controls", "label": "Controls", "page": true},
 		{"id": "guide", "label": "Field Guide", "page": true},
 		{"id": "notebook", "label": "Notebook", "page": true},
@@ -96,11 +98,12 @@ func _ready() -> void:
 	]
 	if DevTools.enabled():
 		_sections.append({"id": "dev", "label": "Dev Tools", "page": true})
-	_sections.append_array([
-		{"id": "new_season", "label": "New Season", "confirm": "Abandon this run and start over?"},
-	])
+	var pages := _sections.size()
+	# The campaign has no season to restart.
+	if not in_campaign:
+		_sections.append({"id": "new_season", "label": "New Season", "confirm": "Abandon this run and start over?"})
 	# On a floor, The Lot is one step back (the season waits at its last save, resumed from the stage).
-	if not LotHub.pending and CampaignState.current:
+	if in_campaign:
 		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The campaign waits at your last Continuity Pod; the Vat takes you back."})
 	elif not LotHub.pending:
 		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The season waits at its last save; resume it from the stage."})
@@ -108,8 +111,9 @@ func _ready() -> void:
 		{"id": "title", "label": "Quit to Title", "confirm": "Back to the title? You'll resume from the last save."},
 		{"id": "exit", "label": "Exit Game", "confirm": "Quit to desktop? You'll resume from the last save."},
 	])
-	for s in _sections:
-		if s.id == "new_season":
+	for i in _sections.size():
+		var s: Dictionary = _sections[i]
+		if i == pages:
 			side.add_child(HSeparator.new())
 		var b := _button(s.label)
 		b.pressed.connect(_on_section.bind(String(s.id)))
@@ -343,6 +347,11 @@ func _refresh_info() -> void:
 	var level := 1
 	for p in PlayerRegistry.get_players():
 		level = maxi(level, (p as PlayerCharacter).experience.level)
+	if CampaignState.current:
+		var here := CampaignState.map(CampaignState.current.map_id)
+		_info.text = "%s   |   Level %d   |   %s played   |   Progress saves at Pods and exits" % [
+			here.display_name if here else "Campaign", level, StrikeClock.format(run.elapsed)]
+		return
 	_info.text = "Floor %d/%d   |   Level %d   |   %s on the clock   |   Progress saves at each floor start and Green Room" % [
 		run.depth, run.season_floors, level, StrikeClock.format(run.elapsed)]
 
@@ -892,6 +901,9 @@ func _build_show_page() -> void:
 	if director == null or director.run == null:
 		_page_box.add_child(_wrapped("No show tonight. This is the trial arena; nobody is watching, which is the nicest thing about it.", 8, Color.WHITE))
 		return
+	if director.campaign:
+		_build_journal(director.campaign)
+		return
 	var org := director.org
 	var run := director.run
 	var tabs: Array = []
@@ -931,6 +943,25 @@ func _build_show_page() -> void:
 			GOLD if here else (Color.WHITE if filmed else DIM)))
 		if filmed and b.blurb != "":
 			_page_box.add_child(_wrapped(b.blurb, 7, Color(0.7, 0.7, 0.78)))
+
+
+## The campaign's page: open tickets, then the story so far, newest first (CampaignState.journal).
+func _build_journal(c: CampaignState) -> void:
+	_head_title("JOURNAL", "Last Call")
+	var tickets := CampaignQuests.rows(c)
+	_page_box.add_child(_section_head("TICKETS", "%d open" % tickets.size()))
+	for t in tickets:
+		var ready: bool = t.state == "ready"
+		_page_box.add_child(_objective_card({"title": t.title, "status": "REPORT BACK" if ready else str(t.progress),
+			"state": &"done" if ready else &"on_track", "text": t.text}))
+	if tickets.is_empty():
+		_page_box.add_child(_wrapped("None. Somebody at the camp or on the road usually wants something dead.", 7, DIM))
+	var story := c.journal()
+	_page_box.add_child(_section_head("THE STORY SO FAR", "%d place%s" % [story.size(), "" if story.size() == 1 else "s"]))
+	story.reverse()
+	for row in story:
+		_page_box.add_child(_objective_card({"title": row.title, "status": "YOU ARE HERE" if row.here else ("DONE" if row.cleared else ""),
+			"state": &"on_track" if row.here else (&"done" if row.cleared else &"info"), "text": row.text}))
 
 
 ## The Quests tab: this season's storyline as a quest log, a chapter per floor: the story item's

@@ -226,7 +226,7 @@ func _build_services() -> void:
 			var error := director.buy(player, String(item.id))
 			_status.text = error if error != "" else "Purchased: %s. No refunds." % item.name
 			_rebuild_keep_focus(b))
-		_hover_text(b, String(item.text))
+		_hover_text(b, TipCard.plain_text(String(item.text)))
 		_rows.add_child(b)
 	var licenses := director.licenses_for(player)
 	if not licenses.is_empty():

@@ -84,6 +84,10 @@
 					"text": "I've been promoted. Off probation, after forty-one years. My first job is closing the Archive. I've never been happier."
 				},
 				{
+					"speaker": "The Foreman",
+					"text": "Failed, eh? Then that's it finished. First job I've ever finished. ...What do you want done with the bricks?"
+				},
+				{
 					"speaker": "The System AI",
 					"text": "The dungeon has failed its safety inspection. It will remain open. Only the paperwork has changed, which is the only thing that ever does."
 				}
@@ -415,7 +419,7 @@
 					"prop": {
 						"kind": "report",
 						"title": "Personnel File: H. Bligh",
-						"text": "Senior Inspector, Office of Dungeon Safety. Service: 31 years. Complaints raised: 1 (today). Status: PENDING. Filed: Condemned Wing, Shelf 9."
+						"text": "Senior Inspector, Office of Dungeon Safety. Service: 31 years. Complaints raised: 1 (last Tuesday). Status: PENDING. Filed: Condemned Wing, Shelf 9."
 					},
 					"found": "Harold Bligh's personnel file. 'Status: PENDING. Filed: Condemned Wing, Shelf 9.' They filed Harold.",
 					"found_dialogue": [
@@ -608,7 +612,7 @@
 							"permit": [
 								{
 									"speaker": "The Foreman",
-									"text": "Failed? The whole wing? Well. At least it's finished being pending. Fancy a tea? Kettle's been on since 1712."
+									"text": "You found the permit, then. Does it still say two weeks? Good. I'd hate to be late. Fancy a tea? Kettle's been on since 1712."
 								}
 							]
 						}
@@ -687,8 +691,8 @@
 				{
 					"title": "Shelf 9",
 					"set": "condemned_wing",
-					"objective": "Cross the Condemned Wing to Shelf 9, free Harold and fail the Clerk of Records.",
-					"intro": "Shelf 9 is at the far end of the Wing, and the Clerk of Records is there with the Great Stamp. Free Harold. Fail the Clerk.",
+					"objective": "Find Harold's clipboard, countersign his failed inspection, then cross the wing to Shelf 9 and free him from the Clerk.",
+					"intro": "Shelf 9 is at the far end of the Wing, and the Clerk of Records is there with the Great Stamp. Countersign Harold's report. Free Harold. Fail the Clerk.",
 					"dialogue": [
 						{
 							"speaker": "Prudence Vellum",
@@ -701,6 +705,82 @@
 						{
 							"speaker": "The System AI",
 							"text": "The Great Stamp leaves APPROVED on the floor. Do not stand in APPROVED. It is sticky, and it is final."
+						}
+					],
+					"npc": {
+						"label": "The Foreman",
+						"outfit": "intern",
+						"lines": [
+							{
+								"speaker": "The Foreman",
+								"text": "Your inspector left his clipboard on the scaffold. Said if anything happened, somebody should sign it. Then something happened."
+							},
+							{
+								"speaker": "The System AI",
+								"text": "The Foreman witnessed the abduction of a safety inspector and put the kettle on. It is in his statement."
+							}
+						],
+						"after": {
+							"clipboard": [
+								{
+									"speaker": "The Foreman",
+									"text": "'Foreman: deceased.' Am I? Nobody's said. Well, that explains the tea. Goes straight through me."
+								}
+							],
+							"countersign": [
+								{
+									"speaker": "The Foreman",
+									"text": "Failed. The whole wing. ...Do you know, that's the first decision anyone's made about this place? Go and get your friend."
+								}
+							]
+						}
+					},
+					"steps": [
+						{
+							"id": "clipboard",
+							"kind": "read",
+							"label": "Find Harold's clipboard",
+							"at": "far"
+						},
+						{
+							"id": "countersign",
+							"kind": "use",
+							"label": "Countersign the failed inspection",
+							"verb": "Countersign: FAIL",
+							"look": "stamp",
+							"at": "near:clipboard",
+							"requires": [
+								"clipboard"
+							],
+							"dialogue": [
+								{
+									"speaker": "Prudence Vellum",
+									"text": "FAIL. Two signatures, in ink. For the record, that is the most beautiful thing I have ever seen."
+								},
+								{
+									"speaker": "The Clerk of Records",
+									"text": "Nothing fails. In three hundred years, nothing has FAILED. Bring that form here. It needs correcting."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Failed. Me. I have checked the form for errors. I will be checking it again."
+								}
+							]
+						},
+						{
+							"id": "mug",
+							"kind": "find",
+							"label": "Find the Foreman's mug",
+							"item": "Mug: 'World's Okayest Foreman'",
+							"look": "note",
+							"main": false,
+							"at": "combat",
+							"dialogue": [
+								{
+									"speaker": "The System AI",
+									"text": "One mug, 1712. The tea is still warm. I have no explanation and I would rather not be asked."
+								}
+							]
 						}
 					],
 					"prop": {

@@ -95,7 +95,8 @@
 				{"speaker": "Dr. Vask", "look": "scientist", "text": "I can hear the label gun from here. Every click is a piece of the Engine going on a list."}
 			],
 			"done": [
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "Quiet. Thank you. The Engine will keep printing you as long as this lab has power. Try not to make me regret the electricity bill."},
+				{"speaker": "Dr. Vask", "look": "scientist", "text": "Quiet. Thank you. The Engine will keep printing you as long as this lab has power, and that's the trouble. It runs off the River Marrow."},
+				{"speaker": "Dr. Vask", "look": "scientist", "text": "The river's dropping. Every foot it loses, the Dungeon gains, and it's growing towards Ashgate. That's a city. Rest at the camp. Then we follow the water."},
 				{"speaker": "The System AI", "text": "Ticket 0005 closed. Equipment register amended: one Continuity Engine, status 'missing, presumed somebody else's problem'."}
 			]
 		}

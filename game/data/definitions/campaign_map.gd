@@ -58,6 +58,10 @@ const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
 ## [{speaker, text (<= 200 chars), look?}] that say where you are and why (playtest 2026-12-16: "why am I
 ## starting in the grounds? what's happening?").
 @export var intro: Array = []
+## The pause menu's Journal (CampaignState.journal), in the System AI's words: where the story stands on
+## reaching this map, and what replaces that once its exit has been taken (empty: `journal` stays).
+@export_multiline var journal: String = ""
+@export_multiline var journal_done: String = ""
 ## Recordings left lying about, one per digit on the map ('1' plays the first): {label, lines} with the
 ## same dialogue lines as `intro` (CampaignRecording). Optional listening; nothing waits on them.
 @export var recordings: Array[Dictionary] = []

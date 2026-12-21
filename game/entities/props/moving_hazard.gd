@@ -12,6 +12,10 @@ const KNOCKBACK := 140.0
 ## Seconds per full swing there and back, per cell of path.
 const SECONDS_PER_CELL := 0.45
 const HIT_COOLDOWN := 0.8
+## Look -> its name in a death notice (one per QuestLog.HAZARD_LOOKS; the campaign scenario checks).
+const NAMES := {"blade": "swinging blade", "cart": "runaway cart", "polisher": "floor polisher", "cleaver": "swinging cleaver",
+	"mower": "lawnmower", "forklift": "forklift", "barrel": "rolling barrel", "wrecking": "wrecking ball",
+	"censer": "swinging censer", "log": "swinging log"}
 
 var a := Vector2.ZERO
 var b := Vector2.ZERO
@@ -57,6 +61,11 @@ func _ready() -> void:
 	_enemy_hitbox.setup(Faction.PLAYER, RADIUS)
 
 
+## What the death notice calls it.
+func display_name() -> String:
+	return str(NAMES.get(look, "moving part"))
+
+
 ## The bot hazard interface (BotBrain._threat): always live, never urgent; bots just keep clear.
 func is_telegraphing() -> bool:
 	return true
@@ -79,6 +88,7 @@ func _physics_process(delta: float) -> void:
 		var spec := DamageSpec.new(damage, KNOCKBACK)
 		spec.hitstop = 0.03
 		spec.shake = 1.5
+		spec.source = self
 		_hitbox.activate(spec)
 	_hit_enemies(delta)
 	queue_redraw()

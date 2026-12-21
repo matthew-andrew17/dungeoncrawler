@@ -43,6 +43,16 @@ static func held_shut(tree: SceneTree, point: Vector2) -> bool:
 	return arena != null and arena.state == State.OPEN and arena.quest_held and arena.contains(point)
 
 
+## The gate cells the floor's quest holds shut right now (empty when the way in is open).
+static func held_gates(tree: SceneTree) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var arena := tree.get_first_node_in_group(GROUP) as BossArena if tree else null
+	if arena and arena.state == State.OPEN and arena.quest_held:
+		for g in arena.gates:
+			out.append_array(g.cells)
+	return out
+
+
 func contains(point: Vector2) -> bool:
 	return rect.has_point(map.world_to_cell(point))
 

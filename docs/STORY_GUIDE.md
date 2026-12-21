@@ -100,6 +100,9 @@ last floor (`finale_dialogue`).
 2. Write the `premise`, the cast with roles, lines and portraits, then one chapter per floor. Each chapter has
    its `set`, `objective`, `intro`, a prop document, `found`, and a `cliffhanger` on every floor but the last.
    Then write the `dialogue` and `found_dialogue` exchanges for every chapter and the `finale_dialogue`.
-3. Reread every line against the Tone section. Cut show self-reference, especially in documents.
+   A set-boss floor before the finale needs its `boss_dialogue` too (the validator checks both).
+   Dialogue must hold in either order when a floor has no quest: the prop can be found before or after the boss.
+3. Follow every named thing to the end: who has it now, does the reader already know this, and does the finale
+   close it? Reread every line against the Tone section. Cut show self-reference, especially in documents.
 4. Run `dev.gd -- test` (`test_story.gd` validates sets, objectives, portraits and the cast). Then look at
    the premiere (`--premiere`), the dialogue box (`--dialogue`) and the Quests and Cast tabs (`--open=show_quests` / `show_cast`).

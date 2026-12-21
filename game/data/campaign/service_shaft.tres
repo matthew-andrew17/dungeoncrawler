@@ -13,3 +13,5 @@ level_min = 1
 level_max = 2
 next_map = &"overflow_drain"
 intro = [{"speaker": "The System AI", "text": "The service shaft. It used to drain the Tavern. Now it drains the Tavern into the Dungeon, which is worse for everyone."}, {"speaker": "The System AI", "text": "Things live down here. They were here first and have no paperwork either. The shaft meets the overflow drain, and the drain comes up at the old Hollowmere estate. Climb."}]
+journal = "The shaft runs up towards the overflow drain. The residents are not on the plans. Neither are you. Climb."
+journal_done = "You climbed the service shaft. Everything in it now has a grievance."

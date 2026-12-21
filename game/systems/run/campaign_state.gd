@@ -95,7 +95,13 @@ func travel(to_map: StringName) -> void:
 	if not pod.is_empty() and StringName(str(pod.map)) != to_map and StringName(str(pod.map)) != HUB:
 		pod = {}
 	map_id = to_map
-	run.begin_floor(run.depth)
+	run.begin_floor(_depth_of(to_map))
+
+
+## The depth a map plays at (CampaignMap.depth): loot, the finisher lock and promotions read it off the run.
+static func _depth_of(p_map: StringName) -> int:
+	var m := map(p_map)
+	return m.depth if m else 1
 
 
 ## A campaign map by id (null if there is none).
@@ -172,6 +178,41 @@ func claim_secrets(found: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## Every map in the order the story meets them: the road from FIRST_MAP to the hub, the hub, then its gate
+## maps in the order they open.
+static func story_order() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var at := FIRST_MAP
+	while at != &"" and not out.has(at):
+		out.append(at)
+		var m := map(at)
+		at = m.next_map if m and at != HUB else &""
+	var opened: Array[StringName] = []
+	for g in hub_gates():
+		if opener_of(g) == &"":
+			opened.append(g)
+	while not opened.is_empty():
+		var g: StringName = opened.pop_front()
+		if out.has(g):
+			continue
+		out.append(g)
+		opened.append_array(map(g).unlocks)
+	return out
+
+
+## The story so far, for the pause menu's Journal: a row per map reached, {id, title, text, here, cleared}.
+func journal() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in story_order():
+		var m := map(id)
+		if m == null or not (id == map_id or flags.has("seen:%s" % id)):
+			continue
+		var cleared := flags.has("cleared:%s" % id)
+		out.append({"id": id, "title": m.display_name, "here": id == map_id, "cleared": cleared,
+			"text": m.journal_done if cleared and m.journal_done != "" else m.journal})
+	return out
+
+
 func to_dict() -> Dictionary:
 	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates,
 		"run": run.to_dict()}
@@ -202,6 +243,8 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.run.persist = false
 	c.run.campaign = true
 	c.map_id = StringName(str(d.get("map", FIRST_MAP)))
+	# Saves from before 2026-12-21 kept every map at depth 1.
+	c.run.depth = _depth_of(c.map_id)
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}

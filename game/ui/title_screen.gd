@@ -446,7 +446,7 @@ func _info_new() -> void:
 
 func _info_lot() -> void:
 	var p := Profile.active
-	_show_info("THE LOT", "The studio backlot between seasons. Walk around, spend Residuals at Accounts Payable, visit the retirees' Training Guild and Merch Store, check the Wall of Fame and start a season from the Stage Door.\n\nResiduals: R%d.  Fame: %d (%s).  Seasons: %d.  Retirees: %d." % [
+	_show_info("THE LOT", "The studio backlot between seasons. Walk around, spend Residuals at Accounts Payable, visit the Merch Store and the Tavern, check the Wall of Fame and start a season from the Stage Door.\n\nResiduals: R%d.  Fame: %d (%s).  Seasons: %d.  Retirees: %d." % [
 		p.residuals, p.fame(), p.fame_title(), p.seasons, p.retirees.size()])
 
 
