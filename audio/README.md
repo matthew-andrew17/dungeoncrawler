@@ -7,7 +7,7 @@ Never hand-edit the outputs: change a spec or cue function and re-run, like the 
 |---|---|
 | `synth.py` | The tiny numpy synth (oscillators, envelopes, filters, reverb, drums, textures). Shared by the others. |
 | `music.py` | `game/assets/audio/music/<id>_calm.ogg` + `<id>_fight.ogg` for 16 tracks (32 files). |
-| `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for 47 cues (mono, 16-bit, 44.1 kHz). |
+| `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for 47 cues, several takes (`<cue>_2.wav`...) of the ones you hear most (mono, 16-bit, 44.1 kHz). |
 
 ## Running
 Needs Python 3 + numpy and `ffmpeg` with libvorbis (music only). From the repo root:
@@ -37,6 +37,8 @@ instruments, drum grids, texture sounds, fight kit) plus a seeded motif melody (
 hummable). To add a track: add a `spec(...)` and put its id in `ORDER`.
 
 ## Sound effects
+House style (Matt, 2026-12-21: the first set was "a little cartoony / cheesy"): build sounds from noise, struck
+metal / stone / wood and weight, then a room. No beeps, hummable slides, arpeggios or fanfares.
 One function per cue in `sfx.py`, listed in `CUES`. Each is peak-normalised (~0.8; UI ticks/blips ~0.5), edge-faded and
 DC-filtered so there are no clicks. How loud a cue plays is `SoundBank.CUES` (`db`); a track's trim is `SoundBank.MUSIC_DB`.
-Check a new cue above 200 Hz too (`drive` adds overtones): laptop and Steam Deck speakers drop the rest.
+Check a new cue above 200 Hz too (`drive` adds overtones, `LEAN` trims the lows): laptop and Steam Deck speakers drop the rest.

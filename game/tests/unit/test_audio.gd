@@ -51,3 +51,11 @@ func test_attacks_and_skills_sound_like_what_they_are() -> void:
 	skill.tags = PackedStringArray(["bow"])
 	assert_eq(SoundBank.skill_cue(skill), &"bow")
 	assert_eq(SoundBank.skill_cue(null), &"cast")
+
+
+func test_repeated_cues_have_several_takes() -> void:
+	for cue: StringName in [&"hit", &"swing", &"enemy_die"]:
+		assert_true(SoundBank.takes(cue) > 1, "%s has more than one take" % cue)
+	assert_eq(SoundBank.takes(&"level_up"), 1)
+	assert_eq(SoundBank.sfx_path(&"hit"), "res://assets/audio/sfx/hit.wav")
+	assert_eq(SoundBank.sfx_path(&"hit", 2), "res://assets/audio/sfx/hit_2.wav")

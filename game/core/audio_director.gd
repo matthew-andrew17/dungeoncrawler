@@ -31,6 +31,7 @@ var _fades: Dictionary = {}
 var _streams: Dictionary = {}
 var _voices: Dictionary = {}
 var _last_played: Dictionary = {}
+var _last_take: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _hype_tiers: Dictionary = {}
 
@@ -111,13 +112,26 @@ func sfx(cue: StringName, at: Variant = null) -> void:
 	_last_played[cue] = now
 	var positional: bool = c.positional and at is Vector2
 	var player := _voice(cue, int(c.voices), positional)
-	player.stream = _stream(SoundBank.sfx_path(cue), false)
+	player.stream = _stream(SoundBank.sfx_path(cue, _next_take(cue)), false)
 	player.volume_db = float(c.db)
 	var jitter := float(c.jitter)
 	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
 	if positional:
 		(player as AudioStreamPlayer2D).global_position = at
 	player.play()
+
+
+## A random take of the cue, never the one just heard.
+func _next_take(cue: StringName) -> int:
+	var count := SoundBank.takes(cue)
+	if count <= 1:
+		return 1
+	var last := int(_last_take.get(cue, 0))
+	var take := _rng.randi_range(1, count - 1) if last > 0 else _rng.randi_range(1, count)
+	if last > 0 and take >= last:
+		take += 1
+	_last_take[cue] = take
+	return take
 
 
 func _process(delta: float) -> void:

@@ -4,6 +4,11 @@
 Usage:  python3 audio/sfx.py            # every cue
         python3 audio/sfx.py hit buy    # some cues
 Outputs are generated: never hand-edit them, change the cue functions below and re-run.
+
+House style (Matt, 2026-12-21: the first set was "a little cartoony / cheesy"): sounds are made of things,
+not notes. Build them from noise (air, cloth, grit), struck bodies (`struck`: metal, stone, wood, glass) and
+weight (`thump`), then put them in a room (`room`). No square-wave beeps, no pitch slides you can hum, no
+arpeggios or fanfares. A reward may ring one low bell or one open fifth, never a tune.
 """
 import os
 import sys
@@ -14,450 +19,550 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from synth import SR, mtof, osc, lowpass, highpass, noise, fade_edges, env, kick, snare, clank, crash  # noqa: E402
+from synth import SR, mtof, osc, lowpass, highpass, noise, fade_edges, env  # noqa: E402
 
 OUT_DIR = os.path.join(HERE, "..", "game", "assets", "audio", "sfx")
 
+# Partials of struck things: (frequency ratio, level, decay ratio).
+METAL = [(1, 1, 1), (1.47, .7, 1.2), (2.09, .8, 1.4), (2.56, .5, 1.8), (3.39, .5, 2.2), (4.61, .35, 3), (6.13, .25, 4)]
+PLATE = [(1, 1, 1), (1.59, .8, 1.1), (2.14, .6, 1.3), (2.30, .6, 1.3), (2.65, .5, 1.6), (2.92, .4, 1.8), (3.6, .3, 2.4)]
+WOOD = [(1, 1, 1), (2.57, .45, 1.8), (4.2, .22, 3), (6.1, .1, 4)]
+STONE = [(1, 1, 1), (1.83, .7, 1.3), (2.71, .5, 1.6), (4.05, .3, 2.2)]
+GLASS = [(1, 1, 1), (2.32, .5, 1.5), (4.25, .3, 2.4), (6.63, .15, 3.5)]
+BELL = [(.5, .6, .6), (1, 1, 1), (1.19, .5, 1.3), (1.5, .3, 1.5), (2, .45, 1.8), (2.74, .2, 2.6), (3.76, .1, 3.5)]
 
-# ------------------------------------------------------------------ helpers
+
+# ------------------------------------------------------------------ building blocks
 def T(sec):
     return np.arange(int(sec * SR)) / SR
 
 
-def sweep(f0, f1, sec, kind="sine", curve=1.0):
-    t = T(sec)
-    f = f0 + (f1 - f0) * (t / sec) ** curve
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    if kind == "sine":
-        return np.sin(ph)
-    if kind == "square":
-        return np.sign(np.sin(ph)) * 0.6 + np.sin(ph) * 0.4
-    if kind == "saw":
-        return sum(np.sin(k * ph) / k for k in range(1, 8))
-    return np.sin(ph)
-
-
-def tone(m, sec, kind="sine", decay=6, harm=12):
-    n = int(sec * SR)
-    x = osc(mtof(m), n, kind, harm)
-    return x * np.exp(-np.arange(n) / SR * decay)
-
-
-def at(buf, sig, t0, gain=1.0):
-    i = int(t0 * SR)
-    if i >= len(buf):
-        return
-    e = min(len(buf), i + len(sig))
-    buf[i:e] += sig[: e - i] * gain
-
-
-def mono_buf(sec):
+def buf(sec):
     return np.zeros(int(sec * SR))
 
 
-def nz(sec, seed=1):
-    return noise(int(sec * SR), seed)
+def at(out, sig, t0, gain=1.0):
+    i = int(t0 * SR)
+    if i < len(out):
+        e = min(len(out), i + len(sig))
+        out[i:e] += sig[: e - i] * gain
 
 
-def decay(sec, k):
-    return np.exp(-T(sec) * k)
+def unit(x):
+    return x / max(np.max(np.abs(x)), 1e-9)
 
 
 def drive(x, amount):
-    """Soft clipping: louder for its peak, with overtones."""
-    return np.tanh(x / max(np.max(np.abs(x)), 1e-9) * amount)
+    """Soft clipping: louder for its peak, with overtones (they carry a low sound on small speakers)."""
+    return np.tanh(unit(x) * amount)
 
 
-def bellp(f, sec, k=6):
+def band(sec, lo, hi, seed):
+    """Noise between two frequencies, peak 1."""
+    return unit(lowpass(highpass(noise(int(sec * SR), seed), lo), hi))
+
+
+def burst(sec, lo, hi, k, seed):
+    """A noise hit that dies away: cloth, grit, a crack."""
+    return band(sec, lo, hi, seed) * np.exp(-T(sec) * k)
+
+
+def struck(freq, sec, k, partials, seed=0, spread=.015):
+    """A struck object: inharmonic partials, the high ones dying first."""
+    rng = np.random.default_rng(seed)
     t = T(sec)
-    return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * (k + 3 * i)) for i, (r, a) in enumerate([(1, 1), (2.01, .4), (3.02, .2)]))
+    out = np.zeros(len(t))
+    for r, a, d in partials:
+        f = freq * r * (1 + rng.uniform(-spread, spread))
+        if f < SR * .45:
+            out += a * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t * k * d)
+    return unit(out * np.minimum(1, t / .001))
 
 
-# ------------------------------------------------------------------ cues
-def hit():
-    t = T(0.16)
-    body = sweep(260, 90, 0.16) * np.exp(-t * 28)
-    snap = highpass(nz(0.16, 2), 1800) * np.exp(-t * 60)
-    knock = sweep(620, 300, 0.16) * np.exp(-t * 35)  # carries on small speakers
-    return drive(body + 0.6 * knock + 0.7 * snap, 2.5)
+def thump(freq, sec, k):
+    """Weight: a low knock that settles a little as it lands (never a long slide)."""
+    t = T(sec)
+    return np.sin(2 * np.pi * np.cumsum(freq * (1 + .7 * np.exp(-t * 60))) / SR) * np.exp(-t * k)
 
 
-def hit_heavy():
-    t = T(0.4)
-    body = sweep(180, 45, 0.4) * np.exp(-t * 11)
-    crack = highpass(nz(0.4, 3), 1200) * np.exp(-t * 28)
-    ring = np.sin(2 * np.pi * 600 * t) * np.exp(-t * 30) * 0.3
-    knock = sweep(480, 190, 0.4) * np.exp(-t * 16)
-    return drive(body * 1.1 + knock * 0.7 + crack * 0.8 + ring, 2.5)
+def swell(sec, peak=.5, power=2.0):
+    """0 -> 1 -> 0 with its top at `peak` (fraction of the length)."""
+    u = T(sec) / sec
+    return np.where(u < peak, (u / peak) ** power, np.maximum(0, 1 - (u - peak) / (1 - peak)) ** power)
 
 
-def player_hurt():
-    t = T(0.35)
-    thud = sweep(150, 55, 0.35) * np.exp(-t * 14)
-    buzz = lowpass(sweep(190, 120, 0.35, "square"), 900) * np.exp(-t * 9) * np.minimum(1, t / 0.01) * 0.5
-    grunt = lowpass(sweep(420, 230, 0.35, "saw"), 1500) * np.exp(-t * 11) * 0.5  # carries on small speakers
-    return drive(thud + buzz + grunt + lowpass(nz(0.35, 4), 700) * np.exp(-t * 30) * 0.5, 1.8)
+def air(sec, lo, hi, seed, peak=.45, steps=6):
+    """Air moving past: noise whose band climbs to the middle and falls again, like a real swing."""
+    n = int(sec * SR)
+    u = np.linspace(0, 1, n)
+    where = np.interp(u, [0, peak, 1], [0, 1, .25]) * (steps - 1)
+    out = np.zeros(n)
+    for i in range(steps):
+        c = lo * (hi / lo) ** (i / (steps - 1))
+        out += band(sec, c * .7, c * 1.4, seed + i) * np.clip(1 - np.abs(where - i), 0, 1)
+    return unit(out * swell(sec, peak, 1.7))
 
 
-def enemy_die():
-    pop = sweep(500, 120, 0.12) * decay(0.12, 35)
-    out = mono_buf(0.5)
-    at(out, pop, 0)
-    crumble = highpass(lowpass(nz(0.45, 5), 4000), 400) * decay(0.45, 8)
-    crumble *= (np.random.default_rng(6).random(len(crumble)) > 0.35)  # crunchy gating
-    at(out, crumble, 0.03, 0.6)
+def room(x, tail=.35, mix=.2, damp=2600, seed=5):
+    """A stone room around a sound: a short dark tail added after it (it lengthens the sound)."""
+    n = int(tail * SR)
+    ir = lowpass(noise(n, seed), damp) * np.exp(-6.9 * np.arange(n) / n)
+    ir[: int(.006 * SR)] = 0
+    ir /= np.sqrt(np.sum(ir ** 2))
+    size = 1 << (len(x) + n).bit_length()
+    wet = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)[: len(x) + n]
+    dry = np.concatenate([x, np.zeros(n)])
+    return dry + wet * mix * np.max(np.abs(x)) / max(np.max(np.abs(wet)), 1e-9) * 1.6
+
+
+def drone(notes, sec, cutoff, a=.1, r=.4):
+    """Low strings holding a chord: dark, slightly out of tune."""
+    n = int(sec * SR)
+    out = np.zeros(n)
+    for i, m in enumerate(notes):
+        for det in (-.004, .0, .005):
+            out += osc(mtof(m) * (1 + det), n, "saw", 16, vib=.002, vib_rate=4.3 + i, phase=i + det * 900)
+    return unit(lowpass(out, cutoff) * env(n, a, .5, .7, r))
+
+
+def debris(sec, count, lo, hi, k, seed, make):
+    """Pieces landing: `count` small sounds, dense at first."""
+    rng = np.random.default_rng(seed)
+    out = buf(sec)
+    for i in range(count):
+        t0 = sec * .75 * rng.random() ** 1.7
+        at(out, make(rng.uniform(lo, hi), .09, k, seed + i), t0, rng.uniform(.25, 1) * (1 - .7 * t0 / sec))
     return out
 
 
-def player_down():
-    t = T(1.0)
-    f = 440 * np.exp(-t * 1.8)
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.6 + np.sign(np.sin(2 * np.pi * np.cumsum(f * 0.5) / SR)) * 0.2
-    return lowpass(x, 1800) * np.minimum(1, t / 0.01) * (1 - t) ** 1.5
+def chip(f, sec, k, seed):
+    return struck(f, sec, k, STONE, seed, .05) * .7 + burst(sec, f, f * 4, k * 1.5, seed) * .5
 
 
-def revive():
-    out = mono_buf(0.9)
-    for i, m in enumerate([72, 76, 79, 84, 88, 91]):
-        at(out, bellp(mtof(m), 0.6, 5), i * 0.07, 0.5)
-    t = T(0.9)
-    at(out, highpass(nz(0.9, 7), 4000) * np.sin(np.pi * t / t[-1]) * 0.2, 0)
+def splinter(f, sec, k, seed):
+    return struck(f, sec, k, WOOD, seed, .05) * .6 + burst(sec, f * 1.5, f * 6, k * 1.8, seed) * .7
+
+
+# ------------------------------------------------------------------ fighting (v = which take)
+def hit(v=0):
+    out = buf(.2)
+    at(out, thump(118 + 9 * v, .2, 28), 0, .6)
+    at(out, burst(.12, 250, 1500, 48, 10 + v), 0, 1.0)      # leather and meat
+    at(out, burst(.05, 1800, 6500, 110, 20 + v), .001, .45)  # the edge
+    at(out, burst(.12, 300, 900, 40, 30 + v), .022 + .004 * v, .4)
+    return room(drive(out, 2.2), .12, .12)
+
+
+def hit_heavy(v=0):
+    out = buf(.38)
+    at(out, thump(80 + 5 * v, .38, 14), 0, .8)
+    at(out, burst(.2, 260, 1500, 22, 40 + v), 0, 1.3)
+    at(out, burst(.08, 1500, 7000, 60, 50 + v), 0, .6)
+    at(out, struck(410 + 45 * v, .3, 22, PLATE, 60 + v), .004, .3)
+    at(out, burst(.2, 400, 2500, 22, 70 + v), .05, .3)
+    return room(drive(out, 2.6), .3, .2)
+
+
+def player_hurt(v=0):
+    out = buf(.32)
+    at(out, thump(95 + 6 * v, .32, 17), 0, .7)
+    at(out, burst(.22, 220, 1100, 20, 80 + v), 0, 1.0)
+    at(out, struck(560 + 70 * v, .22, 26, METAL, 90 + v), .008, .28)  # buckles
+    at(out, band(.24, 350, 1400, 95 + v) * swell(.24, .25, 1.5), .06, .35)  # breath knocked out
+    return room(drive(out, 2.2), .2, .15)
+
+
+def enemy_die(v=0):
+    out = buf(.6)
+    at(out, burst(.16, 250, 1800, 30, 100 + v), 0, .9)
+    at(out, band(.3, 300, 1600, 110 + v) * swell(.3, .3, 1.6), .03, .3)
+    at(out, thump(80 + 7 * v, .3, 16), .13, 1.0)              # knees
+    at(out, burst(.2, 150, 900, 26, 120 + v), .13, .7)
+    at(out, thump(62 + 5 * v, .3, 15), .25 + .02 * v, .8)     # the rest
+    at(out, burst(.22, 200, 1400, 20, 130 + v), .25 + .02 * v, .5)
+    return room(drive(out, 1.8), .25, .18)
+
+
+def swing(v=0):
+    return air(.2 + .015 * v, 420 + 40 * v, 2300 + 250 * v, 140 + 10 * v)
+
+
+def enemy_swing(v=0):
+    return air(.24 + .02 * v, 240 + 30 * v, 1300 + 150 * v, 170 + 10 * v)
+
+
+def bow(v=0):
+    out = buf(.3)
+    at(out, struck(128 + 6 * v, .2, 34, WOOD, 200 + v), 0, .8)     # the limbs
+    at(out, burst(.06, 900, 5000, 75, 210 + v), 0, .7)             # the string
+    at(out, air(.22, 1400, 4200, 220 + 10 * v, .2), .012, .35)     # the arrow leaving
+    return room(out, .12, .1)
+
+
+def enemy_shot(v=0):
+    out = buf(.26)
+    at(out, burst(.1, 250, 1500, 40, 250 + v), 0, 1.0)
+    at(out, thump(130 + 12 * v, .12, 34), 0, .6)
+    at(out, air(.24, 600, 2400, 260 + 10 * v, .25), .01, .5)
+    return room(out, .15, .12)
+
+
+def cast(v=0):
+    """Something catching fire: a breath in, a push of air, embers. No chime."""
+    out = buf(.55)
+    at(out, air(.3, 350, 2600, 300 + 10 * v, .7), 0, .7)
+    at(out, thump(78 + 5 * v, .35, 13), .19, .8)
+    at(out, burst(.36, 300, 2600, 11, 330 + v), .19, .7)
+    at(out, struck(760 + 60 * v, .3, 13, GLASS, 340 + v), .2, .1)
+    return room(drive(out, 1.5), .35, .22)
+
+
+def dodge(v=0):
+    out = air(.26, 300, 1500, 350 + 10 * v, .35)
+    at(out, burst(.1, 200, 900, 45, 380 + v), .15, .45)  # a boot
     return out
 
 
-def dodge():
-    t = T(0.25)
-    x = highpass(lowpass(nz(0.25, 8), 5000), 600)
-    return x * np.sin(np.pi * (t / t[-1]) ** 0.7) ** 2
-
-
-def cast():
-    t = T(0.5)
-    swoosh = lowpass(highpass(nz(0.5, 9), 800), 6000) * np.sin(np.pi * (t / t[-1]) ** 0.8) ** 2 * 0.6
-    out = swoosh.copy()
-    for i, m in enumerate([84, 88, 91, 96]):
-        at(out, tone(m, 0.25, "sine", 12), 0.08 + i * 0.06, 0.25)
-    return out
-
-
-def pickup_gold():
-    out = mono_buf(0.5)
-    at(out, tone(83, 0.12, "square", 9, 6), 0, 0.5)
-    at(out, tone(88, 0.4, "square", 7, 6), 0.07, 0.5)
-    return out
-
-
-def pickup_health():
-    t = T(0.4)
-    f = 300 + 700 * (t / t[-1]) ** 1.5
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) ** 0.5
-    return x * 0.8 + 0.25 * np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * decay(0.4, 6)
-
-
-def pickup_xp():
-    out = mono_buf(0.2)
-    at(out, tone(96, 0.08, "sine", 25), 0, 0.6)
-    at(out, tone(103, 0.12, "sine", 22), 0.04, 0.5)
-    return out
-
-
-def potion():
-    out = mono_buf(0.6)
-    for i, (f0, f1) in enumerate([(300, 700), (350, 800), (280, 650)]):
-        t = T(0.1)
-        b = np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * t / 0.1) / SR) * np.exp(-t * 25)
-        at(out, b, 0.04 + i * 0.16, 0.7)
-    at(out, lowpass(nz(0.5, 11), 900) * decay(0.5, 6) * 0.1, 0)
-    return out
-
-
-def level_up():
-    out = mono_buf(1.3)
-    for i, m in enumerate([60, 64, 67, 72, 76, 79, 84]):
-        at(out, tone(m, 0.5 if i == 6 else 0.2, "square", 5 if i == 6 else 12, 8), i * 0.1, 0.4)
-        at(out, tone(m + 12, 0.5 if i == 6 else 0.2, "sine", 6), i * 0.1, 0.3)
-    return out
-
-
-def stairs():
-    out = mono_buf(0.8)
-    for i in range(6):
-        t0 = i * 0.1
-        at(out, (lowpass(nz(0.06, 20 + i), 1200) * decay(0.06, 50) + np.sin(2 * np.pi * (140 - i * 6) * T(0.06)) * decay(0.06, 40) * .6), t0, 0.8 - i * 0.07)
-    t = T(0.8)
-    at(out, lowpass(nz(0.8, 30), 2500) * np.sin(np.pi * (t / t[-1]) ** 0.5) * 0.25, 0)
-    return out
-
-
-def trap():
-    t = T(0.18)
-    return highpass(nz(0.18, 12), 1500) * decay(0.18, 70) + np.sin(2 * np.pi * 1100 * t) * decay(0.18, 45) * 0.5 + clank(3, 900)[: len(t)] * 0.3
-
-
-def prop_break():
-    out = mono_buf(0.5)
-    at(out, (lowpass(nz(0.12, 13), 1500) * decay(0.12, 40) + np.sin(2 * np.pi * 120 * T(0.12)) * decay(0.12, 35)), 0, 1.0)
-    rng = np.random.default_rng(14)
-    for i in range(10):
-        n = rng.integers(0, 3)
-        at(out, highpass(nz(0.03, 15 + i), 1500 + 400 * n) * decay(0.03, 80), 0.04 + i * 0.03 + rng.uniform(0, .015), 0.5)
-    return out
-
-
-def alert():
-    out = mono_buf(0.3)
-    at(out, tone(88, 0.12, "square", 14, 6), 0, 0.6)
-    at(out, tone(95, 0.16, "square", 10, 6), 0.1, 0.6)
-    return out
-
-
-def boss_intro():
-    t = T(2.0)
-    brass = lowpass(osc(mtof(34), len(t), "brass", 14), 900) * env(len(t), 0.12, 0.5, 0.5, 0.5) * 0.6
-    brass += lowpass(osc(mtof(41), len(t), "brass", 14), 900) * env(len(t), 0.12, 0.5, 0.4, 0.5) * 0.4
-    hit_ = np.concatenate([sweep(100, 35, 1.6) * decay(1.6, 2.5), np.zeros(len(t) - int(1.6 * SR))])
-    out = brass + hit_ * 1.2
-    for dt in (0, 0.5):
-        at(out, kick(0.4, 1.5), dt, 0.7)
-    return drive(out, 3.0)  # the overtones carry it on small speakers
-
-
-def boss_phase():
-    out = mono_buf(1.5)
-    t = T(0.9)
-    riser = sweep(200, 1400, 0.9, "saw", 2) * (t / t[-1]) ** 2 * 0.5
-    at(out, lowpass(riser, 3500), 0)
-    at(out, highpass(nz(0.9, 40), 2000) * (t / t[-1]) ** 2 * 0.3, 0)
-    at(out, sweep(120, 40, 0.6) * decay(0.6, 6), 0.9, 1.0)
-    at(out, crash(5)[: int(0.6 * SR)], 0.9, 0.8)
-    return out
-
-
-def boss_die():
-    t = T(2.5)
-    boom = sweep(110, 28, 2.5, "sine", 0.4) * np.exp(-t * 2.2)
-    rumble = lowpass(nz(2.5, 50), 500) * np.exp(-t * 2.0)
-    deb = highpass(lowpass(nz(2.5, 51), 5000), 600) * np.exp(-t * 4) * 0.5
-    return boom * 1.2 + rumble * 0.9 + deb
-
-
-def victory():
-    out = mono_buf(3.0)
-    seq = [(0, 60, .2), (.18, 60, .2), (.36, 60, .2), (.54, 64, .5), (1.1, 62, .2), (1.3, 67, 1.6)]
-    for t0, m, d in seq:
-        for dm, g in ((0, .35), (4 if m != 67 else 4, .22), (7, .22)):
-            n = int((d + .15) * SR)
-            s = lowpass(osc(mtof(m + dm), n, "brass", 14, vib=0.004), 3000) * env(n, 0.02, 0.2, 0.8, 0.12)
-            at(out, s, t0, g)
-    return out
-
-
-def defeat():
-    out = mono_buf(3.0)
-    for t0, m, d in [(0, 62, .6), (0.65, 61, .6), (1.3, 60, .6), (1.95, 59, 1.0)]:
-        n = int((d + .2) * SR)
-        f = mtof(m) * (1 + 0.012 * np.sin(2 * np.pi * 5 * np.arange(n) / SR))
-        s = lowpass(sum(np.sin(k * 2 * np.pi * np.cumsum(f) / SR) / k ** 1.1 for k in range(1, 12)), 1600)
-        at(out, s * env(n, 0.05, 0.3, 0.8, 0.2), t0, 0.5)
-    # last note droops
-    t = T(1.1)
-    f = mtof(55) * (1 - 0.18 * (t / t[-1]) ** 2)
-    s = lowpass(sum(np.sin(k * 2 * np.pi * np.cumsum(f) / SR) / k for k in range(1, 12)), 1200) * env(len(t), 0.05, 0.4, 0.7, 0.4)
-    at(out, s, 1.95, 0.5)
-    return out
-
-
-def loot_box():
-    out = mono_buf(1.0)
-    t0, gap = 0.0, 0.07
-    i = 0
-    while t0 < 0.9:
-        at(out, (highpass(nz(0.05, 60 + i), 900) * decay(0.05, 55) + np.sin(2 * np.pi * (200 + 8 * i) * T(0.05)) * decay(0.05, 50) * .5), t0, 0.4 + 0.5 * t0)
-        t0 += gap
-        gap *= 0.96
-        i += 1
-    return out
-
-
-def unbox():
-    out = mono_buf(1.0)
-    for i, m in enumerate([79, 84, 88, 91]):
-        at(out, bellp(mtof(m), 0.9, 4), i * 0.06, 0.45)
-    at(out, highpass(nz(0.4, 61), 6000) * decay(0.4, 8) * 0.25, 0)
-    return out
+def blast(v=0):
+    out = buf(1.0)
+    at(out, burst(.08, 800, 7000, 55, 400 + v), 0, .8)
+    at(out, thump(52 + 4 * v, .9, 5.5), 0, 1.2)
+    at(out, burst(.9, 90, 900, 6, 410 + v), 0, 1.0)
+    at(out, debris(.8, 14, 500, 1800, 45, 420 + 20 * v, chip), .15, .22)
+    return room(drive(out, 2.6), .6, .3, 1800)
 
 
 def finisher():
-    out = mono_buf(1.5)
-    at(out, hit_heavy(), 0, 1.0)
-    at(out, sweep(90, 30, 0.6) * decay(0.6, 5), 0, 0.8)
-    t = T(1.4)
-    cym = highpass(nz(1.4, 62), 5000) * ((t / 1.4) ** 2 * np.exp(-(t / 1.4) * 2.5))
-    at(out, cym / (cym.max() + 1e-9) * 0.5, 0.1)
-    return out
+    out = buf(1.5)
+    at(out, air(.3, 250, 1800, 450, .85), 0, .5)
+    at(out, hit_heavy(1), .24, 1.2)
+    at(out, thump(44, 1.2, 4), .25, 1.2)
+    at(out, burst(1.1, 80, 700, 5, 460), .25, .8)
+    at(out, struck(196, 1.2, 4, PLATE, 461), .26, .25)
+    return room(drive(out, 2.2), .9, .35, 2000)
+
+
+def player_down():
+    out = buf(1.3)
+    at(out, thump(66, .5, 9), 0, 1.0)
+    at(out, burst(.3, 180, 1000, 16, 470), 0, .7)
+    at(out, struck(330, .4, 14, METAL, 471), .12, .18)  # the weapon lands
+    for t0, g in ((.5, .8), (.68, .55)):                 # one heartbeat
+        at(out, thump(50, .3, 16), t0, g)
+        at(out, burst(.14, 90, 420, 30, 472), t0, g * .5)
+    at(out, drone([33, 34], 1.3, 420, .3, .6), 0, .28)
+    return room(drive(out, 1.8), .6, .28, 1600)
+
+
+def revive():
+    out = buf(1.1)
+    at(out, air(.6, 300, 2000, 480, .85), 0, .6)
+    at(out, thump(70, .5, 9), .5, .8)
+    at(out, drone([45, 52], .9, 900, .25, .5), .2, .4)
+    return room(drive(out, 1.4), .7, .3)
+
+
+def alert(v=0):
+    """A head coming up: a short rasp and a knock, not a beep."""
+    out = buf(.3)
+    t = T(.22)
+    rasp = band(.22, 380, 1700, 490 + v) * (.55 + .45 * np.sign(np.sin(2 * np.pi * (46 + 5 * v) * t))) * swell(.22, .3, 1.2)
+    at(out, lowpass(rasp, 2400), 0, 1.0)
+    at(out, struck(300 + 25 * v, .12, 38, WOOD, 495 + v), 0, .5)
+    return room(out, .25, .2)
+
+
+# ------------------------------------------------------------------ bosses
+def boss_tell(v=0):
+    """A big chest filling before the blow."""
+    t = T(.55)
+    rate = 31 + 4 * v
+    throat = np.sin(2 * np.pi * rate * t + 2.2 * np.sin(2 * np.pi * 7 * t))
+    growl = band(.55, 110, 520, 500 + v) * (.5 + .5 * throat) + band(.55, 600, 1500, 505 + v) * (.5 + .5 * throat) * .4
+    return room(drive(growl * swell(.55, .75, 1.4), 2.4), .3, .25, 1500)
+
+
+def boss_intro():
+    out = buf(2.2)
+    for t0, g in ((0, 1), (.55, .8), (1.1, 1.1)):
+        at(out, thump(46, .9, 6), t0, g)
+        at(out, burst(.4, 90, 700, 13, 510), t0, g * .6)
+    at(out, drone([28, 35, 36], 2.2, 520, .5, .8), 0, .5)
+    at(out, struck(98, 1.1, 2.5, PLATE, 511), 1.1, .35)
+    return room(drive(out, 2.4), .9, .35, 1500)
+
+
+def boss_phase():
+    out = buf(1.9)
+    at(out, struck(131, .7, 3, PLATE, 520)[::-1] * swell(.7, .97, 2), 0, .5)
+    at(out, air(.7, 150, 1300, 521, .95), 0, .5)
+    at(out, thump(42, 1.1, 4.5), .68, 1.2)
+    at(out, burst(.9, 90, 1100, 7, 531), .68, .9)
+    at(out, struck(131, 1.2, 3, PLATE, 520), .68, .45)
+    return room(drive(out, 2.4), .8, .3, 1800)
+
+
+def boss_die():
+    out = buf(2.6)
+    at(out, burst(.4, 200, 1800, 12, 540), 0, .7)
+    at(out, thump(58, .6, 8), .18, .9)
+    at(out, thump(38, 1.8, 2.6), .55, 1.3)
+    at(out, burst(1.8, 60, 600, 3.2, 541), .55, 1.0)
+    at(out, debris(1.7, 30, 350, 1500, 40, 542, chip), .6, .3)
+    return room(drive(out, 2.4), .9, .35, 1400)
+
+
+# ------------------------------------------------------------------ the run
+def victory():
+    """Low brass and a drum opening onto one bright chord: relief, not a fanfare."""
+    out = buf(3.0)
+    at(out, drone([41, 48, 53], 1.2, 1100, .25, .4), 0, .5)
+    at(out, drone([36, 48, 55, 60, 64], 2.1, 1900, .18, 1.2), .9, .8)
+    for t0, g in ((.6, .4), (.75, .5), (.9, 1.0)):
+        at(out, thump(55, .8, 7), t0, g)
+    at(out, struck(mtof(60), 2.0, 2.2, BELL, 560), .9, .22)
+    return room(out, .9, .3, 3000)
+
+
+def defeat():
+    """A cell door and a bell a long way off."""
+    out = buf(3.0)
+    at(out, thump(48, 1.0, 6), 0, 1.1)
+    at(out, struck(150, .9, 6, PLATE, 570), 0, .5)
+    at(out, burst(.5, 100, 900, 12, 571), 0, .6)
+    at(out, drone([33, 34, 40], 2.8, 420, .4, 1.4), .1, .45)
+    for t0, g in ((.9, .4), (2.0, .28)):
+        at(out, struck(mtof(50), 1.9, 2.4, BELL, 572), t0, g)
+    return room(drive(out, 1.5), 1.0, .4, 1600)
+
+
+def level_up():
+    out = buf(1.5)
+    at(out, thump(62, .8, 7), 0, .9)
+    at(out, burst(.3, 120, 900, 16, 580), 0, .4)
+    at(out, struck(mtof(57), 1.4, 3.2, BELL, 581), 0, .4)
+    at(out, struck(mtof(64), 1.3, 3.6, BELL, 582), .02, .28)
+    at(out, drone([45, 52, 57], 1.4, 1200, .15, .8), 0, .4)
+    return room(out, .8, .3)
 
 
 def hype_up():
-    t = T(0.45)
-    f = 250 * 2 ** (t / t[-1] * 2.5)
-    x = lowpass(sum(np.sin(k * 2 * np.pi * np.cumsum(f) / SR) / k for k in range(1, 6)), 4000)
-    return x * np.sin(np.pi * (t / t[-1]) ** 0.7) ** 0.7
+    out = buf(.6)
+    for i, t0 in enumerate((0, .11, .2, .27)):  # a floor tom gathering
+        at(out, thump(82, .3, 15), t0, .4 + .2 * i)
+        at(out, burst(.1, 150, 1000, 40, 590 + i), t0, .2 + .12 * i)
+    return room(drive(out, 1.6), .4, .25)
 
 
 def achievement():
-    out = mono_buf(0.8)
-    at(out, bellp(mtof(79), 0.5, 5), 0, 0.5)
-    at(out, bellp(mtof(86), 0.7, 4), 0.14, 0.55)
-    return out
+    """A rubber stamp and one small bell."""
+    out = buf(.9)
+    at(out, thump(98, .2, 26), 0, .7)
+    at(out, burst(.09, 300, 2400, 50, 600), 0, .7)
+    at(out, struck(mtof(69), .85, 5, BELL, 601), .07, .35)
+    return room(out, .5, .22)
+
+
+def quest_step():
+    out = buf(.5)
+    at(out, thump(110, .15, 32), 0, .5)
+    at(out, burst(.08, 400, 2600, 55, 610), 0, .6)
+    at(out, struck(mtof(64), .45, 8, BELL, 611), .03, .4)
+    return room(out, .4, .2)
+
+
+def story_sting():
+    out = buf(1.5)
+    at(out, thump(58, .7, 8), 0, .9)
+    at(out, drone([38, 45, 50, 53], 1.5, 1000, .08, .9), 0, .8)
+    return room(out, .7, .3, 2200)
 
 
 def secret():
-    out = mono_buf(1.1)
-    for i, m in enumerate([67, 70, 75]):  # minor-ish rise
-        at(out, bellp(mtof(m), 0.8, 4) * 0.5 + np.pad(tone(m + 12, 0.5, "sine", 5), (0, int(0.3 * SR))) * 0.2, i * 0.22, 0.6)
-    return out
+    """Stone giving way, then a low bell from the other side."""
+    out = buf(1.3)
+    grind = band(.7, 120, 900, 620) * (.6 + .4 * band(.7, 5, 30, 621)) * swell(.7, .5, 1.2)
+    at(out, grind, 0, .8)
+    at(out, thump(60, .4, 12), .55, .8)
+    at(out, struck(mtof(52), .8, 4, BELL, 622), .58, .4)
+    return room(drive(out, 1.4), .7, .3)
+
+
+def strike_warning():
+    """Two strokes on a wall bell with the damper on."""
+    out = buf(.9)
+    for t0 in (0, .32):
+        at(out, struck(520, .5, 9, METAL, 630), t0, .8)
+        at(out, struck(262, .5, 8, PLATE, 631), t0, .6)
+        at(out, burst(.04, 1500, 6000, 90, 632), t0, .4)
+    return room(out, .4, .2)
+
+
+# ------------------------------------------------------------------ things in the world
+def stairs():
+    out = buf(.95)
+    for i in range(4):
+        t0, g = i * .21, 1 - i * .17
+        at(out, thump(92 - 4 * i, .14, 34), t0, .7 * g)
+        at(out, burst(.12, 250, 1700, 38, 640 + i), t0, .8 * g)
+        at(out, burst(.09, 900, 3500, 40, 650 + i), t0 + .05, .22 * g)  # grit under the boot
+    return room(out, .5, .3)
+
+
+def trap():
+    out = buf(.28)
+    at(out, burst(.05, 1200, 7000, 90, 660), 0, .8)
+    at(out, struck(690, .26, 24, METAL, 661), 0, .7)
+    at(out, struck(240, .2, 30, PLATE, 662), .012, .7)
+    at(out, thump(120, .14, 34), .01, .6)
+    return room(drive(out, 1.8), .25, .18)
+
+
+def prop_break(v=0):
+    out = buf(.55)
+    at(out, struck(170 + 15 * v, .2, 26, WOOD, 670 + v), 0, .9)
+    at(out, burst(.12, 300, 3500, 38, 675 + v), 0, 1.0)
+    at(out, thump(95, .18, 26), 0, .6)
+    at(out, debris(.5, 11, 350, 1300, 48, 680 + 20 * v, splinter), .04, .5)
+    return room(drive(out, 1.6), .25, .18)
+
+
+def door():
+    out = buf(.75)
+    slide = band(.42, 160, 1300, 730) * swell(.42, .4, 1.1) * (.75 + .25 * band(.42, 8, 40, 731))
+    at(out, slide, 0, .5)
+    at(out, thump(78, .3, 16), .42, 1.0)
+    at(out, struck(210, .25, 20, WOOD, 732), .42, .5)
+    at(out, struck(480, .2, 24, METAL, 733), .44, .18)
+    return room(drive(out, 1.6), .4, .28)
+
+
+def gate():
+    out = buf(.95)
+    rng = np.random.default_rng(740)
+    for i in range(9):  # chain running over a wheel
+        at(out, struck(rng.uniform(500, 900), .1, 40, METAL, 741 + i), i * .05 + rng.uniform(0, .015), .22)
+    at(out, band(.48, 200, 1400, 750) * swell(.48, .6, 1.2), 0, .25)
+    at(out, thump(54, .5, 9), .48, 1.2)
+    at(out, struck(165, .45, 9, PLATE, 751), .48, .7)
+    at(out, burst(.2, 250, 3000, 24, 752), .48, .7)
+    return room(drive(out, 2.0), .7, .32)
+
+
+def noise_rock():
+    out = buf(.6)
+    for i, t0 in enumerate((0, .13, .22, .28, .32)):
+        at(out, chip(620 + 70 * (i % 3), .1, 48, 760 + i), t0, 1 / (1 + .55 * i))
+    return room(out, .5, .3)
+
+
+def puzzle_step():
+    out = buf(.4)
+    at(out, burst(.2, 200, 1200, 14, 770), 0, .4)
+    at(out, thump(90, .2, 22), .1, .9)
+    at(out, chip(420, .15, 28, 771), .1, .8)
+    return room(out, .4, .25)
+
+
+def puzzle_fail():
+    out = buf(.7)
+    for i, (t0, g) in enumerate(((0, .6), (.11, .7), (.24, 1.1))):  # everything dropping back
+        at(out, thump(84 - 12 * i, .3, 18), t0, g)
+        at(out, chip(340 - 40 * i, .15, 26, 780 + i), t0, g * .7)
+    at(out, band(.3, 150, 900, 785) * swell(.3, .3, 1.2), .25, .3)
+    return room(drive(out, 1.6), .5, .28)
+
+
+# ------------------------------------------------------------------ loot
+def coin(f, seed, sec=.22, k=22):
+    return struck(f, sec, k, METAL, seed, .03) + burst(sec, 3500, 9000, 120, seed) * .3
+
+
+def pickup_gold(v=0):
+    out = buf(.28)
+    for i, (t0, g) in enumerate(((0, 1), (.045, .7), (.085, .5))):
+        at(out, coin(2300 + 330 * ((i + v) % 3), 800 + 5 * v + i), t0, g)
+    return room(out, .15, .1, 5000)
+
+
+def pickup_xp(v=0):
+    return room(struck(1250 + 90 * v, .1, 48, GLASS, 820 + v) * .8 + burst(.1, 1500, 5000, 90, 825 + v) * .4, .1, .1)
+
+
+def pickup_health():
+    out = buf(.5)
+    at(out, air(.35, 250, 1100, 830, .5), 0, .6)
+    at(out, struck(mtof(57), .45, 8, GLASS, 836), .08, .35)
+    return room(out, .3, .2)
+
+
+def potion():
+    out = buf(.65)
+    at(out, burst(.05, 500, 3000, 85, 840), 0, .7)            # cork
+    at(out, struck(410, .06, 60, WOOD, 841), 0, .6)
+    for i, t0 in enumerate((.14, .29, .43)):                  # swallows
+        at(out, band(.11, 180, 620, 842 + i) * swell(.11, .4, 1.5), t0, .8)
+        at(out, thump(125 - 8 * i, .1, 34), t0 + .03, .4)
+    at(out, struck(1700, .12, 34, GLASS, 846), .56, .15)
+    return room(out, .15, .12)
 
 
 def item_found():
-    out = mono_buf(0.7)
-    for i, m in enumerate([88, 93, 97, 100]):
-        at(out, tone(m, 0.25, "sine", 12) * 0.6, i * 0.05, 0.7)
-    at(out, highpass(nz(0.5, 63), 5000) * decay(0.5, 9) * 0.12, 0)
-    return out
+    """Leather and steel being picked up."""
+    out = buf(.5)
+    at(out, burst(.12, 300, 1800, 30, 850), 0, .6)
+    at(out, struck(880, .45, 11, METAL, 851), .05, .45)
+    at(out, air(.18, 1500, 4500, 852, .3), .04, .25)
+    return room(out, .35, .2, 4000)
+
+
+def loot_box():
+    out = buf(.7)
+    for i, t0 in enumerate((0, .16)):
+        at(out, thump(88 - 10 * i, .22, 20), t0, .8 + .3 * i)
+        at(out, struck(190, .2, 24, WOOD, 860 + i), t0, .7)
+    at(out, struck(620, .25, 20, METAL, 862), .18, .3)         # the hasp
+    at(out, burst(.12, 300, 2200, 34, 863), .16, .6)
+    return room(drive(out, 1.5), .35, .22)
+
+
+def unbox():
+    out = buf(.95)
+    at(out, struck(760, .12, 38, METAL, 870), 0, .6)           # the lock
+    at(out, burst(.05, 900, 5000, 80, 871), 0, .5)
+    at(out, band(.35, 220, 1300, 872) * swell(.35, .5, 1.2), .09, .4)  # the lid
+    at(out, thump(84, .25, 18), .42, .7)
+    at(out, struck(mtof(57), .5, 6, BELL, 873), .43, .28)
+    return room(out, .6, .28)
 
 
 def buy():
-    out = mono_buf(0.9)
-    at(out, highpass(nz(0.06, 64), 2000) * decay(0.06, 60) + np.sin(2 * np.pi * 150 * T(0.06)) * decay(0.06, 50), 0, 0.5)
-    at(out, bellp(2000, 0.5, 6) * 0.6, 0.12, 0.7)
-    at(out, bellp(2640, 0.7, 5) * 0.6, 0.2, 0.7)
-    return out
+    out = buf(.45)
+    at(out, thump(125, .1, 38), 0, .5)
+    for i, t0 in enumerate((0, .06, .1, .17)):                 # coins on a counter
+        at(out, coin(1900 + 260 * (i % 3), 880 + i, .24, 20), t0, .8 - .13 * i)
+    at(out, struck(230, .14, 32, WOOD, 885), .01, .5)
+    return room(out, .2, .14, 4500)
 
 
+# ------------------------------------------------------------------ menus: small switches, not beeps
 def ui_move():
-    return tone(96, 0.04, "sine", 60)
+    return struck(1150, .03, 160, WOOD, 900) * .7 + burst(.03, 1500, 5000, 220, 901) * .5
 
 
 def ui_confirm():
-    out = mono_buf(0.2)
-    at(out, tone(84, 0.07, "square", 20, 5), 0, 0.6)
-    at(out, tone(91, 0.12, "square", 18, 5), 0.05, 0.6)
+    out = buf(.1)
+    at(out, burst(.03, 1200, 5000, 180, 910), 0, .5)
+    at(out, struck(520, .08, 62, WOOD, 911), .012, .8)
+    at(out, thump(160, .06, 60), .012, .4)
     return out
 
 
 def ui_back():
-    out = mono_buf(0.2)
-    at(out, tone(91, 0.07, "square", 20, 5), 0, 0.6)
-    at(out, tone(82, 0.12, "square", 18, 5), 0.05, 0.6)
+    out = buf(.1)
+    at(out, struck(340, .08, 58, WOOD, 920), 0, .8)
+    at(out, burst(.03, 800, 3000, 160, 921), .02, .4)
     return out
-
-
-def strike_warning():
-    out = mono_buf(0.7)
-    for t0 in (0, 0.28):
-        n = int(0.2 * SR)
-        s = (np.sin(2 * np.pi * 880 * np.arange(n) / SR) + 0.4 * np.sign(np.sin(2 * np.pi * 880 * np.arange(n) / SR)))
-        at(out, fade_edges(s, 8), t0, 0.6)
-    return out
-
-
-def quest_step():
-    out = mono_buf(0.5)
-    at(out, bellp(mtof(79), 0.3, 8), 0, 0.5)
-    at(out, bellp(mtof(84), 0.4, 6), 0.1, 0.5)
-    return out
-
-
-def story_sting():
-    out = mono_buf(1.4)
-    for t0, notes, d, g in [(0, [57, 64, 69], .25, .5), (0.3, [59, 66, 71], .25, .5), (0.6, [64, 71, 76], .8, .6)]:
-        for m in notes:
-            n = int((d + .2) * SR)
-            s = lowpass(osc(mtof(m), n, "brass", 16), 3500) * env(n, 0.015, 0.1, 0.7, 0.15)
-            at(out, s, t0, g)
-    at(out, sweep(90, 45, 0.3) * decay(0.3, 12), 0.6, 0.5)
-    return out
-
-
-def door():
-    out = mono_buf(0.9)
-    t = T(0.6)
-    f = 90 + 40 * np.sin(2 * np.pi * 3 * t) + 30 * t
-    creak = lowpass(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4, 1200) * np.sin(np.pi * t / t[-1]) ** 1.5
-    creak *= 0.6 + 0.4 * np.sin(2 * np.pi * 22 * t)
-    at(out, creak, 0, 0.7)
-    at(out, sweep(110, 45, 0.25) * decay(0.25, 18) + lowpass(nz(0.25, 66), 600) * decay(0.25, 30), 0.6, 1.0)
-    return out
-
-
-def noise_rock():
-    out = mono_buf(0.7)
-    for i, t0 in enumerate([0, 0.11, 0.2, 0.27, 0.36, 0.42]):
-        g = 1.0 / (1 + i * 0.35)
-        at(out, (highpass(nz(0.05, 70 + i), 800 + 250 * i) * decay(0.05, 60) + np.sin(2 * np.pi * (400 + 90 * (i % 3)) * T(0.05)) * decay(0.05, 70) * .5), t0, g)
-    return out
-
-
-def swing():
-    t = T(0.18)
-    x = lowpass(highpass(nz(0.18, 80), 500), 2600)
-    return x * np.sin(np.pi * (t / t[-1]) ** 0.6) ** 2
-
-
-def bow():
-    t = T(0.3)
-    string = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((196, 1), (394, .6), (791, .3))) * np.exp(-t * 24)
-    whiff = highpass(nz(0.3, 81), 1500) * np.sin(np.pi * np.minimum(1, t / 0.16)) ** 2 * 0.3
-    return string + whiff + highpass(nz(0.3, 82), 2500) * np.exp(-t * 120) * 0.5
-
-
-def enemy_swing():
-    t = T(0.22)
-    x = lowpass(highpass(nz(0.22, 83), 250), 1300)
-    return x * np.sin(np.pi * (t / t[-1]) ** 0.7) ** 2
-
-
-def enemy_shot():
-    t = T(0.22)
-    return sweep(700, 260, 0.22, "square", 0.6) * np.exp(-t * 20) * 0.5 + lowpass(nz(0.22, 84), 2500) * np.exp(-t * 26) * 0.6
-
-
-def boss_tell():
-    t = T(0.5)
-    growl = lowpass(sweep(110, 210, 0.5, "saw"), 1400) * (0.65 + 0.35 * np.sin(2 * np.pi * 27 * t))
-    return drive(growl, 1.8) * np.sin(np.pi * (t / t[-1]) ** 1.6) ** 0.8
-
-
-def gate():
-    out = mono_buf(0.9)
-    for i in range(7):
-        c = clank(90 + i, 520 + 60 * (i % 3))
-        at(out, c, i * 0.055, 0.3)
-    at(out, sweep(180, 60, 0.35) * decay(0.35, 12) + sweep(420, 260, 0.35) * decay(0.35, 18) * 0.6, 0.42, 1.0)
-    at(out, clank(97, 380), 0.42, 0.7)
-    return out
-
-
-def puzzle_step():
-    out = mono_buf(0.4)
-    at(out, sweep(300, 160, 0.12) * decay(0.12, 35) + highpass(nz(0.12, 85), 1500) * decay(0.12, 90) * 0.6, 0, 1.0)
-    at(out, bellp(mtof(76), 0.32, 9), 0.06, 0.4)
-    return out
-
-
-def puzzle_fail():
-    out = mono_buf(0.6)
-    for t0, m in ((0, 58), (0.18, 52)):
-        n = int(0.3 * SR)
-        at(out, lowpass(osc(mtof(m), n, "square", 12), 1600) * env(n, 0.005, 0.1, 0.6, 0.1), t0, 0.6)
-    return out
-
-
-def blast():
-    t = T(0.8)
-    boom = sweep(190, 38, 0.8, "sine", 0.5) * np.exp(-t * 6)
-    body = lowpass(nz(0.8, 86), 1400) * np.exp(-t * 8)
-    return drive(boom + body * 1.2 + highpass(nz(0.8, 87), 1500) * np.exp(-t * 30) * 0.6, 2.2)
 
 
 CUES = {
@@ -472,16 +577,20 @@ CUES = {
     "swing": swing, "bow": bow, "enemy_swing": enemy_swing, "enemy_shot": enemy_shot, "boss_tell": boss_tell, "gate": gate,
     "puzzle_step": puzzle_step, "puzzle_fail": puzzle_fail, "blast": blast,
 }
+# Cues heard over and over get this many takes (<cue>.wav, <cue>_2.wav, ...). SoundBank.CUES "takes" must match.
+TAKES = {"hit": 4, "hit_heavy": 3, "player_hurt": 3, "enemy_die": 3, "swing": 3, "enemy_swing": 3, "bow": 3, "enemy_shot": 3,
+         "cast": 3, "dodge": 2, "blast": 2, "alert": 2, "boss_tell": 3, "prop_break": 3, "pickup_gold": 3, "pickup_xp": 3}
+LEAN = .68
 QUIET = {"ui_move", "ui_confirm", "ui_back"}  # UI sounds sit at ~0.5, everything else at ~0.8
 
 
 def finish(x, peak):
-    x = np.asarray(x, dtype=float)
-    x = fade_edges(x, 3)
-    x = highpass(x, 25, 1)  # kill DC / sub rumble so there are no clicks
-    x = fade_edges(x, 4)
-    x = x * (peak / max(np.max(np.abs(x)), 1e-9))
-    return x
+    x = highpass(fade_edges(np.asarray(x, dtype=float), 1), 30, 1)  # kill DC / sub rumble so there are no clicks
+    # Lean off the lows: weight you feel on headphones must not use up the level that small speakers can play.
+    x = x - LEAN * lowpass(x, 170, 1)
+    k = int(len(x) * .15)
+    x[-k:] *= np.linspace(1, 0, k)
+    return fade_edges(x, 1) * (peak / max(np.max(np.abs(x)), 1e-9))
 
 
 def save(path, x):
@@ -501,8 +610,9 @@ if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     t0 = time.time()
     for n in names:
-        x = finish(CUES[n](), 0.5 if n in QUIET else 0.8)
-        p = os.path.join(OUT_DIR, n + ".wav")
-        save(p, x)
-        print(f"{n + '.wav':22s} {len(x) / SR:4.2f}s  {os.path.getsize(p) / 1024:5.0f} KB")
+        for v in range(TAKES.get(n, 1)):
+            x = finish(CUES[n](v) if n in TAKES else CUES[n](), 0.5 if n in QUIET else 0.8)
+            p = os.path.join(OUT_DIR, n + (f"_{v + 1}" if v else "") + ".wav")
+            save(p, x)
+            print(f"{os.path.basename(p):22s} {len(x) / SR:4.2f}s  {os.path.getsize(p) / 1024:5.0f} KB")
     print(f"done in {time.time() - t0:.0f}s")

@@ -959,6 +959,8 @@ Done. See the detailed plan above. Original scope:
   and thrown rocks are wired. Crossfades are equal power, a limiter sits on Master, and `SoundBank.MUSIC_DB` trims
   the tracks that came out loud. Still open, for Matt's ear: bass-heavy tracks, longer loops, own tracks for the camp
   and Vask's labs (they borrow the Grounds and the Cubicle Farm).
+- **Sound effects redone 2026-12-21** (Matt: "a little cartoony / cheesy"): all 47 cues are now built from noise, struck
+  materials and weight in a stone room instead of beeps, slides and jingles; the sixteen heard most have 2-4 takes.
 - **Started:** four art-direction options with concept mockups in [ART_DIRECTION.md](ART_DIRECTION.md).
   **Style locked**: A Prime-Time 16-bit base + B broadcast UI/lighting + D impact FX, with per-biome dials
   (accent ramps, ambient light, overlay strength, chyron, impact flavour, props).
