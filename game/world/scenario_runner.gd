@@ -1110,15 +1110,24 @@ func _campaign() -> void:
 	_expect(c != null and director != null and director.campaign == c, "--campaign starts the campaign")
 	if c == null or director == null or pc == null:
 		return
-	# The Prologue: Dr. Vask's Vat, then the service shaft up through the Sewers, then the camp. Each map's
-	# intro plays once.
+	# The Prologue: Dr. Vask's Vat, her old department, the service shaft up through the Sewers, the overflow
+	# drain, then the camp. Each map's intro plays once.
 	_expect(c.map_id == CampaignState.FIRST_MAP and c.map_id == &"vat_room", "a new campaign starts in Dr. Vask's Vat (%s)" % c.map_id)
 	_expect(c.flags.has("seen:vat_room"), "the Prologue's intro plays on arrival")
 	_expect(get_tree().get_nodes_in_group("enemies").is_empty(), "the Vat room is quiet")
 	await _take_exit(director, c)
-	_expect(c.map_id == &"service_shaft" and c.flags.has("seen:service_shaft"), "the Vat room leads into the service shaft (%s)" % c.map_id)
+	_expect(c.map_id == &"old_lab" and c.flags.has("seen:old_lab"), "the Vat room leads into the Continuity Department (%s)" % c.map_id)
+	var tapes := get_tree().get_nodes_in_group("campaign_recordings")
+	_expect(tapes.size() == CampaignState.map(&"old_lab").recordings.size(), "Vask's recordings are lying about (%d)" % tapes.size())
+	if not tapes.is_empty():
+		(tapes[0] as CampaignRecording).talk()
+		_expect((tapes[0] as CampaignRecording).talked, "a recording plays")
 	await _take_exit(game.get("director") as RunDirector, c)
-	_expect(c.map_id == &"camp" and c.flags.has("seen:camp"), "the shaft comes up at the camp (%s)" % c.map_id)
+	_expect(c.map_id == &"service_shaft" and c.flags.has("seen:service_shaft"), "her department leads into the service shaft (%s)" % c.map_id)
+	await _take_exit(game.get("director") as RunDirector, c)
+	_expect(c.map_id == &"overflow_drain" and c.flags.has("seen:overflow_drain"), "the shaft meets the overflow drain (%s)" % c.map_id)
+	await _take_exit(game.get("director") as RunDirector, c)
+	_expect(c.map_id == &"camp" and c.flags.has("seen:camp"), "the drain comes up at the camp (%s)" % c.map_id)
 	director = game.get("director") as RunDirector
 	pc = _player()
 	if director == null or pc == null:

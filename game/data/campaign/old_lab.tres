@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"old_lab"
+display_name = "The Continuity Department"
+biome = &"cubicle_farm"
+rows_file = "res://data/campaign/maps/old_lab.txt"
+depth = 1
+level_min = 1
+level_max = 1
+next_map = &"service_shaft"
+intro = [{"speaker": "The System AI", "text": "The Continuity Department. Doctor Vask ran it for the Board, which paid her to cure death and closed the place the week she managed it."}, {"speaker": "The System AI", "text": "The night temps were never told. They still clock in, and they take every visitor for an auditor. You will find they have feelings about auditors."}, {"speaker": "The System AI", "text": "Vask dictated her notes, and the machines still play. The service shaft is at the far end, past the floor polisher. Nobody told the polisher either."}]
+hazard_look = "polisher"
+recordings = Array[Dictionary]([{"label": "Continuity log, first entry", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "Continuity log, first entry. The Board would like its people back after accidents. I asked, all of them? They said, let's see the price first."}, {"speaker": "The System AI", "text": "She kept a log. The Board kept a ledger. Guess which one got read."}]}, {"label": "Subject One", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "Subject One drowned on Monday, woke on Tuesday and bit me. Subject One is a mouse. I have never been so pleased to be bitten."}, {"speaker": "The System AI", "text": "Subject One was later promoted. It has an office. It is the best-run office on the floor."}]}, {"label": "A note on accidents", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "I've now died in this room six times. The floor isn't malicious, it's punctual. Watch it once, then step when it's finished. I never do, but you should."}, {"speaker": "The System AI", "text": "Seven times. She couldn't log the last one until the Thursday."}]}, {"label": "The Board's reply", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "The Board has replied. One resurrection costs the same as hiring thirty strangers. They've underlined thirty. They might have underlined strangers."}, {"speaker": "The System AI", "text": "The vote took four minutes. Three of them were biscuits."}]}, {"label": "Last entry", "lines": [{"speaker": "Dr. Vask", "look": "scientist", "text": "They want the Engine scrapped and the drawings burned by Friday. The big Vat won't go through the door, so it stays. The rest fits in a handcart. North, I think. Trees don't hold meetings."}, {"speaker": "The System AI", "text": "The Board sent its retrieval agent after the handcart. Warden Ashby is thorough, armed and several weeks ahead of you. The shaft is that way."}]}])

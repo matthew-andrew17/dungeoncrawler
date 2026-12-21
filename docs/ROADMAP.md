@@ -1252,7 +1252,8 @@ Done. See the detailed plan above. Original scope:
   (ordered `sequence`, `timed` plates) with moving hazards, in five chapters across the three shows
   ([PLAYTEST_PLAN_2026-12-19.md](PLAYTEST_PLAN_2026-12-19.md)). ✅ 2026-12-20 (Matt's pick): moving hazards on
   ordinary floors of every set (`BiomeDefinition.hazard_look` / `hazards_per_floor`, from floor 2, one more from
-  floor 4); they hit enemies that chase you through them too.
+  floor 4); they hit enemies that chase you through them too. ✅ 2026-12-21 (Matt's pick): two more Prologue maps
+  before the camp (The Continuity Department, The Overflow Drain; [CAMPAIGN.md](CAMPAIGN.md) C5).
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.
 - Balance simulator tuned against target curves; difficulty "Network Mandates".

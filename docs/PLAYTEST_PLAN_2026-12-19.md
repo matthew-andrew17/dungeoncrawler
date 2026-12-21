@@ -76,6 +76,10 @@ cleared map stay replayable for farming (we'd say yes, with packs refilled)?
 
 ## Plan C: more first levels before the camp
 
+**Built 2026-12-21 (Matt: "more maps before camp").** Both maps below: `old_lab` between the Vat and the service shaft
+(five Vask recordings, a trap hall, a floor polisher) and `overflow_drain` between the shaft and the camp. In bot
+runs the first level-up lands in the lab and the party reaches the drain at level 3-4.
+
 **2026-12-20 (Matt's pick: more maps behind the gates):** built as Act 1's last two gate maps, `deep_wychwood` and
 `vask_lab` (CAMPAIGN.md C5); the camp now has four gates.
 

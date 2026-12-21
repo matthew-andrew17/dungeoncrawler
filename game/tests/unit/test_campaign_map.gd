@@ -18,6 +18,10 @@ func test_every_campaign_map_is_valid() -> void:
 				found += 1
 				assert_eq(m.validate(), PackedStringArray(), file)
 				assert_true(ResourceLoader.exists("res://data/biomes/%s.tres" % m.biome), "%s: its set exists" % file)
+				var set_def := load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition
+				for pack: Dictionary in m.to_plan().packs:
+					for e: Dictionary in pack.enemies:
+						assert_true(set_def.enemies.has(e.kind), "%s: its set has a %s" % [file, e.kind])
 	assert_true(found >= 1, "found campaign maps")
 
 
@@ -74,6 +78,59 @@ func test_legend_marks_become_plan_fields() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
+func test_recordings_tracks_and_bridges() -> void:
+	var m := CampaignMap.new()
+	m.id = &"tiny_river"
+	m.biome = &"sewers"
+	m.hazard_look = "barrel"
+	m.river_flow = Vector2i(1, 0)
+	m.recordings = [{"label": "Tape", "lines": [{"speaker": "Dr. Vask", "text": "Testing."}]}]
+	var path := "user://test_campaign_river.txt"
+	var good := PackedStringArray([
+		"##########################",
+		"#S....1.....#...........X#",
+		"#...........#............#",
+		"#....<....>.+............#",
+		"#...........#............#",
+		"####==################==##",
+		"#~~~==~~~~~~~~~~~~~~~~==~#",
+		"####==################==##",
+		"#..........d......<......#",
+		"#.......r................#",
+		"#.................>......#",
+		"#........................#",
+		"#........................#",
+		"##########################",
+	])
+	_write(path, good)
+	m.rows_file = path
+	assert_eq(m.validate(), PackedStringArray())
+	var plan := m.to_plan()
+	assert_eq(m.recording_cells(), [Vector2i(6, 1)] as Array[Vector2i])
+	assert_eq(plan.hazards.size(), 2)
+	assert_eq([plan.hazards[0].a, plan.hazards[0].b], [Vector2i(5, 3), Vector2i(10, 3)])
+	assert_eq([plan.hazards[1].a, plan.hazards[1].b], [Vector2i(18, 8), Vector2i(18, 10)], "a track can run down a column")
+	assert_eq(plan.bridges.size(), 2, "each patch of = is a bridge")
+	assert_eq(plan.bridges[0].across, Vector2i(0, 1), "walked across the flow")
+	assert_eq((plan.rivers[0].cells as Array).size(), 20, "the ~ cells are the river")
+	good[3] = "#....<....c>+............#"
+	_write(path, good)
+	assert_false(m.validate().is_empty(), "a crate on a track is caught")
+	good[3] = "#....<......+............#"
+	_write(path, good)
+	assert_false(m.validate().is_empty(), "so is a track with no end")
+	good[3] = "#...........+..........2.#"
+	_write(path, good)
+	assert_false(m.validate().is_empty(), "and a mark with no recording")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _write(path: String, rows: PackedStringArray) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("\n".join(rows))
+	f.close()
+
+
 func test_pods_are_checkpoints_and_move_the_start() -> void:
 	var m := _map()
 	var plan := m.to_plan()
@@ -89,7 +146,7 @@ func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 	assert_eq(CampaignState.FIRST_MAP, &"vat_room")
 	var route: Array[StringName] = []
 	var at := CampaignState.FIRST_MAP
-	for i in 3:
+	for i in 5:
 		var m := load("res://data/campaign/%s.tres" % at) as CampaignMap
 		assert_true(m != null, "%s exists" % at)
 		if m == null:
@@ -98,7 +155,7 @@ func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 		assert_false(m.intro.is_empty(), "%s says where you are on arrival" % at)
 		route.append(at)
 		at = m.next_map
-	assert_eq(route, [&"vat_room", &"service_shaft", &"camp"] as Array[StringName])
+	assert_eq(route, [&"vat_room", &"old_lab", &"service_shaft", &"overflow_drain", &"camp"] as Array[StringName])
 	var vat := (load("res://data/campaign/vat_room.tres") as CampaignMap).to_plan()
 	assert_eq(vat.enemy_count(), 0, "you wake somewhere quiet")
 	assert_true(vat.pods.size() >= 1, "the Vat is a Pod")

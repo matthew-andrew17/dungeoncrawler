@@ -7,7 +7,7 @@ extends SceneTree
 ## Commands:
 ##   setup            import the project (the first command after cloning, and after adding class_name scripts)
 ##   test             unit tests
-##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign
+##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign, prologue
 ##                    (default: all)
 ##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev, campaign (default: all)
 ##   ci               setup + test + every scenario + every smoke suite (GitHub CI runs the same, split into jobs)
@@ -55,6 +55,11 @@ const SMOKE_SUITES := {
 	# this suite's job; the campaign's real difficulty is tuned when its Act 1 maps exist.
 	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=test_grounds", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
+	# The campaign's Prologue as a player meets it: a new campaign from the Vat to the camp's doorstep
+	# (vat_room, old_lab, service_shaft, overflow_drain). --god: bots don't fetch their corpse, so one death
+	# would leave the exit shut (the maps were tuned without it: a level-1 bot usually arrives alive).
+	"prologue": [["--smoke-test", "--campaign", "--seed=7", "--floors=4", "--class=fighter", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=4"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
 ## bots never touch. Same format as SMOKE_SUITES.

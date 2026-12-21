@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"overflow_drain"
+display_name = "The Overflow Drain"
+biome = &"sewers"
+rows_file = "res://data/campaign/maps/overflow_drain.txt"
+depth = 2
+level_min = 2
+level_max = 3
+next_map = &"camp"
+intro = [{"speaker": "The System AI", "text": "The overflow drain. It was built to carry storm water out to the River Marrow. Lately it carries the River Marrow in. The Dungeon is thirsty. I'm told it's a phase."}, {"speaker": "The System AI", "text": "The far end comes up by the gatehouse on the old Hollowmere estate. Between here and there: three bridges, some rats, and a Shift Supervisor guarding a ladder nobody has asked to use."}]
+hazard_look = "barrel"
+river_flow = Vector2i(1, 0)
+npc = {"label": "Nell Cray, county drains", "outfit": "intern", "lines": [{"speaker": "Nell Cray", "look": "facilities", "text": "Nell Cray, county drains. I came down to find out where the river's going. It's going down. Rivers do that, but they usually come out again."}, {"speaker": "The System AI", "text": "There is no Nell Cray on my staff list. That makes her the only person down here by choice. I have started a file on it."}, {"speaker": "Nell Cray", "look": "facilities", "text": "The ladder's over the next bridge, with a supervisor sat in front of it. If you get up top, tell them the river's low and the fields are next."}]}
