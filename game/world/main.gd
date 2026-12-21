@@ -304,6 +304,10 @@ func _ready() -> void:
 			_place_gates(built)
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
+		if _cmap:
+			var spots := _cmap.recording_cells()
+			for i in spots.size():
+				world.add_child(CampaignRecording.new().setup(map.cell_to_world(spots[i]), _cmap.recordings[i]))
 		_place_vask_part(plan, run)
 		_place_secret(plan, run)
 		if run.checkpoint.spawn == "green_room":

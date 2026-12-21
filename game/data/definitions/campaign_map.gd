@@ -13,12 +13,19 @@ extends Resource
 ##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
-##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep); letters within
-##   PACK_REACH cells of each other form one pack.
+##   d desk   p plant   w water cooler   x copier (solid furniture, dressed by the set's `prop_skins`)
+##   1-9 a recording (`recordings`, in order: Interact to play it)
+##   < > the ends of a moving hazard's track: '>' right of its '<' on the row, or straight below it (`hazard_look`)
+##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
+##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
+##   have r rat, b fatberg, u unblocker); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
-const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep"}
-const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap"}
+const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
+	"r": &"rat", "b": &"fatberg", "u": &"unblocker"}
+const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap",
+	"d": &"desk", "p": &"plant", "w": &"cooler", "x": &"copier"}
+const RECORDING_MARKS := "123456789"
 ## Pack letters this close (Chebyshev) to each other are one pack.
 const PACK_REACH := 2
 ## The map is cut into CHUNK x CHUNK areas; each with enough floor is a "room" (packs, the minimap and the
@@ -26,7 +33,7 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCt?n*$G"
+const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -51,6 +58,13 @@ const MARKS := "SXB\"cCt?n*$G"
 ## [{speaker, text (<= 200 chars), look?}] that say where you are and why (playtest 2026-12-16: "why am I
 ## starting in the grounds? what's happening?").
 @export var intro: Array = []
+## Recordings left lying about, one per digit on the map ('1' plays the first): {label, lines} with the
+## same dialogue lines as `intro` (CampaignRecording). Optional listening; nothing waits on them.
+@export var recordings: Array[Dictionary] = []
+## What runs along the map's `<` `>` tracks (QuestLog.HAZARD_LOOKS).
+@export var hazard_look: String = ""
+## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
+@export var river_flow: Vector2i = Vector2i.ZERO
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -79,6 +93,9 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	plan.width = width
 	plan.height = src.size()
 	var fighters := {}
+	var decks := {}
+	var tracks: Array[Vector2i] = []
+	var water: Array[Vector2i] = []
 	var src_has_exit := false
 	for row in src:
 		src_has_exit = src_has_exit or row.contains("X")
@@ -113,12 +130,28 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 						src_has_exit = true
 				"$":
 					plan.terminal_cell = cell
+				"=":
+					decks[cell] = true
+				"<":
+					tracks.append(cell)
+				">":
+					# The latest open '<' on this row or column.
+					for i in range(tracks.size() - 1, -1, -1):
+						if tracks[i].y == y or tracks[i].x == x:
+							plan.hazards.append({"id": "", "a": tracks[i], "b": cell, "look": hazard_look,
+								"phase": float(absi(hash("%s:%s" % [id, cell])) % 100) / 100.0})
+							tracks.remove_at(i)
+							break
 				_:
 					if PROP_LEGEND.has(ch):
 						plan.props.append({"kind": PROP_LEGEND[ch], "cell": cell})
 					elif PACK_LEGEND.has(ch):
 						fighters[cell] = PACK_LEGEND[ch]
+					elif RECORDING_MARKS.contains(ch):
+						pass  # plain floor; recording_cells() finds it
 					elif PASS_THROUGH.contains(ch):
+						if ch == ArenaLayout.PIT:
+							water.append(cell)
 						out += ch
 						continue
 					else:
@@ -127,6 +160,10 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 			out += ArenaLayout.FLOOR
 		rows.append(out)
 	plan.rows = rows
+	if river_flow != Vector2i.ZERO:
+		if not water.is_empty():
+			plan.rivers.append({"cells": water, "flow": river_flow})
+		_group_bridges(plan, decks)
 	if spawn_at.x >= 0:
 		_move_start(plan, spawn_at)
 	_chunk_rooms(plan)
@@ -169,11 +206,61 @@ func validate() -> PackedStringArray:
 			errors.append("%s: an intro line needs a speaker and text" % id)
 		elif str(line.text).length() > 200:
 			errors.append("%s: intro line over 200 characters" % id)
+	if int(counts.get("=", 0)) > 0 and river_flow == Vector2i.ZERO:
+		errors.append("%s: bridges need a river_flow" % id)
+	for i in RECORDING_MARKS.length():
+		var want := 1 if i < recordings.size() else 0
+		if int(counts.get(RECORDING_MARKS[i], 0)) != want:
+			errors.append("%s: recording mark '%s' must appear %d time(s)" % [id, RECORDING_MARKS[i], want])
+	for r in recordings:
+		if str(r.get("label", "")) == "" or not r.get("lines") is Array or (r.lines as Array).is_empty():
+			errors.append("%s: a recording needs a label and lines" % id)
+			continue
+		for line: Variant in r.lines:
+			if not line is Dictionary or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "" or str(line.text).length() > 200:
+				errors.append("%s: recording '%s' has a bad line" % [id, r.label])
 	if not errors.is_empty():
 		return errors
-	for e in to_plan().validate():
+	var plan := to_plan()
+	errors.append_array(_validate_tracks(plan, int(counts.get("<", 0)), int(counts.get(">", 0))))
+	for e in plan.validate():
 		errors.append("%s: %s" % [id, e])
 	return errors
+
+
+## Every `<` pairs with a `>` on its row or column, over open floor, with a look for what runs there.
+func _validate_tracks(plan: FloorPlan, starts: int, ends: int) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if starts != plan.hazards.size() or ends != plan.hazards.size():
+		errors.append("%s: every '<' needs a '>' on its row or column" % id)
+	if starts > 0 and not QuestLog.HAZARD_LOOKS.has(hazard_look):
+		errors.append("%s: hazard_look must be one of %s" % [id, QuestLog.HAZARD_LOOKS])
+	var solid := {}
+	for p: Dictionary in plan.props:
+		solid[p.cell] = true
+	for c in plan.pods:
+		solid[c] = true
+	for h: Dictionary in plan.hazards:
+		var along := ((h.b as Vector2i) - (h.a as Vector2i)).sign()
+		for i in maxi((h.b as Vector2i).x - (h.a as Vector2i).x, (h.b as Vector2i).y - (h.a as Vector2i).y) + 1:
+			var c := (h.a as Vector2i) + along * i
+			if plan.rows[c.y][c.x] != ArenaLayout.FLOOR or solid.has(c):
+				errors.append("%s: a hazard track is blocked at %s" % [id, c])
+				break
+	return errors
+
+
+## Where each recording lies: cell i plays recordings[i].
+func recording_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	out.resize(recordings.size())
+	var src := source_rows()
+	for y in src.size():
+		for x in src[y].length():
+			var i := RECORDING_MARKS.find(src[y][x])
+			if i >= 0 and i < out.size():
+				out[i] = Vector2i(x, y)
+	return out
 
 
 ## The hub's gate cells, in reading order (gate i leads to gates[i]).
@@ -209,6 +296,26 @@ func _move_start(plan: FloorPlan, near: Vector2i) -> void:
 static func _set_char(plan: FloorPlan, cell: Vector2i, ch: String) -> void:
 	var row := plan.rows[cell.y]
 	plan.rows[cell.y] = row.substr(0, cell.x) + ch + row.substr(cell.x + 1)
+
+
+## Each connected patch of '=' is one bridge, walked across the river's flow.
+func _group_bridges(plan: FloorPlan, decks: Dictionary) -> void:
+	var across := Vector2i(0, 1) if river_flow.x != 0 else Vector2i(1, 0)
+	var left := decks.duplicate()
+	for first: Vector2i in decks:
+		if not left.has(first):
+			continue
+		var cells: Array[Vector2i] = []
+		var frontier: Array[Vector2i] = [first]
+		left.erase(first)
+		while not frontier.is_empty():
+			var c: Vector2i = frontier.pop_back()
+			cells.append(c)
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if left.has(c + d):
+					left.erase(c + d)
+					frontier.append(c + d)
+		plan.bridges.append({"cells": cells, "across": across})
 
 
 ## One room per CHUNK x CHUNK area with enough floor; the start's and the exit's areas are tagged.
