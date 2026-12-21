@@ -152,3 +152,21 @@ func test_every_set_gets_moving_hazards_from_floor_two() -> void:
 				assert_true(layout.is_walkable(h.a) and layout.is_walkable(h.b), "%s seed %d: track on floor" % [file, 40 + s])
 				assert_true(plan.room_at(h.a) != start_room, "%s seed %d: not in the start room" % [file, 40 + s])
 		assert_true(placed >= 4, "%s: hazards placed on most floors (%d in 6)" % [file, placed])
+
+
+func test_no_quest_step_hides_behind_the_boss_gates() -> void:
+	# The gates stay shut until the quest is done, so a step beyond them is a floor nobody can finish
+	# (Gravemark season 2 floor 5 dealt one in six of these until 2026-12-21; seed 2 was the first).
+	var org := GameContent.org(&"gravemark")
+	var story := StoryBook.load_for(org.id, 2)
+	for s in [2, 6, 11, 12]:
+		var gen := FloorGenerator.new(story.biome_for(org, 5), org)
+		gen.boss_floor = true
+		gen.with_guild = story.has_guild(org, 5)
+		gen.with_green_room = story.has_green_room(org, 5)
+		gen.quest_steps = story.steps(5)
+		var plan := gen.generate(5, s)
+		assert_eq(plan.validate(), PackedStringArray(), "seed %d" % s)
+		var reach := FloorPlan._reachable(plan.layout(), plan.start_cell, plan.arena_cells())
+		for st: Dictionary in story.steps(5):
+			assert_true(reach.has(plan.quest_cells[str(st.id)]), "seed %d: %s is on this side of the gates" % [s, st.id])

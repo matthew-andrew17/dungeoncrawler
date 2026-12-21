@@ -1264,6 +1264,8 @@ Done. See the detailed plan above. Original scope:
     maps play at their own `depth` (loot was stuck at depth 1 and finishers never unlocked); subclass promotions are
     offered from the Edge of Wychwood on; arriving at the camp no longer pays floor-clear XP; the Grounds have an intro;
     Vask's ticket points at Act 2 (follow the River Marrow towards Ashgate).
+  - *Softlock:* quest steps could be placed where the only way was through the quest-held boss gates (1 in 6 layouts of
+    Gravemark S2 floor 5). `FloorPlan.validate` now rejects those floors; bots route round shut gates.
   - *Small:* moving hazards are named in the death notice; stale tips, shop key names and unlock texts corrected.
 - Acts 2–4 biomes, special floors (Cooking Show, Dating Show, Game Show), side branches.
 - Full launch roster: 8 races, 10 classes, ~8 patrons, all 6 orgs, Celebrity uniques, sets.

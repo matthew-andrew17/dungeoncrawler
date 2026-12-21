@@ -6,10 +6,13 @@ extends RefCounted
 const ATTACK_RANGE := 24.0
 const DANGER_MARGIN := 10.0
 const REPATH_INTERVAL := 0.3
+const HELD_REACH_INTERVAL := 2.0
 
 var _path := PackedVector2Array()
 var _path_index := 0
 var _repath := 0.0
+var _held_reach := {}
+var _held_reach_left := 0.0
 var _respawn_toggle := false
 var _interact_toggle := false
 var _potion_toggle := false
@@ -279,7 +282,7 @@ func _move_toward(player: PlayerCharacter, goal: Vector2, delta: float) -> Vecto
 		return (goal - player.global_position).normalized()
 	_repath -= delta
 	if _repath <= 0.0 or _path_index >= _path.size():
-		_path = map.find_path(player.global_position, goal)
+		_path = map.find_path(player.global_position, goal, true, BossArena.held_gates(player.get_tree()))
 		_path_index = 1
 		_repath = REPATH_INTERVAL
 	while _path_index < _path.size() and player.global_position.distance_to(_path[_path_index]) < 6.0:
@@ -305,7 +308,25 @@ func _nearest_item(player: PlayerCharacter) -> Pickup:
 	return best
 
 
+## Cells walkable from here while a quest holds the boss gates shut (empty when they aren't): enemies
+## beyond them can wait. Refreshed now and then, since quests open locked rooms.
+func _reach_before_boss(player: PlayerCharacter) -> Dictionary:
+	var gates := BossArena.held_gates(player.get_tree())
+	var map := player.get_tree().get_first_node_in_group("arena_map") as ArenaMap
+	if gates.is_empty() or map == null:
+		_held_reach = {}
+		_held_reach_left = 0.0
+		return _held_reach
+	_held_reach_left -= player.get_physics_process_delta_time()
+	if _held_reach_left <= 0.0:
+		_held_reach_left = HELD_REACH_INTERVAL
+		_held_reach = map.layout.reachable_from(map.layout.nearest_walkable(map.world_to_cell(player.global_position)), gates)
+	return _held_reach
+
+
 func _nearest_enemy(player: PlayerCharacter) -> EnemyBase:
+	var reach := _reach_before_boss(player)
+	var map := player.get_tree().get_first_node_in_group("arena_map") as ArenaMap
 	var best: EnemyBase = null
 	var best_d := INF
 	for node in player.get_tree().get_nodes_in_group("enemies"):
@@ -314,6 +335,8 @@ func _nearest_enemy(player: PlayerCharacter) -> EnemyBase:
 			continue
 		# Behind boss gates the floor's quest still holds: unreachable until the quest is done.
 		if BossArena.held_shut(player.get_tree(), e.global_position):
+			continue
+		if not reach.is_empty() and not reach.has(map.layout.nearest_walkable(map.world_to_cell(e.global_position))):
 			continue
 		var d := player.global_position.distance_squared_to(e.global_position)
 		if d < best_d:

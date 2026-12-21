@@ -168,8 +168,12 @@ func set_cell_blocked(cell: Vector2i, blocked: bool) -> void:
 
 ## Enemies pass through_doors = false: Green Room doors are a barrier to them, so their paths go
 ## around (door cells are made solid just for this query).
-func find_path(from: Vector2, to: Vector2, through_doors: bool = true) -> PackedVector2Array:
-	var doors := layout.door_cells if not through_doors else ([] as Array[Vector2i])
+## `avoid`: more cells to treat as solid for this query (the gates of a boss arena held shut).
+func find_path(from: Vector2, to: Vector2, through_doors: bool = true, avoid: Array[Vector2i] = []) -> PackedVector2Array:
+	var doors := layout.door_cells.duplicate() if not through_doors else ([] as Array[Vector2i])
+	for cell in avoid:
+		if layout.is_walkable(cell):
+			doors.append(cell)
 	for cell in doors:
 		layout.astar.set_point_solid(cell, true)
 	var points := PackedVector2Array()

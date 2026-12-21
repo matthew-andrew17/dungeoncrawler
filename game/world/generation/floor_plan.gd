@@ -175,6 +175,14 @@ func validate() -> PackedStringArray:
 		if not blocked.has(cell) and not reach.has(cell):
 			errors.append("cell %s sealed off by props" % cell)
 			break
+	if not quest_cells.is_empty() and boss_arena.has_area():
+		# The boss gates stay shut until the quest is done (BossArena), so no step may lie beyond them.
+		var shut := blocked.duplicate()
+		shut.merge(arena_cells())
+		var before_boss := _reachable(lay, start_cell, shut)
+		for id: String in quest_cells:
+			if not before_boss.has(quest_cells[id]):
+				errors.append("quest step %s at %s can only be reached through the boss gates" % [id, quest_cells[id]])
 	for c in cover:
 		if not lay.is_walkable(c) or lay.is_door(c):
 			errors.append("tall grass at %s is not open floor" % c)
@@ -246,6 +254,18 @@ func validate() -> PackedStringArray:
 	if not boss_gates.is_empty() and boss_arena.has_point(start_cell):
 		errors.append("start %s inside the boss arena" % start_cell)
 	return errors
+
+
+## The boss arena's cells and its gates' (cell -> true).
+func arena_cells() -> Dictionary:
+	var out := {}
+	for y in range(boss_arena.position.y, boss_arena.end.y):
+		for x in range(boss_arena.position.x, boss_arena.end.x):
+			out[Vector2i(x, y)] = true
+	for run in boss_gates:
+		for c: Vector2i in run:
+			out[c] = true
+	return out
 
 
 static func _reachable(lay: ArenaLayout, start: Vector2i, blocked: Dictionary) -> Dictionary:
