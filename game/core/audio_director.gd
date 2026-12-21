@@ -24,7 +24,9 @@ var _boss_phase2 := false
 var _fight := 0.0
 var _fight_target := 0.0
 var _poll := 0.0
-var _fading: AudioStreamPlayer = null
+## Each music player's running fade, so a new one replaces it (an old fade-out must never stop a track
+## that has started again on the same player).
+var _fades: Dictionary = {}
 
 var _streams: Dictionary = {}
 var _voices: Dictionary = {}
@@ -48,15 +50,24 @@ func _ready() -> void:
 
 ## The music for a floor: its set's track, and the boss track a sealed arena switches to.
 func play_floor(set_track: StringName, boss_track: StringName = &"") -> void:
-	_boss = false
-	_boss_phase2 = false
 	_set_track = set_track
 	_boss_track = boss_track if SoundBank.has_music(boss_track) else SoundBank.DEFAULT_BOSS
 	play_music(set_track)
 
 
-## Crossfades to a track (SoundBank.music_path); the same track keeps playing where it is.
+## Leaves any boss fight behind and crossfades to a track (SoundBank.music_path); the same track keeps
+## playing where it is.
 func play_music(track: StringName) -> void:
+	_boss = false
+	_boss_phase2 = false
+	_switch_to(track)
+
+
+func current_track() -> StringName:
+	return _track
+
+
+func _switch_to(track: StringName) -> void:
 	if track == _track and _players[_active].playing:
 		return
 	if not SoundBank.has_music(track):
@@ -76,16 +87,16 @@ func play_music(track: StringName) -> void:
 	p.stream = sync
 	p.volume_db = SILENT_DB
 	p.play()
-	_tween_volume(p, 0.0, FADE_TIME)
+	_fade(p, SoundBank.music_db(track), FADE_TIME)
 	if old.playing:
-		_tween_volume(old, SILENT_DB, FADE_TIME).finished.connect(old.stop)
+		_fade_out(old, FADE_TIME)
 
 
 func stop_music(fade: float = FADE_TIME) -> void:
 	_track = &""
 	for p: AudioStreamPlayer in _players:
 		if p.playing:
-			_tween_volume(p, SILENT_DB, fade).finished.connect(p.stop)
+			_fade_out(p, fade)
 
 
 ## Plays a cue (SoundBank.CUES). With a position it's heard from there (quieter far off screen).
@@ -175,10 +186,22 @@ func _voice(cue: StringName, voices: int, positional: bool) -> Node:
 	return oldest
 
 
-func _tween_volume(p: AudioStreamPlayer, db: float, time: float) -> Tween:
+## Fades in amplitude along a quarter sine, so a crossfade keeps its loudness (fading in decibels left
+## a hole in the middle).
+func _fade(p: AudioStreamPlayer, db: float, time: float) -> Tween:
+	var old := _fades.get(p) as Tween
+	if old:
+		old.kill()
 	var t := create_tween()
-	t.tween_property(p, "volume_db", db, time)
+	var rising := db > SILENT_DB
+	t.tween_property(p, "volume_linear", db_to_linear(db) if rising else 0.0, time) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if rising else Tween.EASE_IN)
+	_fades[p] = t
 	return t
+
+
+func _fade_out(p: AudioStreamPlayer, time: float) -> void:
+	_fade(p, SILENT_DB, time).finished.connect(p.stop)
 
 
 func _connect_events() -> void:
@@ -188,7 +211,11 @@ func _connect_events() -> void:
 	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: sfx(&"revive"))
 	EventBus.player_respawned.connect(func(_p: Node) -> void: sfx(&"revive"))
 	EventBus.player_dodged.connect(func(_p: Node) -> void: sfx(&"dodge"))
-	EventBus.skill_cast.connect(func(_p: Node, _id: StringName) -> void: sfx(&"cast"))
+	EventBus.skill_cast.connect(func(_p: Node, id: StringName) -> void: sfx(SoundBank.skill_cue(GameContent.skill(id))))
+	EventBus.basic_attack_used.connect(func(_p: Node, kind: StringName) -> void: sfx(SoundBank.ATTACK_CUES.get(kind, &"swing")))
+	EventBus.enemy_winding_up.connect(_on_enemy_winding_up)
+	EventBus.enemy_attacked.connect(_on_enemy_attacked)
+	EventBus.prop_sounded.connect(func(cue: StringName, at: Vector2) -> void: sfx(cue, at))
 	EventBus.pickup_collected.connect(_on_pickup)
 	EventBus.potion_used.connect(func(_p: Node) -> void: sfx(&"potion"))
 	EventBus.player_leveled.connect(func(_p: Node, _l: int) -> void: sfx(&"level_up"))
@@ -198,6 +225,7 @@ func _connect_events() -> void:
 	EventBus.enemy_alerted.connect(func(e: Node, _t: Node) -> void: sfx(&"alert", (e as Node2D).global_position if e is Node2D else null))
 	EventBus.boss_arena_sealed.connect(_on_boss_sealed)
 	EventBus.boss_arena_opened.connect(_on_boss_opened)
+	EventBus.boss_arena_reset.connect(_on_boss_opened)
 	EventBus.boss_phase_changed.connect(_on_boss_phase)
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.loot_box_awarded.connect(func(_p: Node, _t: int, _r: String) -> void: sfx(&"loot_box"))
@@ -248,11 +276,23 @@ func _on_hype(player: Node, tier: int) -> void:
 		sfx(&"hype_up")
 
 
-func _on_boss_sealed(_boss_node: Node) -> void:
+## The boss is the only enemy whose wind-up sounds: its hits are the ones worth stepping out of.
+func _on_enemy_winding_up(e: Node) -> void:
+	if e is Boss:
+		sfx(&"boss_tell", (e as Boss).global_position)
+
+
+func _on_enemy_attacked(e: Node) -> void:
+	if e is Node2D:
+		sfx(&"enemy_shot" if e is Spitter else &"enemy_swing", (e as Node2D).global_position)
+
+
+func _on_boss_sealed(boss: Node) -> void:
 	sfx(&"boss_intro")
 	_boss = true
-	_boss_phase2 = false
-	play_music(_boss_track)
+	# A second attempt can start with the boss already in phase 2.
+	_boss_phase2 = boss is Boss and (boss as Boss).phase >= 2
+	_switch_to(_boss_track)
 
 
 func _on_boss_phase(_boss_node: Node, phase: int) -> void:
@@ -263,13 +303,13 @@ func _on_boss_phase(_boss_node: Node, phase: int) -> void:
 
 func _on_boss_opened(_boss_node: Node) -> void:
 	if _boss:
-		_boss = false
-		_boss_phase2 = false
 		play_music(_set_track)
 
 
 func _on_run_ended(victory: bool) -> void:
 	sfx(&"victory" if victory else &"defeat")
+	_boss = false
+	_boss_phase2 = false
 	stop_music(0.6)
 
 

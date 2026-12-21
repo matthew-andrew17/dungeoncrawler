@@ -63,6 +63,11 @@ def decay(sec, k):
     return np.exp(-T(sec) * k)
 
 
+def drive(x, amount):
+    """Soft clipping: louder for its peak, with overtones."""
+    return np.tanh(x / max(np.max(np.abs(x)), 1e-9) * amount)
+
+
 def bellp(f, sec, k=6):
     t = T(sec)
     return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * (k + 3 * i)) for i, (r, a) in enumerate([(1, 1), (2.01, .4), (3.02, .2)]))
@@ -73,7 +78,8 @@ def hit():
     t = T(0.16)
     body = sweep(260, 90, 0.16) * np.exp(-t * 28)
     snap = highpass(nz(0.16, 2), 1800) * np.exp(-t * 60)
-    return body + 0.7 * snap
+    knock = sweep(620, 300, 0.16) * np.exp(-t * 35)  # carries on small speakers
+    return drive(body + 0.6 * knock + 0.7 * snap, 2.5)
 
 
 def hit_heavy():
@@ -81,14 +87,16 @@ def hit_heavy():
     body = sweep(180, 45, 0.4) * np.exp(-t * 11)
     crack = highpass(nz(0.4, 3), 1200) * np.exp(-t * 28)
     ring = np.sin(2 * np.pi * 600 * t) * np.exp(-t * 30) * 0.3
-    return body * 1.1 + crack * 0.8 + ring
+    knock = sweep(480, 190, 0.4) * np.exp(-t * 16)
+    return drive(body * 1.1 + knock * 0.7 + crack * 0.8 + ring, 2.5)
 
 
 def player_hurt():
     t = T(0.35)
     thud = sweep(150, 55, 0.35) * np.exp(-t * 14)
     buzz = lowpass(sweep(190, 120, 0.35, "square"), 900) * np.exp(-t * 9) * np.minimum(1, t / 0.01) * 0.5
-    return thud + buzz + lowpass(nz(0.35, 4), 700) * np.exp(-t * 30) * 0.5
+    grunt = lowpass(sweep(420, 230, 0.35, "saw"), 1500) * np.exp(-t * 11) * 0.5  # carries on small speakers
+    return drive(thud + buzz + grunt + lowpass(nz(0.35, 4), 700) * np.exp(-t * 30) * 0.5, 1.8)
 
 
 def enemy_die():
@@ -211,7 +219,7 @@ def boss_intro():
     out = brass + hit_ * 1.2
     for dt in (0, 0.5):
         at(out, kick(0.4, 1.5), dt, 0.7)
-    return out
+    return drive(out, 3.0)  # the overtones carry it on small speakers
 
 
 def boss_phase():
@@ -390,6 +398,68 @@ def noise_rock():
     return out
 
 
+def swing():
+    t = T(0.18)
+    x = lowpass(highpass(nz(0.18, 80), 500), 2600)
+    return x * np.sin(np.pi * (t / t[-1]) ** 0.6) ** 2
+
+
+def bow():
+    t = T(0.3)
+    string = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((196, 1), (394, .6), (791, .3))) * np.exp(-t * 24)
+    whiff = highpass(nz(0.3, 81), 1500) * np.sin(np.pi * np.minimum(1, t / 0.16)) ** 2 * 0.3
+    return string + whiff + highpass(nz(0.3, 82), 2500) * np.exp(-t * 120) * 0.5
+
+
+def enemy_swing():
+    t = T(0.22)
+    x = lowpass(highpass(nz(0.22, 83), 250), 1300)
+    return x * np.sin(np.pi * (t / t[-1]) ** 0.7) ** 2
+
+
+def enemy_shot():
+    t = T(0.22)
+    return sweep(700, 260, 0.22, "square", 0.6) * np.exp(-t * 20) * 0.5 + lowpass(nz(0.22, 84), 2500) * np.exp(-t * 26) * 0.6
+
+
+def boss_tell():
+    t = T(0.5)
+    growl = lowpass(sweep(110, 210, 0.5, "saw"), 1400) * (0.65 + 0.35 * np.sin(2 * np.pi * 27 * t))
+    return drive(growl, 1.8) * np.sin(np.pi * (t / t[-1]) ** 1.6) ** 0.8
+
+
+def gate():
+    out = mono_buf(0.9)
+    for i in range(7):
+        c = clank(90 + i, 520 + 60 * (i % 3))
+        at(out, c, i * 0.055, 0.3)
+    at(out, sweep(180, 60, 0.35) * decay(0.35, 12) + sweep(420, 260, 0.35) * decay(0.35, 18) * 0.6, 0.42, 1.0)
+    at(out, clank(97, 380), 0.42, 0.7)
+    return out
+
+
+def puzzle_step():
+    out = mono_buf(0.4)
+    at(out, sweep(300, 160, 0.12) * decay(0.12, 35) + highpass(nz(0.12, 85), 1500) * decay(0.12, 90) * 0.6, 0, 1.0)
+    at(out, bellp(mtof(76), 0.32, 9), 0.06, 0.4)
+    return out
+
+
+def puzzle_fail():
+    out = mono_buf(0.6)
+    for t0, m in ((0, 58), (0.18, 52)):
+        n = int(0.3 * SR)
+        at(out, lowpass(osc(mtof(m), n, "square", 12), 1600) * env(n, 0.005, 0.1, 0.6, 0.1), t0, 0.6)
+    return out
+
+
+def blast():
+    t = T(0.8)
+    boom = sweep(190, 38, 0.8, "sine", 0.5) * np.exp(-t * 6)
+    body = lowpass(nz(0.8, 86), 1400) * np.exp(-t * 8)
+    return drive(boom + body * 1.2 + highpass(nz(0.8, 87), 1500) * np.exp(-t * 30) * 0.6, 2.2)
+
+
 CUES = {
     "hit": hit, "hit_heavy": hit_heavy, "player_hurt": player_hurt, "enemy_die": enemy_die, "player_down": player_down,
     "revive": revive, "dodge": dodge, "cast": cast, "pickup_gold": pickup_gold, "pickup_health": pickup_health,
@@ -399,6 +469,8 @@ CUES = {
     "achievement": achievement, "secret": secret, "item_found": item_found, "buy": buy, "ui_move": ui_move,
     "ui_confirm": ui_confirm, "ui_back": ui_back, "strike_warning": strike_warning, "quest_step": quest_step,
     "story_sting": story_sting, "door": door, "noise": noise_rock,
+    "swing": swing, "bow": bow, "enemy_swing": enemy_swing, "enemy_shot": enemy_shot, "boss_tell": boss_tell, "gate": gate,
+    "puzzle_step": puzzle_step, "puzzle_fail": puzzle_fail, "blast": blast,
 }
 QUIET = {"ui_move", "ui_confirm", "ui_back"}  # UI sounds sit at ~0.5, everything else at ~0.8
 

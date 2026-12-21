@@ -100,6 +100,7 @@ func set_closed(value: bool) -> void:
 	closed = value
 	_body.collision_layer = (Layers.WORLD | Layers.DOORS) if closed else 0
 	set_physics_process(true)
+	EventBus.prop_sounded.emit(&"gate", global_position)
 
 
 func _physics_process(delta: float) -> void:

@@ -67,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	if p == null:
 		return
 	if index == 0 and p.tick(delta) == QuestPuzzle.Result.RESET:
+		EventBus.prop_sounded.emit(&"puzzle_fail", global_position)
 		_nag(str(step.get("fail", "Too slow. The plates have reset. They are very patient. You are being timed.")))
 		_point_bots()
 	var near := _player_near(LABEL_RADIUS)
@@ -108,9 +109,11 @@ func press(by: Node) -> bool:
 			_point_bots()
 			return tracker.complete(step_id, by)
 		QuestPuzzle.Result.RESET:
+			EventBus.prop_sounded.emit(&"puzzle_fail", global_position)
 			_last_nag = -100.0
 			_nag(str(step.get("fail", "Wrong order. Everything resets. The mechanism thanks you for your interest.")))
 		QuestPuzzle.Result.PROGRESS:
+			EventBus.prop_sounded.emit(&"puzzle_step", global_position)
 			EventBus.announcer_line.emit("%s: done. %d of %d." % [part_name, p.lit.size(), p.count])
 	_point_bots()
 	return false

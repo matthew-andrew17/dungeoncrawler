@@ -65,6 +65,7 @@ func _physics_process(delta: float) -> void:
 		_close_timer = CLOSE_DELAY
 		if not is_open:
 			_apply(true)
+			EventBus.prop_sounded.emit(&"door", global_position)
 	elif is_open:
 		_close_timer -= delta
 		if _close_timer <= 0.0:
