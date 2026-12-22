@@ -450,6 +450,8 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 	if _options.has("promote"):
 		if player.build.promote(StringName(str(_options.promote))):
 			player.refresh_build()
+	if _options.has("level"):
+		player.gain_xp(player.experience.curve.total_for(int(_options.level)) - player.experience.total)
 	if _options.has("ranks"):
 		DevTools.grant_ranks(player, int(_options.ranks))
 	if _options.has("unique"):

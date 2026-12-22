@@ -1530,8 +1530,9 @@ func _campaign() -> void:
 	var gates := {}
 	for n in get_tree().get_nodes_in_group("campaign_gates"):
 		gates[(n as CampaignGate).target.id] = n
-	_expect(gates.size() == 4 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
-	_expect(c.open_gates.size() == 1 and c.is_gate_open(&"test_grounds"), "only the first gate starts open (%s)" % [c.open_gates])
+	_expect(gates.size() == 5 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
+	var open_here := gates.keys().filter(func(g: StringName) -> bool: return c.is_gate_open(g))
+	_expect(open_here == [&"test_grounds"], "only the first gate starts open (%s)" % [open_here])
 	if gates.has(&"wychwood_edge"):
 		(gates[&"wychwood_edge"] as CampaignGate).use(pc)
 		await _frames(5)
@@ -1589,7 +1590,57 @@ func _campaign() -> void:
 		_expect(c.map_id == town, "a death in Wychwood wakes the party at the camp (%s)" % c.map_id)
 		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
 			"the corpse stays in Wychwood for a corpse run")
+	await _campaign_act_two(c)
 	CampaignState.current = null
+
+
+## Act 2: the lab's exit opens the road to Lowfield, a hub of its own; its maps come home to it, and so do the dead.
+func _campaign_act_two(c: CampaignState) -> void:
+	c.clear_map(&"vask_lab")
+	c.corpses.clear()
+	var old := get_tree().current_scene
+	game.call("campaign_travel", CampaignState.HUB)
+	await _wait_scene(old)
+	await _use_gate(&"lowfield", c)
+	_expect(c.map_id == &"lowfield", "the camp's new gate leads to Lowfield (%s)" % c.map_id)
+	var gates := {}
+	for n in get_tree().get_nodes_in_group("campaign_gates"):
+		gates[(n as CampaignGate).target.id] = n
+	_expect(gates.size() == 5 and c.is_gate_open(&"thresh_farm") and c.is_gate_open(&"camp") and not c.is_gate_open(&"mill_hill"),
+		"the village has its own gates: the farm, the way back, and three to earn")
+	var people := get_tree().get_nodes_in_group("story_npcs")
+	_expect(people.size() == 3, "Mabel, Nell and Cobb are in; Duchess isn't back yet (%d)" % people.size())
+	for n in people:
+		(n as StoryNpc).talk()
+	await _frames(2)
+	_expect(CampaignQuests.state(c, "mole_control") == "active" and CampaignQuests.state(c, "water_sample") == "active", "two people, two tickets")
+	await _use_gate(&"thresh_farm", c)
+	var director := game.get("director") as RunDirector
+	_expect(c.map_id == &"thresh_farm" and get_tree().get_first_node_in_group("stairs") != null, "through to the farm (%s)" % c.map_id)
+	await _take_exit(director, c)
+	_expect(c.map_id == &"lowfield" and c.is_gate_open(&"mill_hill"), "which leads home to the village and opens Mill Hill (%s)" % c.map_id)
+	await _use_gate(&"mill_hill", c)
+	_expect(not get_tree().current_scene.find_children("*", "Landmark", true, false).is_empty(), "the windmill stands on Mill Hill")
+	var boss: Boss = null
+	for n in get_tree().get_nodes_in_group("enemies"):
+		if n is Boss:
+			boss = n
+	_expect(boss != null and boss.definition.id == &"threshing_engine", "with the Threshing Engine behind it")
+	var pc := _player()
+	old = get_tree().current_scene
+	pc.health.invulnerable = false
+	pc.health.shielded = false
+	pc.health.set_current(0)
+	pc.health.died.emit()
+	await _frames(2)
+	pc.respawn()
+	await _wait_scene(old)
+	_expect(c.map_id == &"lowfield", "a death in Act 2 wakes the party in the village (%s)" % c.map_id)
+	c.flags["cleared:floor_31"] = true
+	old = get_tree().current_scene
+	game.call("campaign_travel", &"lowfield")
+	await _wait_scene(old)
+	_expect(get_tree().get_nodes_in_group("story_npcs").size() == 4, "Duchess is home")
 
 
 func _close_pickers() -> void:
