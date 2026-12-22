@@ -170,7 +170,8 @@ func _process_fire(delta: float) -> void:
 	if heat <= 0.0:
 		return
 	# Flames per second for each circle, by its area; embers and smoke now and then.
-	_emit_debt += delta * clampf(radius * 2.4, 16.0, 60.0) * heat * offsets.size()
+	# A line of fire burns thinner per circle: each wall was keeping over a hundred flames alive.
+	_emit_debt += delta * clampf(radius * 2.4, 16.0, 60.0) * heat * (1.0 + LINE_FLAMES * (offsets.size() - 1))
 	while _emit_debt >= 1.0:
 		_emit_debt -= 1.0
 		var o := offsets[_fx_rng.randi() % offsets.size()]
@@ -201,8 +202,12 @@ func _physics_process(delta: float) -> void:
 			_hitbox.activate(spec)
 	if fiery:
 		_process_fire(delta)
-		_glow.queue_redraw()
-		_tongues.queue_redraw()
+		# Flames flicker at 30 a second, and the char under them only changes as it fades.
+		if (Engine.get_physics_frames() + _phase) % FIRE_REDRAW_EVERY == 0:
+			_glow.queue_redraw()
+			_tongues.queue_redraw()
+		if _t < duration - SCORCH_FADE:
+			return
 	else:
 		_process_pool(delta)
 		# A settled pool only wobbles and bubbles: 20 redraws a second is plenty, and a crowd of puddle
@@ -303,7 +308,7 @@ func _draw_look() -> void:
 
 ## The charred patch under the fire: a ragged dark ellipse that stays a moment after the flames.
 func _draw_scorch() -> void:
-	var fade := clampf((duration - _t) / 0.6, 0.0, 1.0)
+	var fade := clampf((duration - _t) / SCORCH_FADE, 0.0, 1.0)
 	for o in offsets:
 		draw_set_transform(o, 0.0, Vector2(1.0, SQUASH))
 		var ragged := PackedVector2Array()
@@ -365,6 +370,11 @@ const POOL_WOBBLE_PERIOD := 2.85
 ## (staggered by _phase).
 const SPLAT_TIME := 0.3
 const POOL_REDRAW_EVERY := 3
+const FIRE_REDRAW_EVERY := 2
+## Flames for each circle of a line after the first, as a share of a single fire's.
+const LINE_FLAMES := 0.5
+## The char under a fire fades over its last moments.
+const SCORCH_FADE := 0.6
 var _phase := 0
 var _variants := PackedInt32Array()
 ## Seconds the splat takes to spread to full size, and the share of the duration spent drying up.
