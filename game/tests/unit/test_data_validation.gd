@@ -59,16 +59,16 @@ func test_all_unlock_data_is_valid_and_targets_real_content() -> void:
 
 
 func test_bosses_only_pick_their_own_moves() -> void:
-	var curator: EnemyDefinition = load("res://data/enemies/ossuary_curator.tres")
+	var manager: EnemyDefinition = load("res://data/enemies/regional_manager.tres")
 	var boss := Boss.new()
-	boss.definition = curator
+	boss.definition = manager
 	assert_eq(boss.move_candidates(20.0, true), [Boss.Move.SLAM] as Array[Boss.Move], "close: slam only (no cleave)")
 	assert_eq(boss.move_candidates(150.0, true), [Boss.Move.CHARGE, Boss.Move.LINE] as Array[Boss.Move], "ranged: no barrage")
 	assert_eq(boss.move_candidates(150.0, false), [] as Array[Boss.Move], "ranged moves need sight")
 	for id: StringName in Boss.SHOUTS:
 		var def: EnemyDefinition = load("res://data/enemies/%s.tres" % id)
 		for move: StringName in Boss.SHOUTS[id]:
-			assert_true(def.boss_moves.has(move), "%s shouts for a move it knows: %s" % [id, move])
+			assert_true(move == &"signature" or def.boss_moves.has(move), "%s shouts for a move it knows: %s" % [id, move])
 	boss.free()
 
 

@@ -80,6 +80,9 @@ const SCENARIO_SUITES := {
 	"lot": [["--scenario=lot"], 300.0, "\\[scenario\\] lot result=pass"],
 	# Options > Game: Dev tools, Reset career (in memory), launcher -> floor 3 -> Dev Tools page -> floor 4.
 	"dev": [["--scenario=dev"], 300.0, "\\[scenario\\] dev result=pass"],
+	# Every boss's signature (BossSignature), short and whole, in a real locked arena: it runs and cleans up,
+	# it catches a contestant who stands still, and one who reads the floor gets through.
+	"bosses": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=bosses"], 300.0, "\\[scenario\\] bosses result=pass"],
 	"campaign": [["--scenario=campaign", "--campaign", "--seed=5"], 300.0, "\\[scenario\\] campaign result=pass"],
 }
 

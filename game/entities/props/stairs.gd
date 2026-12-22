@@ -86,6 +86,11 @@ func is_locked() -> bool:
 	return is_instance_valid(locked_by) and locked_by.has_method("is_alive") and locked_by.is_alive()
 
 
+func locked_by_name() -> String:
+	var boss := locked_by as EnemyBase
+	return boss.definition.display_name.to_upper() if boss and boss.definition else "THE BOSS"
+
+
 func _try_use(alive: Array[Node2D]) -> void:
 	if used:
 		return
@@ -192,7 +197,7 @@ func _draw() -> void:
 		_paint_up(self)
 	draw_polyline(outer + PackedVector2Array([outer[0]]), Color(col, pulse), 1.0)
 	if locked:
-		_prompt.text = "SEALED: DEFEAT THE MANAGEMENT"
+		_prompt.text = "SEALED: DEFEAT %s" % locked_by_name()
 	elif final:
 		_prompt.text = "[%s] FINALE EXIT" % Keybinds.short_label(&"interact") if _someone_on else "EXIT (SEASON FINALE)"
 	elif _someone_on and not final and level_up_owed():

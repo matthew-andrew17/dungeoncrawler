@@ -38,6 +38,21 @@ const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"
 ## Boss moves: slam (ring), charge (lane), cleave (arc), barrage (a scatter of lobs), line (a marching
 ## row of blasts towards you).
 const BOSS_MOVES: Array[StringName] = [&"slam", &"charge", &"cleave", &"barrage", &"line"]
+## Each boss's own multi-stage attack (BossSignature.KINDS) and how the bestiary puts it. One boss each:
+## test_boss_signatures fails when two share one.
+const SIGNATURES := {
+	&"all_hands": "Calls an all-hands meeting: rings of memos, then the interns.",
+	&"pie_chart": "Presents a slide deck on the floor: every other slice of the pie gets restructured, and the slices move.",
+	&"freight": "Brings the freight in: walls of crates cross the room, each with one gap.",
+	&"reach_truck": "Takes a three-point turn through the room, leg after leg, and drops a flat-pack at every corner.",
+	&"dotted_line": "Sets a pen on you. It writes wherever you run, the ink stays, and then all of it is witnessed at once.",
+	&"clockwork": "Overwinds: two clock hands sweep the room, and then run backwards. Walk round with them.",
+	&"hedge_rings": "Grows rings of thorn outward, with gaps that never line up. Thread them.",
+	&"down_the_sink": "Drains into the floor, slides after you and comes up underneath in a spout.",
+	&"approved_box": "Denies the entire floor, except for the boxes marked APPROVED. Stand in one.",
+	&"recall": "Throws itself out as rings of pages, then recalls every copy, through you.",
+	&"the_hunt": "Looses hounds across the room along marked runs, one by one and then the whole pack abreast.",
+}
 ## Creature types (Damage.TYPE_CHART keys) and their bestiary names.
 ## Construct = stone and metal; paper and wood (plants included) burn; spirits have no body to hit.
 const CREATURE_TYPES := {&"flesh": "Flesh", &"undead": "Undead", &"spirit": "Spirit", &"construct": "Construct",
@@ -64,6 +79,11 @@ const STYLE_TEXT := {
 @export var attack_style: StringName = &""
 ## The moves a boss picks from (see BOSS_MOVES).
 @export var boss_moves: Array[StringName] = []
+## Bosses only: its own multi-stage attack (see SIGNATURES), the name it goes by from half health (boss
+## bar and shout) and what the System AI says when it starts.
+@export var signature: StringName = &""
+@export var phase_title: String = ""
+@export_multiline var phase_bark: String = ""
 @export var color: Color = Color.WHITE
 @export var body_radius: float = 6.0
 ## Animated sprite sheet (SpriteMeta.SHEETS); empty = drawn in code by its script.
@@ -148,7 +168,7 @@ func attack_text() -> String:
 		var parts := PackedStringArray()
 		for m in boss_moves:
 			parts.append(String(STYLE_TEXT.get(m, m)) if m != &"slam" and m != &"cleave" else ("slams the floor" if m == &"slam" else "sweeps a wide arc"))
-		return "Boss: %s; at half health, calls for backup. Every move is telegraphed." % ", ".join(parts)
+		return "Boss: %s. %s From half health it does the whole routine. Every move is telegraphed." % [", ".join(parts), SIGNATURES.get(signature, "")]
 	var text: String = STYLE_TEXT.get(style(), "")
 	if behavior == &"generator":
 		text += (" Hatches %ss." % spawns.display_name.to_lower()) if spawns else " Raises corpses as ghouls."
@@ -215,6 +235,10 @@ func validate() -> PackedStringArray:
 		for m in boss_moves:
 			if not BOSS_MOVES.has(m):
 				errors.append("%s: unknown boss move '%s'" % [who, m])
+		if not SIGNATURES.has(signature):
+			errors.append("%s: a boss needs a signature of its own (known: %s)" % [who, SIGNATURES.keys()])
+		if phase_title.strip_edges() == "" or phase_bark.strip_edges() == "":
+			errors.append("%s: a boss needs a phase_title and a phase_bark for its second stage" % who)
 	elif attack_style != &"":
 		var styles := MELEE_STYLES if behavior == &"grunt" else RANGED_STYLES
 		if not styles.has(attack_style):

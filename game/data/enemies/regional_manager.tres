@@ -29,3 +29,6 @@ budget_cost = 20
 behavior = &"boss"
 family = &"management"
 boss_moves = Array[StringName]([&"slam", &"charge", &"line"])
+signature = &"all_hands"
+phase_title = "ALL-HANDS MEETING"
+phase_bark = "Management has called an all-hands meeting. Attendance is mandatory. So is dying."

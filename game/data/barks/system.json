@@ -19,7 +19,7 @@
 			"Level gained. Your stats are now marginally less embarrassing.",
 			"Promotion approved. No raise. There is never a raise."]},
 		{"event": "boss_phase", "cooldown": 0, "spice": 0, "lines": [
-			"Management has called an all-hands meeting. Attendance is mandatory. So is dying."]},
+			"{bark}"]},
 		{"event": "arena_sealed", "cooldown": 0, "spice": 0, "lines": [
 			"The gates are locked for your safety. Specifically, for the safety of everyone outside.",
 			"Exits sealed. Please keep your limbs inside the arena until the fight comes to a complete stop.",

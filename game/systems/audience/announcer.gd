@@ -44,9 +44,10 @@ func _ready() -> void:
 	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: _system("revive"))
 	EventBus.teammate_rescued.connect(func(_p: Node, _m: Node) -> void: _system("rescue"))
 	EventBus.player_leveled.connect(func(_p: Node, _level: int) -> void: _system("level"))
-	EventBus.boss_phase_changed.connect(func(_b: Node, phase: int) -> void:
+	EventBus.boss_phase_changed.connect(func(b: Node, phase: int) -> void:
 		if phase == 2:
-			_system("boss_phase"))
+			# Each boss has its own second stage, so the line is the boss's own (EnemyDefinition.phase_bark).
+			_system("boss_phase", {"bark": (b as Boss).definition.phase_bark}))
 	EventBus.boss_arena_sealed.connect(func(_b: Node) -> void: _system("arena_sealed"))
 	EventBus.wave_started.connect(func(index: int, _total: int) -> void: _system("wave", {}, index - 1))
 	EventBus.floor_started.connect(func(depth: int, biome_name: String, _seed: int) -> void:
