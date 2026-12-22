@@ -7,7 +7,8 @@ extends Control
 ## Esc quits. Gamepad: D-pad, A press, LB/RB picker, Y continue. The show-runner and airing (season and
 ## rerun) apply to the next new season (RunState.chosen_org / chosen_season / chosen_rerun), the species
 ## to new contestants (RunState.chosen_race).
-## The key art and logo come from art/title_art.py; a music sting waits for the audio pass.
+## The key art and logo come from art/title_art.py. The first time it opens in a launch, ColdOpen plays
+## over it first (Options > Video "Opening scene" turns that off); the menu then fades in under the logo.
 
 const GAME_SCENE := "res://world/main.tscn"
 const GOLD := Term.AMBER
@@ -54,14 +55,18 @@ const OPTION_TABS: Array[String] = ["play", "sound", "video", "controls", "game"
 var _options_status: Label
 ## Options tab to reopen after the title rebuilds itself (a career reset).
 static var _reopen_tab := ""
+## The cold open plays once per launch, not every time you come back from a season.
+static var _cold_open_seen := false
+const MENU_FADE := 0.4
+var _cold_open: ColdOpen
 
 
 func _ready() -> void:
 	Keybinds.install_ui_actions()
-	AudioDirector.play_music(SoundBank.TITLE)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = Term.theme()
-	add_child(TitleBackdrop.new())
+	var backdrop := TitleBackdrop.new()
+	add_child(backdrop)
 	_saved = RunState.load_from() if RunState.has_save() else null
 	Profile.ensure(false)
 	DevTools.launch = {}
@@ -69,7 +74,6 @@ func _ready() -> void:
 	var tips := TipCard.new()
 	tips.spot = Rect2(INFO_X, 12, INFO_WIDTH, 0)  # top right, over the set's back wall
 	add_child(tips)
-	get_tree().create_timer(0.3).timeout.connect(_title_tip)
 	if _reopen_tab != "":
 		_options_tab = _reopen_tab
 		_reopen_tab = ""
@@ -155,6 +159,48 @@ func _ready() -> void:
 	_refresh_body()
 	_refresh_org()
 	_buttons[0].grab_focus()
+	if _wants_cold_open():
+		play_cold_open(backdrop, logo.position)
+	else:
+		AudioDirector.play_music(SoundBank.TITLE)
+		get_tree().create_timer(0.3).timeout.connect(_title_tip)
+	_cold_open_seen = true
+
+
+# --- Cold open ---
+
+## People get it once per launch; scenarios, screenshots and --open=options go straight to the menu
+## (--cold-open plays it regardless).
+func _wants_cold_open() -> bool:
+	var args := OS.get_cmdline_user_args()
+	if _cold_open_seen:
+		return false
+	if args.has("--cold-open"):
+		return true
+	for arg in args:
+		if arg.begins_with("--scenario=") or arg.begins_with("--screenshot=") or arg.begins_with("--open="):
+			return false
+	return bool(Settings.get_value("cold_open")) and _options_tab == "play" and DisplayServer.get_name() != "headless"
+
+
+## Hides the menu (it keeps its focus) and plays the scene over the backdrop; the menu fades back in at its end.
+func play_cold_open(backdrop: TitleBackdrop, logo_pos: Vector2) -> void:
+	var hidden: Array[Control] = []
+	for child in get_children():
+		if child is Control and child != backdrop and (child as Control).visible:
+			hidden.append(child)
+			(child as Control).modulate.a = 0.0
+	_cold_open = ColdOpen.create(backdrop, logo_pos)
+	_cold_open.revealed.connect(func() -> void:
+		for node in hidden:
+			if node is TextureRect:  # the logo has already landed
+				node.modulate.a = 1.0
+			else:
+				create_tween().tween_property(node, "modulate:a", 1.0, MENU_FADE)
+		_title_tip())
+	_cold_open.music_due.connect(AudioDirector.play_music.bind(SoundBank.TITLE, 0.02))
+	add_child(_cold_open)
+	AudioDirector.stop_sfx(&"ui_move")  # the menu's first focus ticks; it isn't on screen yet
 
 
 func _add_button(parent: Control, text: String, color: Color, on_press: Callable, on_focus: Callable) -> Button:

@@ -12,6 +12,8 @@ const LAYERS: Array[String] = ["calm", "fight"]
 ## Tracks that aren't a set's or a boss's.
 const TITLE := &"title"
 const LOT := &"lot"
+## Seconds from the title sting's first hit to its landing, where the title track starts (audio/cold_open.py).
+const TITLE_STING_LENGTH := 4.0
 ## A boss track for an org without its own.
 const DEFAULT_BOSS := &"boss_velocorp"
 ## Playback trim (dB) for tracks whose loop came out louder or quieter than the rest (about -17.5 LUFS
@@ -25,6 +27,7 @@ const PHYSICAL_DELIVERIES: Array[StringName] = [&"strike", &"dash", &"melee_comb
 ## cue -> volume_db, pitch jitter (+/- fraction), cooldown (s, the same cue won't restart sooner),
 ## positional (heard from where it happens, quieter off screen), voices (how many may overlap) and takes
 ## (how many versions there are, one picked at random each time; audio/sfx.py TAKES makes them).
+## Optional: bus (default SFX).
 const CUES := {
 	&"hit": {"db": 1.5, "jitter": 0.12, "cooldown": 0.04, "positional": true, "voices": 4, "takes": 4},
 	&"hit_heavy": {"db": 2.0, "jitter": 0.08, "cooldown": 0.06, "positional": true, "voices": 2, "takes": 3},
@@ -73,6 +76,8 @@ const CUES := {
 	&"gate": {"db": -1.0, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
 	&"puzzle_step": {"db": -1.0, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2},
 	&"puzzle_fail": {"db": -2.5, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
+	&"cold_open": {"db": -2.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"title_sting": {"db": 0.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1, "bus": &"Music"},
 }
 
 

@@ -55,9 +55,8 @@ func _build() -> void:
 		_stepper("sfx_volume", "Effects", Settings.VOLUME_STEP)
 		_toggle("mute", "Mute everything")
 		_cycle("commentary", "Commentary", Settings.COMMENTARY, COMMENTARY_LABELS)
-		add_child(_wrapped("The show has no sound yet. The System AI is still negotiating the royalties, and " +
-			"losing. Your levels are kept for when it gives in. Commentary sets how rude the System AI and the " +
-			"show-runners may get.", 7, DIM))
+		add_child(_wrapped("Effects covers hits, menus and pickups; Music covers everything with a tune. " +
+			"Commentary sets how rude the System AI and the show-runners may get.", 7, DIM))
 	elif section == "play":
 		add_child(_text("PLAY", 9, GOLD))
 		_difficulty()
@@ -78,6 +77,7 @@ func _build() -> void:
 		_toggle("hitstop", "Hit-stop (freeze on big hits)")
 		_cycle("prompts", "On-screen prompts", Settings.PROMPT_STYLES, PROMPT_LABELS)
 		_toggle("dpad_legend", "Quick-action legend on the HUD")
+		_toggle("cold_open", "Opening scene on the title screen")
 		_toggle("tips", "Orientation tips")
 		var again := _button("Show every tip again", 8)
 		again.pressed.connect(func() -> void:
@@ -112,7 +112,7 @@ func _keys() -> Array[String]:
 		return ["master_volume", "music_volume", "sfx_volume", "mute", "commentary"]
 	if section == "play":
 		return ["difficulty", "aim_assist", "telegraphs"]
-	return ["window_mode", "resolution", "text_size", "vsync", "pixel_perfect", "screen_shake", "hitstop", "prompts", "dpad_legend", "tips"]
+	return ["window_mode", "resolution", "text_size", "vsync", "pixel_perfect", "screen_shake", "hitstop", "prompts", "dpad_legend", "cold_open", "tips"]
 
 
 ## Left / right stay inside a row (wrapping at its ends). Without this Godot's geometric focus search
