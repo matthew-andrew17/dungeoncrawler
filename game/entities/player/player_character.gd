@@ -900,6 +900,7 @@ func _try_basic_attack() -> bool:
 				var spec := SkillCaster.make_spec(self, def, p, float(p.damage))
 				SkillCaster.apply_ammo(self, def, shot, spec)
 				SkillCaster.fire_projectiles(self, def, shot, spec, facing)
+				EventBus.basic_attack_used.emit(self, &"bow")
 				_loosed = LOOSE_TIME
 				_loosed_power = 0.3
 				if def.noise > 0.0:
@@ -907,6 +908,7 @@ func _try_basic_attack() -> bool:
 			else:
 				SkillCaster.cast(self, def, build.rank(def.id), Vector2.ZERO)
 				_cast_kick = CAST_KICK_TIME
+				EventBus.basic_attack_used.emit(self, &"spell")
 			mana.spend(def.mana_cost)
 			_shot_timer = float(p.interval) / _attack_speed_stat()
 			return false
@@ -1036,6 +1038,7 @@ func _loose_arrow() -> void:
 	var spec := SkillCaster.make_spec(self, def, p, float(p.damage) * lerpf(1.0, float(p.get("charge_damage", 1.0)), t))
 	SkillCaster.apply_ammo(self, def, shot, spec)
 	SkillCaster.fire_projectiles(self, def, shot, spec, facing)
+	EventBus.basic_attack_used.emit(self, &"bow")
 	_shot_timer = float(p.interval) / _attack_speed_stat()
 	if def.noise > 0.0:
 		EventBus.noise_emitted.emit(global_position, def.noise, self)
@@ -1104,6 +1107,7 @@ func _activate_melee(step: Dictionary) -> void:
 	melee_hitbox.position = _swing_dir * float(step.reach) + Vector2(0, -6)
 	melee_hitbox.set_radius(float(step.radius))
 	melee_hitbox.activate(spec)
+	EventBus.basic_attack_used.emit(self, &"swing")
 
 
 # --- Skills -----------------------------------------------------------------------------------------

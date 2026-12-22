@@ -55,9 +55,8 @@ func _build() -> void:
 		_stepper("sfx_volume", "Effects", Settings.VOLUME_STEP)
 		_toggle("mute", "Mute everything")
 		_cycle("commentary", "Commentary", Settings.COMMENTARY, COMMENTARY_LABELS)
-		add_child(_wrapped("The show has no sound yet. The System AI is still negotiating the royalties, and " +
-			"losing. Your levels are kept for when it gives in. Commentary sets how rude the System AI and the " +
-			"show-runners may get.", 7, DIM))
+		add_child(_wrapped("Effects covers hits, menus and pickups; Music covers everything with a tune. " +
+			"Commentary sets how rude the System AI and the show-runners may get.", 7, DIM))
 	elif section == "play":
 		add_child(_text("PLAY", 9, GOLD))
 		_difficulty()

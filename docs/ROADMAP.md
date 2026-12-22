@@ -952,7 +952,16 @@ Done. See the detailed plan above. Original scope:
   a contestant; a sealed boss arena swaps to the show's boss track and its second layer joins at phase 2. 38 sound
   effects (`audio/sfx.py`) fire from EventBus (hits, deaths, pickups, level-ups, bosses, loot boxes, menus). Played
   by the `AudioDirector` autoload; data in `SoundBank`, `BiomeDefinition.music`, `OrgDefinition.boss_music`. No voice
-  (Matt, 2026-12-08). Still open: door and thrown-rock sounds (cues exist, no event yet), footsteps.
+  (Matt, 2026-12-08). Still open: footsteps.
+- **Sound review 2026-12-21:** boss music now leaves when the party falls or the run ends (it kept playing, and the
+  phase-2 layer could follow you to The Lot), and a second attempt keeps the phase-2 layer. Hits sat about 11 LU under
+  the fight music and are now level with it; hits, hurt and the boss intro carry on small speakers. Nine new cues
+  (47 in all): swings, bow shots, enemy swings and shots, boss wind-ups, blasts, gates, puzzle steps and resets; doors
+  and thrown rocks are wired. Crossfades are equal power, a limiter sits on Master, and `SoundBank.MUSIC_DB` trims
+  the tracks that came out loud. Still open, for Matt's ear: bass-heavy tracks, longer loops, own tracks for the camp
+  and Vask's labs (they borrow the Grounds and the Cubicle Farm).
+- **Sound effects redone 2026-12-21** (Matt: "a little cartoony / cheesy"): all 47 cues are now built from noise, struck
+  materials and weight in a stone room instead of beeps, slides and jingles; the sixteen heard most have 2-4 takes.
 - **Started:** four art-direction options with concept mockups in [ART_DIRECTION.md](ART_DIRECTION.md).
   **Style locked**: A Prime-Time 16-bit base + B broadcast UI/lighting + D impact FX, with per-biome dials
   (accent ramps, ambient light, overlay strength, chyron, impact flavour, props).

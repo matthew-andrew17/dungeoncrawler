@@ -15,11 +15,39 @@ import os
 import numpy as np
 
 from music import INST, SND
-from sfx import OUT_DIR, T, at, bellp, decay, finish, mono_buf, nz, save, sweep
-from synth import SR, clank, highpass, lowpass, mtof, reverb
+from sfx import OUT_DIR, T, at, save
+from synth import SR, clank, fade_edges, highpass, lowpass, mtof, noise, reverb
 
 BEAT = 0.5
 STING_BEATS = 8
+
+
+def mono_buf(sec):
+    return np.zeros(int(sec * SR))
+
+
+def nz(sec, seed=1):
+    return noise(int(sec * SR), seed)
+
+
+def decay(sec, k):
+    return np.exp(-T(sec) * k)
+
+
+def sweep(f0, f1, sec):
+    t = T(sec)
+    return np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * t / sec) / SR)
+
+
+def bellp(f, sec, k=6):
+    t = T(sec)
+    return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * (k + 3 * i)) for i, (r, a) in enumerate([(1, 1), (2.01, .4), (3.02, .2)]))
+
+
+def finish(x, peak):
+    """Normalised without sfx.finish's long fade: the bed has to run at full level right up to the reveal."""
+    x = fade_edges(highpass(fade_edges(np.asarray(x, dtype=float), 3), 25, 1), 4)
+    return x * (peak / max(np.max(np.abs(x)), 1e-9))
 
 
 def _skitter(buf, t0, steps, gain, seed):

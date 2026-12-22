@@ -23,6 +23,13 @@ signal campaign_gate_used(player: Node, map_id: StringName)
 signal campaign_quest_changed(id: String)
 signal campaign_quest_turned_in(id: String, reward: Dictionary)
 signal player_dodged(player: Node)
+## A basic attack went off, hit or miss: &"swing", &"bow" or &"spell".
+signal basic_attack_used(player: Node, kind: StringName)
+## An enemy started its wind-up / let its attack go.
+signal enemy_winding_up(enemy: Node)
+signal enemy_attacked(enemy: Node)
+## Something in the world made a sound no other event covers (a SoundBank cue). Presentation only.
+signal prop_sounded(cue: StringName, position: Vector2)
 signal pickup_collected(player: Node, kind: StringName, amount: int)
 signal wave_started(index: int, total: int)
 signal wave_cleared(index: int, total: int)
@@ -59,6 +66,8 @@ signal boss_phase_changed(boss: Node, phase: int)
 ## The boss arena's gates shut behind the contestants (BossArena) / opened again when the boss fell.
 signal boss_arena_sealed(boss: Node)
 signal boss_arena_opened(boss: Node)
+## Everyone inside a sealed arena fell: the gates lifted, the boss is still up.
+signal boss_arena_reset(boss: Node)
 signal run_ended(victory: bool)
 ## A cracked wall was smashed open (key = its checkpoint id).
 signal secret_found(key: String, position: Vector2)

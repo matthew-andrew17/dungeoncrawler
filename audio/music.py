@@ -753,7 +753,7 @@ def boss_velocorp():
     ph2 = pan(p2["arp"], -.35) + pan(p2["choir"], 0) + pan(p2["ride"], .35) + pan(p2["counter"], .25) + pan(p2["tom"], -.15)
     ph1 = np.stack([reverb(ph1[:, i], 1.3, .14, seed=i + 11) for i in range(2)], 1)
     ph2 = np.stack([reverb(ph2[:, i], 2.2, .3, seed=i + 13) for i in range(2)], 1)
-    return T, ph1, ph2
+    return T, ph1, ph2 * 2.5  # phase 2 has to be heard over an already full phase 1
 
 
 # =============================================================== the specs

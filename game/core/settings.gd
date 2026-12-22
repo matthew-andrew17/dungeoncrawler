@@ -161,8 +161,8 @@ static func apply() -> void:
 			DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
 
 
-## Music and SFX buses (sent to Master) for the sounds still to come; created at runtime if the
-## project's bus layout doesn't have them.
+## Music and SFX buses (sent to Master); created at runtime if the project's bus layout doesn't have
+## them. A limiter on Master keeps a busy fight from clipping.
 static func _ensure_buses() -> void:
 	for bus: String in BUSES:
 		if AudioServer.get_bus_index(bus) == -1:
@@ -170,6 +170,10 @@ static func _ensure_buses() -> void:
 			var index := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(index, bus)
 			AudioServer.set_bus_send(index, "Master")
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var limiter := AudioEffectHardLimiter.new()
+		limiter.ceiling_db = -0.5
+		AudioServer.add_bus_effect(0, limiter)
 
 
 static func resolution_size() -> Vector2i:
