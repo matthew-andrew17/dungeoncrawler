@@ -307,6 +307,13 @@ func _ready() -> void:
 			built.terminal = terminal
 		if _cmap and not _cmap.gates.is_empty():
 			_place_gates(built)
+		if _cmap and not _cmap.steps.is_empty():
+			var done: Dictionary = CampaignState.current.map_quest(_cmap.id) if CampaignState.current else {}
+			var quest := QuestTracker.new().setup_steps(_cmap.steps, _cmap.display_name, done)
+			quest.depth = depth
+			world.add_child(quest)
+			built.quest = quest
+			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals)
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
 		if _cmap:

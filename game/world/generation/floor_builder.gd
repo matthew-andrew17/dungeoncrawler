@@ -199,7 +199,15 @@ static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: N
 		checkpoint: Dictionary, side_box: int, story_prop: Variant) -> QuestTracker:
 	var tracker := QuestTracker.new().setup(story, plan.depth, checkpoint, side_box)
 	world.add_child(tracker)
-	for st: Variant in story.steps(plan.depth):
+	add_steps(plan, story.steps(plan.depth), tracker, map, world, decals, story_prop)
+	return tracker
+
+
+## Each step's thing on the floor, where the plan put it. `story_prop` is what a `read` step without a
+## document of its own reads.
+static func add_steps(plan: FloorPlan, steps: Array, tracker: QuestTracker, map: ArenaMap, world: Node2D, decals: Node2D,
+		story_prop: Variant = null) -> void:
+	for st: Variant in steps:
 		if not (st is Dictionary):
 			continue
 		var id := str(st.get("id", ""))
@@ -233,13 +241,44 @@ static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: N
 				for h: Dictionary in plan.hazards:
 					if str(h.id) == id:
 						add_hazard(h, plan.depth, map, world, decals)
+			"push", "beam":
+				add_board(plan, st, tracker, map, world, decals)
+				for h: Dictionary in plan.hazards:
+					if str(h.id) == id:
+						add_hazard(h, plan.depth, map, world, decals)
 			"read":
-				if story_prop is StoryProp:
+				if st.get("prop", null) is Dictionary:
+					if not tracker.log.is_done(id):
+						world.add_child(StoryProp.new().setup_step(at, st, plan.depth))
+				elif story_prop is StoryProp:
 					(story_prop as StoryProp).read_step = id
 					(story_prop as StoryProp).position = at
 		if plan.quest_trails.has(id):
 			decals.add_child(QuestTrail.new().setup(plan.quest_trails[id], id, map))
-	return tracker
+
+
+## A push puzzle's crates and plates, or a beam puzzle's lamp, mirrors and target.
+static func add_board(plan: FloorPlan, st: Dictionary, tracker: QuestTracker, map: ArenaMap, world: Node2D, decals: Node2D) -> void:
+	var id := str(st.id)
+	var parts := QuestLog.part_cells(st, plan.quest_cells)
+	if str(st.kind) == "push":
+		var pads: Array[Vector2i] = []
+		for i in parts.size():
+			pads.append(plan.quest_cells["%s@%d" % [id, i]])
+		var crates := CratePuzzle.create(parts, pads, plan.quest_areas[id])
+		if tracker.log.is_done(id):
+			crates.finish()
+		for i in parts.size():
+			decals.add_child(PushPlate.new().setup(map.cell_to_world(pads[i]), i, crates))
+			world.add_child(PushCrate.new().setup_crate(st, i, crates, map))
+		return
+	var beam := BeamPuzzle.create(plan.quest_cells["%s@lamp" % id], parts, plan.quest_cells["%s@eye" % id], hash("%s:%d:%d" % [id, plan.floor_seed, plan.depth]))
+	if tracker.log.is_done(id):
+		beam.finish()
+	world.add_child(BeamPart.new().setup_part(st, BeamPart.LAMP, beam, map))
+	world.add_child(BeamPart.new().setup_part(st, BeamPart.EYE, beam, map))
+	for i in parts.size():
+		world.add_child(BeamPart.new().setup_part(st, i, beam, map))
 
 
 static func prop_key(cell: Vector2i) -> String:

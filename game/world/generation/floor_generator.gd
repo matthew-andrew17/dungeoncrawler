@@ -1798,6 +1798,7 @@ func _place_quest() -> void:
 			at = "near:%s" % reqs[0] if not reqs.is_empty() else "combat"
 		var cell := _quest_cell(id, at, reach, taken, used_rooms)
 		if cell == NO_CELL:
+			_plan.quest_missing.append(id)
 			continue
 		_plan.quest_cells[id] = cell
 		taken[cell] = true
@@ -1805,12 +1806,183 @@ func _place_quest() -> void:
 		if kind == "read":
 			_plan.story_cell = cell
 			story_moved = true
+		match kind:
+			"sequence", "timed":
+				_place_puzzle(st, cell, reach, taken)
+			"push", "beam":
+				taken.erase(cell)
+				var room := _place_board(st, cell, reach, taken)
+				used_rooms[room] = true
+				if room < 0:
+					continue
+				cell = _plan.quest_cells[id]
 		if bool(st.get("trail", false)):
 			_plan.quest_trails[id] = _trail(lay, blocked, _plan.start_cell, cell)
-		if QuestLog.PUZZLE_KINDS.has(kind):
-			_place_puzzle(st, cell, reach, taken)
 	if not story_moved and _plan.story_cell != NO_CELL:
 		taken[_plan.story_cell] = true
+
+
+## Push and beam puzzles need more than free cells: crates want space round them, light wants straight lines.
+## Tries the room `first` is in, then the floor's other combat rooms, and uses the first that holds the whole
+## board. Returns that room, or -1 (FloorPlan.quest_missing: the floor is dealt again).
+func _place_board(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Dictionary) -> int:
+	var id := str(st.id)
+	var home := _plan.room_at(first)
+	var rooms: Array[int] = []
+	for i in _plan.rooms.size():
+		var room: Dictionary = _plan.rooms[i]
+		if i != home and room.role == "combat" and not room.get("hidden", false) and i != _plan.room_at(_plan.start_cell):
+			rooms.append(i)
+	rooms.sort_custom(func(a: int, b: int) -> bool:
+		return hash("board:%s:%d:%d" % [id, _plan.floor_seed, a]) < hash("board:%s:%d:%d" % [id, _plan.floor_seed, b]))
+	rooms.push_front(home)
+	var solid := {}
+	for p in _plan.props:
+		if FloorPlan.SOLID_PROPS.has(p.kind):
+			solid[p.cell] = true
+	for i in rooms:
+		if i < 0:
+			continue
+		var is_open := func(c: Vector2i) -> bool:
+			return _cell_at(c) == FLOOR and reach.has(c) and not solid.has(c) and not taken.has(c) and _plan.room_at(c) == i
+		var cells := _push_cells(st, _plan.rooms[i].rect, is_open) if str(st.kind) == "push" else _beam_cells(st, _plan.rooms[i].rect, is_open)
+		if cells.is_empty():
+			continue
+		if str(st.kind) == "push":
+			# Before the cells below count as taken, or there would be no ground left.
+			var used: Array[Vector2i] = []
+			used.assign(cells.values())
+			_plan.quest_areas[id] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 1), is_open)
+		for key: String in cells:
+			_plan.quest_cells[key] = cells[key]
+			taken[cells[key]] = true
+		if str(st.kind) == "push":
+			_puzzle_hazards(st, [cells[id], cells["%s@0" % id]] as Array[Vector2i])
+		else:
+			_puzzle_hazards(st, QuestLog.part_cells(st, _plan.quest_cells))
+		return i
+	_plan.quest_cells.erase(id)
+	_plan.quest_missing.append(id)
+	return -1
+
+
+## Crates and plates for a push puzzle in one room: {quest_cells key: cell}, {} if they don't fit. Each crate
+## is PUSH_MIN-PUSH_MAX pushes from its plate, with at least one corner on the way.
+const PUSH_MIN := 3
+const PUSH_MAX := 8
+const PUSH_BEST := 6
+const PUSH_TRIES := 5
+
+func _push_cells(st: Dictionary, rect: Rect2i, is_open: Callable) -> Dictionary:
+	for attempt in PUSH_TRIES:
+		var out := _push_try(st, rect, is_open, attempt)
+		if not out.is_empty():
+			return out
+	return {}
+
+
+func _push_try(st: Dictionary, rect: Rect2i, is_open: Callable, attempt: int) -> Dictionary:
+	var id := str(st.id)
+	var area := CratePuzzle.area_in(rect, is_open)
+	var by_hash: Array = area.keys()
+	var salt := "push:%s:%d:%d:%d" % [id, _plan.floor_seed, _plan.depth, attempt]
+	by_hash.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return hash("%s:%s" % [salt, a]) < hash("%s:%s" % [salt, b]))
+	var crates: Array[Vector2i] = []
+	var pads: Array[Vector2i] = []
+	for i in (st.get("parts", []) as Array).size():
+		var found := false
+		for c: Vector2i in by_hash:
+			if _occupied.has(c) or _near_any(c, crates, 1) or _near_any(c, pads, 0):
+				continue
+			var best := NO_CELL
+			var best_score := INF
+			for p: Vector2i in by_hash:
+				var way := absi(p.x - c.x) + absi(p.y - c.y)
+				if way < PUSH_MIN or way > PUSH_MAX or p.x == c.x or p.y == c.y or _near_any(p, crates, 1) or _near_any(p, pads, 1):
+					continue
+				if absi(way - PUSH_BEST) < best_score:
+					best_score = absi(way - PUSH_BEST)
+					best = p
+			if best == NO_CELL:
+				continue
+			crates.append(c)
+			pads.append(best)
+			found = true
+			break
+		if not found:
+			return {}
+	# The crates only get the ground round the board: it has to be enough.
+	var used := crates + pads
+	var small := CratePuzzle.area_in(CratePuzzle.rect_round(used, 1), is_open)
+	if not CratePuzzle.create(crates, pads, small).solvable():
+		return {}
+	var out := {}
+	for i in crates.size():
+		out[id if i == 0 else "%s#%d" % [id, i]] = crates[i]
+		out["%s@%d" % [id, i]] = pads[i]
+	return out
+
+
+static func _near_any(c: Vector2i, cells: Array[Vector2i], r: int) -> bool:
+	for o in cells:
+		if maxi(absi(o.x - c.x), absi(o.y - c.y)) <= r:
+			return true
+	return false
+
+
+## A lamp, mirrors and a target for a beam puzzle in one room: {quest_cells key: cell}, {} if they don't fit.
+## Built leg by leg along rows and columns from hash-picked lamp spots; the light never crosses itself.
+const BEAM_LEG_MIN := 3
+const BEAM_LEG_MAX := 7
+
+func _beam_cells(st: Dictionary, rect: Rect2i, is_open: Callable) -> Dictionary:
+	var id := str(st.id)
+	var salt := "beam:%s:%d:%d" % [id, _plan.floor_seed, _plan.depth]
+	var spots: Array[Vector2i] = []
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			if is_open.call(Vector2i(x, y)):
+				spots.append(Vector2i(x, y))
+	spots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return hash("%s:%s" % [salt, a]) < hash("%s:%s" % [salt, b]))
+	var legs := (st.get("parts", []) as Array).size() + 1
+	# Short legs only where long ones don't fit.
+	for shortest in [BEAM_LEG_MIN, 2]:
+		for lamp in spots:
+			for k in 4:
+				var going := BeamPuzzle.DIRS[(k + absi(hash("%s:%s:way" % [salt, lamp]))) % 4]
+				var stops: Array[Vector2i] = [lamp]
+				if _beam_leg(stops, {lamp: true}, going, legs, shortest, is_open, salt):
+					var out := {"%s@lamp" % id: stops[0], "%s@eye" % id: stops[-1]}
+					for i in range(1, stops.size() - 1):
+						out[id if i == 1 else "%s#%d" % [id, i - 1]] = stops[i]
+					return out
+	return {}
+
+
+## Extends the light by one leg and then the rest (depth first); true when all of them fit.
+func _beam_leg(stops: Array[Vector2i], used: Dictionary, going: Vector2i, legs: int, shortest: int, is_open: Callable, salt: String) -> bool:
+	if legs == 0:
+		return true
+	var at := stops[-1]
+	var run: Array[Vector2i] = []
+	for i in range(1, BEAM_LEG_MAX + 1):
+		var c := at + going * i
+		if not is_open.call(c) or used.has(c):
+			break
+		run.append(c)
+	var lengths: Array = range(shortest, run.size() + 1)
+	lengths.sort_custom(func(a: int, b: int) -> bool: return hash("%s:%s:%d" % [salt, at, a]) < hash("%s:%s:%d" % [salt, at, b]))
+	for n: int in lengths:
+		var crossed := used.duplicate()
+		for i in n:
+			crossed[run[i]] = true
+		stops.append(run[n - 1])
+		var turn := 1 if hash("%s:%s:turn" % [salt, run[n - 1]]) % 2 == 0 else -1
+		for side: int in [turn, -turn]:
+			if _beam_leg(stops, crossed, Vector2i(-going.y, going.x) * side, legs - 1, shortest, is_open, salt):
+				return true
+		stops.pop_back()
+	return false
 
 
 ## A puzzle's other parts, spread out in the first part's room (each as far from the others as the room
@@ -1839,7 +2011,15 @@ func _place_puzzle(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Di
 		parts.append(best)
 		taken[best] = true
 		_plan.quest_cells["%s#%d" % [id, i]] = best
-	var room := _plan.room_at(first)
+	_puzzle_hazards(st, parts)
+
+
+## A puzzle's moving hazards, sweeping across the way between its parts.
+func _puzzle_hazards(st: Dictionary, parts: Array[Vector2i]) -> void:
+	if parts.size() < 2:
+		return
+	var id := str(st.id)
+	var room := _plan.room_at(parts[0])
 	for k in mini(int(st.get("hazards", 0)), parts.size() - 1 if parts.size() > 2 else 1):
 		var a := parts[k % parts.size()]
 		var b := parts[(k + 1) % parts.size()]
@@ -2237,6 +2417,13 @@ func _dressing_keep_clear() -> Dictionary:
 		around.call(c, 1)
 	for c: Vector2i in _plan.quest_cells.values():
 		around.call(c, 1)
+	for area: Dictionary in _plan.quest_areas.values():
+		for c: Vector2i in area:
+			around.call(c, 1)
+	for st: Variant in quest_steps:
+		if st is Dictionary and str(st.get("kind", "")) == "beam" and _plan.quest_cells.has("%s@eye" % st.id):
+			for c in BeamPuzzle.path_cells(_plan.quest_cells["%s@lamp" % st.id], QuestLog.part_cells(st, _plan.quest_cells), _plan.quest_cells["%s@eye" % st.id]):
+				keep[c] = true
 	for trail: Array in _plan.quest_trails.values():
 		for c: Vector2i in trail:
 			keep[c] = true

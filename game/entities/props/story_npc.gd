@@ -117,8 +117,6 @@ func _prompt_text(in_range: bool) -> String:
 ## over their head when nobody is watching the dialogue box.
 func talk() -> void:
 	var said := current_lines()
-	if said.is_empty():
-		return
 	if not talked:
 		talked = true
 		queue_redraw()
@@ -130,6 +128,8 @@ func talk() -> void:
 		if not step_lines.is_empty():
 			said = step_lines
 		_complete_quietly(quest, str(step.id), not step_lines.is_empty())
+	if said.is_empty():
+		return
 	if StoryDialogue.enabled:
 		EventBus.story_dialogue.emit(said.duplicate(), "", "")
 	else:
@@ -156,7 +156,7 @@ func _talk_step(quest: QuestTracker) -> Dictionary:
 	if quest == null:
 		return {}
 	for s in quest.log.steps:
-		if str(s.get("kind", "")) == "talk" and quest.log.is_available(str(s.id)):
+		if str(s.get("kind", "")) == "talk" and quest.log.is_available(str(s.id)) and str(s.get("who", label)) == label:
 			return s
 	return {}
 
