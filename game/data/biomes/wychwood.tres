@@ -15,63 +15,72 @@ script = ExtResource("2_room")
 id = &"burners_track"
 display_name = "The Charcoal-Burners' Track"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", "..O.....O..", "...........", ".....P.....", "...........", "..O.....O..", "...........")
+rows = PackedStringArray("...........", "..O.1...O..", "...........", ".....P.....", "...........", "..O...2.O..", "...........")
+dressing = {"1": &"y_kiln", "2": &"y_logs"}
 
 [sub_resource type="Resource" id="start_wardens_ride"]
 script = ExtResource("2_room")
 id = &"wardens_ride"
 display_name = "The Warden's Ride"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".O......O.", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".O..5...O.", "..........", "....P.....", "..........", ".b.2....b.", "..........")
+dressing = {"2": &"y_logs", "5": &"t_sign"}
 
 [sub_resource type="Resource" id="stairs_old_drain_head"]
 script = ExtResource("2_room")
 id = &"old_drain_head"
 display_name = "The Old Drain Head"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..O....O..", "..........", "....S.....", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..O.6..O..", "..........", "....S...6.", "..........", ".e......e.", "..........")
+dressing = {"6": &"w_pipe"}
 
 [sub_resource type="Resource" id="stairs_hollow_oak"]
 script = ExtResource("2_room")
 id = &"hollow_oak"
 display_name = "The Hollow Oak"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..O.7.O..", ".........", "....S....", "..O...O..", ".e.....e.", ".........")
+dressing = {"7": &"y_stump"}
 
 [sub_resource type="Resource" id="vault_woodcutters_hut"]
 script = ExtResource("2_room")
 id = &"woodcutters_hut"
 display_name = "The Woodcutter's Hut"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#2c.b7#.", ".#.....#.", ".##.t.##.", "..2.e.7..", ".........")
+dressing = {"2": &"y_logs", "7": &"y_stump"}
 
 [sub_resource type="Resource" id="vault_ruined_shrine"]
 script = ExtResource("2_room")
 id = &"ruined_shrine"
 display_name = "The Ruined Shrine"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".########.", ".#.c..b.#.", ".#......#.", ".###..###.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".3.####.3.", ".#.c..b.#.", "..........", ".3......3.", "....e.....", "..........")
+dressing = {"3": &"y_stone"}
 
 [sub_resource type="Resource" id="combat_oak_clearing"]
 script = ExtResource("2_room")
 id = &"oak_clearing"
 display_name = "The Oak Clearing"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".O...O...O..", "............", "..e......e..", "............", "..O...O...O.", "............")
+rows = PackedStringArray("............", ".O...O...O..", "......7.....", "..e......e..", "...7........", "..O...O...O.", "............")
+dressing = {"7": &"y_stump"}
 
 [sub_resource type="Resource" id="combat_standing_stones"]
 script = ExtResource("2_room")
 id = &"standing_stones"
 display_name = "The Standing Stones"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", "...O....O...", "............", ".O..e..e..O.", "............", "...O....O...", "............")
+rows = PackedStringArray("............", "...3.3.3....", ".3........3.", "....e..e....", ".3........3.", "...3.3.3....", "............")
+dressing = {"3": &"y_stone"}
 
 [sub_resource type="Resource" id="combat_stream_bend"]
 script = ExtResource("2_room")
 id = &"stream_bend"
 display_name = "The Stream Bend"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".~~~~.......", ".~~~~...e...", "............", "...e....b...", "............")
+rows = PackedStringArray("............", ".~~~~~~.....", "....~~~~e...", ".2..........", "...e....b.7.", "............")
+dressing = {"2": &"y_logs", "7": &"y_stump"}
 
 [sub_resource type="Resource" id="combat_bramble_patch"]
 script = ExtResource("2_room")
@@ -85,7 +94,8 @@ script = ExtResource("2_room")
 id = &"mossy_ruins"
 display_name = "The Mossy Ruins"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".###......###.", ".#............", "...e......e...", "............#.", ".###......###.", "..............")
+rows = PackedStringArray("..............", ".###..3...###.", ".#............", "...e......e...", "............#.", ".###...3..###.", "..............")
+dressing = {"3": &"y_stone"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_kennels"]
@@ -93,7 +103,8 @@ script = ExtResource("2_room")
 id = &"kennels"
 display_name = "The Warden's Kennels"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".##....##.", ".#..t...#.", "....e.....", ".#......#.", ".##....##.", "..........")
+rows = PackedStringArray("..........", ".4.4.4.4..", "..........", "....e.....", "..t...t...", ".4.4.4.4..", "..........")
+dressing = {"4": &"y_kennel"}
 min_depth = 2
 
 [resource]
@@ -102,7 +113,9 @@ id = &"wychwood"
 music = &"wychwood"
 display_name = "Wychwood"
 layout_style = "wilds"
+themes = Array[Dictionary]([{"id": "felling", "wall": [&"y_logs"], "centre": [&"y_stump"], "run": 1}, {"id": "burners", "wall": [&"y_logs"], "centre": [&"y_kiln"], "run": 1}, {"id": "stones", "wall": [&"y_stone"], "centre": [&"y_stone"], "run": 1}])
 tile_art = &"wychwood"
+floor_decor = &"dirt_path"
 lamp_style = &"candles"
 blurb = "This is Wychwood: old oaks on top of the Dungeon, a stream, some ruins older than the paperwork, and the charcoal-burners who live in it. Daylight, nearly. Open ground with trees in the way. Mind the undergrowth; the undergrowth minds you."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_burners_track"), SubResource("start_wardens_ride"), SubResource("stairs_old_drain_head"), SubResource("stairs_hollow_oak"), SubResource("vault_woodcutters_hut"), SubResource("vault_ruined_shrine"), SubResource("combat_oak_clearing"), SubResource("combat_standing_stones"), SubResource("combat_stream_bend"), SubResource("combat_bramble_patch"), SubResource("combat_mossy_ruins"), SubResource("combat_kennels")])

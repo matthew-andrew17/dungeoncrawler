@@ -8,6 +8,7 @@ id = &"test_grounds"
 display_name = "The Hollowmere Grounds"
 biome = &"grounds"
 rows_file = "res://data/campaign/maps/test_grounds.txt"
+dressing = {"E": &"g_bench", "H": &"g_statue", "R": &"g_planter", "Y": &"t_sign", "Z": &"g_grave"}
 depth = 2
 level_min = 2
 level_max = 4

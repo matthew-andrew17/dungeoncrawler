@@ -12,6 +12,8 @@ var _path := PackedVector2Array()
 var _path_index := 0
 var _repath := 0.0
 var _held_reach := {}
+## The item it is walking to: kept until picked up, since the way round a wall can lead out of ITEM_SEEK_RADIUS.
+var _fetching: Pickup = null
 var _held_reach_left := 0.0
 var _respawn_toggle := false
 var _interact_toggle := false
@@ -283,7 +285,7 @@ func _has_clear_shot(player: PlayerCharacter, goal: Vector2) -> bool:
 
 func _move_toward(player: PlayerCharacter, goal: Vector2, delta: float) -> Vector2:
 	var map := player.get_tree().get_first_node_in_group("arena_map") as ArenaMap
-	if map == null or map.has_line_of_sight(player.global_position, goal, player.body_radius):
+	if map == null or map.has_line_of_sight(player.global_position, goal, player.body_radius, Layers.WORLD | Layers.PITS | Layers.PROPS):
 		return (goal - player.global_position).normalized()
 	_repath -= delta
 	if _repath <= 0.0 or _path_index >= _path.size():
@@ -300,6 +302,8 @@ func _move_toward(player: PlayerCharacter, goal: Vector2, delta: float) -> Vecto
 func _nearest_item(player: PlayerCharacter) -> Pickup:
 	if player.build.bag.size() >= CharacterBuild.BAG_SIZE:
 		return null
+	if is_instance_valid(_fetching) and not _fetching.is_queued_for_deletion():
+		return _fetching
 	var best: Pickup = null
 	var best_d := ITEM_SEEK_RADIUS
 	for node in player.get_tree().get_nodes_in_group("item_pickups"):
@@ -310,6 +314,7 @@ func _nearest_item(player: PlayerCharacter) -> Pickup:
 		if d < best_d:
 			best_d = d
 			best = node as Pickup
+	_fetching = best
 	return best
 
 

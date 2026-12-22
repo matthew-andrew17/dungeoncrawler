@@ -17,7 +17,8 @@ script = ExtResource("2_room")
 id = &"credits_crypt"
 display_name = "Founders' Crypt"
 tags = PackedStringArray("start")
-rows = PackedStringArray(".........", "..O...O..", ".........", "....P....", ".........", "..O...O..", ".........")
+rows = PackedStringArray(".........", "..O...O..", ".1.....1.", "....P....", ".........", "..O.2.O..", ".........")
+dressing = {"1": &"o_tomb", "2": &"o_urn"}
 
 [sub_resource type="Resource" id="start_craft_tomb"]
 script = ExtResource("2_room")
@@ -59,28 +60,32 @@ script = ExtResource("2_room")
 id = &"stacks"
 display_name = "The Ossuary Stacks"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".############.", "..e...........", "..............", ".############.", "...........e..", "..............")
+rows = PackedStringArray("..............", ".############.", "..e..2....2...", "..............", ".############.", "...2.......e..", "..............")
+dressing = {"2": &"skull_pile"}
 
 [sub_resource type="Resource" id="combat_nave"]
 script = ExtResource("2_room")
 id = &"nave"
 display_name = "Candlelit Nave"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".O..O..O..O..", "..e..........", ".............", ".O..O..O..O..", "..........e..", ".O..O..O..O..", ".............")
+rows = PackedStringArray(".............", ".O..O.1.O..O.", "..e..........", "..333...333..", ".............", "..333...333..", "..........e..", ".O..O...O..O.", ".............")
+dressing = {"1": &"o_tomb", "3": &"o_pew"}
 
 [sub_resource type="Resource" id="combat_charnel_pit"]
 script = ExtResource("2_room")
 id = &"charnel_pit"
 display_name = "Charnel Pit (Tastefully Lit)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".e..........", "...~~~~~~...", "...~~~~~~...", "...~~~~~~.e.", "............", ".b........b.", "............")
+rows = PackedStringArray("............", ".e..2....2..", "...~~~~~~...", "...~~~~~~...", "...~~~~~~.e.", "............", ".b.2....2.b.", "............")
+dressing = {"2": &"skull_pile"}
 
 [sub_resource type="Resource" id="combat_collapsed"]
 script = ExtResource("2_room")
 id = &"collapsed"
 display_name = "Collapsed Catacomb"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".#..#...#..", "...e.......", ".##...##...", ".......e...", "..#...#..#.", "...........")
+rows = PackedStringArray("...........", ".#.1#...#..", "...e.......", ".##..1##...", ".......e...", "..#.1.#..#.", "...........")
+dressing = {"1": &"o_tomb"}
 
 [sub_resource type="Resource" id="combat_trapped_corridor"]
 script = ExtResource("2_room")
@@ -95,7 +100,8 @@ script = ExtResource("2_room")
 id = &"mourners"
 display_name = "Mourners' Gallery"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".bb....bb.", "..........", "..O.e..O..", "..........", ".b..e...b.", "..........")
+rows = PackedStringArray("..........", ".2.1..1.2.", "..........", "..O.e..O..", "...33.33..", ".b..e...b.", "..........")
+dressing = {"1": &"o_tomb", "2": &"o_urn", "3": &"o_pew"}
 
 [resource]
 script = ExtResource("1_biome")
@@ -106,8 +112,9 @@ hazard_look = "censer"
 hazards_per_floor = 1
 display_name = "The Ossuary"
 layout_style = "caverns"
+themes = Array[Dictionary]([{"id": "tombs", "wall": [&"o_tomb", &"o_urn"], "centre": [&"o_tomb"], "run": 1}, {"id": "chapel", "wall": [&"o_urn", &"skull_pile"], "centre": [&"o_pew"], "run": 3}, {"id": "bone_store", "wall": [&"skull_pile", &"skull_pile", &"o_urn"], "centre": [&"skull_pile"], "run": 2}])
 tile_art = &"ossuary_set"
-floor_decor = &"tape_marks"
+floor_decor = &"slabs"
 lamp_style = &"candles"
 blurb = "This is the Ossuary, the Hollowmere family crypt beneath the manor, lit exclusively by candles because the family considers electricity vulgar. Residents notice less in the dark. Unseen contestants are rewarded for restraint. Visible ones are rewarded with company."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_credits_crypt"), SubResource("start_craft_tomb"), SubResource("stairs_tracking_shot"), SubResource("stairs_bone_lift"), SubResource("vault_reliquary"), SubResource("vault_sarcophagus"), SubResource("combat_stacks"), SubResource("combat_nave"), SubResource("combat_charnel_pit"), SubResource("combat_collapsed"), SubResource("combat_trapped_corridor"), SubResource("combat_mourners")])

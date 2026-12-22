@@ -246,7 +246,7 @@ It writes (do not hand-edit; they are regenerated):
 | `game/assets/tiles/sewers.png` | the Sewers tiles in `ArenaTiles` source order: floor A/B/C, pit, wall (32×40), low wall (32×22) |
 | `game/assets/tiles/cubicle_farm.png`, `hollowmere_manor.png`, `ossuary_set.png` | the later biomes' tiles (painters in `art/biome_art.py`), same order plus the inner-wall and cracked-wall tiles (sources 21-23; an empty region where a biome has none) |
 | `game/assets/sprites/loot_boxes.png` | loot boxes (`art/biome_art.py`): one 48×48 column per tier, row 0 closed, row 1 open |
-| `game/assets/sprites/props.png` | prop sprites (48×64 frames, feet anchor), listed with their flame tips in `SpriteMeta.PROPS` |
+| `game/assets/sprites/props.png` | prop sprites (48×64 frames, feet anchor), listed with their flame tips in `SpriteMeta.PROPS`; set dressing is painted by `art/dressing_art.py` |
 | `game/assets/shaders/palette_keys.gdshaderinc` | the palette-swap key colours |
 
 In the game:

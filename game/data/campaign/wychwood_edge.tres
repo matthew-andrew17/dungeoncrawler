@@ -8,6 +8,7 @@ id = &"wychwood_edge"
 display_name = "The Edge of Wychwood"
 biome = &"wychwood"
 rows_file = "res://data/campaign/maps/wychwood_edge.txt"
+dressing = {"D": &"y_kennel", "F": &"t_fire", "K": &"y_kiln", "L": &"y_logs", "R": &"y_stone", "T": &"t_tent", "U": &"y_stump", "Y": &"t_sign"}
 depth = 3
 level_min = 3
 level_max = 5

@@ -24,6 +24,20 @@ func _ready() -> void:
 	make_current()
 
 
+## Debug (--overview): holds the camera still on the middle of the map, zoomed out to show all of it.
+func frame_map(map: ArenaMap, size: Vector2i, at_zoom: float) -> void:
+	var corners := [map.cell_to_world(Vector2i.ZERO), map.cell_to_world(Vector2i(size.x, 0)),
+		map.cell_to_world(size), map.cell_to_world(Vector2i(0, size.y))]
+	var box := Rect2(corners[0], Vector2.ZERO)
+	for c: Vector2 in corners:
+		box = box.expand(c)
+	var view := get_viewport_rect().size
+	global_position = box.get_center()
+	zoom = Vector2.ONE * (at_zoom if at_zoom > 0.0 else minf(view.x / box.size.x, view.y / box.size.y))
+	set_physics_process(false)
+	reset_physics_interpolation()
+
+
 func snap_to_players() -> void:
 	var t: Variant = _target()
 	if t != null:

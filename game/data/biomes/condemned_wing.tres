@@ -16,84 +16,96 @@ script = ExtResource("2_room")
 id = &"site_hut"
 display_name = "Site Hut"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".O.......O.", "...........")
+rows = PackedStringArray("...........", ".b..4....3.", "...........", ".....P.....", "...........", ".O..3....O.", "...........")
+dressing = {"3": &"c_bricks", "4": &"c_trestle"}
 
 [sub_resource type="Resource" id="start_hoarding"]
 script = ExtResource("2_room")
 id = &"hoarding"
 display_name = "Site Hoarding"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".#.#..#.#.", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".#1#..#1#.", "..........", "....P.....", "..........", ".b..3...b.", "..........")
+dressing = {"1": &"c_scaffold", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="stairs_ladder_shaft"]
 script = ExtResource("2_room")
 id = &"ladder_shaft"
 display_name = "Ladder Shaft"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..#1##1#..", "..#....#..", "..1.S..1..", "..##..##..", "..........", ".e......e.", "..........")
+dressing = {"1": &"c_scaffold"}
 
 [sub_resource type="Resource" id="stairs_ramp"]
 script = ExtResource("2_room")
 id = &"ramp"
 display_name = "Barrow Ramp"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..1...1..", "....S....", "..3...3..", ".........", "..e...e..", ".........")
+dressing = {"1": &"c_scaffold", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="vault_site_office"]
 script = ExtResource("2_room")
 id = &"site_office"
 display_name = "Site Office"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#4c.b5#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"4": &"c_trestle", "5": &"c_drum"}
 
 [sub_resource type="Resource" id="vault_tool_store"]
 script = ExtResource("2_room")
 id = &"tool_store"
 display_name = "Tool Store"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".33.55.33.", ".3.c..b.3.", "..........", ".55.33.55.", "....e.....", "..........")
+dressing = {"3": &"c_bricks", "5": &"c_drum"}
 
 [sub_resource type="Resource" id="combat_foundations"]
 script = ExtResource("2_room")
 id = &"foundations"
 display_name = "Open Foundations"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", "..~~....~~..", "..~~.e..~~..", "............", "..b..t...b..", "......e.....", "............")
+rows = PackedStringArray("............", "..~~....~~..", "..~~.e..~~..", "..1......1..", "..b..t...b..", "...3..e.2...", "............")
+dressing = {"1": &"c_scaffold", "2": &"c_mixer", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="combat_stud_walls"]
 script = ExtResource("2_room")
 id = &"stud_walls"
 display_name = "Stud Walls"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".#.#.#.#.#..", "............", "..e......e..", "............", "..#.#.#.#.#.", "............")
+rows = PackedStringArray("............", ".#.#.4.#.#..", "............", "..e......e..", "............", "..#.#.3.#.#.", "............")
+dressing = {"3": &"c_bricks", "4": &"c_trestle"}
 
 [sub_resource type="Resource" id="combat_scaffold_yard"]
 script = ExtResource("2_room")
 id = &"scaffold_yard"
 display_name = "Scaffold Yard"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".O.O...O.O.", "....e......", "...........", ".b..t..b...", "......e....", ".O.O...O.O.", "...........")
+rows = PackedStringArray("...........", ".1.1...1.1.", "....e......", "...........", ".b.3t..b...", "......e....", ".1.1.5.1.1.", "...........")
+dressing = {"1": &"c_scaffold", "3": &"c_bricks", "5": &"c_drum"}
 
 [sub_resource type="Resource" id="combat_wet_screed"]
 script = ExtResource("2_room")
 id = &"wet_screed"
 display_name = "Wet Screed"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".t.........t.", ".............")
+rows = PackedStringArray(".............", ".e...2.......", "...~~~~~~~...", "...~~~~~~~...", "...........e.", ".t..3....2.t.", ".............")
+dressing = {"2": &"c_mixer", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="combat_half_built"]
 script = ExtResource("2_room")
 id = &"half_built"
 display_name = "Half-Built Hall"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".######..####.", "..e........e..", "..............", ".####..######.", "......b.......", "..............")
+rows = PackedStringArray("..............", ".######..331..", "..e........e..", "..............", ".133...######.", "......b.......", "..............")
+dressing = {"1": &"c_scaffold", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="combat_shelf_nine"]
 script = ExtResource("2_room")
 id = &"shelf_nine"
 display_name = "Shelf 9"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+rows = PackedStringArray("..........", ".t..5...t.", "....e.....", "..11..11..", ".b.4..e.b.", "..........")
+dressing = {"1": &"c_scaffold", "4": &"c_trestle", "5": &"c_drum"}
 min_depth = 2
 
 [resource]
@@ -105,7 +117,14 @@ hazard_look = "wrecking"
 hazards_per_floor = 1
 display_name = "The Condemned Wing"
 layout_style = "open_plan"
+themes = Array[Dictionary]([{"id": "masonry", "wall": [&"c_bricks", &"c_scaffold"], "centre": [&"c_mixer"], "run": 1}, {"id": "joinery", "wall": [&"c_drum", &"c_scaffold"], "centre": [&"c_trestle"], "run": 1}])
 tile_art = &"condemned_wing"
+prop_skins = {
+&"copier": &"c_drum",
+&"cooler": &"c_mixer",
+&"desk": &"c_trestle",
+&"plant": &"c_bricks"
+}
 floor_decor = &"tape_marks"
 blurb = "This is the Condemned Wing, a floor started in 1712 and never signed off. It is on no map. Half-built walls, open foundations, scaffolding, caution tape, and every hazard the Clerk ever filed under Pending, physically present and waiting. Hard hats are not provided. They were pending."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_site_hut"), SubResource("start_hoarding"), SubResource("stairs_ladder_shaft"), SubResource("stairs_ramp"), SubResource("vault_site_office"), SubResource("vault_tool_store"), SubResource("combat_foundations"), SubResource("combat_stud_walls"), SubResource("combat_scaffold_yard"), SubResource("combat_wet_screed"), SubResource("combat_half_built"), SubResource("combat_shelf_nine")])

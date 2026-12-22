@@ -8,6 +8,7 @@ id = &"overflow_drain"
 display_name = "The Overflow Drain"
 biome = &"sewers"
 rows_file = "res://data/campaign/maps/overflow_drain.txt"
+dressing = {"D": &"w_barrel", "I": &"a_cabinet", "J": &"w_junk", "L": &"t_bed", "N": &"y_logs", "P": &"w_pipe", "Q": &"w_mushroom"}
 depth = 2
 level_min = 2
 level_max = 3

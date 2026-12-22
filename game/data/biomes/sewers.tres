@@ -58,7 +58,8 @@ script = ExtResource("2_room")
 id = &"pipe_junction"
 display_name = "Pipe Junction"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".e..........", "...##..##...", "...#....#...", "............", "............", "...#....#...", "...##..##.e.", "............", "............")
+rows = PackedStringArray("............", ".e..1..1....", "...##..##...", "...#....#...", ".1........1.", "............", "...#....#...", "...##..##.e.", "....1..1....", "............")
+dressing = {"1": &"w_pipe"}
 
 [sub_resource type="Resource" id="combat_sludge_channel"]
 script = ExtResource("2_room")
@@ -72,14 +73,16 @@ script = ExtResource("2_room")
 id = &"mushroom_grotto"
 display_name = "Suspicious Mushroom Grotto"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".O...O...O.", "...........", "...O...O...", ".e.........", ".O...O...O.", ".........e.", "...O...O...", "...........", ".O...O...O.", "...........")
+rows = PackedStringArray("...........", ".O...3...O.", "......3....", "...O...O...", ".e.........", ".3...O...3.", ".........e.", "...O...O...", "....3......", ".O...3...O.", "...........")
+dressing = {"3": &"w_mushroom"}
 
 [sub_resource type="Resource" id="combat_rat_office"]
 script = ExtResource("2_room")
 id = &"rat_king_office"
 display_name = "Middle Management (Rat King's Office)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".bb....bb.", "..........", "...#..#...", ".e.#..#...", "...#..#.e.", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".b4....4b.", "..........", "...#55#...", ".e.#..#...", "...#..#.e.", ".b.4....b.", "..........")
+dressing = {"4": &"w_junk", "5": &"desk"}
 
 [sub_resource type="Resource" id="combat_liability"]
 script = ExtResource("2_room")
@@ -94,21 +97,24 @@ script = ExtResource("2_room")
 id = &"grand_cistern"
 display_name = "The Grand Cistern"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("................", ".e............e.", "..O..........O..", "................", ".....~~~~~~.....", "....~~~~~~~~....", "....~~~~~~~~....", ".....~~~~~~.....", "................", "..O..........O..", ".b............b.", "................")
+rows = PackedStringArray("................", ".e..1......1..e.", "..O..........O..", "................", ".....~~~~~~.....", "....~~~~~~~~....", "....~~~~~~~~....", ".....~~~~~~.....", "................", "..O..........O..", ".b..1......1..b.", "................")
+dressing = {"1": &"w_pipe"}
 
 [sub_resource type="Resource" id="combat_breakroom"]
 script = ExtResource("2_room")
 id = &"breakroom"
 display_name = "Unpaid Intern Breakroom"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".........", ".b.b.b...", ".........", "....e....", ".........", "..O...O..", ".........", ".t.....b.", ".........")
+rows = PackedStringArray(".........", ".b.2.b...", ".........", "....e....", ".........", "..O...O..", ".........", ".t.4...b.", ".........")
+dressing = {"2": &"w_barrel", "4": &"w_junk"}
 
 [sub_resource type="Resource" id="combat_overflow"]
 script = ExtResource("2_room")
 id = &"overflow_basin"
 display_name = "Overflow Basin"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".~~....~~.", ".~~.e..~~.", "..........", "....O.....", "..........", ".~~..e.~~.", ".~~....~~.", "..........")
+rows = PackedStringArray("..........", ".~~.1..~~.", ".~~.e..~~.", "..........", ".2..O...2.", "..........", ".~~..e.~~.", ".~~.4..~~.", "..........")
+dressing = {"1": &"w_pipe", "2": &"w_barrel", "4": &"w_junk"}
 
 [resource]
 script = ExtResource("1_biome")
@@ -120,6 +126,7 @@ hazards_per_floor = 1
 tile_art = &"sewers"
 rivers = 1
 display_name = "The Sewers"
+themes = Array[Dictionary]([{"id": "pumping", "wall": [&"w_pipe", &"w_barrel"], "centre": [&"w_barrel"], "run": 1}, {"id": "fly_tip", "wall": [&"w_junk", &"w_barrel"], "centre": [&"w_junk"], "run": 1}, {"id": "fungus", "wall": [&"w_mushroom"], "centre": [&"w_mushroom"], "run": 1}])
 blurb = "Welcome to the Sewers, the dungeon's entry-level position. The pay is nothing and the smell is a perk. Everything down here is loud, wet and in a hurry."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_drop_zone"), SubResource("start_orientation"), SubResource("stairs_next_episode"), SubResource("stairs_service_elevator"), SubResource("vault_lockbox"), SubResource("vault_plunger"), SubResource("combat_pipe_junction"), SubResource("combat_sludge_channel"), SubResource("combat_grotto"), SubResource("combat_rat_office"), SubResource("combat_liability"), SubResource("combat_cistern"), SubResource("combat_breakroom"), SubResource("combat_overflow")])
 enemies = {

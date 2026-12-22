@@ -84,7 +84,8 @@ func test_biome_props_and_lamps_are_skinned() -> void:
 
 
 func test_floor_decor_is_deterministic_and_on_floor() -> void:
-	var expected := {"hollowmere_manor": "rug", "cubicle_farm": "arrow", "ossuary_set": "tape"}
+	var expected := {"hollowmere_manor": "rug", "cubicle_farm": "arrow", "ossuary_set": "slab",
+		"condemned_wing": "tape", "showroom": "arrow", "grounds": "path", "wychwood": "path"}
 	for id: String in expected:
 		var biome := _biome(id)
 		var gen := FloorGenerator.new(biome)
@@ -105,7 +106,19 @@ func test_floor_decor_is_deterministic_and_on_floor() -> void:
 								assert_true(FloorDecor._is_floor(plan, Vector2i(x, y)), "%s rug on floor" % id)
 					"arrow":
 						var to: Vector2i = plan.stairs_cell - Vector2i(item.from)
-						assert_true(Vector2(item.dir).dot(Vector2(to)) > 0.0, "arrows point toward the exit")
+						if id == "showroom":
+							var way := FloorDecor.route(plan, plan.stairs_cell)
+							var at := way.find(item.from)
+							assert_true(at >= 0 and way[at + 1] == item.from + item.dir, "showroom arrows follow the way out")
+						else:
+							assert_true(Vector2(item.dir).dot(Vector2(to)) > 0.0, "arrows point toward the exit")
+					"path":
+						assert_eq(item.cells[0], plan.start_cell, "%s path leaves from the start" % id)
+						assert_eq(item.cells[-1], plan.stairs_cell, "%s path reaches the exit" % id)
+						for c: Vector2i in item.cells:
+							assert_true(FloorDecor._is_floor(plan, c) or plan.layout().is_door(c), "%s path on floor" % id)
+					"slab":
+						assert_true(FloorDecor._all_floor(plan, item.rect), "%s slab on floor" % id)
 					"tape":
 						assert_true(FloorDecor._is_floor(plan, item.cell), "%s tape on floor" % id)
 		assert_true(found > 0, "%s: some decoration over 12 floors" % id)
