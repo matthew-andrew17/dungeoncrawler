@@ -4,17 +4,21 @@ extends Resource
 ##
 ## Terrain: '.' floor, '#' wall, 'O' pillar, '~' pit (sludge).
 ## Markers (all stand on floor): 'P' player start, 'S' stairs, 'e' enemy pack anchor,
-## 'b' breakable crate, 'c' loot chest, 't' trap.
+## 'b' breakable crate, 'c' loot chest, 't' trap, '1'-'9' set dressing (`dressing` says which piece).
 ## Rule (checked by tests): the outer ring is floor, so corridors can enter from any side.
 
 const TERRAIN := ".#O~"
 const MARKERS := "PSebct"
+const DRESSING_MARKS := "123456789"
 
 @export var id: StringName = &""
 @export var display_name: String = ""
 ## Roles this room can fill: "start", "stairs", "vault", "combat".
 @export var tags: PackedStringArray = []
 @export var rows: PackedStringArray = []
+## What the digits in `rows` stand for: "1" -> a SpriteMeta.PROPS sprite (art/dressing_art.py). Solid,
+## smashable, no loot to speak of: it's what makes a Dining Hall a dining hall.
+@export var dressing: Dictionary = {}
 @export var weight: float = 1.0
 @export var min_depth: int = 1
 
@@ -57,7 +61,10 @@ func validate() -> PackedStringArray:
 			return errors
 		for x in s.x:
 			var ch := rows[y][x]
-			if not (TERRAIN.contains(ch) or MARKERS.contains(ch)):
+			if DRESSING_MARKS.contains(ch):
+				if not dressing.has(ch):
+					errors.append("%s: '%s' at %d,%d has no entry in dressing" % [id, ch, x, y])
+			elif not (TERRAIN.contains(ch) or MARKERS.contains(ch)):
 				errors.append("%s: illegal char '%s' at %d,%d" % [id, ch, x, y])
 			var ring := x == 0 or y == 0 or x == s.x - 1 or y == s.y - 1
 			if ring and ch != "." and not MARKERS.contains(ch):
@@ -68,6 +75,11 @@ func validate() -> PackedStringArray:
 		errors.append("%s: exactly one 'S' in stairs rooms, none elsewhere" % id)
 	if has_tag("vault") != (count("c") > 0):
 		errors.append("%s: chests 'c' belong in vaults, and vaults need one" % id)
+	for mark: String in dressing:
+		if count(mark) == 0:
+			errors.append("%s: dressing '%s' isn't in the rows" % [id, mark])
+		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
+			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
 	if tags.size() != 1:
 		errors.append("%s: give each prefab exactly one role tag" % id)
 	if errors.is_empty():
@@ -89,9 +101,9 @@ func count(ch: String) -> int:
 	return n
 
 
-## Markers become floor for walkability checks.
+## Markers become floor for walkability checks; dressing is solid.
 static func _as_layout_row(row: String) -> String:
 	var out := ""
 	for ch in row:
-		out += "." if MARKERS.contains(ch) else ch
+		out += "#" if DRESSING_MARKS.contains(ch) else "." if MARKERS.contains(ch) else ch
 	return out

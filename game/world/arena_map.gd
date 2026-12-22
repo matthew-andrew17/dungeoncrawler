@@ -225,7 +225,8 @@ func has_line_of_sight(from: Vector2, to: Vector2, radius: float = 0.0, mask: in
 	var offsets: Array[Vector2] = [Vector2.ZERO]
 	if radius > 0.0:
 		var side := (to - from).orthogonal().normalized() * radius
-		offsets = [side, -side]
+		# The middle too: a crate dead ahead fits between the two edges of anything wider than it.
+		offsets = [side, Vector2.ZERO, -side]
 	for offset in offsets:
 		var query := PhysicsRayQueryParameters2D.create(from + offset, to + offset, mask)
 		if not space.intersect_ray(query).is_empty():

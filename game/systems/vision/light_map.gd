@@ -29,6 +29,8 @@ var height: int = 0
 var darkness: float = 0.0
 ## [{cell: Vector2i, radius: float (cells)}]
 var lamps: Array[Dictionary] = []
+## Light with no lamp of its own (a campfire in the dressing): {cell, radius}.
+var glows: Array[Dictionary] = []
 var _light := PackedFloat32Array()
 ## Optional, for world-position queries (ArenaMap).
 var map: Node = null
@@ -36,6 +38,8 @@ var map: Node = null
 
 ## Light around each boss-arena gate (cells): the way in should read from across the room.
 const BOSS_GATE_LAMP_RADIUS := 3.0
+## Light round dressing that burns (a campfire): no lamp stand, the piece is its own light.
+const FIRE_RADIUS := 6.0
 
 
 static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
@@ -58,6 +62,9 @@ static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 	for gate: Array in plan.boss_gates:
 		if not gate.is_empty():
 			lm.add_lamp(gate[gate.size() / 2], BOSS_GATE_LAMP_RADIUS)
+	for p: Dictionary in plan.props:
+		if p.has("skin") and not (SpriteMeta.PROPS.get(p.skin, {}).get("flames", []) as Array).is_empty():
+			lm.glows.append({"cell": p.cell, "radius": FIRE_RADIUS})
 	for c: Vector2i in plan.props_of(&"chest"):
 		lm.add_lamp(c, CHEST_LAMP_RADIUS)
 	var layout := plan.layout() if not plan.secrets.is_empty() else null
@@ -98,7 +105,7 @@ func bake() -> void:
 	_light.resize(width * height)
 	var base := 1.0 - darkness
 	_light.fill(base)
-	for lamp in lamps:
+	for lamp in lamps + glows:
 		var c: Vector2i = lamp.cell
 		var r: float = lamp.radius
 		var ri := int(ceil(r))

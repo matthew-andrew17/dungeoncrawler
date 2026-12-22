@@ -3,13 +3,15 @@ extends Node2D
 ## Smashable prop: a crate (sometimes coins, rarely an item), a vault loot chest (a pile of coins,
 ## a health orb and one or two items) or office furniture (desks, plants, water coolers, copiers:
 ## obstacles first, loot almost never).
+## or set dressing (`dressing`: what makes a room a kitchen; shots smash it and carry on).
 ## Blocks movement and pathfinding while intact, but is not cover, so attacks can reach it.
 ## Only players can damage it (its hurtbox is on the enemy side).
 
 const CRATE := &"crate"
 const CHEST := &"chest"
 ## Office furniture kinds and their health (open-plan floors).
-const FURNITURE := {&"desk": 30, &"plant": 8, &"cooler": 12, &"copier": 45}
+const FURNITURE := {&"desk": 30, &"plant": 8, &"cooler": 12, &"copier": 45, &"dressing": 20}
+const DRESSING := &"dressing"
 const FURNITURE_COIN_CHANCE := 0.2
 const CRATE_ITEM_CHANCE := 0.04
 const BREAK_NOISE := 120.0
@@ -17,6 +19,8 @@ const BREAK_NOISE := 120.0
 var kind: StringName = CRATE
 ## A prop sprite (SpriteMeta.PROPS) drawn instead of the code-drawn look (BiomeDefinition.prop_skins).
 var skin: StringName = &""
+## Drawn mirrored, so a piece against a left-hand wall faces into the room.
+var flip := false
 var cell: Vector2i
 var map: ArenaMap
 var world: Node2D
@@ -46,6 +50,7 @@ func _ready() -> void:
 	health.set_max(FURNITURE.get(kind, 60 if kind == CHEST else 18), true)
 	health.damaged.connect(func(_r: DamageResult) -> void:
 		_flash = 0.1
+		set_process(true)
 		queue_redraw())
 	health.died.connect(_on_broken)
 
@@ -54,7 +59,8 @@ func _ready() -> void:
 	body.collision_mask = 0
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 7.0
+	# Set dressing is slimmer: with 7, a heavy enemy (radius 7-9) jams in a one-cell gap between two pieces.
+	circle.radius = 5.0 if kind == &"dressing" else 7.0
 	shape.shape = circle
 	body.add_child(shape)
 	add_child(body)
@@ -63,6 +69,8 @@ func _ready() -> void:
 	add_child(hurtbox)
 	hurtbox.setup(Faction.ENEMY, health, null, 9.0, Vector2(0, -5))
 	map.set_cell_blocked(cell, true)
+	# Only a chest's glint and a hit's flash need frames; a dressed map has a couple of hundred pieces.
+	set_process(kind == CHEST)
 
 
 func _process(delta: float) -> void:
@@ -75,6 +83,7 @@ func _process(delta: float) -> void:
 		_flash -= delta
 		if _flash <= 0.0:
 			queue_redraw()
+			set_process(kind == CHEST)
 
 
 func _on_broken() -> void:
@@ -117,7 +126,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var white := _flash > 0.0
 	if skin != &"":
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 		PropSprite.draw(self, skin, Vector2.ZERO, Color(4, 4, 4) if white else Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
 	elif FURNITURE.has(kind):
 		_draw_furniture(white)
 	elif kind == CHEST:

@@ -2,12 +2,13 @@ class_name FloorDecor
 extends Node2D
 ## Painted floor decoration per biome (BiomeDefinition.floor_decor), drawn on the FloorDecals layer
 ## under everything else: Hollowmere's rugs, the Cubicle Farm's evacuation arrows (which, unusually
-## for signage, point at the exit) and the Ossuary Set's gaffer-tape marks. Purely visual.
+## for signage, point at the exit), the Showroom's arrows (one continuous route to the exit: there is no
+## other way out), the Ossuary's ledger stones, and the trodden paths outdoors. Purely visual.
 ##
 ## Placement is pure (place) and hashed from the floor seed and room index, so it never shifts an
 ## RNG stream and the same seed gives the same decoration.
 
-const KINDS: Array[StringName] = [&"", &"rug", &"evac_arrows", &"tape_marks"]
+const KINDS: Array[StringName] = [&"", &"rug", &"evac_arrows", &"tape_marks", &"route_arrows", &"slabs", &"gravel_path", &"dirt_path"]
 ## Share of eligible rooms that get a rug / arrows.
 const RUG_CHANCE := 0.75
 const ARROW_CHANCE := 0.8
@@ -19,7 +20,18 @@ const RUG_LIGHT := Color("8a2a3c")
 const GOLD := Color("c9a24a")
 const GOLD_DARK := Color("8f6f2c")
 const ARROW := Color(0.25, 0.62, 0.36, 0.85)
-const TAPES: Array[Color] = [Color("b9a7ff"), Color("ffb347")]
+const ROUTE := Color(0.16, 0.29, 0.6, 0.75)
+## One route arrow every so many cells.
+const ROUTE_STEP := 6
+const SLAB := Color("4a443d")
+const SLAB_EDGE := Color("26211c")
+const SLAB_MARK := Color("7a7060")
+## Path kind -> [verge, surface, pebbles].
+const PATHS := {
+	&"gravel_path": [Color("3c3a2c"), Color("5a5446"), Color("7c7664")],
+	&"dirt_path": [Color("35301f"), Color("4e3e2c"), Color("6a5840")],
+}
+const TAPES: Array[Color] = [Color("e8e4d8"), Color("f0c020")]
 
 var items: Array[Dictionary] = []
 var _origin := Vector2.ZERO
@@ -37,6 +49,14 @@ func setup(plan: FloorPlan, kind: StringName, map: ArenaMap) -> FloorDecor:
 static func place(plan: FloorPlan, kind: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kind == &"":
+		return out
+	if kind == &"route_arrows":
+		return _route_arrows(route(plan, plan.stairs_cell))
+	if PATHS.has(kind):
+		for to: Vector2i in [plan.stairs_cell] + plan.waypoints:
+			var cells := route(plan, to)
+			if cells.size() >= 3:
+				out.append({"type": "path", "cells": cells, "look": kind})
 		return out
 	for i in plan.rooms.size():
 		var room: Dictionary = plan.rooms[i]
@@ -60,12 +80,56 @@ static func place(plan: FloorPlan, kind: StringName) -> Array[Dictionary]:
 						cells.append(from + dir * k)
 					if dir != Vector2i.ZERO and cells.all(func(c: Vector2i) -> bool: return _is_floor(plan, c)):
 						out.append({"type": "arrow", "from": from, "dir": dir, "length": ARROW_LENGTH})
+			&"slabs":
+				for k in 1 + int(roll * 3.0):
+					var at := rect.position + Vector2i(
+						int(_roll(plan, i, 1 + k) * rect.size.x), int(_roll(plan, i, 11 + k) * rect.size.y))
+					var long := Vector2i(2, 1) if _roll(plan, i, 21 + k) < 0.5 else Vector2i(1, 2)
+					var slab := Rect2i(at, long)
+					if _all_floor(plan, slab) and not out.any(func(o: Dictionary) -> bool: return (o.rect as Rect2i).intersects(slab)):
+						out.append({"type": "slab", "rect": slab})
 			&"tape_marks":
 				for k in 1 + int(roll * 2.0):
 					var cell := rect.position + Vector2i(
 						int(_roll(plan, i, 1 + k) * rect.size.x), int(_roll(plan, i, 11 + k) * rect.size.y))
 					if _is_floor(plan, cell):
 						out.append({"type": "tape", "cell": cell, "color": int(_roll(plan, i, 21 + k) * TAPES.size())})
+	return out
+
+
+## The walk from the start to `to`, keeping to open ground rather than hugging walls (empty if there is none).
+static func route(plan: FloorPlan, to: Vector2i) -> Array[Vector2i]:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, plan.width, plan.height)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in plan.height:
+		for x in plan.width:
+			var c := Vector2i(x, y)
+			if not _is_floor(plan, c) and plan.rows[y][x] != ArenaLayout.DOOR:
+				grid.set_point_solid(c)
+				for n: Vector2i in [c + Vector2i.UP, c + Vector2i.DOWN, c + Vector2i.LEFT, c + Vector2i.RIGHT]:
+					if grid.is_in_boundsv(n):
+						grid.set_point_weight_scale(n, 3.0)
+	for p in plan.props:
+		if FloorPlan.SOLID_PROPS.has(p.kind):
+			grid.set_point_solid(p.cell)
+	grid.set_point_solid(to, false)
+	grid.set_point_solid(plan.start_cell, false)
+	return grid.get_id_path(plan.start_cell, to)
+
+
+## Two-cell arrows laid along a route, each on a straight stretch and pointing the way the route goes.
+static func _route_arrows(cells: Array[Vector2i]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var next := 3
+	for i in range(1, cells.size() - 2):
+		if i < next:
+			continue
+		var dir := cells[i + 1] - cells[i]
+		if absi(dir.x) + absi(dir.y) == 1 and cells[i + 2] - cells[i + 1] == dir:
+			out.append({"type": "arrow", "from": cells[i], "dir": dir, "length": 2, "color": ROUTE})
+			next = i + ROUTE_STEP
 	return out
 
 
@@ -127,10 +191,12 @@ func _quad(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
 
 
 func _draw() -> void:
+	_draw_paths()
 	for item in items:
 		match item.type:
+			"slab": _draw_slab(item.rect)
 			"rug": _draw_rug(item.rect)
-			"arrow": _draw_arrow(item.from, item.dir, item.length)
+			"arrow": _draw_arrow(item.from, item.dir, item.length, item.get("color", ARROW))
 			"tape": _draw_tape(item.cell, TAPES[item.color])
 
 
@@ -152,7 +218,59 @@ func _draw_rug(r: Rect2i) -> void:
 				RUG_LIGHT if (x + y) % 2 else GOLD_DARK)
 
 
-func _draw_arrow(from: Vector2i, dir: Vector2i, length: int) -> void:
+## Trodden paths: every route's verge first, then every surface, so crossing paths run into each other.
+func _draw_paths() -> void:
+	for layer in 3:
+		for item in items:
+			if item.type != "path":
+				continue
+			var colors: Array = PATHS[item.look]
+			var line := PackedVector2Array()
+			for c: Vector2i in item.cells:
+				line.append(_p(c.x, c.y))
+			for k in 2:
+				line = _smoothed(line)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+			for i in line.size():
+				var at := Vector2(line[i].x, line[i].y * 2.0)
+				var h := absi(hash("path:%d:%d" % [int(at.x), int(at.y)]))
+				if layer < 2:
+					FastDraw.disc(self, at, (15.0 if layer == 0 else 12.0) + float(h % 4), colors[layer])
+				elif h % 2 == 0:
+					FastDraw.disc(self, at + Vector2(h / 7 % 19 - 9, h / 131 % 19 - 9), 1.5, colors[2])
+			draw_set_transform(Vector2.ZERO)
+
+
+## One round of corner cutting (Chaikin), ends kept.
+static func _smoothed(line: PackedVector2Array) -> PackedVector2Array:
+	if line.size() < 3:
+		return line
+	var out := PackedVector2Array([line[0]])
+	for i in line.size() - 1:
+		out.append(line[i].lerp(line[i + 1], 0.25))
+		out.append(line[i].lerp(line[i + 1], 0.75))
+	out.append(line[line.size() - 1])
+	return out
+
+
+## A ledger stone set in the crypt floor, its name worn down to two lines.
+func _draw_slab(r: Rect2i) -> void:
+	var x0 := r.position.x - 0.4
+	var y0 := r.position.y - 0.4
+	var x1 := r.end.x - 0.6
+	var y1 := r.end.y - 0.6
+	draw_colored_polygon(_quad(x0, y0, x1, y1), SLAB_EDGE)
+	draw_colored_polygon(_quad(x0 + 0.07, y0 + 0.07, x1 - 0.07, y1 - 0.07), SLAB)
+	var c := Vector2(x0 + x1, y0 + y1) * 0.5
+	if r.size.x > r.size.y:
+		draw_line(_p(x0 + 0.3, c.y), _p(x1 - 0.3, c.y), SLAB_MARK, 1.0)
+		draw_line(_p(x0 + 0.6, c.y - 0.2), _p(x0 + 0.6, c.y + 0.2), SLAB_MARK, 1.0)
+	else:
+		draw_line(_p(c.x, y0 + 0.3), _p(c.x, y1 - 0.3), SLAB_MARK, 1.0)
+		draw_line(_p(c.x - 0.2, y0 + 0.6), _p(c.x + 0.2, y0 + 0.6), SLAB_MARK, 1.0)
+
+
+func _draw_arrow(from: Vector2i, dir: Vector2i, length: int, color: Color = ARROW) -> void:
 	var side := Vector2(-dir.y, dir.x) * 0.1
 	var d := Vector2(dir)
 	for k in length:
@@ -163,10 +281,10 @@ func _draw_arrow(from: Vector2i, dir: Vector2i, length: int) -> void:
 			var tip := Vector2(from) + d * (k + 0.6)
 			var wide := side * 3.0
 			draw_colored_polygon(PackedVector2Array([_p(a.x + side.x, a.y + side.y), _p(a.x - side.x, a.y - side.y),
-				_p(b.x - wide.x, b.y - wide.y), _p(tip.x, tip.y), _p(b.x + wide.x, b.y + wide.y)]), ARROW)
+				_p(b.x - wide.x, b.y - wide.y), _p(tip.x, tip.y), _p(b.x + wide.x, b.y + wide.y)]), color)
 		else:
 			draw_colored_polygon(PackedVector2Array([_p(a.x + side.x, a.y + side.y), _p(b.x + side.x, b.y + side.y),
-				_p(b.x - side.x, b.y - side.y), _p(a.x - side.x, a.y - side.y)]), ARROW)
+				_p(b.x - side.x, b.y - side.y), _p(a.x - side.x, a.y - side.y)]), color)
 
 
 func _draw_tape(cell: Vector2i, color: Color) -> void:

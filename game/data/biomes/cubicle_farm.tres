@@ -41,7 +41,8 @@ script = ExtResource("2_room")
 id = &"supply_closet"
 display_name = "Supply Closet of Wonders"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.b.c.#.", ".#.....#.", ".###.###.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#1b.c1#.", ".#.....#.", ".###.###.", "....e....", ".........")
+dressing = {"1": &"copier"}
 
 [sub_resource type="Resource" id="vault_lost_and_found"]
 script = ExtResource("2_room")
@@ -62,28 +63,32 @@ script = ExtResource("2_room")
 id = &"open_plan"
 display_name = "Open-Plan Collaboration Zone"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", "..b......b..", "....O..O....", ".e..........", "....O..O....", "..b......b.e", "............")
+rows = PackedStringArray("............", "..b.55.5.b..", "....O..O....", ".e..........", "....O..O....", "..b.5.55.b.e", "............")
+dressing = {"5": &"plant"}
 
 [sub_resource type="Resource" id="combat_printer_graveyard"]
 script = ExtResource("2_room")
 id = &"printer_graveyard"
 display_name = "Printer Graveyard (Shredder Pits)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e....~~.....", "......~~...b.", "..b..........", ".....~~~~..e.", ".............", ".............")
+rows = PackedStringArray(".............", ".e.1..~~..1..", "......~~...b.", "..b1.........", ".1...~~~~..e.", ".......1.1...", ".............")
+dressing = {"1": &"copier"}
 
 [sub_resource type="Resource" id="combat_meeting"]
 script = ExtResource("2_room")
 id = &"meeting"
 display_name = "Meeting That Could Have Been an Email"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".e..........", "...######...", "...######...", "..........e.", ".b........b.", "............")
+rows = PackedStringArray("............", ".e........5.", "...333333...", "...333333...", "..........e.", ".b...4....b.", "............")
+dressing = {"3": &"b_table", "4": &"cooler", "5": &"plant"}
 
 [sub_resource type="Resource" id="combat_break_room"]
 script = ExtResource("2_room")
 id = &"break_room"
 display_name = "Break Room (Fridge Unsanitary)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..b..t..", "....e.....", "..O....O..", ".t......t.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".t.77.b.t.", "....e.....", "..33..33..", ".t......t.", ".4..e...4.", "..........")
+dressing = {"3": &"b_table", "4": &"cooler", "7": &"b_vending"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_server_room"]
@@ -91,7 +96,8 @@ script = ExtResource("2_room")
 id = &"server_room"
 display_name = "Server Room (Hot, Loud, Unlit)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".##.##.##..", ".e.........", ".##.##.##..", "..........e", ".##.##.##..", "...........")
+rows = PackedStringArray("...........", ".66.666.66.", ".e.........", ".66.666.66.", "..........e", ".66.666.66.", "...........")
+dressing = {"6": &"b_server"}
 
 [resource]
 script = ExtResource("1_biome")
@@ -102,6 +108,7 @@ hazard_look = "polisher"
 hazards_per_floor = 1
 display_name = "The Cubicle Farm"
 layout_style = "open_plan"
+themes = Array[Dictionary]([{"id": "boardroom", "wall": [&"plant", &"cooler", &"copier"], "centre": [&"b_table"], "run": 3}, {"id": "comms_room", "wall": [&"b_server", &"b_server", &"cooler"], "centre": [&"b_server"], "run": 2}, {"id": "kitchenette", "wall": [&"b_vending", &"plant"], "centre": [&"b_table"], "run": 1}])
 tile_art = &"cubicle_farm"
 floor_decor = &"evac_arrows"
 prop_skins = {

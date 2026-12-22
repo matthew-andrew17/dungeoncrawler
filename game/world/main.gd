@@ -34,6 +34,7 @@ extends Node2D
 ##   --smoke-test      bots play. Floors: exit 0 after taking the stairs --floors=N times (default 1),
 ##                     or on winning the season; exit 1 if the run is lost. Arena: exit 0 when every
 ##                     wave is cleared. Exit 1 on timeout.
+##   --overview[=ZOOM] the whole floor in one picture: still camera, no HUD (use with --fog=off --screenshot)
 ##   --screenshot=PATH save a screenshot after --screenshot-frames=N frames, then quit (works while paused)
 ##   --screenshot-burst=N  save N shots (PATH_000.png ...) every --screenshot-step=S frames (default 2), for animation captures
 ##   --lot             go to The Lot, the walkable hub between seasons (M5)
@@ -277,6 +278,8 @@ func _ready() -> void:
 
 	LightMap.current = null
 	var darkness := biome.darkness_for(org) if biome else org.darkness
+	if _options.has("overview"):
+		darkness = 0.0
 	if plan and darkness > 0.0:
 		var lights := LightMap.from_plan(plan, darkness)
 		lights.map = map
@@ -316,6 +319,9 @@ func _ready() -> void:
 	camera = GameCamera.new()
 	add_child(camera)
 	camera.snap_to_players()
+	if _options.has("overview") and plan:
+		camera.frame_map(map, Vector2i(plan.width, plan.height), float(_options.overview) if str(_options.overview).is_valid_float() else 0.0)
+		hud.visible = false
 
 	var overlay := DebugOverlay.new()
 	if _is_lot():
@@ -332,6 +338,7 @@ func _ready() -> void:
 		var minimap := Minimap.new()
 		minimap.setup(map, fog, plan)
 		add_child(minimap)
+		minimap.visible = not _options.has("overview")
 		var tools := FloorDebugTools.new()
 		tools.setup(self, map, plan)
 		add_child(tools)

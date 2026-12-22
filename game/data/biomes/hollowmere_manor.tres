@@ -19,77 +19,88 @@ script = ExtResource("2_room")
 id = &"foyer"
 display_name = "The Grand Foyer"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...........", ".O.......O.", "...........")
+rows = PackedStringArray("...........", ".O.1...1.O.", "...........", ".....P.....", "...........", ".O.3...3.O.", "...........")
+dressing = {"1": &"m_sideboard", "3": &"m_armchair"}
 
 [sub_resource type="Resource" id="start_servants_entrance"]
 script = ExtResource("2_room")
 id = &"servants_entrance"
 display_name = "Servants' Entrance"
 tags = PackedStringArray("start")
-rows = PackedStringArray("........", ".b....b.", "...P....", "........", ".b....b.", "........")
+rows = PackedStringArray("........", ".b....1.", "...P....", "........", ".b....b.", "........")
+dressing = {"1": &"m_sideboard"}
 
 [sub_resource type="Resource" id="stairs_spiral_stair"]
 script = ExtResource("2_room")
 id = &"spiral_stair"
 display_name = "Spiral Staircase (Dramatic)"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..######..", "..#2..2#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+dressing = {"2": &"m_bookcase"}
 
 [sub_resource type="Resource" id="stairs_dumbwaiter"]
 script = ExtResource("2_room")
 id = &"dumbwaiter"
 display_name = "Dumbwaiter Shaft"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..~...~..", "....S....", "..~...~..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..1...1..", "....S....", "..~...~..", ".........", "..e...e..", ".........")
+dressing = {"1": &"m_sideboard"}
 
 [sub_resource type="Resource" id="vault_locked_study"]
 script = ExtResource("2_room")
 id = &"locked_study"
 display_name = "The Locked Study"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#2c42b#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"2": &"m_bookcase", "4": &"m_armchair"}
 
 [sub_resource type="Resource" id="vault_silver_vault"]
 script = ExtResource("2_room")
 id = &"silver_vault"
 display_name = "Family Silver Vault"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("........", ".O....O.", "..b.c...", "...t....", ".O..e.O.", "........")
+rows = PackedStringArray("........", ".O1..1O.", "..b.c...", "...t....", ".O..e.O.", "........")
+dressing = {"1": &"m_sideboard"}
 
 [sub_resource type="Resource" id="combat_ballroom"]
 script = ExtResource("2_room")
 id = &"ballroom"
 display_name = "Ballroom of Lingering Glances"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".O..........O.", "...e......e...", "......OO......", "......OO......", "..b........b..", ".O..........O.", "..............")
+rows = PackedStringArray("..............", ".O..5....33.O.", "...e......e...", "..............", "......OO......", "......OO......", "..............", ".O33..b...33O.", "..............")
+dressing = {"3": &"m_armchair", "5": &"m_piano"}
 
 [sub_resource type="Resource" id="combat_portrait_gallery"]
 script = ExtResource("2_room")
 id = &"portrait_gallery"
 display_name = "Portrait Gallery (Eyes Follow You)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".############.", "..e........b..", "..............", "..b........e..", ".############.", "..............")
+rows = PackedStringArray("..............", ".############.", "..e........b..", "...3..11..3...", "..b........e..", ".############.", "..............")
+dressing = {"1": &"m_sideboard", "3": &"m_armchair"}
 
 [sub_resource type="Resource" id="combat_conservatory"]
 script = ExtResource("2_room")
 id = &"conservatory"
 display_name = "Overgrown Conservatory"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".~~..e...~~.", ".~~......~~.", "....O..O....", ".~~......~~.", ".~~...e..~~.", "............")
+rows = PackedStringArray("............", ".~~..e...~~.", ".~~.6..6.~~.", "....O..O....", ".~~.6..6.~~.", ".~~...e..~~.", "............")
+dressing = {"6": &"g_planter"}
 
 [sub_resource type="Resource" id="combat_dining_hall"]
 script = ExtResource("2_room")
 id = &"dining_hall"
 display_name = "Dining Hall (Soup Unfinished)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e...........", "...#######...", "...#######...", "...........e.", ".b.........b.", ".............")
+rows = PackedStringArray(".............", ".e.1.....1...", ".............", "...7777777...", ".............", "...........e.", ".b...1.....b.", ".............")
+dressing = {"1": &"m_sideboard", "7": &"m_table"}
 
 [sub_resource type="Resource" id="combat_library"]
 script = ExtResource("2_room")
 id = &"library"
 display_name = "Library of Unread Wills"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".#.#.#.#.#..", ".#.#.#.#.#..", "..e.....t...", ".#.#.#.#.#..", ".#.#.#.#.#.e", "............")
+rows = PackedStringArray("............", ".222.22.222.", "............", ".222.22.222.", "..e.....t...", ".222.22.222.", "...4......e.", "............")
+dressing = {"2": &"m_bookcase", "4": &"m_armchair"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_nursery"]
@@ -97,7 +108,8 @@ script = ExtResource("2_room")
 id = &"nursery"
 display_name = "Haunted Nursery"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+rows = PackedStringArray("..........", ".t..8...t.", "....e.....", "..2....2..", ".b.8..e.b.", "..........")
+dressing = {"2": &"m_bookcase", "8": &"m_horse"}
 min_depth = 3
 
 [resource]
@@ -109,6 +121,7 @@ hazard_look = "blade"
 hazards_per_floor = 1
 display_name = "Hollowmere Manor"
 layout_style = "manor"
+themes = Array[Dictionary]([{"id": "parlour", "wall": [&"m_sideboard", &"m_piano", &"m_bookcase"], "centre": [&"m_armchair"], "run": 2}, {"id": "study", "wall": [&"m_bookcase", &"m_bookcase", &"m_sideboard"], "centre": [&"m_armchair"], "run": 1}, {"id": "breakfast_room", "wall": [&"m_sideboard"], "centre": [&"m_table"], "run": 3}])
 square_walls = true
 tile_art = &"hollowmere_manor"
 floor_decor = &"rug"

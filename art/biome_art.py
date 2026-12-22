@@ -2208,9 +2208,11 @@ def build(tiles_dir: str, sprites_dir: str) -> tuple[dict, dict]:
     tilesets = {}
     for name, make in TILESETS.items():
         tilesets[name] = save_sheet(make(), os.path.join(tiles_dir, name + ".png"))
+    import dressing_art  # set dressing; it uses this module's palettes and Prop
+    everything = {**PROPS, **dressing_art.DRESSING}
     props = {}
-    sheet = blank(PROP_W * len(PROPS), PROP_H)
-    for i, (name, make) in enumerate(PROPS.items()):
+    sheet = blank(PROP_W * len(everything), PROP_H)
+    for i, (name, make) in enumerate(everything.items()):
         p = make()
         sheet.alpha_composite(p.img, (i * PROP_W, 0))
         props[name] = {"rect": (i * PROP_W, 0, PROP_W, PROP_H), "anchor": PROP_ANCHOR, "flames": p.flames}

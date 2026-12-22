@@ -15,77 +15,88 @@ script = ExtResource("2_room")
 id = &"entrance"
 display_name = "Showroom Entrance"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".O.......O.", "...........")
+rows = PackedStringArray("...........", ".b.5...5.b.", "...........", ".....P.....", "...........", ".O.......O.", "...........")
+dressing = {"5": &"s_trolley"}
 
 [sub_resource type="Resource" id="start_trolley_park"]
 script = ExtResource("2_room")
 id = &"trolley_park"
 display_name = "Trolley Park"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".OO....OO.", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".555..555.", "..........", "....P.....", "..........", ".b.55...b.", "..........")
+dressing = {"5": &"s_trolley"}
 
 [sub_resource type="Resource" id="stairs_goods_lift"]
 script = ExtResource("2_room")
 id = &"goods_lift"
 display_name = "Goods Lift"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..######..", "..#5...#..", "..#.S.5#..", "..##..##..", "..........", ".e......e.", "..........")
+dressing = {"5": &"s_trolley"}
 
 [sub_resource type="Resource" id="stairs_exit_ramp"]
 script = ExtResource("2_room")
 id = &"exit_ramp"
 display_name = "Exit Ramp"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..5...9..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+dressing = {"5": &"s_trolley", "9": &"s_bin"}
 
 [sub_resource type="Resource" id="vault_as_is"]
 script = ExtResource("2_room")
 id = &"as_is"
 display_name = "The As-Is Corner"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#1c34b#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"1": &"s_bed", "3": &"s_wardrobe", "4": &"s_kitchen"}
 
 [sub_resource type="Resource" id="vault_stockroom"]
 script = ExtResource("2_room")
 id = &"stockroom"
 display_name = "Staff-Only Stockroom"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".#6#..#6#.", ".#.c..b.#.", "..........", ".#6#..#6#.", "....e.....", "..........")
+dressing = {"6": &"pallet_rack"}
 
 [sub_resource type="Resource" id="combat_model_kitchen"]
 script = ExtResource("2_room")
 id = &"model_kitchen"
 display_name = "Model Room: Lair Kitchen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".####..####.", "............", "..e......e..", "....OO......", "..b......b..", "............")
+rows = PackedStringArray("............", ".####..####.", "..222..22...", "..e......e..", "....77......", "..b..77..b..", "............")
+dressing = {"2": &"s_kitchen", "7": &"b_table"}
 
 [sub_resource type="Resource" id="combat_model_bedroom"]
 script = ExtResource("2_room")
 id = &"model_bedroom"
 display_name = "Model Room: Lair Bedroom"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".##.....##.", ".##..e..##.", "...........", "..b.....b..", "....e......", "...........")
+rows = PackedStringArray("...........", ".##.....##.", ".#1..e..1#.", ".3.......3.", "...........", "..b.4.4.b..", "....e......", "...........")
+dressing = {"1": &"s_bed", "3": &"s_wardrobe", "4": &"gr_sofa"}
 
 [sub_resource type="Resource" id="combat_model_office"]
 script = ExtResource("2_room")
 id = &"model_office"
 display_name = "Model Room: Dungeon Office"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".#.#....#.#.", "............", "..e......e..", "............", ".#.#....#.#.", "............")
+rows = PackedStringArray("............", ".#8#....#8#.", "............", "..e......e..", "............", ".#8#....#8#.", "............")
+dressing = {"8": &"desk"}
 
 [sub_resource type="Resource" id="combat_canteen"]
 script = ExtResource("2_room")
 id = &"canteen"
 display_name = "The Canteen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".b.........b.", ".............")
+rows = PackedStringArray(".............", ".e.7.........", "...9.9.9.9...", "...9.9.9.9...", "...........e.", ".b...7.....b.", ".............")
+dressing = {"7": &"b_vending", "9": &"b_table"}
 
 [sub_resource type="Resource" id="combat_self_serve"]
 script = ExtResource("2_room")
 id = &"self_serve"
 display_name = "Self-Serve Warehouse"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".############.", "..e........e..", "..............", ".############.", "......b.......", ".############.", "..............")
+rows = PackedStringArray("..............", ".666666.66666.", "..e........e..", "..............", ".66666.666666.", "......b.......", ".666666.66666.", "..............")
+dressing = {"6": &"pallet_rack"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_bargain_bins"]
@@ -93,7 +104,8 @@ script = ExtResource("2_room")
 id = &"bargain_bins"
 display_name = "Bargain Bins"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+rows = PackedStringArray("..........", ".t.9b.9.t.", "....e.....", "..9.9..9..", ".b....e.b.", "..........")
+dressing = {"9": &"s_bin"}
 min_depth = 3
 
 [resource]
@@ -105,8 +117,9 @@ hazard_look = "polisher"
 hazards_per_floor = 1
 display_name = "The Showroom"
 layout_style = "dungeon"
+themes = Array[Dictionary]([{"id": "bedroom", "wall": [&"s_wardrobe", &"s_wardrobe", &"plant"], "centre": [&"s_bed"], "run": 1}, {"id": "kitchen", "wall": [&"s_kitchen", &"s_kitchen", &"s_wardrobe"], "centre": [&"b_table"], "run": 2}, {"id": "clearance", "wall": [&"pallet_rack", &"s_trolley"], "centre": [&"s_bin"], "run": 2}])
 tile_art = &"showroom"
-floor_decor = &"evac_arrows"
+floor_decor = &"route_arrows"
 blurb = "Welcome to the Showroom, the dungeon's flat-pack furniture warehouse, where lairs are furnished one model room at a time. Follow the arrows. There is no other way out. There has never been another way out."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_entrance"), SubResource("start_trolley_park"), SubResource("stairs_goods_lift"), SubResource("stairs_exit_ramp"), SubResource("vault_as_is"), SubResource("vault_stockroom"), SubResource("combat_model_kitchen"), SubResource("combat_model_bedroom"), SubResource("combat_model_office"), SubResource("combat_canteen"), SubResource("combat_self_serve"), SubResource("combat_bargain_bins")])
 enemies = {

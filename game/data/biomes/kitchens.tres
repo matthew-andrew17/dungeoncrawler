@@ -15,77 +15,88 @@ script = ExtResource("2_room")
 id = &"servants_stair"
 display_name = "Foot of the Servants' Stair"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".b.......b.", "...........")
+rows = PackedStringArray("...........", ".7.......6.", "...........", ".....P.....", "...........", ".b..6.6..b.", "...........")
+dressing = {"6": &"k_barrel", "7": &"k_sacks"}
 
 [sub_resource type="Resource" id="start_cold_pantry"]
 script = ExtResource("2_room")
 id = &"cold_pantry"
 display_name = "The Cold Pantry"
 tags = PackedStringArray("start")
-rows = PackedStringArray(".........", ".#.#.#.#.", ".........", "....P....", ".........", ".b.....b.", ".........")
+rows = PackedStringArray(".........", ".2.2.2.2.", ".........", "....P....", ".........", ".b..7..b.", ".........")
+dressing = {"2": &"k_shelf", "7": &"k_sacks"}
 
 [sub_resource type="Resource" id="stairs_coal_chute"]
 script = ExtResource("2_room")
 id = &"coal_chute"
 display_name = "The Coal Chute"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..######..", "..#77..#..", "..#.S..#..", "..##..##..", "......7...", ".e......e.", "..........")
+dressing = {"7": &"k_sacks"}
 
 [sub_resource type="Resource" id="stairs_cellar_steps"]
 script = ExtResource("2_room")
 id = &"cellar_steps"
 display_name = "Cellar Steps"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..~...~..", "....S....", "..~...~..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..6...6..", "..6.S.6..", "..6...6..", ".........", "..e...e..", ".........")
+dressing = {"6": &"k_barrel"}
 
 [sub_resource type="Resource" id="vault_silver_pantry"]
 script = ExtResource("2_room")
 id = &"silver_pantry"
 display_name = "The Silver Pantry"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#2c2b2#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"2": &"k_shelf"}
 
 [sub_resource type="Resource" id="vault_wine_cellar"]
 script = ExtResource("2_room")
 id = &"wine_cellar"
 display_name = "The Wine Cellar"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".#.#..#.#.", ".#.#..#.#.", "....c.....", ".#.#..#.#.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".66.66.66.", ".66.66.66.", "....c.....", ".66.66.66.", "....e.....", "..........")
+dressing = {"6": &"k_barrel"}
 
 [sub_resource type="Resource" id="combat_great_kitchen"]
 script = ExtResource("2_room")
 id = &"great_kitchen"
 display_name = "The Great Kitchen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".############.", "..............", "..e........e..", "......OO......", "..b........b..", "..............", ".############.", "..............")
+rows = PackedStringArray("..............", ".############.", "..111.22.111..", "..............", "..e........e..", "....333333....", "..............", ".b..........b.", "..............")
+dressing = {"1": &"k_range", "2": &"k_shelf", "3": &"k_block"}
 
 [sub_resource type="Resource" id="combat_scullery"]
 script = ExtResource("2_room")
 id = &"scullery"
 display_name = "The Scullery (Great Stone Sink)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".~~~~..e....", ".~~~~.......", "............", "....e...~~~.", "........~~~.", "............")
+rows = PackedStringArray("............", ".~~~~..e.4..", ".~~~~.......", ".......4....", ".2..e...~~~.", ".2......~~~.", "............")
+dressing = {"2": &"k_shelf", "4": &"k_tub"}
 
 [sub_resource type="Resource" id="combat_larder"]
 script = ExtResource("2_room")
 id = &"larder"
 display_name = "The Larder"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".#.#.#.#.#.", "...........", "..e.....e..", "...........", ".#.#.#.#.#.", "...........")
+rows = PackedStringArray("...........", ".22.222.22.", "...........", "..e.6.6.e..", "...........", ".77.222.67.", "...........")
+dressing = {"2": &"k_shelf", "6": &"k_barrel", "7": &"k_sacks"}
 
 [sub_resource type="Resource" id="combat_servants_hall"]
 script = ExtResource("2_room")
 id = &"servants_hall"
 display_name = "Servants' Hall"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".b.........b.", ".............")
+rows = PackedStringArray(".............", ".e.........2.", "...3333333...", "...........e.", ".b.........2.", ".............")
+dressing = {"2": &"k_shelf", "3": &"k_block"}
 
 [sub_resource type="Resource" id="combat_bakehouse"]
 script = ExtResource("2_room")
 id = &"bakehouse"
 display_name = "The Bakehouse"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".OO....OO.", "....e.....", "..t....t..", ".....e....", ".OO....OO.", "..........")
+rows = PackedStringArray("..........", ".OO.11.OO.", "....e.....", "..t.33.t..", ".....e....", ".77....7b.", "..........")
+dressing = {"1": &"k_range", "3": &"k_block", "7": &"k_sacks"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_laundry"]
@@ -93,7 +104,8 @@ script = ExtResource("2_room")
 id = &"laundry"
 display_name = "The Laundry"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".~~......~~.", "...e....e...", ".....tt.....", "...b....b...", ".~~......~~.", "............")
+rows = PackedStringArray("............", ".4.4....4.4.", "...e....e...", ".~~..tt..~~.", ".~~......~~.", ".4..b..b..4.", "............")
+dressing = {"4": &"k_tub"}
 min_depth = 3
 
 [resource]
@@ -105,6 +117,7 @@ hazard_look = "cleaver"
 hazards_per_floor = 1
 display_name = "The Kitchens"
 layout_style = "dungeon"
+themes = Array[Dictionary]([{"id": "cookroom", "wall": [&"k_range", &"k_shelf"], "centre": [&"k_block"], "run": 3}, {"id": "store", "wall": [&"k_barrel", &"k_sacks", &"k_shelf"], "centre": [&"k_sacks"], "run": 1}, {"id": "washhouse", "wall": [&"k_tub", &"k_shelf"], "centre": [&"k_tub"], "run": 1}])
 tile_art = &"kitchens"
 lamp_style = &"candles"
 blurb = "These are the Hollowmere kitchens, below stairs, where the cold range has not been lit since 1806 and the great stone sink has not been emptied since either. Things move in the dishwater. Things move in the larder. Keep to the candlelight and keep your sleeves dry."

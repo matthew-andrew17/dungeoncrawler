@@ -15,84 +15,96 @@ script = ExtResource("2_room")
 id = &"reading_room"
 display_name = "Reading Room"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...........", ".b.......b.", "...........")
+rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...........", ".b.33.33.b.", "...........")
+dressing = {"3": &"a_table"}
 
 [sub_resource type="Resource" id="start_front_desk"]
 script = ExtResource("2_room")
 id = &"front_desk"
 display_name = "Front Desk"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", "..######..", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".1.####.1.", "..........", "....P.....", "..........", ".b.33..4b.", "..........")
+dressing = {"1": &"a_cabinet", "3": &"a_table", "4": &"a_papers"}
 
 [sub_resource type="Resource" id="stairs_book_lift"]
 script = ExtResource("2_room")
 id = &"book_lift"
 display_name = "Book Lift"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..######..", "..#1..1#..", "..#.S..#..", "..##..##..", "..........", ".e.4..4.e.", "..........")
+dressing = {"1": &"a_cabinet", "4": &"a_papers"}
 
 [sub_resource type="Resource" id="stairs_spiral_stair"]
 script = ExtResource("2_room")
 id = &"spiral_stair"
 display_name = "Spiral Stair"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..2...2..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+dressing = {"2": &"a_index"}
 
 [sub_resource type="Resource" id="vault_restricted"]
 script = ExtResource("2_room")
 id = &"restricted"
 display_name = "Restricted Section"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#1c1b1#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"1": &"a_cabinet"}
 
 [sub_resource type="Resource" id="vault_strongroom"]
 script = ExtResource("2_room")
 id = &"strongroom"
 display_name = "Deed Strongroom"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".#1#..#1#.", ".#.c..b.#.", "..........", ".#1#..#1#.", "....e.....", "..........")
+dressing = {"1": &"a_cabinet"}
 
 [sub_resource type="Resource" id="combat_the_stacks"]
 script = ExtResource("2_room")
 id = &"the_stacks"
 display_name = "The Stacks"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".############.", "..e........e..", "..............", ".############.", "......b.......", ".############.", "..............")
+rows = PackedStringArray("..............", ".1111.11.1111.", "..e........e..", "..............", ".1111.11.1111.", "......b.......", ".1111.11.1111.", "..............")
+dressing = {"1": &"a_cabinet"}
 
 [sub_resource type="Resource" id="combat_card_index"]
 script = ExtResource("2_room")
 id = &"card_index"
 display_name = "Card Index"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".#.#.#.#.#..", "............", "..e......e..", "............", "..#.#.#.#.#.", "............")
+rows = PackedStringArray("............", ".22.22.22.2.", "............", "..e..3...e..", "............", ".2.22.22.22.", "............")
+dressing = {"2": &"a_index", "3": &"a_table"}
 
 [sub_resource type="Resource" id="combat_paper_drift"]
 script = ExtResource("2_room")
 id = &"paper_drift"
 display_name = "Paper Drift"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", "....~~~.....", "..e.~~~..e..", "....~~~.....", "..b......b..", "............")
+rows = PackedStringArray("............", ".4..~~~..4..", "..e.~~~..e..", ".4..~~~...4.", "..b..4...b..", "............")
+dressing = {"4": &"a_papers"}
 
 [sub_resource type="Resource" id="combat_map_room"]
 script = ExtResource("2_room")
 id = &"map_room"
 display_name = "Map Room"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".O.......O.", "....e......", "...........", ".b..t..b...", "......e....", ".O.......O.", "...........")
+rows = PackedStringArray("...........", ".O.......O.", "....e......", "....333....", ".b..333.b..", "......e....", ".O..2.2..O.", "...........")
+dressing = {"2": &"a_index", "3": &"a_table"}
 
 [sub_resource type="Resource" id="combat_sorting_office"]
 script = ExtResource("2_room")
 id = &"sorting_office"
 display_name = "Sorting Office"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e...........", "...#######...", "...........e.", ".b.........b.", ".............")
+rows = PackedStringArray(".............", ".e.4.........", "...3333333...", "...........e.", ".b...4..4..b.", ".............")
+dressing = {"3": &"a_table", "4": &"a_papers"}
 
 [sub_resource type="Resource" id="combat_binding_room"]
 script = ExtResource("2_room")
 id = &"binding_room"
 display_name = "Binding Room"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..b...t.", "....e.....", "..O....O..", ".b....e.b.", "..........")
+rows = PackedStringArray("..........", ".t..4...t.", "....e.....", "..33..33..", ".b....e.1.", "..........")
+dressing = {"1": &"a_cabinet", "3": &"a_table", "4": &"a_papers"}
 min_depth = 2
 
 [resource]
@@ -104,6 +116,7 @@ hazard_look = "cart"
 hazards_per_floor = 1
 display_name = "The Archive"
 layout_style = "dungeon"
+themes = Array[Dictionary]([{"id": "filing", "wall": [&"a_cabinet", &"a_index"], "centre": [&"a_table"], "run": 2}, {"id": "backlog", "wall": [&"a_papers", &"a_cabinet"], "centre": [&"a_papers"], "run": 2}])
 tile_art = &"archive"
 lamp_style = &"candles"
 blurb = "This is the Archive, the dungeon's records vault: three hundred years of forms in oak cabinets, card-index corridors and drifts of paper that were never filed. The reading lamps are green. The silence is mandatory. Everything here has been filed, including several previous visitors."

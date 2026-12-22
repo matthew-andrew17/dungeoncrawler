@@ -1307,6 +1307,11 @@ Done. See the detailed plan above. Original scope:
   `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
   painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by
   `test_boss_signatures` and the `bosses` scenario. Not done: each signature's own sounds (they use the shared heavy hit).
+- ✅ 2026-12-22 **Level design review** (Matt): 54 painted pieces of set dressing (`art/dressing_art.py`), about 95 season rooms redesigned
+  so they look like their names, themes for plain rooms, at most two of the same fight room per floor, paths outdoors and
+  Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide
+  enemies jammed on a crate dead ahead, and moving hazards ran through furniture. Checked by `test_dressing`; look with
+  `--overview`. Not playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

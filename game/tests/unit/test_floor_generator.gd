@@ -414,7 +414,7 @@ func test_layout_styles_are_playable_and_distinct() -> void:
 			outside += float(loose) / walk.size()
 			hidden += plan.secrets.size()
 			for p: Dictionary in plan.props:
-				if Breakable.FURNITURE.has(p.kind):
+				if Breakable.FURNITURE.has(p.kind) and p.kind != &"dressing":
 					furniture += 1
 				if p.kind == &"desk":
 					var facing: Vector2i = p.get("facing", Vector2i.ZERO)

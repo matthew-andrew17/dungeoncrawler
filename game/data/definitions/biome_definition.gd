@@ -73,6 +73,10 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## Outdoor (`wilds`) sets: lone trees become clipped topiary standing in rows on a grid (a kept
 ## garden like the Grounds) instead of scattered at random (a wood).
 @export var tidy_trees: bool = false
+## What plain (procedural) rooms are dressed as, so each reads as somewhere: {id, wall: [sprites stood in
+## runs against the back walls], centre: [sprites out on the floor], run: how many centre pieces join up}
+## (SpriteMeta.PROPS sprites, art/dressing_art.py). One theme per room (FloorGenerator._dress_rooms).
+@export var themes: Array[Dictionary] = []
 ## Outdoor sets (`wilds`): small roofed buildings per floor (FloorPlan.buildings). The roof hides the
 ## inside until a player walks in through the door.
 @export_range(0, 4) var buildings: int = 0
@@ -193,6 +197,13 @@ func validate() -> PackedStringArray:
 			errors.append("%s: prop_skins for unknown prop '%s'" % [id, kind])
 		if not SpriteMeta.PROPS.has(StringName(prop_skins[kind])):
 			errors.append("%s: prop_skins sprite '%s' is not in SpriteMeta.PROPS" % [id, prop_skins[kind]])
+	for t in themes:
+		if str(t.get("id", "")) == "" or (t.get("wall", []) as Array).is_empty() or (t.get("centre", []) as Array).is_empty() \
+				or int(t.get("run", 0)) < 1:
+			errors.append("%s: a theme needs an id, wall and centre pieces and a run: %s" % [id, t])
+		for skin: Variant in (t.get("wall", []) as Array) + (t.get("centre", []) as Array):
+			if not SpriteMeta.PROPS.has(StringName(skin)):
+				errors.append("%s: theme %s: '%s' is not a SpriteMeta.PROPS sprite" % [id, t.get("id", ""), skin])
 	if lamp_style != &"work_light" and not SpriteMeta.PROPS.has(lamp_style):
 		errors.append("%s: lamp_style '%s' is not work_light or a SpriteMeta.PROPS sprite" % [id, lamp_style])
 	if not LAYOUT_STYLES.has(layout_style):

@@ -15,77 +15,88 @@ script = ExtResource("2_room")
 id = &"freight_lift"
 display_name = "Foot of the Freight Lift"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b.......b.", "...........", ".....P.....", "...........", ".b.......b.", "...........")
+rows = PackedStringArray("...........", ".b..2....2.", "...........", ".....P.....", "...........", ".2.......b.", "...........")
+dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="start_goods_in"]
 script = ExtResource("2_room")
 id = &"goods_in"
 display_name = "Goods In"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".#.#..#.#.", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".#2#..#2#.", "..........", "....P.....", "..........", ".b.11111..", "..........")
+dressing = {"1": &"d_conveyor", "2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="stairs_lift_shaft"]
 script = ExtResource("2_room")
 id = &"lift_shaft"
 display_name = "Freight Lift Shaft"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..######..", "..#....#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..######..", "..#2..2#..", "..#.S..#..", "..##..##..", "..........", ".e......e.", "..........")
+dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="stairs_chute"]
 script = ExtResource("2_room")
 id = &"chute"
 display_name = "The Parcel Chute"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..~...~..", "....S....", "..~...~..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..11111..", ".........", "....S....", "..2...2..", "..e...e..", ".........")
+dressing = {"1": &"d_conveyor", "2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="vault_bonded_store"]
 script = ExtResource("2_room")
 id = &"bonded_store"
 display_name = "The Bonded Store"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", ".#######.", ".#3c3b3#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+dressing = {"3": &"pallet_rack"}
 
 [sub_resource type="Resource" id="vault_lost_freight"]
 script = ExtResource("2_room")
 id = &"lost_freight"
 display_name = "Lost Freight Cage"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".#.#..#.#.", ".#.c..b.#.", "..........", ".#.#..#.#.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".#3#..#3#.", ".#.c..b.#.", "..........", ".#2#..#2#.", "....e.....", "..........")
+dressing = {"2": &"pallet_stack", "3": &"pallet_rack"}
 
 [sub_resource type="Resource" id="combat_pallet_aisles"]
 script = ExtResource("2_room")
 id = &"pallet_aisles"
 display_name = "Pallet Aisles"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".###.###.###..", "..............", "..e.......e...", "..............", ".###.###.###..", "..............", "......b.......")
+rows = PackedStringArray("..............", ".333.333.333..", "..............", "..e.......e...", "..............", ".333.333.333..", "..............", "......b..2..2.", "..............")
+dressing = {"2": &"pallet_stack", "3": &"pallet_rack"}
 
 [sub_resource type="Resource" id="combat_conveyor"]
 script = ExtResource("2_room")
 id = &"conveyor"
 display_name = "Conveyor Line"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".##########.", "............", "..e....b..e.", "............", ".##########.", "............")
+rows = PackedStringArray("............", ".111111111..", "............", "..e....b..e.", "............", "..111111111.", "............")
+dressing = {"1": &"d_conveyor"}
 
 [sub_resource type="Resource" id="combat_loading_bay"]
 script = ExtResource("2_room")
 id = &"loading_bay"
 display_name = "Loading Bay"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".O....O....O..", "...e......b...", "..............", "...b......e...", ".O....O....O..", "..............")
+rows = PackedStringArray("..............", ".O.22.O..2.O..", "...e......b...", "..............", "...b......e...", ".O.2..O.22.O..", "..............")
+dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="combat_freight_scale"]
 script = ExtResource("2_room")
 id = &"freight_scale"
 display_name = "The Freight Scale"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", "..OOO.OOO..", "...........", "...e...e...", "...........", "..OOO.OOO..", "...........")
+rows = PackedStringArray("...........", "..OOO.OOO..", "...........", ".2.e...e.2.", "...........", "..OOO.OOO..", "...........")
+dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="combat_crate_stacks"]
 script = ExtResource("2_room")
 id = &"crate_stacks"
 display_name = "Crate Stacks"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".##..##..##.", ".##..##..##.", "...e....e...", ".##..##..##.", ".##..##..##.", "............")
+rows = PackedStringArray("............", ".22..22..22.", ".22..22..22.", "...e....e...", ".22..22..22.", ".22..22..22.", "............")
+dressing = {"2": &"pallet_stack"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_night_shift"]
@@ -93,7 +104,8 @@ script = ExtResource("2_room")
 id = &"night_shift"
 display_name = "Night-Shift Canteen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".b..t...b.", "...e......", "..##..##..", "......e...", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".b.77t..b.", "...e......", "..44..44..", "..........", "..44..e...", ".b......b.", "..........")
+dressing = {"4": &"d_canteen", "7": &"b_vending"}
 min_depth = 3
 
 [resource]
@@ -105,6 +117,7 @@ hazard_look = "forklift"
 hazards_per_floor = 1
 display_name = "The Loading Docks"
 layout_style = "open_plan"
+themes = Array[Dictionary]([{"id": "staging", "wall": [&"pallet_stack", &"pallet_rack"], "centre": [&"pallet_stack"], "run": 2}, {"id": "sorting", "wall": [&"pallet_rack"], "centre": [&"d_conveyor"], "run": 3}])
 open_plan_banks = "racking"
 prop_skins = {
 &"copier": &"pallet_stack",

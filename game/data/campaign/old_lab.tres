@@ -8,6 +8,7 @@ id = &"old_lab"
 display_name = "The Continuity Department"
 biome = &"cubicle_farm"
 rows_file = "res://data/campaign/maps/old_lab.txt"
+dressing = {"A": &"a_papers", "I": &"a_cabinet", "L": &"l_bench", "M": &"m_bookcase", "N": &"l_console", "R": &"b_server", "V": &"l_vat", "W": &"t_bed"}
 depth = 1
 level_min = 1
 level_max = 1

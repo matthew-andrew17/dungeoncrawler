@@ -54,6 +54,12 @@ const SAFE_ROOM_FURNITURE_CELLS := 9
 const SAFE_ROOM_FURNITURE_MAX := 10
 ## Manor: rooms this far apart (the shared wall) are joined by a doorway instead of a corridor.
 const MANOR_WALL_MAX := 3
+## Set dressing (_dress_rooms): most wall pieces in a room, and floor cells per group of centre pieces.
+const WALL_DRESSING_MAX := 9
+const CENTRE_DRESSING_AREA := 55
+const BARE_ROOM_AREA := 200
+## One floor holds at most this many of the same fight room.
+const PREFAB_USES_MAX := 2
 ## Caverns: per-pass chance that open-adjacent rock is eaten, and the rock column chance.
 const CAVE_EROSION: Array[float] = [0.45, 0.3, 0.2]
 const CAVE_COLUMNS := 0.04
@@ -117,6 +123,8 @@ var _prefab_uses := {}
 var _furniture_rows: Array[Dictionary] = []
 ## Open plan: meeting rooms (grown past their wall ring); furniture stays out of them.
 var _walled_rects: Array[Rect2i] = []
+## Prefab dressing cells -> their sprite.
+var _dressing := {}
 
 
 func _init(p_biome: BiomeDefinition, p_org: OrgDefinition = null) -> void:
@@ -157,6 +165,7 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 	_prefab_uses.clear()
 	_furniture_rows.clear()
 	_walled_rects.clear()
+	_dressing.clear()
 
 	var leaves := _partition(Rect2i(1, 1, _w - 2, _h - 2))
 	var adjacency := _room_graph(leaves)
@@ -194,6 +203,7 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 	_place_quest()
 	_place_hazards(depth)
 	_furnish_safe_rooms()
+	_dress_rooms()
 	return _plan
 
 
@@ -398,11 +408,13 @@ func _place_room(leaf: Rect2i, role: String, depth: int) -> void:
 	var avail := leaf.size - Vector2i(2, 2)
 	var rows := PackedStringArray()
 	var prefab_id := &"procedural"
+	var dressing := {}
 	var boss_arena := role == "stairs" and boss_floor
 	if not boss_arena and (role != "combat" or _rng.randf() < biome.prefab_chance):
 		var picked := _pick_prefab(role, depth, avail)
 		if not picked.is_empty():
 			rows = picked.rows
+			dressing = picked.dressing
 			prefab_id = picked.id
 	if rows.is_empty():
 		rows = _procedural_room(avail, role)
@@ -413,7 +425,7 @@ func _place_room(leaf: Rect2i, role: String, depth: int) -> void:
 	if role == "guild":
 		_plan.guild_room = _plan.rooms.size()
 	var rect := Rect2i(pos, size)
-	_stamp(rows, pos)
+	_stamp(rows, pos, dressing)
 	if biome.layout_style == "manor" and not boss_arena:
 		# Manor rooms fill their whole leaf (the prefab sits inside), so neighbours share thick walls.
 		rect = Rect2i(leaf.position + Vector2i.ONE, avail)
@@ -428,6 +440,9 @@ func _pick_prefab(role: String, depth: int, avail: Vector2i) -> Dictionary:
 	var options: Array[Dictionary] = []
 	var total := 0.0
 	for p in biome.prefabs_with_tag(role, depth):
+		# Few rooms fit a small slot, so it kept getting the same one: after two it gets a plain dressed room.
+		if role == "combat" and int(_prefab_uses.get(p.id, 0)) >= PREFAB_USES_MAX:
+			continue
 		var s := p.size()
 		# Each earlier use on this floor quarters the weight, so floors don't repeat one room.
 		var w := p.weight * pow(0.25, int(_prefab_uses.get(p.id, 0)))
@@ -448,7 +463,7 @@ func _pick_prefab(role: String, depth: int, avail: Vector2i) -> Dictionary:
 	var prefab: RoomPrefab = choice.prefab
 	_prefab_uses[prefab.id] = int(_prefab_uses.get(prefab.id, 0)) + 1
 	var rows := prefab.transformed_rows(choice.transpose, _rng.randf() < 0.5, _rng.randf() < 0.5)
-	return {"rows": rows, "id": prefab.id}
+	return {"rows": rows, "id": prefab.id, "dressing": prefab.dressing}
 
 
 ## A plain rectangle with optional pillars or a sludge pool and a few crates. The boss arena uses
@@ -491,8 +506,8 @@ func _procedural_room(avail: Vector2i, role: String) -> PackedStringArray:
 	return rows
 
 
-func _stamp(rows: PackedStringArray, pos: Vector2i) -> void:
-	var markers := {"e": [], "b": [], "t": [], "c": []}
+func _stamp(rows: PackedStringArray, pos: Vector2i, dressing: Dictionary = {}) -> void:
+	var markers := {"e": [], "b": [], "t": [], "c": [], "dressing": []}
 	for y in rows.size():
 		for x in rows[y].length():
 			var ch := rows[y][x]
@@ -515,6 +530,10 @@ func _stamp(rows: PackedStringArray, pos: Vector2i) -> void:
 				"e", "b", "t", "c":
 					(markers[ch] as Array).append(cell)
 					ch = "."
+			if dressing.has(ch):
+				(markers.dressing as Array).append(cell)
+				_dressing[cell] = StringName(dressing[ch])
+				ch = "."
 			_set_cell(cell, ch.unicode_at(0))
 	_markers.append(markers)
 
@@ -1448,6 +1467,10 @@ func _place_props(depth: int) -> void:
 		for c: Vector2i in m.t:
 			if _rng.randf() < biome.trap_marker_chance:
 				_add_prop(&"trap", c)
+		# After the crates, and only where the room (roughened, eroded or grown since) still leaves a way round.
+		for c: Vector2i in m.dressing:
+			if _dressing_fits(c, {}):
+				_add_dressing(_dressing[c], c)
 		var room: Dictionary = _plan.rooms[i]
 		if room.get("hidden", false):
 			for n in HIDDEN_ROOM_CRATES:
@@ -1488,6 +1511,17 @@ func _snug_fits(cell: Vector2i) -> bool:
 	if _occupied.has(cell) or _cell_at(cell) != FLOOR:
 		return false
 	return _cell_distance(cell, _plan.start_cell) >= 4.0 and _cell_distance(cell, _plan.stairs_cell) >= 3.0
+
+
+## A piece of set dressing (RoomPrefab.dressing, BiomeDefinition.themes): sprites face down-left; one with
+## its back to a left-hand wall is mirrored to face down-right.
+func _add_dressing(skin: StringName, cell: Vector2i) -> void:
+	var before := _plan.props.size()
+	_add_prop(&"dressing", cell)
+	if _plan.props.size() == before:
+		return
+	_plan.props[before]["skin"] = skin
+	_plan.props[before]["flip"] = _cell_at(cell + Vector2i.LEFT) == WALL and _cell_at(cell + Vector2i.UP) != WALL
 
 
 ## `facing` (a grid direction, or zero) is which way a prop with a front looks: a desk's monitor.
@@ -1812,11 +1846,18 @@ func _place_puzzle(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Di
 		var mid := Vector2i(roundi((a.x + b.x) * 0.5), roundi((a.y + b.y) * 0.5))
 		# Sweep across the line between the two parts: along x when they're apart in y, else along y.
 		var along := Vector2i(1, 0) if absi(a.y - b.y) >= absi(a.x - b.x) else Vector2i(0, 1)
+		# Between the parts may be a wall or furniture: take the nearest free floor to sweep from.
+		for d in [1, -1, 2, -2, 3, -3]:
+			if _cell_at(mid) == FLOOR and not _solid_at(mid):
+				break
+			mid = Vector2i(roundi((a.x + b.x) * 0.5), roundi((a.y + b.y) * 0.5)) + Vector2i(along.y, along.x) * d
+		if _cell_at(mid) != FLOOR or _solid_at(mid):
+			continue
 		var lo := mid
 		var hi := mid
-		while _cell_at(lo - along) == FLOOR and _plan.room_at(lo - along) == room and (hi - lo).length() < 12:
+		while _cell_at(lo - along) == FLOOR and not _solid_at(lo - along) and _plan.room_at(lo - along) == room and (hi - lo).length() < 12:
 			lo -= along
-		while _cell_at(hi + along) == FLOOR and _plan.room_at(hi + along) == room and (hi - lo).length() < 12:
+		while _cell_at(hi + along) == FLOOR and not _solid_at(hi + along) and _plan.room_at(hi + along) == room and (hi - lo).length() < 12:
 			hi += along
 		if (hi - lo).length() < 3.0:
 			continue
@@ -1857,14 +1898,14 @@ func _place_hazards(depth: int) -> void:
 func _room_sweep(i: int) -> Array[Vector2i]:
 	var center: Vector2i = _plan.rooms[i].center
 	var best: Array[Vector2i] = []
-	if _cell_at(center) != FLOOR:
+	if _cell_at(center) != FLOOR or _solid_at(center):
 		return best
 	for along: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
 		var lo := center
 		var hi := center
-		while _cell_at(lo - along) == FLOOR and _plan.room_at(lo - along) == i and (hi - lo).length() < 12:
+		while _cell_at(lo - along) == FLOOR and not _solid_at(lo - along) and _plan.room_at(lo - along) == i and (hi - lo).length() < 12:
 			lo -= along
-		while _cell_at(hi + along) == FLOOR and _plan.room_at(hi + along) == i and (hi - lo).length() < 12:
+		while _cell_at(hi + along) == FLOOR and not _solid_at(hi + along) and _plan.room_at(hi + along) == i and (hi - lo).length() < 12:
 			hi += along
 		if (hi - lo).length() >= 5.0 and (best.is_empty() or (hi - lo).length() > (best[1] - best[0]).length()):
 			best = [lo, hi]
@@ -2154,3 +2195,148 @@ func _room_connected(floor_cells: Array[Vector2i], blocked: Dictionary, start: V
 				seen[n] = true
 				frontier.append(n)
 	return seen.size() == open.size()
+
+
+# --- Set dressing ---
+
+## Plain rooms get one of the set's themes (BiomeDefinition.themes): runs of the theme's wall pieces along
+## the back walls (the ones the camera sees) and a group or two of its centre pieces. Manor rooms are
+## bigger than the prefab inside them, so theirs get the wall pieces too. Runs after everything else with
+## the rooms' own RNG, so packs, quests and hazards stand where they did, and keeps clear of them all.
+func _dress_rooms() -> void:
+	if biome.themes.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("dressing:%s:%d:%d" % [biome.id, _plan.floor_seed, _plan.depth])
+	var turn := rng.randi_range(0, biome.themes.size() - 1)
+	var keep := _dressing_keep_clear()
+	for i in _plan.rooms.size():
+		var room: Dictionary = _plan.rooms[i]
+		var plain: bool = room.prefab == &"procedural"
+		if room.role in ["green_room", "guild", "vault"] or room.get("hidden", false) or i == _plan.room_at(_plan.boss_arena.position) \
+				or (not plain and biome.layout_style != "manor"):
+			continue
+		var theme: Dictionary = biome.themes[turn % biome.themes.size()]
+		turn += 1
+		_dress_walls(room.rect, theme.wall, keep, rng)
+		# The manor stamps a small room in the middle of a big one, which leaves the rest of it bare.
+		if room.role == "combat" and (plain or (room.rect as Rect2i).get_area() >= BARE_ROOM_AREA):
+			_dress_centre(room.rect, theme.centre, int(theme.run), keep, rng)
+
+
+## Cells dressing stays off: the way in and out, story and quest spots, footprints and hazard tracks.
+func _dressing_keep_clear() -> Dictionary:
+	var keep := {}
+	var around := func(c: Vector2i, r: int) -> void:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				keep[c + Vector2i(dx, dy)] = true
+	around.call(_plan.start_cell, 2)
+	around.call(_plan.stairs_cell, 2)
+	for c: Vector2i in [_plan.story_cell, _plan.npc_cell]:
+		around.call(c, 1)
+	for c: Vector2i in _plan.quest_cells.values():
+		around.call(c, 1)
+	for trail: Array in _plan.quest_trails.values():
+		for c: Vector2i in trail:
+			keep[c] = true
+	for gate: Array in _plan.boss_gates:
+		for c: Vector2i in gate:
+			around.call(c, 2)
+	for l: Dictionary in _plan.locks:
+		around.call(l.approach, 2)
+	for b: Dictionary in _plan.bridges:
+		for c: Vector2i in b.cells:
+			around.call(c, 1)
+	for h: Dictionary in _plan.hazards:
+		var along := ((h.b as Vector2i) - (h.a as Vector2i)).sign()
+		var c: Vector2i = h.a
+		while c != h.b + along:
+			around.call(c, 1)
+			c += along
+	return keep
+
+
+func _dress_walls(rect: Rect2i, kinds: Array, keep: Dictionary, rng: RandomNumberGenerator) -> void:
+	var spots: Array[Vector2i] = []
+	var walls := 0
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			var c := Vector2i(x, y)
+			if _cell_at(c) != FLOOR or (_cell_at(c + Vector2i.UP) != WALL and _cell_at(c + Vector2i.LEFT) != WALL):
+				continue
+			walls += 1
+			if _furniture_spot(c, rect, rect.get_center()):
+				spots.append(c)
+	var left := clampi(walls * 2 / 5, 0, WALL_DRESSING_MAX)
+	while left > 0 and not spots.is_empty():
+		var from := spots[rng.randi_range(0, spots.size() - 1)]
+		var along := Vector2i.RIGHT if _cell_at(from + Vector2i.UP) == WALL else Vector2i.DOWN
+		var skin := StringName(kinds[rng.randi_range(0, kinds.size() - 1)])
+		for k in rng.randi_range(1, 3):
+			var c := from + along * k - along
+			if left <= 0 or not spots.has(c) or not _dressing_fits(c, keep):
+				break
+			_add_dressing(skin, c)
+			spots.erase(c)
+			left -= 1
+		# A gap before the next run, whatever happened to this one.
+		for k in range(-1, 4):
+			spots.erase(from + along * k)
+
+
+## Groups of centre pieces on open floor, off the room's middle (corridors cross there).
+func _dress_centre(rect: Rect2i, kinds: Array, run: int, keep: Dictionary, rng: RandomNumberGenerator) -> void:
+	var middle := rect.get_center()
+	var spots: Array[Vector2i] = []
+	for y in range(rect.position.y + 2, rect.end.y - 2):
+		for x in range(rect.position.x + 2, rect.end.x - 2):
+			var c := Vector2i(x, y)
+			if maxi(absi(x - middle.x), absi(y - middle.y)) >= 2 and _open_neighbours(c, true) == 8:
+				spots.append(c)
+	for group in clampi(rect.get_area() / CENTRE_DRESSING_AREA, 1, 3):
+		if spots.is_empty():
+			return
+		var from := spots[rng.randi_range(0, spots.size() - 1)]
+		var along := Vector2i.RIGHT if rect.size.x >= rect.size.y else Vector2i.DOWN
+		var skin := StringName(kinds[rng.randi_range(0, kinds.size() - 1)])
+		for k in run:
+			var c := from + along * k
+			if not spots.has(c) or not _dressing_fits(c, keep):
+				break
+			_add_dressing(skin, c)
+		for c: Vector2i in spots.duplicate():
+			if maxi(absi(c.x - from.x), absi(c.y - from.y)) <= run + 2:
+				spots.erase(c)
+
+
+## Free floor off the keep-clear cells where a solid piece can't cut anything off: the open cells round it
+## still join up without it.
+func _dressing_fits(cell: Vector2i, keep: Dictionary) -> bool:
+	if _occupied.has(cell) or keep.has(cell) or _cell_at(cell) != FLOOR:
+		return false
+	var ring: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
+		Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0)]
+	var open: Array[bool] = []
+	for d in ring:
+		open.append(_cell_at(cell + d) in [FLOOR, DOOR] and not _solid_at(cell + d))
+	# Walk the ring: each stretch of open cells that touches a side of the piece is one way past it.
+	var stretches := 0
+	for i in 8:
+		if open[i] and not open[(i + 7) % 8]:
+			var touches := false
+			for k in 8:
+				if not open[(i + k) % 8]:
+					break
+				touches = touches or (i + k) % 2 == 1
+			stretches += 1 if touches else 0
+	return stretches <= 1
+
+
+func _solid_at(cell: Vector2i) -> bool:
+	if not _occupied.has(cell):
+		return false
+	for p in _plan.props:
+		if p.cell == cell:
+			return FloorPlan.SOLID_PROPS.has(p.kind)
+	return cell == _plan.terminal_cell or cell == _plan.guild_cell

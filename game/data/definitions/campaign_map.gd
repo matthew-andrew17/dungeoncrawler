@@ -13,6 +13,7 @@ extends Resource
 ##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
+##   A-Z not used above: set dressing, `dressing` says which piece each letter is
 ##   d desk   p plant   w water cooler   x copier (solid furniture, dressed by the set's `prop_skins`)
 ##   1-9 a recording (`recordings`, in order: Interact to play it)
 ##   < > the ends of a moving hazard's track: '>' right of its '<' on the row, or straight below it (`hazard_look`)
@@ -65,10 +66,14 @@ const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
 ## Recordings left lying about, one per digit on the map ('1' plays the first): {label, lines} with the
 ## same dialogue lines as `intro` (CampaignRecording). Optional listening; nothing waits on them.
 @export var recordings: Array[Dictionary] = []
+## Letters on the map that are set dressing: "T" -> a SpriteMeta.PROPS sprite (art/dressing_art.py).
+@export var dressing: Dictionary = {}
 ## What runs along the map's `<` `>` tracks (QuestLog.HAZARD_LOOKS).
 @export var hazard_look: String = ""
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
 @export var river_flow: Vector2i = Vector2i.ZERO
+## The river is water even where the set's pits are dry (an office floor's cable trench).
+@export var river_water: bool = false
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -158,15 +163,25 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 							water.append(cell)
 						out += ch
 						continue
+					elif dressing.has(ch):
+						plan.props.append({"kind": &"dressing", "cell": cell, "skin": StringName(dressing[ch])})
 					else:
 						out += ArenaLayout.VOID
 						continue
 			out += ArenaLayout.FLOOR
 		rows.append(out)
 	plan.rows = rows
+	for p in plan.props:
+		if p.has("skin"):
+			var c: Vector2i = p.cell
+			p["flip"] = c.x > 0 and c.y > 0 and rows[c.y][c.x - 1] == ArenaLayout.WALL and rows[c.y - 1][c.x] != ArenaLayout.WALL
+	plan.waypoints.assign(gate_cells())
+	for c in [plan.npc_cell, plan.terminal_cell] + plan.pods:
+		if c.x >= 0:
+			plan.waypoints.append(c)
 	if river_flow != Vector2i.ZERO:
 		if not water.is_empty():
-			plan.rivers.append({"cells": water, "flow": river_flow})
+			plan.rivers.append({"cells": water, "flow": river_flow, "water": river_water})
 		_group_bridges(plan, decks)
 	if spawn_at.x >= 0:
 		_move_start(plan, spawn_at)
@@ -191,10 +206,15 @@ func validate() -> PackedStringArray:
 	var counts := {}
 	for row in src:
 		for ch in row:
-			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch)):
+			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch) or dressing.has(ch)):
 				errors.append("%s: unknown map char '%s'" % [id, ch])
 				return errors
 			counts[ch] = int(counts.get(ch, 0)) + 1
+	for mark: String in dressing:
+		if PASS_THROUGH.contains(mark) or MARKS.contains(mark) or PACK_LEGEND.has(mark) or not counts.has(mark):
+			errors.append("%s: dressing '%s' is already a map mark, or isn't on the map" % [id, mark])
+		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
+			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
 	if int(counts.get("S", 0)) != 1:
 		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
 	var exits := int(counts.get("X", 0))

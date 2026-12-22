@@ -164,7 +164,11 @@ func _touching_enemy() -> bool:
 	return false
 
 
-func _on_hit(_hurtbox: Hurtbox, _result: DamageResult) -> void:
+func _on_hit(hurtbox: Hurtbox, _result: DamageResult) -> void:
+	# Set dressing never eats a shot: it breaks and the shot goes on to whoever stood behind it.
+	var prop := hurtbox.get_parent() as Breakable
+	if prop and prop.kind == Breakable.DRESSING:
+		return
 	_hits += 1
 	if _hits > pierce:
 		_finish()

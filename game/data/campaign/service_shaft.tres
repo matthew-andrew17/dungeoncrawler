@@ -8,6 +8,7 @@ id = &"service_shaft"
 display_name = "The Service Shaft"
 biome = &"sewers"
 rows_file = "res://data/campaign/maps/service_shaft.txt"
+dressing = {"D": &"w_barrel", "J": &"w_junk", "P": &"w_pipe", "Q": &"w_mushroom"}
 depth = 1
 level_min = 1
 level_max = 2

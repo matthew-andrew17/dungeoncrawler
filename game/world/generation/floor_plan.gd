@@ -3,7 +3,7 @@ extends RefCounted
 ## Output of the FloorGenerator: pure data, no scene access. The scene builder turns it into nodes.
 
 ## Props that block movement (they count as walls for the "nothing sealed off" check).
-const SOLID_PROPS: Array[StringName] = [&"crate", &"chest", &"desk", &"plant", &"cooler", &"copier"]
+const SOLID_PROPS: Array[StringName] = [&"crate", &"chest", &"desk", &"plant", &"cooler", &"copier", &"dressing"]
 
 var biome_id: StringName
 var depth: int = 1
@@ -57,7 +57,8 @@ var boss_gates: Array[Array] = []
 var secrets: Array[Array] = []
 ## [{id: int, room: int, anchor: Vector2i, level: int (EnemyLevel), enemies: [{kind: StringName, cell: Vector2i}]}]
 var packs: Array[Dictionary] = []
-## [{kind: StringName, cell: Vector2i}] with kind in crate / chest / trap.
+## [{kind: StringName, cell: Vector2i}] with kind in crate / chest / trap / office furniture / dressing (set
+## dressing: also `skin`, its SpriteMeta.PROPS sprite, and `flip`, mirrored to face down-right).
 var props: Array[Dictionary] = []
 ## Safe-room furniture (Green Room, Guild Hall): [{kind: StringName (a SpriteMeta.PROPS sprite), cell}].
 ## Solid and unbreakable; blocks pathing like a crate.
@@ -74,6 +75,8 @@ var bridges: Array[Dictionary] = []
 var rivers: Array[Dictionary] = []
 ## Continuity Pods (campaign maps): checkpoint cells, solid like a crate.
 var pods: Array[Vector2i] = []
+## Places a path should lead to besides the exit (campaign maps: gates, the npc, the shop, Pods); FloorDecor.
+var waypoints: Array[Vector2i] = []
 var budget: int = 0
 var budget_spent: int = 0
 
@@ -112,7 +115,7 @@ func fingerprint() -> String:
 	for pack in packs:
 		parts.append(str(pack.anchor) + str(pack.enemies))
 	for p in props:
-		parts.append("%s%s" % [p.kind, p.cell])
+		parts.append("%s%s%s" % [p.kind, p.cell, p.get("skin", "")])
 	for f in furniture:
 		parts.append("%s%s" % [f.kind, f.cell])
 	parts.append(str(cover) + str(buildings) + str(bridges))
@@ -133,7 +136,7 @@ func to_ascii() -> String:
 		for c: Vector2i in b.cells:
 			put.call(c, "=")
 	for p in props:
-		put.call(p.cell, {&"crate": "b", &"chest": "c", &"trap": "t", &"desk": "d", &"plant": "f", &"cooler": "w", &"copier": "x"}.get(p.kind, "?"))
+		put.call(p.cell, {&"crate": "b", &"chest": "c", &"trap": "t", &"desk": "d", &"plant": "f", &"cooler": "w", &"copier": "x", &"dressing": "o"}.get(p.kind, "?"))
 	for pack in packs:
 		for e: Dictionary in pack.enemies:
 			put.call(e.cell, {&"spitter": "s", &"supervisor": "v"}.get(e.kind, "g"))

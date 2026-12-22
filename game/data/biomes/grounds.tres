@@ -15,77 +15,86 @@ script = ExtResource("2_room")
 id = &"front_gates"
 display_name = "The Front Gates"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", "..O.....O..", "...........", ".....P.....", "...........", "..O.....O..", "...........")
+rows = PackedStringArray("...........", "..O.1.1.O..", "...........", ".....P.....", "...........", "..O.4.4.O..", "...........")
+dressing = {"1": &"g_statue", "4": &"g_planter"}
 
 [sub_resource type="Resource" id="start_gatehouse"]
 script = ExtResource("2_room")
 id = &"gatehouse"
 display_name = "The Gatehouse Lawn"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".O......O.", "..........", "....P.....", "..........", ".b......b.", "..........")
+rows = PackedStringArray("..........", ".O......O.", "....2.....", "....P.....", "..........", ".b..4...b.", "..........")
+dressing = {"2": &"g_bench", "4": &"g_planter"}
 
 [sub_resource type="Resource" id="stairs_gravel_drive"]
 script = ExtResource("2_room")
 id = &"gravel_drive"
 display_name = "The Gravel Drive"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray("..........", "..O....O..", "..........", "....S.....", "..........", ".e......e.", "..........")
+rows = PackedStringArray("..........", "..4....4..", "..........", "....S.....", "..........", ".e4....4e.", "..........")
+dressing = {"4": &"g_planter"}
 
 [sub_resource type="Resource" id="stairs_garden_door"]
 script = ExtResource("2_room")
 id = &"garden_door"
 display_name = "The Garden Door"
 tags = PackedStringArray("stairs")
-rows = PackedStringArray(".........", "..O...O..", "....S....", "..O...O..", ".........", "..e...e..", ".........")
+rows = PackedStringArray(".........", "..1...1..", "....S....", "..4...4..", ".........", "..e...e..", ".........")
+dressing = {"1": &"g_statue", "4": &"g_planter"}
 
 [sub_resource type="Resource" id="vault_ice_house"]
 script = ExtResource("2_room")
 id = &"ice_house"
 display_name = "The Ice House"
 tags = PackedStringArray("vault")
-rows = PackedStringArray(".........", ".#######.", ".#.c.b.#.", ".#.....#.", ".##.t.##.", "....e....", ".........")
+rows = PackedStringArray(".........", "..#####..", ".##c.b##.", ".#.....#.", ".##.t.##.", "....e....", ".........")
 
 [sub_resource type="Resource" id="vault_boathouse"]
 script = ExtResource("2_room")
 id = &"boathouse"
 display_name = "The Boathouse"
 tags = PackedStringArray("vault")
-rows = PackedStringArray("..........", ".########.", ".#.c..b.#.", ".#......#.", ".###..###.", "....e.....", "..........")
+rows = PackedStringArray("..........", ".########.", ".#~c..b~#.", ".#~....~#.", ".###..###.", "....e.....", "..........")
 
 [sub_resource type="Resource" id="combat_knot_garden"]
 script = ExtResource("2_room")
 id = &"knot_garden"
 display_name = "Lady Hollowmere's Knot Garden"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".O.O.O.O.O..", "............", "..e......e..", "............", ".O.O.O.O.O..", "............")
+rows = PackedStringArray("............", ".O.O.44.O.O.", "............", ".4e..1...e4.", "............", ".O.O.44.O.O.", "............")
+dressing = {"1": &"g_statue", "4": &"g_planter"}
 
 [sub_resource type="Resource" id="combat_ruined_chapel"]
 script = ExtResource("2_room")
 id = &"ruined_chapel"
 display_name = "The Ruined Chapel"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".###....###.", ".#........#.", "...e....e...", ".#........#.", ".###....###.", "............")
+rows = PackedStringArray("............", ".###.33.###.", ".#........#.", "...e....e...", ".#.22..22.#.", ".###....###.", "............", ".3.3.3..3.3.", "............")
+dressing = {"2": &"o_pew", "3": &"g_grave"}
 
 [sub_resource type="Resource" id="combat_orchard"]
 script = ExtResource("2_room")
 id = &"orchard"
 display_name = "The Old Orchard"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".O..O..O..O.", "............", "..e.....e...", ".O..O..O..O.", "............")
+rows = PackedStringArray("............", ".O..O..O..O.", "............", "..e.2...e...", ".O..O..O..O.", "............", ".O..O..O..O.", "............")
+dressing = {"2": &"g_bench"}
 
 [sub_resource type="Resource" id="combat_lakeside"]
 script = ExtResource("2_room")
 id = &"lakeside"
 display_name = "The Lakeside"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".~~~~.......", ".~~~~...e...", "............", "...e....b...", "............")
+rows = PackedStringArray("............", ".~~~~~..2...", ".~~~~~~.....", ".~~~~...e...", "...2........", "...e....b...", "............")
+dressing = {"2": &"g_bench"}
 
 [sub_resource type="Resource" id="combat_statue_walk"]
 script = ExtResource("2_room")
 id = &"statue_walk"
 display_name = "The Statue Walk"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".O...O...O..O.", "..............", "...e......e...", "..............", ".O...O...O..O.", "..............")
+rows = PackedStringArray("..............", ".1..1..1..1...", "..............", "...e......e...", "..............", "...1..1..1..1.", "..............")
+dressing = {"1": &"g_statue"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_folly"]
@@ -93,7 +102,8 @@ script = ExtResource("2_room")
 id = &"folly"
 display_name = "The Folly"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".##....##.", ".#..t...#.", "....e.....", ".#......#.", ".##....##.", "..........")
+rows = PackedStringArray("..........", ".##....##.", ".#..t...#.", "....e.1...", ".#......#.", ".##....##.", "..........")
+dressing = {"1": &"g_statue"}
 min_depth = 2
 
 [resource]
@@ -106,7 +116,9 @@ hazards_per_floor = 1
 tidy_trees = true
 display_name = "The Grounds"
 layout_style = "wilds"
+themes = Array[Dictionary]([{"id": "rose_garden", "wall": [&"g_planter"], "centre": [&"g_planter"], "run": 1}, {"id": "burial_ground", "wall": [&"g_grave"], "centre": [&"g_grave"], "run": 3}, {"id": "sculpture_lawn", "wall": [&"g_bench"], "centre": [&"g_statue"], "run": 1}])
 tile_art = &"grounds"
+floor_decor = &"gravel_path"
 lamp_style = &"candles"
 blurb = "These are the Hollowmere grounds: forty acres of lawn, a black lake, an orchard nobody picks and a chapel nobody uses, all of it dark. Open ground at night. You can see a long way. So can everything else."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_front_gates"), SubResource("start_gatehouse"), SubResource("stairs_gravel_drive"), SubResource("stairs_garden_door"), SubResource("vault_ice_house"), SubResource("vault_boathouse"), SubResource("combat_knot_garden"), SubResource("combat_ruined_chapel"), SubResource("combat_orchard"), SubResource("combat_lakeside"), SubResource("combat_statue_walk"), SubResource("combat_folly")])
