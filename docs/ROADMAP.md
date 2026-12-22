@@ -1293,7 +1293,9 @@ Done. See the detailed plan above. Original scope:
   - ✅ 2026-12-22 **Mob attack review** (Matt: "any opportunities to increase variety and interest?"): 24 new attack styles; no two mobs
     of a set attack alike and all 11 pack leaders have their own main attack (seven of them shared one cleave), most with a second one.
     Bats, cockroaches, spriggans and imps hit and run. Fixed: the Bureau's 13 mobs had lost their attack styles to stray lines in their
-    data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Not playtested by Matt yet.
+    data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Then tuned up (Matt: "games were still a
+    little easy"): shorter cooldowns and recoveries on the mobs of eight sets (not the Grounds, Manor or Wychwood, already the hardest).
+    Bots take about 20% more damage than before the review (11 sets, 4 seeds each, floor 2). Not playtested by Matt yet.
   - ✅ 2026-12-22 **Player attack review** (Matt: "do the same for player/class/subclass attacks"): about 60 class and subclass skills
     reworked so each main attack works its own way (the Duelist's thrust runs through a line, the Lorekeeper's book comes back, the
     Pressure Point's jabs add up to a burst) and no class has the same skill twice. The promised-but-missing pieces are in: the
