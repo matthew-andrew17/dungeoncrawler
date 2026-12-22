@@ -21,7 +21,7 @@ attack_range = 70.0
 telegraph_time = 0.6
 attack_time = 0.25
 recover_time = 0.8
-attack_cooldown = 1.6
+attack_cooldown = 1.2
 gold_min = 1
 gold_max = 3
 health_orb_chance = 0.12
@@ -30,4 +30,4 @@ budget_cost = 2
 behavior = &"grunt"
 family = &"paperwork"
 creature_type = &"construct"
-pounce
+attack_style = &"pounce"

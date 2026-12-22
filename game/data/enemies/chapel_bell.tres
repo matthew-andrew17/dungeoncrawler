@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"chapel_bell"
 display_name = "The Chapel Bell"
-description = "Hangs in the ruined chapel and tolls on its own. Each toll sends out a ring of slow notes, and the dead it calls get up. Silence it first; the family never could."
+description = "Hangs in the ruined chapel and tolls on its own. Each toll sends two slow rings of sound across the floor, and the dead it calls get up. Silence it first; the family never could."
 color = Color(0.74, 0.6, 0.3, 1)
 sprite = &"chapel_bell"
 body_radius = 6.0
@@ -30,4 +30,4 @@ budget_cost = 3
 behavior = &"generator"
 family = &"household"
 creature_type = &"construct"
-attack_style = &"burst"
+attack_style = &"toll"

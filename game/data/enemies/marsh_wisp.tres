@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"marsh_wisp"
 display_name = "Marsh Wisp"
-description = "A cold light over the lake that leads walkers into the water, and throws a bolt of it when they won't come. On a dark night you see it before anything else, which is the point."
+description = "A cold light over the lake that leads walkers into the water, and sends a piece of it after them when they won't come. The piece follows. It does not do corners. On a dark night you see it before anything else, which is the point."
 color = Color(0.6, 0.88, 0.86, 1)
 sprite = &"marsh_wisp"
 body_radius = 5.0
@@ -27,7 +27,7 @@ budget_cost = 2
 behavior = &"spitter"
 family = &"wildlife"
 creature_type = &"spirit"
-attack_style = &"bolt"
+attack_style = &"seeker"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

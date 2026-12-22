@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"scarecrow"
 display_name = "The Scarecrow"
-description = "Stands in the old orchard and throws rotten windfall apples, high and slow. The windup creaks. The crows left years ago, out of embarrassment."
+description = "Stands in the old orchard and throws rotten windfall apples three at a time, high and slow, at where you were going. The windup creaks. The crows left years ago, out of embarrassment."
 color = Color(0.7, 0.58, 0.32, 1)
 sprite = &"scarecrow"
 body_radius = 6.0
@@ -26,7 +26,7 @@ budget_cost = 2
 behavior = &"spitter"
 family = &"household"
 creature_type = &"wood"
-attack_style = &"lob"
+attack_style = &"volley"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

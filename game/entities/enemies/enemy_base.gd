@@ -54,6 +54,10 @@ const FEAR_TIME := 2.5
 ## Bosses shrug off stuns in half the time.
 const BOSS_STUN_SCALE := 0.5
 const FEAR_SPEED := 1.15
+## Hit and run (definition.skirmish): how long and how fast it gets away after an attack.
+const SKIRMISH_TIME := 0.6
+const SKIRMISH_SPEED := 1.25
+const HURRY_SPEED := 0.4
 
 ## Standing frozen in light (freeze_in_light) since the last frame.
 var _light_frozen := false
@@ -101,6 +105,9 @@ var aura_active: bool = false
 var _aura_timer := 0.0
 var _fled := false
 
+var _hurry_time := 0.0
+## Which way a skirmisher leaves, relative to straight away from its target.
+var _skirmish_turn := 0.0
 var _state_time: float = 0.0
 var _attack_cooldown: float = 0.0
 var _path := PackedVector2Array()
@@ -357,6 +364,10 @@ func _physics_process(delta: float) -> void:
 
 	_state_time += delta
 	_attack_cooldown -= delta
+	if _hurry_time > 0.0:
+		_hurry_time -= delta
+		if _hurry_time <= 0.0:
+			stats.remove_modifiers_from(&"whistle")
 	if _aware_for < 999.0:
 		_aware_for = minf(_aware_for + delta, 999.0)
 	modulate.a = fog_visibility
@@ -413,6 +424,7 @@ func _physics_process(delta: float) -> void:
 				_attack_cooldown = _cooldown_after_attack()
 				_set_ai(AI.RECOVER)
 		AI.RECOVER:
+			desired = _recover_update(delta)
 			if _state_time >= _recover_duration():
 				_set_ai(AI.CHASE)
 		AI.FLEE:
@@ -452,7 +464,7 @@ func _update_sprite(delta: float) -> void:
 			sprite.play(&"windup")
 			red = int(_state_time * 20.0) % 2 == 0 and Settings.show_telegraphs()
 		AI.ATTACK:
-			sprite.show_progress(&"attack", _state_time / maxf(0.01, _attack_duration()))
+			_show_attack(delta)
 		_:
 			sprite.play(&"run" if velocity.length() > 8.0 else &"idle")
 	if ai != AI.ATTACK:
@@ -587,6 +599,7 @@ func _set_ai(new_state: AI) -> void:
 			_begin_telegraph()
 			EventBus.enemy_winding_up.emit(self)
 		AI.ATTACK:
+			_skirmish_turn = Rng.stream(&"ai").randf_range(-0.7, 0.7) if definition.skirmish else 0.0
 			_begin_attack()
 			EventBus.enemy_attacked.emit(self)
 
@@ -736,6 +749,39 @@ func _attack_update(_delta: float) -> Vector2:
 
 func _end_attack() -> void:
 	attack_hitbox.deactivate()
+
+
+## Hit and run (definition.skirmish): the recovery is spent leaving.
+func _recover_update(_delta: float) -> Vector2:
+	if not definition.skirmish or not is_instance_valid(target) or _state_time > SKIRMISH_TIME:
+		return Vector2.ZERO
+	var away := (global_position - target.global_position).normalized().rotated(_skirmish_turn)
+	facing = away
+	return away * stats.get_value(StatBlock.MOVE_SPEED) * SKIRMISH_SPEED
+
+
+## The swing's animation while attacking.
+func _show_attack(_delta: float) -> void:
+	sprite.show_progress(&"attack", _state_time / maxf(0.01, _attack_duration()))
+
+
+## A straight shot of this enemy's own (spitters, and slams that shed splinters).
+func _shoot(dir: Vector2, spec: DamageSpec, params: Dictionary) -> void:
+	var full := {"speed": 170.0, "range": definition.attack_range + 40.0, "radius": 4.0, "style": "bolt"}
+	full.merge(params, true)
+	world.add_child(SkillProjectile.new().setup(Faction.ENEMY, global_position, dir, spec, full, definition.color.lightened(0.3)))
+
+
+## A pack leader's whistle: this one moves faster for a while and stops waiting for its turn.
+func hurry(seconds: float) -> void:
+	stats.remove_modifiers_from(&"whistle")
+	stats.add_modifier(Modifier.new(StatBlock.MOVE_SPEED, Modifier.Kind.MORE, HURRY_SPEED, &"whistle"))
+	_hurry_time = seconds
+	_attack_cooldown = minf(_attack_cooldown, 0.0)
+
+
+func is_hurried() -> bool:
+	return _hurry_time > 0.0
 
 
 func _make_spec() -> DamageSpec:

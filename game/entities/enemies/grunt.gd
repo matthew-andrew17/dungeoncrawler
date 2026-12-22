@@ -9,6 +9,15 @@ extends EnemyBase
 ##  - pounce: marks a landing circle where you stand, then leaps onto it (Pipe Rat).
 ##  - spin: winds up, then whirls after you for a second, hitting all around (Drain Unblocker).
 ##  - flurry: three short, light jabs, re-aiming before each (Seasonal Temp).
+##  - charge: a long run down a marked lane; a wall at the end of it dazes it (Tusked Boar, Method Actor).
+##  - latch: a lunge that holds on and chews until it's hit or shaken off (Sink Lamprey).
+##  - skid: a long slide that slows down as it goes and leaves the floor wet (Wet Floor Sign).
+##  - vortex: a spin that sucks you in (Dust Devil).
+##  - overrun: a full wind-up that comes to nothing, another, then a double lunge (The 1712 Foreman).
+##  - whistle: hurries the pack (Hobgoblin Foreman, Huntsman; an alt_style, only with a pack to hurry).
+##  - backswing, snip, chops, lash, quake, shatter, fissure, reel: planted routines of one or more beats
+##    (MeleePattern says what hurts, where and when).
+## A definition with an alt_style uses it every alt_every'th attack.
 ## A buried grunt (definition.buried) lies in the floor as a mound until it notices someone.
 
 const LUNGE_SPEED := 230.0
@@ -35,6 +44,26 @@ const FLURRY_SHARE := 0.55
 const FLURRY_DAMAGE := 0.6
 const FLURRY_SPEED := 0.6
 const RISE_TIME := 0.3
+const CHARGE_REACH := 120.0
+const CHARGE_SPEED := 235.0
+const CHARGE_TIME := 0.62
+## Dazed this long after running into something solid: the opening you earn by standing in front of it.
+const CHARGE_DAZE := 1.3
+const LATCH_TIME := 1.7
+const LATCH_TICK := 0.5
+const LATCH_DAMAGE := 0.4
+const LATCH_SLOW := 0.3
+## Further than this from its dinner (a dodge) and it has let go.
+const LATCH_BREAK := 24.0
+const SKID_REACH := 78.0
+const SKID_SPEED := 260.0
+const SKID_TIME := 0.62
+const SLICK_TIME := 4.0
+const VORTEX_PULL := 42.0
+const VORTEX_RADIUS := 74.0
+const WHISTLE_REACH := 150.0
+const WHISTLE_TIME := 3.0
+const SHARD_DAMAGE := 0.4
 ## The statue game (EnemyDefinition.freeze_in_light, the Topiary Hound): while the target is facing it, a
 ## hound circles out to its side and back instead of walking into the stare (they surround you); once
 ## the target looks away it rushes in this much faster. Playtest 2026-12-16: freezing alone left them
@@ -54,22 +83,53 @@ var _risen := false
 var _rise := 0.0
 
 
+## Which attack comes next: its own style, or every alt_every'th time the other one.
+var _attacks := 0
+## A MeleePattern in progress: per beat, where it was aimed from and along (world), and whether it has landed.
+var _beats: Array[Dictionary] = []
+var _latched: Node2D = null
+var _latch_tick := 0.0
+var _stalled := false
+
+
 func style() -> StringName:
-	return definition.style() if definition else &"lunge"
+	if definition == null:
+		return &"lunge"
+	if definition.alt_style != &"" and _attacks % definition.alt_every == definition.alt_every - 1 \
+			and (definition.alt_style != &"whistle" or ai == AI.TELEGRAPH or ai == AI.ATTACK or not _pack_to_hurry().is_empty()):
+		return definition.alt_style
+	return definition.style()
+
+
+func _ready() -> void:
+	super()
+	attack_hitbox.hit_landed.connect(_on_attack_landed)
+
+
+## How close it gets before it starts its wind-up.
+func _reach() -> float:
+	var reach := definition.attack_range
+	match style():
+		&"slam": return minf(reach, SLAM_RADIUS * 0.8)
+		&"cleave": return minf(reach, CLEAVE_REACH + CLEAVE_RADIUS * 0.6)
+		&"spin", &"vortex": return minf(reach, SPIN_RADIUS + 14.0)
+		&"charge": return CHARGE_REACH
+		&"skid": return SKID_REACH
+		&"whistle": return WHISTLE_REACH
+	return float(MeleePattern.REACH.get(style(), reach))
+
+
+## Runs and hooks need the whole way clear, not just a line of sight.
+func _has_clear_shot() -> bool:
+	if style() in [&"charge", &"skid"]:
+		return map.has_line_of_sight(global_position, target.global_position, body_radius, Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.DOORS)
+	return map.has_line_of_sight(global_position, target.global_position, 0.0)
 
 
 func _chase(delta: float) -> Vector2:
 	var to_target := target.global_position - global_position
 	facing = to_target.normalized()
-	var reach := definition.attack_range
-	if style() == &"slam":
-		reach = minf(reach, SLAM_RADIUS * 0.8)
-	elif style() == &"cleave":
-		reach = minf(reach, CLEAVE_REACH + CLEAVE_RADIUS * 0.6)
-	elif style() == &"spin":
-		reach = minf(reach, SPIN_RADIUS + 14.0)
-	if to_target.length() <= reach and _attack_cooldown <= 0.0 \
-			and map.has_line_of_sight(global_position, target.global_position, 0.0):
+	if to_target.length() <= _reach() and _attack_cooldown <= 0.0 and _has_clear_shot():
 		_set_ai(AI.TELEGRAPH)
 		return Vector2.ZERO
 	if definition and definition.freeze_in_light > 0.0:
@@ -96,20 +156,37 @@ func _stalk(delta: float) -> Vector2:
 
 
 func _telegraph_duration() -> float:
-	return definition.telegraph_time * (PLANTED_TELEGRAPH if style() in [&"slam", &"cleave", &"spin"] else 1.0)
+	match style():
+		&"slam", &"cleave", &"spin", &"vortex": return definition.telegraph_time * PLANTED_TELEGRAPH
+		&"overrun": return definition.telegraph_time * 2.0
+	return definition.telegraph_time
+
+
+## Overrunning work: the first deadline comes and goes, and it all starts again.
+func telegraph_progress() -> float:
+	if ai == AI.ATTACK and MeleePattern.has(style()):
+		var next := _next_beat()
+		return clampf(1.0 - (float(MeleePattern.beats(style())[next].at) - _state_time) / 0.5, 0.0, 1.0) if next >= 0 else 0.0
+	var k := super()
+	return fmod(k * 2.0, 1.0) if style() == &"overrun" and k < 1.0 else k
+
+
+## A routine is still a threat between its beats.
+func is_telegraphing() -> bool:
+	return super() or (ai == AI.ATTACK and MeleePattern.has(style()) and _next_beat() >= 0)
 
 
 ## Lunges per attack (double, flurry) and the time each one takes.
 func _hits() -> int:
 	match style():
-		&"double": return 2
+		&"double", &"overrun": return 2
 		&"flurry": return 3
 	return 1
 
 
 func _segment() -> float:
 	match style():
-		&"double": return definition.attack_time * DOUBLE_SHARE
+		&"double", &"overrun": return definition.attack_time * DOUBLE_SHARE
 		&"flurry": return definition.attack_time * FLURRY_SHARE
 	return definition.attack_time
 
@@ -120,14 +197,22 @@ func _lunge_speed() -> float:
 
 func _attack_duration() -> float:
 	match style():
-		&"double", &"flurry": return _segment() * _hits()
+		&"double", &"flurry", &"overrun": return _segment() * _hits()
 		&"slam", &"cleave": return 0.15
 		&"pounce": return definition.attack_time + POUNCE_LAND
-		&"spin": return SPIN_TIME
+		&"spin", &"vortex": return SPIN_TIME
+		&"charge": return CHARGE_TIME
+		&"skid": return SKID_TIME
+		&"latch": return LATCH_TIME if _latched != null else definition.attack_time
+		&"whistle": return 0.3
+	if MeleePattern.has(style()):
+		return MeleePattern.duration(style())
 	return definition.attack_time
 
 
 func _begin_telegraph() -> void:
+	_stalled = false
+	_beats.clear()
 	if target:
 		_lunge_dir = (target.global_position - global_position).normalized()
 		facing = _lunge_dir
@@ -135,6 +220,11 @@ func _begin_telegraph() -> void:
 			_landing = global_position + (target.global_position - global_position).limit_length(POUNCE_RANGE)
 			if not map.layout.is_walkable(map.world_to_cell(_landing)):
 				_landing = target.global_position
+	if MeleePattern.has(style()):
+		for b: Dictionary in MeleePattern.beats(style()):
+			_beats.append({"from": global_position, "aim": _lunge_dir, "locked": not b.get("re_aim", false), "landed": -1.0})
+		attack_hitbox.position = Vector2(0, -3)
+		attack_hitbox.set_radius(MeleePattern.extent(style()) + 14.0)
 
 
 func _begin_attack() -> void:
@@ -142,6 +232,9 @@ func _begin_attack() -> void:
 	_landed = false
 	_spin_tick = 0.0
 	_jump_from = global_position
+	_latched = null
+	if MeleePattern.has(style()):
+		return
 	attack_hitbox.set_radius(9.0)
 	var spec := _make_spec()
 	match style():
@@ -156,7 +249,15 @@ func _begin_attack() -> void:
 			spec.shake = 2.0
 		&"pounce":
 			return
-		&"spin":
+		&"whistle":
+			_whistle()
+			return
+		&"charge":
+			spec.shake = 3.0
+			spec.knockback *= 1.3
+			attack_hitbox.position = _lunge_dir * 6.0 + Vector2(0, -5)
+			attack_hitbox.set_radius(body_radius + 5.0)
+		&"spin", &"vortex":
 			attack_hitbox.position = Vector2(0, -3)
 			attack_hitbox.set_radius(SPIN_RADIUS)
 			spec.amount *= SPIN_DAMAGE
@@ -167,15 +268,29 @@ func _begin_attack() -> void:
 	attack_hitbox.activate(spec)
 
 
-func _attack_update(_delta: float) -> Vector2:
+func _attack_update(delta: float) -> Vector2:
+	if MeleePattern.has(style()):
+		return _pattern_update()
 	match style():
+		&"whistle":
+			return Vector2.ZERO
+		&"charge":
+			return _charge_update()
+		&"latch":
+			return _latch_update(delta)
+		&"skid":
+			# Fast off the mark, and then it just keeps sliding.
+			return _lunge_dir * SKID_SPEED * pow(maxf(0.0, 1.0 - _state_time / SKID_TIME), 1.4)
+		&"vortex":
+			_drag_in(delta)
+			return _spin_update()
 		&"slam", &"cleave":
 			return Vector2.ZERO
 		&"pounce":
 			return _pounce_update()
 		&"spin":
 			return _spin_update()
-		&"double", &"flurry":
+		&"double", &"flurry", &"overrun":
 			var segment := mini(int(_state_time / _segment()), _hits() - 1)
 			if segment > _half:
 				_half = segment
@@ -192,9 +307,193 @@ func _attack_update(_delta: float) -> Vector2:
 
 func _end_attack() -> void:
 	super()
+	var was := style()
 	attack_hitbox.set_radius(9.0)
+	_latched = null
+	_beats.clear()
+	_attacks += 1
+	if definition.pool_slow > 0.0 and EnemyDefinition.SLICK_STYLES.has(was):
+		_leave_slick(was)
 	if sprite:
 		sprite.position.y = 0.0
+
+
+func _on_stunned() -> void:
+	super()
+	_beats.clear()
+	_latched = null
+
+
+# --- planted routines (MeleePattern) ---
+
+## The beat that lands next, or -1.
+func _next_beat() -> int:
+	for i in _beats.size():
+		if float(_beats[i].landed) < 0.0:
+			return i
+	return -1
+
+
+func _pattern_update() -> Vector2:
+	var list := MeleePattern.beats(style())
+	var next := _next_beat()
+	if next < 0:
+		return Vector2.ZERO
+	var beat: Dictionary = list[next]
+	if _state_time < float(beat.at):
+		# Between beats: some walk after you first, then plant their feet and aim.
+		if bool(_beats[next].locked):
+			return Vector2.ZERO
+		var walk: float = beat.get("step", 0.0)
+		var left := float(beat.at) - _state_time
+		if is_instance_valid(target):
+			_lunge_dir = (target.global_position - global_position).normalized()
+			facing = _lunge_dir
+			if walk > 0.0 and left > BEAT_PLANT and global_position.distance_to(target.global_position) > float(beat.out):
+				return _lunge_dir * walk
+		_beats[next].from = global_position
+		_beats[next].aim = _lunge_dir
+		_beats[next].locked = true
+		return Vector2.ZERO
+	_strike(next, beat)
+	return Vector2.ZERO
+
+
+## Time a re-aimed beat stands marked before it lands.
+const BEAT_PLANT := 0.38
+
+
+func _strike(index: int, beat: Dictionary) -> void:
+	var mark: Dictionary = _beats[index]
+	mark.landed = _state_time
+	var spec := _make_spec()
+	spec.amount *= float(beat.share)
+	spec.shake = 2.5
+	attack_hitbox.spec = spec
+	for area in attack_hitbox.get_overlapping_areas():
+		var hurtbox := area as Hurtbox
+		if hurtbox == null or hurtbox.faction == faction:
+			continue
+		var body := hurtbox.get_parent() as Node2D
+		var at := body.global_position if body else hurtbox.global_position
+		if not MeleePattern.hits(beat, mark.aim, at - (mark.from as Vector2)) or attack_hitbox._is_covered(hurtbox):
+			continue
+		if beat.get("pull", false):
+			spec.knockback = 0.0
+		if Combat.apply_hit(attack_hitbox, hurtbox) != null and beat.get("pull", false) and body is Actor:
+			# Just enough of a yank to land at its feet (knockback slows at KNOCKBACK_FRICTION).
+			var gap := maxf(0.0, at.distance_to(global_position) - body_radius - 12.0)
+			(body as Actor).apply_knockback((global_position - at).normalized() * sqrt(2.0 * KNOCKBACK_FRICTION * gap))
+	for i in int(beat.get("shards", 0)):
+		var shard := _make_spec()
+		shard.amount *= SHARD_DAMAGE
+		_shoot((mark.aim as Vector2).rotated(TAU * (i + 0.5) / float(beat.shards)), shard, {"speed": 120.0, "range": 95.0, "style": "shard"})
+	if index > 0:
+		EventBus.enemy_attacked.emit(self)
+
+
+# --- the ones that move ---
+
+func _charge_update() -> Vector2:
+	if _state_time > 0.08:
+		for i in get_slide_collision_count():
+			var hit := get_slide_collision(i)
+			if hit.get_collider() is Actor or hit.get_normal().dot(_lunge_dir) > -0.4:
+				continue
+			_end_attack()
+			_attack_cooldown = _cooldown_after_attack()
+			_set_ai(AI.RECOVER)
+			_dust(body_radius + 4.0)
+			GameFeel.shake(2.0)
+			apply_status({"stun_time": CHARGE_DAZE}, self)
+			return Vector2.ZERO
+	return _lunge_dir * CHARGE_SPEED
+
+
+func _on_attack_landed(hurtbox: Hurtbox, _result: DamageResult) -> void:
+	if ai == AI.ATTACK and style() == &"latch" and _latched == null and hurtbox.get_parent() is Actor:
+		_latched = hurtbox.get_parent() as Node2D
+		_latch_tick = 0.0
+		_state_time = 0.0
+
+
+## Holding on: it goes where its dinner goes, biting, until it's hit, shaken off or full.
+func _latch_update(delta: float) -> Vector2:
+	if _latched == null:
+		return _lunge_dir * _lunge_speed()
+	if not is_instance_valid(_latched) or not (_latched as Actor).is_alive() \
+			or _latched.global_position.distance_to(global_position) > body_radius + LATCH_BREAK:
+		_let_go()
+		return Vector2.ZERO
+	var to := _latched.global_position - global_position
+	facing = to.normalized()
+	_latch_tick += delta
+	if _latch_tick >= LATCH_TICK:
+		_latch_tick -= LATCH_TICK
+		var spec := _make_spec()
+		spec.amount *= LATCH_DAMAGE
+		spec.knockback = 0.0
+		spec.shake = 0.5
+		spec.hitstop = 0.0
+		spec.status = {"slow": LATCH_SLOW, "slow_time": LATCH_TICK + 0.1}
+		attack_hitbox.position = Vector2(0, -5)
+		attack_hitbox.activate(spec)
+	var gap := to.length() - (body_radius + 5.0)
+	return to.normalized() * clampf(gap * 14.0, -60.0, 130.0)
+
+
+func _let_go() -> void:
+	_latched = null
+	_state_time = LATCH_TIME
+
+
+func _on_damaged(result: DamageResult) -> void:
+	super(result)
+	if _latched != null and is_alive():
+		_let_go()
+
+
+## The air goes with it, and you're in the air.
+func _drag_in(delta: float) -> void:
+	for p in PlayerRegistry.get_alive_players():
+		var pc := p as PlayerCharacter
+		if pc == null or pc.safe or pc.health.is_invulnerable():
+			continue
+		var to_me := global_position - pc.global_position
+		if to_me.length() < VORTEX_RADIUS and to_me.length() > body_radius + 6.0 and map.has_line_of_sight(global_position, pc.global_position, 0.0):
+			pc.move_and_collide(to_me.normalized() * VORTEX_PULL * delta)
+
+
+## Pack mates that would hurry if it whistled.
+func _pack_to_hurry() -> Array[Grunt]:
+	var out: Array[Grunt] = []
+	if pack_id < 0:
+		return out
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var mate := node as Grunt
+		if mate and mate != self and mate.pack_id == pack_id and mate.is_alive() and mate.target != null \
+				and mate.global_position.distance_to(global_position) <= WHISTLE_REACH:
+			out.append(mate)
+	return out
+
+
+func _whistle() -> void:
+	for mate in _pack_to_hurry():
+		mate.hurry(WHISTLE_TIME)
+	_slam_flash = 0.25
+	_slam_radius = 34.0
+
+
+## What it leaves on the floor where it landed: no damage, but slow going.
+func _leave_slick(was: StringName) -> void:
+	var radius := SLAM_RADIUS * 0.8 if was == &"slam" else 15.0
+	var spec := DamageSpec.new(0.0, 0.0)
+	spec.source = self
+	spec.status = {"slow": definition.pool_slow, "slow_time": 0.5}
+	var slick := SkillZone.new().setup(Faction.ENEMY, global_position, PackedVector2Array(), radius, SLICK_TIME, 0.3, spec,
+		Color(0.5, 0.72, 0.85) if was == &"skid" else definition.color.darkened(0.25))
+	slick.status_only = true
+	SkillZone.ground_layer(world).add_child(slick)
 
 
 ## In the air until attack_time, then a landing hit around the marked spot.
@@ -239,7 +538,23 @@ func lunge_length() -> float:
 
 
 func danger_zone() -> Dictionary:
+	if MeleePattern.has(style()):
+		var next := maxi(_next_beat(), 0)
+		if _beats.is_empty():
+			return {}
+		var from: Vector2 = _beats[next].from if _beats[next].locked else global_position
+		var toward := target.global_position - from if is_instance_valid(target) else _lunge_dir
+		var zone := MeleePattern.zone(MeleePattern.beats(style())[next], _beats[next].aim, toward)
+		zone.position = (zone.position as Vector2) + from
+		return zone
 	match style():
+		&"whistle":
+			return {}
+		&"charge", &"skid":
+			var half := _run_length() * 0.5
+			return {"position": global_position + _lunge_dir * half, "radius": half + 6.0, "dir": _lunge_dir}
+		&"vortex":
+			return {"position": global_position, "radius": VORTEX_RADIUS * 0.7}
 		&"slam":
 			return {"position": global_position, "radius": SLAM_RADIUS + 4.0}
 		&"pounce":
@@ -248,10 +563,15 @@ func danger_zone() -> Dictionary:
 			return {"position": global_position, "radius": SPIN_RADIUS + 12.0}
 		&"cleave":
 			return {"position": global_position + _lunge_dir * CLEAVE_REACH, "radius": CLEAVE_RADIUS + 4.0}
-		&"double", &"flurry":
+		&"double", &"flurry", &"overrun":
 			# Later jabs re-aim, so warn about everything within two lunges.
 			return {"position": global_position + _lunge_dir * lunge_length() * 0.5, "radius": lunge_length() + 6.0}
 	return {"position": global_position + _lunge_dir * lunge_length() * 0.5, "radius": lunge_length() * 0.5 + 6.0}
+
+
+## How far a charge or a skid carries.
+func _run_length() -> float:
+	return CHARGE_SPEED * CHARGE_TIME if style() == &"charge" else SKID_SPEED * SKID_TIME / 2.4 + 8.0
 
 
 ## A ring of dust where a slam lands (look only).
@@ -271,6 +591,12 @@ func _physics_process(delta: float) -> void:
 	_slam_flash = maxf(0.0, _slam_flash - delta)
 	if definition and definition.buried:
 		_update_burial(delta)
+	if ai == AI.TELEGRAPH and not _stalled and style() == &"overrun" and _state_time >= _wind_up * 0.5:
+		_stalled = true
+		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -24), "two more weeks", Color(0.85, 0.85, 0.7), 7, 0.7))
+		if is_instance_valid(target):
+			_lunge_dir = (target.global_position - global_position).normalized()
+			facing = _lunge_dir
 
 
 func _wants_redraw() -> bool:
@@ -297,23 +623,50 @@ func _wander(delta: float) -> Vector2:
 	return Vector2.ZERO if is_buried() else super(delta)
 
 
+## Each beat of a routine is its own swing: wind up again, then strike.
+func _show_attack(delta: float) -> void:
+	if style() == &"latch" and _latched != null:
+		sprite.show_progress(&"attack", 0.35 + 0.3 * absf(sin(_latch_tick / LATCH_TICK * PI)))
+		return
+	if not MeleePattern.has(style()):
+		super(delta)
+		return
+	var last := -1.0
+	for b in _beats:
+		last = maxf(last, float(b.landed))
+	if last < 0.0 or (_state_time - last > MeleePattern.FOLLOW_THROUGH and _next_beat() >= 0):
+		sprite.play(&"windup")
+		sprite.advance(delta)
+	else:
+		sprite.show_progress(&"attack", (_state_time - last) / MeleePattern.FOLLOW_THROUGH)
+
+
 func _draw() -> void:
+	if MeleePattern.has(style()) and not _beats.is_empty():
+		_draw_pattern()
 	if ai == AI.TELEGRAPH and Settings.show_telegraphs():
 		match style():
 			&"slam": _draw_ring_marker(Vector2.ZERO, SLAM_RADIUS, telegraph_progress())
 			&"cleave": _draw_cleave_marker(telegraph_progress())
 			&"pounce": _draw_pounce_marker(_landing - global_position, telegraph_progress())
 			&"spin": _draw_spin_marker(telegraph_progress())
-			&"double", &"flurry":
+			&"vortex": _draw_vortex(telegraph_progress())
+			&"charge", &"skid": _draw_run_marker(telegraph_progress())
+			&"whistle": FastDraw.ring(self, Vector2.ZERO, 8.0 + 14.0 * telegraph_progress(), Color(1.0, 0.85, 0.4, 0.7), 1.0)
+			&"double", &"flurry", &"overrun":
 				_draw_lunge_marker(telegraph_progress())
 				_draw_chevrons()
-			_: _draw_lunge_marker(telegraph_progress())
+			_:
+				if not MeleePattern.has(style()):
+					_draw_lunge_marker(telegraph_progress())
 	elif ai == AI.ATTACK and style() == &"cleave":
 		var k := clampf(_state_time / 0.15, 0.0, 1.0)
 		var base := _lunge_dir.angle()
 		draw_arc(_lunge_dir * CLEAVE_REACH * 0.6, CLEAVE_RADIUS, base - 1.2 + 2.4 * k - 0.6, base - 1.2 + 2.4 * k + 0.6, 10, Color(1, 1, 1, 0.8), 2.0)
 	elif ai == AI.ATTACK and style() == &"pounce" and not _landed:
 		_draw_ring_marker(_landing - global_position, POUNCE_RADIUS, 1.0)
+	elif ai == AI.ATTACK and style() == &"vortex":
+		_draw_vortex(1.0)
 	elif ai == AI.ATTACK and style() == &"spin":
 		var a := _state_time * 18.0
 		for i in 3:
@@ -357,10 +710,138 @@ func _draw_lunge_marker(progress: float) -> void:
 	draw_polyline(PackedVector2Array([side, tip + side, tip - side, -side, side]), Color(1.0, 0.3, 0.2, 0.9), 1.0)
 
 
-func _draw_ring_marker(center: Vector2, radius: float, progress: float) -> void:
-	FastDraw.disc(self, center, radius, Color(1.0, 0.15, 0.1, 0.12 + 0.2 * progress))
-	FastDraw.disc(self, center, radius * progress, Color(1.0, 0.2, 0.1, 0.25))
-	FastDraw.ring(self, center, radius, Color(1.0, 0.3, 0.2, 0.9), 1.0)
+## Every beat of a routine still to come, filling up to the moment it lands (the later ones dimmer), and the
+## mark of each one that just has.
+func _draw_pattern() -> void:
+	var list := MeleePattern.beats(style())
+	var now := _state_time - _wind_up if ai == AI.TELEGRAPH else _state_time
+	if ai != AI.TELEGRAPH and ai != AI.ATTACK:
+		return
+	var next := _next_beat()
+	for i in _beats.size():
+		var mark: Dictionary = _beats[i]
+		var beat: Dictionary = list[i]
+		var from: Vector2 = (mark.from as Vector2) - global_position
+		if float(mark.landed) >= 0.0:
+			var k := (_state_time - float(mark.landed)) / STRIKE_FLASH
+			if k < 1.0:
+				_draw_strike(beat, from, mark.aim, k)
+			continue
+		if not mark.locked or not Settings.show_telegraphs():
+			continue
+		var lead := BEAT_PLANT if beat.get("re_aim", false) else _wind_up + float(beat.at)
+		var p := clampf(1.0 - (float(beat.at) - now) / maxf(lead, 0.01), 0.0, 1.0)
+		var dim := 1.0 if i == next or float(beat.at) - float(list[next].at) < 0.4 else 0.5
+		if beat.kind == &"disc" or beat.kind == &"ring":
+			var at: Vector2 = from + (mark.aim as Vector2) * float(beat.get("out", 0.0))
+			if beat.kind == &"disc":
+				_draw_ring_marker(at, float(beat.r), p, dim)
+			else:
+				var mid := (float(beat.r0) + float(beat.r)) * 0.5
+				draw_arc(at, mid, 0.0, TAU, 40, Color(1.0, 0.15, 0.1, (0.12 + 0.3 * p) * dim), float(beat.r) - float(beat.r0))
+				FastDraw.ring(self, at, float(beat.r), Color(1.0, 0.3, 0.2, 0.9 * dim), 1.0)
+				FastDraw.ring(self, at, float(beat.r0), Color(1.0, 0.3, 0.2, 0.9 * dim), 1.0)
+			continue
+		draw_set_transform(from)
+		for poly in MeleePattern.outlines(beat, mark.aim):
+			draw_colored_polygon(poly, Color(1.0, 0.15, 0.1, (0.1 + 0.32 * p) * dim))
+			poly.append(poly[0])
+			draw_polyline(poly, Color(1.0, 0.3, 0.2, 0.9 * dim), 1.0)
+		draw_set_transform(Vector2.ZERO)
+
+
+const STRIKE_FLASH := 0.22
+
+## What the blow looks like (k: 0 as it lands, 1 gone): each routine leaves its own mark.
+func _draw_strike(beat: Dictionary, from: Vector2, aim: Vector2, k: float) -> void:
+	var a := 1.0 - k
+	match style():
+		&"snip":
+			# Two blades closing on the middle.
+			for side: float in [-1.0, 1.0]:
+				var d := aim.rotated(float(beat.half) * side * maxf(0.0, 1.0 - k * 2.5))
+				PixelBrush.line(self, from + d * 10.0, from + d * float(beat.r), Color(0.25, 0.27, 0.32, a), 3)
+				PixelBrush.line(self, from + d * 10.0, from + d * float(beat.r), Color(0.93, 0.95, 1.0, a), 1)
+		&"lash":
+			# Tape, cracking out to its full length and falling slack.
+			for angle: float in beat.angles:
+				var d := aim.rotated(angle)
+				var last := from
+				for i in 6:
+					var t := (i + 1) / 6.0
+					var p: Vector2 = from + d * float(beat.r) * t + d.orthogonal() * sin(t * 9.0 + k * 8.0) * 5.0 * k
+					PixelBrush.line(self, last, p, Color(0.35, 0.04, 0.06, a), 4)
+					PixelBrush.line(self, last, p, Color(0.85, 0.16, 0.16, a), 2)
+					last = p
+		&"fissure":
+			# The crack it leaves, jagged, with grit jumping out of it.
+			var at := from + aim * float(beat.out)
+			var side := aim.orthogonal()
+			var last := at - aim * float(beat.r)
+			for i in 4:
+				var p := at + aim * float(beat.r) * (-0.5 + 0.5 * i) + side * (3.0 if i % 2 == 0 else -3.0)
+				PixelBrush.line(self, last, p, Color(0.08, 0.06, 0.08, a), 3)
+				PixelBrush.dot(self, p + Vector2((i - 1.5) * 4.0, -14.0 * sin(k * PI)), Color(0.72, 0.68, 0.6, a), 2)
+				last = p
+		&"reel":
+			if beat.kind == &"lane":
+				# The line comes back faster than it went out.
+				var tip := from + aim * float(beat.r) * (1.0 - k * 0.8) + Vector2(0, -6)
+				PixelBrush.line(self, from + Vector2(0, -8), tip, Color(0.3, 0.22, 0.14), 1)
+				PixelBrush.line(self, tip, tip + aim.rotated(2.3) * 6.0, Color(0.85, 0.87, 0.92), 2)
+			else:
+				_draw_sweep(from, aim, 32.0, 1.3, k)
+		&"quake", &"shatter":
+			var r := float(beat.r)
+			for i in 14:
+				var d := Vector2.from_angle(TAU * i / 14.0 + 0.2)
+				var at := from + d * r * (0.7 + 0.3 * k)
+				PixelBrush.disc(self, at + Vector2(0, -8.0 * sin(k * PI)), 2.5 * a + 0.5, 2.0 * a + 0.5, Color(0.72, 0.66, 0.56, a))
+		_:
+			_draw_sweep(from, aim.rotated(float(beat.angles[0])), float(beat.get("out", 0.0)) + float(beat.r) * 0.85, float(beat.get("half", 1.0)), k)
+
+
+## The blade's path: a bright edge crossing the arc with a fading tail.
+func _draw_sweep(from: Vector2, dir: Vector2, r: float, half: float, k: float) -> void:
+	var lead := lerpf(-half, half, minf(1.0, k * 2.0))
+	var a := 1.0 - k
+	draw_arc(from, r, dir.angle() - half, dir.angle() + lead, 14, Color(0.95, 0.96, 1.0, 0.35 * a), 5.0)
+	draw_arc(from, r + 1.0, dir.angle() + maxf(-half, lead - 0.6), dir.angle() + lead, 8, Color(1, 1, 1, 0.9 * a), 2.0)
+
+
+## A long run: the lane, its fill, and arrowheads going the way it's going.
+func _draw_run_marker(progress: float) -> void:
+	var length := _run_length()
+	var half := body_radius + 4.0
+	var side := _lunge_dir.orthogonal() * half
+	var tip := _lunge_dir * length
+	draw_colored_polygon(PackedVector2Array([side, tip + side, tip - side, -side]), Color(1.0, 0.15, 0.1, 0.12 + 0.2 * progress))
+	draw_polyline(PackedVector2Array([side, tip + side, tip - side, -side, side]), Color(1.0, 0.3, 0.2, 0.85), 1.0)
+	for i in 4:
+		var at := _lunge_dir * length * (0.2 + 0.22 * i)
+		var lit := 0.9 if progress * 4.0 >= i else 0.25
+		draw_polyline(PackedVector2Array([at - _lunge_dir * 5.0 + side * 0.6, at, at - _lunge_dir * 5.0 - side * 0.6]), Color(1.0, 0.6, 0.3, lit), 1.0)
+
+
+## Dust streaming inward along a spiral.
+func _draw_vortex(strength: float) -> void:
+	if ai == AI.TELEGRAPH:
+		_draw_ring_marker(Vector2.ZERO, SPIN_RADIUS, strength)
+	FastDraw.ring(self, Vector2.ZERO, VORTEX_RADIUS, Color(0.95, 0.88, 0.72, 0.7 * strength), 1.0)
+	for i in 18:
+		var t := fmod(_state_time * 1.3 + i * 0.37, 1.0)
+		var r := lerpf(VORTEX_RADIUS, 8.0, t)
+		var a := i * 2.4 + t * 4.5
+		var at := Vector2.from_angle(a) * r
+		var tail := at + Vector2.from_angle(a - 1.9) * (4.0 + 6.0 * t)
+		PixelBrush.line(self, at, tail, Color(0.25, 0.2, 0.15, (0.2 + 0.4 * t) * strength), 3)
+		PixelBrush.line(self, at, tail, Color(0.95, 0.88, 0.72, (0.35 + 0.6 * t) * strength), 1)
+
+
+func _draw_ring_marker(center: Vector2, radius: float, progress: float, dim: float = 1.0) -> void:
+	FastDraw.disc(self, center, radius, Color(1.0, 0.15, 0.1, (0.12 + 0.2 * progress) * dim))
+	FastDraw.disc(self, center, radius * progress, Color(1.0, 0.2, 0.1, 0.25 * dim))
+	FastDraw.ring(self, center, radius, Color(1.0, 0.3, 0.2, 0.9 * dim), 1.0)
 
 
 ## The sweep: the hit circle in front, with an arc showing the swing.

@@ -21,7 +21,7 @@ attack_range = 22.0
 telegraph_time = 0.3
 attack_time = 0.15
 recover_time = 0.45
-attack_cooldown = 0.6
+attack_cooldown = 0.5
 gold_min = 1
 gold_max = 3
 health_orb_chance = 0.12
@@ -30,4 +30,4 @@ budget_cost = 1
 behavior = &"grunt"
 family = &"wildlife"
 creature_type = &"flesh"
-double
+attack_style = &"double"

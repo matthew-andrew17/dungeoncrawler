@@ -74,7 +74,7 @@ func _draw() -> void:
 	if enemy and enemy.is_telegraphing() and Settings.show_telegraphs():
 		c = Color(1.0, 0.2, 0.15) if int(Time.get_ticks_msec() / 80.0) % 2 == 0 else Color.WHITE
 		var zone := enemy.danger_zone()
-		if not zone.is_empty():
+		if not zone.is_empty() and not zone.has("dir"):
 			var center: Vector2 = zone.position - actor.global_position
 			FastDraw.ring(self, center, float(zone.radius), Color(1.0, 0.2, 0.15, 0.8), 1.0)
 	var r := half_width

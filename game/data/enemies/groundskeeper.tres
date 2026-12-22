@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"groundskeeper"
 display_name = "The Groundskeeper"
-description = "Unpaid since 1806 and still trimming. Shears the length of a man, a wide snip, and a pack of hounds he clipped himself. When he falls, the hounds lose interest. They were only ever hedges."
+description = "Unpaid since 1806 and still trimming. Shears the length of a man, a long, narrow snip, and a pack of hounds he clipped himself. When he falls, the hounds lose interest. They were only ever hedges."
 color = Color(0.42, 0.4, 0.34, 1)
 sprite = &"groundskeeper"
 body_radius = 8.0
@@ -30,4 +30,5 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"household"
 creature_type = &"undead"
-attack_style = &"cleave"
+attack_style = &"snip"
+alt_style = &"cleave"

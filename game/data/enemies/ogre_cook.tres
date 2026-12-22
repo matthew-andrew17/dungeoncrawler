@@ -29,4 +29,4 @@ xp_value = 18
 budget_cost = 6
 behavior = &"grunt"
 family = &"household"
-attack_style = &"cleave"
+attack_style = &"chops"

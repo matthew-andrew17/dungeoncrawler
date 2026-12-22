@@ -32,5 +32,6 @@ func copy() -> DamageSpec:
 	c.shake = shake
 	c.ambush_multiplier = ambush_multiplier
 	c.status = status.duplicate()
-	c.source = source
+	# The attacker may have died (and been freed) while its shot was in the air.
+	c.source = source if is_instance_valid(source) else null
 	return c

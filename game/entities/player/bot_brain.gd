@@ -389,5 +389,8 @@ func _find_danger(player: PlayerCharacter) -> Dictionary:
 		if node.has_method("is_telegraphing") and node.is_telegraphing():
 			var zone: Dictionary = node.danger_zone()
 			if player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:
-				return {"position": zone.position, "urgent": not zone.get("lingering", false) and float(node.telegraph_progress()) > 0.4}
+				var threat := {"position": zone.position, "urgent": not zone.get("lingering", false) and float(node.telegraph_progress()) > 0.4}
+				if zone.has("dir"):
+					threat.dir = zone.dir
+				return threat
 	return {}

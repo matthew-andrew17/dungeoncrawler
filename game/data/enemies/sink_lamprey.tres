@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"sink_lamprey"
 display_name = "Sink Lamprey"
-description = "Lives in the dishwater of the great stone sink and has never once been rinsed off. Lies under the suds until you're close, then comes out mouth first. The mouth is the whole plan."
+description = "Lives in the dishwater of the great stone sink and has never once been rinsed off. Lies under the suds until you're close, then comes out mouth first. The mouth is the whole plan, and it does not let go until you hit it."
 color = Color(0.43, 0.48, 0.5, 1)
 sprite = &"sink_lamprey"
 body_radius = 5.0
@@ -30,4 +30,4 @@ xp_value = 4
 budget_cost = 1
 behavior = &"grunt"
 family = &"wildlife"
-attack_style = &"lunge"
+attack_style = &"latch"

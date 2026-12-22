@@ -7,6 +7,16 @@ extends EnemyBase
 ##  - bolt: one fast straight shot down a lane marked during the wind-up (Grieving Governess).
 ##  - puddle: a lob that leaves a lingering pool (Sewer Spitter, Candle Acolyte).
 ##  - burst: a ring of slow shots in every direction, one aimed at you (Fatberg).
+##  - ricochet: a bolt that bounces off two walls (Live-Wire Serpent).
+##  - boomerang: three thrown pans that come back to the thrower (Copper-Pan Poltergeist).
+##  - seeker: one slow light that follows you until it hits something or gives up (Marsh Wisp).
+##  - volley: three lobs, one after another, at where you're heading (Scarecrow, The Scaffold).
+##  - cluster: a lob that bursts into three smaller ones (Meatball Jelly, Dumbwaiter).
+##  - firewall: a line of burning wax across your path (Candle Acolyte).
+##  - spiral: a spray of shots while it turns (The Shredder).
+##  - toll: two rings of sound rolling outward (Chapel Bell; ShockRing).
+##  - weave: two shots that cross and re-cross (Display Moth).
+##  - stitch: a row of shots swept from one side to the other (Loose Nail Gun).
 
 const PREFERRED_MIN := 80.0
 const PREFERRED_MAX := 140.0
@@ -32,6 +42,22 @@ const BURST_DAMAGE := 0.5
 const PUDDLE_TIME := 2.5
 const PUDDLE_TICK := 0.6
 const PUDDLE_DAMAGE := 0.25
+## Styles that fire more than once: how many shots, how far apart, and the share of a hit each one deals.
+const SERIES := {&"volley": [3, 0.32, 0.7], &"spiral": [16, 0.075, 0.5], &"toll": [2, 0.6, 0.8], &"stitch": [7, 0.075, 0.6]}
+## Volleys lead a moving target by this many seconds, a little more with each lob.
+const VOLLEY_LEAD := 0.35
+const SPIRAL_TURN := 0.72
+const STITCH_ARC := 0.55
+const BOOMERANG_SPREAD := 0.45
+const FIREWALL_STEP := 15.0
+const FIREWALL_CELLS := 5
+const FIREWALL_RADIUS := 11.0
+const FIREWALL_TIME := 2.8
+const FIREWALL_DAMAGE := 0.25
+
+var _fired := 0
+## Where the firewall goes down: its middle and the way it runs (fixed when the wind-up starts).
+var _wall_at := Vector2.ZERO
 
 
 func style() -> StringName:
@@ -41,6 +67,62 @@ func style() -> StringName:
 func _begin_telegraph() -> void:
 	if target:
 		_shot_dir = (target.global_position - global_position).normalized()
+		_wall_at = target.global_position - _shot_dir * 12.0
+
+
+func _attack_duration() -> float:
+	if SERIES.has(style()):
+		return float(SERIES[style()][1]) * (int(SERIES[style()][0]) - 1) + 0.05
+	return super()
+
+
+func _attack_update(_delta: float) -> Vector2:
+	if SERIES.has(style()):
+		while _fired < int(SERIES[style()][0]) and _state_time >= float(SERIES[style()][1]) * _fired:
+			_fire_next()
+	return Vector2.ZERO
+
+
+## The next shot of a series.
+func _fire_next() -> void:
+	var i := _fired
+	_fired += 1
+	var spec := _make_spec()
+	spec.amount *= float(SERIES[style()][2])
+	match style():
+		&"volley":
+			if not is_instance_valid(target):
+				return
+			var lead := (target as CharacterBody2D).velocity * VOLLEY_LEAD * (i + 1) if target is CharacterBody2D else Vector2.ZERO
+			world.add_child(_lob_to(target.global_position + lead.limit_length(70.0), spec, GLOB_RADIUS * 0.85))
+			if i > 0:
+				EventBus.enemy_attacked.emit(self)
+		&"spiral":
+			_shoot(_shot_dir.rotated(SPIRAL_TURN * i), spec, {"speed": 115.0, "style": "page" if definition.family == &"paperwork" else "shard"})
+		&"toll":
+			world.add_child(ShockRing.new().setup(global_position, definition.attack_range, spec, definition.color.lightened(0.4)))
+			if i > 0:
+				EventBus.enemy_attacked.emit(self)
+		&"stitch":
+			var k := float(i) / (int(SERIES[&"stitch"][0]) - 1)
+			_shoot(_shot_dir.rotated(lerpf(-STITCH_ARC, STITCH_ARC, k) * _strafe_sign), spec, {"speed": 210.0, "style": "shard", "radius": 3.0})
+
+
+func _lob_to(at: Vector2, spec: DamageSpec, radius: float = GLOB_RADIUS) -> LobbedProjectile:
+	return LobbedProjectile.new().setup(Faction.ENEMY, global_position + Vector2(0, -1), at, GLOB_FLIGHT, radius, spec,
+		definition.color.lightened(0.2))
+
+
+## The spots a firewall burns on, relative to its middle, middle first; cut short where the floor ends.
+func _wall_cells() -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2.ZERO])
+	for side: float in [1.0, -1.0]:
+		for i in range(1, FIREWALL_CELLS / 2 + 1):
+			var o := _shot_dir.orthogonal() * side * FIREWALL_STEP * i
+			if map and not map.layout.is_walkable(map.world_to_cell(_wall_at + o)):
+				break
+			out.append(o)
+	return out
 
 
 func _chase(delta: float) -> Vector2:
@@ -95,22 +177,48 @@ func _find_firing_spot() -> Vector2:
 func _begin_attack() -> void:
 	if target == null:
 		return
+	_fired = 0
+	if SERIES.has(style()):
+		return
 	match style():
+		&"ricochet":
+			_shoot(_shot_dir, _make_spec(), {"speed": 230.0, "range": definition.attack_range * 2.6, "bounces": 2, "style": "spark"})
+		&"boomerang":
+			for i in 3:
+				var spec := _make_spec()
+				spec.amount *= FAN_DAMAGE
+				_shoot(_shot_dir.rotated(BOOMERANG_SPREAD * (i - 1)), spec, {"speed": 155.0, "range": 125.0, "returns": true, "style": "pan"})
+		&"seeker":
+			_shoot(_shot_dir, _make_spec(), {"speed": 78.0, "range": 330.0, "homing": 1.9, "radius": 5.0, "style": "wisp"})
+		&"weave":
+			for side: float in [-1.0, 1.0]:
+				var spec := _make_spec()
+				spec.amount *= 0.8
+				_shoot(_shot_dir, spec, {"speed": 125.0, "weave": 26.0 * side, "style": "orb", "radius": 3.0})
+		&"cluster":
+			var glob := _lob_to(target.global_position, _make_spec(), GLOB_RADIUS * 0.9)
+			glob.cluster = 3
+			world.add_child(glob)
+		&"firewall":
+			var spec := _make_spec()
+			spec.amount *= FIREWALL_DAMAGE
+			spec.knockback *= 0.3
+			SkillZone.ground_layer(world).add_child(SkillZone.new().setup(Faction.ENEMY, _wall_at, _wall_cells(), FIREWALL_RADIUS,
+				FIREWALL_TIME, 0.5, spec, definition.color))
 		&"fan":
 			for i in 3:
 				var spec := _make_spec()
 				spec.amount *= FAN_DAMAGE
-				_shoot(_shot_dir.rotated(FAN_SPREAD * (i - 1)), spec, SHOT_SPEED[&"fan"])
+				_shoot(_shot_dir.rotated(FAN_SPREAD * (i - 1)), spec, {"speed": SHOT_SPEED[&"fan"]})
 		&"bolt":
-			_shoot(_shot_dir, _make_spec(), SHOT_SPEED[&"bolt"])
+			_shoot(_shot_dir, _make_spec(), {"speed": SHOT_SPEED[&"bolt"]})
 		&"burst":
 			for i in BURST_SHOTS:
 				var spec := _make_spec()
 				spec.amount *= BURST_DAMAGE
-				_shoot(_shot_dir.rotated(TAU * i / BURST_SHOTS), spec, SHOT_SPEED[&"burst"])
+				_shoot(_shot_dir.rotated(TAU * i / BURST_SHOTS), spec, {"speed": SHOT_SPEED[&"burst"]})
 		_:
-			var glob := LobbedProjectile.new().setup(Faction.ENEMY, global_position + Vector2(0, -1), target.global_position,
-				GLOB_FLIGHT, GLOB_RADIUS, _make_spec(), definition.color.lightened(0.2))
+			var glob := _lob_to(target.global_position, _make_spec())
 			if style() == &"puddle":
 				var pool := _make_spec()
 				pool.amount *= PUDDLE_DAMAGE
@@ -122,10 +230,11 @@ func _begin_attack() -> void:
 			world.add_child(glob)
 
 
-func _shoot(dir: Vector2, spec: DamageSpec, speed: float) -> void:
-	var shot := SkillProjectile.new().setup(Faction.ENEMY, global_position, dir, spec,
-		{"speed": speed, "range": definition.attack_range + 40.0, "radius": 4.0, "style": "bolt"}, definition.color.lightened(0.3))
-	world.add_child(shot)
+## Shoot and scoot (definition.skirmish): sideways to a new spot, not away.
+func _recover_update(delta: float) -> Vector2:
+	if definition.skirmish and _state_time <= 0.02:
+		_skirmish_turn = 1.35 * _strafe_sign
+	return super(delta)
 
 
 func shot_range() -> float:
@@ -135,7 +244,11 @@ func shot_range() -> float:
 ## Straight shots mark their lane during the wind-up (a lane carries a direction: dodge sideways).
 func danger_zone() -> Dictionary:
 	match style():
-		&"fan", &"bolt", &"burst":
+		&"firewall":
+			return {"position": _wall_at, "radius": FIREWALL_STEP * 2.0}
+		&"toll":
+			return {"position": global_position, "radius": definition.attack_range}
+		&"fan", &"bolt", &"burst", &"ricochet", &"boomerang", &"seeker", &"weave", &"spiral", &"stitch":
 			var half := shot_range() * 0.5
 			return {"position": global_position + _shot_dir * half, "radius": half, "dir": _shot_dir}
 	return {}
@@ -154,6 +267,47 @@ func _draw() -> void:
 		if sprite == null:
 			FastDraw.ring(self, Vector2(0, -6 - inflate * 0.5), 8.0 + inflate, Color(1, 0.3, 0.9, 0.8), 1.0)
 		match style():
+			&"boomerang":
+				for i in 3:
+					var d := _shot_dir.rotated(BOOMERANG_SPREAD * (i - 1))
+					var tip := d * 125.0
+					draw_line(d * 10.0, tip, Color(1.0, 0.3, 0.2, 0.25 + 0.4 * telegraph_progress()), 1.0)
+					draw_arc(tip - d.orthogonal() * 4.0, 4.0, d.angle() - PI * 0.5, d.angle() + PI * 0.75, 8, Color(1.0, 0.6, 0.3, 0.8), 1.0)
+			&"weave":
+				for side: float in [-1.0, 1.0]:
+					var pts := PackedVector2Array()
+					for i in 25:
+						var along := i / 24.0 * shot_range() * 0.8
+						pts.append(_shot_dir * along + _shot_dir.orthogonal() * side * 26.0 * sin(along / 125.0 * SkillProjectile.WEAVE_RATE))
+					draw_polyline(pts, Color(1.0, 0.3, 0.2, 0.2 + 0.45 * telegraph_progress()), 1.0)
+			&"stitch":
+				# The arc it will sweep, and which side it starts on.
+				var k := telegraph_progress()
+				var a0 := _shot_dir.angle() - STITCH_ARC * _strafe_sign
+				var a1 := _shot_dir.angle() + STITCH_ARC * _strafe_sign
+				draw_line(Vector2.from_angle(a0) * 10.0, Vector2.from_angle(a0) * shot_range() * 0.6, Color(1.0, 0.4, 0.3, 0.8), 1.0)
+				draw_line(Vector2.from_angle(a1) * 10.0, Vector2.from_angle(a1) * shot_range() * 0.6, Color(1.0, 0.3, 0.2, 0.3), 1.0)
+				draw_arc(Vector2.ZERO, 34.0, a0, lerpf(a0, a1, k), 12, Color(1.0, 0.5, 0.3, 0.8), 2.0)
+			&"spiral":
+				var k := telegraph_progress()
+				for i in 5:
+					var a := _shot_dir.angle() + i * TAU / 5.0 + k * 5.0
+					draw_arc(Vector2.ZERO, 10.0 + 12.0 * k, a, a + 0.8, 5, Color(1.0, 0.4, 0.25, 0.3 + 0.5 * k), 1.0)
+			&"toll":
+				var k := telegraph_progress()
+				FastDraw.ring(self, Vector2.ZERO, definition.attack_range, Color(1.0, 0.3, 0.2, 0.25 + 0.4 * k), 1.0)
+				FastDraw.ring(self, Vector2.ZERO, 8.0 + 8.0 * k, Color(1.0, 0.5, 0.3, 0.8), 1.0)
+			&"firewall":
+				var k := telegraph_progress()
+				for o in _wall_cells():
+					var at := _wall_at + o - global_position
+					FastDraw.disc(self, at, FIREWALL_RADIUS, Color(1.0, 0.3, 0.1, 0.1 + 0.3 * k))
+					FastDraw.ring(self, at, FIREWALL_RADIUS * (0.4 + 0.6 * k), Color(1.0, 0.45, 0.2, 0.8), 1.0)
+			&"seeker":
+				var k := telegraph_progress()
+				for i in 5:
+					var a := _state_time * 6.0 + TAU * i / 5.0
+					PixelBrush.dot(self, Vector2(0, -8) + Vector2.from_angle(a) * (16.0 - 12.0 * k), definition.color.lightened(0.4), 2)
 			&"fan":
 				for i in 3:
 					var d := _shot_dir.rotated(FAN_SPREAD * (i - 1))
@@ -163,7 +317,7 @@ func _draw() -> void:
 				for i in BURST_SHOTS:
 					var d := _shot_dir.rotated(TAU * i / BURST_SHOTS)
 					draw_line(d * 8.0, d * (8.0 + 30.0 * k), Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k), 1.0)
-			&"bolt":
+			&"bolt", &"ricochet":
 				var k := telegraph_progress()
 				var side := _shot_dir.orthogonal() * 3.0
 				var tip := _shot_dir * shot_range()

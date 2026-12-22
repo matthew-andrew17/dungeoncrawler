@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"foreman_1712"
 display_name = "The 1712 Foreman"
-description = "The ghost of the original foreman, who has said 'two more weeks' for three hundred years. Lunges twice; the second one is the deadline."
+description = "The ghost of the original foreman, who has said 'two more weeks' for three hundred years. Winds up, puts it back two weeks, winds up again. Then it's two lunges at once, because the job is late."
 color = Color(0.55, 0.8, 0.75, 1)
 sprite = &"foreman_1712"
 body_radius = 7.0
@@ -21,7 +21,7 @@ attack_range = 26.0
 telegraph_time = 0.5
 attack_time = 0.2
 recover_time = 0.7
-attack_cooldown = 1.0
+attack_cooldown = 0.8
 gold_min = 4
 gold_max = 7
 health_orb_chance = 0.3
@@ -30,4 +30,4 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"site"
 creature_type = &"undead"
-double
+attack_style = &"overrun"
