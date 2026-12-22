@@ -552,7 +552,7 @@
 				{
 					"title": "Not On Any Map",
 					"set": "condemned_wing",
-					"objective": "Find the site foreman, get his delivery note signed off, get into the site office and find the wing's building permit.",
+					"objective": "Find the site foreman, get his bricks signed for and delivered, then get into the site office and find the wing's building permit.",
 					"intro": "Behind the Clerk's desk: a building site from 1712 that was never signed off. Find out what it is.",
 					"dialogue": [
 						{
@@ -614,6 +614,12 @@
 									"speaker": "The Foreman",
 									"text": "You found the permit, then. Does it still say two weeks? Good. I'd hate to be late. Fancy a tea? Kettle's been on since 1712."
 								}
+							],
+							"bricks": [
+								{
+									"speaker": "The Foreman",
+									"text": "I could build something now. Not today. There's a form. But I COULD. Office is open, bring the note."
+								}
 							]
 						}
 					},
@@ -625,7 +631,7 @@
 							"dialogue": [
 								{
 									"speaker": "The Foreman",
-									"text": "The permit's in the site office. I'll show anyone who signs for my delivery. Bricks. Arrived 1713. Still waiting."
+									"text": "The permit's in the site office. I'll open it for anyone who signs for my bricks and puts them where they go. Arrived 1713. Still waiting."
 								},
 								{
 									"speaker": "The Foreman",
@@ -660,6 +666,33 @@
 							]
 						},
 						{
+							"id": "bricks",
+							"kind": "push",
+							"label": "Push the bricks onto their marks",
+							"look": "c_bricks",
+							"parts": [
+								"Bricks (1713)",
+								"Bricks (Also 1713)"
+							],
+							"at": "combat",
+							"requires": [
+								"note"
+							],
+							"hazards": 1,
+							"hazard_look": "wrecking",
+							"clue": "A site notice, 1712: 'All bricks to stand on their marks. No bricks to stand on contestants. See also: wrecking ball.'",
+							"dialogue": [
+								{
+									"speaker": "The Foreman",
+									"text": "Would you look at that. Bricks. On the marks. I'm going to need a minute. Two weeks, tops."
+								},
+								{
+									"speaker": "Prudence Vellum",
+									"text": "For the record, that is the first progress on this site in three hundred years. I have initialled it."
+								}
+							]
+						},
+						{
 							"id": "office",
 							"kind": "use",
 							"label": "Hand in the signed note",
@@ -668,7 +701,7 @@
 							"lock": true,
 							"at": "vault",
 							"requires": [
-								"note"
+								"bricks"
 							],
 							"dialogue": [
 								{

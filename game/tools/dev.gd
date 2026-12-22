@@ -60,6 +60,12 @@ const SMOKE_SUITES := {
 	# would leave the exit shut (the maps were tuned without it: a level-1 bot usually arrives alive).
 	"prologue": [["--smoke-test", "--campaign", "--seed=7", "--floors=4", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=4"],
+	# A crate puzzle and a mirror puzzle, worked by a bot that really leans on crates and turns mirrors (--god: it
+	# starts deep in a season at level 1).
+	"crates": [["--smoke-test", "--seed=5", "--org=velocorp", "--story-season=2", "--depth=3", "--floors=1", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
+	"mirrors": [["--smoke-test", "--seed=5", "--org=gravemark", "--story-season=1", "--depth=4", "--floors=1", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
 ## bots never touch. Same format as SMOKE_SUITES.

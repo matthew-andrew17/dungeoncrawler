@@ -32,7 +32,7 @@ jobs:
           - name: Smoke (full season with the boss; checks the XP level band)
             command: smoke season
           - name: Smoke (classes, classes2, gravemark, bureau, campaign, prologue)
-            command: smoke classes classes2 gravemark bureau campaign prologue
+            command: smoke classes classes2 gravemark bureau campaign prologue crates mirrors
     steps:
       - uses: actions/checkout@v4
 

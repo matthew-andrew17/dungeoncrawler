@@ -65,6 +65,10 @@ static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 	for p: Dictionary in plan.props:
 		if p.has("skin") and not (SpriteMeta.PROPS.get(p.skin, {}).get("flames", []) as Array).is_empty():
 			lm.glows.append({"cell": p.cell, "radius": FIRE_RADIUS})
+	# A light puzzle's lamp and target can be made out before anyone gets there.
+	for key: String in plan.quest_cells:
+		if key.ends_with("@lamp") or key.ends_with("@eye"):
+			lm.glows.append({"cell": plan.quest_cells[key], "radius": FIRE_RADIUS})
 	for c: Vector2i in plan.props_of(&"chest"):
 		lm.add_lamp(c, CHEST_LAMP_RADIUS)
 	var layout := plan.layout() if not plan.secrets.is_empty() else null

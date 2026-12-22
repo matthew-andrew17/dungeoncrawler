@@ -15,6 +15,7 @@ extends EnemyBase
 ##  - vortex: a spin that sucks you in (Dust Devil).
 ##  - overrun: a full wind-up that comes to nothing, another, then a double lunge (The 1712 Foreman).
 ##  - whistle: hurries the pack (Hobgoblin Foreman, Huntsman; an alt_style, only with a pack to hurry).
+##  - rebound: a long ride along a marked line that bounces off walls (Access Control Officer).
 ##  - backswing, snip, chops, lash, quake, shatter, fissure, reel: planted routines of one or more beats
 ##    (MeleePattern says what hurts, where and when).
 ## A definition with an alt_style uses it every alt_every'th attack.
@@ -49,6 +50,13 @@ const CHARGE_SPEED := 235.0
 const CHARGE_TIME := 0.62
 ## Dazed this long after running into something solid: the opening you earn by standing in front of it.
 const CHARGE_DAZE := 1.3
+const REBOUND_REACH := 130.0
+const REBOUND_SPEED := 215.0
+## How far one ride goes, bounces included, and how many walls it comes back off.
+const REBOUND_LENGTH := 270.0
+const REBOUND_BOUNCES := 2
+## Having done the whole route and hit nobody else's shins: turning the thing round takes a moment.
+const REBOUND_DIZZY := 0.6
 const LATCH_TIME := 1.7
 const LATCH_TICK := 0.5
 const LATCH_DAMAGE := 0.4
@@ -90,6 +98,9 @@ var _beats: Array[Dictionary] = []
 var _latched: Node2D = null
 var _latch_tick := 0.0
 var _stalled := false
+## A rebound's route: where the ride starts and turns (world), and which leg it's on.
+var _route := PackedVector2Array()
+var _leg := 0
 
 
 func style() -> StringName:
@@ -115,13 +126,14 @@ func _reach() -> float:
 		&"spin", &"vortex": return minf(reach, SPIN_RADIUS + 14.0)
 		&"charge": return CHARGE_REACH
 		&"skid": return SKID_REACH
+		&"rebound": return REBOUND_REACH
 		&"whistle": return WHISTLE_REACH
 	return float(MeleePattern.REACH.get(style(), reach))
 
 
 ## Runs and hooks need the whole way clear, not just a line of sight.
 func _has_clear_shot() -> bool:
-	if style() in [&"charge", &"skid"]:
+	if style() in [&"charge", &"skid", &"rebound"]:
 		return map.has_line_of_sight(global_position, target.global_position, body_radius, Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.DOORS)
 	return map.has_line_of_sight(global_position, target.global_position, 0.0)
 
@@ -203,6 +215,7 @@ func _attack_duration() -> float:
 		&"spin", &"vortex": return SPIN_TIME
 		&"charge": return CHARGE_TIME
 		&"skid": return SKID_TIME
+		&"rebound": return REBOUND_LENGTH / REBOUND_SPEED + 0.1
 		&"latch": return LATCH_TIME if _latched != null else definition.attack_time
 		&"whistle": return 0.3
 	if MeleePattern.has(style()):
@@ -220,6 +233,8 @@ func _begin_telegraph() -> void:
 			_landing = global_position + (target.global_position - global_position).limit_length(POUNCE_RANGE)
 			if not map.layout.is_walkable(map.world_to_cell(_landing)):
 				_landing = target.global_position
+		elif style() == &"rebound":
+			_plan_route()
 	if MeleePattern.has(style()):
 		for b: Dictionary in MeleePattern.beats(style()):
 			_beats.append({"from": global_position, "aim": _lunge_dir, "locked": not b.get("re_aim", false), "landed": -1.0})
@@ -259,6 +274,10 @@ func _begin_attack() -> void:
 			attack_hitbox.position = _lunge_dir * 6.0 + Vector2(0, -5)
 			attack_hitbox.set_radius(body_radius + 5.0)
 			_show_jab()
+		&"rebound":
+			_leg = 0
+			spec.shake = 2.5
+			_ride_hitbox()
 		&"spin", &"vortex":
 			attack_hitbox.position = Vector2(0, -3)
 			attack_hitbox.set_radius(SPIN_RADIUS)
@@ -280,6 +299,9 @@ func _attack_update(delta: float) -> Vector2:
 		&"charge":
 			_kick_up(delta)
 			return _charge_update()
+		&"rebound":
+			_kick_up(delta)
+			return _rebound_update()
 		&"latch":
 			return _latch_update(delta)
 		&"skid":
@@ -434,6 +456,68 @@ func _charge_update() -> Vector2:
 	return _lunge_dir * CHARGE_SPEED
 
 
+## Works out the whole ride before it starts, so the marker is exactly what happens: straight at the target,
+## then off whatever it meets.
+func _plan_route() -> void:
+	_leg = 0
+	_route = PackedVector2Array([global_position])
+	var space := get_world_2d().direct_space_state
+	var circle := CircleShape2D.new()
+	circle.radius = body_radius
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.collision_mask = Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.DOORS
+	query.margin = 0.5
+	var at := global_position
+	var way := _lunge_dir
+	var left := REBOUND_LENGTH
+	for bounce in REBOUND_BOUNCES + 1:
+		query.transform = Transform2D(0.0, at)
+		query.motion = way * left
+		var clear := space.cast_motion(query)
+		var run: float = left * clear[0]
+		at += way * run
+		_route.append(at)
+		left -= run
+		if clear[0] >= 1.0 or left < 20.0:
+			break
+		# The wall it met, from a hair further on.
+		query.transform = Transform2D(0.0, at + way * 2.0)
+		query.motion = Vector2.ZERO
+		var wall := space.get_rest_info(query)
+		if wall.is_empty() or (wall.normal as Vector2).dot(way) > -0.05:
+			break
+		way = way.bounce(wall.normal)
+		at += (wall.normal as Vector2) * 0.6
+
+
+func _ride_hitbox() -> void:
+	attack_hitbox.position = _lunge_dir * 5.0 + Vector2(0, -5)
+	attack_hitbox.set_radius(body_radius + 4.0)
+
+
+## Along the route, corner to corner; every wall re-arms it.
+func _rebound_update() -> Vector2:
+	if _leg + 1 >= _route.size():
+		return Vector2.ZERO
+	var step := REBOUND_SPEED * get_physics_process_delta_time()
+	if global_position.distance_to(_route[_leg + 1]) <= step:
+		_leg += 1
+		if _leg + 1 >= _route.size():
+			_state_time = _attack_duration()
+			apply_status({"stun_time": REBOUND_DIZZY}, self)
+			return Vector2.ZERO
+		_lunge_dir = (_route[_leg + 1] - _route[_leg]).normalized()
+		facing = _lunge_dir
+		_ride_hitbox()
+		var spec := _make_spec()
+		spec.shake = 2.5
+		attack_hitbox.activate(spec)
+		_dust(body_radius + 3.0)
+	var v := (_route[_leg + 1] - global_position).normalized() * REBOUND_SPEED
+	return Vector2(v.x, v.y / Tuning.vertical_speed_factor)
+
+
 func _on_attack_landed(hurtbox: Hurtbox, _result: DamageResult) -> void:
 	if ai == AI.ATTACK and style() == &"latch" and _latched == null and hurtbox.get_parent() is Actor:
 		_latched = hurtbox.get_parent() as Node2D
@@ -576,6 +660,8 @@ func danger_zone() -> Dictionary:
 		&"charge", &"skid":
 			var half := _run_length() * 0.5
 			return {"position": global_position + _lunge_dir * half, "radius": half + 6.0, "dir": _lunge_dir}
+		&"rebound":
+			return _ride_danger()
 		&"vortex":
 			return {"position": global_position, "radius": VORTEX_RADIUS * 0.7}
 		&"slam":
@@ -590,6 +676,22 @@ func danger_zone() -> Dictionary:
 			# Later jabs re-aim, so warn about everything within two lunges.
 			return {"position": global_position + _lunge_dir * lunge_length() * 0.5, "radius": lunge_length() + 6.0}
 	return {"position": global_position + _lunge_dir * lunge_length() * 0.5, "radius": lunge_length() * 0.5 + 6.0}
+
+
+## The leg still to be ridden that passes closest to the target, as a lane to step out of.
+func _ride_danger() -> Dictionary:
+	var out := {}
+	var best := INF
+	for i in range(_leg, _route.size() - 1):
+		var a := global_position if i == _leg and ai == AI.ATTACK else _route[i]
+		var b := _route[i + 1]
+		var near := Geometry2D.get_closest_point_to_segment(target.global_position, a, b) if is_instance_valid(target) else a
+		var d := near.distance_to(target.global_position) if is_instance_valid(target) else 0.0
+		if d < best:
+			best = d
+			var half := minf(a.distance_to(b) * 0.5, 40.0)
+			out = {"position": near, "radius": half + 6.0, "dir": (b - a).normalized()}
+	return out
 
 
 ## How far a charge or a skid carries.
@@ -685,6 +787,7 @@ func _draw() -> void:
 			&"spin": _draw_spin_marker(telegraph_progress())
 			&"vortex": _draw_vortex(telegraph_progress())
 			&"charge", &"skid": _draw_run_marker(telegraph_progress())
+			&"rebound": _draw_route_marker(telegraph_progress())
 			&"whistle": FastDraw.ring(self, Vector2.ZERO, 8.0 + 14.0 * telegraph_progress(), Color(1.0, 0.85, 0.4, 0.7), 1.0)
 			&"double", &"flurry", &"overrun":
 				_draw_lunge_marker(telegraph_progress())
@@ -692,6 +795,8 @@ func _draw() -> void:
 			_:
 				if not MeleePattern.has(style()):
 					_draw_lunge_marker(telegraph_progress())
+	elif ai == AI.ATTACK and style() == &"rebound" and Settings.show_telegraphs():
+		_draw_route_marker(1.0)
 	elif ai == AI.ATTACK and style() == &"pounce" and not _landed:
 		_draw_ring_marker(_landing - global_position, POUNCE_RADIUS, 1.0)
 	elif ai == AI.ATTACK and style() == &"vortex":
@@ -840,6 +945,39 @@ func _draw_run_marker(progress: float) -> void:
 		var at := _lunge_dir * length * (0.2 + 0.22 * i)
 		var lit := 0.9 if progress * 4.0 >= i else 0.25
 		draw_polyline(PackedVector2Array([at - _lunge_dir * 5.0 + side * 0.6, at, at - _lunge_dir * 5.0 - side * 0.6]), Color(1.0, 0.6, 0.3, lit), 1.0)
+
+
+## A rebound's whole route: a lane per leg (the later ones dimmer), a spark on every wall it comes off, and
+## arrowheads that light up along it.
+func _draw_route_marker(progress: float) -> void:
+	var half := body_radius + 3.0
+	var total := 0.0
+	for i in _route.size() - 1:
+		total += _route[i].distance_to(_route[i + 1])
+	var gone := 0.0
+	for i in _route.size() - 1:
+		var length := _route[i].distance_to(_route[i + 1])
+		if i >= _leg and length > 1.0:
+			var a := _route[i] - global_position
+			if ai == AI.ATTACK and i == _leg:
+				a = Vector2.ZERO
+			var b := _route[i + 1] - global_position
+			var way := (_route[i + 1] - _route[i]) / length
+			var side := way.orthogonal() * half
+			var dim := 1.0 if i == _leg else 0.65
+			draw_colored_polygon(PackedVector2Array([a + side, b + side, b - side, a - side]), Color(1.0, 0.15, 0.1, (0.12 + 0.2 * progress) * dim))
+			draw_line(a + side, b + side, Color(1.0, 0.3, 0.2, 0.85 * dim), 1.0)
+			draw_line(a - side, b - side, Color(1.0, 0.3, 0.2, 0.85 * dim), 1.0)
+			var d := 22.0
+			while d < length - 6.0:
+				var at := _route[i] - global_position + way * d
+				if ai != AI.ATTACK or at.dot(way) > 0.0:
+					var lit := 0.9 if progress * total >= gone + d else 0.25
+					draw_polyline(PackedVector2Array([at - way * 5.0 + side * 0.6, at, at - way * 5.0 - side * 0.6]), Color(1.0, 0.6, 0.3, lit), 1.0)
+				d += 30.0
+			if i + 2 < _route.size():
+				FastDraw.ring(self, b, half, Color(1.0, 0.8, 0.4, 0.9), 1.0)
+		gone += length
 
 
 ## Dust streaming inward along a spiral.
