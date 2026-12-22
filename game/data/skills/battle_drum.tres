@@ -6,14 +6,14 @@
 script = ExtResource("1_def")
 id = &"battle_drum"
 display_name = "Battle Drum"
-description = "Two thumps on the lute's body, the second one loud enough to shove a ring of people back. It is not how lutes work. It works."
+description = "Two thumps on the lute's body, the second one loud enough to shove a ring of people back. Every beat that lands keeps you and anyone in earshot swinging 12% faster for a moment. It is not how lutes work. It works."
 tags = PackedStringArray("melee", "blunt", "sound")
 delivery = &"melee_combo"
 category = &"attack"
 scaling = &"charisma"
 basic = true
 noise = 170.0
-params = {"combo": [{"damage": 16.0, "knockback": 120.0, "windup": 0.09, "active": 0.1, "recovery": 0.18, "hitstop": 0.04, "shake": 0.5, "lunge": 110.0, "reach": 13.0, "radius": 17.0}, {"damage": 27.0, "knockback": 280.0, "windup": 0.14, "active": 0.14, "recovery": 0.3, "hitstop": 0.08, "shake": 3.0, "lunge": 30.0, "reach": 0.0, "radius": 32.0}], "weapon": "lute", "tint": true}
+params = {"combo": [{"damage": 16.0, "knockback": 120.0, "windup": 0.09, "active": 0.1, "recovery": 0.18, "hitstop": 0.04, "shake": 0.5, "lunge": 110.0, "reach": 13.0, "radius": 17.0}, {"damage": 27.0, "knockback": 280.0, "windup": 0.14, "active": 0.14, "recovery": 0.3, "hitstop": 0.08, "shake": 3.0, "lunge": 30.0, "reach": 0.0, "radius": 32.0}], "weapon": "lute", "tint": true, "rally": {"modifiers": ["attack_speed +12%"], "duration": 2.5, "radius": 140.0}}
 breakpoints = {3: {"stun_time": 0.2}}
 breakpoint_text = {3: "the ring staggers."}
 color = Color(1.0, 0.45, 0.25, 1)

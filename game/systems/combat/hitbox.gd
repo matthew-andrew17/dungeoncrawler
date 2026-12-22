@@ -13,6 +13,9 @@ var origin_node: Node2D = null
 ## the target's feet is clear. 0 disables the check.
 var occluder_mask: int = Layers.WORLD
 var _circle: CircleShape2D
+var _shape: CollisionShape2D
+## Several hitboxes of one attack hand each other this list, so nobody is hit by two of them (Stone Spikes).
+var _shared := false
 var _already_hit: Dictionary = {}
 var _debug_drawn := false
 
@@ -24,6 +27,7 @@ func setup(p_faction: int, radius: float) -> void:
 	monitoring = true
 	monitorable = false
 	var shape := CollisionShape2D.new()
+	_shape = shape
 	_circle = CircleShape2D.new()
 	_circle.radius = radius
 	shape.shape = _circle
@@ -32,11 +36,38 @@ func setup(p_faction: int, radius: float) -> void:
 
 func set_radius(radius: float) -> void:
 	_circle.radius = radius
+	if _shape.shape != _circle:
+		_shape.shape = _circle
+		_shape.rotation = 0.0
+
+
+## A straight lane instead of a circle, centred on the hitbox (thrusts). set_radius goes back to the circle.
+func set_lane(direction: Vector2, length: float, half_width: float) -> void:
+	var box := RectangleShape2D.new()
+	box.size = Vector2(length, half_width * 2.0)
+	_shape.shape = box
+	_shape.rotation = direction.angle()
+
+
+## Whoever is on this list counts as already hit, and everyone hit joins it.
+func share_hits(list: Dictionary) -> void:
+	_already_hit = list
+	_shared = true
+
+
+func has_hit(hurtbox: Hurtbox) -> bool:
+	return hurtbox != null and _already_hit.has(hurtbox.get_instance_id())
+
+
+## Leaves these out of the current activation (a chained bolt doesn't hit who it came from).
+func skip(hurtbox_id: int) -> void:
+	_already_hit[hurtbox_id] = true
 
 
 func activate(p_spec: DamageSpec) -> void:
 	spec = p_spec
-	_already_hit.clear()
+	if not _shared:
+		_already_hit.clear()
 	active = true
 
 

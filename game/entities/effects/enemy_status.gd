@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 func _animating() -> bool:
 	if not _enemy.is_alive():
 		return false
-	if _enemy.is_searching():
+	if _enemy.is_searching() or _enemy.pressure() > 0 or _enemy.is_marked():
 		return true
 	for id: StringName in STATUS_LOOKS:
 		if _enemy.status_time(id) > 0.0:
@@ -64,6 +64,7 @@ func _draw() -> void:
 		var qpos := Vector2(-2, -(_enemy.body_radius * 2.0 + 14.0) + sin(Time.get_ticks_msec() / 200.0))
 		draw_string_outline(font_q, qpos, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
 		draw_string(font_q, qpos, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.8, 0.3))
+	_draw_tabs()
 	var focused := _enemy.get_instance_id() == focused_id
 	var hp := _enemy.health
 	var top := -(_enemy.body_radius * 2.0 + 10.0)
@@ -82,6 +83,21 @@ func _draw() -> void:
 		var pos := Vector2(-width * 0.5, top - 3.0)
 		draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, 2, Color.BLACK)
 		draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, EnemyLevel.tag_color(_enemy.level_gap))
+
+
+## Pressure points lit up the body, one by one; a pack mark is a bite taken out of a ring at its feet.
+func _draw_tabs() -> void:
+	var r := _enemy.body_radius
+	for k in mini(_enemy.pressure(), HitRiders.PRESSURE_FULL):
+		var p := Vector2((k % 2) * 2.0 - 1.0, 0.0) * r * 0.45 + Vector2(0, -r * 0.5 - k * r * 0.38)
+		FastDraw.disc(self, p, 1.8, Color(0.3, 0.75, 1.0, 0.45))
+		draw_rect(Rect2(p - Vector2(0.5, 0.5), Vector2(1, 1)), Color(0.9, 1.0, 1.0))
+	if _enemy.is_marked():
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+		for k in 4:
+			var a := TAU * k / 4.0 + Time.get_ticks_msec() / 700.0
+			draw_line(Vector2.from_angle(a) * (r + 6.0), Vector2.from_angle(a) * (r + 2.0), Color(0.5, 0.95, 0.45), 1.5)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Body effects for each active status; returns the active ids for the pips.

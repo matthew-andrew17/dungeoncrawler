@@ -38,6 +38,16 @@ var _returning := false
 ## Weaves from side to side of its line: how far (pixels; the sign is the side it starts on) and how fast.
 var weave := 0.0
 const WEAVE_RATE := 5.0
+## Jumps on to this many more enemies after a hit, each for CHAIN_SHARE of the last (Grave Bolt, Footnote).
+var chain := 0
+const CHAIN_RANGE := 100.0
+const CHAIN_SHARE := 0.7
+## Breaks into this many splinters on the first thing it hits (Stone Shard).
+var splinter := 0
+const SPLINTER_SHARE := 0.35
+## This many times wider by the end of its range (Chi Blast).
+var grow := 1.0
+var _born_radius := 4.0
 var _history: PackedVector2Array = PackedVector2Array()
 var _age: float = 0.0
 var _travelled: float = 0.0
@@ -71,6 +81,10 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 	bounces = int(params.get("bounces", 0))
 	returns = bool(params.get("returns", false))
 	weave = float(params.get("weave", 0.0))
+	chain = int(params.get("chain", 0))
+	splinter = int(params.get("splinter", 0))
+	grow = float(params.get("grow", 1.0))
+	_born_radius = radius
 	trail = StringName(str(params.get("trail", "")))
 	return self
 
@@ -148,6 +162,9 @@ func _physics_process(delta: float) -> void:
 	_travelled += step.length()
 	if _flames:
 		_emit_flames(delta)
+	if grow != 1.0:
+		radius = _born_radius * lerpf(1.0, grow, clampf(_travelled / max_range, 0.0, 1.0))
+		_hitbox.set_radius(radius)
 	_age += delta
 	if trail != &"" or style in [&"arrow", &"bolt", &"missile", &"wisp", &"orb", &"note"]:
 		_history.append(global_position)
@@ -215,8 +232,55 @@ func _on_hit(hurtbox: Hurtbox, _result: DamageResult) -> void:
 	if prop and prop.kind == Breakable.DRESSING:
 		return
 	_hits += 1
+	if splinter > 0:
+		_splinter(hurtbox)
+	if chain > 0 and _jump_from(hurtbox):
+		return
 	if _hits > pierce:
-		_finish()
+		if returns and not _returning and faction == Faction.PLAYER:
+			_turn_back()
+			# Not straight back through whoever stopped it.
+			_hitbox.skip(hurtbox.get_instance_id())
+			return
+		if not _returning or faction != Faction.PLAYER:
+			_finish()
+
+
+## Bends towards the nearest enemy it hasn't hit yet; false when nobody is in reach.
+func _jump_from(hurtbox: Hurtbox) -> bool:
+	var best: Node2D = null
+	var best_d := CHAIN_RANGE
+	for node in get_tree().get_nodes_in_group(&"enemies" if faction == Faction.PLAYER else &"players"):
+		var next := node as Actor
+		if next == null or not next.is_alive() or _hitbox.has_hit(next.hurtbox) or next.hurtbox == hurtbox:
+			continue
+		var d := next.global_position.distance_to(global_position)
+		if d < best_d and get_world_2d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters2D.create(global_position, next.global_position, Layers.WORLD)).is_empty():
+			best = next
+			best_d = d
+	if best == null:
+		return false
+	chain -= 1
+	direction = (best.global_position - global_position).normalized()
+	_travelled = 0.0
+	max_range = CHAIN_RANGE * 1.3
+	spec = spec.copy()
+	spec.amount *= CHAIN_SHARE
+	_hitbox.spec = spec
+	return true
+
+
+func _splinter(from: Hurtbox) -> void:
+	var count := splinter
+	splinter = 0
+	for i in count:
+		var dir := direction.rotated(lerpf(-0.7, 0.7, float(i) / maxi(1, count - 1)))
+		var chip := SkillProjectile.new().setup(faction, global_position, dir, spec.share(SPLINTER_SHARE),
+			{"speed": speed * 1.2, "range": 70.0, "radius": 3.0, "style": "shard"}, color)
+		get_parent().add_child(chip)
+		if from:
+			chip._hitbox.skip(from.get_instance_id())
 
 
 func _finish() -> void:
@@ -229,6 +293,8 @@ func _finish() -> void:
 			fx.auto_free = true
 	var parent := get_parent()
 	if explode_radius > 0.0:
+		if splinter > 0:
+			_splinter(null)
 		parent.add_child(Explosion.new().setup(faction, global_position, explode_radius, spec, color, explosion_noise))
 		if zone_dps > 0.0 and zone_time > 0.0:
 			var burn := DamageSpec.new(zone_dps * SkillZone.DEFAULT_TICK, 0.0)
@@ -299,6 +365,16 @@ func _draw() -> void:
 			for i in 3:
 				var a := _age * 9.0 + TAU * i / 3.0
 				PixelBrush.dot(self, c + Vector2(cos(a), sin(a) * 0.5) * radius * 1.5, Color(1, 1, 1, 0.85), 1)
+		&"knife":
+			# A thrown blade turning end over end: steel, a wrapped grip, a thin line of where it has been.
+			if not _history.is_empty():
+				draw_line(_history[0] - global_position + c, c, Color(0.85, 0.92, 1.0, 0.22), 1.0)
+			var along := Vector2.from_angle(direction.angle() + _age * 22.0)
+			var flat := along.orthogonal() * 1.4
+			draw_line(c - along * 5.0, c - along * 1.0, Color(0.32, 0.22, 0.16), 2.0)
+			draw_colored_polygon(PackedVector2Array([c - along + flat, c + along * 3.0 + flat, c + along * 6.5, c + along * 3.0 - flat, c - along - flat]),
+				Color(0.72, 0.78, 0.86))
+			draw_line(c - along + flat, c + along * 5.5, Color(0.96, 0.98, 1.0), 1.0)
 		&"rock":
 			# A tumbling chunk of stone with grit falling off it.
 			var spin := _age * 14.0
@@ -317,7 +393,7 @@ func _draw() -> void:
 			# A thrown screech: a quaver riding three shaking sound arcs.
 			var a := direction.angle()
 			for i in 3:
-				var rr := 3.0 + i * 3.0 + sin(_age * 40.0) * 0.8
+				var rr := (3.0 + i * 3.0) * radius / 6.0 + sin(_age * 40.0) * 0.8
 				draw_arc(c - direction * (i * 3.0), rr, a - 0.8, a + 0.8, 6, Color(color, 0.8 - 0.22 * i), 1.0)
 			var head := c + Vector2(0, 2)
 			FastDraw.disc(self, head, 2.2, Color(1, 1, 1))

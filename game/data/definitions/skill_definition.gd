@@ -14,6 +14,7 @@ const DELIVERIES := {
 	&"dash": ["distance", "radius"],
 	&"buff": ["duration"],
 	&"zone": ["radius", "duration", "tick", "max_range"],
+	&"fissure": ["length", "radius", "step_time"],
 	&"trap": ["radius", "root_time", "lifetime", "max_range"],
 	&"remote_view": ["vision_radius", "duration", "max_range"],
 	&"remote_charge": ["radius", "max_range"],
@@ -224,8 +225,15 @@ func validate() -> PackedStringArray:
 		errors.append("%s: param 'slow' must be 0..0.9" % who)
 	if params.has("slow") and float(params.get("slow_time", 0.0)) <= 0.0 and not params.has("slow_radius"):
 		errors.append("%s: a 'slow' param needs a slow_time" % who)
-	if (params.has("party_radius") or params.has("vanish_radius")) and delivery != &"buff":
-		errors.append("%s: party_radius and vanish_radius belong to buff skills" % who)
+	if params.has("party_radius") and delivery != &"buff":
+		errors.append("%s: party_radius belongs to buff skills" % who)
+	if params.has("vanish_radius") and delivery != &"buff" and delivery != &"dodge":
+		errors.append("%s: vanish_radius belongs to buffs and dodges" % who)
+	for key: String in HitRiders.DAMAGE + HitRiders.LANDING:
+		if float(params.get(key, 0.0)) < 0.0:
+			errors.append("%s: rider '%s' can't be negative" % [who, key])
+	if params.has("lane") and (delivery != &"melee_combo" and delivery != &"strike"):
+		errors.append("%s: a lane is a thrust: melee combos and strikes only" % who)
 	if params.has("vanish_radius") and float(params.get("blind_time", 0.0)) <= 0.0:
 		errors.append("%s: vanish_radius needs a blind_time" % who)
 	if delivery == &"melee_combo" and params.has("combo"):

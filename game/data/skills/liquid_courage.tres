@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"liquid_courage"
 display_name = "Liquid Courage"
-description = "Throw the bottle. It was not the first bottle. Splash damage, a lingering burn and a sloshing thud. The label says 'medicinal'. The label is a liar."
+description = "Throw the bottle. It was not the first bottle. It splashes, it catches, and the puddle goes on burning for three seconds. The label says 'medicinal'. The label is a liar."
 tags = PackedStringArray("thrown", "fire")
 delivery = &"lob"
 category = &"ranged"
@@ -16,7 +16,7 @@ mana_cost = 12.0
 cooldown = 6.0
 noise = 70.0
 damage = 15.0
-params = {"damage_type": "fire", "flight": 0.4, "radius": 34.0, "min_range": 20.0, "max_range": 140.0, "burn_dps": 6.0, "burn_time": 3.0, "knockback": 80.0, "explosion_noise": 70.0}
+params = {"damage_type": "fire", "flight": 0.4, "radius": 34.0, "min_range": 20.0, "max_range": 140.0, "burn_dps": 6.0, "burn_time": 3.0, "knockback": 80.0, "explosion_noise": 70.0, "zone_dps": 7.0, "zone_time": 3.0}
 breakpoints = {3: {"radius": 44.0, "burn_dps": 9.0}}
 breakpoint_text = {3: "a wider splash and a hotter burn."}
 color = Color(0.95, 0.7, 0.3, 1)

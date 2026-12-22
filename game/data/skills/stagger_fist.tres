@@ -6,14 +6,14 @@
 script = ExtResource("1_def")
 id = &"stagger_fist"
 display_name = "Stagger Fist"
-description = "Three punches thrown from angles no sober person would choose, the last one a wide, lurching haymaker. Impossible to read, including by the Drunken Master."
+description = "Three punches from someone who is falling over in three different directions. You lurch to one side, then the other, and the last wide haymaker sends its victim into whoever is behind them. Impossible to read, including by the Drunken Master."
 tags = PackedStringArray("melee", "unarmed", "blunt")
 delivery = &"melee_combo"
 category = &"attack"
 scaling = &"might"
 basic = true
 noise = 90.0
-params = {"combo": [{"damage": 9.0, "knockback": 80.0, "windup": 0.09, "active": 0.09, "recovery": 0.08, "hitstop": 0.03, "shake": 0.0, "lunge": 150.0, "reach": 12.0, "radius": 15.0}, {"damage": 7.0, "knockback": 60.0, "windup": 0.03, "active": 0.07, "recovery": 0.14, "hitstop": 0.03, "shake": 0.0, "lunge": 40.0, "reach": 10.0, "radius": 17.0}, {"damage": 20.0, "knockback": 240.0, "windup": 0.14, "active": 0.12, "recovery": 0.26, "hitstop": 0.08, "shake": 2.5, "lunge": 190.0, "reach": 13.0, "radius": 22.0, "stun_time": 0.3}], "weapon": "wraps", "tint": true}
+params = {"combo": [{"damage": 9.0, "knockback": 80.0, "windup": 0.09, "active": 0.09, "recovery": 0.08, "hitstop": 0.03, "shake": 0.0, "lunge": 170.0, "reach": 12.0, "radius": 15.0, "sway": 0.9}, {"damage": 7.0, "knockback": 60.0, "windup": 0.03, "active": 0.07, "recovery": 0.14, "hitstop": 0.03, "shake": 0.0, "lunge": 150.0, "reach": 10.0, "radius": 17.0, "sway": -1.3}, {"damage": 20.0, "knockback": 300.0, "windup": 0.14, "active": 0.12, "recovery": 0.26, "hitstop": 0.08, "shake": 2.5, "lunge": 190.0, "reach": 13.0, "radius": 22.0, "stun_time": 0.3, "sway": 0.5, "carom": 0.5}], "weapon": "wraps", "tint": true}
 breakpoints = {3: {"slow": 0.2, "slow_time": 1.0}}
 breakpoint_text = {3: "every punch leaves them woozy."}
 color = Color(0.95, 0.65, 0.25, 1)

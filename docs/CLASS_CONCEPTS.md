@@ -166,14 +166,17 @@ As built (bonus / downside; two new skills each):
 | Subclass | Bonus | Downside | Skills |
 |---|---|---|---|
 | Pyromancer (Mage) | mana/s +0.5 | max health -10% | Ignite (lob, burn), Scorched Earth (big fire zone) |
-| Geomancer (Mage) | armor +5, fire resistance +15% | move speed -8% | Stone Spikes (root trap), Quake (root nova) |
-| Necromancer (Mage) | max mana +20, mana per kill +4 | shop discount -10%, armor -2 | Raise Dead (two ghoul allies), Cost of Death (slowing nova) |
-| Berserker (Fighter) | damage +10%, attack speed +4% | armor -3, max health -5% | Bloodletting (bleed nova), Last Stand (damage buff) |
+| Geomancer (Mage) | armor +5, fire resistance +15% | move speed -8% | Stone Spikes (a row of spikes that roots), Quake (three growing shocks) |
+| Necromancer (Mage) | max mana +20, mana per kill +4 | shop discount -10%, armor -2 | Raise Dead (ghouls, from corpses when there are any), Cost of Death (slowing nova that bursts corpses and pays mana) |
+| Berserker (Fighter) | damage +10%, attack speed +4% | armor -3, max health -5% | Bloodletting (bleed nova that heals), Last Stand (damage buff) |
 | Gladiator (Fighter) | max health +10%, damage +10%, armor +2 | shop discount -10% | Spotlight (buff that cows nearby enemies), Grand Finale (huge slow strike) |
-| Duelist (Fighter) | crit chance +6 points, attack speed +8% | max health -15% | Riposte (fast thrust), Nimble Step (lunge dash) |
-| Sniper (Hunter) | damage +10%, crit chance +8 points | move speed -5%, attack speed -10% | Headshot (piercing shot), Dead Eye (crit buff) |
+| Duelist (Fighter) | crit chance +6 points, attack speed +8% | max health -15% | Riposte (parry and answer), Nimble Step (lunge dash, cheaper per body) |
+| Sniper (Hunter) | damage +10%, crit chance +8 points | move speed -5%, attack speed -10% | Headshot (piercing shot, executes), Dead Eye (crit buff) |
 | Beastmaster (Hunter) | max health +10%, cooldown recovery +15% | damage -10% | Panda Army (2-3 raccoons), Alpha Panda (one big one) |
-| Poacher (Hunter) | gold find +15%, crit chance +5 points | shop discount -15% | Venom Vial (poison lob), Toxic Quiver (bleed and slow fan) |
+| Poacher (Hunter) | gold find +15%, crit chance +5 points | shop discount -15% | Venom Vial (poison lob, leaves a pool), Toxic Quiver (coats every arrow for a while) |
+
+Since the player attack review (2026-12-22) every subclass has its own main attack and dodge, the parry, the
+execute and the corpses below exist, and `AGENTS.md` "New player attack" lists the tricks. As first built:
 
 Simplified against the concept table (no mechanic existed; the nearest one was used): Berserker's lifesteal and
 reduced healing, Last Stand's "below 30% health" condition (it works at any health), Gladiator's hype and

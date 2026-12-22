@@ -122,6 +122,12 @@ var _last_seen := Vector2.INF
 var _search_time := 0.0
 ## Seconds left in which this enemy can't notice anyone (a Smoke Bomb's cloud).
 var _blind_time := 0.0
+## Player attacks that keep a tab on one enemy (HitEffects): how often its pockets were picked, the Pressure Point
+## monk's points, and how long a contestant's animals favour it.
+var times_picked := 0
+var _pressure := 0
+var _pressure_left := 0.0
+var _mark_left := 0.0
 var _last_damage_type: StringName = &"physical"
 ## Set when the definition has a sprite sheet (ActorSprite); otherwise the script draws the body.
 var sprite: ActorSprite
@@ -364,6 +370,7 @@ func _physics_process(delta: float) -> void:
 
 	_state_time += delta
 	_attack_cooldown -= delta
+	_tick_tabs(delta)
 	if _hurry_time > 0.0:
 		_hurry_time -= delta
 		if _hurry_time <= 0.0:
@@ -487,6 +494,35 @@ func lose_track(blind: float) -> void:
 	if target != null:
 		target = null
 		_search_time = SEARCH_TIME
+
+
+## Adds pressure points (they fade together after `seconds` without a new one); returns how many there are now.
+func press(points: int, seconds: float) -> int:
+	_pressure = maxi(0, _pressure + points)
+	if points > 0:
+		_pressure_left = seconds
+	return _pressure
+
+
+func pressure() -> int:
+	return _pressure
+
+
+## Beasts go for this one first (Pack Shot).
+func mark(seconds: float) -> void:
+	_mark_left = maxf(_mark_left, seconds)
+
+
+func is_marked() -> bool:
+	return _mark_left > 0.0
+
+
+func _tick_tabs(delta: float) -> void:
+	_mark_left = maxf(0.0, _mark_left - delta)
+	if _pressure > 0:
+		_pressure_left -= delta
+		if _pressure_left <= 0.0:
+			_pressure = 0
 
 
 func _acquire_target() -> void:

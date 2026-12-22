@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"raise_dead"
 display_name = "Raise Dead"
-description = "Whistle up two ghouls on a short-term contract. They bite what you are fighting, trot at heel otherwise and go back in the ground when the contract ends. Their kills are yours. So are their grievances. Corpses not required; the paperwork is thorough."
+description = "Call up two ghouls on a short-term contract. They climb out of the nearest bodies if there are any, and out of the floor if not. They bite what you are fighting and go back when the contract ends. Their kills are yours. So are their grievances."
 tags = PackedStringArray("summon", "ally", "spell")
 delivery = &"summon"
 category = &"magic"
@@ -14,7 +14,7 @@ scaling = &"intellect"
 mana_cost = 26.0
 cooldown = 20.0
 damage = 7.0
-params = {"duration": 16.0, "speed": 100.0, "bite_radius": 10.0, "interval": 0.9, "count": 2}
+params = {"duration": 16.0, "speed": 100.0, "bite_radius": 10.0, "interval": 0.9, "count": 2, "from_corpses": true, "look": "ghoul"}
 breakpoints = {3: {"count": 3}, 5: {"duration": 24.0}}
 breakpoint_text = {3: "three ghouls.", 5: "contracts run 24 seconds."}
 color = Color(0.55, 0.35, 0.7, 1)

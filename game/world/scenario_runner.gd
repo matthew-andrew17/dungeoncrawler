@@ -16,6 +16,7 @@ extends Node
 ##           with class, level, gold and god mode -> every Dev Tools pause button -> Go to floor 4
 ##   bosses  every boss's signature attack in a locked arena: a contestant who stands still is caught,
 ##           one who follows the way out (BossSignature.escape) isn't, a stun breaks it off, nothing is left behind
+##   attacks every class and subclass uses every attack it has on stand-ins, then each attack's own trick (AttackChecks)
 ##   lot     The Lot (M5): every booth's rows, buying an unlock / perk / drill / loadout, Stage Door ->
 ##           a season with the outfit applied -> a won season pays Residuals -> Retire -> back in The
 ##           Lot with the retiree standing there
@@ -93,6 +94,8 @@ func _scenario() -> void:
 			await _dev()
 		"bosses":
 			await _bosses()
+		"attacks":
+			await _attacks()
 		"campaign":
 			await _campaign()
 		_:
@@ -1052,6 +1055,21 @@ func _pack_whistle(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
 	_expect(crew[0].style() == &"cleave", "nobody left to whistle at")
 	crew[0].queue_free()
 	await _frames(1)
+
+
+# --- attacks ---
+
+func _attacks() -> void:
+	var pc := _player()
+	var map := game.get("map") as ArenaMap
+	var arena := get_tree().get_first_node_in_group(BossArena.GROUP) as BossArena
+	if pc == null or arena == null:
+		_fail("no player or boss arena")
+		return
+	arena.set_physics_process(false)
+	var checks := AttackChecks.new()
+	add_child(checks)
+	await checks.run(self, pc, map, map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center())))
 
 
 # --- bosses ---

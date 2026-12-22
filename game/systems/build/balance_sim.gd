@@ -45,18 +45,21 @@ static func basic_dps(def: SkillDefinition, rank: int, stats: StatBlock, weapon_
 			var total := 0.0
 			var time := 0.0
 			for step: Dictionary in p.combo:
-				total += hit_damage(def, rank, float(step.damage), stats)
+				total += hit_damage(def, rank, float(step.damage), stats) * HitRiders.hits_share(p)
 				time += (float(step.windup) + float(step.active) + float(step.recovery)) / speed
 			return total / maxf(0.05, time)
 		&"projectile":
-			return hit_damage(def, rank, def.damage, stats) * float(p.get("count", 1)) / maxf(0.05, float(p.interval) / speed)
+			return hit_damage(def, rank, def.damage, stats) * float(p.get("count", 1)) * HitRiders.hits_share(p) / maxf(0.05, float(p.interval) / speed)
 	return 0.0
 
 
 ## Sustained DPS of a slotted skill: limited by its cooldown and by mana regeneration.
 static func skill_dps(def: SkillDefinition, rank: int, stats: StatBlock) -> float:
 	var p := def.params_at(rank)
-	var per_cast := hit_damage(def, rank, def.damage, stats) * float(p.get("count", 1))
+	var per_cast := hit_damage(def, rank, def.damage, stats) * float(p.get("count", 1)) * HitRiders.hits_share(p)
+	if p.has("imbue"):
+		# A coating (Toxic Quiver) is worth its bleed for as long as it lasts; it can't stack.
+		per_cast = hit_damage(def, 1, float(p.imbue.bleed_dps), stats) * minf(float(p.duration), def.cooldown)
 	var casts := INF
 	if def.cooldown > 0.0:
 		casts = stats.get_value(StatBlock.COOLDOWN_RATE) / def.cooldown

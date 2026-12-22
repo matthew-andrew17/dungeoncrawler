@@ -6,12 +6,12 @@
 script = ExtResource("1_def")
 id = &"power_chord"
 display_name = "Power Chord"
-description = "Strike the lute like it owes you money. Two quick strums and a big finish, with the sound arriving a little after the damage. Blunt, loud, and technically music."
+description = "Strike the lute like it owes you money. The sound arrives a moment after the lute does, as a second, smaller hit on everyone around it. Blunt, loud, and technically music."
 tags = PackedStringArray("melee", "blunt", "sound")
 delivery = &"melee_combo"
 scaling = &"charisma"
 basic = true
 category = &"attack"
 noise = 130.0
-params = {"combo": [{"damage": 12, "knockback": 90, "windup": 0.07, "active": 0.1, "recovery": 0.16, "hitstop": 0.04, "shake": 0.5, "lunge": 110, "reach": 13, "radius": 16}, {"damage": 12, "knockback": 90, "windup": 0.07, "active": 0.1, "recovery": 0.16, "hitstop": 0.04, "shake": 0.5, "lunge": 110, "reach": 13, "radius": 16}, {"damage": 22, "knockback": 230, "windup": 0.11, "active": 0.12, "recovery": 0.28, "hitstop": 0.09, "shake": 3, "lunge": 170, "reach": 15, "radius": 20}], "weapon": "lute"}
+params = {"combo": [{"damage": 9, "knockback": 90, "windup": 0.08, "active": 0.1, "recovery": 0.15, "hitstop": 0.03, "shake": 0, "lunge": 110, "reach": 13, "radius": 16}, {"damage": 9, "knockback": 90, "windup": 0.08, "active": 0.1, "recovery": 0.15, "hitstop": 0.03, "shake": 0, "lunge": 110, "reach": 13, "radius": 16}, {"damage": 17, "knockback": 230, "windup": 0.12, "active": 0.12, "recovery": 0.32, "hitstop": 0.08, "shake": 2.5, "lunge": 170, "reach": 15, "radius": 20}], "weapon": "lute", "echo": {"delay": 0.22, "radius": 24.0, "share": 0.3}}
 color = Color(0.78, 0.49, 1.0, 1)

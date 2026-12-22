@@ -48,6 +48,11 @@ func apply_knockback(impulse: Vector2) -> void:
 	_knockback += impulse
 
 
+## Replaces whatever shove is going on: someone is carrying this body along.
+func hold_knockback(push: Vector2) -> void:
+	_knockback = push
+
+
 func _tick_knockback(delta: float) -> Vector2:
 	var current := _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_FRICTION * delta)

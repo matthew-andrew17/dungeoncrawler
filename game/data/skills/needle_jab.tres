@@ -6,14 +6,14 @@
 script = ExtResource("1_def")
 id = &"needle_jab"
 display_name = "Needle Jab"
-description = "Five fast, precise jabs at the places that matter. Each one slows; the last one locks the target in place. It is acupuncture, administered without consent."
+description = "Five fast, precise jabs. Each one slows and leaves a pressure point lit; the fifth point on the same body sets them all off, for a burst of damage and a moment stuck to the spot. It is acupuncture, administered without consent."
 tags = PackedStringArray("melee", "unarmed", "blunt")
 delivery = &"melee_combo"
 category = &"attack"
 scaling = &"agility"
 basic = true
 noise = 60.0
-params = {"combo": [{"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2}, {"damage": 15.0, "knockback": 80.0, "windup": 0.05, "active": 0.08, "recovery": 0.2, "hitstop": 0.05, "shake": 1.0, "lunge": 110.0, "reach": 12.0, "radius": 12.0, "root_time": 0.6}], "weapon": "wraps", "tint": true}
+params = {"combo": [{"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2, "pressure": 1}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2, "pressure": 1}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2, "pressure": 1}, {"damage": 6.5, "knockback": 20.0, "windup": 0.03, "active": 0.06, "recovery": 0.07, "hitstop": 0.02, "shake": 0.0, "lunge": 80.0, "reach": 11.0, "radius": 11.0, "slow": 0.15, "slow_time": 1.2, "pressure": 1}, {"damage": 15.0, "knockback": 80.0, "windup": 0.05, "active": 0.08, "recovery": 0.2, "hitstop": 0.05, "shake": 1.0, "lunge": 110.0, "reach": 12.0, "radius": 12.0, "pressure": 1}], "weapon": "wraps", "tint": true}
 breakpoints = {3: {"slow": 0.25, "slow_time": 1.5}}
 breakpoint_text = {3: "a deeper slow."}
 color = Color(0.45, 0.9, 0.95, 1)

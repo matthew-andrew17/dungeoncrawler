@@ -83,6 +83,8 @@ const SCENARIO_SUITES := {
 	# Every boss's signature (BossSignature), short and whole, in a real locked arena: it runs and cleans up,
 	# it catches a contestant who stands still, and one who reads the floor gets through.
 	"bosses": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=bosses"], 300.0, "\\[scenario\\] bosses result=pass"],
+	# Every class and subclass uses every attack it has, and each attack does what sets it apart (AttackChecks).
+	"attacks": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=attacks"], 300.0, "\\[scenario\\] attacks result=pass"],
 	"campaign": [["--scenario=campaign", "--campaign", "--seed=5"], 300.0, "\\[scenario\\] campaign result=pass"],
 }
 

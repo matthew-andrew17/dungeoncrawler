@@ -182,6 +182,12 @@ static func paint_icon(ci: CanvasItem, def: SkillDefinition, r: Rect2, c: Color)
 			for i in 3:
 				var x := m.x - s * 0.6 + i * s * 0.6
 				ci.draw_line(Vector2(x, m.y + s * 0.4), Vector2(x, m.y - s * 0.8), c, 1.5)
+		&"fissure":
+			for i in 3:
+				var x := m.x - s * 0.7 + i * s * 0.7
+				var h := s * (0.7 + 0.5 * i)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - s * 0.3, m.y + s * 0.8), Vector2(x, m.y + s * 0.8 - h),
+					Vector2(x + s * 0.3, m.y + s * 0.8)]), c)
 		&"trap":
 			ci.draw_arc(m + Vector2(0, s * 0.1), s * 0.8, PI, TAU, 10, c, 1.5)
 			ci.draw_arc(m + Vector2(0, -s * 0.1), s * 0.8, 0, PI, 10, c, 1.5)

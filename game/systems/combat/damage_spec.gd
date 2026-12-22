@@ -13,6 +13,8 @@ var shake: float = 0.0
 var ambush_multiplier: float = 1.0
 ## Status effects applied on hit (Actor.apply_status keys: burn_dps/burn_time, slow/slow_time, root_time).
 var status: Dictionary = {}
+## HitRiders of this attack (contestants only): conditional damage and what happens when it lands.
+var riders: Dictionary = {}
 ## Attacker credited for the hit (may be freed later; check with is_instance_valid).
 var source: Node = null
 
@@ -32,6 +34,17 @@ func copy() -> DamageSpec:
 	c.shake = shake
 	c.ambush_multiplier = ambush_multiplier
 	c.status = status.duplicate()
+	c.riders = riders.duplicate()
 	# The attacker may have died (and been freed) while its shot was in the air.
 	c.source = source if is_instance_valid(source) else null
+	return c
+
+
+## A follow-up to this attack (an echo, a splinter, a slam): `k` of the damage, no riders of its own.
+func share(k: float) -> DamageSpec:
+	var c := copy()
+	c.amount = amount * k
+	c.hitstop = 0.0
+	c.ambush_multiplier = 1.0
+	c.riders = {}
 	return c

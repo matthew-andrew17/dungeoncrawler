@@ -8,7 +8,7 @@ extends RefCounted
 ## ItemBaseDefinition.family or ClassDefinition id.
 const EMBLEMS := {
 	"magic": "rune",
-	"projectile": "arrow", "lob": "lob", "nova": "nova", "zone": "zone", "trap": "trap",
+	"projectile": "arrow", "lob": "lob", "nova": "nova", "zone": "zone", "trap": "trap", "fissure": "nova",
 	"strike": "slash", "dash": "dash", "buff": "buff", "melee_combo": "fist",
 	"remote_view": "eye", "remote_charge": "charge", "dodge": "boot", "summon": "summon",
 	"movement": "boot", "attack": "slash",

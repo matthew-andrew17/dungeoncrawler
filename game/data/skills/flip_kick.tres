@@ -6,14 +6,14 @@
 script = ExtResource("1_def")
 id = &"flip_kick"
 display_name = "Flip Kick"
-description = "A slash, a slash, and a flip with both heels out that clears the space around you. The dagger is mostly for show."
+description = "A slash, a slash, and a backflip with both heels out. The flip kicks everything around you, carries you back out of reach and can't be hit on the way. The dagger is mostly for show."
 tags = PackedStringArray("melee", "blade")
 delivery = &"melee_combo"
 category = &"attack"
 scaling = &"agility"
 basic = true
 noise = 70.0
-params = {"combo": [{"damage": 7.0, "knockback": 50.0, "windup": 0.04, "active": 0.07, "recovery": 0.1, "hitstop": 0.02, "shake": 0.0, "lunge": 100.0, "reach": 12.0, "radius": 13.0}, {"damage": 7.0, "knockback": 50.0, "windup": 0.04, "active": 0.07, "recovery": 0.1, "hitstop": 0.02, "shake": 0.0, "lunge": 100.0, "reach": 12.0, "radius": 13.0}, {"damage": 14.0, "knockback": 220.0, "windup": 0.08, "active": 0.14, "recovery": 0.24, "hitstop": 0.06, "shake": 1.5, "lunge": 60.0, "reach": 0.0, "radius": 22.0}], "weapon": "dagger", "tint": true}
+params = {"combo": [{"damage": 7.0, "knockback": 50.0, "windup": 0.04, "active": 0.07, "recovery": 0.13, "hitstop": 0.02, "shake": 0.0, "lunge": 100.0, "reach": 12.0, "radius": 13.0}, {"damage": 7.0, "knockback": 50.0, "windup": 0.04, "active": 0.07, "recovery": 0.13, "hitstop": 0.02, "shake": 0.0, "lunge": 100.0, "reach": 12.0, "radius": 13.0}, {"damage": 14.0, "knockback": 220.0, "windup": 0.08, "active": 0.14, "recovery": 0.24, "hitstop": 0.06, "shake": 1.5, "lunge": -230.0, "reach": 0.0, "radius": 25.0, "evade": true}], "weapon": "dagger", "tint": true}
 breakpoints = {3: {"stun_time": 0.25}}
 breakpoint_text = {3: "the flip staggers what it kicks."}
 color = Color(0.4, 0.9, 0.85, 1)
