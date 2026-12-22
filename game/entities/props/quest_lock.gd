@@ -109,6 +109,8 @@ func open_cells(with_effects: bool) -> void:
 		return
 	_open = true
 	_prompt.text = ""
+	if with_effects and not all_cells().is_empty():
+		EventBus.prop_sounded.emit(&"door", map.cell_to_world(all_cells()[0]))
 	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
 	var minimap := get_tree().get_first_node_in_group("minimap") as Minimap
 	for c in all_cells():

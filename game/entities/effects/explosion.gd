@@ -78,6 +78,7 @@ func _ready() -> void:
 	add_child(hitbox)
 	hitbox.setup(_faction, radius)
 	hitbox.activate(_spec)
+	EventBus.prop_sounded.emit(&"blast", global_position)
 	if _noise > 0.0 and _spec and is_instance_valid(_spec.source) and _spec.source is PlayerCharacter:
 		EventBus.noise_emitted.emit(global_position, _noise, _spec.source)
 	if _spec and FIERY.has(_spec.damage_type) and get_parent():

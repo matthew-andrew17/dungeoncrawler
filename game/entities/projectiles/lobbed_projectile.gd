@@ -100,6 +100,7 @@ func _explode() -> void:
 	var parent := get_parent()
 	if lure > 0.0:
 		lure_enemies(get_tree(), target, lure)
+		EventBus.prop_sounded.emit(&"noise", target)
 		parent.add_child(FloatingText.new().setup(target + Vector2(0, -8), "clack", Color(0.85, 0.85, 0.8), 6, 0.6))
 		queue_free()
 		return

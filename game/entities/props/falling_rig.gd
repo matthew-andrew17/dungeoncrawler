@@ -51,6 +51,7 @@ func _physics_process(delta: float) -> void:
 		spec.hitstop = 0.03
 		spec.shake = 2.0
 		_hitbox.activate(spec)
+		EventBus.prop_sounded.emit(&"blast", global_position)
 	elif _hit and _t >= TELEGRAPH_TIME + 0.1:
 		_hitbox.deactivate()
 	if _t >= TELEGRAPH_TIME + LINGER:
