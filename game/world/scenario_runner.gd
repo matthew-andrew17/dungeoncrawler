@@ -989,9 +989,14 @@ func _hook_and_charge(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void
 	man.queue_free()
 	pc.global_position = home
 	await _frames(2)
-	# Straight at a wall: walk out from the contestant until there's one, and stand the boar before it.
-	for i in 16:
-		var dir := Vector2.from_angle(TAU * i / 16.0)
+	# Straight at a wall: walk out from the contestant until there's one, and stand the boar before it. It has
+	# to be met head on: a charge slides along a wall it only glances off.
+	var space := pc.get_world_2d().direct_space_state
+	for i in 32:
+		var dir := Vector2.from_angle(TAU * i / 32.0)
+		var wall := space.intersect_ray(PhysicsRayQueryParameters2D.create(home, home + dir * 90.0, Layers.WORLD))
+		if wall.is_empty() or (wall.normal as Vector2).dot(dir) > -0.7:
+			continue
 		if map.has_line_of_sight(home, home + dir * 40.0, 8.0, Layers.WORLD | Layers.PITS | Layers.PROPS) \
 				and not map.has_line_of_sight(home, home + dir * 90.0, 0.0, Layers.WORLD):
 			var boar := EnemyFactory.create(load("res://data/enemies/tusked_boar.tres") as EnemyDefinition, world, map, home + dir * 24.0) as Grunt

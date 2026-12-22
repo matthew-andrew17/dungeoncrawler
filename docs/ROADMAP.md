@@ -1293,7 +1293,9 @@ Done. See the detailed plan above. Original scope:
   - ✅ 2026-12-22 **Mob attack review** (Matt: "any opportunities to increase variety and interest?"): 24 new attack styles; no two mobs
     of a set attack alike and all 11 pack leaders have their own main attack (seven of them shared one cleave), most with a second one.
     Bats, cockroaches, spriggans and imps hit and run. Fixed: the Bureau's 13 mobs had lost their attack styles to stray lines in their
-    data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Not playtested by Matt yet.
+    data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Then tuned up (Matt: "games were still a
+    little easy"): shorter cooldowns and recoveries on the mobs of eight sets (not the Grounds, Manor or Wychwood, already the hardest).
+    Bots take about 20% more damage than before the review (11 sets, 4 seeds each, floor 2). Not playtested by Matt yet.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.
