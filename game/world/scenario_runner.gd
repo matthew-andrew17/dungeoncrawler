@@ -545,7 +545,10 @@ func _show() -> void:
 	await _story_npc()
 	await _stealth(pc, director)
 	await _ghouls(pc)
+	# Every mob in the game has a go at them, and some shove or drag: put them back for the checks that follow.
+	var stood := pc.global_position
 	await _attack_styles(pc)
+	pc.global_position = stood
 	await _coop_revive(pc)
 	await _coop_shop(pc, director)
 	await _death_restart(director)
