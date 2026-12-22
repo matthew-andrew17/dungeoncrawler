@@ -247,6 +247,7 @@ func _begin_attack() -> void:
 			attack_hitbox.position = _lunge_dir * CLEAVE_REACH + Vector2(0, -5)
 			attack_hitbox.set_radius(CLEAVE_RADIUS)
 			spec.shake = 2.0
+			MobFx.sweep(self, definition.strike, _lunge_dir, CLEAVE_REACH + CLEAVE_RADIUS * 0.7, 1.3, definition.color)
 		&"pounce":
 			return
 		&"whistle":
@@ -257,6 +258,7 @@ func _begin_attack() -> void:
 			spec.knockback *= 1.3
 			attack_hitbox.position = _lunge_dir * 6.0 + Vector2(0, -5)
 			attack_hitbox.set_radius(body_radius + 5.0)
+			_show_jab()
 		&"spin", &"vortex":
 			attack_hitbox.position = Vector2(0, -3)
 			attack_hitbox.set_radius(SPIN_RADIUS)
@@ -265,6 +267,7 @@ func _begin_attack() -> void:
 			attack_hitbox.position = _lunge_dir * 6.0 + Vector2(0, -5)
 			if style() == &"flurry":
 				spec.amount *= FLURRY_DAMAGE
+			_show_jab()
 	attack_hitbox.activate(spec)
 
 
@@ -275,11 +278,13 @@ func _attack_update(delta: float) -> Vector2:
 		&"whistle":
 			return Vector2.ZERO
 		&"charge":
+			_kick_up(delta)
 			return _charge_update()
 		&"latch":
 			return _latch_update(delta)
 		&"skid":
 			# Fast off the mark, and then it just keeps sliding.
+			_kick_up(delta)
 			return _lunge_dir * SKID_SPEED * pow(maxf(0.0, 1.0 - _state_time / SKID_TIME), 1.4)
 		&"vortex":
 			_drag_in(delta)
@@ -302,6 +307,7 @@ func _attack_update(delta: float) -> Vector2:
 				if style() == &"flurry":
 					spec.amount *= FLURRY_DAMAGE
 				attack_hitbox.activate(spec)
+				_show_jab()
 	return _lunge_dir * _lunge_speed()
 
 
@@ -366,6 +372,7 @@ const BEAT_PLANT := 0.38
 func _strike(index: int, beat: Dictionary) -> void:
 	var mark: Dictionary = _beats[index]
 	mark.landed = _state_time
+	_show_beat(index, beat, mark)
 	var spec := _make_spec()
 	spec.amount *= float(beat.share)
 	spec.shake = 2.5
@@ -390,6 +397,23 @@ func _strike(index: int, beat: Dictionary) -> void:
 		_shoot((mark.aim as Vector2).rotated(TAU * (i + 0.5) / float(beat.shards)), shard, {"speed": 120.0, "range": 95.0, "style": "shard"})
 	if index > 0:
 		EventBus.enemy_attacked.emit(self)
+
+
+## A beat's picture where the routine has no drawing of its own in _draw_strike.
+func _show_beat(index: int, beat: Dictionary, mark: Dictionary) -> void:
+	var aim: Vector2 = (mark.aim as Vector2).rotated(float(beat.angles[0]))
+	match style():
+		&"backswing":
+			MobFx.sweep(self, definition.strike, aim, float(beat.r), float(beat.half), definition.color, 1.0 if index == 0 else -1.0)
+		&"chops":
+			MobFx.sweep(self, definition.strike, aim, float(beat.out) + 8.0, 0.7, definition.color, 1.0 if index % 2 == 0 else -1.0)
+			MobFx.slam(world, &"stone", mark.from + aim * float(beat.out), float(beat.r), definition.color)
+		&"reel":
+			if beat.kind != &"lane":
+				MobFx.sweep(self, definition.strike, aim, 34.0, 1.4, definition.color, -1.0)
+		&"quake", &"shatter":
+			if beat.kind == &"disc":
+				MobFx.slam(world, definition.strike, mark.from, float(beat.r), definition.color)
 
 
 # --- the ones that move ---
@@ -480,8 +504,7 @@ func _pack_to_hurry() -> Array[Grunt]:
 func _whistle() -> void:
 	for mate in _pack_to_hurry():
 		mate.hurry(WHISTLE_TIME)
-	_slam_flash = 0.25
-	_slam_radius = 34.0
+	AuraFx.make(self, &"roar", Color(1.0, 0.85, 0.4))
 
 
 ## What it leaves on the floor where it landed: no damage, but slow going.
@@ -574,21 +597,31 @@ func _run_length() -> float:
 	return CHARGE_SPEED * CHARGE_TIME if style() == &"charge" else SKID_SPEED * SKID_TIME / 2.4 + 8.0
 
 
-## A ring of dust where a slam lands (look only).
+## What a slam does to the floor, in its own material (look only).
 func _dust(radius: float) -> void:
 	if world:
-		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -20), "THUD", Color(0.9, 0.8, 0.6), 7, 0.5))
-	_slam_flash = 0.25
-	_slam_radius = radius
+		MobFx.slam(world, definition.strike, global_position, radius, definition.color)
 
 
-var _slam_flash := 0.0
-var _slam_radius := 0.0
+## A thrust, a bite, a knock: what this one does up close.
+func _show_jab() -> void:
+	MobFx.jab(self, definition.strike, _lunge_dir, body_radius + 14.0, definition.color)
+
+
+## Dirt off its feet (or its castors) while it runs.
+func _kick_up(delta: float) -> void:
+	_kick_left -= delta
+	if _kick_left > 0.0 or world == null:
+		return
+	_kick_left = 0.05
+	world.add_child(Puff.new().setup(global_position - _lunge_dir * body_radius, Color(0.72, 0.66, 0.56) if style() == &"charge" else Color(0.7, 0.88, 1.0)))
+
+
+var _kick_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	_slam_flash = maxf(0.0, _slam_flash - delta)
 	if definition and definition.buried:
 		_update_burial(delta)
 	if ai == AI.TELEGRAPH and not _stalled and style() == &"overrun" and _state_time >= _wind_up * 0.5:
@@ -600,7 +633,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _wants_redraw() -> bool:
-	return super() or _slam_flash > 0.0 or is_buried() or _rise > 0.0
+	return super() or is_buried() or _rise > 0.0
 
 
 func is_buried() -> bool:
@@ -612,7 +645,7 @@ func _update_burial(delta: float) -> void:
 	if not _risen and (target != null or ever_alerted):
 		_risen = true
 		_rise = RISE_TIME
-		_dust(body_radius + 6.0)
+		MobFx.slam(world, &"stone", global_position, body_radius + 6.0, definition.color)
 	_rise = maxf(0.0, _rise - delta)
 	if sprite:
 		sprite.visible = _risen
@@ -659,22 +692,20 @@ func _draw() -> void:
 			_:
 				if not MeleePattern.has(style()):
 					_draw_lunge_marker(telegraph_progress())
-	elif ai == AI.ATTACK and style() == &"cleave":
-		var k := clampf(_state_time / 0.15, 0.0, 1.0)
-		var base := _lunge_dir.angle()
-		draw_arc(_lunge_dir * CLEAVE_REACH * 0.6, CLEAVE_RADIUS, base - 1.2 + 2.4 * k - 0.6, base - 1.2 + 2.4 * k + 0.6, 10, Color(1, 1, 1, 0.8), 2.0)
 	elif ai == AI.ATTACK and style() == &"pounce" and not _landed:
 		_draw_ring_marker(_landing - global_position, POUNCE_RADIUS, 1.0)
 	elif ai == AI.ATTACK and style() == &"vortex":
 		_draw_vortex(1.0)
 	elif ai == AI.ATTACK and style() == &"spin":
 		var a := _state_time * 18.0
+		# What it's swinging, blurred: solid at the head, thinning behind.
+		var tone: Color = MobFx.STRIKES.get(definition.strike, Color.WHITE)
 		for i in 3:
-			var start := a + TAU * i / 3.0
-			draw_arc(Vector2(0, -4), SPIN_RADIUS, start, start + 1.3, 10, Color(1, 1, 1, 0.75), 2.0)
+			for j in 7:
+				var back := a + TAU * i / 3.0 - j * 0.16
+				var from := Vector2.from_angle(back) * Vector2(1, 0.75)
+				PixelBrush.line(self, from * SPIN_RADIUS * 0.45 + Vector2(0, -4), from * SPIN_RADIUS + Vector2(0, -4), Color(tone.lightened(0.4) if j == 0 else tone, 0.9 - j * 0.12), 2)
 		FastDraw.ring(self, Vector2(0, -4), SPIN_RADIUS, Color(1.0, 0.3, 0.2, 0.35), 1.0)
-	if _slam_flash > 0.0:
-		FastDraw.ring(self, Vector2.ZERO, _slam_radius * (1.2 - _slam_flash), Color(0.9, 0.8, 0.6, _slam_flash * 3.0), 2.0)
 	if is_buried():
 		_draw_mound()
 		return
@@ -789,24 +820,12 @@ func _draw_strike(beat: Dictionary, from: Vector2, aim: Vector2, k: float) -> vo
 				var tip := from + aim * float(beat.r) * (1.0 - k * 0.8) + Vector2(0, -6)
 				PixelBrush.line(self, from + Vector2(0, -8), tip, Color(0.3, 0.22, 0.14), 1)
 				PixelBrush.line(self, tip, tip + aim.rotated(2.3) * 6.0, Color(0.85, 0.87, 0.92), 2)
-			else:
-				_draw_sweep(from, aim, 32.0, 1.3, k)
 		&"quake", &"shatter":
 			var r := float(beat.r)
 			for i in 14:
 				var d := Vector2.from_angle(TAU * i / 14.0 + 0.2)
 				var at := from + d * r * (0.7 + 0.3 * k)
 				PixelBrush.disc(self, at + Vector2(0, -8.0 * sin(k * PI)), 2.5 * a + 0.5, 2.0 * a + 0.5, Color(0.72, 0.66, 0.56, a))
-		_:
-			_draw_sweep(from, aim.rotated(float(beat.angles[0])), float(beat.get("out", 0.0)) + float(beat.r) * 0.85, float(beat.get("half", 1.0)), k)
-
-
-## The blade's path: a bright edge crossing the arc with a fading tail.
-func _draw_sweep(from: Vector2, dir: Vector2, r: float, half: float, k: float) -> void:
-	var lead := lerpf(-half, half, minf(1.0, k * 2.0))
-	var a := 1.0 - k
-	draw_arc(from, r, dir.angle() - half, dir.angle() + lead, 14, Color(0.95, 0.96, 1.0, 0.35 * a), 5.0)
-	draw_arc(from, r + 1.0, dir.angle() + maxf(-half, lead - 0.6), dir.angle() + lead, 8, Color(1, 1, 1, 0.9 * a), 2.0)
 
 
 ## A long run: the lane, its fill, and arrowheads going the way it's going.

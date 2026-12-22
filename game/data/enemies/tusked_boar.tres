@@ -27,6 +27,7 @@ behavior = &"grunt"
 family = &"woods"
 creature_type = &"flesh"
 attack_style = &"charge"
+strike = &"stab"
 gold_min = 1
 gold_max = 3
 health_orb_chance = 0.15

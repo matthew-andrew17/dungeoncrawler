@@ -27,6 +27,7 @@ behavior = &"spitter"
 family = &"household"
 creature_type = &"wood"
 attack_style = &"volley"
+shot = &"straw"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

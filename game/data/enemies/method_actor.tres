@@ -29,4 +29,5 @@ budget_cost = 4
 behavior = &"grunt"
 family = &"household"
 attack_style = &"charge"
+strike = &"slash"
 alt_style = &"cleave"

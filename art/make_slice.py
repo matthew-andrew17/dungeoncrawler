@@ -328,8 +328,17 @@ def contestant(view: str, pose: dict, body: str = "m") -> tuple[Image.Image, tup
         put(img, hd[0] + 1, hd[1] + 2, scale(skin, 0.85))
 
     feet = []
-    for (lx, dx, lift) in ((12, bdx, blift), (16, fdx, flift)):
+    kick = pose.get("kick")
+    for i, (lx, dx, lift) in enumerate(((12, bdx, blift), (16, fdx, flift))):
         x = lx + dx
+        if kick and i == 1:
+            # The front leg thrown out from the hip, shoe first.
+            kx, ky = kick
+            for off in (-1, 0):
+                line(img, (16 + lean, 22 + bob + off), (kx, ky + off), pal["N"] if off else pal["n"])
+            stamp(img, P_SHOE, kx, ky - 1, pal)
+            feet.append((kx, ky - 1, len(P_SHOE[0]), 2))
+            continue
         top = 23 + bob
         shoe_y = 27 - lift
         boot_top = max(top, shoe_y - 3)
@@ -379,6 +388,58 @@ def contestant_frames(view: str, body: str = "m") -> dict[str, list[tuple[Image.
     else:
         swings = [((16, 6), -1), ((24, 11), 1), ((24, 17), 1), ((21, 17), 0)]
     anims["attack"] = [contestant(view, {"legs": stance, "hand": h, "lean": lean}) for h, lean in swings]
+    # Attack poses (AttackLook.POSES): wind-up, two frames of the blow, recovery. Each is a different body
+    # behind the blow, so a thrust, a smash, a kick and a strum read apart before any effect is drawn.
+    up = -2 if back else 0
+    wide = (3, 0, -3, 0)
+    poses = {
+        "stab": [({"hand": (13, 14), "back_hand": (22, 15), "lean": -2, "legs": (0, 0, -1, 0)}),
+                 ({"hand": (27, 12 + up), "back_hand": (6, 15), "lean": 2, "legs": (4, 0, -4, 0), "bob": 1}),
+                 ({"hand": (28, 12 + up), "back_hand": (6, 14), "lean": 2, "legs": (4, 0, -4, 0), "bob": 1}),
+                 ({"hand": (22, 14), "back_hand": (8, 17), "lean": 0, "legs": stance})],
+        "smash": [({"hand": (17, 2), "back_hand": (13, 2), "lean": -1, "legs": stance, "bob": -1}),
+                  ({"hand": (25, 10), "back_hand": (22, 9), "lean": 2, "legs": wide}),
+                  ({"hand": (25, 19), "back_hand": (22, 20), "lean": 3, "legs": wide, "bob": 2, "head_dx": 1}),
+                  ({"hand": (23, 18), "back_hand": (20, 19), "lean": 1, "legs": wide, "bob": 1})],
+        "low": [({"hand": (12, 20), "back_hand": (22, 17), "lean": -1, "legs": wide, "bob": 2}),
+                ({"hand": (22, 21), "back_hand": (7, 17), "lean": 1, "legs": wide, "bob": 2}),
+                ({"hand": (26, 13), "back_hand": (6, 17), "lean": 2, "legs": wide, "bob": 1}),
+                ({"hand": (24, 9), "back_hand": (8, 18), "lean": 1, "legs": stance})],
+        "punch": [({"hand": (13, 14), "back_hand": (18, 12), "lean": -1, "legs": stance}),
+                  ({"hand": (27, 12 + up), "back_hand": (11, 14), "lean": 2, "legs": wide}),
+                  ({"hand": (28, 12 + up), "back_hand": (10, 14), "lean": 2, "legs": wide}),
+                  ({"hand": (21, 13), "back_hand": (14, 14), "lean": 0, "legs": stance})],
+        "cross": [({"hand": (20, 13), "back_hand": (8, 13), "lean": 0, "legs": (-1, 0, 1, 0)}),
+                  ({"hand": (15, 14), "back_hand": (26, 13 + up), "lean": 2, "legs": (-2, 0, 3, 0)}),
+                  ({"hand": (14, 14), "back_hand": (27, 13 + up), "lean": 2, "legs": (-2, 0, 3, 0)}),
+                  ({"hand": (18, 14), "back_hand": (16, 14), "lean": 0, "legs": stance})],
+        "palm": [({"hand": (15, 16), "back_hand": (12, 17), "lean": -2, "legs": wide, "bob": 1}),
+                 ({"hand": (26, 11 + up), "back_hand": (24, 14 + up), "lean": 2, "legs": (4, 0, -3, 0), "bob": 1}),
+                 ({"hand": (27, 11 + up), "back_hand": (25, 14 + up), "lean": 3, "legs": (4, 0, -3, 0), "bob": 1}),
+                 ({"hand": (22, 13), "back_hand": (19, 15), "lean": 1, "legs": stance})],
+        "kick": [({"hand": (19, 14), "back_hand": (11, 13), "lean": -1, "legs": (0, 4, 0, 0)}),
+                 ({"hand": (15, 16), "back_hand": (6, 13), "lean": -3, "legs": (0, 0, 0, 0), "kick": (24, 18 + up)}),
+                 ({"hand": (15, 16), "back_hand": (5, 13), "lean": -3, "legs": (0, 0, 0, 0), "kick": (26, 15 + up)}),
+                 ({"hand": (20, 15), "back_hand": (9, 15), "lean": 0, "legs": (2, 3, 0, 0)})],
+        "strum": [({"hand": (19, 10), "back_hand": (24, 12), "lean": -1, "legs": wide, "head_dx": -1}),
+                  ({"hand": (20, 18), "back_hand": (25, 12), "lean": 1, "legs": wide, "bob": 1, "head_dx": 1}),
+                  ({"hand": (19, 20), "back_hand": (25, 12), "lean": 1, "legs": wide, "bob": 2, "head_dx": 2}),
+                  ({"hand": (20, 17), "back_hand": (24, 13), "lean": 0, "legs": wide})],
+        "shout": [({"hand": (22, 12), "back_hand": (8, 12), "legs": stance, "bob": 1}),
+                  ({"hand": (25, 4), "back_hand": (5, 4), "legs": wide, "head_dx": 0, "bob": -1}),
+                  ({"hand": (26, 3), "back_hand": (4, 3), "legs": wide, "head_dx": 0, "bob": -1}),
+                  ({"hand": (24, 9), "back_hand": (6, 9), "legs": stance})],
+        "ground": [({"hand": (19, 3), "back_hand": (12, 6), "legs": stance, "bob": -1}),
+                   ({"hand": (24, 23), "back_hand": (9, 21), "lean": 2, "legs": wide, "bob": 3, "head_dx": 1}),
+                   ({"hand": (24, 23), "back_hand": (9, 21), "lean": 2, "legs": wide, "bob": 3, "head_dx": 1}),
+                   ({"hand": (23, 20), "back_hand": (9, 19), "lean": 1, "legs": wide, "bob": 1})],
+        "guard": [({"hand": (22, 9), "back_hand": (19, 13), "legs": stance}),
+                  ({"hand": (22, 8), "back_hand": (20, 12), "legs": wide, "bob": 1}),
+                  ({"hand": (22, 8), "back_hand": (20, 12), "legs": wide, "bob": 1}),
+                  ({"hand": (22, 11), "back_hand": (18, 14), "legs": stance})],
+    }
+    for name, frames in poses.items():
+        anims[name] = [contestant(view, p) for p in frames]
     anims["cast"] = [contestant(view, {"legs": (1, 0, -1, 0), "hand": (23, 11 - i), "back_hand": (21, 10 - i)})
                      for i in range(2)]
     anims["hurt"] = [contestant(view, {"hand": (22, 15), "back_hand": (7, 15), "head_dx": -1, "lean": -1})]

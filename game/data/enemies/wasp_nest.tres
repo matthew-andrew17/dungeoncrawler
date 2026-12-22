@@ -28,6 +28,7 @@ behavior = &"generator"
 family = &"woods"
 creature_type = &"paper"
 attack_style = &"burst"
+shot = &"stinger"
 gold_min = 3
 gold_max = 5
 health_orb_chance = 0.2

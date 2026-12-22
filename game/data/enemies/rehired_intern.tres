@@ -30,3 +30,4 @@ budget_cost = 1
 family = &"rehired"
 creature_type = &"undead"
 attack_style = &"lunge"
+strike = &"claw"

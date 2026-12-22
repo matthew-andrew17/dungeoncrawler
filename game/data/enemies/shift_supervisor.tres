@@ -29,4 +29,5 @@ budget_cost = 4
 behavior = &"grunt"
 family = &"workforce"
 attack_style = &"double"
+strike = &"blunt"
 alt_style = &"slam"

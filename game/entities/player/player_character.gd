@@ -36,10 +36,6 @@ const WEAPON_LOOKS := {&"folding_chair": "chair", &"claw_hammer": "hammer", &"ru
 const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iron": 1.3, "sword": 1.1,
 	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5,
 	"lute": 1.3, "banjo": 1.3, "kazoo": 1.2, "dagger": 0.8, "opener": 0.8, "shiv": 0.8, "wraps": 0.5, "tape": 0.5, "mitts": 0.6}
-## How far each held weapon reaches from the grip (px): the swing smear is drawn out to it.
-const WEAPON_LENGTHS := {"chair": 14.0, "hammer": 16.0, "sledgehammer": 21.0, "tire_iron": 17.0, "sword": 19.0,
-	"katana": 23.0, "staff": 18.0, "selfie_stick": 18.0, "fists": 9.0,
-	"lute": 17.0, "banjo": 18.0, "kazoo": 11.0, "dagger": 12.0, "opener": 15.0, "shiv": 11.0, "wraps": 9.0, "tape": 9.0, "mitts": 10.0}
 ## Weapon looks drawn by _draw_bow, and the ones held upright at rest like a walking stick.
 const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow"]
 const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick"]
@@ -53,8 +49,9 @@ const WEAPON_TURN_SPEED := 18.0
 const CAST_KICK_TIME := 0.18
 ## Seconds a skill's pose lasts (weapon raised for a shout, pointed for a spell).
 const POSE_TIME := 0.35
+## Where the body turns about in a somersault, from the feet.
+const HIPS := Vector2(0, -12)
 ## Seconds the swing smear lingers after the active window.
-const SMEAR_FADE := 0.1
 const SPRITE_SHEET := &"contestant"
 ## Sneaking squashes the sprite to this height.
 const SNEAK_CROUCH := 0.75
@@ -163,13 +160,10 @@ var _cast_kick: float = 0.0
 var _pose: StringName = &""
 var _pose_time: float = 0.0
 var _pose_color: Color = Color.WHITE
+## The painted pose of the skill being cast (AttackLook.POSES), none for the plain cast.
+var _body_pose: StringName = &""
 ## The swing smear: from the angle the sweep started at to the weapon's latest, fading after.
 var _active_start: float = 0.0
-var _smear_from: float = 0.0
-var _smear_to: float = 0.0
-var _smear_left: float = 0.0
-var _smear_length: float = 16.0
-var _smear_color: Color = Color.WHITE
 var _state_time: float = 0.0
 var _sprite: ActorSprite
 ## The species-and-gear look the sprite wears; rebuilt (null) whenever the build changes.
@@ -851,7 +845,6 @@ func _tick_timers(delta: float) -> void:
 	_loosed = maxf(0.0, _loosed - delta)
 	_cast_kick = maxf(0.0, _cast_kick - delta)
 	_pose_time = maxf(0.0, _pose_time - delta)
-	_smear_left = maxf(0.0, _smear_left - delta)
 	_deny_timer = maxf(0.0, _deny_timer - delta)
 	_parry_left = maxf(0.0, _parry_left - delta)
 	_opening_left = maxf(0.0, _opening_left - delta)
@@ -932,6 +925,7 @@ func _try_basic_attack() -> bool:
 					EventBus.noise_emitted.emit(global_position, def.noise, self)
 			else:
 				SkillCaster.cast(self, def, build.rank(def.id), Vector2.ZERO)
+				show_cast(def, p)
 				_cast_kick = CAST_KICK_TIME
 				EventBus.basic_attack_used.emit(self, &"spell")
 			mana.spend(def.mana_cost)
@@ -1174,9 +1168,23 @@ func _activate_melee(step: Dictionary) -> void:
 		melee_hitbox.position = _swing_dir * float(step.reach) + Vector2(0, -6)
 		melee_hitbox.set_radius(float(step.radius))
 	melee_hitbox.activate(spec)
+	_show_swing(step)
 	if p.has("echo"):
 		_echo(p.echo, spec, global_position + _swing_dir * float(step.reach))
 	EventBus.basic_attack_used.emit(self, &"swing")
+
+
+## What the blow leaves in the air, out to where it hurts.
+func _show_swing(step: Dictionary) -> void:
+	var look_row := AttackLook.of(_attack_params)
+	# A plain weapon swings in plain steel; everything a class or a subclass learned has its own colour.
+	var fx := SwingFx.new().setup(look_row.trail, _swing_dir, _attack_def.color, maxf(16.0, float(step.reach) + float(step.radius)), float(step.active) / _attack_speed)
+	fx.side = -1.0 if _combo_index % 2 == 1 else 1.0
+	fx.arc = float(SWING_ARCS.get(weapon_look(), 1.1)) * (1.0 if _attack_chains else 1.25)
+	fx.step = _combo_index
+	fx.last = _combo_index == _combo.size() - 1
+	fx.spin = _is_spin_step() and not _evading
+	add_child(fx)
 
 
 ## Power Chord: the sound gets there a little after the lute does.
@@ -1202,6 +1210,11 @@ func _on_melee_hit(target: Hurtbox, _result: DamageResult) -> void:
 	var foe := target.get_parent() as EnemyBase
 	if foe == null:
 		return
+	if state == State.ATTACK:
+		HitFx.make(world, AttackLook.of(_attack_params).hit, foe.global_position + Vector2(0, -8), foe.global_position - global_position,
+			_attack_def.color, _combo_index == _combo.size() - 1)
+	elif state == State.DASH:
+		HitFx.make(world, StringName(str(_dash_params.get("hit", "thump"))), foe.global_position + Vector2(0, -8), _dash_dir, _dash_def.color, true)
 	if state == State.ATTACK and _attack_params.has("rally") and not _rallied:
 		_rallied = true
 		rally(_attack_def, _attack_params.rally)
@@ -1332,12 +1345,18 @@ func _try_skill(slot: int) -> bool:
 	return true
 
 
-## A skill's body language: a buff (War Cry, Hydration Break) raises the weapon with a shout ring;
-## anything else is thrust toward the aim.
+## A skill's body language (AttackLook): the pose its delivery or its own `pose` calls for, what rises round a
+## buff (`aura`) and what gathers at the hand for a shot.
 func _start_pose(def: SkillDefinition) -> void:
 	_pose = &"raise" if def.delivery == &"buff" else &"point"
 	_pose_time = POSE_TIME
 	_pose_color = def.color
+	var p := def.params_at(build.rank(def.id))
+	_body_pose = StringName(str(p.get("pose", AttackLook.DELIVERY_POSES.get(def.delivery, ""))))
+	if p.has("aura"):
+		AuraFx.make(self, StringName(str(p.aura)), def.color)
+	if def.delivery == &"projectile":
+		show_cast(def, p)
 	if _pose == &"point":
 		_cast_kick = CAST_KICK_TIME
 
@@ -1410,8 +1429,7 @@ func _start_dash(def: SkillDefinition, p: Dictionary) -> void:
 	if not bool(p.get("leap", false)):
 		melee_hitbox.activate(_dash_spec)
 	_set_state(State.DASH)
-	if world:
-		world.add_child(Puff.new().setup(global_position, def.color))
+	DashFx.make(self, StringName(str(p.wake)), def.color, float(p.distance) / float(p.get("speed", 400.0)))
 
 
 ## Shadow Step: out of the floor behind the nearest enemy you're facing, knife first. False if there's nobody
@@ -1434,10 +1452,10 @@ func _step_behind(def: SkillDefinition, p: Dictionary) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(global_position, spot + dir * body_radius, Layers.WORLD | Layers.PITS)
 	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
 		return false
-	world.add_child(Puff.new().setup(global_position, def.color))
+	var from := global_position
 	global_position = spot
 	reset_physics_interpolation()
-	world.add_child(Puff.new().setup(global_position, def.color))
+	DashFx.jump(self, StringName(str(p.wake)), def.color, from)
 	health.grant_grace(0.35)
 	facing = -dir
 	_start_attack(def, p, [{"damage": float(p.damage), "windup": 0.05, "active": 0.1, "recovery": 0.12,
@@ -1575,8 +1593,8 @@ func _try_dodge() -> bool:
 	dodge_cooldown = dodge_cooldown_total()
 	health.invulnerable = true
 	_set_state(State.DODGE)
-	if world:
-		world.add_child(Puff.new().setup(global_position, _dodge_def.color))
+	if world and not _dodge_params.has("blink"):
+		DashFx.make(self, StringName(str(_dodge_params.wake)), _dodge_def.color, float(_dodge_params.duration))
 	var p := _dodge_params
 	if p.has("rally"):
 		rally(_dodge_def, p.rally)
@@ -1617,12 +1635,12 @@ func _leave_behind(p: Dictionary) -> void:
 
 ## Teleports up to `distance` along the dodge direction, stopping at walls and pits.
 func _blink(distance: float) -> void:
+	var from := global_position
 	var motion := Tuning.iso(_dodge_dir * distance)
 	var hit := move_and_collide(motion, true)
 	global_position += hit.get_travel() if hit else motion
 	reset_physics_interpolation()
-	if world:
-		world.add_child(Puff.new().setup(global_position, _dodge_def.color))
+	DashFx.jump(self, StringName(str(_dodge_params.wake)), _dodge_def.color, from)
 	if _dodge_params.has("arrival_blast") and world:
 		var spec := SkillCaster.make_spec(self, _dodge_def, _dodge_params, float(_dodge_params.damage))
 		world.add_child(Explosion.new().setup(Faction.PLAYER, global_position, float(_dodge_params.arrival_blast),
@@ -1787,9 +1805,6 @@ func _draw() -> void:
 		if revive_progress > 0.0:
 			draw_arc(Vector2.ZERO, REVIVE_RADIUS, -PI * 0.5, -PI * 0.5 + TAU * revive_progress / REVIVE_TIME, 32, Color(0.5, 1.0, 0.6), 2.0)
 		draw_set_transform(Vector2.ZERO)
-	if state == State.DASH:
-		for i in 3:
-			FastDraw.disc(self, Vector2(0, -6) - _dash_dir * (6.0 + i * 5.0), 4.0 - i, Color(_dash_def.color, 0.5 - i * 0.15))
 
 
 ## Picks the sprite's animation, view and colours from the contestant's state: the jacket is the
@@ -1805,13 +1820,20 @@ func _update_sprite(delta: float) -> void:
 		State.DEAD:
 			_sprite.show_progress(&"death", _state_time / DEATH_ANIM_TIME)
 		State.DODGE, State.DASH:
-			_sprite.play(&"roll")
-			_sprite.advance(delta)
+			var pose := StringName(str((_dash_params if state == State.DASH else _dodge_params).get("pose", "")))
+			if pose == &"":
+				_sprite.play(&"roll")
+				_sprite.advance(delta)
+			else:
+				_sprite.show_progress(pose, 0.5)
 		State.ATTACK:
-			_sprite.show_progress(&"attack", _attack_progress())
+			_sprite.show_progress(AttackLook.pose(_attack_params, _combo_index), _attack_progress())
 		State.SKILL, State.AIM, State.DRAW:
-			_sprite.play(&"cast")
-			_sprite.advance(delta)
+			if state == State.SKILL and _body_pose != &"":
+				_sprite.show_progress(_body_pose, 0.3 + 0.69 * clampf(1.0 - _pose_time / POSE_TIME, 0.0, 1.0))
+			else:
+				_sprite.play(&"cast")
+				_sprite.advance(delta)
 		State.MOVE:
 			_sprite.play(&"run")
 			_sprite.advance(delta, 0.6 if crouch < 1.0 else 1.0)
@@ -1823,8 +1845,11 @@ func _update_sprite(delta: float) -> void:
 	# The finisher's jump (the shadow stays on the floor).
 	var lift := _finisher.lift() if is_instance_valid(_finisher) else 0.0
 	lift += _leap_lift()
-	_sprite.position.y = -lift
-	_weapon_layer.position.y = -lift
+	_sprite.rotation = _body_turn()
+	# Turning about the hips, not the feet.
+	_sprite.position = (HIPS - HIPS.rotated(_sprite.rotation) + _body_shift() + Vector2(0, -lift)).round()
+	_weapon_layer.position = _sprite.position
+	_weapon_layer.rotation = _sprite.rotation
 	if _flash > 0.0 and state in [State.IDLE, State.MOVE]:
 		_sprite.show_progress(&"hurt", 0.0)
 	_sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
@@ -1837,7 +1862,7 @@ func _update_sprite(delta: float) -> void:
 	var behind := _sprite.view == 1 or (not BOW_LOOKS.has(weapon_look()) and sin(_weapon_angle) < -0.6)
 	if (_weapon_layer.get_index() < _sprite.get_index()) != behind:
 		move_child(_weapon_layer, _sprite.get_index() if behind else _sprite.get_index() + 1)
-	_weapon_layer.visible = state not in [State.DEAD, State.DODGE, State.DASH]
+	_weapon_layer.visible = state != State.DEAD and (state not in [State.DODGE, State.DASH] or _sprite.anim != &"roll")
 
 
 ## How this contestant looks now: species, player colour, class accent and worn gear.
@@ -1856,73 +1881,68 @@ func _attack_progress() -> float:
 			p = 0.0
 		Phase.ACTIVE:
 			p = 0.25 + 0.49 * clampf(_phase_time / float(_combo[_combo_index].active), 0.0, 1.0)
-	if _combo_index % 2 == 1 and not _is_spin_step():
+	if _combo_index % 2 == 1 and not _is_spin_step() and AttackLook.pose(_attack_params, _combo_index) == &"attack":
 		p = 0.99 - p if p > 0.0 else 0.9
 	return p
 
 
-## Above the sprite: the swing smear, a shout ring and, in co-op, the player tag.
+## The somersault out of a Flip Kick: once round, backwards, while it can't be hit.
+func _body_turn() -> float:
+	if not _evading or state != State.ATTACK or _phase != Phase.ACTIVE:
+		return 0.0
+	return -TAU * _facing_side() * clampf(_phase_time / maxf(0.01, float(_combo[_combo_index].active)), 0.0, 1.0)
+
+
+## The body behind the blow: back a little on the wind-up, thrown forward as it lands, up off the floor for the last
+## one. Drawing only; the lunge is what moves you.
+func _body_shift() -> Vector2:
+	if state != State.ATTACK:
+		return Vector2.ZERO
+	var step: Dictionary = _combo[_combo_index]
+	match _phase:
+		Phase.WINDUP:
+			return -_swing_dir * 2.0 * _ease_out(_phase_time / maxf(0.01, float(step.windup)))
+		Phase.ACTIVE:
+			var k := clampf(_phase_time / maxf(0.01, float(step.active)), 0.0, 1.0)
+			var hop := 7.0 * sin(k * PI) if AttackLook.pose(_attack_params, _combo_index) == &"smash" and k < 0.6 else (9.0 * sin(k * PI) if _evading else 0.0)
+			return _swing_dir * 3.0 * _ease_out(k) + Vector2(0, -hop)
+	return _swing_dir * 3.0 * clampf(1.0 - _phase_time / maxf(0.01, float(step.recovery)) * 2.0, 0.0, 1.0)
+
+
+## A fading copy of the contestant as they are now, for DashFx: `tint` over the whole figure.
+func after_image(parent: Node2D, at: Vector2, tint: Color, strength: float) -> ActorSprite:
+	var ghost := ActorSprite.create(_sprite.sheet)
+	parent.add_child(ghost)
+	ghost.set_look(_look)
+	ghost.view = _sprite.view
+	ghost.flip_h = _sprite.flip_h
+	ghost.show_progress(_sprite.anim, (_sprite.frame_index + 0.5) / float(_sprite.meta.anims[String(_sprite.anim)].count))
+	ghost.set_tint(tint, strength)
+	ghost.scale = _sprite.scale
+	ghost.rotation = _sprite.rotation
+	ghost.position = at + _sprite.position - parent.position
+	ghost.modulate.a = 0.65
+	return ghost
+
+
+## What gathers at the hand as a shot leaves it, in the shot's own school (AttackLook.SHOT_CASTS).
+func show_cast(def: SkillDefinition, p: Dictionary) -> void:
+	var kind: StringName = AttackLook.SHOT_CASTS.get(StringName(str(p.get("style", "ball" if def.damage_type_in(p) == &"fire" else ""))), &"")
+	if kind != &"":
+		CastFx.make(self, kind, _sprite.hand_anchor(), facing, def.color)
+
+
+## Above the sprite: the parry's glint and, in co-op, the player tag.
 func _draw_overlay() -> void:
-	_draw_smear()
-	_draw_thrust()
 	if _parry_left > 0.0 and state == State.ATTACK:
 		# The guard is up: a glint travelling along an arc on the side you face, gone when the stance is.
 		var way := facing.angle()
 		_overlay.draw_arc(Vector2(0, -9), 13.0, way - 0.9, way + 0.9, 10, Color(0.85, 0.92, 1.0, 0.35), 1.0)
 		var glint := way + 0.9 - 1.8 * fmod(_parry_left * 3.0, 1.0)
 		_overlay.draw_arc(Vector2(0, -9), 13.0, glint - 0.25, glint + 0.25, 4, Color(1, 1, 1, 0.9), 1.5)
-	if _pose == &"raise" and _pose_time > 0.0:
-		# A shout (War Cry and other buffs): rings burst out from the raised weapon.
-		var k := 1.0 - _pose_time / POSE_TIME
-		var lift := _finisher.lift() if is_instance_valid(_finisher) else 0.0
-		for i in 2:
-			var kk := clampf(k * 1.3 - i * 0.3, 0.0, 1.0)
-			if kk > 0.0:
-				FastDraw.ring(_overlay, Vector2(0, -14 - lift), 6.0 + 26.0 * kk, Color(_pose_color, 0.9 * (1.0 - kk)), 2.0 - i)
 	if PlayerRegistry.count() > 1 and state != State.DEAD:
 		var font := ThemeDB.fallback_font
 		_overlay.draw_string(font, Vector2(-6, -31 * _sprite.scale.y), "P%d" % (player_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
-
-
-## The swing smear: a translucent wedge that trails the weapon's head from where the sweep started
-## to where the weapon is now (a full ring for the spin), brightest at the blade, fading out just
-## after the active window.
-func _draw_smear() -> void:
-	if _smear_left <= 0.0 or state != State.ATTACK:
-		return
-	var span := _smear_to - _smear_from
-	if absf(span) < 0.05:
-		return
-	var fade := clampf(_smear_left / SMEAR_FADE, 0.0, 1.0)
-	var pivot := _weapon_pivot(_smear_to) + _weapon_layer.position
-	var outer := _smear_length + 1.5
-	var inner := _smear_length * 0.45
-	var n := clampi(int(absf(span) / 0.12), 4, 40)
-	for i in n:
-		var a0 := _smear_from + span * float(i) / n
-		var a1 := _smear_from + span * float(i + 1) / n
-		var alpha := 0.6 * fade * pow(float(i + 1) / n, 1.5)
-		var pts := PackedVector2Array([pivot + Vector2.from_angle(a0) * inner, pivot + Vector2.from_angle(a0) * outer,
-			pivot + Vector2.from_angle(a1) * outer, pivot + Vector2.from_angle(a1) * inner])
-		_overlay.draw_colored_polygon(pts, Color(_smear_color, alpha))
-	# The leading edge, where the weapon's head is.
-	var tip := Vector2.from_angle(_smear_to)
-	_overlay.draw_line(pivot + tip * inner, pivot + tip * outer, Color(1, 1, 1, 0.7 * fade), 1.0)
-
-
-## A thrust's streak: straight out along the blade, gone almost at once.
-func _draw_thrust() -> void:
-	if not _is_thrust_step() or _phase == Phase.WINDUP:
-		return
-	var step: Dictionary = _combo[_combo_index]
-	var k := _ease_out(_phase_time / maxf(0.01, float(step.active))) if _phase == Phase.ACTIVE else 1.0
-	var fade := 1.0 if _phase == Phase.ACTIVE else clampf(1.0 - _phase_time / SMEAR_FADE, 0.0, 1.0)
-	var length := float(step.reach) + float(step.radius)
-	var from := Vector2(0, -7) + _swing_dir * 8.0
-	var tip := Vector2(0, -7) + _swing_dir * maxf(10.0, length * k)
-	var side := _swing_dir.orthogonal() * 2.5
-	_overlay.draw_colored_polygon(PackedVector2Array([from + side, tip, from - side]), Color(_attack_def.color, 0.5 * fade))
-	_overlay.draw_line(from, tip, Color(1, 1, 1, 0.9 * fade), 1.0)
 
 
 ## What the contestant visibly holds: the worn weapon's base (or family), else the basic attack's
@@ -1973,7 +1993,8 @@ func _is_spin_step() -> bool:
 
 
 func _is_thrust_step() -> bool:
-	return state == State.ATTACK and _combo_index < _combo.size() and _combo[_combo_index].has("lane")
+	return state == State.ATTACK and _combo_index < _combo.size() \
+		and (_combo[_combo_index].has("lane") or AttackLook.motion(_attack_params, _combo_index) == &"thrust")
 
 
 ## The weapon's angle through a swing: pulled back past the wind-up angle (anticipation), a fast
@@ -1984,9 +2005,17 @@ func _swing_angle(weapon: String) -> float:
 	var side := -1.0 if _combo_index % 2 == 1 else 1.0
 	var arc := float(SWING_ARCS.get(weapon, 1.1)) * (1.0 if _attack_chains else 1.25)
 	var base := _swing_dir.angle()
+	match AttackLook.motion(_attack_params, _combo_index):
+		&"thrust", &"hold":
+			return base
+		&"chop":
+			# Overhead, then down to where it was aimed (the short way round, over the top).
+			var top := -PI * 0.5 - 0.5 * _facing_side()
+			var low := base + 0.35 * _facing_side()
+			if _phase == Phase.WINDUP:
+				return top
+			return lerp_angle(top, low, _ease_out(_phase_time / maxf(0.01, float(step.active))) if _phase == Phase.ACTIVE else 1.0)
 	var start := base - side * arc * (1.0 + SWING_PULLBACK)
-	if _is_thrust_step():
-		return base
 	match _phase:
 		Phase.WINDUP:
 			var w := _ease_out(_phase_time / maxf(0.01, float(step.windup)))
@@ -2028,14 +2057,6 @@ func _update_weapon_angle(delta: float) -> void:
 		return
 	if state == State.ATTACK and _phase != Phase.WINDUP:
 		var a := _swing_angle(weapon)
-		if _phase == Phase.ACTIVE:
-			if _smear_left <= 0.0 or not is_equal_approx(_smear_from, _active_start):
-				_smear_from = _active_start
-			_smear_to = a
-			_smear_left = SMEAR_FADE
-			_smear_length = float(WEAPON_LENGTHS.get(weapon, 16.0))
-			# Subclass signatures (params.tint) trail their own colour so each one reads apart.
-			_smear_color = _attack_def.color if not _attack_chains or bool(_attack_params.get("tint", false)) else Color(1, 1, 1)
 		_weapon_angle = a
 		return
 	var target := _swing_angle(weapon) if state == State.ATTACK else _weapon_target_angle(weapon)

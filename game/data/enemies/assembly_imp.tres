@@ -30,4 +30,5 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"workforce"
 attack_style = &"lunge"
+strike = &"stab"
 skirmish = true

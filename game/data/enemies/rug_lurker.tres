@@ -28,6 +28,7 @@ budget_cost = 1
 behavior = &"grunt"
 family = &"wildlife"
 attack_style = &"pounce"
+strike = &"claw"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

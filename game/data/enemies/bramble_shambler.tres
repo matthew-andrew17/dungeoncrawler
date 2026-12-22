@@ -27,6 +27,7 @@ behavior = &"grunt"
 family = &"woods"
 creature_type = &"wood"
 attack_style = &"slam"
+strike = &"leaves"
 gold_min = 2
 gold_max = 4
 health_orb_chance = 0.2

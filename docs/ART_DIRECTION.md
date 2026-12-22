@@ -260,10 +260,14 @@ In the game:
 - **Weapons** are still drawn in code, on a layer that follows the hand anchor and goes behind the body
   when facing away or raised overhead. Every weapon base has its own drawing (`PlayerCharacter.WEAPON_LOOKS`:
   longsword, katana, claw hammer, sledgehammer, tire iron, chair, mop staff, selfie stick, hobby bow,
-  compound bow, crossbow). Swings ease through a pull-back, a fast sweep and an overshoot, with a smear
-  that trails the weapon's head (`_swing_angle`, `_draw_smear`); backhand combo steps play the attack
-  frames in reverse. At rest blades and clubs are carried low, staves upright; casts thrust the weapon,
-  buffs raise it with a shout ring, finishers raise it overhead. Weapon sprites per family are the next step.
+  compound bow, crossbow). Swings ease through a pull-back, a fast sweep and an overshoot, chop from overhead or thrust, as the
+  attack's row in `AttackLook.KINDS` says (`_swing_angle`); backhand steps play the attack frames in reverse.
+  At rest blades and clubs are carried low, staves upright; finishers raise it overhead. Weapon sprites per family are the next step.
+- **Attack looks** (2026-12-22) are short pixel pictures in `entities/effects/`, all on `LookFx`: `SwingFx` (what a blow
+  leaves in the air), `HitFx` (its mark on the target), `CastFx` (what gathers at the hand), `AuraFx` (a buff taking),
+  `DashFx` (after-images and wakes), `MobFx` (a mob's teeth, tools or material: jab, sweep, slam) and `ShotArt` (what a
+  mob throws). Each class has its own row and colours. Under half a second (an aura under one), pixel grid, no speed
+  lines or star bursts: those read as cartoon.
 - **Enemies** opt in with `EnemyDefinition.sprite`; the rest stay code-drawn. Sprite enemies' corpses keep
   the last death frame.
 - **Tiles**: `BiomeDefinition.tile_art` names a sheet in `SpriteMeta.TILESETS`; biomes without one keep
@@ -278,7 +282,7 @@ extra (up/down) views and a master palette `.gpl` are open.
 
 | Piece | State |
 |---|---|
-| Contestant (all players, all species) | ✅ idle 4, run 6, attack 4, cast 2, hurt 1, roll 4, death 4; front and back views; palette swap; weapon on hand anchor |
+| Contestant (all players, all species) | ✅ idle 4, run 6, attack 4, cast 2, hurt 1, roll 4, death 4, and 11 four-frame attack poses (stab, smash, low, punch, cross, palm, kick, strum, shout, ground, guard); front and back views; palette swap; weapon on hand anchor |
 | Unpaid Intern (goblin) | ✅ idle 4, run 6, wind-up 2 (red flicker on the telegraph), attack 2, hurt 1, death 4; corpse uses the last death frame |
 | Sewers tileset | ✅ flagstone, moss and crack, rusty grate, sludge pit, brick wall with mossy cap and slime drips, low wall |
 | Chyron | ✅ broadcast lower third: red LIVE tab with a blinking dot, show-runner in the org accent, accent rule |

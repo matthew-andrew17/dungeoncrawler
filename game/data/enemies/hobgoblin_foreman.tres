@@ -30,4 +30,5 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"workforce"
 attack_style = &"cleave"
+strike = &"blunt"
 alt_style = &"whistle"

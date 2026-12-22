@@ -13,5 +13,5 @@ scaling = &"might"
 basic = true
 category = &"attack"
 noise = 120.0
-params = {"combo": [{"damage": 17, "knockback": 140, "windup": 0.15, "active": 0.1, "recovery": 0.22, "hitstop": 0.05, "shake": 1, "lunge": 110, "reach": 14, "radius": 19}, {"damage": 28, "knockback": 270, "windup": 0.24, "active": 0.12, "recovery": 0.42, "hitstop": 0.11, "shake": 4, "lunge": 150, "reach": 15, "radius": 24, "stun_time": 0.25}], "weapon": "hammer"}
+params = {"fx": "crush", "combo": [{"damage": 17, "knockback": 140, "windup": 0.15, "active": 0.1, "recovery": 0.22, "hitstop": 0.05, "shake": 1, "lunge": 110, "reach": 14, "radius": 19}, {"damage": 28, "knockback": 270, "windup": 0.24, "active": 0.12, "recovery": 0.42, "hitstop": 0.11, "shake": 4, "lunge": 150, "reach": 15, "radius": 24, "stun_time": 0.25}], "weapon": "hammer"}
 color = Color(0.7, 0.68, 0.62, 1)

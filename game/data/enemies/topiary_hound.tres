@@ -28,6 +28,7 @@ family = &"household"
 creature_type = &"wood"
 freeze_in_light = 0.85
 attack_style = &"lunge"
+strike = &"leaves"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

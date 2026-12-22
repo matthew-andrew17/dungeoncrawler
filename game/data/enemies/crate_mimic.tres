@@ -28,6 +28,7 @@ behavior = &"grunt"
 family = &"fixtures"
 creature_type = &"wood"
 attack_style = &"pounce"
+strike = &"bite"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12
