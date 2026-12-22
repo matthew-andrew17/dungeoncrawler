@@ -846,7 +846,7 @@ Ideas raised after the M2 playtest. Each one is folded into a milestone's scope 
 | **Multi-series structure**: some show-runners run roguelike seasons (permadeath, fast builds), others run classical-RPG campaigns; the central storyline is gated by items/unlocks earned in other series (e.g. an item only sold by an Owl-people show-runner's vendor) | Design spike before M5; ✅ first gate in M5 (the Network Door); more series in M8 | See design §3 "Series and the central thread". The biggest structural change: it reshapes the hub, saves and org data |
 | **Manual doors** (interact to open/close; lock, bar, peek) alongside the Green Room auto-doors | M8 (with stealth) | From the M3 playtest. Doors as sight and noise blockers you control; campaign series can lock them with keys |
 | **Weapon looks and attack patterns** per family (chair slams, sword arcs, staff jabs, bow draws) | M6 (art), M8 (breadth) | From the M3 playtest. M3 has a drawn placeholder per weapon and per-weapon swing arcs |
-| **Beautiful title screen**: key art, animated logo, a show "cold open", music sting | M6 (✅ key art + logo 2026-12-08), cold open + sting later | From the M3 playtest. Key art "Prime Time": `art/title_art.py` + `TitleBackdrop` |
+| **Beautiful title screen**: key art, animated logo, a show "cold open", music sting | ✅ key art + logo 2026-12-08, cold open + sting 2026-12-21 | From the M3 playtest. Key art "Prime Time": `art/title_art.py` + `TitleBackdrop` |
 | **Paper-doll equipment** (inventory mapped to a body shape) | M6 | From the second M3 playtest; replaces the equipment column with a figure |
 | **Beautiful pause screen** | M6 | From the second M3 playtest; the M3 pause menu is functional and reorganised |
 | **Necromancy / corpse magic** using the corpses enemies now leave | M4 (ghoul generator), M8 (player necromancy) | From the second M3 playtest. Corpses already record enemy id and killing damage type |
@@ -945,13 +945,14 @@ Done. See the detailed plan above. Original scope:
 - **Title key art and logo landed after closing (2026-12-08):** Matt picked "Prime Time" from four mockups: a
   contestant at bay in the Sewers under one work lamp, interns closing in, and a gold pixel logo
   (`art/title_art.py`, `ui/title_backdrop.gd`; ART_DIRECTION "Title key art"). The lamp flickers and the interns
-  play their wind-ups. Still open: the cold open and the music sting (with the audio pass).
+  play their wind-ups. The cold open and the music sting landed 2026-12-21
+  (`ui/cold_open.gd`, `audio/cold_open.py`).
 - **Audio pass landed 2026-12-20:** every set has its own music (16 tracks from `audio/music.py`: 11 sets, a boss
   track per show, The Lot and the title), each an explore loop plus a fight layer that fades in while enemies hunt
   a contestant; a sealed boss arena swaps to the show's boss track and its second layer joins at phase 2. 38 sound
   effects (`audio/sfx.py`) fire from EventBus (hits, deaths, pickups, level-ups, bosses, loot boxes, menus). Played
   by the `AudioDirector` autoload; data in `SoundBank`, `BiomeDefinition.music`, `OrgDefinition.boss_music`. No voice
-  (Matt, 2026-12-08). Still open: the cold open, footsteps.
+  (Matt, 2026-12-08). Still open: footsteps.
 - **Sound review 2026-12-21:** boss music now leaves when the party falls or the run ends (it kept playing, and the
   phase-2 layer could follow you to The Lot), and a second attempt keeps the phase-2 layer. Hits sat about 11 LU under
   the fight music and are now level with it; hits, hurt and the boss intro carry on small speakers. Nine new cues
@@ -980,7 +981,7 @@ Done. See the detailed plan above. Original scope:
 - Final art direction locked: one biome tileset, the player character, 6 enemies.
 - **Weapons look and attack differently** (M3 playtest): a sprite per weapon base, and per-family attack
   patterns and animations (chair overhead slam, sword arc combo, hammer wind-up, staff jab, bow draw).
-- **Title screen**: painted key art, an animated logo, a short "cold open" from the show, a music sting and
+- **Title screen**: painted key art, an animated logo, a short cold open (✅ 2026-12-21), a music sting and
   menu SFX. The M3 menu layout stays (Continue / New Season / Species / Quit; add Settings).
 - **Pause menu and inventory art** (second M3 playtest): a styled pause screen, and a **paper-doll** equipment
   layout (slots placed on a body figure) in place of the equipment list, and a **graphical Skill Tree**

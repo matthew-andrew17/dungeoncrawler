@@ -6,6 +6,7 @@ Built from the shipped sprite sheets and Sewers tiles at the game's native 640x3
 the real one. It writes, under game/assets/title/:
   backdrop.png  the lit Sewers set (floor, walls, dithered lamp light), no actors, no logo
   hero.png      the contestant with a raised sword, 3x, outlined
+  hero_ready.png the same contestant before the fight (sword tip on the floor), for ui/cold_open.gd
   logo.png      the logo (two words, gold ramp, coloured outline, drop shadow)
 and game/assets/title/title_art_meta.gd (TitleArtMeta): where the hero, the interns and the lamp go, and how
 lit each intern is, for ui/title_backdrop.gd (which animates them and flickers the lamp).
@@ -43,6 +44,8 @@ LIGHT_CENTRE = (470, 178)
 LIGHT_RADII = (170, 110)
 # The title screen's info panel starts here (bottom right): actors stand above it.
 PANEL_TOP = 222
+# The empty row between the logo's two words.
+LOGO_SPLIT = 44
 # Interns around the hero: sheet, feet, mirrored (faces left), animation.
 INTERNS = [
     ("unpaid_intern", (330, 146), False, "windup"),
@@ -192,6 +195,21 @@ def hero() -> Image.Image:
     return _up(_outline(c, OUTLINE), 3)
 
 
+def hero_ready() -> Image.Image:
+    """Idle frame 0 with the same sword resting its tip on the floor: the cold open's hero, before the interns."""
+    c = Image.new("RGBA", (40, 44))
+    c.alpha_composite(_frame("contestant", 0, 0), (4, 12))
+    d = ImageDraw.Draw(c)
+    # the hand is at (22, 20) in the frame; the blade runs down and forward to the feet line
+    hx, hy = 4 + 22, 12 + 20
+    d.line([(hx + 1, hy + 1), (hx + 9, hy + 9)], fill=(150, 160, 180))
+    d.line([(hx + 2, hy + 1), (hx + 9, hy + 8)], fill=(226, 232, 240))
+    d.line([(hx + 3, hy - 1), (hx, hy + 2)], fill=(212, 160, 40))
+    d.line([(hx - 1, hy - 1), (hx, hy)], fill=(120, 72, 40))
+    d.point((hx - 2, hy - 2), fill=(212, 160, 40))
+    return _up(_outline(c, OUTLINE), 3)
+
+
 def logo() -> Image.Image:
     words = []
     for word in ["DUNGEON", "CRAWLER"]:
@@ -214,7 +232,7 @@ def _light_at(light: np.ndarray, x: int, y: int) -> float:
     return float(light[min(H - 1, max(0, y - 10)), min(W - 1, max(0, x))])
 
 
-def _meta(light: np.ndarray, hero_img: Image.Image, logo_img: Image.Image) -> str:
+def _meta(light: np.ndarray, hero_img: Image.Image, logo_img: Image.Image, ready_offset) -> str:
     rows = []
     for (sheet, (x, y), mirrored, anim) in INTERNS:
         lit = round(max(0.5, _light_at(light, x, y)), 2)
@@ -230,7 +248,12 @@ def _meta(light: np.ndarray, hero_img: Image.Image, logo_img: Image.Image) -> st
         'const LOGO := "res://assets/title/logo.png"',
         f"const HERO_FEET := Vector2({HERO[0]}, {HERO[1]})",
         f"const HERO_SIZE := Vector2i({hero_img.size[0]}, {hero_img.size[1]})",
+        'const HERO_READY := "res://assets/title/hero_ready.png"',
+        "## Top left of the ready still from the hero's feet, so the two poses stand on the same spot.",
+        f"const HERO_READY_OFFSET := Vector2({ready_offset[0]}, {ready_offset[1]})",
         f"const LOGO_SIZE := Vector2i({logo_img.size[0]}, {logo_img.size[1]})",
+        "## The second word starts at this row of the logo (the cold open lands the words one at a time).",
+        f"const LOGO_SPLIT := {LOGO_SPLIT}",
         f"const LAMP := Vector2({LAMP[0]}, {LAMP[1]})",
         "## TitleScreen's info panel starts at this y (bottom right); the art keeps its actors above it.",
         f"const PANEL_TOP := {PANEL_TOP}.0",
@@ -250,12 +273,17 @@ def build() -> None:
     bd.convert("RGB").save(os.path.join(OUT, "backdrop.png"))
     h = hero()
     # trim to the painted pixels so the feet sit on the bottom edge
-    h = h.crop(h.getbbox())
+    box = h.getbbox()
+    h = h.crop(box)
     h.save(os.path.join(OUT, "hero.png"))
+    ready = hero_ready()
+    rbox = ready.getbbox()
+    ready.crop(rbox).save(os.path.join(OUT, "hero_ready.png"))
+    ready_offset = (rbox[0] - box[0] - h.size[0] // 2, rbox[1] - box[3])
     lg = logo()
     lg.save(os.path.join(OUT, "logo.png"))
     with open(os.path.join(OUT, "title_art_meta.gd"), "w", newline="\n") as f:
-        f.write(_meta(light, h, lg))
+        f.write(_meta(light, h, lg, ready_offset))
     print("title art: backdrop %s, hero %s, logo %s" % (bd.size, h.size, lg.size))
 
 

@@ -944,6 +944,7 @@ func _title() -> void:
 	_expect(title != null, "the title screen loads")
 	if title == null:
 		return
+	await _cold_open(title)
 	# Playtest 2026-12-10: hovering a row (which focuses it) hid its text, cyan on the cyan focus box.
 	for b: Button in title.get("_buttons"):
 		var box := b.get_theme_stylebox("hover") as StyleBoxFlat
@@ -1028,6 +1029,47 @@ func _title() -> void:
 	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the promotion picker closes after the pick")
 	_expect(pc.build.class_title().contains("promoted from"), "the character sheet names the promotion")
 	get_tree().paused = false
+
+
+## The scene before the menu: it plays to the end by itself, and any press cuts to the menu without
+## also pressing what's under it.
+func _cold_open(title: TitleScreen) -> void:
+	_expect(title.get("_cold_open") == null, "scenarios go straight to the title menu")
+	var backdrop := title.find_children("*", "TitleBackdrop", false, false)[0] as TitleBackdrop
+	var first := (title.get("_buttons") as Array)[0] as Button
+	var pressed := [0]
+	first.pressed.connect(func() -> void: pressed[0] += 1)
+	for skipped: bool in [true, false]:
+		AudioDirector.stop_music(0.0)
+		var music := [false]
+		title.play_cold_open(backdrop, Vector2(22, 10))
+		var scene := title.get("_cold_open") as ColdOpen
+		scene.music_due.connect(func() -> void: music[0] = true)
+		await _frames(30)
+		_expect((title.get("_info_title") as Label).get_parent().get_parent().modulate.a == 0.0, "the menu is hidden during the cold open")
+		if skipped:
+			var press := InputEventKey.new()
+			press.keycode = KEY_ENTER
+			press.physical_keycode = KEY_ENTER
+			press.pressed = true
+			Input.parse_input_event(press)
+			var release := press.duplicate() as InputEventKey
+			release.pressed = false
+			await _frames(2)
+			Input.parse_input_event(release)
+			await _frames(40)
+			_expect(first.modulate.a == 1.0 and (first.get_parent() as Control).modulate.a > 0.9, "a press cuts to the menu")
+			_expect(is_instance_valid(title) and title.is_inside_tree() and int(pressed[0]) == 0, "the skipping press doesn't press the menu")
+		var guard := 0
+		while not music[0] and guard < 1200:
+			await _frames(1)
+			guard += 1
+		_expect(music[0], "the title track starts when the sting lands (%s)" % ("skipped" if skipped else "played out"))
+		await _frames(2)
+		_expect(not is_instance_valid(scene), "the cold open leaves the title screen")
+		_expect((first.get_parent() as Control).modulate.a == 1.0 and backdrop.scale == Vector2.ONE and backdrop.position == Vector2.ZERO,
+			"the title screen is back as it was")
+		_expect(first.has_focus(), "the menu keeps its focus")
 
 
 # --- dev ---

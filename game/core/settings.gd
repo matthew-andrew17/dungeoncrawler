@@ -16,6 +16,7 @@ const DEFAULTS := {
 	"window_mode": "fullscreen", "vsync": true, "pixel_perfect": true, "screen_shake": 1.0, "hitstop": true,
 	"prompts": "auto", "dpad_legend": true, "text_size": 1.0, "resolution": "1280x720", "dev_tools": false,
 	"tips": true, "difficulty": 1.0, "aim_assist": "light", "telegraphs": true,
+	"cold_open": true,
 }
 ## Damage the contestants take, as a multiplier (Settings "difficulty"); labels in DIFFICULTY_LABELS.
 const DIFFICULTIES: Array[float] = [0.5, 0.7, 0.85, 1.0, 1.2, 1.4]

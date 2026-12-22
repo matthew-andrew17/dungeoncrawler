@@ -28,6 +28,14 @@ func test_every_show_has_its_own_boss_music() -> void:
 		seen[org.boss_music] = true
 
 
+func test_title_sting_outlasts_its_landing() -> void:
+	# The title track starts under the sting's last hit, so the file has to ring on past it.
+	var sting := load(SoundBank.sfx_path(&"title_sting")) as AudioStream
+	assert_true(sting.get_length() > SoundBank.TITLE_STING_LENGTH, "the sting rings over the title track's start")
+	var bed := load(SoundBank.sfx_path(&"cold_open")) as AudioStream
+	assert_true(absf(bed.get_length() - 7.0) < 0.05, "the cold open's sound is as long as the scene (ColdOpen.REVEAL)")
+
+
 func test_missing_music_is_reported() -> void:
 	assert_false(SoundBank.has_music(&""))
 	assert_false(SoundBank.has_music(&"no_such_track"))

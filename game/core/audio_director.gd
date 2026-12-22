@@ -58,17 +58,17 @@ func play_floor(set_track: StringName, boss_track: StringName = &"") -> void:
 
 ## Leaves any boss fight behind and crossfades to a track (SoundBank.music_path); the same track keeps
 ## playing where it is.
-func play_music(track: StringName) -> void:
+func play_music(track: StringName, fade: float = FADE_TIME) -> void:
 	_boss = false
 	_boss_phase2 = false
-	_switch_to(track)
+	_switch_to(track, fade)
 
 
 func current_track() -> StringName:
 	return _track
 
 
-func _switch_to(track: StringName) -> void:
+func _switch_to(track: StringName, fade: float = FADE_TIME) -> void:
 	if track == _track and _players[_active].playing:
 		return
 	if not SoundBank.has_music(track):
@@ -88,9 +88,9 @@ func _switch_to(track: StringName) -> void:
 	p.stream = sync
 	p.volume_db = SILENT_DB
 	p.play()
-	_fade(p, SoundBank.music_db(track), FADE_TIME)
+	_fade(p, SoundBank.music_db(track), fade)
 	if old.playing:
-		_fade_out(old, FADE_TIME)
+		_fade_out(old, fade)
 
 
 func stop_music(fade: float = FADE_TIME) -> void:
@@ -119,6 +119,12 @@ func sfx(cue: StringName, at: Variant = null) -> void:
 	if positional:
 		(player as AudioStreamPlayer2D).global_position = at
 	player.play()
+
+
+## Cuts a cue that's still sounding (a long one whose moment has passed).
+func stop_sfx(cue: StringName) -> void:
+	for p: Node in _voices.get(String(cue), []):
+		p.stop()
 
 
 ## A random take of the cue, never the one just heard.
@@ -190,7 +196,7 @@ func _voice(cue: StringName, voices: int, positional: bool) -> Node:
 			p = p2
 		else:
 			p = AudioStreamPlayer.new()
-		p.set("bus", &"SFX")
+		p.set("bus", SoundBank.CUES[cue].get("bus", &"SFX"))
 		add_child(p)
 		pool.append(p)
 		_voices[key] = pool
