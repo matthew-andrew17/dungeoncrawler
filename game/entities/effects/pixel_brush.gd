@@ -10,6 +10,14 @@ const ISO := 0.5
 const FLAME: Array[Color] = [Color(0.5, 0.07, 0.03), Color(0.93, 0.32, 0.07), Color(1.0, 0.68, 0.18), Color(1.0, 0.95, 0.75)]
 
 
+## Discs up to 16 px come from one baked sheet, a cell per size in half pixels: row by row they were
+## most of what a crowd's particles cost, and one sheet keeps a whole layer of them in a single draw call.
+const DISC_STEP := 0.5
+const DISC_COUNT := 32
+const DISC_CELL := 34
+static var _discs: Texture2D
+
+
 static func dot(ci: CanvasItem, p: Vector2, c: Color, size: int = 1) -> void:
 	ci.draw_rect(Rect2(p.floor(), Vector2(size, size)), c)
 
@@ -42,6 +50,16 @@ static func ring(ci: CanvasItem, center: Vector2, rx: float, c: Color, w: int = 
 static func disc(ci: CanvasItem, center: Vector2, rx: float, ry: float, c: Color) -> void:
 	if rx < 0.5 or ry < 0.5 or c.a <= 0.01:
 		return
+	var i := roundi(rx / DISC_STEP)
+	var j := roundi(ry / DISC_STEP)
+	if i <= DISC_COUNT and j <= DISC_COUNT:
+		warm_up()
+		var w := i * DISC_STEP
+		var h := ceilf(j * DISC_STEP)
+		var size := Vector2(ceilf(w) * 2.0, h * 2.0 + 1.0)
+		ci.draw_texture_rect_region(_discs, Rect2(Vector2(floorf(center.x - w), floorf(center.y) - h), size),
+			Rect2(Vector2(i - 1, j - 1) * DISC_CELL, size), c)
+		return
 	var cy := floorf(center.y)
 	var rows := int(ceilf(ry))
 	for y in range(-rows, rows + 1):
@@ -50,6 +68,28 @@ static func disc(ci: CanvasItem, center: Vector2, rx: float, ry: float, c: Color
 		if w < 0.5:
 			continue
 		ci.draw_rect(Rect2(Vector2(floorf(center.x - w), cy + y), Vector2(maxf(1.0, roundf(w * 2.0)), 1.0)), c)
+
+
+## Bakes the disc sheet if it isn't there yet: called as a floor loads, so the first puff of a fight doesn't stall.
+static func warm_up() -> void:
+	if _discs == null:
+		_discs = _bake_discs()
+
+
+static func _bake_discs() -> Texture2D:
+	var side := DISC_COUNT * DISC_CELL
+	var img := Image.create(side, side, false, Image.FORMAT_LA8)
+	for i in range(1, DISC_COUNT + 1):
+		for j in range(1, DISC_COUNT + 1):
+			var rx := i * DISC_STEP
+			var ry := j * DISC_STEP
+			var rows := ceili(ry)
+			for y in range(-rows, rows + 1):
+				var f := (float(y) + 0.5) / ry if y < 0 else (float(y) - 0.5) / ry
+				var w := rx * sqrt(maxf(0.0, 1.0 - f * f))
+				if w >= 0.5:
+					img.fill_rect(Rect2i((i - 1) * DISC_CELL + floori(rx - w), (j - 1) * DISC_CELL + rows + y, maxi(1, roundi(w * 2.0)), 1), Color.WHITE)
+	return ImageTexture.create_from_image(img)
 
 
 ## A round body (a rock, a fireball, a puff): dark outline, shaded lower right, lit upper left.

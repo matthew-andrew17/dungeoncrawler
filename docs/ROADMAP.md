@@ -1305,6 +1305,11 @@ Done. See the detailed plan above. Original scope:
     every main attack its own trail, hit mark and motion; every buff has an aura and every dodge a wake. Mobs' blows look like
     what they are (bites, claws, stings, planks, wet cement) and the throwers throw things (envelopes, parcels, plates, coals).
     Looks only: no timing, reach or damage changed. `test_attack_looks` guards it. Weapons are still code-drawn.
+  - ✅ 2026-12-22 **Attack performance check** (Matt: "assess performance hits"): in 40-mob fights the new attacks cost about 15%
+    more script time, up to about 30% on the worst sets (particles, pixel discs, `crescent` sweeps, fire redrawn every tick). Now
+    particles are typed objects, `PixelBrush.disc` draws from one baked sheet, mob blows and floor fire redraw at 30 Hz, and a line
+    of fire keeps fewer flames. Re-measured sets are back to the speed before the attack work. `--crowd=N` now spawns every mob of
+    the set. Measured without a graphics card: check on a real one with `--crowd=40 --perf=20 --god`.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.

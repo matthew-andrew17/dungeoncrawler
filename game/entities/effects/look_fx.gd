@@ -7,7 +7,10 @@ var kind: StringName = &""
 var color := Color.WHITE
 var life := 0.3
 var rng := RandomNumberGenerator.new()
+## Seconds between redraws (0: every frame). A crowd's blows are drawn on twos, like the sprites they belong to.
+var redraw_every := 0.0
 var _t := 0.0
+var _redraw_in := 0.0
 
 
 func _ready() -> void:
@@ -24,7 +27,11 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t >= life:
 		queue_free()
-	queue_redraw()
+		return
+	_redraw_in -= delta
+	if _redraw_in <= 0.0:
+		_redraw_in = maxf(0.0, _redraw_in + redraw_every)
+		queue_redraw()
 
 
 ## 0 as it starts, 1 as it goes.
@@ -78,6 +85,11 @@ func crescent(r: float, width: float, a0: float, a1: float, c: Color, alpha: flo
 	# A big one is drawn in bigger pixels: a third of the rectangles.
 	var cell := 3 if width > 20.0 else 2
 	var steps := maxi(3, int(absf(span) * r / (cell * 0.8)))
+	# This runs hundreds of times a frame in a big fight: colours that don't change along the sweep are worked out
+	# once, and the squares go straight to draw_rect.
+	var square := Vector2(cell, cell)
+	var light := c.lightened(0.35)
+	var dark := c.darkened(0.45)
 	for i in steps + 1:
 		var u := float(i) / steps
 		var thick := width * pow(u, 0.8) * (1.0 if u < 0.88 else lerpf(1.0, 0.35, (u - 0.88) / 0.12))
@@ -85,9 +97,9 @@ func crescent(r: float, width: float, a0: float, a1: float, c: Color, alpha: flo
 		var rows := maxi(1, int(thick / cell))
 		for j in rows + 1:
 			var f := float(j) / maxf(1.0, rows)
-			var tone := Color(edge, alpha * (0.35 + 0.65 * u)) if j == 0 else Color(c.lightened(0.35).lerp(c.darkened(0.45), f), alpha * (0.25 + 0.65 * u) * (1.0 - 0.45 * f))
-			var p := d * (r - j * cell)
-			px(at + Vector2(p.x, p.y * squash), tone, cell)
+			var tone := Color(edge, alpha * (0.35 + 0.65 * u)) if j == 0 else Color(light.lerp(dark, f), alpha * (0.25 + 0.65 * u) * (1.0 - 0.45 * f))
+			var out := r - j * cell
+			draw_rect(Rect2((at + Vector2(d.x * out, d.y * out * squash)).floor(), square), tone)
 
 
 ## A straight stroke that tapers to both ends.

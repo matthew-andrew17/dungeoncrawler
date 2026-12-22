@@ -53,7 +53,7 @@ extends Node2D
 ##   --rerun=N         air that season as rerun N (harder, pays more; default: automated runs 0, players their career's)
 ##   --premiere        show the season premiere splash even in an automated run (it's skipped for bots and screenshots)
 ##   --tips            show Orientation tips even in an automated run (they're off for bots and screenshots)
-##   --crowd=N         spawn N hunting grunts/spitters around player 1 (stress test; pair with --perf and --god)
+##   --crowd=N         spawn N of the set's mobs, hunting, around player 1 (stress test; pair with --perf and --god)
 ##   --perf=N          print FPS / frame time / node counts every second, quit after N seconds
 
 const MAX_PLAYERS := 4
@@ -106,6 +106,7 @@ func _ready() -> void:
 	TipTracker.include_bots = _options.has("tips") and _bots_requested() > 0
 	TipTracker.persist = not _is_automated()
 	GameFeel.reset()
+	PixelBrush.warm_up()
 	EventBus.skill_cast.connect(func(_p: Node, _id: StringName) -> void: _casts += 1)
 	if not _show_connected:
 		_show_connected = true
@@ -563,14 +564,14 @@ func _process(delta: float) -> void:
 		_tick_perf(delta)
 
 
-## --crowd=N: N of the set's grunts and spitters around player 1, hunting (a performance stress scene).
+## --crowd=N: N of the set's mobs (every kind but bosses and generators) around player 1, hunting (a performance stress scene).
 func _spawn_crowd(count: int) -> void:
 	_crowd_spawned = true
 	var pc := PlayerRegistry.get_players()[0] as Node2D
 	var defs: Array[EnemyDefinition] = []
-	for kind: StringName in [&"grunt", &"spitter"]:
+	for kind: StringName in biome.enemies:
 		var def: EnemyDefinition = biome.enemies.get(kind)
-		if def:
+		if def and def.behavior != &"boss" and def.behavior != &"generator":
 			defs.append(def)
 	if defs.is_empty():
 		return

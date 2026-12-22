@@ -37,6 +37,7 @@ static func _make(parent: Node, p_kind: StringName, p_shape: Shape, at: Vector2,
 	fx.color = own.lightened(0.15) if p_kind == &"ooze" else STRIKES.get(p_kind, Color.WHITE)
 	fx.dir = p_dir
 	fx.reach = p_reach
+	fx.redraw_every = 1.0 / 30.0
 	fx.life = 0.24 if p_shape == Shape.JAB else 0.32
 	fx.position = at
 	parent.add_child(fx)
