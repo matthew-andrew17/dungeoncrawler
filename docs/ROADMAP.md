@@ -1294,6 +1294,11 @@ Done. See the detailed plan above. Original scope:
     of a set attack alike and all 11 pack leaders have their own main attack (seven of them shared one cleave), most with a second one.
     Bats, cockroaches, spriggans and imps hit and run. Fixed: the Bureau's 13 mobs had lost their attack styles to stray lines in their
     data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Not playtested by Matt yet.
+  - ✅ 2026-12-22 **Player attack review** (Matt: "do the same for player/class/subclass attacks"): about 60 class and subclass skills
+    reworked so each main attack works its own way (the Duelist's thrust runs through a line, the Lorekeeper's book comes back, the
+    Pressure Point's jabs add up to a burst) and no class has the same skill twice. The promised-but-missing pieces are in: the
+    Riposte parries, the Sniper executes, ghouls rise from corpses. `test_player_attacks` and the `attacks` scenario guard it.
+    Not playtested by Matt yet; new attacks have no sounds of their own.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.

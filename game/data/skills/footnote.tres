@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"footnote"
 display_name = "Footnote"
-description = "A thrown paperback with the answer in the margin. A single hard hit that arrives with a citation. The injured are invited to check the sources."
+description = "A thrown paperback with the answer in the margin. A single hard hit, then see also: up to two more enemies nearby, each a little less convinced. The injured are invited to check the sources."
 tags = PackedStringArray("ranged", "thrown", "blunt")
 delivery = &"projectile"
 category = &"ranged"
@@ -16,7 +16,7 @@ mana_cost = 5.0
 cooldown = 2.5
 noise = 40.0
 damage = 28.0
-params = {"speed": 320.0, "range": 190.0, "radius": 5.0, "interval": 0.3, "count": 1, "knockback": 90.0}
+params = {"speed": 320.0, "range": 190.0, "radius": 5.0, "interval": 0.3, "count": 1, "knockback": 90.0, "chain": 2}
 breakpoints = {3: {"count": 2, "spread": 0.2}}
 breakpoint_text = {3: "two copies are thrown."}
 color = Color(0.9, 0.8, 0.5, 1)

@@ -1,0 +1,82 @@
+class_name HitRiders
+extends RefCounted
+## What makes one contestant attack behave unlike another (player attack review 2026-12-22): extras a skill's
+## params, or one combo step, can put on a hit. This is the pure half: which params are riders, how they change
+## the damage, and what they are worth on paper (BalanceSim). What happens once a hit has landed is HitEffects.
+##
+## Damage riders (each adds its share of the hit, under a condition):
+##   wounded       at most this much more, the closer the attacker is to death (Reaving Swing)
+##   crowd_bonus   per enemy around the attacker beyond the first, CROWD_MAX at most (Crowd Pleaser)
+##   far_bonus     at most this much more, the further away the target stands (Long Draw)
+##   held_bonus    against anything slowed, rooted or stunned (Barbed Shot)
+##   execute       against anything under EXECUTE_BELOW of its health (Headshot)
+##   flank         from behind (Shiv, Shadow Step)
+## Landing riders (HitEffects):
+##   steal         gold per hit, PICKS_MAX times per enemy        mana_per_hit   mana back per enemy hit
+##   heal_per_hit  share of max health back per enemy hit         wall_slam      share, if the shove ends at a wall
+##   carom         share, to everyone the shoved body runs into   pressure       points; PRESSURE_FULL of them burst
+##   pop           bursts whatever pressure is there, per point   mark           seconds your animals favour it
+##   kindle        share, as a burst, if the target is already burning
+
+const DAMAGE: Array[String] = ["wounded", "crowd_bonus", "far_bonus", "held_bonus", "execute", "flank"]
+const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle"]
+const CROWD_RADIUS := 46.0
+const CROWD_MAX := 4
+const FAR_FROM := 60.0
+const FAR_FULL := 240.0
+const EXECUTE_BELOW := 0.35
+## Dot of the enemy's facing with the line of the blow: above this, it landed on its back.
+const BEHIND_DOT := 0.3
+const PRESSURE_FULL := 5
+## A full set of pressure points bursts for this many times the hit that filled it.
+const PRESSURE_BURST := 1.5
+const PICKS_MAX := 3
+
+
+static func from_params(p: Dictionary) -> Dictionary:
+	var out := {}
+	for key in DAMAGE + LANDING:
+		if float(p.get(key, 0.0)) > 0.0:
+			out[key] = float(p[key])
+	return out
+
+
+## Damage multiplier for a hit. `at`: hurt (share of health the attacker is missing), crowd (enemies around them),
+## distance, held, target_health (share left), behind.
+static func multiplier(riders: Dictionary, at: Dictionary) -> float:
+	var m := 1.0
+	m += float(riders.get("wounded", 0.0)) * clampf(float(at.get("hurt", 0.0)), 0.0, 1.0)
+	m += float(riders.get("crowd_bonus", 0.0)) * clampi(int(at.get("crowd", 1)) - 1, 0, CROWD_MAX)
+	m += float(riders.get("far_bonus", 0.0)) * clampf((float(at.get("distance", 0.0)) - FAR_FROM) / (FAR_FULL - FAR_FROM), 0.0, 1.0)
+	if bool(at.get("held", false)):
+		m += float(riders.get("held_bonus", 0.0))
+	if float(at.get("target_health", 1.0)) <= EXECUTE_BELOW:
+		m += float(riders.get("execute", 0.0))
+	if bool(at.get("behind", false)):
+		m += float(riders.get("flank", 0.0))
+	return m
+
+
+static func is_behind(blow: Vector2, target_facing: Vector2) -> bool:
+	return blow.normalized().dot(target_facing.normalized()) > BEHIND_DOT
+
+
+## How far a shove carries someone (Actor's knockback wears off at `friction`).
+static func shove_distance(knockback: float, friction: float) -> float:
+	return knockback * knockback / (2.0 * friction)
+
+
+## Every hit one cast lands on a target that stays put, in shares of the skill's damage: echoes, repeat pulses,
+## several swings, a pool left behind. Conditional riders count for nothing here.
+static func hits_share(p: Dictionary) -> float:
+	var share := 0.0
+	for pulse: Dictionary in p.get("pulses", []):
+		share += float(pulse.get("share", 1.0))
+	if share <= 0.0:
+		share = 1.0
+	share *= float(p.get("swing_share", 1.0)) * float(p.get("swings", 1.0))
+	if p.has("echo"):
+		share += float((p.echo as Dictionary).get("share", 0.0))
+	if bool(p.get("returns", false)):
+		share *= 2.0
+	return share

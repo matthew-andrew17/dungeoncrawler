@@ -14,9 +14,12 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 		wearer.first_hit_spent = true  # kneepads: the first hit of the floor does nothing
 		return null
 	var armor := hurtbox.stats.get_value(StatBlock.ARMOR) if hurtbox.stats else 0.0
+	# A Riposte turns the blow aside, and answers it.
+	if wearer != null and wearer.try_parry(spec):
+		return null
 	var ambush: bool = target.has_method("is_aware") and not target.is_aware()
 	if attacker != null or wearer != null:
-		spec = _with_powers(spec, attacker, wearer, ambush, creature_type_of(target))
+		spec = _with_powers(spec, attacker, wearer, ambush, creature_type_of(target), target)
 	var result := Damage.resolve(spec, armor, Rng.stream(&"combat").randf(), ambush, creature_type_of(target),
 		resistance_of(hurtbox.stats, spec.damage_type))
 	# EnemyBase.is_aware() is false for AMBUSH_GRACE after the "!", so the waking blow and the
@@ -40,6 +43,8 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 		EventBus.entity_died.emit(target, source)
 	elif not spec.status.is_empty() and target.has_method("apply_status"):
 		target.apply_status(spec.status, source)
+	if attacker != null and not spec.riders.is_empty() and target is Node2D:
+		HitEffects.landed(attacker, target as Node2D, spec, result.knockback)
 	GameFeel.hitstop(spec.hitstop * (1.5 if result.is_crit else 1.0))
 	GameFeel.shake(spec.shake)
 	return result
@@ -48,9 +53,11 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 ## A copy of the spec with Celebrity unique powers applied (screech, ladle, tenure, scrutiny, grave dust),
 ## or the spec itself when nobody involved wears one.
 static func _with_powers(spec: DamageSpec, attacker: PlayerCharacter, wearer: PlayerCharacter, ambush: bool,
-		target_type: StringName) -> DamageSpec:
+		target_type: StringName, foe: Node = null) -> DamageSpec:
 	var mult := 1.0
 	var status := {}
+	if attacker != null and not spec.riders.is_empty() and foe is EnemyBase:
+		mult *= HitRiders.multiplier(spec.riders, HitEffects.situation(attacker, foe))
 	if attacker != null:
 		var powers := attacker.build.powers()
 		if not powers.is_empty():
@@ -59,6 +66,7 @@ static func _with_powers(spec: DamageSpec, attacker: PlayerCharacter, wearer: Pl
 			attacker.power_hits += 1
 			status = ItemPowers.hit_status(powers, attacker.power_hits)
 	if wearer != null:
+		mult *= wearer.guard_multiplier()
 		mult *= ItemPowers.taken_multiplier(wearer.build.powers(), creature_type_of(spec.source if is_instance_valid(spec.source) else null))
 	if is_equal_approx(mult, 1.0) and status.is_empty():
 		return spec
@@ -78,6 +86,26 @@ static func creature_type_of(target: Node) -> StringName:
 static func resistance_of(stats: StatBlock, damage_type: StringName) -> float:
 	var stat := Damage.resist_stat(damage_type)
 	return stats.get_value(stat) if stats and stat != &"" else 0.0
+
+
+## A follow-up blow with no hitbox of its own (HitEffects: a slam into a wall, burst pressure points): the same
+## armour, crit and type rules as any other hit, without the shove or the riders.
+static func apply_direct(target: Actor, spec: DamageSpec) -> DamageResult:
+	if target.health == null or not target.health.is_alive() or target.health.is_invulnerable():
+		return null
+	var result := Damage.resolve(spec, target.stats.get_value(StatBlock.ARMOR), Rng.stream(&"combat").randf(), false,
+		creature_type_of(target), resistance_of(target.stats, spec.damage_type))
+	result.position = target.global_position
+	if not target.health.apply_damage(result):
+		return null
+	var source: Node = spec.source if is_instance_valid(spec.source) else null
+	EventBus.damage_dealt.emit(target, result, source)
+	if result.killed:
+		var attacker := source as PlayerCharacter
+		if attacker != null and target is EnemyBase:
+			attacker.on_kill()
+		EventBus.entity_died.emit(target, source)
+	return result
 
 
 ## Damage over time (burning): ignores armor, crits, grace and knockback. Returns null if ignored.

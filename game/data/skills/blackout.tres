@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"blackout"
 display_name = "Blackout"
-description = "Cut the power to a patch of floor. Monsters inside lose the thread of what they were doing and shuffle at 60% speed for five seconds, taking a little damage from the dark. Nobody sues the dark."
+description = "Cut the power to a patch of floor. Monsters inside lose track of you and shuffle about 30% slower for five seconds, taking a little damage from the dark. Bosses brought a torch. Nobody sues the dark."
 tags = PackedStringArray("spell", "sound", "zone")
 delivery = &"zone"
 category = &"magic"
@@ -16,7 +16,7 @@ mana_cost = 22.0
 cooldown = 11.0
 noise = 60.0
 damage = 6.0
-params = {"radius": 52.0, "duration": 5.0, "tick": 0.5, "max_range": 150.0, "slow": 0.6, "slow_time": 1.0}
+params = {"radius": 52.0, "duration": 5.0, "tick": 0.5, "max_range": 150.0, "slow": 0.3, "slow_time": 1.0, "blind_time": 0.8, "look": "dark"}
 breakpoints = {3: {"radius": 64.0, "duration": 7.0}}
 breakpoint_text = {3: "a wider, longer blackout."}
 color = Color(0.35, 0.2, 0.7, 1)

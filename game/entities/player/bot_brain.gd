@@ -203,13 +203,15 @@ func _worth_casting(player: PlayerCharacter, def: SkillDefinition, enemy: EnemyB
 		&"buff":
 			if float(p.get("heal", 0.0)) > 0.0:
 				return player.health.current < player.health.max_health * 0.6
-			return distance <= 90.0
+			return distance <= (200.0 if p.has("imbue") else 90.0)
 		&"nova":
 			return distance <= float(p.radius) * 0.8
 		&"strike":
 			return distance <= float(p.reach) + float(p.radius) * 0.8
 		&"dash":
 			return distance <= float(p.distance) and distance > 30.0 and _has_clear_shot(player, enemy.global_position)
+		&"fissure":
+			return distance <= float(p.length) * 0.85 and _has_clear_shot(player, enemy.global_position)
 		&"projectile":
 			return distance <= float(p.range) * 0.8 and _has_clear_shot(player, enemy.global_position)
 		&"lob":

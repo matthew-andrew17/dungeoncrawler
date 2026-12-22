@@ -122,5 +122,21 @@ func _draw() -> void:
 		FastDraw.ring(self, Vector2.ZERO, radius * (0.55 + 0.45 * k), Color(color, 0.9 * (1.0 - k)), 4.0 * (1.0 - k) + 1.0)
 		FastDraw.ring(self, Vector2.ZERO, radius * (0.8 + 0.2 * k), Color(1, 1, 1, 1.0 - k), 2.0)
 		return
-	FastDraw.disc(self, Vector2.ZERO, radius * (0.6 + 0.4 * k), Color(color, 0.55 * (1.0 - k)))
-	FastDraw.ring(self, Vector2.ZERO, radius * (0.8 + 0.2 * k), Color(1, 1, 1, 1.0 - k), 2.0)
+	if _spec and _spec.knockback < 0.0:
+		_draw_implosion(k)
+		return
+	PixelBrush.disc(self, Vector2.ZERO, radius * (0.6 + 0.4 * k), radius * (0.6 + 0.4 * k) * PixelBrush.ISO, Color(color, 0.35 * (1.0 - k)))
+	PixelBrush.ring(self, Vector2.ZERO, radius * (0.55 + 0.45 * k), Color(color, 0.9 * (1.0 - k)), 2)
+	PixelBrush.ring(self, Vector2.ZERO, radius * (0.8 + 0.2 * k), Color(1, 1, 1, 0.8 * (1.0 - k)))
+
+
+## A blast that pulls (Arcane Orb): the ring closes in and streaks run to the middle with it.
+func _draw_implosion(k: float) -> void:
+	var edge := radius * (1.0 - 0.75 * k)
+	PixelBrush.disc(self, Vector2.ZERO, edge, edge * PixelBrush.ISO, Color(color.darkened(0.5), 0.45 * (1.0 - k)))
+	PixelBrush.ring(self, Vector2.ZERO, radius, Color(color, 0.35 * (1.0 - k)))
+	PixelBrush.ring(self, Vector2.ZERO, edge, Color(color.lightened(0.3), 1.0 - k), 2)
+	for i in 12:
+		var out := Vector2.from_angle(TAU * i / 12.0) * Vector2(1.0, PixelBrush.ISO)
+		var head := out * edge
+		draw_line(head, head + out * radius * 0.28 * (1.0 - k), Color(color.lightened(0.5), 0.8 * (1.0 - k)), 1.0)

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"march"
 display_name = "March"
-description = "A short quick-march that shoulders through the front row. Keep the beat; ignore the casualties."
+description = "A short quick-march that shoulders through the front row and has everyone in earshot moving 12% faster for two seconds. Keep the beat; ignore the casualties."
 tags = PackedStringArray("movement", "blunt")
 delivery = &"dodge"
 category = &"movement"
@@ -14,7 +14,7 @@ scaling = &"charisma"
 cooldown = 0.9
 noise = 60.0
 damage = 5.0
-params = {"speed": 300.0, "duration": 0.3, "iframes": 0.2, "radius": 12.0, "knockback": 180.0}
+params = {"speed": 300.0, "duration": 0.3, "iframes": 0.2, "radius": 12.0, "knockback": 180.0, "rally": {"modifiers": ["move_speed +12%"], "duration": 2.0, "radius": 140.0}}
 breakpoints = {3: {"knockback": 240.0}, 5: {"cooldown_scale": 0.75}}
 breakpoint_text = {3: "shoves harder.", 5: "ready again sooner."}
 color = Color(1.0, 0.45, 0.25, 1)

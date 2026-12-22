@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"flying_kick"
 display_name = "Flying Kick"
-description = "A short, committed leap, feet first. Invulnerable in flight and loudly confident on landing."
+description = "A committed leap, feet first, that ends in the first thing you hit. It leaves; you don't. Whoever it flies into on the way is hurt as well. Invulnerable in flight and loudly confident on landing."
 tags = PackedStringArray("melee", "unarmed", "movement")
 delivery = &"dash"
 scaling = &"might"
@@ -16,7 +16,7 @@ mana_cost = 10.0
 cooldown = 6.0
 noise = 110.0
 damage = 24.0
-params = {"distance": 115.0, "radius": 15.0, "speed": 420.0, "knockback": 230.0}
+params = {"distance": 115.0, "radius": 15.0, "speed": 420.0, "knockback": 340.0, "stop_on_hit": true, "carom": 0.6}
 breakpoints = {3: {"end_blast": 34.0}}
 breakpoint_text = {3: "lands with a shockwave."}
 color = Color(1.0, 0.824, 0.498, 1)

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"nimble_step"
 display_name = "Nimble Step"
-description = "A quick, untouchable lunge that hits whatever is in the way. The Duelist insists it is footwork. The injured insist it is rude."
+description = "A quick, untouchable lunge that hits whatever is in the way. Each one you pass through takes 1.5 seconds off the next lunge. The Duelist insists it is footwork. The injured insist it is rude."
 tags = PackedStringArray("melee", "movement")
 delivery = &"dash"
 category = &"combat"
@@ -16,7 +16,7 @@ mana_cost = 8.0
 cooldown = 5.0
 noise = 80.0
 damage = 16.0
-params = {"distance": 100.0, "radius": 12.0, "speed": 520.0, "knockback": 100.0}
+params = {"distance": 100.0, "radius": 12.0, "speed": 520.0, "knockback": 100.0, "refund": 1.5}
 breakpoints = {3: {"radius": 18.0}}
 breakpoint_text = {3: "a wider path."}
 color = Color(0.7, 0.9, 1.0, 1)

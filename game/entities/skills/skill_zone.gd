@@ -21,6 +21,10 @@ var spec: DamageSpec
 var color: Color = Color(1, 0.4, 0.05)
 ## Slippery, not harmful: whoever stands in it gets the spec's status and no damage (a wet floor, wet cement).
 var status_only := false
+## How it's drawn: a pool or a fire by default, else &"spikes" (Caltrops), &"mosh" (Mosh Pit) or &"dark" (Blackout).
+var look: StringName = &""
+## Whatever it bites loses track of everyone for this long (Blackout).
+var blind_time := 0.0
 var _t: float = 0.0
 var _tick_t: float = 0.0
 var _hitbox: Hitbox
@@ -71,6 +75,8 @@ func _ready() -> void:
 	add_child(_hitbox)
 	_hitbox.setup(faction, radius)
 	_hitbox.position = Vector2(0, -4)
+	if blind_time > 0.0:
+		_hitbox.hit_landed.connect(_on_bite)
 	# One Area2D with a circle per offset: a target inside two circles is still bitten once per tick.
 	(_hitbox.get_child(0) as CollisionShape2D).position = offsets[0]
 	for i in range(1, offsets.size()):
@@ -235,6 +241,12 @@ func _apply_status() -> void:
 			hurtbox.get_parent().apply_status(spec.status, spec.source if is_instance_valid(spec.source) else null)
 
 
+func _on_bite(target: Hurtbox, _result: DamageResult) -> void:
+	var foe := target.get_parent() as EnemyBase
+	if foe:
+		foe.lose_track(blind_time)
+
+
 ## Ground ellipses are squashed to the isometric floor.
 const SQUASH := 0.6
 
@@ -243,7 +255,50 @@ func _draw() -> void:
 	if fiery:
 		_draw_scorch()
 		return
+	if look != &"":
+		_draw_look()
+		return
 	_draw_pool()
+
+
+## The patches that aren't a liquid: a scatter of spikes, a pit of elbows, a hole in the light.
+func _draw_look() -> void:
+	var fade := clampf(_t / 0.15, 0.0, 1.0) * clampf((duration - _t) / 0.6, 0.0, 1.0)
+	var squash := Vector2(1.0, SQUASH)
+	for o in offsets:
+		match look:
+			&"spikes":
+				draw_set_transform(o, 0.0, squash)
+				FastDraw.ring(self, Vector2.ZERO, radius, Color(color, 0.3 * fade), 1.0)
+				draw_set_transform(Vector2.ZERO)
+				var count := clampi(int(radius * 0.7), 10, 30)
+				for k in count:
+					# Sunflower spacing: even, but not a grid.
+					var at := o + Vector2.from_angle(k * 2.4) * radius * 0.93 * sqrt((k + 0.5) / count) * squash
+					draw_line(at + Vector2(-2.5, 1), at + Vector2(2.5, 1), Color(0.12, 0.13, 0.15, 0.7 * fade), 1.0)
+					draw_line(at + Vector2(-2, 0.5), at + Vector2(1, -1.5), Color(0.6, 0.65, 0.7, fade), 1.0)
+					draw_line(at + Vector2(2, 0.5), at + Vector2(-0.5, -3.5), Color(0.88, 0.92, 0.95, fade), 1.0)
+			&"mosh":
+				draw_set_transform(o, 0.0, squash)
+				FastDraw.disc(self, Vector2.ZERO, radius, Color(color, 0.14 * fade))
+				FastDraw.ring(self, Vector2.ZERO, radius, Color(color, 0.8 * fade), 1.5)
+				# Rings closing in on the middle, and streaks going round with the crowd.
+				for k in 3:
+					var in_t := fmod(_t * 0.9 + k / 3.0, 1.0)
+					FastDraw.ring(self, Vector2.ZERO, radius * (1.0 - in_t), Color(color.lightened(0.3), 0.6 * in_t * fade), 1.5)
+				for k in 10:
+					var a := _t * 5.0 + TAU * k / 10.0
+					var r := radius * (0.45 + 0.4 * float((k * 7) % 5) / 4.0)
+					draw_line(Vector2.from_angle(a) * r, Vector2.from_angle(a - 0.35) * r, Color(1, 1, 1, 0.5 * fade), 1.5)
+				draw_set_transform(Vector2.ZERO)
+			&"dark":
+				draw_set_transform(o, 0.0, squash)
+				for k in 4:
+					FastDraw.disc(self, Vector2.ZERO, radius * (1.0 - 0.13 * k), Color(0.02, 0.0, 0.06, 0.38 * fade))
+				# The lights try to come back on at the edge.
+				var flicker := 0.35 + 0.35 * absf(sin(_t * 17.0) * sin(_t * 5.3))
+				FastDraw.ring(self, Vector2.ZERO, radius, Color(color.lightened(0.2), flicker * fade), 1.0)
+				draw_set_transform(Vector2.ZERO)
 
 
 ## The charred patch under the fire: a ragged dark ellipse that stays a moment after the flames.

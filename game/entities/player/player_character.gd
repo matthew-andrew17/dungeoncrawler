@@ -214,6 +214,21 @@ var _finisher_guard: float = 0.0
 var finisher_kills: int = 0
 var _hype_tier: int = 0
 var _buffs: Dictionary = {}
+## Riposte: seconds left in which a blow is turned aside, and whether one was.
+var _parry_left := 0.0
+var _countered := false
+## Untouchable for this step of a combo (Flip Kick's flip).
+var _evading := false
+## A drumbeat rallies the party once per swing, however many it hits.
+var _rallied := false
+## Skills whose second use is free for a moment (Roll Through): id -> seconds left.
+var _recast: Dictionary = {}
+var _dash_free := false
+## Enemies being carried along by a charge (Dramatic Entrance). Untyped: they can die on the way.
+var _carried: Array = []
+## The next swing out of the shadows (Shade Step) hits this much harder, for this long.
+var _opening := 0.0
+var _opening_left := 0.0
 var _deny_timer: float = 0.0
 
 
@@ -251,6 +266,7 @@ func _ready() -> void:
 	add_child(melee_hitbox)
 	melee_hitbox.setup(Faction.PLAYER, 15.0)
 	melee_hitbox.origin_node = self
+	melee_hitbox.hit_landed.connect(_on_melee_hit)
 	add_child(OcclusionSilhouette.new().setup(self, color, 26.0, 6.0))
 	_sprite = ActorSprite.create(SPRITE_SHEET)
 	add_child(_sprite)
@@ -340,6 +356,8 @@ func has_charge_out(skill_id: StringName) -> bool:
 
 
 func can_cast(def: SkillDefinition) -> bool:
+	if def != null and _recast.has(def.id):
+		return true
 	return def != null and cooldown_left(def.id) <= 0.0 and mana.can_spend(def.mana_cost)
 
 
@@ -835,6 +853,12 @@ func _tick_timers(delta: float) -> void:
 	_pose_time = maxf(0.0, _pose_time - delta)
 	_smear_left = maxf(0.0, _smear_left - delta)
 	_deny_timer = maxf(0.0, _deny_timer - delta)
+	_parry_left = maxf(0.0, _parry_left - delta)
+	_opening_left = maxf(0.0, _opening_left - delta)
+	for id: StringName in _recast.keys():
+		_recast[id] = float(_recast[id]) - delta
+		if float(_recast[id]) <= 0.0:
+			_recast.erase(id)
 	_finisher_lock = maxf(0.0, _finisher_lock - delta)
 	_finisher_guard = maxf(0.0, _finisher_guard - delta)
 	for id: StringName in cooldowns.keys():
@@ -899,6 +923,7 @@ func _try_basic_attack() -> bool:
 				var shot := p.duplicate()
 				var spec := SkillCaster.make_spec(self, def, p, float(p.damage))
 				SkillCaster.apply_ammo(self, def, shot, spec)
+				_imbue(shot, spec)
 				SkillCaster.fire_projectiles(self, def, shot, spec, facing)
 				EventBus.basic_attack_used.emit(self, &"bow")
 				_loosed = LOOSE_TIME
@@ -1022,6 +1047,21 @@ func _process_draw() -> Vector2:
 	return input.move * _free_speed(DRAW_MOVE_FACTOR)
 
 
+## Toxic Quiver: while it lasts, every arrow you loose carries its poison (on top of any special ammo).
+func _imbue(shot: Dictionary, spec: DamageSpec) -> void:
+	for id: StringName in _buffs:
+		var extra: Dictionary = (_buffs[id] as Dictionary).get("imbue", {})
+		if extra.is_empty():
+			continue
+		var status := spec.status.duplicate()
+		for key: String in extra:
+			status[key] = maxf(float(status.get(key, 0.0)), float(extra[key]))
+		spec.status = status
+		shot["color"] = _buffs[id].color
+		if str(shot.get("trail", "")) == "":
+			shot["trail"] = "glue"
+
+
 func _loose_arrow() -> void:
 	var def := basic_def()
 	var p := basic_params()
@@ -1037,6 +1077,7 @@ func _loose_arrow() -> void:
 		shot.pierce = int(p.charged_pierce)
 	var spec := SkillCaster.make_spec(self, def, p, float(p.damage) * lerpf(1.0, float(p.get("charge_damage", 1.0)), t))
 	SkillCaster.apply_ammo(self, def, shot, spec)
+	_imbue(shot, spec)
 	SkillCaster.fire_projectiles(self, def, shot, spec, facing)
 	EventBus.basic_attack_used.emit(self, &"bow")
 	_shot_timer = float(p.interval) / _attack_speed_stat()
@@ -1052,6 +1093,10 @@ func _start_attack(def: SkillDefinition, p: Dictionary, steps: Array, index: int
 	_combo_index = index
 	_attack_chains = chains
 	_attack_speed = _attack_speed_stat() if chains else 1.0
+	_rallied = false
+	if index == 0:
+		_countered = false
+		_parry_left = float(p.get("parry", 0.0))
 	_phase = Phase.WINDUP
 	_phase_time = 0.0
 	_attack_buffer = 0.0
@@ -1075,13 +1120,17 @@ func _process_attack(delta: float) -> Vector2:
 		Phase.ACTIVE:
 			if _phase_time >= float(step.active):
 				melee_hitbox.deactivate()
+				_stop_evading()
 				# Noise after the swing lands, so an ambush hits before the pack hears it.
 				var noise := _attack_def.noise if _attack_def.noise > 0.0 else MELEE_NOISE
 				EventBus.noise_emitted.emit(global_position, noise, self)
 				_phase = Phase.RECOVERY
 				_phase_time = 0.0
 			else:
-				return _swing_dir * float(step.get("lunge", 0.0))
+				if _attack_params.has("mobile"):
+					return input.move * _speed() * float(_attack_params.mobile)
+				# A drunk's punch goes one way while the drunk goes another (sway).
+				return _swing_dir.rotated(float(step.get("sway", 0.0))) * float(step.get("lunge", 0.0))
 		Phase.RECOVERY:
 			if _try_dodge():
 				return Vector2.ZERO
@@ -1093,6 +1142,10 @@ func _process_attack(delta: float) -> Vector2:
 				if wants_next and _combo_index < _combo.size() - 1 and _phase_time >= float(step.recovery) * CHAIN_FROM_RECOVERY:
 					_start_attack(_attack_def, _attack_params, _combo, _combo_index + 1, true)
 					return Vector2.ZERO
+			elif _combo_index < _combo.size() - 1 and _phase_time >= float(step.recovery):
+				# A strike skill with several swings (Flurry) goes through them on its own.
+				_start_attack(_attack_def, _attack_params, _combo, _combo_index + 1, false)
+				return Vector2.ZERO
 			if _phase_time >= float(step.recovery):
 				_combo_window = COMBO_WINDOW if _attack_chains else 0.0
 				_set_state(State.IDLE)
@@ -1104,10 +1157,105 @@ func _activate_melee(step: Dictionary) -> void:
 	var p := _attack_params.duplicate()
 	p.merge(step, true)
 	var spec := SkillCaster.make_spec(self, _attack_def, p, float(step.damage))
-	melee_hitbox.position = _swing_dir * float(step.reach) + Vector2(0, -6)
-	melee_hitbox.set_radius(float(step.radius))
+	if _countered:
+		spec.amount *= float(p.get("counter", 1.0))
+	if _opening_left > 0.0:
+		spec.amount *= 1.0 + _opening
+		_opening_left = 0.0
+	if bool(step.get("evade", false)):
+		_evading = true
+		health.invulnerable = true
+	if p.has("lane"):
+		# A thrust: everything along the blade, nothing beside it.
+		var length := float(p.reach) + float(p.radius)
+		melee_hitbox.position = _swing_dir * length * 0.5 + Vector2(0, -6)
+		melee_hitbox.set_lane(_swing_dir, length, float(p.lane))
+	else:
+		melee_hitbox.position = _swing_dir * float(step.reach) + Vector2(0, -6)
+		melee_hitbox.set_radius(float(step.radius))
 	melee_hitbox.activate(spec)
+	if p.has("echo"):
+		_echo(p.echo, spec, global_position + _swing_dir * float(step.reach))
 	EventBus.basic_attack_used.emit(self, &"swing")
+
+
+## Power Chord: the sound gets there a little after the lute does.
+func _echo(echo: Dictionary, spec: DamageSpec, at: Vector2) -> void:
+	var late := spec.share(float(echo.share))
+	late.knockback = float(echo.get("knockback", 40.0))
+	late.status = {}
+	var tint := _attack_def.color
+	SkillBeat.after(self, float(echo.delay), func() -> void:
+		var ring := FlameNova.new().setup(Faction.PLAYER, at, float(echo.radius), late, tint)
+		ring.look = &"sound"
+		world.add_child(ring))
+
+
+func _stop_evading() -> void:
+	if _evading:
+		_evading = false
+		health.invulnerable = false
+
+
+## Whatever a swing, a charge or a kick does the moment it connects.
+func _on_melee_hit(target: Hurtbox, _result: DamageResult) -> void:
+	var foe := target.get_parent() as EnemyBase
+	if foe == null:
+		return
+	if state == State.ATTACK and _attack_params.has("rally") and not _rallied:
+		_rallied = true
+		rally(_attack_def, _attack_params.rally)
+	if state != State.DASH:
+		return
+	if _dash_params.has("refund"):
+		# Nimble Step: every body on the way is time off the next one.
+		cooldowns[_dash_def.id] = maxf(0.0, cooldown_left(_dash_def.id) - float(_dash_params.refund))
+	if bool(_dash_params.get("carry", false)) and foe.is_alive() and foe.definition.behavior != &"boss":
+		_carried.append(foe)
+	if bool(_dash_params.get("stop_on_hit", false)):
+		_end_dash.call_deferred()
+
+
+## A short boost for everyone in earshot, on top of whatever else they have (Battle Drum, March).
+func rally(def: SkillDefinition, boost: Dictionary) -> void:
+	var p := {"duration": boost.duration, "modifiers": boost.modifiers, "quiet": true}
+	for other in PlayerRegistry.get_alive_players():
+		var mate := other as PlayerCharacter
+		if mate and (mate == self or mate.global_position.distance_to(global_position) <= float(boost.radius)):
+			mate.apply_buff(def, p)
+
+
+## Riposte: a blow that lands during the stance does nothing, and the thrust goes back at whoever threw it.
+func try_parry(blow: DamageSpec) -> bool:
+	if _parry_left <= 0.0 or state != State.ATTACK or not is_alive():
+		return false
+	if not _countered:
+		_countered = true
+		_parry_left = maxf(_parry_left, 0.25)
+		var from := blow.source as Node2D if is_instance_valid(blow.source) else null
+		if from and from.global_position.distance_to(global_position) > 1.0:
+			facing = (from.global_position - global_position).normalized()
+			_swing_dir = facing
+		if _phase == Phase.WINDUP:
+			_phase_time = float(_combo[_combo_index].windup)
+		GameFeel.hitstop(0.06)
+		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -28), "PARRY", _attack_def.color, 9, 0.6))
+	return true
+
+
+## Damage taken while throwing slow, planted punches (Iron Fist).
+func guard_multiplier() -> float:
+	return 1.0 - float(_attack_params.get("guard", 0.0)) if state == State.ATTACK else 1.0
+
+
+## Planted (Iron Fist mid-swing, Stone Stance): nothing shoves you.
+func apply_knockback(impulse: Vector2) -> void:
+	if state == State.ATTACK and _attack_params.has("guard"):
+		return
+	for id: StringName in _buffs:
+		if bool((_buffs[id] as Dictionary).get("steady", false)):
+			return
+	super(impulse)
 
 
 # --- Skills -----------------------------------------------------------------------------------------
@@ -1157,6 +1305,7 @@ func _try_skill(slot: int) -> bool:
 		_set_state(State.AIM)
 		return true
 	var p := def.params_at(build.rank(def.id))
+	_dash_free = _recast.has(def.id)
 	_pay(def)
 	match def.delivery:
 		&"strike":
@@ -1166,7 +1315,14 @@ func _try_skill(slot: int) -> bool:
 				radius = maxf(radius, weapon_stroke())
 			var step := {"damage": float(p.damage), "windup": p.windup, "active": p.active, "recovery": p.recovery,
 				"reach": p.reach, "radius": radius, "lunge": float(p.get("lunge", 0.0))}
-			_start_attack(def, p, [step], 0, false)
+			if p.has("lane"):
+				step["lane"] = p.lane
+			var steps: Array = []
+			for i in int(p.get("swings", 1)):
+				var one := step.duplicate()
+				one.damage = float(p.damage) * float(p.get("swing_share", 1.0))
+				steps.append(one)
+			_start_attack(def, p, steps, 0, false)
 		&"dash":
 			_start_dash(def, p)
 		_:
@@ -1187,6 +1343,10 @@ func _start_pose(def: SkillDefinition) -> void:
 
 
 func _pay(def: SkillDefinition) -> void:
+	if _recast.has(def.id):
+		_recast.erase(def.id)
+		EventBus.skill_cast.emit(self, def.id)
+		return
 	mana.spend(def.mana_cost)
 	if def.cooldown > 0.0:
 		cooldowns[def.id] = cooldown_total(def)
@@ -1239,19 +1399,69 @@ func _start_dash(def: SkillDefinition, p: Dictionary) -> void:
 	_dash_def = def
 	_dash_params = p
 	_dash_dir = input.move.normalized() if input.move.length() > 0.1 else facing
+	_carried.clear()
+	if bool(p.get("behind", false)) and _step_behind(def, p):
+		return
 	facing = _dash_dir
 	_dash_spec = SkillCaster.make_spec(self, def, p, float(p.damage))
 	health.invulnerable = true
 	melee_hitbox.position = Vector2(0, -6)
 	melee_hitbox.set_radius(float(p.radius))
-	melee_hitbox.activate(_dash_spec)
+	if not bool(p.get("leap", false)):
+		melee_hitbox.activate(_dash_spec)
 	_set_state(State.DASH)
 	if world:
 		world.add_child(Puff.new().setup(global_position, def.color))
 
 
+## Shadow Step: out of the floor behind the nearest enemy you're facing, knife first. False if there's nobody
+## there, or no room behind them (then it's a plain slide).
+func _step_behind(def: SkillDefinition, p: Dictionary) -> bool:
+	var best: EnemyBase = null
+	var best_d := float(p.distance)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e == null or not e.is_alive() or e.fog_visibility < 0.5:
+			continue
+		var to := e.global_position - global_position
+		if to.length() < best_d and absf(facing.angle_to(to)) < 0.9:
+			best = e
+			best_d = to.length()
+	if best == null:
+		return false
+	var dir := (best.global_position - global_position).normalized()
+	var spot := best.global_position + dir * (best.body_radius + body_radius + 5.0)
+	var query := PhysicsRayQueryParameters2D.create(global_position, spot + dir * body_radius, Layers.WORLD | Layers.PITS)
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		return false
+	world.add_child(Puff.new().setup(global_position, def.color))
+	global_position = spot
+	reset_physics_interpolation()
+	world.add_child(Puff.new().setup(global_position, def.color))
+	health.grant_grace(0.35)
+	facing = -dir
+	_start_attack(def, p, [{"damage": float(p.damage), "windup": 0.05, "active": 0.1, "recovery": 0.12,
+		"reach": 12.0, "radius": float(p.radius) + 4.0, "lunge": 0.0}], 0, false)
+	# The stick may still point the other way; the knife doesn't.
+	facing = -dir
+	_swing_dir = -dir
+	return true
+
+
+## How high a leap has you off the floor just now (Stage Dive, Body Slam).
+func _leap_lift() -> float:
+	if state != State.DASH or not bool(_dash_params.get("leap", false)):
+		return 0.0
+	var k := _state_time * float(_dash_params.get("speed", 400.0)) / maxf(1.0, float(_dash_params.distance))
+	return sin(clampf(k, 0.0, 1.0) * PI) * 22.0
+
+
 func _process_dash() -> Vector2:
 	var speed := float(_dash_params.get("speed", 400.0))
+	for i in _carried.size():
+		var foe: Variant = _carried[i]
+		if is_instance_valid(foe) and foe.is_alive():
+			foe.hold_knockback(Tuning.iso(_dash_dir * speed))
 	if _state_time >= float(_dash_params.distance) / speed:
 		_end_dash()
 		return Vector2.ZERO
@@ -1259,8 +1469,18 @@ func _process_dash() -> Vector2:
 
 
 func _end_dash() -> void:
+	if state != State.DASH:
+		return
 	melee_hitbox.deactivate()
 	health.invulnerable = false
+	for i in _carried.size():
+		var foe: Variant = _carried[i]
+		if is_instance_valid(foe) and foe.is_alive():
+			foe.hold_knockback(_dash_dir * float(_dash_params.knockback))
+	_carried.clear()
+	if _dash_params.has("again") and not _dash_free:
+		_recast[_dash_def.id] = float(_dash_params.again)
+		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -26), "AGAIN", _dash_def.color, 7, 0.6))
 	if _dash_params.has("end_blast") and world:
 		world.add_child(Explosion.new().setup(Faction.PLAYER, global_position, float(_dash_params.end_blast),
 			_dash_spec, _dash_def.color))
@@ -1276,11 +1496,18 @@ func apply_buff(def: SkillDefinition, p: Dictionary) -> void:
 	stats.replace_source(source, ModifierText.parse_all(PackedStringArray(p.get("modifiers", [])), source))
 	var heal := float(p.get("heal", 0.0)) * health.max_health * Attributes.scaling(stats, def.scaling)
 	_buffs[def.id] = {"time": duration, "total": duration, "heal_rate": heal / maxf(0.1, duration), "acc": 0.0,
-		"name": def.display_name, "color": def.color}
+		"name": def.display_name, "color": def.color, "steady": bool(p.get("steady", false)), "imbue": {}}
+	if p.has("imbue"):
+		_buffs[def.id].imbue = SkillCaster.make_spec(self, def, p.imbue, 0.0).status
 	_refresh_pools()
-	if world:
+	if world and not bool(p.get("quiet", false)):
 		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -30), def.display_name.to_upper(),
 			def.color, 9, 1.0))
+
+
+static func clear_line(from: PlayerCharacter, to: Vector2) -> bool:
+	return from.get_world_2d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters2D.create(from.global_position, to, Layers.WORLD)).is_empty()
 
 
 func has_buff(skill_id: StringName) -> bool:
@@ -1351,7 +1578,13 @@ func _try_dodge() -> bool:
 	if world:
 		world.add_child(Puff.new().setup(global_position, _dodge_def.color))
 	var p := _dodge_params
+	if p.has("rally"):
+		rally(_dodge_def, p.rally)
+	if p.has("opening"):
+		_opening = float(p.opening)
+		_opening_left = float(p.get("opening_time", 1.5))
 	if p.has("blink"):
+		_leave_behind(p)
 		_blink(float(p.blink))
 	elif p.has("radius") and _dodge_def.damage > 0.0:
 		var spec := SkillCaster.make_spec(self, _dodge_def, p, float(p.damage))
@@ -1364,6 +1597,22 @@ func _try_dodge() -> bool:
 		EventBus.noise_emitted.emit(global_position, _dodge_def.noise, self)
 	EventBus.player_dodged.emit(self)
 	return true
+
+
+## What a blink leaves where you stood: a fire (Flame Blink), or a crowd looking at the wrong spot (Stage Exit).
+func _leave_behind(p: Dictionary) -> void:
+	if world == null:
+		return
+	if p.has("leave_fire"):
+		var fire: Dictionary = p.leave_fire
+		var spec := SkillCaster.make_spec(self, _dodge_def, {"damage_type": "fire"}, float(fire.dps) * SkillZone.DEFAULT_TICK)
+		SkillZone.ground_layer(world).add_child(SkillZone.new().setup(Faction.PLAYER, global_position,
+			PackedVector2Array([Vector2.ZERO]), float(fire.radius), float(fire.time), SkillZone.DEFAULT_TICK, spec, _dodge_def.color))
+	if p.has("vanish_radius"):
+		for node in get_tree().get_nodes_in_group("enemies"):
+			var foe := node as EnemyBase
+			if foe and foe.is_alive() and foe.global_position.distance_to(global_position) <= float(p.vanish_radius):
+				foe.lose_track(float(p.blind_time))
 
 
 ## Teleports up to `distance` along the dodge direction, stopping at walls and pits.
@@ -1513,6 +1762,9 @@ func _set_state(new_state: State) -> void:
 	if (state == State.DASH or state == State.DODGE) and new_state != State.IDLE:
 		melee_hitbox.deactivate()
 		health.invulnerable = false
+	if new_state != State.ATTACK:
+		_stop_evading()
+		_parry_left = 0.0
 	state = new_state
 	_state_time = 0.0
 	state_changed.emit(state)
@@ -1570,6 +1822,7 @@ func _update_sprite(delta: float) -> void:
 		_sprite.play(&"cast")
 	# The finisher's jump (the shadow stays on the floor).
 	var lift := _finisher.lift() if is_instance_valid(_finisher) else 0.0
+	lift += _leap_lift()
 	_sprite.position.y = -lift
 	_weapon_layer.position.y = -lift
 	if _flash > 0.0 and state in [State.IDLE, State.MOVE]:
@@ -1611,6 +1864,13 @@ func _attack_progress() -> float:
 ## Above the sprite: the swing smear, a shout ring and, in co-op, the player tag.
 func _draw_overlay() -> void:
 	_draw_smear()
+	_draw_thrust()
+	if _parry_left > 0.0 and state == State.ATTACK:
+		# The guard is up: a glint travelling along an arc on the side you face, gone when the stance is.
+		var way := facing.angle()
+		_overlay.draw_arc(Vector2(0, -9), 13.0, way - 0.9, way + 0.9, 10, Color(0.85, 0.92, 1.0, 0.35), 1.0)
+		var glint := way + 0.9 - 1.8 * fmod(_parry_left * 3.0, 1.0)
+		_overlay.draw_arc(Vector2(0, -9), 13.0, glint - 0.25, glint + 0.25, 4, Color(1, 1, 1, 0.9), 1.5)
 	if _pose == &"raise" and _pose_time > 0.0:
 		# A shout (War Cry and other buffs): rings burst out from the raised weapon.
 		var k := 1.0 - _pose_time / POSE_TIME
@@ -1650,6 +1910,21 @@ func _draw_smear() -> void:
 	_overlay.draw_line(pivot + tip * inner, pivot + tip * outer, Color(1, 1, 1, 0.7 * fade), 1.0)
 
 
+## A thrust's streak: straight out along the blade, gone almost at once.
+func _draw_thrust() -> void:
+	if not _is_thrust_step() or _phase == Phase.WINDUP:
+		return
+	var step: Dictionary = _combo[_combo_index]
+	var k := _ease_out(_phase_time / maxf(0.01, float(step.active))) if _phase == Phase.ACTIVE else 1.0
+	var fade := 1.0 if _phase == Phase.ACTIVE else clampf(1.0 - _phase_time / SMEAR_FADE, 0.0, 1.0)
+	var length := float(step.reach) + float(step.radius)
+	var from := Vector2(0, -7) + _swing_dir * 8.0
+	var tip := Vector2(0, -7) + _swing_dir * maxf(10.0, length * k)
+	var side := _swing_dir.orthogonal() * 2.5
+	_overlay.draw_colored_polygon(PackedVector2Array([from + side, tip, from - side]), Color(_attack_def.color, 0.5 * fade))
+	_overlay.draw_line(from, tip, Color(1, 1, 1, 0.9 * fade), 1.0)
+
+
 ## What the contestant visibly holds: the worn weapon's base (or family), else the basic attack's
 ## own prop. Placeholder shapes until the art milestone gives each weapon sprites and animations.
 func weapon_look() -> String:
@@ -1666,6 +1941,8 @@ func weapon_look() -> String:
 ## (which start a few pixels out) sit in it, plus a cast's thrust toward the aim.
 func _weapon_pivot(angle: float) -> Vector2:
 	var thrust := 4.0 * (_cast_kick / CAST_KICK_TIME)
+	if _is_thrust_step():
+		thrust = -4.0 if _phase == Phase.WINDUP else 9.0
 	return _sprite.hand_anchor() - Vector2.from_angle(angle) * (4.0 - thrust)
 
 
@@ -1685,7 +1962,7 @@ func weapon_stroke() -> float:
 	if basic == null:
 		return best
 	for step: Variant in basic.params_at(build.basic_rank).get("combo", []):
-		if step is Dictionary:
+		if step is Dictionary and not (step as Dictionary).has("lane"):
 			best = maxf(best, float(step.get("reach", 0.0)) + float(step.get("radius", 0.0)))
 	return best
 
@@ -1693,6 +1970,10 @@ func weapon_stroke() -> float:
 ## True on the step of a combo that hits all around (Longsword rank 3: no reach).
 func _is_spin_step() -> bool:
 	return state == State.ATTACK and _combo_index < _combo.size() and float(_combo[_combo_index].get("reach", 1.0)) <= 0.0
+
+
+func _is_thrust_step() -> bool:
+	return state == State.ATTACK and _combo_index < _combo.size() and _combo[_combo_index].has("lane")
 
 
 ## The weapon's angle through a swing: pulled back past the wind-up angle (anticipation), a fast
@@ -1704,6 +1985,8 @@ func _swing_angle(weapon: String) -> float:
 	var arc := float(SWING_ARCS.get(weapon, 1.1)) * (1.0 if _attack_chains else 1.25)
 	var base := _swing_dir.angle()
 	var start := base - side * arc * (1.0 + SWING_PULLBACK)
+	if _is_thrust_step():
+		return base
 	match _phase:
 		Phase.WINDUP:
 			var w := _ease_out(_phase_time / maxf(0.01, float(step.windup)))
@@ -1739,6 +2022,9 @@ func _weapon_target_angle(weapon: String) -> float:
 func _update_weapon_angle(delta: float) -> void:
 	var weapon := weapon_look()
 	if BOW_LOOKS.has(weapon):
+		return
+	if _is_thrust_step():
+		_weapon_angle = _swing_dir.angle()
 		return
 	if state == State.ATTACK and _phase != Phase.WINDUP:
 		var a := _swing_angle(weapon)
