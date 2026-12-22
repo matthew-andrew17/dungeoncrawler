@@ -44,6 +44,9 @@ var flags: Dictionary = {}
 var open_gates: Array[String] = []
 ## Gates opened since the party last stood in the hub (not saved: the hub announces them on arrival).
 var just_opened: Array[String] = []
+## Quest steps done on each map (CampaignMap.steps): map id -> {"quest": [step ids]}. They outlast dying and
+## trips to the hub; taking the map's exit clears them (clear_map), so a replay starts over.
+var map_quests: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -145,6 +148,13 @@ static func opener_of(p_id: StringName) -> StringName:
 	return &""
 
 
+## The map's step record, for QuestTracker to read and write in place.
+func map_quest(p_map: StringName) -> Dictionary:
+	if not map_quests.get(String(p_map), null) is Dictionary:
+		map_quests[String(p_map)] = {}
+	return map_quests[String(p_map)]
+
+
 ## Opens the starting gates (those no map's exit opens) of the first hub and of each hub reached, and for an
 ## old save every gate map it already reached, or whose opener it cleared before this build had the gate.
 func ensure_gates() -> void:
@@ -165,6 +175,7 @@ func is_gate_open(p_id: StringName) -> bool:
 func clear_map(p_map: StringName) -> Array[String]:
 	var out: Array[String] = []
 	flags["cleared:%s" % p_map] = true
+	map_quests.erase(String(p_map))
 	var m := map(p_map)
 	if m == null:
 		return out
@@ -252,7 +263,7 @@ func journal() -> Array[Dictionary]:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests,
 		"run": run.to_dict()}
 
 
@@ -287,6 +298,7 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
+	c.map_quests = d.get("map_quests", {}) if d.get("map_quests", {}) is Dictionary else {}
 	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	c.open_gates.assign(Array(d.get("gates", []) if d.get("gates", []) is Array else []).map(func(v: Variant) -> String: return str(v)))

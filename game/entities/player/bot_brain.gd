@@ -155,9 +155,12 @@ func _follow_quest(player: PlayerCharacter, delta: float, out: Dictionary) -> bo
 	var quest := QuestTracker.of(player.get_tree())
 	if quest == null or quest.log.main_done():
 		return false
-	var goal := quest.bot_goal()
+	var goal := quest.bot_goal(player.global_position)
 	if goal.is_empty():
 		return false
+	if goal.has("push"):
+		out.move = goal.push
+		return true
 	var at: Vector2 = goal.position
 	var d := player.global_position.distance_to(at)
 	out.move = _move_toward(player, at, delta) if d > 4.0 else Vector2.ZERO

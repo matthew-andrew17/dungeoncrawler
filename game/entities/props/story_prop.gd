@@ -24,6 +24,8 @@ var _prompt: WorldPrompt
 ## The quest's read step this prop is (QuestTracker); it stays hidden until that step is in play.
 var read_step := ""
 var _tracker: QuestTracker
+## A document of the step's own (a campaign map's read step): {kind, title, text}. Taking it does the step.
+var document := {}
 
 
 func setup(p_position: Vector2, p_org: StringName, p_depth: int, p_kind: String, p_title: String) -> StoryProp:
@@ -34,6 +36,12 @@ func setup(p_position: Vector2, p_org: StringName, p_depth: int, p_kind: String,
 	title = p_title
 	name = "StoryProp"
 	return self
+
+
+func setup_step(p_position: Vector2, step: Dictionary, p_depth: int) -> StoryProp:
+	document = step.prop
+	read_step = str(step.id)
+	return setup(p_position, &"", p_depth, str(document.get("kind", "memo")), str(document.get("title", "")))
 
 
 func _ready() -> void:
@@ -75,7 +83,11 @@ func take(by: Node) -> void:
 		return
 	_taken = true
 	_prompt.text = ""
-	EventBus.story_found.emit(by, org, depth)
+	if document.is_empty():
+		EventBus.story_found.emit(by, org, depth)
+	else:
+		EventBus.document_read.emit(document)
+		QuestTracker.of(get_tree()).complete(read_step, by)
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	tween.parallel().tween_property(self, "position:y", position.y - 10.0, 0.4)

@@ -44,7 +44,7 @@ func setup(kind: String, title: String, text: String, chapter_title: String, tag
 	col.add_child(rule)
 	for line in text.split(" / "):
 		col.add_child(Broadcast.wrapped(line.strip_edges(), 8, INK, WIDTH - 18))
-	col.add_child(Broadcast.wrapped("Filed: Pause > The Show > Quests", 6, Color(INK, 0.55), WIDTH - 18, &"bold"))
+	col.add_child(Broadcast.wrapped("Filed: Pause > %s" % ("Journal" if CampaignState.current else "The Show > Quests"), 6, Color(INK, 0.55), WIDTH - 18, &"bold"))
 	hold = StoryBook.read_time(text) + 2.0
 	rotation_degrees = -1.5
 	return self

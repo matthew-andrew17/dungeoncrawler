@@ -18,6 +18,7 @@ extends Resource
 ##   d desk   p plant   w water cooler   x copier (solid furniture, dressed by the set's `prop_skins`)
 ##   1-9 a recording (`recordings`, in order: Interact to play it)
 ##   < > the ends of a moving hazard's track: '>' right of its '<' on the row, or straight below it (`hazard_look`)
+##   A-Z in `step_marks`: a quest step's thing (`steps`)
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
 ##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow); letters within PACK_REACH cells of each other form one pack.
@@ -86,6 +87,14 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 @export var recordings: Array[Dictionary] = []
 ## Letters on the map that are set dressing: "T" -> a SpriteMeta.PROPS sprite (art/dressing_art.py).
 @export var dressing: Dictionary = {}
+## The map's quest (QuestLog steps, the same dictionaries a show's chapters use; docs/QUEST_PLAN.md "Campaign
+## maps"): the exit, and a boss's gates, wait for the main ones. `at` isn't used: `step_marks` says where they are.
+@export var steps: Array = []
+## Capital letters on the map -> what of a step stands there (QuestLog.cell_keys): "P" -> "sluice" (the step's
+## thing, or a puzzle's first part), "Q" -> "sluice#1" (its second), "R" -> "crates@0" (a push puzzle's first plate),
+## "L" -> "light@lamp" and "light@eye" (a beam puzzle's lamp and target). A `use` step with `lock` marks the cells of
+## the doorway it opens. A talk step needs no mark.
+@export var step_marks: Dictionary = {}
 ## What runs along the map's `<` `>` tracks (QuestLog.HAZARD_LOOKS).
 @export var hazard_look: String = ""
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
@@ -196,6 +205,12 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 							water.append(cell)
 						out += ch
 						continue
+					elif step_marks.has(ch):
+						if _is_lock(str(step_marks[ch])):
+							out += ArenaLayout.SECRET
+							_mark_lock(plan, str(step_marks[ch]), cell)
+							continue
+						plan.quest_cells[str(step_marks[ch])] = cell
 					elif dressing.has(ch):
 						plan.props.append({"kind": &"dressing", "cell": cell, "skin": StringName(dressing[ch])})
 					else:
@@ -208,6 +223,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 		if p.has("skin"):
 			var c: Vector2i = p.cell
 			p["flip"] = c.x > 0 and c.y > 0 and rows[c.y][c.x - 1] == ArenaLayout.WALL and rows[c.y - 1][c.x] != ArenaLayout.WALL
+	_finish_steps(plan)
 	plan.waypoints.assign(gate_cells())
 	for c in [plan.npc_cell, plan.terminal_cell] + plan.pods:
 		if c.x >= 0:
@@ -256,7 +272,7 @@ func validate() -> PackedStringArray:
 	var counts := {}
 	for row in src:
 		for ch in row:
-			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch) or dressing.has(ch)):
+			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch) or dressing.has(ch) or step_marks.has(ch)):
 				errors.append("%s: unknown map char '%s'" % [id, ch])
 				return errors
 			counts[ch] = int(counts.get(ch, 0)) + 1
@@ -265,6 +281,7 @@ func validate() -> PackedStringArray:
 			errors.append("%s: dressing '%s' is already a map mark, or isn't on the map" % [id, mark])
 		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
 			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
+	errors.append_array(_validate_steps(counts))
 	if int(counts.get("S", 0)) != 1:
 		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
 	var exits := int(counts.get("X", 0))
@@ -330,6 +347,128 @@ func _validate_person(who: Dictionary) -> PackedStringArray:
 			errors.append("%s: %s has a bad line" % [id, label])
 		elif str(line.get("look", "")) != "" and not StoryBook.PORTRAIT_LOOKS.has(str(line.look)):
 			errors.append("%s: %s: unknown look '%s'" % [id, label, line.look])
+	return errors
+
+
+func _is_lock(key: String) -> bool:
+	for s: Variant in steps:
+		if s is Dictionary and str(s.get("id", "")) == key and bool(s.get("lock", false)):
+			return true
+	return false
+
+
+## One more cell of a locked doorway (QuestLock); touching cells are one doorway.
+func _mark_lock(plan: FloorPlan, key: String, cell: Vector2i) -> void:
+	for l in plan.locks:
+		if str(l.id) == key:
+			for run: Array in l.runs:
+				for c: Vector2i in run:
+					if absi(c.x - cell.x) + absi(c.y - cell.y) == 1:
+						run.append(cell)
+						return
+			(l.runs as Array).append([cell])
+			return
+	plan.locks.append({"id": key, "room": -1, "runs": [[cell]], "approach": cell})
+
+
+## Once the rows are in: where you stand to open each lock, the ground each push puzzle's crates may use, and
+## where a talk step sends you.
+func _finish_steps(plan: FloorPlan) -> void:
+	if steps.is_empty():
+		return
+	var lay := ArenaLayout.new(plan.rows)
+	var solid := {}
+	for p: Dictionary in plan.props:
+		solid[p.cell] = true
+	for c in plan.pods:
+		solid[c] = true
+	var shut := {}
+	for l in plan.locks:
+		for run: Array in l.runs:
+			for c: Vector2i in run:
+				shut[c] = true
+	var near_side := FloorPlan._reachable(lay, plan.start_cell, shut.merged(solid))
+	for l in plan.locks:
+		for c: Vector2i in l.runs[0]:
+			for d in CratePuzzle.DIRS:
+				if near_side.has(c + d) and not near_side.has(l.approach):
+					l.approach = c + d
+		plan.quest_cells[l.id] = l.approach
+	for s: Variant in steps:
+		if not s is Dictionary:
+			continue
+		var kind := str(s.get("kind", ""))
+		if kind == "talk" and plan.npc_cell.x >= 0 and not plan.quest_cells.has(str(s.id)):
+			plan.quest_cells[str(s.id)] = plan.npc_cell
+		if kind != "push":
+			continue
+		var used: Array[Vector2i] = []
+		for key in QuestLog.cell_keys(s):
+			if plan.quest_cells.has(key):
+				used.append(plan.quest_cells[key])
+		if not used.is_empty():
+			var mine := {}
+			for c in used:
+				mine[c] = true
+			plan.quest_areas[str(s.id)] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 2), func(c: Vector2i) -> bool:
+				return lay.is_walkable(c) and not lay.is_door(c) and not solid.has(c) and c != plan.start_cell and c != plan.stairs_cell \
+					and c != plan.npc_cell and c != plan.terminal_cell and (mine.has(c) or not plan.quest_cells.values().has(c)))
+
+
+## The quest's steps are sound, every thing they need is marked once, and the puzzles can be solved as laid out.
+func _validate_steps(counts: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if steps.is_empty() and step_marks.is_empty():
+		return errors
+	errors.append_array(QuestLog.validate(steps, true, false, String(id), true))
+	if not errors.is_empty():
+		return errors
+	var wanted := {}
+	for s: Dictionary in steps:
+		for key in QuestLog.cell_keys(s):
+			wanted[key] = s
+		for line: Variant in s.get("dialogue", []):
+			if not (line is Dictionary) or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "" or str(line.text).length() > 200:
+				errors.append("%s step %s: a dialogue line needs a speaker and at most 200 characters" % [id, s.id])
+	for mark: String in step_marks:
+		var key := str(step_marks[mark])
+		if PASS_THROUGH.contains(mark) or MARKS.contains(mark) or PACK_LEGEND.has(mark) or dressing.has(mark):
+			errors.append("%s: step mark '%s' is already a map mark" % [id, mark])
+		if not wanted.has(key):
+			errors.append("%s: step mark '%s' is for '%s', which no step uses" % [id, mark, key])
+		elif int(counts.get(mark, 0)) != 1 and not _is_lock(key):
+			errors.append("%s: step mark '%s' (%s) must be on the map once" % [id, mark, key])
+	var plan := to_plan()
+	for key: String in wanted:
+		if not plan.quest_cells.has(key):
+			errors.append("%s: nothing on the map is marked '%s'" % [id, key])
+	if not errors.is_empty():
+		return errors
+	var lay := plan.layout()
+	for s: Dictionary in steps:
+		var parts := QuestLog.part_cells(s, plan.quest_cells)
+		if str(s.kind) == "push":
+			var pads: Array[Vector2i] = []
+			for i in parts.size():
+				pads.append(plan.quest_cells["%s@%d" % [s.id, i]])
+			var board := CratePuzzle.create(parts, pads, plan.quest_areas[str(s.id)])
+			for i in parts.size():
+				if not board.area.has(parts[i]) or not board.area.has(pads[i]):
+					errors.append("%s step %s: crate %d and its plate need clear floor all round them" % [id, s.id, i])
+				elif parts[i] == pads[i]:
+					errors.append("%s step %s: crate %d starts on its plate" % [id, s.id, i])
+			if errors.is_empty() and not board.solvable():
+				errors.append("%s step %s: the crates can't all be pushed to their plates" % [id, s.id])
+		elif str(s.kind) == "beam":
+			var lamp: Vector2i = plan.quest_cells["%s@lamp" % s.id]
+			var eye: Vector2i = plan.quest_cells["%s@eye" % s.id]
+			var beam := BeamPuzzle.create(lamp, parts, eye)
+			beam.finish()
+			if beam.answer.is_empty() or not beam.trace(func(c: Vector2i) -> bool: return lay.is_walkable(c) or lay.is_pit(c)).hit:
+				errors.append("%s step %s: lamp, mirrors and target must line up corner by corner with no wall between" % [id, s.id])
+			for p: Dictionary in plan.props:
+				if BeamPuzzle.path_cells(lamp, parts, eye).has(p.cell):
+					errors.append("%s step %s: something stands in the light at %s" % [id, s.id, p.cell])
 	return errors
 
 
