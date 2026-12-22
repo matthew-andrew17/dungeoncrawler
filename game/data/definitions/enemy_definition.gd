@@ -45,6 +45,8 @@ const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam"
 	&"fissure", &"reel"]
 const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"ricochet", &"boomerang", &"seeker",
 	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch"]
+## Ranged styles that throw an object (EnemyDefinition.shot); the others draw their own.
+const THROWN_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"volley", &"cluster"]
 ## Styles with no pool of their own that take `pool_slow`: where they land stays slippery (no damage).
 const SLICK_STYLES: Array[StringName] = [&"slam", &"skid"]
 ## Boss moves: slam (ring), charge (lane), cleave (arc), barrage (a scatter of lobs), line (a marching
@@ -113,6 +115,10 @@ const STYLE_TEXT := {
 @export var creature_type: StringName = &"flesh"
 ## Attack pattern (see MELEE_STYLES / RANGED_STYLES); bosses use boss_moves instead.
 @export var attack_style: StringName = &""
+## What its blows leave behind (MobFx.STRIKES): teeth, tools or what it's made of. Every melee mob has one.
+@export var strike: StringName = &""
+## What it throws (ShotArt.KINDS), for the ranged styles without a look of their own.
+@export var shot: StringName = &""
 ## A second style, used every `alt_every`th attack (grunts only; empty = always the same one). Pack leaders have
 ## one so a fight with them isn't the same swing on repeat.
 @export var alt_style: StringName = &""
@@ -291,6 +297,10 @@ func validate() -> PackedStringArray:
 			errors.append("%s: attack_style '%s' doesn't fit behavior %s (allowed: %s)" % [who, attack_style, behavior, styles])
 	elif behavior != &"boss":
 		errors.append("%s: say how it attacks (attack_style)" % who)
+	if behavior == &"grunt" and not MobFx.STRIKES.has(strike):
+		errors.append("%s: say what its blows look like (strike, one of %s)" % [who, MobFx.STRIKES.keys()])
+	if THROWN_STYLES.has(attack_style) and not ShotArt.KINDS.has(shot):
+		errors.append("%s: say what it throws (shot, one of %s)" % [who, ShotArt.KINDS])
 	if alt_style != &"" and (behavior != &"grunt" or not MELEE_STYLES.has(alt_style) or alt_style == style()):
 		errors.append("%s: alt_style '%s' must be another melee style, on a grunt" % [who, alt_style])
 	if attack_style == &"whistle":

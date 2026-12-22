@@ -803,7 +803,7 @@ func _show_attack(_delta: float) -> void:
 
 ## A straight shot of this enemy's own (spitters, and slams that shed splinters).
 func _shoot(dir: Vector2, spec: DamageSpec, params: Dictionary) -> void:
-	var full := {"speed": 170.0, "range": definition.attack_range + 40.0, "radius": 4.0, "style": "bolt"}
+	var full := {"speed": 170.0, "range": definition.attack_range + 40.0, "radius": 4.0, "style": "bolt", "thing": definition.shot}
 	full.merge(params, true)
 	world.add_child(SkillProjectile.new().setup(Faction.ENEMY, global_position, dir, spec, full, definition.color.lightened(0.3)))
 

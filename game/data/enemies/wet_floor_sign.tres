@@ -31,4 +31,5 @@ behavior = &"grunt"
 family = &"site"
 creature_type = &"construct"
 attack_style = &"skid"
+strike = &"blunt"
 pool_slow = 0.4

@@ -30,3 +30,4 @@ budget_cost = 3
 behavior = &"generator"
 family = &"household"
 attack_style = &"lob"
+shot = &"script"

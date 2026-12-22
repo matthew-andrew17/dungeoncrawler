@@ -22,12 +22,14 @@ var zone_time: float = 0.0
 ## &"bolt", &"arrow", &"ball", &"missile" (Magic Missile), &"orb" (Arcane Orb), &"rock" (Stone Shard)
 ## &"wisp" (Grave Bolt), &"note" (Feedback Riff) &"page" (Citation), &"pan", &"spark" or &"shard" (mobs): look only.
 var style: StringName = &"bolt"
+## What a mob threw (ShotArt.KINDS), instead of a plain bolt.
+var thing: StringName = &""
 ## Turn rate in radians a second toward the nearest enemy ahead (Magic Missile); 0 flies straight.
 var homing: float = 0.0
 const HOMING_RANGE := 150.0
 ## Only enemies within this angle of the flight line are chased, so a missile never U-turns.
 const HOMING_CONE := 1.2
-## Special-ammo look on top of the style: &"fire", &"glue", &"steel", &"confetti" or none.
+## Special-ammo look on top of the style: &"fire", &"glue", &"steel", &"confetti", &"pack" or none.
 var trail: StringName = &""
 ## Recent chest-height positions (local to the world) for the trail.
 ## Walls it bounces off before one stops it (the Live-Wire Serpent's spark).
@@ -76,6 +78,7 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 	zone_dps = float(params.get("zone_dps", 0.0))
 	zone_time = float(params.get("zone_time", 0.0))
 	var look := StringName(str(params.get("style", "bolt")))
+	thing = StringName(str(params.get("thing", ""))) if look == &"bolt" else &""
 	style = &"ball" if explode_radius > 0.0 and look == &"bolt" else look
 	homing = float(params.get("homing", 0.0))
 	bounces = int(params.get("bounces", 0))
@@ -232,6 +235,8 @@ func _on_hit(hurtbox: Hurtbox, _result: DamageResult) -> void:
 	if prop and prop.kind == Breakable.DRESSING:
 		return
 	_hits += 1
+	if faction == Faction.PLAYER:
+		HitFx.make(get_parent(), &"fire" if _flames else AttackLook.SHOT_HITS.get(style, &"thump"), hurtbox.global_position, direction, color)
 	if splinter > 0:
 		_splinter(hurtbox)
 	if chain > 0 and _jump_from(hurtbox):
@@ -313,6 +318,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var c := Vector2(0, -HEIGHT)
 	_draw_trail(c)
+	if thing != &"":
+		ShotArt.draw(self, thing, c, direction, _age, radius, color)
+		return
 	match style:
 		&"arrow":
 			var tail := c - direction * 10.0
@@ -473,6 +481,10 @@ func _draw_trail(c: Vector2) -> void:
 				FastDraw.disc(self, p + wobble, 0.6 + t * 1.8, Color(1.0, 0.35 + 0.4 * t, 0.1, 0.25 + 0.5 * t))
 			&"glue":
 				FastDraw.disc(self, p + Vector2(0, (1.0 - t) * 3.0), 0.5 + t, Color(0.75, 0.95, 0.4, 0.2 + 0.5 * t))
+			&"pack":
+				# Two things running alongside it.
+				for s: float in [-1.0, 1.0]:
+					PixelBrush.dot(self, p + direction.orthogonal() * s * (2.0 + 5.0 * (1.0 - t)), Color(1.0, 0.7, 0.3, 0.2 + 0.7 * t), 2)
 			&"steel":
 				if i > 0:
 					draw_line(_history[i - 1] - global_position + c, p, Color(0.85, 0.9, 1.0, 0.15 + 0.5 * t), 1.0)

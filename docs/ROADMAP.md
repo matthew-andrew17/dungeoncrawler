@@ -1301,6 +1301,10 @@ Done. See the detailed plan above. Original scope:
     Pressure Point's jabs add up to a burst) and no class has the same skill twice. The promised-but-missing pieces are in: the
     Riposte parries, the Sniper executes, ghouls rise from corpses. `test_player_attacks` and the `attacks` scenario guard it.
     Not playtested by Matt yet; new attacks have no sounds of their own.
+  - ✅ 2026-12-22 **Attack visuals review** (Matt: "They should look cool and distinct!"): the contestant has 11 new body poses, and
+    every main attack its own trail, hit mark and motion; every buff has an aura and every dodge a wake. Mobs' blows look like
+    what they are (bites, claws, stings, planks, wet cement) and the throwers throw things (envelopes, parcels, plates, coals).
+    Looks only: no timing, reach or damage changed. `test_attack_looks` guards it. Weapons are still code-drawn.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.

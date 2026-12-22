@@ -185,6 +185,8 @@ func validate() -> PackedStringArray:
 		for key: String in DELIVERIES[delivery]:
 			if not params.has(key):
 				errors.append("%s: %s delivery needs param '%s'" % [who, delivery, key])
+	for problem in AttackLook.validate(delivery, params):
+		errors.append("%s: %s" % [who, problem])
 	if scaling != &"" and not Attributes.ALL.has(scaling):
 		errors.append("%s: scaling '%s' is not an attribute" % [who, scaling])
 	if basic and cooldown > 0.0:

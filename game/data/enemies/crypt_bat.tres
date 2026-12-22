@@ -29,4 +29,5 @@ budget_cost = 1
 behavior = &"grunt"
 family = &"wildlife"
 attack_style = &"double"
+strike = &"bite"
 skirmish = true

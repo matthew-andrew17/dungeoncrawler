@@ -31,4 +31,5 @@ behavior = &"spitter"
 family = &"wildlife"
 creature_type = &"ooze"
 attack_style = &"puddle"
+shot = &"ink"
 pool_slow = 0.35

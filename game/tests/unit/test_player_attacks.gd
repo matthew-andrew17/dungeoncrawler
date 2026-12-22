@@ -5,7 +5,9 @@ extends TestCase
 ## Params that only tune an attack. What's left over says how it works.
 const NUMBERS := ["damage", "knockback", "windup", "active", "recovery", "hitstop", "shake", "lunge", "reach", "radius",
 	"weapon", "tint", "speed", "range", "interval", "style", "trail", "color", "damage_type", "explosion_noise", "noise",
-	"look", "duration", "tick", "max_range", "min_range", "flight", "distance", "swing_share"]
+	"look", "duration", "tick", "max_range", "min_range", "flight", "distance", "swing_share",
+	# How it looks (AttackLook) isn't how it works.
+	"fx", "aura", "wake", "pose", "hit"]
 
 
 ## What an attack does, leaving out how much: its delivery and every param that isn't just a number.

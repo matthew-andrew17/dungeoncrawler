@@ -21,6 +21,8 @@ var noise: float = 0.0
 ## Extra bomblets scattered around the landing point (Sponsored Grenade rank 3): each one hops out of
 ## the first blast on its own short arc and goes off a beat later, staggered, so the follow-up reads.
 var cluster: int = 0
+## What a mob threw (ShotArt.KINDS); none: a plain glob.
+var thing: StringName = &""
 ## True for one of those bomblets (drawn smaller, with a blinking fuse).
 var bomblet: bool = false
 ## Leaves a lingering pool where it lands (puddle spitters): seconds, bite interval and damage per bite.
@@ -155,6 +157,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 2.0 if bomblet else 3.0, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO)
+	if thing != &"":
+		ShotArt.draw(self, thing, Vector2(0, -height - 4.0), (target - start).normalized(), _t * flight_time, 2.5 if bomblet else 4.0, color)
+		return
 	if bomblet:
 		var body := Vector2(0, -height - 3.0)
 		FastDraw.disc(self, body, 2.0, color.darkened(0.3))

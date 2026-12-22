@@ -27,6 +27,7 @@ behavior = &"grunt"
 family = &"board"
 creature_type = &"flesh"
 attack_style = &"lunge"
+strike = &"bite"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12

@@ -109,8 +109,10 @@ func _fire_next() -> void:
 
 
 func _lob_to(at: Vector2, spec: DamageSpec, radius: float = GLOB_RADIUS) -> LobbedProjectile:
-	return LobbedProjectile.new().setup(Faction.ENEMY, global_position + Vector2(0, -1), at, GLOB_FLIGHT, radius, spec,
+	var glob := LobbedProjectile.new().setup(Faction.ENEMY, global_position + Vector2(0, -1), at, GLOB_FLIGHT, radius, spec,
 		definition.color.lightened(0.2))
+	glob.thing = definition.shot
+	return glob
 
 
 ## The spots a firewall burns on, relative to its middle, middle first; cut short where the floor ends.
