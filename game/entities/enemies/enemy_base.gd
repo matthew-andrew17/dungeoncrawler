@@ -585,8 +585,10 @@ func _set_ai(new_state: AI) -> void:
 				_wind_up = minf(_wind_up, definition.opener_telegraph)
 			_opener_used = true
 			_begin_telegraph()
+			EventBus.enemy_winding_up.emit(self)
 		AI.ATTACK:
 			_begin_attack()
+			EventBus.enemy_attacked.emit(self)
 
 
 ## Movement toward a goal: direct when there is line of sight, otherwise along an A* path.

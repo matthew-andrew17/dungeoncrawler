@@ -951,7 +951,16 @@ Done. See the detailed plan above. Original scope:
   a contestant; a sealed boss arena swaps to the show's boss track and its second layer joins at phase 2. 38 sound
   effects (`audio/sfx.py`) fire from EventBus (hits, deaths, pickups, level-ups, bosses, loot boxes, menus). Played
   by the `AudioDirector` autoload; data in `SoundBank`, `BiomeDefinition.music`, `OrgDefinition.boss_music`. No voice
-  (Matt, 2026-12-08). Still open: the cold open, door and thrown-rock sounds (cues exist, no event yet), footsteps.
+  (Matt, 2026-12-08). Still open: the cold open, footsteps.
+- **Sound review 2026-12-21:** boss music now leaves when the party falls or the run ends (it kept playing, and the
+  phase-2 layer could follow you to The Lot), and a second attempt keeps the phase-2 layer. Hits sat about 11 LU under
+  the fight music and are now level with it; hits, hurt and the boss intro carry on small speakers. Nine new cues
+  (47 in all): swings, bow shots, enemy swings and shots, boss wind-ups, blasts, gates, puzzle steps and resets; doors
+  and thrown rocks are wired. Crossfades are equal power, a limiter sits on Master, and `SoundBank.MUSIC_DB` trims
+  the tracks that came out loud. Still open, for Matt's ear: bass-heavy tracks, longer loops, own tracks for the camp
+  and Vask's labs (they borrow the Grounds and the Cubicle Farm).
+- **Sound effects redone 2026-12-21** (Matt: "a little cartoony / cheesy"): all 47 cues are now built from noise, struck
+  materials and weight in a stone room instead of beeps, slides and jingles; the sixteen heard most have 2-4 takes.
 - **Started:** four art-direction options with concept mockups in [ART_DIRECTION.md](ART_DIRECTION.md).
   **Style locked**: A Prime-Time 16-bit base + B broadcast UI/lighting + D impact FX, with per-biome dials
   (accent ramps, ambient light, overlay strength, chyron, impact flavour, props).
@@ -1275,6 +1284,7 @@ Done. See the detailed plan above. Original scope:
 - **Campaign format and the central thread** (plan, decisions taken 2026-12-09: [CAMPAIGN.md](CAMPAIGN.md)): steps C0-C6.
   - ✅ C0, the Lot's **Tavern** (The Holding Pen: unemployed retirees, hired barman, a one-per-season Residuals menu) landed on 2026-12-09, before M7. Decisions: the player chooses the ending, retirees can start a campaign, campaign difficulty scales by zone.
   - C1, the **`wilds` outdoor layout** (soft cover, daylight) with Wychwood as the first outdoor biome, and C2, **corpse-run death**, can run alongside M7. ✅ 2026-12-19: the **Wychwood** set (6 enemies + Wasp brood, boss Warden Ashby, painted tiles; Wasp Nests hatch brood via `EnemyDefinition.spawns`); `--biome=ID` shoots any floor on any set.
+  - ✅ 2026-12-21, **Warden Ashby** repainted as his own character (greatcoat and cape, flat cap, moustache, Vask's warrant, hound whistle, full-length staff with its own swing), with a dialogue portrait to match.
   - C3, the **hand-built `CampaignMap` -> `FloorPlan`** pipeline with a perf check on a big outdoor map.
   - ✅ 2026-12-16, the **System AI's arc** and the season-to-campaign links ([STORY_ARC_PLAN.md](STORY_ARC_PLAN.md) Parts 2-3): career arc stages (`Profile.arc_stage`, `SystemArc`), a seeded temperament per season, arc/mood-gated System AI barks, the Notebook's Incidents tab, stamp addenda, item margin notes; four **Continuity secrets** hidden on specific airings and paid out at the campaign's next Pod; Back to The Lot from the campaign (the Vat and title bring you back).
   - C4, the `CampaignState` save with Pods, towns and quests, then C5, the Prologue + Act 1 *Wychwood*, are the campaign's vertical slice; C6 is Acts 2-4 (Lowfield, Ashgate streets, the Root).

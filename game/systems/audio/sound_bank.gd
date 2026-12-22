@@ -14,57 +14,93 @@ const TITLE := &"title"
 const LOT := &"lot"
 ## A boss track for an org without its own.
 const DEFAULT_BOSS := &"boss_velocorp"
+## Playback trim (dB) for tracks whose loop came out louder or quieter than the rest (about -17.5 LUFS
+## for a set, -16 for a boss).
+const MUSIC_DB := {LOT: -4.0, &"boss_velocorp": 2.5, &"grounds": -2.0, TITLE: -1.5}
+## Basic attacks (EventBus.basic_attack_used) -> cue.
+const ATTACK_CUES := {&"swing": &"swing", &"bow": &"bow", &"spell": &"cast"}
+## Skills that are a body or a blade in motion: they whoosh, they don't chime.
+const PHYSICAL_DELIVERIES: Array[StringName] = [&"strike", &"dash", &"melee_combo"]
 
 ## cue -> volume_db, pitch jitter (+/- fraction), cooldown (s, the same cue won't restart sooner),
-## positional (heard from where it happens, quieter off screen) and voices (how many may overlap).
+## positional (heard from where it happens, quieter off screen), voices (how many may overlap) and takes
+## (how many versions there are, one picked at random each time; audio/sfx.py TAKES makes them).
 const CUES := {
-	&"hit": {"db": -6.0, "jitter": 0.12, "cooldown": 0.04, "positional": true, "voices": 4},
-	&"hit_heavy": {"db": -4.0, "jitter": 0.08, "cooldown": 0.06, "positional": true, "voices": 2},
-	&"player_hurt": {"db": -4.0, "jitter": 0.08, "cooldown": 0.15, "positional": false, "voices": 2},
-	&"enemy_die": {"db": -6.0, "jitter": 0.15, "cooldown": 0.05, "positional": true, "voices": 3},
-	&"player_down": {"db": -2.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"revive": {"db": -4.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"dodge": {"db": -10.0, "jitter": 0.1, "cooldown": 0.1, "positional": false, "voices": 2},
-	&"cast": {"db": -10.0, "jitter": 0.1, "cooldown": 0.08, "positional": false, "voices": 2},
-	&"pickup_gold": {"db": -10.0, "jitter": 0.06, "cooldown": 0.06, "positional": false, "voices": 2},
-	&"pickup_health": {"db": -8.0, "jitter": 0.05, "cooldown": 0.1, "positional": false, "voices": 1},
-	&"pickup_xp": {"db": -14.0, "jitter": 0.1, "cooldown": 0.05, "positional": false, "voices": 2},
-	&"potion": {"db": -6.0, "jitter": 0.0, "cooldown": 0.2, "positional": false, "voices": 1},
-	&"level_up": {"db": -4.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"stairs": {"db": -6.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
-	&"trap": {"db": -6.0, "jitter": 0.08, "cooldown": 0.1, "positional": true, "voices": 2},
-	&"prop_break": {"db": -8.0, "jitter": 0.12, "cooldown": 0.05, "positional": true, "voices": 3},
-	&"alert": {"db": -10.0, "jitter": 0.05, "cooldown": 0.35, "positional": true, "voices": 1},
-	&"boss_intro": {"db": -2.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
-	&"boss_phase": {"db": -3.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"hit": {"db": 1.5, "jitter": 0.12, "cooldown": 0.04, "positional": true, "voices": 4, "takes": 4},
+	&"hit_heavy": {"db": 2.0, "jitter": 0.08, "cooldown": 0.06, "positional": true, "voices": 2, "takes": 3},
+	&"player_hurt": {"db": 0.5, "jitter": 0.08, "cooldown": 0.15, "positional": false, "voices": 2, "takes": 3},
+	&"enemy_die": {"db": -4.5, "jitter": 0.15, "cooldown": 0.05, "positional": true, "voices": 3, "takes": 3},
+	&"player_down": {"db": 3.5, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"revive": {"db": -2.5, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"dodge": {"db": -6.5, "jitter": 0.1, "cooldown": 0.1, "positional": false, "voices": 2, "takes": 2},
+	&"cast": {"db": -9.5, "jitter": 0.1, "cooldown": 0.08, "positional": false, "voices": 2, "takes": 3},
+	&"pickup_gold": {"db": -2.5, "jitter": 0.06, "cooldown": 0.06, "positional": false, "voices": 2, "takes": 3},
+	&"pickup_health": {"db": 1.0, "jitter": 0.05, "cooldown": 0.1, "positional": false, "voices": 1},
+	&"pickup_xp": {"db": -5.0, "jitter": 0.1, "cooldown": 0.05, "positional": false, "voices": 2, "takes": 3},
+	&"potion": {"db": 0.0, "jitter": 0.0, "cooldown": 0.2, "positional": false, "voices": 1},
+	&"level_up": {"db": -0.5, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"stairs": {"db": -3.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"trap": {"db": 0.5, "jitter": 0.08, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"prop_break": {"db": -1.5, "jitter": 0.12, "cooldown": 0.05, "positional": true, "voices": 3, "takes": 3},
+	&"alert": {"db": -1.5, "jitter": 0.05, "cooldown": 0.35, "positional": true, "voices": 1, "takes": 2},
+	&"boss_intro": {"db": 0.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
+	&"boss_phase": {"db": -1.5, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
 	&"boss_die": {"db": -2.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
-	&"victory": {"db": -3.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
-	&"defeat": {"db": -3.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
-	&"loot_box": {"db": -6.0, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
-	&"unbox": {"db": -5.0, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
+	&"victory": {"db": -2.5, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
+	&"defeat": {"db": -1.0, "jitter": 0.0, "cooldown": 2.0, "positional": false, "voices": 1},
+	&"loot_box": {"db": -3.0, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
+	&"unbox": {"db": 3.5, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
 	&"finisher": {"db": -2.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"hype_up": {"db": -9.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"achievement": {"db": -6.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"secret": {"db": -5.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
-	&"item_found": {"db": -8.0, "jitter": 0.05, "cooldown": 0.1, "positional": false, "voices": 2},
+	&"hype_up": {"db": -4.0, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"achievement": {"db": 1.5, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"secret": {"db": -3.5, "jitter": 0.0, "cooldown": 0.5, "positional": false, "voices": 1},
+	&"item_found": {"db": -2.5, "jitter": 0.05, "cooldown": 0.1, "positional": false, "voices": 2},
 	&"buy": {"db": -6.0, "jitter": 0.0, "cooldown": 0.1, "positional": false, "voices": 1},
-	&"ui_move": {"db": -14.0, "jitter": 0.0, "cooldown": 0.03, "positional": false, "voices": 2},
-	&"ui_confirm": {"db": -10.0, "jitter": 0.0, "cooldown": 0.05, "positional": false, "voices": 2},
-	&"ui_back": {"db": -10.0, "jitter": 0.0, "cooldown": 0.05, "positional": false, "voices": 1},
-	&"strike_warning": {"db": -6.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
-	&"quest_step": {"db": -6.0, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
-	&"story_sting": {"db": -6.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
-	&"door": {"db": -8.0, "jitter": 0.08, "cooldown": 0.15, "positional": true, "voices": 2},
-	&"noise": {"db": -10.0, "jitter": 0.12, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"ui_move": {"db": -4.5, "jitter": 0.0, "cooldown": 0.03, "positional": false, "voices": 2},
+	&"ui_confirm": {"db": -0.5, "jitter": 0.0, "cooldown": 0.05, "positional": false, "voices": 2},
+	&"ui_back": {"db": 0.0, "jitter": 0.0, "cooldown": 0.05, "positional": false, "voices": 1},
+	&"strike_warning": {"db": 4.5, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"quest_step": {"db": 1.0, "jitter": 0.0, "cooldown": 0.3, "positional": false, "voices": 1},
+	&"story_sting": {"db": -8.5, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},
+	&"door": {"db": -9.5, "jitter": 0.08, "cooldown": 0.15, "positional": true, "voices": 2},
+	&"noise": {"db": -3.5, "jitter": 0.12, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"swing": {"db": -6.0, "jitter": 0.12, "cooldown": 0.05, "positional": false, "voices": 3, "takes": 3},
+	&"bow": {"db": -0.5, "jitter": 0.08, "cooldown": 0.05, "positional": false, "voices": 3, "takes": 3},
+	&"enemy_swing": {"db": -5.5, "jitter": 0.15, "cooldown": 0.08, "positional": true, "voices": 3, "takes": 3},
+	&"enemy_shot": {"db": -3.0, "jitter": 0.12, "cooldown": 0.08, "positional": true, "voices": 3, "takes": 3},
+	&"boss_tell": {"db": -1.5, "jitter": 0.06, "cooldown": 0.3, "positional": true, "voices": 1, "takes": 3},
+	&"blast": {"db": -0.5, "jitter": 0.1, "cooldown": 0.06, "positional": true, "voices": 3, "takes": 2},
+	&"gate": {"db": -1.0, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
+	&"puzzle_step": {"db": -1.0, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"puzzle_fail": {"db": -2.5, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
 }
+
+
+## The cue a skill makes when used: a bow twang, a swing for blows and throws, else the spell chime.
+static func skill_cue(def: SkillDefinition) -> StringName:
+	if def == null:
+		return &"cast"
+	if def.tags.has("bow"):
+		return &"bow"
+	if PHYSICAL_DELIVERIES.has(def.delivery) or def.tags.has("thrown"):
+		return &"swing"
+	return &"cast"
+
+
+static func music_db(track: StringName) -> float:
+	return float(MUSIC_DB.get(track, 0.0))
 
 
 static func music_path(track: StringName, layer: String) -> String:
 	return "%s/%s_%s.ogg" % [MUSIC_DIR, track, layer]
 
 
-static func sfx_path(cue: StringName) -> String:
-	return "%s/%s.wav" % [SFX_DIR, cue]
+static func sfx_path(cue: StringName, take: int = 1) -> String:
+	return "%s/%s.wav" % [SFX_DIR, cue] if take <= 1 else "%s/%s_%d.wav" % [SFX_DIR, cue, take]
+
+
+static func takes(cue: StringName) -> int:
+	return int((CUES[cue] as Dictionary).get("takes", 1))
 
 
 static func has_music(track: StringName) -> bool:
@@ -81,8 +117,9 @@ static func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	for cue: StringName in CUES:
 		var c: Dictionary = CUES[cue]
-		if not ResourceLoader.exists(sfx_path(cue)):
-			errors.append("cue %s: no file %s (run audio/sfx.py)" % [cue, sfx_path(cue)])
+		for take in range(1, takes(cue) + 1):
+			if not ResourceLoader.exists(sfx_path(cue, take)):
+				errors.append("cue %s: no file %s (run audio/sfx.py)" % [cue, sfx_path(cue, take)])
 		if float(c.db) > 6.0 or float(c.jitter) < 0.0 or float(c.jitter) > 0.5 or float(c.cooldown) < 0.0 \
 				or int(c.voices) < 1:
 			errors.append("cue %s: db <= 6, jitter 0-0.5, cooldown >= 0, voices >= 1" % cue)

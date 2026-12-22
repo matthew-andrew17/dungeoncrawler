@@ -396,6 +396,31 @@ func _left_to_sidebar(pause: PauseMenu) -> void:
 
 # --- show ---
 
+## The boss track follows the fight: it starts when the arena seals, leaves when the party falls or the
+## boss does, keeps its phase-2 layer on a second attempt, and never follows you out to another scene.
+func _boss_music() -> void:
+	var set_track := AudioDirector.current_track()
+	var boss := Boss.new()
+	EventBus.boss_arena_sealed.emit(boss)
+	_expect(AudioDirector.current_track() != set_track, "a sealed arena plays the boss track")
+	EventBus.boss_phase_changed.emit(boss, 2)
+	boss.phase = 2
+	EventBus.boss_arena_reset.emit(boss)
+	_expect(AudioDirector.current_track() == set_track, "the set's music returns when the party falls")
+	_expect(not AudioDirector.get("_boss_phase2"), "the phase-2 layer ends with the attempt")
+	EventBus.boss_arena_sealed.emit(boss)
+	_expect(AudioDirector.get("_boss_phase2"), "a boss already in phase 2 keeps its layer on the next attempt")
+	AudioDirector.play_music(SoundBank.LOT)
+	_expect(not AudioDirector.get("_boss_phase2"), "the boss fight's layer doesn't follow you to The Lot")
+	# Three track changes inside one fade: the last one must still be playing after every fade is done.
+	AudioDirector.play_music(set_track)
+	await get_tree().create_timer(AudioDirector.FADE_TIME + 0.3, true, false, true).timeout
+	var players: Array = AudioDirector.get("_players")
+	var on := players[int(AudioDirector.get("_active"))] as AudioStreamPlayer
+	_expect(on.playing and on.volume_db > -1.0, "quick track changes leave the last one playing (%.1f dB)" % on.volume_db)
+	boss.free()
+
+
 func _show() -> void:
 	var pc := _player()
 	var director := game.get("director") as RunDirector
@@ -403,6 +428,7 @@ func _show() -> void:
 		_fail("no player or director")
 		return
 	await _story(pc, director)
+	await _boss_music()
 	var boxes_before := pc.boxes.size()
 	while not pc.hype.is_full():
 		pc.add_hype(&"boss_kill")

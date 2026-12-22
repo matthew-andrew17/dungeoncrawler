@@ -81,6 +81,7 @@ func _physics_process(_delta: float) -> void:
 		state = State.OPEN
 		for g in gates:
 			g.set_closed(false)
+		EventBus.boss_arena_reset.emit(boss)
 
 
 ## Keeps the gates down while the floor's quest still has main steps open (true while held), and
