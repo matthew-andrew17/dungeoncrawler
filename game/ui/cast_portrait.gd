@@ -376,25 +376,47 @@ func _draw_scientist() -> void:
 	draw_line(Vector2(21, 31), Vector2(27, 30), Color(0.5, 0.3, 0.25), 1.0)
 
 
-## Warden Ashby: a long grey Board greatcoat with a brass badge, a flat cap and a clipped grey moustache.
+## Warden Ashby, dressed as their boss sprite (art/enemy_art.py warden_ashby): a grey greatcoat under a shoulder
+## cape, an oxblood muffler, a hound whistle on a brass chain, a tweed flat cap with the Board's badge and a
+## heavy grey moustache.
 func _draw_warden() -> void:
-	var skin := Color(0.84, 0.64, 0.52)
-	_shoulders(Color(0.36, 0.38, 0.4))
-	_poly([Vector2(18, 39), Vector2(24, 50), Vector2(30, 39), Vector2(28, 42), Vector2(24, 46), Vector2(20, 42)], Color(0.24, 0.26, 0.28))
-	draw_rect(Rect2(31, 45, 4, 5), Color(0.82, 0.66, 0.25))
-	draw_rect(Rect2(10, 41, 8, 2), Color(0.28, 0.3, 0.32))
-	draw_rect(Rect2(30, 41, 8, 2), Color(0.28, 0.3, 0.32))
-	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
-	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
-	# Flat cap with a short peak.
-	_poly([Vector2(13, 18), Vector2(15, 11), Vector2(24, 8), Vector2(34, 11), Vector2(36, 17)], Color(0.3, 0.3, 0.32))
-	_poly([Vector2(13, 18), Vector2(36, 17), Vector2(38, 20), Vector2(14, 20)], Color(0.22, 0.22, 0.24))
-	draw_rect(Rect2(17, 23, 4, 1), Color(0.4, 0.4, 0.42))
-	draw_rect(Rect2(27, 23, 4, 1), Color(0.4, 0.4, 0.42))
-	draw_rect(Rect2(18, 24, 3, 2), Color(0.12, 0.12, 0.12))
-	draw_rect(Rect2(27, 24, 3, 2), Color(0.12, 0.12, 0.12))
-	draw_rect(Rect2(19, 29, 10, 2), Color(0.7, 0.7, 0.72))
-	draw_line(Vector2(21, 32), Vector2(27, 32), Color(0.45, 0.28, 0.24), 1.0)
+	var skin := Color("c8a083")
+	var cape := Color("434852")
+	var brass := Color("d8b040")
+	var muffler := Color("7e2a30")
+	var tweed := Color("4a4238")
+	var grey := Color("c4c4c0")
+	_shoulders(Color("565c66"))
+	_poly([Vector2(3, 53), Vector2(7, 43), Vector2(18, 38), Vector2(30, 38), Vector2(41, 43), Vector2(45, 53), Vector2(25, 50)], cape)
+	draw_line(Vector2(3, 53), Vector2(25, 50), cape.darkened(0.35), 1.0)
+	draw_line(Vector2(25, 50), Vector2(45, 53), cape.darkened(0.35), 1.0)
+	draw_line(Vector2(25, 42), Vector2(25, 50), cape.darkened(0.35), 1.0)
+	draw_rect(Rect2(21, 52, 2, 2), brass)
+	draw_rect(Rect2(28, 52, 2, 2), brass)
+	# The whistle, on its chain.
+	draw_polyline(PackedVector2Array([Vector2(33, 43), Vector2(28, 47), Vector2(20, 47), Vector2(15, 44)]), brass, 1.0)
+	draw_rect(Rect2(14, 43, 3, 6), Color("e4e8ee"))
+	draw_rect(Rect2(14, 45, 2, 1), Color("8a8e96"))
+	# A long, lean face.
+	_poly([Vector2(16, 17), Vector2(33, 17), Vector2(33, 29), Vector2(29, 38), Vector2(20, 38), Vector2(16, 29)], skin)
+	_poly([Vector2(16, 27), Vector2(19, 31), Vector2(20, 38), Vector2(16, 30)], skin.darkened(0.18))
+	_poly([Vector2(33, 27), Vector2(30, 31), Vector2(29, 38), Vector2(33, 30)], skin.darkened(0.18))
+	draw_rect(Rect2(14, 18, 3, 10), grey.darkened(0.18))
+	draw_rect(Rect2(32, 18, 2, 9), grey.darkened(0.18))
+	_poly([Vector2(15, 37), Vector2(33, 37), Vector2(35, 40), Vector2(31, 44), Vector2(17, 44), Vector2(13, 40)], muffler)
+	draw_line(Vector2(14, 41), Vector2(34, 41), muffler.darkened(0.3), 1.0)
+	# The flat cap, its badge and its short peak.
+	_poly([Vector2(12, 18), Vector2(13, 11), Vector2(21, 6), Vector2(31, 8), Vector2(37, 14), Vector2(37, 18)], tweed)
+	draw_line(Vector2(21, 7), Vector2(18, 16), tweed.darkened(0.22), 1.0)
+	_poly([Vector2(17, 17), Vector2(37, 16), Vector2(41, 20), Vector2(19, 20)], tweed.darkened(0.38))
+	draw_rect(Rect2(25, 10, 5, 5), brass)
+	draw_rect(Rect2(26, 11, 2, 2), brass.lightened(0.45))
+	draw_rect(Rect2(19, 22, 5, 1), grey)
+	draw_rect(Rect2(27, 22, 5, 1), grey)
+	draw_rect(Rect2(20, 24, 3, 2), Color("1d1626"))
+	draw_rect(Rect2(28, 24, 3, 2), Color("1d1626"))
+	draw_rect(Rect2(25, 25, 2, 5), skin.darkened(0.2))
+	_poly([Vector2(17, 34), Vector2(20, 30), Vector2(31, 30), Vector2(34, 34), Vector2(29, 33), Vector2(25, 32), Vector2(21, 33)], Color("dcdcd6"))
 
 
 ## You: a buzz cut, an orange contestant jumpsuit and a number on a lanyard.
