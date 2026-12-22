@@ -6,8 +6,10 @@ Never hand-edit the outputs: change a spec or cue function and re-run, like the 
 | File | What it makes |
 |---|---|
 | `synth.py` | The tiny numpy synth (oscillators, envelopes, filters, reverb, drums, textures). Shared by the others. |
-| `music.py` | `game/assets/audio/music/<id>_calm.ogg` + `<id>_fight.ogg` for 16 tracks (32 files). |
-| `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for 47 cues, several takes (`<cue>_2.wav`...) of the ones you hear most (mono, 16-bit, 44.1 kHz). |
+| `music.py` | `game/assets/audio/music/<id>_calm.ogg` + `<id>_fight.ogg` for 18 tracks (36 files). |
+| `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for the 47 general cues, several takes (`<cue>_2.wav`...) of the ones you hear most (mono, 16-bit, 44.1 kHz). |
+| `attack_sfx.py` | The attacks' effects (class swings, spells, buffs, dodges, mob blows and shots, boss routines): 114 cues, rendered by `sfx.py` like the rest. |
+| `foley.py` | Building blocks for effects: struck bodies, air, grit, weight, a room. Shared by `sfx.py` and `attack_sfx.py`. |
 | `cold_open.py` | The title cold open's sound bed (`cold_open.wav`, timed to `ui/cold_open.gd`) and the music sting (`title_sting.wav`, two bars that land on the title track's first beat: same tempo and key, so change both together). |
 
 ## Running
@@ -15,7 +17,7 @@ Needs Python 3 + numpy and `ffmpeg` with libvorbis (music only). From the repo r
 ```
 python3 audio/music.py                  # all tracks (~20 s on 4 cores, per-track in parallel)
 python3 audio/music.py sewers kitchens  # some tracks
-python3 audio/sfx.py                    # all cues (~1 s)
+python3 audio/sfx.py                    # all cues (~7 s)
 python3 audio/sfx.py hit buy            # some cues
 python3 audio/cold_open.py              # the title cold open and its sting
 ```
@@ -30,7 +32,7 @@ Each track is two stems of identical length that loop seamlessly (notes and reve
 - 16 bars of 4/4 (the 3/4 `hollowmere_manor` is 24 bars of 3). Ogg Vorbis q2, 44.1 kHz stereo.
 
 Tracks: sewers, cubicle_farm, loading_docks, showroom (Velocorp); hollowmere_manor, grounds, kitchens, ossuary_set
-(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood (campaign); lot (hub); title;
+(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood, camp, vask_lab (campaign); lot (hub); title;
 boss_velocorp, boss_gravemark, boss_bureau.
 
 `sewers` and `boss_velocorp` are faithful ports of the 2026-12-08 trial songs (v3), trimmed to 16 bars. The rest come from
@@ -42,5 +44,6 @@ hummable). To add a track: add a `spec(...)` and put its id in `ORDER`.
 House style (Matt, 2026-12-21: the first set was "a little cartoony / cheesy"): build sounds from noise, struck
 metal / stone / wood and weight, then a room. No beeps, hummable slides, arpeggios or fanfares.
 One function per cue in `sfx.py`, listed in `CUES`. Each is peak-normalised (~0.8; UI ticks/blips ~0.5), edge-faded and
-DC-filtered so there are no clicks. How loud a cue plays is `SoundBank.CUES` (`db`); a track's trim is `SoundBank.MUSIC_DB`.
+DC-filtered so there are no clicks.
+Which attack plays which cue is `game/systems/audio/attack_sounds.gd`, keyed by the attack's look (`fx`, `aura`, `wake`, `strike`, `shot`). How loud a cue plays is `SoundBank.CUES` (`db`); a track's trim is `SoundBank.MUSIC_DB`.
 Check a new cue above 200 Hz too (`drive` adds overtones, `LEAN` trims the lows): laptop and Steam Deck speakers drop the rest.

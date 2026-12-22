@@ -16,6 +16,9 @@ var _center := Vector2.ZERO
 var _waves := 1
 var _turn := 0.0
 var _sheets: Array[BossPiece] = []
+## How many waves have been heard leaving, and coming back.
+var _heard_out := 0
+var _heard_back := 0
 
 
 func _begin() -> void:
@@ -64,6 +67,12 @@ func hits_at(p: Vector2, time: float) -> bool:
 
 
 func _step(_delta: float) -> void:
+	if _heard_out < _waves and t >= LEAD + EVERY * _heard_out:
+		_heard_out += 1
+		sound(&"sig_pages_out", _center)
+	if _heard_back < _waves and t >= LEAD + EVERY * _heard_back + OUT + HANG:
+		_heard_back += 1
+		sound(&"sig_pages_back", _center)
 	for w in _waves:
 		var r := _way(w, t)
 		for i in PAGES:

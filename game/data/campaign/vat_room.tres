@@ -7,6 +7,7 @@ script = ExtResource("1_cmap")
 id = &"vat_room"
 display_name = "Dr. Vask's Back Room"
 biome = &"condemned_wing"
+music = &"vask_lab"
 rows_file = "res://data/campaign/maps/vat_room.txt"
 dressing = {"A": &"a_papers", "H": &"s_trolley", "K": &"k_barrel", "L": &"l_bench", "M": &"m_bookcase", "N": &"l_console", "V": &"l_vat", "W": &"t_bed"}
 depth = 1

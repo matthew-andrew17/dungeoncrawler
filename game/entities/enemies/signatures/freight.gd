@@ -103,7 +103,7 @@ func _step(_delta: float) -> void:
 			_open_lane(row)
 		var front := _front(row, t)
 		if front >= -0.5 and row.crates.is_empty():
-			thump(from_grid(_cell(row, 0.0, row.gap)))
+			thump(from_grid(Vector2(bounds.position) + Vector2(bounds.size) * 0.5), &"sig_freight")
 			for c in _across(row):
 				if not _clear(row, c):
 					row.crates.append(piece(&"crate" if (c * 7 + row.gap) % 3 else &"flat_pack", Vector2.ZERO, 0.0))

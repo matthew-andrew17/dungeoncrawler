@@ -56,7 +56,7 @@ func _step(_delta: float) -> void:
 	if _spouted < _dives and t >= _spout_at(_spouted):
 		_spouted += 1
 		var at := boss.global_position
-		thump(at, 4.0)
+		thump(at, &"sig_spout", 4.0)
 		for k in 6:
 			var s := piece(&"spout_a" if k % 2 else &"spout_b", at + Vector2.from_angle(TAU * k / 6.0) * Vector2(22.0, 13.0), 0.0)
 			var tw := s.create_tween()
@@ -74,6 +74,8 @@ func _step(_delta: float) -> void:
 func _show_boss(on: bool) -> void:
 	if on != _shown:
 		_shown = on
+		if not on:
+			sound(&"sig_drain", boss.global_position)
 		boss.set_submerged(not on)
 
 
