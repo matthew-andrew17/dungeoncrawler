@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"gordon_reach_truck"
 display_name = "GORDON ON THE REACH TRUCK"
-description = "Gordon from Facilities, at the wheel of the warehouse's biggest forklift with the boardroom table on its forks. Charges down the aisles, telegraphed by the reversing beep; drops flat-pack crates from the racks. At half charge he calls for the golems. He has signed for all of it."
+description = "Gordon from Facilities, at the wheel of the warehouse's biggest forklift with the boardroom table on its forks. Charges down the aisles, telegraphed by the reversing beep; drops flat-pack crates from the racks. His three-point turn has two points, and at half charge it has five. He has signed for all of it."
 color = Color(0.95, 0.78, 0.2, 1)
 sprite = &"gordon_reach_truck"
 body_radius = 14.0
@@ -30,3 +30,6 @@ behavior = &"boss"
 family = &"management"
 creature_type = &"construct"
 boss_moves = Array[StringName]([&"charge", &"barrage", &"line"])
+signature = &"reach_truck"
+phase_title = "NO HANDS ON THE WHEEL"
+phase_bark = "Gordon has stopped looking where he is going. His licence expired in March."

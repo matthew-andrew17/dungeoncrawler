@@ -14,6 +14,8 @@ extends Node
 ##           the Casting Call class pick -> in play
 ##   dev     Options > Game: Dev tools on, Reset career (in memory), the launcher -> a season on floor 3
 ##           with class, level, gold and god mode -> every Dev Tools pause button -> Go to floor 4
+##   bosses  every boss's signature attack in a locked arena: a contestant who stands still is caught,
+##           one who follows the way out (BossSignature.escape) isn't, a stun breaks it off, nothing is left behind
 ##   lot     The Lot (M5): every booth's rows, buying an unlock / perk / drill / loadout, Stage Door ->
 ##           a season with the outfit applied -> a won season pays Residuals -> Retire -> back in The
 ##           Lot with the retiree standing there
@@ -89,6 +91,8 @@ func _scenario() -> void:
 			await _lot()
 		"dev":
 			await _dev()
+		"bosses":
+			await _bosses()
 		"campaign":
 			await _campaign()
 		_:
@@ -930,6 +934,109 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await get_tree().physics_frame
+
+
+# --- bosses ---
+
+## The most a contestant who does what the floor says may still be hit by a whole routine.
+const BOSS_HITS_DODGING := 1
+
+func _bosses() -> void:
+	var pc := _player()
+	var map := game.get("map") as ArenaMap
+	var arena := get_tree().get_first_node_in_group(BossArena.GROUP) as BossArena
+	if pc == null or arena == null:
+		_fail("no player or boss arena")
+		return
+	# The arena itself stays open: this swaps bosses in and out of it.
+	arena.set_physics_process(false)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		node.queue_free()
+	await _frames(2)
+	var center := map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center()))
+	for file in DirAccess.get_files_at("res://data/enemies"):
+		var def := load("res://data/enemies/" + file) as EnemyDefinition
+		if def == null or def.behavior != &"boss":
+			continue
+		var still := await _signature_run(pc, map, arena, def, center, 2, false)
+		var short := await _signature_run(pc, map, arena, def, center, 1, true)
+		var whole := await _signature_run(pc, map, arena, def, center, 2, true)
+		print("[bosses] %s (%s): standing still %d hits, dodging %d short / %d whole" % [def.id, def.signature, still, short, whole])
+		_expect(still > 0, "%s: standing still through the %s gets you hit" % [def.id, def.signature])
+		_expect(short <= BOSS_HITS_DODGING and whole <= BOSS_HITS_DODGING, "%s: the %s can be read and dodged" % [def.id, def.signature])
+	await _signature_stun(pc, map, arena, center)
+
+
+func _stage_boss(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, phase: int) -> Boss:
+	for node in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("hazards") + get_tree().get_nodes_in_group("lobbed_projectiles"):
+		if node is EnemyBase or node is SkillZone or node is LobbedProjectile:
+			node.queue_free()
+	await get_tree().physics_frame
+	pc.global_position = map.cell_to_world(map.layout.nearest_walkable(map.world_to_cell(center + Vector2(62, 14))))
+	var boss := EnemyFactory.create(def, pc.get_parent() as Node2D, map, center) as Boss
+	boss.always_aggro = true
+	boss.minion_def = null
+	pc.get_parent().add_child(boss)
+	arena.boss = boss
+	await get_tree().physics_frame
+	boss.phase = phase
+	boss.set("_move", Boss.Move.SIGNATURE)
+	boss.set("_swipe_timer", 999.0)
+	boss.set("_attack_cooldown", 999.0)
+	boss.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+	return boss
+
+
+## Plays one signature against a contestant who stands still or follows BossSignature.escape; returns the hits taken.
+func _signature_run(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, phase: int,
+		dodging: bool) -> int:
+	var hits := [0]
+	# The Gravy's leftover pool only nibbles; that isn't the routine catching you.
+	var count := func(target: Node, result: DamageResult, _source: Node) -> void:
+		if target == pc and result.amount > def.damage * 0.3:
+			hits[0] += 1
+	EventBus.damage_dealt.connect(count)
+	var boss := await _stage_boss(pc, map, arena, def, center, phase)
+	var seen := false
+	var delta := get_physics_process_delta_time()
+	var speed := pc.stats.get_value(StatBlock.MOVE_SPEED)
+	for frame in 60 * 25:
+		pc.health.set_max(100000, true)
+		await get_tree().physics_frame
+		boss.set("_swipe_timer", 999.0)
+		var live := get_tree().get_first_node_in_group(BossSignature.GROUP) as BossSignature
+		if live == null and seen and get_tree().get_nodes_in_group("lobbed_projectiles").is_empty():
+			break
+		seen = seen or live != null
+		if dodging:
+			var way := live.escape(pc.global_position, speed) if live else {}
+			for node in get_tree().get_nodes_in_group("hazards"):
+				var pool := node as SkillZone
+				if way.is_empty() and pool and pc.global_position.distance_to(pool.global_position) < pool.radius + 8.0:
+					way = {"move": (pc.global_position - pool.global_position).normalized()}
+			for node in get_tree().get_nodes_in_group("lobbed_projectiles"):
+				var lob := node as LobbedProjectile
+				if way.is_empty() and lob and pc.global_position.distance_to(lob.target) < lob.radius + 10.0:
+					way = {"move": (pc.global_position - lob.target).normalized()}
+			if not way.is_empty():
+				pc.move_and_collide((way.move as Vector2) * speed * delta)
+	EventBus.damage_dealt.disconnect(count)
+	_expect(seen, "%s starts its %s" % [def.id, def.signature])
+	await _frames(2)
+	_expect(get_tree().get_nodes_in_group(BossSignature.GROUP).is_empty(), "%s: the %s ends" % [def.id, def.signature])
+	_expect(game.find_children("*", "BossPiece", true, false).is_empty(), "%s: nothing is left lying about" % def.id)
+	_expect(not boss.health.shielded and (boss.sprite == null or boss.sprite.visible), "%s is back on its feet" % def.id)
+	return hits[0]
+
+
+## A finisher's stun breaks the routine off, even with the boss under the floor.
+func _signature_stun(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, center: Vector2) -> void:
+	var boss := await _stage_boss(pc, map, arena, load("res://data/enemies/the_gravy.tres") as EnemyDefinition, center, 2)
+	await _frames(80)
+	_expect(boss.health.shielded, "the Gravy is down the sink")
+	boss.apply_status({"stun_time": 1.0}, pc)
+	await _frames(3)
+	_expect(not boss.health.shielded and get_tree().get_nodes_in_group(BossSignature.GROUP).is_empty(), "a stun brings it back up")
 
 
 # --- title ---

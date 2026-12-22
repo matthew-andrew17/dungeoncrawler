@@ -5,21 +5,31 @@ extends EnemyBase
 ##  - slam: a ring around it.        - cleave: a wide circle in front of it.
 ##  - charge: a long lane.           - barrage: lobs scattered around the target.
 ##  - line: a thin marked lane, then a fast piercing shot down it.
-## Phase 2 (half health): faster, summons minions and follows every slam with a ring of lobs.
+## On top of those, every boss has a signature: a multi-stage attack no other boss has (BossSignature,
+## EnemyDefinition.signature). It shows a short version of it now and then in phase 1; phase 2 (half
+## health) makes it faster on its feet and opens with the whole routine. Only the Regional Manager calls an
+## all-hands meeting, with interns and memos.
 ## The big moves are telegraphed, like layoffs, and each boss shouts them in its show's voice.
 ## Every boss also has a quick, light, unannounced swipe for anyone hugging it (not in boss_moves).
 
-enum Move { SLAM, CHARGE, CLEAVE, BARRAGE, LINE, SWIPE }
+enum Move { SLAM, CHARGE, CLEAVE, BARRAGE, LINE, SWIPE, SIGNATURE }
 const MOVE_IDS := {Move.SLAM: &"slam", Move.CHARGE: &"charge", Move.CLEAVE: &"cleave", Move.BARRAGE: &"barrage", Move.LINE: &"line",
-	Move.SWIPE: &"swipe"}
+	Move.SWIPE: &"swipe", Move.SIGNATURE: &"signature"}
 ## Per-boss shout per move (show voice). Bosses without an entry stay quiet.
 const SHOUTS := {
-	&"regional_manager": {&"slam": "PERFORMANCE REVIEW!", &"charge": "DEADLINE!", &"line": "CC: EVERYONE!"},
-	&"vp_of_synergy": {&"slam": "RESTRUCTURE!", &"charge": "PIVOT!", &"cleave": "RIGHT-SIZING!", &"barrage": "ACTION ITEMS!"},
-	&"lady_hollowmere": {&"slam": "FOR YOUR CONSIDERATION!", &"charge": "MY CLOSE-UP!", &"cleave": "A SWOON!", &"barrage": "BOUQUETS, PLEASE!"},
-	&"clerk_of_records": {&"slam": "APPROVED!", &"line": "DENIED!", &"charge": "FILED!"},
-	&"the_great_file": {&"slam": "SEE ATTACHED!", &"line": "PLEASE FIND ENCLOSED!", &"charge": "URGENT!"},
-	&"ossuary_curator": {&"slam": "DO NOT TOUCH THE EXHIBITS!", &"charge": "CLOSING TIME!", &"line": "FLASH PHOTOGRAPHY!"},
+	&"regional_manager": {&"slam": "PERFORMANCE REVIEW!", &"charge": "DEADLINE!", &"line": "CC: EVERYONE!", &"signature": "MINUTES OF THE LAST MEETING!"},
+	&"vp_of_synergy": {&"slam": "RESTRUCTURE!", &"charge": "PIVOT!", &"cleave": "RIGHT-SIZING!", &"barrage": "ACTION ITEMS!",
+		&"signature": "NEXT SLIDE!"},
+	&"dock_master": {&"slam": "OVERWEIGHT!", &"charge": "COMING THROUGH!", &"cleave": "MIND THE ARM!", &"signature": "FREIGHT IN!"},
+	&"gordon_reach_truck": {&"charge": "BEEP. BEEP. BEEP.", &"barrage": "SOME ASSEMBLY REQUIRED!", &"line": "FORKS UP!",
+		&"signature": "THREE-POINT TURN!"},
+	&"lady_hollowmere": {&"cleave": "OUT OF MY HOUSE!", &"barrage": "RETURN TO SENDER!", &"line": "INITIAL HERE!", &"signature": "SIGN ON THE LINE!"},
+	&"ossuary_curator": {&"slam": "TICK!", &"cleave": "TOCK!", &"line": "YOU ARE OVERDUE!", &"signature": "WIND ME!"},
+	&"topiary_dragon": {&"cleave": "SWISH!", &"charge": "CRASH!", &"line": "SNIP!", &"signature": "THE HEDGE STIRS!"},
+	&"the_gravy": {&"slam": "SLAP!", &"barrage": "SECOND HELPINGS!", &"charge": "GLORP!", &"signature": "GLUG. GLUG."},
+	&"the_great_file": {&"slam": "SEE ATTACHED!", &"line": "PLEASE FIND ENCLOSED!", &"barrage": "LOOSE LEAVES!", &"signature": "RECALL ALL COPIES!"},
+	&"clerk_of_records": {&"slam": "APPROVED!", &"line": "DENIED!", &"signature": "STAND IN THE BOX PROVIDED!"},
+	&"warden_ashby": {&"charge": "STAND WHERE YOU ARE!", &"cleave": "BOARD PROPERTY!", &"barrage": "LOOSE!", &"signature": "FETCH THEM!"},
 }
 
 const SLAM_RADIUS := 52.0
@@ -35,7 +45,6 @@ const VOLLEY_RING := 72.0
 const VOLLEY_FLIGHT := 0.9
 const VOLLEY_RADIUS := 18.0
 const VOLLEY_DAMAGE := 0.6
-const SUMMON_INTERVAL := 13.0
 const SUMMON_COUNT := 3
 const MAX_MINIONS := 5
 const PHASE_TWO_AT := 0.5
@@ -62,6 +71,13 @@ const SWIPE_TELEGRAPH := 0.12
 const SWIPE_DAMAGE := 0.4
 const SWIPE_COOLDOWN := 2.5
 const SWIPE_RECOVER := 0.35
+## The signature: its wind-up, how often it comes (phase 1 / 2, counted from when it ends), when the
+## first one comes, and the breather after a routine the boss stood through.
+const SIGNATURE_TELEGRAPH := 0.45
+const SIGNATURE_FIRST := 7.0
+const SIGNATURE_EVERY := 15.0
+const SIGNATURE_EVERY_TWO := 9.0
+const SIGNATURE_RECOVER := 1.1
 
 var phase: int = 1
 ## Summoned in phase 2 (set by FloorBuilder), with the floor's depth scaling (x health, y damage).
@@ -73,7 +89,10 @@ var _charge_dir := Vector2.RIGHT
 var _charge_reach := CHARGE_SPEED * CHARGE_TIME
 ## Barrage: where the lobs will land (picked at the wind-up so the markers are honest).
 var _barrage_spots: PackedVector2Array = []
-var _summon_timer := 0.0
+var _signature: BossSignature = null
+var _signature_timer := SIGNATURE_FIRST
+var _rooted := false
+var _submerged := false
 var _swipe_timer := 0.0
 var _minions: Array[EnemyBase] = []
 
@@ -89,29 +108,28 @@ func apply_knockback(impulse: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if _signature != null and target == null:
+		_end_signature()
 	if ai == AI.DEAD or target == null or is_stunned():
 		return
 	_swipe_timer -= delta
 	if phase == 1 and health.current <= health.max_health * PHASE_TWO_AT:
 		_enter_phase_two()
-	if phase == 2 and minion_def:
-		_summon_timer -= delta
-		if _summon_timer <= 0.0:
-			_summon_timer = SUMMON_INTERVAL
-			_summon()
+	if _live_signature() == null:
+		_signature_timer -= delta
 
 
-## The Regional Manager doesn't wander; it waits in its office.
+## Bosses don't wander; they wait in their rooms.
 func _wander(_delta: float) -> Vector2:
 	return Vector2.ZERO
 
 
 func _enter_phase_two() -> void:
 	phase = 2
-	_summon_timer = 1.0
+	_signature_timer = 0.0
 	stats.add_modifier(Modifier.new(StatBlock.MOVE_SPEED, Modifier.Kind.MORE, PHASE_TWO_SPEED, &"phase"))
 	if world:
-		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -40), "ALL-HANDS MEETING!", Color(1.0, 0.4, 0.3), 12, 1.6))
+		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -40), definition.phase_title + "!", Color(1.0, 0.4, 0.3), 12, 1.6))
 	EventBus.boss_phase_changed.emit(self, phase)
 
 
@@ -125,6 +143,13 @@ func _chase(delta: float) -> Vector2:
 		_charge_dir = facing
 		_set_ai(AI.TELEGRAPH)
 		return Vector2.ZERO
+	# While its routine runs on without it, it only walks and swipes: one thing to read at a time.
+	if _live_signature() != null:
+		return _steer_to(target.global_position, delta)
+	if _attack_cooldown <= 0.0 and _signature_timer <= 0.0 and knows(Move.SIGNATURE):
+		_move = Move.SIGNATURE
+		_set_ai(AI.TELEGRAPH)
+		return Vector2.ZERO
 	if _attack_cooldown <= 0.0:
 		var picks := move_candidates(dist, map.has_line_of_sight(global_position, target.global_position, body_radius))
 		if not picks.is_empty():
@@ -136,6 +161,8 @@ func _chase(delta: float) -> Vector2:
 
 
 func knows(move: Move) -> bool:
+	if move == Move.SIGNATURE:
+		return definition != null and definition.signature != &""
 	if definition == null or definition.boss_moves.is_empty():
 		return move == Move.SLAM or move == Move.CHARGE
 	return definition.boss_moves.has(MOVE_IDS[move])
@@ -163,6 +190,8 @@ func move_candidates(dist: float, sight: bool) -> Array[Move]:
 func _telegraph_duration() -> float:
 	if _move == Move.SWIPE:
 		return SWIPE_TELEGRAPH
+	if _move == Move.SIGNATURE:
+		return SIGNATURE_TELEGRAPH
 	var base: float = {Move.SLAM: SLAM_TELEGRAPH, Move.CHARGE: CHARGE_TELEGRAPH, Move.CLEAVE: CLEAVE_TELEGRAPH,
 		Move.BARRAGE: BARRAGE_TELEGRAPH, Move.LINE: LINE_TELEGRAPH}[_move]
 	return base * (PHASE_TWO_TELEGRAPH if phase == 2 else 1.0)
@@ -187,10 +216,14 @@ func _begin_telegraph() -> void:
 
 ## How far along _charge_dir we can go (up to max_dist) before a wall.
 func _reach(max_dist: float) -> float:
+	return reach_from(global_position, _charge_dir, max_dist)
+
+
+func reach_from(from: Vector2, dir: Vector2, max_dist: float) -> float:
 	var step := 8.0
 	var d := step
 	while d <= max_dist:
-		if not map.has_line_of_sight(global_position, global_position + _charge_dir * d, body_radius):
+		if not map.has_line_of_sight(from, from + dir * d, body_radius):
 			return maxf(0.0, d - step)
 		d += step
 	return max_dist
@@ -209,10 +242,14 @@ func _attack_duration() -> float:
 		Move.CHARGE: return CHARGE_TIME
 		Move.BARRAGE: return 0.3
 		Move.LINE: return 0.12
+		Move.SIGNATURE: return _signature.duration if _live_signature() != null and _signature.roots_boss else 0.4
 	return SLAM_ACTIVE
 
 
 func _begin_attack() -> void:
+	if _move == Move.SIGNATURE:
+		_start_signature()
+		return
 	var spec := _make_spec()
 	match _move:
 		Move.SLAM:
@@ -249,11 +286,15 @@ func _barrage(spec: DamageSpec) -> void:
 			VOLLEY_FLIGHT, VOLLEY_RADIUS, spec, definition.color.lightened(0.3)))
 
 
-func _attack_update(_delta: float) -> Vector2:
+func _attack_update(delta: float) -> Vector2:
+	if _move == Move.SIGNATURE:
+		return _signature.boss_velocity(delta) if _live_signature() != null and _signature.roots_boss else Vector2.ZERO
 	return _charge_dir * CHARGE_SPEED if _move == Move.CHARGE else Vector2.ZERO
 
 
 func _recover_duration() -> float:
+	if _move == Move.SIGNATURE:
+		return SIGNATURE_RECOVER if _rooted else SWIPE_RECOVER
 	return SWIPE_RECOVER if _move == Move.SWIPE else super()
 
 
@@ -272,22 +313,86 @@ func _end_attack() -> void:
 		mark.status = {"slow": definition.pool_slow, "slow_time": 1.0}
 		SkillZone.ground_layer(get_parent()).add_child(SkillZone.new().setup(Faction.ENEMY, global_position, PackedVector2Array(),
 			SLAM_RADIUS * 0.7, 3.5, 0.6, mark, definition.color.darkened(0.3)))
-	if _move == Move.SLAM and phase == 2:
-		_volley()
+	if _move == Move.SLAM and phase == 2 and definition.signature == &"all_hands":
+		volley(VOLLEY_COUNT, VOLLEY_RING)
 
 
-## A ring of memos lobbed around the desk; each shows its landing marker for the whole flight.
-func _volley() -> void:
-	var offset := Rng.stream(&"ai").randf() * TAU
-	for i in VOLLEY_COUNT:
-		var spot := global_position + Vector2.from_angle(offset + TAU * i / VOLLEY_COUNT) * VOLLEY_RING
+func _live_signature() -> BossSignature:
+	if _signature != null and (not is_instance_valid(_signature) or _signature.is_queued_for_deletion()):
+		_signature = null
+	return _signature
+
+
+func _start_signature() -> void:
+	_end_signature()
+	_signature_timer = SIGNATURE_EVERY_TWO if phase == 2 else SIGNATURE_EVERY
+	_signature = BossSignature.create(self, phase)
+	_rooted = _signature != null and _signature.roots_boss
+	if _signature:
+		world.add_child(_signature)
+
+
+func _end_signature() -> void:
+	if _live_signature() != null:
+		_signature.cancel()
+	_signature = null
+
+
+## One touch of the signature: a share of the boss's normal hit.
+func signature_spec(share: float) -> DamageSpec:
+	var spec := _make_spec()
+	spec.amount *= share
+	return spec
+
+
+## Out of sight and out of reach under the floor (the Gravy), or back.
+func set_submerged(on: bool) -> void:
+	health.shielded = on
+	if sprite:
+		sprite.visible = not on
+	_submerged = on
+
+
+## A finisher that stuns the boss breaks its routine off.
+func _on_stunned() -> void:
+	super()
+	_end_signature()
+
+
+func _on_died() -> void:
+	_end_signature()
+	super()
+
+
+## The routine is one long attack: the sprite holds its wind-up pose instead of one slow-motion swing.
+func _update_sprite(delta: float) -> void:
+	if ai != AI.ATTACK or _move != Move.SIGNATURE:
+		super(delta)
+		return
+	sprite.set_facing(facing)
+	sprite.play(&"windup")
+	sprite.advance(delta * 0.6)
+	sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
+	sprite.show_status(self)
+
+
+## A ring of memos lobbed around the desk, one of them at the target; each shows its landing marker for the whole flight.
+func volley(count: int, ring: float) -> void:
+	var offset := (target.global_position - global_position).angle() if target else Rng.stream(&"ai").randf() * TAU
+	for i in count:
+		var spot := global_position + Vector2.from_angle(offset + TAU * i / count) * ring
+		if not map.layout.is_walkable(map.world_to_cell(spot)):
+			continue
 		var spec := _make_spec()
 		spec.amount *= VOLLEY_DAMAGE
 		world.add_child(LobbedProjectile.new().setup(Faction.ENEMY, global_position + Vector2(0, -20), spot,
 			VOLLEY_FLIGHT, VOLLEY_RADIUS, spec, Color(0.95, 0.95, 0.85)))
 
 
-func _summon() -> void:
+## Calls the set's rank and file in through portals (the Regional Manager's interns), up to MAX_MINIONS.
+func summon() -> void:
+	if minion_def == null:
+		return
 	var alive: Array[EnemyBase] = []
 	for m: Variant in _minions:
 		if is_instance_valid(m) and (m as EnemyBase).is_alive():
@@ -320,6 +425,9 @@ func charge_length() -> float:
 
 ## Pending attack area for bots and UI. The charge is a lane, so it carries a direction (dodge sideways).
 func danger_zone() -> Dictionary:
+	# A signature marks its own ground (BossSignature.escape tells the bots the way out).
+	if _move == Move.SIGNATURE:
+		return {}
 	match _move:
 		Move.SLAM:
 			return {"position": global_position, "radius": SLAM_RADIUS}
@@ -351,6 +459,8 @@ func _draw() -> void:
 			FastDraw.disc(self, c, r, Color(1.0, 0.15, 0.1, 0.12 + 0.2 * k))
 			FastDraw.disc(self, c, r * k, Color(1.0, 0.2, 0.1, 0.25))
 			FastDraw.ring(self, c, r, Color(1.0, 0.3, 0.2, 0.9), 1.5)
+		elif _move == Move.SIGNATURE:
+			FastDraw.ring(self, Vector2.ZERO, body_radius + 4.0 + 14.0 * k, Color(definition.color.lightened(0.4), 1.0 - k), 2.0)
 		elif _move == Move.SWIPE:
 			var a := _charge_dir.angle()
 			draw_arc(_charge_dir * body_radius * 0.5, body_radius + SWIPE_REACH, a - 0.9, a + 0.9, 10, Color(1.0, 0.85, 0.7, 0.4 + 0.5 * k), 2.0)
@@ -371,6 +481,8 @@ func _draw() -> void:
 			var fill := _charge_dir * charge_length() * k
 			draw_colored_polygon(PackedVector2Array([side, fill + side, fill - side, -side]), Color(1.0, 0.2, 0.1, 0.3))
 			draw_polyline(PackedVector2Array([side, tip + side, tip - side, -side, side]), Color(1.0, 0.3, 0.2, 0.9), 1.0)
+	if _submerged:
+		return
 	_draw_shadow(body_radius + 2.0)
 	if sprite:
 		if phase == 2:

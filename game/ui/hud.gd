@@ -452,7 +452,7 @@ func _draw_boss_bar() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var w := BOSS_BAR_WIDTH
-	var title := ("LV %d  " % boss.level if boss.level > 0 else "") + boss.definition.display_name.to_upper() + ("   PHASE 2: ALL-HANDS MEETING" if boss.phase == 2 else "")
+	var title := ("LV %d  " % boss.level if boss.level > 0 else "") + boss.definition.display_name.to_upper() + (": " + boss.definition.phase_title if boss.phase == 2 else "")
 	_boss_bar.draw_string_outline(font, Vector2(0, 8), title, HORIZONTAL_ALIGNMENT_CENTER, w, 9, 3, Color.BLACK)
 	_boss_bar.draw_string(font, Vector2(0, 8), title, HORIZONTAL_ALIGNMENT_CENTER, w, 9, Color(1.0, 0.8, 0.75))
 	var ratio := float(boss.health.current) / float(boss.health.max_health)

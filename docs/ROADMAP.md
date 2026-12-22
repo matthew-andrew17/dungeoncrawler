@@ -1303,6 +1303,10 @@ Done. See the detailed plan above. Original scope:
   - *Caveats:* bots dodge from `telegraph_progress()` / `danger_zone()`, so near-instant attacks land on them
     more often; smoke seeds can tip after any attack change (bisect, then re-seed), and check `dev.gd -- bench`
     damage per depth before and after.
+- ✅ 2026-12-21 **Unique boss fights** (playtest, Matt: "I don't love how all bosses have the same all hands attacks"): 11 signatures in
+  `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
+  painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by
+  `test_boss_signatures` and the `bosses` scenario. Not done: each signature's own sounds (they use the shared heavy hit).
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

@@ -59,6 +59,11 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 
 	var danger := _find_danger(player) if avoids_danger else {}
 	if not danger.is_empty():
+		if danger.has("move"):
+			# A boss's signature knows its own way out.
+			out.move = danger.move
+			out.dodge = danger.urgent and player.can_dodge()
+			return
 		var away: Vector2 = (player.global_position - danger.position)
 		if away.length_squared() < 0.01:
 			away = Vector2.RIGHT.rotated(_rng.randf() * TAU)
@@ -356,6 +361,10 @@ func _count_enemies_near(pos: Vector2, radius: float) -> int:
 ## Returns {position, urgent} for the most pressing threat, or {} if safe.
 func _find_danger(player: PlayerCharacter) -> Dictionary:
 	var tree := player.get_tree()
+	for node in tree.get_nodes_in_group(BossSignature.GROUP):
+		var way := (node as BossSignature).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
+		if not way.is_empty():
+			return way
 	for node in tree.get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
 		if e and e.is_telegraphing():
