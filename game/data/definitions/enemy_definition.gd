@@ -26,6 +26,7 @@ const FAMILIES := {
 	&"site": ["The Building Site", "Hazards pending since 1712: signs, materials and tools that were never signed off and never put away. None of it is up to code. All of it is up to something."],
 	&"woods": ["The Wychwood", "Everything that lives in the old woods above the Dungeon and resents the traffic. None of it was hired. All of it has teeth, thorns or a sting, and some of it has all three."],
 	&"board": ["The Board's Men", "Retrieval staff of the Board, the people who own the Dungeon's charter. They recover Board property. You are, according to a form you never saw, Board property."],
+	&"fields": ["The Fields", "What lives in, on or under Lowfield. Half of it was farm animals until the ground opened. The other half was farm equipment. It is all freehold, and it all minds."],
 	&"household": ["The Household", "Hollowmere Manor's family and staff, all in period costume, all in mourning, all in your way."],
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),
@@ -65,6 +66,8 @@ const SIGNATURES := {
 	&"down_the_sink": "Drains into the floor, slides after you and comes up underneath in a spout.",
 	&"approved_box": "Denies the entire floor, except for the boxes marked APPROVED. Stand in one.",
 	&"recall": "Throws itself out as rings of pages, then recalls every copy, through you.",
+	&"the_harvest": "Mows the field: the blades go round and round it, from the hedge in. What has been cut stays cut. Stand on the stubble.",
+	&"water_hammer": "Shuts every valve: a knock runs out along the pipes in the floor and bursts each joint it passes, then comes back.",
 	&"the_hunt": "Looses hounds across the room along marked runs, one by one and then the whole pack abreast.",
 }
 ## Creature types (Damage.TYPE_CHART keys) and their bestiary names.
@@ -223,7 +226,7 @@ func attack_text() -> String:
 	if skirmish:
 		text += " Doesn't stay where it hit you from."
 	if behavior == &"generator":
-		text += (" Hatches %ss." % spawns.display_name.to_lower()) if spawns else " Raises corpses as ghouls."
+		text += (" Hatches %s." % (spawns.display_name.to_lower() + "s").replace("mans", "men")) if spawns else " Raises corpses as ghouls."
 	if buried:
 		text += " Lies buried until you're close enough to regret it."
 	if pool_slow > 0.0:

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"mill_hill"
+display_name = "Mill Hill"
+biome = &"lowfield"
+rows_file = "res://data/campaign/maps/mill_hill.txt"
+dressing = {"A": &"f_cart", "D": &"f_cow", "E": &"t_tent", "F": &"t_fire", "H": &"f_haystack", "L": &"f_rail_x", "N": &"f_sign", "P": &"f_stake", "Q": &"f_theodolite"}
+depth = 6
+level_min = 9
+level_max = 10
+huts = Array[Rect2i]([Rect2i(55, 60, 6, 3)])
+next_map = &"lowfield"
+unlocks = Array[StringName]([&"floor_31"])
+hazard_look = "bale"
+landmark = &"windmill"
+boss = &"threshing_engine"
+intro = [{"speaker": "The System AI", "text": "Mill Hill, the highest ground in the parish. The Board's survey camp is on it, because from here you can see everything they intend to own."}, {"speaker": "The System AI", "text": "The parish threshing engine is up there too. The Board borrowed it. It has been cutting boundary stakes and it has developed a taste. The miller is by the windmill. He is not coming down."}]
+npc = {"label": "Pell, the miller", "outfit": "miller", "lines": [{"speaker": "Pell", "look": "miller", "text": "They ran a belt off my mill to drive that engine. So as long as there's wind there's an engine. And there's always wind. It's a hill."}]}
+journal = "The Board has a survey camp on Mill Hill and the parish threshing engine at the top of it. Every stake on the plan points here. Pell the miller is still at the windmill."
+journal_done = "The Threshing Engine is scrap, and the hill has opened under it. That is the big circle on the plan: a hole down to Floor 31, where the parish has been going. Bring a rope. Bring a bell."

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"floor_31"
+display_name = "Floor 31, Feature: Rustic"
+biome = &"lowfield"
+rows_file = "res://data/campaign/maps/floor_31.txt"
+dressing = {"A": &"f_cart", "E": &"t_tent", "F": &"t_fire", "H": &"f_haystack", "I": &"t_bed", "K": &"f_cabbages", "L": &"f_rail_x", "N": &"f_sign", "T": &"f_trough", "U": &"f_well", "V": &"f_theodolite"}
+depth = 7
+level_min = 10
+level_max = 11
+huts = Array[Rect2i]([Rect2i(33, 49, 7, 5)])
+next_map = &"lowfield"
+unlocks = Array[StringName]([&"pumping_station"])
+hazard_look = "bale"
+darkness = 0.45
+intro = [{"speaker": "The System AI", "text": "Floor 31, Feature: Rustic. This is where I put it. Eleven acres, two barns, a duck pond without the duck. It is dark because nobody packed the sky."}, {"speaker": "The System AI", "text": "I did not take it to be cruel. I was given the water, and the water has to go somewhere, and then so do I. The farm was in between."}, {"speaker": "The System AI", "text": "Barn 7 is through there. The moles run it now. There is an intake at the far end with a pipe the size of a church. It goes to the river. Do have a look. I would like to know who fitted it."}]
+npc = {"label": "Duchess, a cow", "sprite": "f_cow", "lines": [{"speaker": "Duchess", "look": "duchess", "text": "Moo."}, {"speaker": "The System AI", "text": "She has been here nine days. She is the only resident who has not filed a complaint."}]}
+journal = "The swallowed fields, filed underground. Barn 7 is here, and so is Mabel's cow. At the far end is the intake: a pipe that brings the River Marrow down from the old Pumping Station."
+journal_done = "Duchess is out, and she was standing on the answer: a brass plate, PUMPING STATION No. 1, PROPERTY OF THE BOARD. The Dungeon isn't drinking the river. It is being fed."

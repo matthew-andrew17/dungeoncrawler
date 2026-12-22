@@ -109,7 +109,39 @@ func _anyone_inside() -> bool:
 	return false
 
 
+## A shut cottage (no way in): a front door on one wall you can see, windows either side and on the other wall.
+func _draw_front() -> void:
+	var h := _eave_z
+	for wall: Array in [[_corners[3], _corners[2], 1.0], [_corners[1], _corners[2], 0.72]]:
+		var from: Vector2 = wall[0]
+		var to: Vector2 = wall[1]
+		var trim := Vector2.ONE * OVERHANG
+		from = from.clamp(_corners[0] + trim, _corners[2] - trim)
+		to = to.clamp(_corners[0] + trim, _corners[2] - trim)
+		var lit: float = wall[2]
+		var door_here: bool = lit >= 1.0
+		var cells := from.distance_to(to)
+		var spots: Array[float] = [0.2, 0.8]
+		if door_here:
+			_panel(from, to, 0.5, 0.42 / cells, 0.0, h * 0.72, Color("6a3a26") * Color(lit, lit, lit))
+			draw_circle(_to_screen(from.lerp(to, 0.5 + 0.22 / cells), h * 0.34), 1.0, Color("d8b040"))
+		else:
+			spots = [0.3, 0.7]
+		for at in spots:
+			_panel(from, to, at, 0.44 / cells, h * 0.32, h * 0.72, Color("e8e0cc") * Color(lit, lit, lit))
+			_panel(from, to, at, 0.3 / cells, h * 0.38, h * 0.66, Color("f2c864") if at < 0.5 else Color("2e3a4a"))
+
+
+## A flat rectangle on a wall between two grid points: centred at `at` (0..1), `half` wide, from z0 to z1.
+func _panel(from: Vector2, to: Vector2, at: float, half: float, z0: float, z1: float, color: Color) -> void:
+	var a := from.lerp(to, at - half)
+	var b := from.lerp(to, at + half)
+	draw_colored_polygon(PackedVector2Array([_to_screen(a, z0), _to_screen(b, z0), _to_screen(b, z1), _to_screen(a, z1)]), Color(color, 1.0))
+
+
 func _draw() -> void:
+	if door.is_empty():
+		_draw_front()
 	var shades: Array = STYLES[style]
 	var tex: Texture2D = TEXTURES[style]
 	# The eaves' shadow on the two front walls.

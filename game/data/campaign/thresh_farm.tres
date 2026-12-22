@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"thresh_farm"
+display_name = "Thresh's Farm"
+biome = &"lowfield"
+rows_file = "res://data/campaign/maps/thresh_farm.txt"
+dressing = {"A": &"f_cart", "D": &"f_theodolite", "H": &"f_haystack", "J": &"f_rail_y", "K": &"f_cabbages", "L": &"f_rail_x", "N": &"f_sign", "P": &"f_stake", "Q": &"f_theodolite", "T": &"f_trough"}
+depth = 6
+level_min = 8
+level_max = 9
+huts = Array[Rect2i]([Rect2i(26, 34, 7, 4), Rect2i(37, 40, 4, 5)])
+next_map = &"lowfield"
+unlocks = Array[StringName]([&"mill_hill"])
+hazard_look = "bale"
+intro = [{"speaker": "Mabel Thresh", "look": "farmer", "text": "Three sinkholes this month. The third took Barn 7, the cow, and the cow's opinion of me. That's it there, past the wheat."}, {"speaker": "Mabel Thresh", "look": "farmer", "text": "The day before each one, a man in a yellow waistcoat put a stake in the ground just where it opened. Funny, that. They've a picket by the big hole. They'll have it written down."}, {"speaker": "The System AI", "text": "It is not funny. It is a schedule. Somebody is telling me where to grow, and I had assumed it was my idea."}]
+npc = {"label": "Notice of Acquisition", "sprite": "f_sign", "lines": [{"speaker": "The notice", "text": "NOTICE OF ACQUISITION. This field is required by the Board for downward improvement. Objections may be lodged at the bottom."}, {"speaker": "The System AI", "text": "I have checked the bottom. There is a letterbox. It is nailed shut."}]}
+journal = "Mabel Thresh's farm. The Board's surveyors stake the ground the day before it opens, so they know where the next hole will be. Their picket is by the big hole, north past the farmhouse."
+journal_done = "The surveyors' plan has the sinkholes drawn on it before they happen. They run in a line from the farm to Mill Hill. The Board is not measuring the Dungeon. It is steering it."

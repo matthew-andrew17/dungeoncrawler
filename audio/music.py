@@ -24,7 +24,8 @@ from synth import *  # noqa: E402,F401
 
 OUT_DIR = os.path.join(HERE, "..", "game", "assets", "audio", "music")
 
-MODES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "dorian": [0, 2, 3, 5, 7, 9, 10]}
+MODES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "dorian": [0, 2, 3, 5, 7, 9, 10],
+         "mixolydian": [0, 2, 4, 5, 7, 9, 10]}
 QUAL = {"M": [0, 4, 7], "m": [0, 3, 7], "7": [0, 4, 7, 10], "m7": [0, 3, 7, 10], "M7": [0, 4, 7, 11],
         "dim": [0, 3, 6], "sus": [0, 5, 7], "5": [0, 7, 12]}
 
@@ -915,6 +916,20 @@ spec("wychwood", bpm=100, tonic=40, mode="dorian", swing=0.5, seed=101, range=(6
                 bass=dict(inst="tri", style="gallop", gain=.3),
                 stab=dict(inst="fiddle", gain=.07, pat=[(0, .9), (1.5, .4), (2, .9)], lo=60)))
 
+spec("lowfield", bpm=108, tonic=43, mode="mixolydian", swing=0.56, seed=151, range=(62, 86), density="mid",
+     prog=[(0, "M", 2), (10, "M", 1), (5, "M", 1), (0, "M", 1), (10, "M", 1), (5, "M", 1), (0, "M", 1)],
+     bass=dict(inst="upright", style="rootfifth", gain=.42, lo=30),
+     comp=dict(inst="pluck", pat="pickup", gain=.1, lo=55),
+     pad=dict(inst="strings", gain=.03, lo=55),
+     lead=["fiddle", "recorder"], lead_gain=.23, double=("recorder", 12, .04),
+     perc={"tom_mid": [(0, .28), (2, .2)], "tick": [(1, .07), (3, .07)], "shaker": eighths(.05, .03)},
+     tex=[dict(snd="chirp", gain=.05, every=2, n=(0, 1), grid=.5, pan=-.5)],
+     fight=dict(drums=[{"tom_lo": [(0, .8), (1, .4), (2, .8), (3.5, .5)], "tom_mid": [(1.5, .4), (3, .4)], "hat": eighths(.07, .05), "clap": [(1, .28), (3, .28)]}],
+                fill=True, crash_every=8,
+                arp=dict(inst="pizz", gain=.09, step=.5, lo=60, pat="updown"),
+                bass=dict(inst="tri", style="gallop", gain=.3),
+                stab=dict(inst="fiddle", gain=.075, pat=[(0, .9), (1.5, .5), (2.5, .7)], lo=62)))
+
 spec("lot", bpm=96, tonic=36, mode="major", swing=0.6, seed=111, range=(64, 84), density="mid",
      prog=[(0, "M7", 1), (9, "m7", 1), (2, "m7", 1), (7, "7", 1), (0, "M7", 1), (5, "M7", 1), (2, "m7", 1), (7, "7", 1)],
      bass=dict(inst="upright", style="walk", gain=.55, lo=33),
@@ -976,7 +991,7 @@ spec("boss_bureau", bpm=132, tonic=43, mode="minor", swing=0.5, seed=141, range=
                 counter=dict(inst="muted", off=-12, gain=.1, delay=0)))
 
 ORDER = ["sewers", "cubicle_farm", "loading_docks", "showroom", "hollowmere_manor", "grounds", "kitchens", "ossuary_set",
-         "archive", "condemned_wing", "wychwood", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
+         "archive", "condemned_wing", "wychwood", "lowfield", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
 
 
 def render(tid):

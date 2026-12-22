@@ -183,7 +183,7 @@ def figure(spec: dict, view: str, pose: dict) -> tuple[Image.Image, tuple[int, i
         steps = [("prop", part("prop")), ("arm", arm(b.sh_front, b.hand, lo(sleeve), lo(skin, 0.85))),
                  ("prop", part("back_prop")), ("arm", arm(b.sh_back, b.back_hand, lo(sleeve), lo(skin, 0.85))),
                  ("legs", lambda cv: legs(cv, spec, b)), ("torso", part("torso")), ("head", part("head"))]
-    steps = [(kind, fn) for kind, fn in steps if fn]
+    steps = [(kind, fn) for kind, fn in steps if fn and not (kind == "arm" and spec.get("noarms"))]
     if volume:
         volume_figure(c, b, steps, spec.get("head_scale", HEAD_SCALE), spec["legs"][0] == "trousers")
     else:
@@ -298,6 +298,8 @@ def cast_shadow(under: Image.Image, layer: Image.Image, k: float):
 def legs(c: Cv, spec: dict, b: Body):
     kind = spec["legs"][0]
     fdx, flift, bdx, blift = b.legs
+    if kind == "none":  # wheels, wings or a heap: the torso draws whatever it stands on
+        return
     if kind == "trousers":
         col, shoe = spec["legs"][1], spec["shoes"]
         for (lx, dx, lift, shade) in ((12, bdx, blift, 0.75), (17, fdx, flift, 1.0)):
@@ -3117,6 +3119,386 @@ def warden_ashby():
 
 
 # ===================================================================================================
+# Lowfield (the campaign's farmland, Act 2) and the Pumping Station's keeper
+# ===================================================================================================
+
+STRAW, STRAW_LO, STRAW_HI = hexc("d8b04a"), hexc("a07c2e"), hexc("f2d880")
+
+
+def giant_mole():
+    """A mole the size of a pig: black velvet, a pink starred snout, spade hands and no eyes worth the name."""
+    fur, fur_lo, fur_hi, pink = hexc("3e3844"), hexc("26222c"), hexc("66606e"), hexc("e08a90")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        c.disc(cx - 3, b.y1 + 1, 9.0, fur_lo, 5.6)
+        c.disc(cx - 2.6, b.y1 + 0.3, 8.2, fur, 4.8)
+        c.line((cx - 7, b.y1 - 3.2), (cx - 1, b.y1 - 4.4), fur_hi, 0.6)
+        c.line((cx - 11, b.y1 + 2), (cx - 14, b.y1), pink, 0.7)
+        for dx, dy in ((-6, 1), (-3, 3), (4, 2)):                                                        # soil on the pelt
+            c.px(cx + dx, b.y1 + dy - 3, hexc("7a5434"))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cx, cy = cx + 4, cy + 13
+        c.disc(cx, cy, 4.8, fur_lo, 4.2)
+        c.disc(cx + 0.4, cy - 0.4, 4.2, fur, 3.6)
+        if f:
+            c.poly([(cx + 1, cy - 1.6), (cx + 6.4, cy + 0.6), (cx + 1, cy + 2.6)], fur_hi)
+            c.disc(cx + 6.4, cy + 0.6, 1.5, pink)
+            for a in range(0, 360, 72):                                                                  # the star
+                c.px(cx + 6.4 + math.cos(math.radians(a)) * 2.2, cy + 0.6 + math.sin(math.radians(a)) * 2.0, hexc("f4b0b0"))
+            if b.mood == "angry":
+                c.rect(cx + 2, cy + 2.4, cx + 4.4, cy + 3.0, WHITE)
+            elif b.mood != "dead":
+                c.px(cx + 1.4, cy - 1.0, hexc("0e0c12"))
+
+    def grip(c, b, f):
+        for hx, hy in (b.hand, b.back_hand) if b.mood != "dead" else ():                                 # the spades
+            c.disc(hx + 1, hy + 2, 2.3, pink, 1.8)
+            for dy in (-1, 0.4, 1.8):
+                c.line((hx + 2.4, hy + 2 + dy), (hx + 4.2, hy + 1.8 + dy), hexc("f4ead8"), 0.6)
+
+    rest = dict(hand=(20, 23), back_hand=(9, 23))
+    return dict(k=7 / 6, side=3, sleeve=fur_lo, skin=pink, hand_col=pink, arm_w=2.0, legs=("none",), shoes=None, noarms=True,
+                wide=1, torso=torso, head=head, grip=grip, attack="lunge", rest=rest)
+
+
+def crow_flock():
+    """Five crows that move as one bird: the pack in a single sheet, flapping out of step."""
+    blk, blk_hi, beak = hexc("22222e"), hexc("4c4c66"), hexc("c8a040")
+    spots = ((-7, -1), (1, -7), (8, -2), (-3, 6), (6, 5))
+
+    def bird(c, x, y, up, live, angry):
+        lift = -3.2 if up else 1.8
+        c.poly([(x - 0.6, y), (x - 3.4, y + lift), (x - 6.0, y + lift * 0.5 + 0.8), (x - 2, y + 1.4)], blk)
+        c.poly([(x + 0.6, y), (x + 3.0, y + lift), (x + 5.4, y + lift * 0.5 + 0.8), (x + 2, y + 1.4)], blk_hi)
+        c.disc(x, y + 0.5, 2.0, blk, 1.4)
+        c.disc(x + 2.0, y - 0.2, 1.1, blk)
+        c.poly([(x + 2.8, y - 0.6), (x + 4.6, y + 0.3), (x + 2.8, y + 0.5)], beak)
+        if live:
+            c.px(x + 2.2, y - 0.5, hexc("ff4a30") if angry else hexc("f0f0ff"))
+
+    def torso(c, b, f):
+        cx, cy = 15.5 + b.lean * 1.4, 15.0 + b.bob * 1.4
+        spread = 0.72 if b.mood == "angry" and b.lean > 0 else (1.15 if b.mood == "angry" else 1.0)
+        for i, (dx, dy) in enumerate(spots):
+            if b.mood == "dead":
+                c.disc(25 - i % 2, 6 + i * 4.6, 1.2, blk, 2.0)   # (the lying frame turns this on its side)
+                continue
+            bird(c, cx + dx * spread, cy + dy * spread, (i + b.bob + b.legs[1]) % 2 == 0, True, b.mood == "angry")
+
+    def head(c, b, f):
+        pass
+
+    return dict(k=6 / 6, sleeve=blk, skin=blk, hand_col=blk, arm_w=0.01, legs=("none",), shoes=None, noarms=True,
+                torso=torso, head=head, attack="lunge")
+
+
+def gnoll_reaper():
+    """A spotted gnoll in a harvest smock and a straw hat with holes for its ears, carrying a scythe it was
+    never hired to carry."""
+    fur, fur_lo, smock, spot = hexc("b08a54"), hexc("7a5c36"), hexc("8a7a5c"), hexc("5a4026")
+
+    def torso(c, b, f):
+        coat(c, b, smock)
+        c.rect(b.x0, b.y1 - 2, b.x1, b.y1 - 1, hexc("4a3626"))
+        for x in (3, 6, 9):
+            c.line((b.x0 + x, b.y0 + 1), (b.x0 + x, b.y0 + 4), lo(smock, 0.8), 0.4)                       # smocking
+        c.poly([(b.x0 + 2, b.y0), (b.x1 - 2, b.y0), ((b.x0 + b.x1) / 2, b.y0 + 3)], hexc("a83a2e"))       # neckerchief
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.4, fur_lo)
+        c.disc(cx + 0.4, cy - 0.3, 3.8, fur)
+        for dx, dy in ((-2.5, 1.5), (-1, 3), (-3, -0.5)):
+            c.px(cx + dx, cy + dy, spot)
+        if f:
+            c.poly([(cx + 1.5, cy - 0.8), (cx + 7, cy + 0.8), (cx + 6.6, cy + 2.6), (cx + 1.5, cy + 3.4)], fur)
+            c.rect(cx + 6, cy + 0.4, cx + 7, cy + 1.2, EYE)
+            c.line((cx + 2, cy + 2.6), (cx + 6.4, cy + 2.2), spot, 0.4)
+            if b.mood == "angry":
+                for x in (3, 4.6, 6):
+                    c.px(cx + x, cy + 3, WHITE)
+            if b.mood != "dead":
+                c.blk(cx + 1.4, cy - 0.8, 2, 1, hexc("ffd34d"))
+        c.poly([(cx - 4, cy - 3), (cx - 4.4, cy - 8), (cx - 1, cy - 4)], fur_lo)                           # ears through the hat
+        c.poly([(cx + 1.5, cy - 4), (cx + 3.4, cy - 8.4), (cx + 4.4, cy - 3)], fur)
+        c.disc(cx, cy - 3, 6.2, STRAW_LO, 1.4)
+        c.disc(cx + 0.2, cy - 3.4, 5.8, STRAW, 1.1)
+        c.disc(cx, cy - 4.4, 3.2, STRAW, 1.8)
+        c.line((cx - 3, cy - 3.8), (cx + 3, cy - 3.8), hexc("a83a2e"), 0.5)
+
+    def prop(c, b, f):
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        ax, ay = ax / n, ay / n
+        hx, hy = b.hand[0] + 0.5, b.hand[1] + 1
+        tip = (hx + ax * 11, hy + ay * 11)
+        c.line((hx - ax * 6, hy - ay * 6), tip, hexc("7a5634"), 0.8)
+        px, py = -ay, ax
+        c.poly([tip, (tip[0] + px * 5 + ax * 1.5, tip[1] + py * 5 + ay * 1.5), (tip[0] + px * 10 - ax * 2, tip[1] + py * 10 - ay * 2),
+                (tip[0] + px * 5 - ax * 0.6, tip[1] + py * 5 - ay * 0.6)], STEEL)
+        c.line(tip, (tip[0] + px * 5 + ax * 1.2, tip[1] + py * 5 + ay * 1.2), STEEL_HI, 0.4)
+
+    rest = dict(hand=(22, 16), back_hand=(11, 18), aim=(0.15, -1.0))
+    return dict(k=7 / 6, side=9, headroom=6, sleeve=smock, skin=fur, hand_col=fur, legs=("trousers", hexc("4e4438")),
+                shoes=fur_lo, torso=torso, head=head, prop=prop, attack="cleave", rest=rest)
+
+
+def sinkhole_ooze():
+    """What comes up a sinkhole: brown Dungeon slurry with a gatepost, a boot and a daisy still in it."""
+    mud, mud_lo, mud_hi, glow = hexc("6e4e34"), hexc("44301f"), hexc("9c7650"), hexc("8af0c0")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        swell = 1.2 if b.mood in ("swell", "spit") else 0.0
+        c.rect(cx - 6, b.y0 - 1, cx - 4.4, b.y1 - 1, hexc("8a6a44"))                                      # the gatepost
+        c.rect(cx - 6.6, b.y0 + 1, cx - 1, b.y0 + 2, hexc("6a4e30"))
+        c.disc(cx, b.y1 - 1, 8.0 + swell, mud_lo, 6.0 + swell)
+        c.disc(cx + 0.5, b.y1 - 1.8, 7.1 + swell, mud, 5.2 + swell)
+        c.line((cx - 1, b.y1 - 6), (cx + 4, b.y1 - 5), mud_hi, 0.6)
+        c.poly([(cx + 4, b.y1 - 5), (cx + 6.4, b.y1 - 7), (cx + 8, b.y1 - 5.4), (cx + 6, b.y1 - 3)], hexc("2a2220"))   # a boot
+        for dx, dy in ((-4, 0), (2, 2), (5, 0.5)):
+            c.disc(cx + dx, b.y1 + dy, 1.0, glow if b.mood in ("swell", "spit") else mud_hi)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 5
+        c.disc(cx, cy, 3.8, mud_lo)
+        c.disc(cx + 0.4, cy - 0.4, 3.2, mud)
+        c.line((cx - 1, cy - 3), (cx - 1.6, cy - 6), hexc("4a7a2e"), 0.4)                                 # the daisy
+        c.disc(cx - 1.6, cy - 6.4, 1.3, WHITE)
+        c.px(cx - 1.6, cy - 6.4, hexc("ffd34d"))
+        if f and b.mood != "dead":
+            c.disc(cx - 0.6, cy - 0.2, 0.9, glow)
+            c.disc(cx + 2.4, cy - 0.2, 0.9, glow)
+            if b.mood in ("spit", "swell"):
+                c.disc(cx + 1, cy + 2, 1.3, mud_lo)
+
+    return dict(k=7 / 6, sleeve=mud_lo, skin=mud, hand_col=mud_lo, arm_w=1.3, legs=("skirt", mud_lo, 3), shoes=None,
+                wide=1, torso=torso, head=head, attack="spit")
+
+
+def land_surveyor():
+    """The Board's Land Surveyor: a tan duster, a bowler, a red and white ranging pole and the confidence of a
+    man whose map already shows you gone."""
+    tan, brown, skin, red = hexc("c0a070"), hexc("4e3c2c"), hexc("dcae8c"), hexc("c0342c")
+
+    def torso(c, b, f):
+        coat(c, b, tan)
+        c.line((b.x0, b.y0), (b.x1 - 1, b.y1 - 2), brown, 0.8)                                             # the satchel strap
+        c.rect(b.x0 - 1, b.y1 - 4, b.x0 + 3, b.y1, brown)
+        if f:
+            c.rect(b.x0 + 5, b.y0, b.x0 + 7, b.y0 + 5, WHITE)
+            c.rect(b.x0 + 5.6, b.y0 + 1, b.x0 + 6.4, b.y0 + 5, hexc("2e4a5e"))
+            c.disc(b.x1 - 2.4, b.y0 + 4, 1.0, GOLD)                                                        # the Board's badge
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.4, front=f, mouth=lo(skin, 0.6))
+        if f:
+            c.rect(cx - 0.4, cy + 1.5, cx + 3.4, cy + 2.0, brown)                                          # a clipped moustache
+            c.disc(cx + 2.4, cy + 0.2, 1.3, hexc("bfe8f0"))                                                # a monocle, for angles
+            c.px(cx + 2.4, cy + 0.2, EYE)
+        c.disc(cx, cy - 3.0, 5.6, lo(brown), 1.0)
+        c.disc(cx, cy - 4.4, 3.8, brown, 2.8)
+        c.line((cx - 3.6, cy - 3.6), (cx + 3.6, cy - 3.6), red, 0.5)
+
+    def prop(c, b, f):
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        hx, hy = b.hand[0] + 0.5, b.hand[1] + 1
+        for i in range(-3, 6):                                                                             # the ranging pole
+            p0 = (hx + ax / n * i * 2.6, hy + ay / n * i * 2.6)
+            p1 = (hx + ax / n * (i + 1) * 2.6, hy + ay / n * (i + 1) * 2.6)
+            c.line(p0, p1, red if i % 2 else WHITE, 0.9)
+        c.px(hx - ax / n * 9, hy - ay / n * 9, STEEL)
+
+    rest = dict(hand=(23, 16), back_hand=(9, 18), aim=(0.0, -1.0))
+    return dict(k=8 / 6, side=8, headroom=6, sleeve=tan, skin=skin, hand_col=brown, legs=("greatcoat", tan), shoes=brown,
+                torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+def straw_pile():
+    """A haystack with half-built scarecrows sticking out of it, waiting their turn to climb down."""
+    wood, cloth = hexc("5e4226"), hexc("7a5a8a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        wake = b.mood in ("swell", "spit", "angry")
+        for dx, h, tilt in ((-6, 10, -1.6), (5.5, 8, 1.4), (0, 12, 0.4)):                                  # the ones not finished yet
+            x, y = cx + dx, b.y1 - 5
+            tip = (x + tilt, y - h - (1 if wake else 0))
+            c.line((x, y), tip, wood, 0.8)
+            c.line((tip[0] - 3, tip[1] + 3.2), (tip[0] + 3, tip[1] + 2.6), wood, 0.7)
+            c.disc(tip[0], tip[1], 1.9, hexc("c8b088"))
+            c.px(tip[0] + 0.4, tip[1], hexc("ff9a20") if wake else EYE)
+        c.poly([(cx - 9.5, b.y1 + 6), (cx - 7, b.y1 - 4), (cx - 1, b.y1 - 9), (cx + 5, b.y1 - 6), (cx + 9.5, b.y1 + 6)], STRAW_LO)
+        c.poly([(cx - 8.5, b.y1 + 5), (cx - 6, b.y1 - 3.4), (cx - 0.6, b.y1 - 8), (cx + 3.5, b.y1 - 5), (cx + 7, b.y1 + 5)], STRAW)
+        for i in range(13):
+            x, y = cx - 6 + (i * 5 % 13), b.y1 - 4 + (i * 7 % 9)
+            c.line((x, y), (x + 1.6, y + 1.2), STRAW_HI if i % 3 else STRAW_LO, 0.4)
+        c.poly([(cx - 5, b.y1 + 1), (cx - 2, b.y1), (cx - 2.6, b.y1 + 3), (cx - 5.4, b.y1 + 3.4)], cloth)   # a spare smock
+        if wake:
+            c.disc(cx + 1.5, b.y1, 2.6, hexc("2a1c10"), 2.0)
+            c.px(cx + 0.6, b.y1 - 0.2, hexc("ff9a20"))
+            c.px(cx + 2.4, b.y1 - 0.2, hexc("ff9a20"))
+
+    return dict(k=7 / 6, sleeve=wood, skin=STRAW, hand_col=wood, arm_w=0.01, legs=("none",), shoes=None, noarms=True, headroom=3,
+                torso=torso, head=lambda c, b, f: None, attack="spit")
+
+
+def strawman():
+    """One of the pile's: a sack, a hat, two sticks and a grudge about the crows."""
+    sack, shirt, wood = hexc("c8b088"), hexc("6a4a7a"), hexc("5e4226")
+
+    def torso(c, b, f):
+        coat(c, b, shirt)
+        for x in (b.x0 + 1, b.x0 + 5, b.x1 - 1):
+            c.line((x, b.y1), (x - 1, b.y1 + 3), STRAW, 0.6)
+        c.rect(b.x0 + 3, b.y0 + 4, b.x0 + 6, b.y0 + 7, hexc("a8843a"))                                     # a patch
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, lo(sack))
+        c.disc(cx + 0.4, cy - 0.3, 3.6, sack)
+        for dx in (-3, -1, 2, 4):
+            c.line((cx + dx, cy + 3), (cx + dx - 0.5, cy + 5.4), STRAW, 0.5)
+        c.disc(cx, cy - 3, 5.4, lo(wood), 1.1)
+        c.poly([(cx - 3, cy - 3.4), (cx - 1, cy - 8), (cx + 3, cy - 6.6), (cx + 3.4, cy - 3.4)], wood)
+        if f:
+            for ex in (cx - 0.4, cx + 2.4):
+                c.blk(ex, cy - 0.4, 1, 2, hexc("ff9a20") if b.mood == "angry" else EYE)
+            for i in range(4):
+                c.px(cx - 0.6 + i, cy + 2 + (i % 2) * 0.6, EYE)                                             # stitches
+
+    rest = dict(hand=(24, 14), back_hand=(6, 14))
+    return dict(k=5 / 6, sleeve=wood, skin=STRAW, hand_col=STRAW, arm_w=1.0, legs=("trousers", wood), shoes=wood,
+                torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def threshing_engine():
+    """The Board's Threshing Engine: a traction boiler with a red flywheel, a straw-stuffed hopper, a drum of
+    hooked blades across the front and nobody at all in the driver's seat."""
+    green, green_lo, iron, iron_hi, red, brass = hexc("2f5a44"), hexc("1e3c2e"), hexc("33343c"), hexc("6a6e7a"), hexc("b8322a"), hexc("d8b040")
+
+    def wheel(c, x, y, r, col):
+        c.disc(x, y, r, iron)
+        c.disc(x, y, r - 0.9, col)
+        c.disc(x, y, r - 1.7, lo(col, 0.6))
+        for a in range(0, 180, 45):
+            dx, dy = math.cos(math.radians(a + 20)) * (r - 1), math.sin(math.radians(a + 20)) * (r - 1)
+            c.line((x - dx, y - dy), (x + dx, y + dy), col, 0.5)
+        c.disc(x, y, 1.1, brass)
+
+    def torso(c, b, f):
+        y = b.y1
+        c.rect(b.x0 - 7, y - 11, b.x0 + 1, y + 2, green_lo)                                                 # the hopper
+        c.rect(b.x0 - 7, y - 11, b.x0 + 0.4, y + 1, green)
+        c.poly([(b.x0 - 8.5, y - 12), (b.x0 + 2, y - 12), (b.x0 + 0.5, y - 9.4), (b.x0 - 7, y - 9.4)], red)
+        for i in range(6):
+            c.line((b.x0 - 7.6 + i * 1.6, y - 12), (b.x0 - 8.4 + i * 1.9, y - 15 - (i * 5 % 3)), STRAW if i % 2 else STRAW_HI, 0.7)
+        c.rect(b.x0 + 0.5, y - 8, b.x1 + 3, y + 2, green_lo)                                                # the boiler
+        c.rect(b.x0 + 0.5, y - 8, b.x1 + 3, y, green)
+        c.rect(b.x0 + 0.5, y - 7.4, b.x1 + 3, y - 6.8, hi(green, 0.35))
+        for x in (b.x0 + 3, b.x1 - 0.5):
+            c.rect(x, y - 8, x + 0.6, y + 2, brass)
+        c.rect(b.x1 - 1.5, y - 20, b.x1 + 1, y - 8, iron)                                                   # the stack
+        c.rect(b.x1 - 1.5, y - 20, b.x1 - 0.9, y - 8, iron_hi)
+        c.poly([(b.x1 - 3, y - 22), (b.x1 + 2.6, y - 22), (b.x1 + 1.2, y - 19.4), (b.x1 - 1.6, y - 19.4)], brass)
+        hot = b.mood == "angry"
+        if b.mood != "dead":
+            for i, r in enumerate((1.6, 2.2)):
+                c.disc(b.x1 - 1.5 - i * 2.5 - b.bob, y - 24 - i * 2.4, r, hexc("a8a4a0") if not hot else hexc("6a5a56"))
+        c.disc(b.x0 + 7, y - 3.4, 2.4, iron)                                                                 # the firebox door
+        c.disc(b.x0 + 7, y - 3.4, 1.7, hexc("ffb030") if hot else hexc("c0501e"))
+        if hot:
+            c.disc(b.x0 + 7.2, y - 3.2, 0.8, hexc("fff0b0"))
+        c.rect(b.x0 + 1, y - 13, b.x0 + 4.4, y - 12, hexc("5e4226"))                                         # the empty seat
+        c.rect(b.x0 + 0.6, y - 16, b.x0 + 1.4, y - 12, hexc("5e4226"))
+        wheel(c, b.x0 - 3, y + 3, 5.0, red)
+        wheel(c, b.x1 - 0.5, y + 4, 3.8, red)
+
+    def prop(c, b, f):
+        """The threshing drum: it spins up for a wind-up and comes down for a strike."""
+        cx = b.x1 + 6.5 + max(0, b.lean) * 0.6
+        cy = b.y1 + 1.5 - (3.5 if b.mood == "angry" and b.lean <= 0 else 0)
+        c.line((b.x1 - 1, b.y1 - 2), (cx, cy), iron_hi, 1.2)
+        turn = 20 if b.bob else 0
+        for a in range(turn, 360 + turn, 45):                                                               # hooked tines
+            ax, ay = math.cos(math.radians(a)), math.sin(math.radians(a))
+            c.line((cx + ax * 3, cy + ay * 3), (cx + ax * 5.6, cy + ay * 5.6), STEEL, 0.6)
+            c.px(cx + ax * 5.6 - ay, cy + ay * 5.6 + ax, STEEL_HI)
+        c.disc(cx, cy, 3.6, iron)
+        c.disc(cx - 0.2, cy - 0.3, 2.9, lo(red, 0.85))
+        c.disc(cx, cy, 1.0, brass)
+
+    return dict(k=14 / 6, side=10, headroom=10, leg=0, sleeve=iron, skin=iron, hand_col=iron, arm_w=0.01, legs=("none",), shoes=None,
+                noarms=True, wide=2, torso=torso, head=lambda c, b, f: None, prop=prop, attack="overhead")
+
+
+def mr_penstock():
+    """Head Keeper Penstock: eighty years on the night shift, in a brass-collared diving dress and a copper helmet
+    he no longer takes off, with a valve key as long as he is."""
+    canvas, canvas_lo, copper, copper_hi, copper_lo, rubber = hexc("8a8262"), hexc("645e46"), hexc("b8703a"), hexc("f0b070"), hexc("7a4420"), hexc("33302e")
+    glass, lit = hexc("1c4a50"), hexc("8af0e0")
+
+    def torso(c, b, f):
+        coat(c, b, canvas)
+        c.rect(b.x0, b.y1 - 2, b.x1, b.y1 - 0.6, rubber)                                                     # the weight belt
+        for x in (b.x0 + 1, b.x0 + 5, b.x1 - 3):
+            c.rect(x, b.y1 - 2.6, x + 2, b.y1 - 0.2, hexc("6a6e78"))
+        c.poly([(b.x0 - 1.4, b.y0 + 3), (b.x0 + 0.6, b.y0 - 0.6), (b.x1 - 0.6, b.y0 - 0.6), (b.x1 + 1.4, b.y0 + 3)], copper)   # the collar plate
+        c.line((b.x0 - 1, b.y0 + 2.8), (b.x1 + 1, b.y0 + 2.8), copper_lo, 0.6)
+        for i in range(5):
+            c.px(b.x0 + 1 + i * (b.x1 - b.x0 - 2) / 4, b.y0 + 1.6, copper_hi)
+        if f:
+            cx = (b.x0 + b.x1) / 2 + 1
+            c.disc(cx, b.y0 + 6.2, 1.8, hexc("e8e4d4"))                                                      # a pressure gauge
+            c.line((cx, b.y0 + 6.2), (cx + (1.2 if b.mood == "angry" else -0.8), b.y0 + 5.2), hexc("c0342c"), 0.4)
+            c.rect(b.x0 + 1.4, b.y0 + 5, b.x0 + 3.6, b.y0 + 7.6, PAPER)                                      # the shift log
+        else:
+            c.rect(b.x0 + 2, b.y0 + 3, b.x1 - 2, b.y1 - 3, copper_lo)                                        # the tank
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy - 0.4, 6.0, copper_lo)
+        c.disc(cx - 0.3, cy - 0.8, 5.4, copper)
+        c.disc(cx - 1.8, cy - 3.0, 1.8, copper_hi, 1.0)
+        c.rect(cx - 1.2, cy - 7.6, cx + 1.2, cy - 6, copper_lo)
+        c.line((cx, cy - 7.4), (cx - 6, cy - 9), rubber, 0.9)                                                # the air hose, going nowhere
+        c.line((cx - 6, cy - 9), (cx - 9, cy - 3), rubber, 0.9)
+        if f:
+            c.disc(cx + 1.4, cy - 0.2, 3.3, copper_lo)
+            c.disc(cx + 1.4, cy - 0.2, 2.6, glass)
+            c.line((cx + 1.4, cy - 2.8), (cx + 1.4, cy + 2.4), copper_lo, 0.35)
+            c.line((cx - 1.2, cy - 0.2), (cx + 4, cy - 0.2), copper_lo, 0.35)
+            if b.mood != "dead":
+                eye = hexc("ff6a3a") if b.mood == "angry" else lit
+                c.blk(cx + 0.2, cy - 1.2, 2, 2, eye)
+                c.blk(cx + 2.2, cy - 1.2, 2, 2, eye)
+        c.disc(cx - 4.6, cy, 1.3, glass)
+
+    def prop(c, b, f):
+        tip = held_line(c, b, 13, hexc("7a7e88"), w=1.2)                                                     # the valve key
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        ax, ay = ax / n, ay / n
+        c.line((b.hand[0] + 0.5 - ax * 6, b.hand[1] + 1 - ay * 6), (b.hand[0] + 0.5, b.hand[1] + 1), hexc("7a7e88"), 1.2)
+        c.disc(tip[0], tip[1], 4.0, hexc("c0342c"))
+        c.disc(tip[0], tip[1], 2.8, hexc("5a1a18"))
+        for a in (0, 60, 120):
+            dx, dy = math.cos(math.radians(a)) * 3.4, math.sin(math.radians(a)) * 3.4
+            c.line((tip[0] - dx, tip[1] - dy), (tip[0] + dx, tip[1] + dy), hexc("e0584a"), 0.6)
+        c.disc(tip[0], tip[1], 1.0, GOLD)
+
+    rest = dict(hand=(24, 16), back_hand=(8, 18), aim=(0.15, -1.0))
+    return dict(k=14 / 6, side=14, headroom=14, wide=2, head_scale=0.95, sleeve=canvas, skin=copper, hand_col=rubber, arm_w=2.8,
+                legs=("trousers", canvas_lo), shoes=hexc("5a5e68"), torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+# ===================================================================================================
 # The Bureau (third show-runner): the Archive and the Condemned Wing
 # ===================================================================================================
 
@@ -3565,7 +3947,9 @@ ENEMIES = {
     "gordon_reach_truck": gordon_reach_truck,
     "topiary_hound": topiary_hound, "lake_toad": lake_toad, "scarecrow": scarecrow, "marsh_wisp": marsh_wisp,
     "groundskeeper": groundskeeper, "chapel_bell": chapel_bell, "topiary_dragon": topiary_dragon,
-    "board_hound": board_hound, "tusked_boar": tusked_boar, "bramble_shambler": bramble_shambler, "spriggan": spriggan, "huntsman": huntsman, "wasp_nest": wasp_nest, "wasp": wasp, "warden_ashby": warden_ashby,
+    "board_hound": board_hound, "tusked_boar": tusked_boar, "bramble_shambler": bramble_shambler, "spriggan": spriggan, "huntsman": huntsman, "wasp_nest": wasp_nest, "wasp": wasp, "giant_mole": giant_mole, "crow_flock": crow_flock, "gnoll_reaper": gnoll_reaper,
+    "sinkhole_ooze": sinkhole_ooze, "land_surveyor": land_surveyor, "straw_pile": straw_pile, "strawman": strawman,
+    "threshing_engine": threshing_engine, "mr_penstock": mr_penstock, "warden_ashby": warden_ashby,
     "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records, "the_great_file": the_great_file,
 }
 

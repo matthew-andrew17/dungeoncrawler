@@ -8,7 +8,7 @@ const SHEET_PATH := "res://assets/sprites/boss_fx.png"
 const FRAME := Vector2(32, 40)
 const FEET := 36.0
 const FRAMES: Array[StringName] = [&"crate", &"flat_pack", &"pen", &"page_a", &"page_b", &"thorns_a", &"thorns_b", &"thorns_c",
-	&"stamp", &"spout_a", &"spout_b"]
+	&"stamp", &"spout_a", &"spout_b", &"reel_a", &"reel_b", &"joint_a", &"joint_b"]
 
 ## Loaded on first use (a preload would fail to compile before the first import).
 static var _sheet: Texture2D

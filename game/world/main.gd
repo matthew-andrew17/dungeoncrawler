@@ -207,9 +207,12 @@ func _ready() -> void:
 	elif _campaign_map_id() != "":
 		# The campaign, or --campaign-map: a hand-built map (CampaignMap) instead of a generated floor.
 		_cmap = load("res://data/campaign/%s.tres" % _campaign_map_id()) as CampaignMap
-		biome = load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition
+		biome = _cmap.set_for(load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition)
 		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
 		plan = _cmap.to_plan(run_seed, wake_at)
+		for b: Dictionary in plan.buildings:
+			for c: Vector2i in b.walls:
+				map.building_walls[c] = true
 		map.build(world, Array(plan.rows), biome)
 	else:
 		var story := StoryBook.for_run(run)
@@ -309,6 +312,15 @@ func _ready() -> void:
 			_place_gates(built)
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
+		if _cmap:
+			var places := _cmap.cells_of("f")
+			for i in mini(places.size(), _cmap.folk.size()):
+				var needs := str(_cmap.folk[i].get("needs", ""))
+				if needs != "" and not (CampaignState.current and CampaignState.current.flags.has(needs)):
+					continue
+				world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(places[i]), _cmap.folk[i]))
+			for c in _cmap.cells_of("o"):
+				world.add_child(Landmark.new().setup(_cmap.landmark, map.cell_to_world(c)))
 		if _cmap:
 			var spots := _cmap.recording_cells()
 			for i in spots.size():
@@ -903,7 +915,8 @@ func _place_gates(built: Dictionary) -> void:
 			names.append(m.display_name if m else g)
 		c.just_opened.clear()
 		get_tree().create_timer(1.5).timeout.connect(func() -> void:
-			EventBus.announcer_line.emit("Gate unbarred: %s. The Gatekeeper has updated the rota. Nobody asked the woods." % ", ".join(names)))
+			EventBus.announcer_line.emit(("Gate unbarred: %s. The Gatekeeper has updated the rota. Nobody asked the woods." if _cmap.id == CampaignState.HUB
+				else "Road open: %s. The parish has been told. The parish said it knew.") % ", ".join(names)))
 
 
 ## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.
@@ -917,11 +930,14 @@ func _campaign_map_id() -> String:
 ## with a person playing, the ON AIR banner's one line otherwise.
 func _play_campaign_intro() -> void:
 	var c := CampaignState.current
-	if _cmap == null or c == null or _cmap.intro.is_empty() or not c.first_visit(_cmap.id):
+	if _cmap == null or c == null:
+		return
+	var said := _cmap.intro if c.first_visit(_cmap.id) else c.homecoming(_cmap.id)
+	if said.is_empty():
 		return
 	if c.persist:
 		c.save()
-	var lines := StoryBook._lines(_cmap.intro)
+	var lines := StoryBook._lines(said)
 	get_tree().create_timer(0.6).timeout.connect(func() -> void:
 		if StoryDialogue.enabled:
 			EventBus.story_dialogue.emit(lines, _cmap.display_name, "")

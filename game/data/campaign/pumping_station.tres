@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"pumping_station"
+display_name = "The Pumping Station"
+biome = &"sewers"
+rows_file = "res://data/campaign/maps/pumping_station.txt"
+dressing = {"A": &"p_pump", "I": &"w_barrel", "Q": &"p_gauges", "R": &"p_locker"}
+depth = 8
+level_min = 11
+level_max = 12
+next_map = &"lowfield"
+boss = &"mr_penstock"
+hazard_look = "barrel"
+river_flow = Vector2i(1, 0)
+river_water = true
+intro = [{"speaker": "The System AI", "text": "The Pumping Station. Built to keep Ashgate's cellars dry by lifting the River Marrow over them. It was turned round in the spring. It now lifts the river into me."}, {"speaker": "The System AI", "text": "I would like it noted that I did not ask for this. I am a dungeon. Nobody asks whether I would like to be bigger. They just send the water."}]
+npc = {"label": "Nell Cray, county drains", "outfit": "drains", "lines": [{"speaker": "Nell Cray", "look": "drains", "text": "Forty years Penstock's kept this place. Sent the county a card every Christmas. Never once mentioned he'd put the whole river in reverse."}]}
+journal = "The old Pumping Station. The Board has had it turned round, so the River Marrow runs down into the Dungeon and makes it grow. Shut the three sluices, then see the man with the only key."
+journal_done = "The sluices are shut and Head Keeper Penstock has retired, quite suddenly. The River Marrow is rising in its own bed. The Dungeon has stopped growing. For now. It had already had enough for one more floor."

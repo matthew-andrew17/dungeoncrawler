@@ -30,7 +30,7 @@ Each track is two stems of identical length that loop seamlessly (notes and reve
 - 16 bars of 4/4 (the 3/4 `hollowmere_manor` is 24 bars of 3). Ogg Vorbis q2, 44.1 kHz stereo.
 
 Tracks: sewers, cubicle_farm, loading_docks, showroom (Velocorp); hollowmere_manor, grounds, kitchens, ossuary_set
-(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood (campaign); lot (hub); title;
+(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood, lowfield (campaign); lot (hub); title;
 boss_velocorp, boss_gravemark, boss_bureau.
 
 `sewers` and `boss_velocorp` are faithful ports of the 2026-12-08 trial songs (v3), trimmed to 16 bars. The rest come from
