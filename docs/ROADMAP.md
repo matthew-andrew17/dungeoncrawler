@@ -1290,11 +1290,14 @@ Done. See the detailed plan above. Original scope:
   - ✅ 2026-12-16, the **System AI's arc** and the season-to-campaign links ([STORY_ARC_PLAN.md](STORY_ARC_PLAN.md) Parts 2-3): career arc stages (`Profile.arc_stage`, `SystemArc`), a seeded temperament per season, arc/mood-gated System AI barks, the Notebook's Incidents tab, stamp addenda, item margin notes; four **Continuity secrets** hidden on specific airings and paid out at the campaign's next Pod; Back to The Lot from the campaign (the Vat and title bring you back).
   - C4, the `CampaignState` save with Pods, towns and quests, then C5, the Prologue + Act 1 *Wychwood*, are the campaign's vertical slice; C6 is Acts 2-4 (Lowfield, Ashgate streets, the Root).
 - **Enemy variety follow-ups** (from the 2026-12-10 enemy review; the first pass is under M7 above):
-  - *Secondary quick attacks:* an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
+  - ✅ 2026-12-22 **Mob attack review** (Matt: "any opportunities to increase variety and interest?"): 24 new attack styles; no two mobs
+    of a set attack alike and all 11 pack leaders have their own main attack (seven of them shared one cleave), most with a second one.
+    Bats, cockroaches, spriggans and imps hit and run. Fixed: the Bureau's 13 mobs had lost their attack styles to stray lines in their
+    data files, so all of them lunged or lobbed. `test_mob_attacks` guards all of it. Not playtested by Matt yet.
+  - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.
-  - *De-clone the rest:* the Method Actor charges down a line instead of cleaving like the Heir; the Candle
-    Acolyte lays a short fire line instead of the Spitter's puddle; the Script Doctor buffs nearby mobs
+  - *De-clone the rest* (the Method Actor's charge and the Candle Acolyte's fire line are built): the Script Doctor buffs nearby mobs
     (rewrites: faster, tougher) instead of raising ghouls like the HR Rep; the HR Rep's raiser stays unique.
   - *Fill the Cubicle Farm:* one ranged area-denial mob (a printer that jams the floor with paper) and one
     fast, fragile melee mob, so the set doesn't lean on Sewers reskins.

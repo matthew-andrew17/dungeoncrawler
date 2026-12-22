@@ -30,4 +30,4 @@ budget_cost = 3
 behavior = &"generator"
 family = &"household"
 creature_type = &"construct"
-attack_style = &"lob"
+attack_style = &"cluster"

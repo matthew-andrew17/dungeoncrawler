@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"brooding_heir"
 display_name = "Brooding Cousin"
-description = "One of the many Hollowmere cousins, none of whom is in line for anything. Stares out of windows between attacks; the stare is the wind-up."
+description = "One of the many Hollowmere cousins, none of whom is in line for anything. Stares out of windows between attacks; the stare is the wind-up. Swings in front, then behind, having been crept up on by relatives before."
 color = Color(0.3, 0.26, 0.36, 1)
 sprite = &"brooding_heir"
 body_radius = 9.0
@@ -28,4 +28,5 @@ xp_value = 13
 budget_cost = 5
 behavior = &"grunt"
 family = &"household"
-attack_style = &"cleave"
+attack_style = &"backswing"
+alt_style = &"cleave"

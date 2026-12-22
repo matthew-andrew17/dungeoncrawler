@@ -113,7 +113,7 @@ func _explode() -> void:
 		small.damage_type = spec.damage_type
 		small.crit_chance = spec.crit_chance
 		small.crit_multiplier = spec.crit_multiplier
-		small.source = spec.source
+		small.source = spec.source if is_instance_valid(spec.source) else null
 		for i in cluster:
 			var offset := Vector2.from_angle(TAU * i / cluster + 0.4) * radius * BOMBLET_SPREAD
 			var hop := LobbedProjectile.new().setup(faction, target, target + offset,

@@ -19,6 +19,8 @@ var duration: float = 3.0
 var tick: float = DEFAULT_TICK
 var spec: DamageSpec
 var color: Color = Color(1, 0.4, 0.05)
+## Slippery, not harmful: whoever stands in it gets the spec's status and no damage (a wet floor, wet cement).
+var status_only := false
 var _t: float = 0.0
 var _tick_t: float = 0.0
 var _hitbox: Hitbox
@@ -187,7 +189,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if _tick_t >= tick:
 		_tick_t -= tick
-		_hitbox.activate(spec)
+		if status_only:
+			_apply_status()
+		else:
+			_hitbox.activate(spec)
 	if fiery:
 		_process_fire(delta)
 		_glow.queue_redraw()
@@ -211,7 +216,23 @@ func telegraph_progress() -> float:
 
 func danger_zone() -> Dictionary:
 	# Lingering: already active, so step out of it (a roll would be wasted on it).
-	return {"position": global_position + offsets[0], "radius": radius, "lingering": true}
+	var near := offsets[0]
+	if offsets.size() > 1:
+		# A line of fire: the part that matters is the one next to whoever is nearest.
+		var pc := PlayerRegistry.get_nearest(global_position)
+		for o in offsets:
+			if pc and pc.global_position.distance_squared_to(global_position + o) < pc.global_position.distance_squared_to(global_position + near):
+				near = o
+		# Straight off the line, not along it into the next flame.
+		return {"position": global_position + near, "radius": radius, "lingering": true, "dir": (offsets[1] - offsets[0]).normalized()}
+	return {"position": global_position + near, "radius": radius, "lingering": true}
+
+
+func _apply_status() -> void:
+	for area in _hitbox.get_overlapping_areas():
+		var hurtbox := area as Hurtbox
+		if hurtbox and hurtbox.faction != faction and hurtbox.get_parent().has_method("apply_status"):
+			hurtbox.get_parent().apply_status(spec.status, spec.source if is_instance_valid(spec.source) else null)
 
 
 ## Ground ellipses are squashed to the isometric floor.

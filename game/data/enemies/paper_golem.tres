@@ -30,4 +30,4 @@ budget_cost = 3
 behavior = &"grunt"
 family = &"paperwork"
 creature_type = &"paper"
-slam
+attack_style = &"slam"

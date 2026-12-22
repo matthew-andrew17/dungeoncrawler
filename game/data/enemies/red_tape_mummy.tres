@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"red_tape_mummy"
 display_name = "The Red-Tape Mummy"
-description = "A clerk filed in 1790 and wrapped in red tape ever since. Supervises the silverfish. Swings a wide arc of tape in front of itself, because procedure must be followed."
+description = "A clerk filed in 1790 and wrapped in red tape ever since. Supervises the silverfish. Lashes tape down all four aisles, then the diagonals, because procedure must be followed."
 color = Color(0.7, 0.2, 0.18, 1)
 sprite = &"red_tape_mummy"
 body_radius = 8.0
@@ -30,4 +30,5 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"paperwork"
 creature_type = &"undead"
-cleave
+attack_style = &"lash"
+alt_style = &"cleave"

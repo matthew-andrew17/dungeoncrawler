@@ -31,3 +31,4 @@ attack_style = &"fan"
 gold_min = 1
 gold_max = 2
 health_orb_chance = 0.12
+skirmish = true

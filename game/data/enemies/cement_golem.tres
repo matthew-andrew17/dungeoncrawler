@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"cement_golem"
 display_name = "Cement Golem"
-description = "Poured in 1712 and never set. Heavy, slow and wet; it slams the floor and the ring of splash around it hurts. Will be load-bearing one day."
+description = "Poured in 1712 and never set. Heavy, slow and wet; it slams the floor and the ring of splash around it hurts, and then you have to wade out of it. Will be load-bearing one day."
 color = Color(0.55, 0.56, 0.56, 1)
 sprite = &"cement_golem"
 body_radius = 7.0
@@ -30,4 +30,5 @@ budget_cost = 3
 behavior = &"grunt"
 family = &"site"
 creature_type = &"construct"
-slam
+attack_style = &"slam"
+pool_slow = 0.45

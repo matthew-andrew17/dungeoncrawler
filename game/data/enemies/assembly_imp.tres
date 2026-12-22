@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"assembly_imp"
 display_name = "Assembly Imp"
-description = "Holds the instructions, and therefore the power. Darts in with a hex key. The golems it leads stand around confused once it's gone, which is how flat-pack works generally."
+description = "Holds the instructions, and therefore the power. Darts in with a hex key and darts out again. The golems it leads stand around confused once it's gone, which is how flat-pack works generally."
 color = Color(0.8, 0.3, 0.24, 1)
 sprite = &"assembly_imp"
 body_radius = 6.0
@@ -30,3 +30,4 @@ budget_cost = 5
 behavior = &"grunt"
 family = &"workforce"
 attack_style = &"lunge"
+skirmish = true

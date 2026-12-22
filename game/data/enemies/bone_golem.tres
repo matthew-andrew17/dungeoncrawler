@@ -29,4 +29,4 @@ budget_cost = 4
 behavior = &"grunt"
 family = &"household"
 creature_type = &"construct"
-attack_style = &"slam"
+attack_style = &"shatter"

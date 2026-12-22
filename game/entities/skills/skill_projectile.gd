@@ -20,7 +20,7 @@ var explosion_noise: float = 0.0
 var zone_dps: float = 0.0
 var zone_time: float = 0.0
 ## &"bolt", &"arrow", &"ball", &"missile" (Magic Missile), &"orb" (Arcane Orb), &"rock" (Stone Shard)
-## &"wisp" (Grave Bolt), &"note" (Feedback Riff) or &"page" (Citation): look only.
+## &"wisp" (Grave Bolt), &"note" (Feedback Riff) &"page" (Citation), &"pan", &"spark" or &"shard" (mobs): look only.
 var style: StringName = &"bolt"
 ## Turn rate in radians a second toward the nearest enemy ahead (Magic Missile); 0 flies straight.
 var homing: float = 0.0
@@ -30,6 +30,14 @@ const HOMING_CONE := 1.2
 ## Special-ammo look on top of the style: &"fire", &"glue", &"steel", &"confetti" or none.
 var trail: StringName = &""
 ## Recent chest-height positions (local to the world) for the trail.
+## Walls it bounces off before one stops it (the Live-Wire Serpent's spark).
+var bounces: int = 0
+## Turns round at the end of its range, or at a wall, and flies back to whoever threw it (thrown pans).
+var returns := false
+var _returning := false
+## Weaves from side to side of its line: how far (pixels; the sign is the side it starts on) and how fast.
+var weave := 0.0
+const WEAVE_RATE := 5.0
 var _history: PackedVector2Array = PackedVector2Array()
 var _age: float = 0.0
 var _travelled: float = 0.0
@@ -60,6 +68,9 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 	var look := StringName(str(params.get("style", "bolt")))
 	style = &"ball" if explode_radius > 0.0 and look == &"bolt" else look
 	homing = float(params.get("homing", 0.0))
+	bounces = int(params.get("bounces", 0))
+	returns = bool(params.get("returns", false))
+	weave = float(params.get("weave", 0.0))
 	trail = StringName(str(params.get("trail", "")))
 	return self
 
@@ -114,11 +125,23 @@ func _physics_process(delta: float) -> void:
 		return
 	if homing > 0.0:
 		_steer(delta)
+	if _returning and _fly_home():
+		return
 	var step := direction * speed * delta
+	if weave != 0.0:
+		step += direction.orthogonal() * weave * WEAVE_RATE * cos(_age * WEAVE_RATE) * delta
 	var hit := get_world_2d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters2D.create(global_position, global_position + step, Layers.WORLD))
 	if not hit.is_empty():
-		global_position = (hit.position as Vector2) - direction * 2.0
+		global_position = (hit.position as Vector2) - step.normalized() * 2.0
+		if bounces > 0 and (hit.normal as Vector2).length_squared() > 0.5:
+			bounces -= 1
+			direction = direction.bounce(hit.normal)
+			_hitbox.activate(spec)
+			return
+		if returns and not _returning:
+			_turn_back()
+			return
 		_finish()
 		return
 	global_position += step
@@ -131,9 +154,31 @@ func _physics_process(delta: float) -> void:
 		if _history.size() > 7:
 			_history.remove_at(0)
 	if _travelled >= max_range:
+		if returns and not _returning:
+			_turn_back()
+			return
 		_finish()
 		return
 	queue_redraw()
+
+
+## Thrown pans: round it goes, and it can hit you again on the way home.
+func _turn_back() -> void:
+	_returning = true
+	_travelled = 0.0
+	max_range *= 1.6
+	direction = -direction
+	_hitbox.activate(spec)
+
+
+## Steers for whoever threw it; true once it's home (or there's nobody to go home to).
+func _fly_home() -> bool:
+	var thrower := spec.source as Node2D if is_instance_valid(spec.source) else null
+	if thrower == null or thrower.global_position.distance_to(global_position) < 9.0:
+		_finish()
+		return true
+	direction = (thrower.global_position - global_position).normalized()
+	return false
 
 
 ## Magic Missile: bend toward the nearest living target ahead, at most `homing` radians a second.
@@ -188,7 +233,7 @@ func _finish() -> void:
 		if zone_dps > 0.0 and zone_time > 0.0:
 			var burn := DamageSpec.new(zone_dps * SkillZone.DEFAULT_TICK, 0.0)
 			burn.damage_type = spec.damage_type
-			burn.source = spec.source
+			burn.source = spec.source if is_instance_valid(spec.source) else null
 			SkillZone.ground_layer(parent).add_child(SkillZone.new().setup(faction, global_position, PackedVector2Array([Vector2.ZERO]),
 				explode_radius * 0.8, zone_time, SkillZone.DEFAULT_TICK, burn, color))
 	else:
@@ -288,6 +333,28 @@ func _draw() -> void:
 			for i in 3:
 				var y := h * (0.25 + 0.25 * i)
 				draw_line(o + y + w * 0.15, o + y + w * 0.85, Color(0.3, 0.3, 0.4, 0.8), 1.0)
+		&"pan":
+			# A copper saucepan, spinning flat: rim, dark inside, handle.
+			var a := _age * 15.0
+			PixelBrush.line(self, c, c + Vector2(cos(a), sin(a) * 0.6) * radius * 2.6, Color(0.24, 0.17, 0.14), 2)
+			PixelBrush.blob(self, c, radius, color)
+			PixelBrush.disc(self, c.floor(), radius * 0.55, radius * 0.4, color.darkened(0.55))
+		&"spark":
+			# A live spark: a jagged bright line that never sits still.
+			var back := c - direction * 13.0
+			var last := back
+			for i in 4:
+				var p := back.lerp(c, (i + 1) / 4.0)
+				if i < 3:
+					p += direction.orthogonal() * sin(_age * 70.0 + i * 2.4) * 3.0
+				PixelBrush.line(self, last, p, Color(color.lightened(0.2), 0.5 + 0.15 * i), 2)
+				PixelBrush.line(self, last, p, Color(1, 1, 0.95, 0.9), 1)
+				last = p
+		&"shard":
+			# A splinter (bone, a nail, a screw), end over end.
+			var along := direction.rotated(sin(_age * 20.0) * 0.5) * radius
+			PixelBrush.line(self, c - along, c + along, color.darkened(0.6), 3)
+			PixelBrush.line(self, c - along, c + along, color.lightened(0.25), 1)
 		&"wisp":
 			# A cold green wisp: a wavering head and a ghostly tail that curls behind it.
 			var n := _history.size()

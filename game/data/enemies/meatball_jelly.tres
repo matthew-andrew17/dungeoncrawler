@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"meatball_jelly"
 display_name = "Meatball Jelly"
-description = "Lives in the canteen's hot counter and lobs pieces of itself at the queue. Watch the shadow: it lands where the shadow is. Comes with a sauce. The sauce is acid."
+description = "Lives in the canteen's hot counter and lobs pieces of itself at the queue. Watch the shadow: it lands where the shadow is, and then so do the meatballs. Comes with a sauce. The sauce is acid."
 color = Color(0.7, 0.4, 0.26, 1)
 sprite = &"meatball_jelly"
 body_radius = 7.0
@@ -30,4 +30,4 @@ budget_cost = 2
 behavior = &"spitter"
 family = &"wildlife"
 creature_type = &"ooze"
-attack_style = &"lob"
+attack_style = &"cluster"

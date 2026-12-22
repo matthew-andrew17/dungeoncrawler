@@ -30,4 +30,5 @@ budget_cost = 2
 behavior = &"spitter"
 family = &"wildlife"
 creature_type = &"ooze"
-puddlepool_slow = 0.35
+attack_style = &"puddle"
+pool_slow = 0.35

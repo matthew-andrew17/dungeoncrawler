@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"the_shredder"
 display_name = "The Shredder"
-description = "Turns the fallen into paper-cut swarms and sprays a ring of confetti in every direction. Destroy it first; it has already destroyed the evidence."
+description = "Turns the fallen into paper-cut swarms and sprays confetti in a slow, thorough circle. Destroy it first; it has already destroyed the evidence."
 color = Color(0.42, 0.44, 0.48, 1)
 sprite = &"the_shredder"
 body_radius = 8.0
@@ -30,4 +30,4 @@ budget_cost = 3
 behavior = &"generator"
 family = &"paperwork"
 creature_type = &"construct"
-burst
+attack_style = &"spiral"

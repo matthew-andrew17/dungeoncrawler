@@ -30,11 +30,23 @@ const FAMILIES := {
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),
 ## slam (ring around itself), pounce (leaps onto a marked landing spot), spin (a travelling whirl),
-## flurry (three quick, re-aimed jabs).
+## flurry (three quick, re-aimed jabs), charge (a long run; hitting a wall dazes it), latch (a lunge that holds on
+## and chews), skid (a long slide that leaves a wet patch), vortex (a whirl that sucks you in), overrun (the
+## wind-up ends, nothing happens, it starts again, then two lunges), whistle (hurries its pack), and the planted
+## routines in MeleePattern: backswing, snip, chops, lash, quake, shatter, fissure, reel.
 ## Spitters and generators: lob (arcing glob), fan (three straight shots), bolt (one fast straight
-## shot), puddle (a lob that leaves a lingering pool), burst (a ring of slow shots in every direction).
-const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam", &"pounce", &"spin", &"flurry"]
-const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst"]
+## shot), puddle (a lob that leaves a lingering pool), burst (a ring of slow shots in every direction), ricochet
+## (a bolt that bounces off walls), boomerang (thrown pans that come back), seeker (a slow light that follows),
+## volley (three lobs that lead you), cluster (a lob that bursts into smaller ones), firewall (a burning line
+## across your path), spiral (a turning spray), toll (rings of sound), weave (two shots that cross and re-cross),
+## stitch (a row of shots swept across you).
+const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam", &"pounce", &"spin", &"flurry",
+	&"charge", &"latch", &"skid", &"vortex", &"overrun", &"whistle", &"backswing", &"snip", &"chops", &"lash", &"quake", &"shatter",
+	&"fissure", &"reel"]
+const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"ricochet", &"boomerang", &"seeker",
+	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch"]
+## Styles with no pool of their own that take `pool_slow`: where they land stays slippery (no damage).
+const SLICK_STYLES: Array[StringName] = [&"slam", &"skid"]
 ## Boss moves: slam (ring), charge (lane), cleave (arc), barrage (a scatter of lobs), line (a marching
 ## row of blasts towards you).
 const BOSS_MOVES: Array[StringName] = [&"slam", &"charge", &"cleave", &"barrage", &"line"]
@@ -68,6 +80,30 @@ const STYLE_TEXT := {
 	&"spin": "Spins up, then whirls after you for a second. Back off; it gets dizzy.",
 	&"burst": "Bursts a ring of slow shots in every direction. Slip through a gap.",
 	&"flurry": "Jabs three times, re-aiming each time. Don't stand there and count.",
+	&"charge_mob": "Lowers its head and runs a long way in a straight line. Put a wall behind you: it dazes itself.",
+	&"latch": "Lunges, and if it catches you, holds on and chews. Hit it or dodge to shake it off.",
+	&"skid": "Slides a long way and leaves the floor wet behind it.",
+	&"vortex": "Whirls, and drags you towards it while it does. Walk away early.",
+	&"overrun": "Winds up, doesn't, winds up again, then lunges twice. Don't dodge the first deadline.",
+	&"whistle": "Blows a whistle: its pack hurries.",
+	&"backswing": "Swings in front, then straight behind. Getting behind it is what it's waiting for.",
+	&"snip": "Shears a long, narrow strip. Standing beside the blades is fine.",
+	&"chops": "Three chops, walking after you between them. The third is the big one.",
+	&"lash": "Lashes out in a cross, then along the diagonals. Stand between, then swap.",
+	&"quake": "Slams the ground around itself, then a wider ring. Back off, then step in.",
+	&"shatter": "Slams the ground, and splinters fly out in a ring.",
+	&"fissure": "Splits the floor in a line in front of it. Step to the side.",
+	&"reel": "Hooks you from across the room, drags you in and swings. Sidestep the hook, or roll out of the swing.",
+	&"ricochet": "Fires one fast shot that bounces off walls. Mind the one behind you.",
+	&"boomerang": "Throws three at once, and they come back.",
+	&"seeker": "Sends out a slow light that follows you. Lead it into a wall.",
+	&"volley": "Lobs three in a row at where you're going. Change your mind on the way.",
+	&"cluster": "Lobs one that bursts into smaller ones. Give the landing spot more room than it asks for.",
+	&"firewall": "Lays a line of fire across your path. Go round, not through.",
+	&"spiral": "Sprays shots as it turns. Walk round with the gap.",
+	&"toll": "Sends out rings of sound. Roll through them or put a wall in between.",
+	&"weave": "Sends two shots that cross and re-cross. The middle is only safe some of the time.",
+	&"stitch": "Sweeps a row of shots from one side to the other. Cross behind the first one.",
 	&"charge": "charges down a lane", &"barrage": "rains marked shots around you", &"line": "sends a marching line of blasts at you",
 }
 
@@ -77,6 +113,12 @@ const STYLE_TEXT := {
 @export var creature_type: StringName = &"flesh"
 ## Attack pattern (see MELEE_STYLES / RANGED_STYLES); bosses use boss_moves instead.
 @export var attack_style: StringName = &""
+## A second style, used every `alt_every`th attack (grunts only; empty = always the same one). Pack leaders have
+## one so a fight with them isn't the same swing on repeat.
+@export var alt_style: StringName = &""
+@export_range(2, 5) var alt_every: int = 3
+## Hits and runs: spends its recovery getting away (melee) or to a new spot (ranged) instead of standing there.
+@export var skirmish: bool = false
 ## The moves a boss picks from (see BOSS_MOVES).
 @export var boss_moves: Array[StringName] = []
 ## Bosses only: its own multi-stage attack (see SIGNATURES), the name it goes by from half health (boss
@@ -110,7 +152,7 @@ const STYLE_TEXT := {
 ## Lies hidden in the floor until it notices someone, then climbs out (grunts only).
 @export var buried: bool = false
 ## Puddle spitters: how much a step in the pool slows you (0 = no slow, at most 0.6). A slamming boss
-## with it leaves a slowing mark where it slams.
+## with it leaves a slowing mark where it slams, and so do SLICK_STYLES mobs (wet cement, thorns, a wet floor).
 @export_range(0.0, 0.6) var pool_slow: float = 0.0
 ## Freezes like a statue while it stands in light at least this bright and a contestant is facing it
 ## (LightMap, EnemyBase._watched; 0 = never). Only
@@ -169,13 +211,17 @@ func attack_text() -> String:
 		for m in boss_moves:
 			parts.append(String(STYLE_TEXT.get(m, m)) if m != &"slam" and m != &"cleave" else ("slams the floor" if m == &"slam" else "sweeps a wide arc"))
 		return "Boss: %s. %s From half health it does the whole routine. Every move is telegraphed." % [", ".join(parts), SIGNATURES.get(signature, "")]
-	var text: String = STYLE_TEXT.get(style(), "")
+	var text: String = STYLE_TEXT.get(&"charge_mob" if style() == &"charge" else style(), "")
+	if alt_style != &"":
+		text += " Now and then: " + String(STYLE_TEXT.get(alt_style, "")).to_lower()
+	if skirmish:
+		text += " Doesn't stay where it hit you from."
 	if behavior == &"generator":
 		text += (" Hatches %ss." % spawns.display_name.to_lower()) if spawns else " Raises corpses as ghouls."
 	if buried:
 		text += " Lies buried until you're close enough to regret it."
 	if pool_slow > 0.0:
-		text += " The pool is sticky: it slows you down."
+		text += " Where it lands stays slow going." if SLICK_STYLES.has(style()) else " The pool is sticky: it slows you down."
 	if freeze_in_light > 0.0:
 		text += " Freezes while it stands in lamplight; it only moves in the dark."
 	if opener_telegraph >= 0.0 and opener_telegraph < telegraph_time:
@@ -215,8 +261,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: opener_telegraph must be -1 (off) or >= 0, and bosses don't ambush" % who)
 	if not DAMAGE_TYPE_NAMES.has(damage_type):
 		errors.append("%s: unknown damage_type '%s'" % [who, damage_type])
-	if pool_slow > 0.0 and ((style() != &"puddle" and not boss_moves.has(&"slam")) or pool_slow > 0.6):
-		errors.append("%s: pool_slow is for puddle spitters and slamming bosses, at most 0.6" % who)
+	if pool_slow > 0.0 and ((style() != &"puddle" and not SLICK_STYLES.has(style()) and not boss_moves.has(&"slam")) or pool_slow > 0.6):
+		errors.append("%s: pool_slow is for puddle spitters, slams and skids, at most 0.6" % who)
 	if buried and behavior != &"grunt":
 		errors.append("%s: only grunts can be buried" % who)
 	if damage < 0.0 or armor < 0.0 or attack_cooldown < 0.0:
@@ -243,6 +289,12 @@ func validate() -> PackedStringArray:
 		var styles := MELEE_STYLES if behavior == &"grunt" else RANGED_STYLES
 		if not styles.has(attack_style):
 			errors.append("%s: attack_style '%s' doesn't fit behavior %s (allowed: %s)" % [who, attack_style, behavior, styles])
+	elif behavior != &"boss":
+		errors.append("%s: say how it attacks (attack_style)" % who)
+	if alt_style != &"" and (behavior != &"grunt" or not MELEE_STYLES.has(alt_style) or alt_style == style()):
+		errors.append("%s: alt_style '%s' must be another melee style, on a grunt" % [who, alt_style])
+	if attack_style == &"whistle":
+		errors.append("%s: whistle is an alt_style: alone it hurts nobody" % who)
 	if spawns != null:
 		if behavior != &"generator":
 			errors.append("%s: only generators can have spawns" % who)

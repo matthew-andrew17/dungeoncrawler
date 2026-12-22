@@ -877,7 +877,8 @@ func _ghouls(pc: PlayerCharacter) -> void:
 
 
 ## Fourth M4 playtest: every mob's attack style and every boss move runs live (telegraph, attack,
-## recover) and the styles that aim down a lane or at an area tell the bots where.
+## recover) and the styles that aim down a lane or at an area tell the bots where. Mob attack review
+## 2026-12-22: standing still through any of them gets you hit, alt styles included.
 func _attack_styles(pc: PlayerCharacter) -> void:
 	var world := game.get("world") as Node2D
 	var map := game.get("map") as ArenaMap
@@ -907,14 +908,28 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 		if enemy is Boss:
 			moves = def.boss_moves.map(func(m: StringName) -> int: return Boss.MOVE_IDS.find_key(m))
 			moves.append(Boss.Move.SWIPE)
+		elif def.alt_style != &"" and def.alt_style != &"whistle":
+			moves.append(&"alt")
 		for move: Variant in moves:
 			if enemy is Boss:
 				var boss := enemy as Boss
 				boss.set("_move", move)
 				boss.set("_charge_dir", (pc.global_position - boss.global_position).normalized())
 				boss.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+			var grunt := enemy as Grunt
+			if grunt:
+				grunt.set("_attacks", def.alt_every - 1 if move != null else 0)
+				if move != null:
+					grunt.get("attack_hitbox").deactivate()
+					grunt.call("_set_ai", EnemyBase.AI.CHASE)
+			var style := grunt.style() if grunt else def.style()
 			var attacked := false
 			var zone := false
+			var hits := [0]
+			var count := func(victim: Node, _result: DamageResult, source: Node) -> void:
+				if victim == pc and source == enemy:
+					hits[0] += 1
+			EventBus.damage_dealt.connect(count)
 			for frame in 60 * 6:
 				pc.health.set_max(100000, true)
 				await get_tree().physics_frame
@@ -926,14 +941,112 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 					attacked = true
 				if attacked and enemy.ai == EnemyBase.AI.RECOVER:
 					break
-			var label := "%s %s" % [def.id, Boss.MOVE_IDS[move] if move != null else def.style()]
+			if not enemy is Boss:
+				# Shots and lobs still in the air get to land, on someone who hasn't moved.
+				for frame in 60 * 5:
+					if hits[0] > 0 or not is_instance_valid(enemy):
+						break
+					pc.health.set_max(100000, true)
+					await get_tree().physics_frame
+				_expect(hits[0] > 0, "%s: standing still through its %s gets you hit" % [def.id, style])
+			EventBus.damage_dealt.disconnect(count)
+			var label := "%s %s" % [def.id, Boss.MOVE_IDS[move] if enemy is Boss else style]
 			var state := "gone" if not is_instance_valid(enemy) else "ai=%s hp=%d dist=%.0f" % [EnemyBase.AI.find_key(enemy.ai), enemy.health.current, enemy.global_position.distance_to(pc.global_position)]
 			_expect(attacked, "%s attacks (%s)" % [label, state])
-			if move != null or def.style() != &"lob" and def.style() != &"puddle":
+			# Lobs mark their own landing spots.
+			if enemy is Boss or not style in [&"lob", &"puddle", &"cluster", &"volley"]:
 				_expect(zone, "%s marks its danger zone for the bots" % label)
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await get_tree().physics_frame
+	await _pack_whistle(pc, world, map)
+	await _hook_and_charge(pc, world, map)
+
+
+## The Huntsman's hook brings you to his feet, and a wall at the end of a charge dazes the boar.
+func _hook_and_charge(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
+	var spot := Vector2.ZERO
+	for i in 32:
+		var c := pc.global_position + Vector2.from_angle(TAU * i / 32.0) * 75.0
+		if map.layout.is_walkable(map.world_to_cell(c)) and map.has_line_of_sight(c, pc.global_position, 7.0, Layers.WORLD | Layers.PITS | Layers.PROPS):
+			spot = c
+			break
+	if spot == Vector2.ZERO:
+		_fail("no room to test the hook")
+		return
+	var home := pc.global_position
+	var man := EnemyFactory.create(load("res://data/enemies/huntsman.tres") as EnemyDefinition, world, map, spot)
+	man.always_aggro = true
+	world.add_child(man)
+	var close := INF
+	for frame in 60 * 4:
+		pc.health.set_max(100000, true)
+		await get_tree().physics_frame
+		close = minf(close, man.global_position.distance_to(pc.global_position))
+		if close < 34.0:
+			break
+	_expect(close < 34.0 and pc.global_position.distance_to(home) > 20.0, "the hook drags you in (to %.0f px)" % close)
+	man.queue_free()
+	pc.global_position = home
+	await _frames(2)
+	# Straight at a wall: walk out from the contestant until there's one, and stand the boar before it.
+	for i in 16:
+		var dir := Vector2.from_angle(TAU * i / 16.0)
+		if map.has_line_of_sight(home, home + dir * 40.0, 8.0, Layers.WORLD | Layers.PITS | Layers.PROPS) \
+				and not map.has_line_of_sight(home, home + dir * 90.0, 0.0, Layers.WORLD):
+			var boar := EnemyFactory.create(load("res://data/enemies/tusked_boar.tres") as EnemyDefinition, world, map, home + dir * 24.0) as Grunt
+			world.add_child(boar)
+			boar.set("target", pc)
+			boar.set("_lunge_dir", dir)
+			boar.set("ai", EnemyBase.AI.ATTACK)
+			boar.set("_state_time", 0.0)
+			var dazed := false
+			for frame in 60:
+				await get_tree().physics_frame
+				dazed = dazed or boar.is_stunned()
+			_expect(dazed, "running into a wall dazes the boar")
+			boar.queue_free()
+			await _frames(1)
+			return
+	_fail("no wall to run the boar into")
+
+
+## A foreman with a pack hurries it; on his own he doesn't stand there blowing.
+func _pack_whistle(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
+	var crew: Array[Grunt] = []
+	var spots: Array[Vector2] = []
+	for i in 16:
+		var c := pc.global_position + Vector2.from_angle(TAU * i / 16.0) * 30.0
+		if map.layout.is_walkable(map.world_to_cell(c)) and map.has_line_of_sight(c, pc.global_position, 9.0) \
+				and (spots.is_empty() or spots[0].distance_to(c) > 24.0):
+			spots.append(c)
+	if spots.size() < 2:
+		_fail("no room to test the whistle")
+		return
+	for id: String in ["hobgoblin_foreman", "kobold_dockhand"]:
+		var mob := EnemyFactory.create(load("res://data/enemies/%s.tres" % id) as EnemyDefinition, world, map, spots[crew.size()]) as Grunt
+		mob.pack_id = 9001
+		mob.always_aggro = true
+		world.add_child(mob)
+		mob.alert(false)
+		crew.append(mob)
+	await _frames(2)
+	crew[0].call("_set_ai", EnemyBase.AI.CHASE)
+	crew[0].set("_attacks", crew[0].definition.alt_every - 1)
+	_expect(crew[0].style() == &"whistle", "a foreman with a pack whistles")
+	for frame in 60 * 4:
+		pc.health.set_max(100000, true)
+		await get_tree().physics_frame
+		if crew[1].is_hurried():
+			break
+	_expect(crew[1].is_hurried(), "the whistle hurries the pack")
+	crew[1].queue_free()
+	await _frames(2)
+	crew[0].set("_attacks", crew[0].definition.alt_every - 1)
+	crew[0].call("_set_ai", EnemyBase.AI.CHASE)
+	_expect(crew[0].style() == &"cleave", "nobody left to whistle at")
+	crew[0].queue_free()
+	await _frames(1)
 
 
 # --- bosses ---

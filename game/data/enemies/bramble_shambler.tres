@@ -31,3 +31,4 @@ gold_min = 2
 gold_max = 4
 health_orb_chance = 0.2
 item_drop_chance = 0.06
+pool_slow = 0.35
