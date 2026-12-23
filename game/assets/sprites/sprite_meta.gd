@@ -232,6 +232,10 @@ const PROPS := {
 	&"t_fire": {"rect": Rect2i(4368, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": [Vector2i(0, -14)]},
 	&"t_sign": {"rect": Rect2i(4416, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
 	&"t_bed": {"rect": Rect2i(4464, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
+	&"m_armchair_back": {"rect": Rect2i(4512, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
+	&"m_chair": {"rect": Rect2i(4560, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
+	&"m_chair_back": {"rect": Rect2i(4608, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
+	&"o_pew_back": {"rect": Rect2i(4656, 0, 48, 64), "anchor": Vector2i(24, 56), "flames": []},
 }
 
 ## Loot boxes (art/biome_art.py): one column per LootBox tier, row 0 closed, row 1 open (no lid), row 2 the lid.

@@ -290,7 +290,7 @@ func _has_clear_shot(player: PlayerCharacter, goal: Vector2) -> bool:
 
 func _move_toward(player: PlayerCharacter, goal: Vector2, delta: float) -> Vector2:
 	var map := player.get_tree().get_first_node_in_group("arena_map") as ArenaMap
-	if map == null or map.has_line_of_sight(player.global_position, goal, player.body_radius, Layers.WORLD | Layers.PITS | Layers.PROPS):
+	if map == null or map.has_line_of_sight(player.global_position, goal, player.body_radius, Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.PROP_FOOTPRINT):
 		return (goal - player.global_position).normalized()
 	_repath -= delta
 	if _repath <= 0.0 or _path_index >= _path.size():

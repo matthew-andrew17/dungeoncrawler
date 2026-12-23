@@ -475,8 +475,10 @@ func _pick_prefab(role: String, depth: int, avail: Vector2i) -> Dictionary:
 			break
 	var prefab: RoomPrefab = choice.prefab
 	_prefab_uses[prefab.id] = int(_prefab_uses.get(prefab.id, 0)) + 1
-	var rows := prefab.transformed_rows(choice.transpose, _rng.randf() < 0.5, _rng.randf() < 0.5)
-	return {"rows": rows, "id": prefab.id, "dressing": prefab.dressing}
+	var flip_x := _rng.randf() < 0.5
+	var flip_y := _rng.randf() < 0.5
+	return {"rows": prefab.transformed_rows(choice.transpose, flip_x, flip_y), "id": prefab.id,
+		"dressing": RoomPrefab.turned_dressing(prefab.dressing, choice.transpose, flip_x, flip_y)}
 
 
 ## A plain rectangle with optional pillars or a sludge pool and a few crates. The boss arena uses
@@ -545,7 +547,7 @@ func _stamp(rows: PackedStringArray, pos: Vector2i, dressing: Dictionary = {}) -
 					ch = "."
 			if dressing.has(ch):
 				(markers.dressing as Array).append(cell)
-				_dressing[cell] = StringName(dressing[ch])
+				_dressing[cell] = str(dressing[ch])
 				ch = "."
 			_set_cell(cell, ch.unicode_at(0))
 	_markers.append(markers)
@@ -1502,7 +1504,12 @@ func _place_props(depth: int) -> void:
 		var m: Dictionary = _markers[i]
 		for c: Vector2i in m.b:
 			if _rng.randf() < biome.crate_marker_chance:
-				_add_prop(&"crate", c)
+				# Hashed, so which crates are barrels never shifts the rest of the floor.
+				if biome.barrel != &"" and not _plan.rooms[i].role in ["start", "vault"] \
+						and absi(hash("barrel:%d:%d:%s" % [_plan.floor_seed, _plan.depth, c])) % 1000 < biome.barrel_chance * 1000.0:
+					_add_dressing(biome.barrel, c)
+				else:
+					_add_prop(&"crate", c)
 		for c: Vector2i in m.c:
 			_add_prop(&"chest", c)
 		for c: Vector2i in m.t:
@@ -1554,15 +1561,17 @@ func _snug_fits(cell: Vector2i) -> bool:
 	return _cell_distance(cell, _plan.start_cell) >= 4.0 and _cell_distance(cell, _plan.stairs_cell) >= 3.0
 
 
-## A piece of set dressing (RoomPrefab.dressing, BiomeDefinition.themes): sprites face down-left; one with
-## its back to a left-hand wall is mirrored to face down-right.
-func _add_dressing(skin: StringName, cell: Vector2i) -> void:
+## A piece of set dressing (RoomPrefab.dressing, BiomeDefinition.themes). An entry that says which way it looks
+## (RoomPrefab.look_of) looks that way. Otherwise sprites face down-left, and one with its back to a left-hand
+## wall is mirrored to face down-right.
+func _add_dressing(entry: String, cell: Vector2i) -> void:
 	var before := _plan.props.size()
 	_add_prop(&"dressing", cell)
 	if _plan.props.size() == before:
 		return
-	_plan.props[before]["skin"] = skin
-	_plan.props[before]["flip"] = _cell_at(cell + Vector2i.LEFT) == WALL and _cell_at(cell + Vector2i.UP) != WALL
+	var look := RoomPrefab.look_of(entry)
+	_plan.props[before]["skin"] = look.skin
+	_plan.props[before]["flip"] = look.flip if look.faced else _cell_at(cell + Vector2i.LEFT) == WALL and _cell_at(cell + Vector2i.UP) != WALL
 
 
 ## `facing` (a grid direction, or zero) is which way a prop with a front looks: a desk's monitor.
@@ -2470,6 +2479,9 @@ func _dress_rooms() -> void:
 			continue
 		var theme: Dictionary = biome.themes[turn % biome.themes.size()]
 		turn += 1
+		if theme.has("groups"):
+			_arrange_room(room, plain, theme, keep, rng)
+			continue
 		_dress_walls(room.rect, theme.wall, keep, rng)
 		# The manor stamps a small room in the middle of a big one, which leaves the rest of it bare.
 		if room.role == "combat" and (plain or (room.rect as Rect2i).get_area() >= BARE_ROOM_AREA):
@@ -2546,6 +2558,185 @@ func _dress_walls(rect: Rect2i, kinds: Array, keep: Dictionary, rng: RandomNumbe
 		# A gap before the next run, whatever happened to this one.
 		for k in range(-1, 4):
 			spots.erase(from + along * k)
+
+
+# --- Arranged rooms (BiomeDefinition.themes with `groups`) ---
+
+## Longest stretches of one back wall that get a pattern.
+const ARRANGED_STRETCHES := 2
+## Floor kept clear all round a group in the middle of a room: a wide mob's walk.
+const GROUP_MARGIN := 2
+
+
+## A room somebody furnished: a matching pattern centred on each back wall, and a group in the middle.
+func _arrange_room(room: Dictionary, plain: bool, theme: Dictionary, keep: Dictionary, rng: RandomNumberGenerator) -> void:
+	for wall: Vector2i in [Vector2i.UP, Vector2i.LEFT]:
+		var stretches := _wall_stretches(room.rect, wall, keep)
+		for k in mini(ARRANGED_STRETCHES, stretches.size()):
+			_arrange_wall(stretches[k], theme, keep)
+	if room.role != "combat":
+		return
+	if plain:
+		_arrange_middle(room.rect, theme, keep, rng)
+	elif (room.rect as Rect2i).get_area() >= BARE_ROOM_AREA:
+		# The manor stamps a small room in a big one: furnish the biggest part that's left.
+		_arrange_middle(_biggest_bare(room.rect), theme, keep, rng)
+
+
+## Unbroken stretches of free cells along the walls on one side of a room, longest first.
+func _wall_stretches(rect: Rect2i, wall: Vector2i, keep: Dictionary) -> Array[Array]:
+	var out: Array[Array] = []
+	var along := Vector2i(absi(wall.y), absi(wall.x))
+	var across := Vector2i(absi(wall.x), absi(wall.y))
+	var length := rect.size.x if along.x == 1 else rect.size.y
+	var depth := rect.size.y if along.x == 1 else rect.size.x
+	for d in depth:
+		var run: Array[Vector2i] = []
+		for i in length + 1:
+			var c := rect.position + across * d + along * i
+			if i < length and _cell_at(c) == FLOOR and _cell_at(c + wall) == WALL and _furniture_spot(c, rect, rect.get_center()) \
+					and not keep.has(c):
+				run.append(c)
+				continue
+			if not run.is_empty():
+				out.append(run)
+				run = []
+	out.sort_custom(func(a: Array, b: Array) -> bool:
+		return a.size() > b.size() or (a.size() == b.size() and (a[0].y < b[0].y or (a[0].y == b[0].y and a[0].x < b[0].x))))
+	return out
+
+
+## The longest of the theme's wall patterns that centres on the stretch exactly, or nearly if none does. A piece that
+## would close something off takes its opposite number with it.
+func _arrange_wall(cells: Array, theme: Dictionary, keep: Dictionary) -> void:
+	var best := ""
+	for pattern: String in theme.walls:
+		if pattern.length() > cells.size():
+			continue
+		var centred := (cells.size() - pattern.length()) % 2 == 0
+		var best_centred := best != "" and (cells.size() - best.length()) % 2 == 0
+		if best == "" or (centred and not best_centred) or (centred == best_centred and pattern.length() > best.length()):
+			best = pattern
+	var from := (cells.size() - best.length()) / 2
+	for i in (best.length() + 1) / 2:
+		var j := best.length() - 1 - i
+		if best[i] == "." or not _dressing_fits(cells[from + i], keep) or not _dressing_fits(cells[from + j], keep):
+			continue
+		_add_dressing(str(theme.dressing[best[i]]), cells[from + i])
+		if i != j:
+			_add_dressing(str(theme.dressing[best[j]]), cells[from + j])
+
+
+## One of the theme's groups in the middle of `area`, or two of it, evenly spaced, down a long room. All of a group or
+## none of it; mobs and traps already standing there move over.
+func _arrange_middle(area: Rect2i, theme: Dictionary, keep: Dictionary, rng: RandomNumberGenerator) -> void:
+	var fits: Array[Dictionary] = []
+	for g: Array in theme.groups:
+		for transpose: bool in [false, true]:
+			var size := Vector2i(str(g[0]).length(), g.size())
+			if transpose:
+				size = Vector2i(size.y, size.x)
+			if size.x + GROUP_MARGIN * 2 <= area.size.x and size.y + GROUP_MARGIN * 2 <= area.size.y:
+				fits.append({"rows": g, "transpose": transpose, "size": size})
+	# Any that fits, then the others: the first pick can be in the way of a quest.
+	while not fits.is_empty():
+		var pick: Dictionary = fits.pop_at(rng.randi_range(0, fits.size() - 1))
+		var prefab := RoomPrefab.new()
+		prefab.rows = PackedStringArray(pick.rows)
+		var rows := prefab.transformed_rows(pick.transpose, false, false)
+		var dressing := RoomPrefab.turned_dressing(theme.dressing, pick.transpose, false, false)
+		var size: Vector2i = pick.size
+		var along := Vector2i.RIGHT if area.size.x >= area.size.y else Vector2i.DOWN
+		var length := area.size.x if along.x == 1 else area.size.y
+		var own := size.x if along.x == 1 else size.y
+		var middle := area.position + (area.size - size) / 2
+		var placed := false
+		if length >= own * 2 + GROUP_MARGIN * 3:
+			var off := (own + maxi(GROUP_MARGIN, (length - own * 2) / 3) + 1) / 2
+			var ends: Array[Vector2i] = [middle - along * off, middle + along * off]
+			if ends.all(func(at: Vector2i) -> bool: return _group_fits(rows, at, keep)):
+				for at in ends:
+					_place_group(rows, dressing, at)
+				placed = true
+		if not placed and _group_fits(rows, middle, keep):
+			_place_group(rows, dressing, middle)
+			placed = true
+		if placed:
+			return
+
+
+## Bare floor under a group and all round it (so it can't cut the room in two), nothing the player needs under it.
+func _group_fits(rows: PackedStringArray, at: Vector2i, keep: Dictionary) -> bool:
+	for y in range(-1, rows.size() + 1):
+		for x in range(-1, rows[0].length() + 1):
+			var c := at + Vector2i(x, y)
+			if _cell_at(c) != FLOOR or _solid_at(c):
+				return false
+			var piece := y >= 0 and y < rows.size() and x >= 0 and x < rows[0].length() and rows[y][x] != "."
+			if piece and keep.has(c):
+				return false
+	return true
+
+
+func _place_group(rows: PackedStringArray, dressing: Dictionary, at: Vector2i) -> void:
+	var rect := Rect2i(at, Vector2i(rows[0].length(), rows.size()))
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == ".":
+				continue
+			var c := at + Vector2i(x, y)
+			_move_over(c, rect)
+			_add_dressing(str(dressing[rows[y][x]]), c)
+	_plan.arrangements.append(rect)
+
+
+## Whoever or whatever stands on `cell` (a mob, a trap) takes the nearest free floor outside `rect`.
+func _move_over(cell: Vector2i, rect: Rect2i) -> void:
+	if not _occupied.has(cell):
+		return
+	var to := NO_CELL
+	for r in range(1, 8):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var c := cell + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == r and _cell_at(c) == FLOOR and not _occupied.has(c) and not rect.has_point(c) \
+						and c != _plan.stairs_cell and c != _plan.start_cell \
+						and (to == NO_CELL or (c - cell).length_squared() < (to - cell).length_squared()):
+					to = c
+		if to != NO_CELL:
+			break
+	if to == NO_CELL:
+		return
+	_occupied.erase(cell)
+	_occupied[to] = true
+	for pack in _plan.packs:
+		for e: Dictionary in pack.enemies:
+			if e.cell == cell:
+				e.cell = to
+	for p in _plan.props:
+		if p.cell == cell:
+			p.cell = to
+
+
+## The biggest rectangle of bare floor in a room.
+func _biggest_bare(rect: Rect2i) -> Rect2i:
+	var best := Rect2i()
+	var heights := PackedInt32Array()
+	heights.resize(rect.size.x)
+	for y in rect.size.y:
+		for x in rect.size.x:
+			var c := rect.position + Vector2i(x, y)
+			heights[x] = heights[x] + 1 if _cell_at(c) == FLOOR and not _solid_at(c) else 0
+		for x in rect.size.x:
+			var low := heights[x]
+			for w in range(1, rect.size.x - x + 1):
+				low = mini(low, heights[x + w - 1])
+				if low == 0:
+					break
+				# Squarish beats long and thin: a group needs room both ways.
+				if mini(w, low) * w * low > mini(best.size.x, best.size.y) * best.get_area():
+					best = Rect2i(rect.position.x + x, rect.position.y + y - low + 1, w, low)
+	return best
 
 
 ## Groups of centre pieces on open floor, off the room's middle (corridors cross there).
@@ -2637,6 +2828,7 @@ func _fill_bare_ground(keep: Dictionary, rng: RandomNumberGenerator) -> void:
 		var at := _place_scene(biome.scenes[turn % biome.scenes.size()], square, keep, rng)
 		if at.size != Vector2i.ZERO:
 			used.append(at)
+			_plan.arrangements.append(at)
 			turn += 1
 
 
@@ -2644,7 +2836,11 @@ func _fill_bare_ground(keep: Dictionary, rng: RandomNumberGenerator) -> void:
 func _place_scene(scene: Dictionary, square: Rect2i, keep: Dictionary, rng: RandomNumberGenerator) -> Rect2i:
 	var room := RoomPrefab.new()
 	room.rows = PackedStringArray(scene.rows)
-	var rows := room.transformed_rows(rng.randi() % 2 == 0, rng.randi() % 2 == 0, rng.randi() % 2 == 0)
+	var transpose := rng.randi() % 2 == 0
+	var flip_x := rng.randi() % 2 == 0
+	var flip_y := rng.randi() % 2 == 0
+	var rows := room.transformed_rows(transpose, flip_x, flip_y)
+	var dressing := RoomPrefab.turned_dressing(scene.dressing, transpose, flip_x, flip_y)
 	var rect := Rect2i(square.position, Vector2i(rows[0].length(), rows.size()))
 	rect.position += (square.size - rect.size) / 2
 	var pieces := {}
@@ -2654,7 +2850,7 @@ func _place_scene(scene: Dictionary, square: Rect2i, keep: Dictionary, rng: Rand
 				var c := rect.position + Vector2i(x, y)
 				if keep.has(c) or _occupied.has(c) or _cell_at(c) != FLOOR or _plan.room_at(c) in [_plan.green_room, _plan.guild_room] and _plan.room_at(c) >= 0:
 					return Rect2i()
-				pieces[c] = StringName(scene.dressing[rows[y][x]])
+				pieces[c] = str(dressing[rows[y][x]])
 	for c: Vector2i in pieces:
 		if _dressing_fits(c, keep):
 			_add_dressing(pieces[c], c)

@@ -70,7 +70,7 @@ id = &"ruined_chapel"
 display_name = "The Ruined Chapel"
 tags = PackedStringArray("combat")
 rows = PackedStringArray("............", ".###.33.###.", ".#........#.", "...e....e...", ".#.22..22.#.", ".###....###.", "............", ".3.3.3..3.3.", "............")
-dressing = {"2": &"o_pew", "3": &"g_grave"}
+dressing = {"2": "o_pew:n", "3": &"g_grave"}
 
 [sub_resource type="Resource" id="combat_orchard"]
 script = ExtResource("2_room")
@@ -116,8 +116,8 @@ hazards_per_floor = 1
 tidy_trees = true
 display_name = "The Grounds"
 layout_style = "wilds"
-themes = Array[Dictionary]([{"id": "rose_garden", "wall": [&"g_planter"], "centre": [&"g_planter"], "run": 1}, {"id": "burial_ground", "wall": [&"g_grave"], "centre": [&"g_grave"], "run": 3}, {"id": "sculpture_lawn", "wall": [&"g_bench"], "centre": [&"g_statue"], "run": 1}])
-scenes = Array[Dictionary]([{"id": "rose_ring", "rows": [".1.1.", "1...1", "..2..", "1...1", ".1.1."], "dressing": {"1": &"g_planter", "2": &"g_statue"}}, {"id": "family_plot", "rows": ["1.1.1", ".....", "1.1.1", "....2"], "dressing": {"1": &"g_grave", "2": &"g_bench"}}, {"id": "tea_on_the_lawn", "rows": ["1..2", "....", "2..1"], "dressing": {"1": &"g_bench", "2": &"g_planter"}}])
+themes = Array[Dictionary]([{"id": "rose_garden", "walls": ["4.4.4.4", "4.2.4", "4..4", "4.4", "4"], "groups": [["4.4.4", ".....", "4.1.4", ".....", "4.4.4"], ["4.4", ".1.", "4.4"]], "dressing": {"1": "g_statue", "2": "g_bench", "4": "g_planter"}}, {"id": "burial_ground", "walls": ["2"], "groups": [["3.3.3", ".....", "3.3.3"], ["3.3", "...", "3.3"], ["3.3.3"]], "dressing": {"2": "g_bench", "3": "g_grave"}}, {"id": "sculpture_lawn", "walls": ["4.2.4", "4..4", "2"], "groups": [["4.1.4"], ["1.1", "...", "1.1"]], "dressing": {"1": "g_statue", "2": "g_bench", "4": "g_planter"}}])
+scenes = Array[Dictionary]([{"id": "rose_ring", "rows": [".1.1.", "1...1", "..2..", "1...1", ".1.1."], "dressing": {"1": "g_planter", "2": "g_statue"}}, {"id": "family_plot", "rows": ["1.1.1", ".....", "1.1.1", ".....", "..2.."], "dressing": {"1": "g_grave", "2": "g_bench"}}, {"id": "tea_on_the_lawn", "rows": ["2.1.2", ".....", "2.1.2"], "dressing": {"1": "g_bench", "2": "g_planter"}}])
 arena = Array[StringName]([&"g_statue", &"g_planter", &"g_bench"])
 tile_art = &"grounds"
 floor_decor = &"gravel_path"

@@ -11,7 +11,8 @@ const VERSION := 1
 ## Notebook entries, unlocked by discovering the thing. System AI voice.
 const NOTEBOOK := {
 	"crate": ["Supply Crate", "Breakable. Mostly air, occasionally gold. Placed by me, to watch you hit boxes."],
-	"office_furniture": ["Office Furniture", "Desks, ficus, water coolers, the copier. Breakable, block movement, contain nothing. Like the people who sat at them."],
+	"office_furniture": ["Office Furniture", "Desks, ficus, water coolers, the copier. Solid, stubborn and empty. You walk round them or you take the time to break them. Like the people who sat at them."],
+	"barrels": ["Barrels (Contents Under Dispute)", "Green drums hold what the Sewers wouldn't keep: break one and it spreads, corrodes and slows whoever is standing in it. Brandy barrels burn down a short fuse, then go up, and take the next barrel with them. Neither checks who you are. The locals don't read labels. Consider that a hint, and the last one."],
 	"lockbox": ["Unattended Lockbox", "Found in vaults. Always loot. Never ask who it belonged to; they're busy being dead."],
 	"liability_plate": ["Set Traps", "Every set has its own floor trap: waiver plates in the office, steam grates in the Sewers, strap snares at the Docks, turntables in the Showroom, bone spikes in the Ossuary, loose boards in the Manor, mantraps on the Grounds, deadfalls in Wychwood, chip pans in the Kitchens, guillotines in the Archive and unsecured hods on the building site. All of them telegraph, then hit anyone on them, including the locals. Some burn, bleed, slow or hold you. Step off. That's the whole puzzle."],
 	"stairwell": ["Stairwell Hatch", "Leads down. Everyone alive must be present and someone must press the button. Teamwork. Ugh."],
@@ -32,7 +33,7 @@ const NOTEBOOK := {
 }
 ## The notebook's chapters, in reading order. Every NOTEBOOK id appears in exactly one.
 const CHAPTERS := [
-	["The Set", ["crate", "office_furniture", "lockbox", "liability_plate", "cracked_wall", "stairwell", "green_room", "darkness"]],
+	["The Set", ["crate", "office_furniture", "barrels", "lockbox", "liability_plate", "cracked_wall", "stairwell", "green_room", "darkness"]],
 	["Show Business", ["sets", "story_props", "overtime", "critics_choice", "express_delivery", "loot_boxes"]],
 	["Technique", ["ambush", "creature_types", "hype", "ghouls", "skill_tree"]],
 ]

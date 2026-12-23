@@ -58,9 +58,16 @@ static func place(plan: FloorPlan, kind: StringName) -> Array[Dictionary]:
 			if cells.size() >= 3:
 				out.append({"type": "path", "cells": cells, "look": kind})
 		return out
+	if kind == &"rug":
+		# A rug goes under the furniture that was arranged on it; the rooms without any get a runner.
+		for group in plan.arrangements:
+			if _all_floor(plan, group.grow(1)):
+				out.append({"type": "rug", "rect": group.grow(1)})
 	for i in plan.rooms.size():
 		var room: Dictionary = plan.rooms[i]
 		if room.get("hidden", false) or i == plan.green_room or i == plan.guild_room:
+			continue
+		if plan.arrangements.any(func(g: Rect2i) -> bool: return g.intersects(room.rect)):
 			continue
 		var rect: Rect2i = room.rect
 		var roll := _roll(plan, i, 0)

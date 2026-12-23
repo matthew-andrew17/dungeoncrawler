@@ -48,6 +48,54 @@ func transformed_rows(transpose: bool, flip_x: bool, flip_y: bool) -> PackedStri
 	return out
 
 
+# --- Which way a piece looks ---
+# A dressing entry can say so: "m_armchair:s". The four ways are grid directions, s and e towards the camera
+# (down-left and down-right on screen), n and w away from it. Turning the room turns its chairs with it.
+
+const TURN_TRANSPOSE := {"s": "e", "e": "s", "n": "w", "w": "n"}
+const TURN_X := {"s": "s", "e": "w", "n": "n", "w": "e"}
+const TURN_Y := {"s": "n", "e": "e", "n": "s", "w": "w"}
+
+
+## A dressing entry after the room was turned the way transformed_rows turns it.
+static func turned(entry: String, transpose: bool, flip_x: bool, flip_y: bool) -> String:
+	if not entry.contains(":"):
+		return entry
+	var way := entry.get_slice(":", 1)
+	if transpose:
+		way = TURN_TRANSPOSE[way]
+	if flip_x:
+		way = TURN_X[way]
+	if flip_y:
+		way = TURN_Y[way]
+	return "%s:%s" % [entry.get_slice(":", 0), way]
+
+
+static func turned_dressing(entries: Dictionary, transpose: bool, flip_x: bool, flip_y: bool) -> Dictionary:
+	var out := {}
+	for mark: String in entries:
+		out[mark] = turned(str(entries[mark]), transpose, flip_x, flip_y)
+	return out
+
+
+## The sprite for an entry and whether it's mirrored: {skin, flip, faced}. Sprites are painted facing s; n and w
+## need the piece seen from behind (`<sprite>_back`), without one it looks at the camera as before.
+static func look_of(entry: String) -> Dictionary:
+	var skin := entry.get_slice(":", 0)
+	var way := entry.get_slice(":", 1) if entry.contains(":") else ""
+	if (way == "n" or way == "w") and SpriteMeta.PROPS.has(StringName(skin + "_back")):
+		skin += "_back"
+	return {"skin": StringName(skin), "flip": way == "e" or way == "w", "faced": way != ""}
+
+
+static func entry_error(entry: String) -> String:
+	if not SpriteMeta.PROPS.has(StringName(entry.get_slice(":", 0))):
+		return "'%s' is not a SpriteMeta.PROPS sprite" % entry
+	if entry.contains(":") and not TURN_X.has(entry.get_slice(":", 1)):
+		return "'%s' looks no way at all (n, e, s or w)" % entry
+	return ""
+
+
 ## Returns a list of authoring problems; empty means valid.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -78,8 +126,9 @@ func validate() -> PackedStringArray:
 	for mark: String in dressing:
 		if count(mark) == 0:
 			errors.append("%s: dressing '%s' isn't in the rows" % [id, mark])
-		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
-			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
+		var wrong := entry_error(str(dressing[mark]))
+		if wrong != "":
+			errors.append("%s: dressing %s" % [id, wrong])
 	if tags.size() != 1:
 		errors.append("%s: give each prefab exactly one role tag" % id)
 	if errors.is_empty():

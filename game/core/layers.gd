@@ -18,3 +18,5 @@ const DOORS := 1 << 9
 const SIGHT := 1 << 10
 ## Tall grass (soft cover): blocks enemy sight from afar, not movement, shots or sight up close.
 const COVER := 1 << 11
+## The painted footprint of solid props (PropBody): only contestants bump into it; mobs use PROPS.
+const PROP_FOOTPRINT := 1 << 12

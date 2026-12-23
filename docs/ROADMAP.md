@@ -1374,6 +1374,10 @@ Done. See the detailed plan above. Original scope:
   Wanted opens the store's own Staff page and hiring asks twice; the Studio Tour has a Who's Who that leads you to a vendor; the HUD
   shows your purse and one next step; the Guild Hall uses the same window. Checked by `test_lot_guide` and the `lot` scenario. Not
   playtested by Matt yet. Open: Craft Services sells nothing new at tiers 2 and 3.
+- ✅ 2026-12-23 **Furniture and barrels** (Matt's playtest): contestants never collided with props at all; now they do (`PropBody`).
+  Toughness and barrels are `PropRules`, a barrel going off is `BarrelBurst`, arranged rooms are themes with `groups`
+  (`FloorGenerator._arrange_room`: the four Gravemark sets). Checked by `test_props`, `dev.gd -- scenario props` and bots. Not
+  playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

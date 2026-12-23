@@ -35,15 +35,7 @@ func setup(p_kind: StringName, p_cell: Vector2i, p_map: ArenaMap, p_flip: bool =
 
 func _ready() -> void:
 	add_to_group("furniture")
-	var body := StaticBody2D.new()
-	body.collision_layer = Layers.PROPS
-	body.collision_mask = 0
-	var shape := CollisionShape2D.new()
-	var circle := CircleShape2D.new()
-	circle.radius = 7.0
-	shape.shape = circle
-	body.add_child(shape)
-	add_child(body)
+	PropBody.add_to(self, 7.0)
 	map.set_cell_blocked(cell, true)
 	# The piece itself is a child so the dust sheet shader doesn't touch the shadow.
 	_piece = Node2D.new()

@@ -97,6 +97,8 @@ const SCENARIO_SUITES := {
 	"bosses": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=bosses"], 300.0, "\\[scenario\\] bosses result=pass"],
 	# Every class and subclass uses every attack it has, and each attack does what sets it apart (AttackChecks).
 	"attacks": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=attacks"], 300.0, "\\[scenario\\] attacks result=pass"],
+	# Furniture stops contestants and lets wide mobs by, and barrels burst, burn and hurt everybody (PropChecks).
+	"props": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=props"], 300.0, "\\[scenario\\] props result=pass"],
 	"campaign": [["--scenario=campaign", "--campaign", "--seed=5"], 300.0, "\\[scenario\\] campaign result=pass"],
 }
 

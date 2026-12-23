@@ -25,6 +25,8 @@ var status_only := false
 var look: StringName = &""
 ## Whatever it bites loses track of everyone for this long (Blackout).
 var blind_time := 0.0
+## Bites but isn't drawn: the other half of a pool that hurts both sides (BarrelBurst).
+var unseen := false
 var _t: float = 0.0
 var _tick_t: float = 0.0
 var _hitbox: Hitbox
@@ -89,6 +91,9 @@ func _ready() -> void:
 	# Enemy pools give a beat to step out before the first bite (it lands on top of an impact).
 	if faction != Faction.ENEMY:
 		_hitbox.activate(spec)
+	if unseen:
+		visible = false
+		return
 	fiery = spec != null and Explosion.FIERY.has(spec.damage_type)
 	if fiery:
 		_start_fire()
@@ -200,6 +205,8 @@ func _physics_process(delta: float) -> void:
 			_apply_status()
 		else:
 			_hitbox.activate(spec)
+	if unseen:
+		return
 	if fiery:
 		_process_fire(delta)
 		# Flames flicker at 30 a second, and the char under them only changes as it fades.

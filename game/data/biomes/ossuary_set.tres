@@ -69,7 +69,7 @@ id = &"nave"
 display_name = "Candlelit Nave"
 tags = PackedStringArray("combat")
 rows = PackedStringArray(".............", ".O..O.1.O..O.", "..e..........", "..333...333..", ".............", "..333...333..", "..........e..", ".O..O...O..O.", ".............")
-dressing = {"1": &"o_tomb", "3": &"o_pew"}
+dressing = {"1": &"o_tomb", "3": "o_pew:n"}
 
 [sub_resource type="Resource" id="combat_charnel_pit"]
 script = ExtResource("2_room")
@@ -101,7 +101,7 @@ id = &"mourners"
 display_name = "Mourners' Gallery"
 tags = PackedStringArray("combat")
 rows = PackedStringArray("..........", ".2.1..1.2.", "..........", "..O.e..O..", "...33.33..", ".b..e...b.", "..........")
-dressing = {"1": &"o_tomb", "2": &"o_urn", "3": &"o_pew"}
+dressing = {"1": &"o_tomb", "2": &"o_urn", "3": "o_pew:n"}
 
 [resource]
 script = ExtResource("1_biome")
@@ -112,8 +112,8 @@ hazard_look = "censer"
 hazards_per_floor = 1
 display_name = "The Ossuary"
 layout_style = "caverns"
-themes = Array[Dictionary]([{"id": "tombs", "wall": [&"o_tomb", &"o_urn"], "centre": [&"o_tomb"], "run": 1}, {"id": "chapel", "wall": [&"o_urn", &"skull_pile"], "centre": [&"o_pew"], "run": 3}, {"id": "bone_store", "wall": [&"skull_pile", &"skull_pile", &"o_urn"], "centre": [&"skull_pile"], "run": 2}])
-scenes = Array[Dictionary]([{"id": "vigil", "rows": ["2.1.2", ".....", "3.3.3", "3.3.3"], "dressing": {"1": &"o_tomb", "2": &"candles", "3": &"o_pew"}}, {"id": "sorting_the_bones", "rows": ["11.2", "....", "2.11"], "dressing": {"1": &"skull_pile", "2": &"o_urn"}}, {"id": "family_row", "rows": ["1.1.1", ".....", ".2.2."], "dressing": {"1": &"o_tomb", "2": &"o_urn"}}])
+themes = Array[Dictionary]([{"id": "tombs", "walls": ["2.1.1.2", "2.1.2", "1.1.1", "1..1", "2.2", "11", "1"], "groups": [["3.3", ".1.", "3.3"], ["1.1", "...", "1.1"], ["3.1.3"]], "dressing": {"1": "o_tomb", "2": "o_urn", "3": "candelabra"}}, {"id": "chapel", "walls": ["2.2.2.2", "2.2.2", "2..2", "2.2", "22", "2"], "groups": [["3.1.3", ".....", "77.77", ".....", "77.77"], ["3.1.3", ".....", "77.77"], [".1.", "...", "777"]], "dressing": {"1": "o_tomb", "2": "o_urn", "3": "candelabra", "7": "o_pew:n"}}, {"id": "bone_store", "walls": ["44.2.44", "4.2.4", "4.4", "4..4", "44", "4"], "groups": [["4.4", ".2.", "4.4"], ["44", "44"]], "dressing": {"2": "o_urn", "4": "skull_pile"}}])
+scenes = Array[Dictionary]([{"id": "vigil", "rows": ["2.1.2", ".....", "3.3.3", "3.3.3"], "dressing": {"1": "o_tomb", "2": "candles", "3": "o_pew:n"}}, {"id": "sorting_the_bones", "rows": ["1.1", ".2.", "1.1"], "dressing": {"1": "skull_pile", "2": "o_urn"}}, {"id": "family_row", "rows": ["1.1.1", ".....", ".2.2."], "dressing": {"1": "o_tomb", "2": "o_urn"}}])
 arena = Array[StringName]([&"candelabra", &"o_tomb", &"o_urn"])
 tile_art = &"ossuary_set"
 floor_decor = &"slabs"

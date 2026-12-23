@@ -67,8 +67,8 @@ script = ExtResource("2_room")
 id = &"ballroom"
 display_name = "Ballroom of Lingering Glances"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".O..5....33.O.", "...e......e...", "..............", "......OO......", "......OO......", "..............", ".O33..b...33O.", "..............")
-dressing = {"3": &"m_armchair", "5": &"m_piano"}
+rows = PackedStringArray("..............", ".O33..5...33O.", "...e......e...", "..............", "......OO......", "......OO......", "..............", ".O44..b...44O.", "..............")
+dressing = {"3": "m_armchair:s", "4": "m_armchair:n", "5": "m_piano:s"}
 
 [sub_resource type="Resource" id="combat_portrait_gallery"]
 script = ExtResource("2_room")
@@ -91,8 +91,8 @@ script = ExtResource("2_room")
 id = &"dining_hall"
 display_name = "Dining Hall (Soup Unfinished)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e.1.....1...", ".............", "...7777777...", ".............", "...........e.", ".b...1.....b.", ".............")
-dressing = {"1": &"m_sideboard", "7": &"m_table"}
+rows = PackedStringArray(".............", ".e.1.....1...", "...8888888...", "...7777777...", "...9999999...", "...........e.", ".b...1.....b.", ".............")
+dressing = {"1": &"m_sideboard", "7": &"m_table", "8": "m_chair:s", "9": "m_chair:n"}
 
 [sub_resource type="Resource" id="combat_library"]
 script = ExtResource("2_room")
@@ -121,8 +121,8 @@ hazard_look = "blade"
 hazards_per_floor = 1
 display_name = "Hollowmere Manor"
 layout_style = "manor"
-themes = Array[Dictionary]([{"id": "parlour", "wall": [&"m_sideboard", &"m_piano", &"m_bookcase"], "centre": [&"m_armchair"], "run": 2}, {"id": "study", "wall": [&"m_bookcase", &"m_bookcase", &"m_sideboard"], "centre": [&"m_armchair"], "run": 1}, {"id": "breakfast_room", "wall": [&"m_sideboard"], "centre": [&"m_table"], "run": 3}])
-scenes = Array[Dictionary]([{"id": "card_table", "rows": [".1.", "121", ".1."], "dressing": {"1": &"m_armchair", "2": &"m_table"}}, {"id": "recital", "rows": ["..1..", ".....", "2.2.2", "2.2.2"], "dressing": {"1": &"m_piano", "2": &"m_armchair"}}, {"id": "shut_up_for_winter", "rows": ["1.1.", "..2.", "1..1"], "dressing": {"1": &"dust_sheet", "2": &"m_sideboard"}}, {"id": "nursery", "rows": ["1.2", "...", "2.1"], "dressing": {"1": &"m_horse", "2": &"dust_sheet"}}])
+themes = Array[Dictionary]([{"id": "parlour", "walls": ["22.1.1.22", "2.1.1.2", "2.1.2", "2.11.2", "2..2", "212", "11", "1"], "groups": [[".4.", "536", ".7."], ["44", "..", "77"]], "dressing": {"3": "m_table", "1": "m_sideboard", "2": "m_bookcase", "4": "m_armchair:s", "5": "m_armchair:e", "6": "m_armchair:w", "7": "m_armchair:n"}}, {"id": "study", "walls": ["222.1.222", "22.1.22", "22..22", "2.1.2", "2222", "222", "22", "2"], "groups": [["4", "3", "7"], ["4.4", "3.3", "7.7"]], "dressing": {"1": "m_sideboard", "2": "m_bookcase", "3": "m_table", "4": "m_armchair:s", "7": "m_armchair:n"}}, {"id": "breakfast_room", "walls": ["1.1.1.1", "1.1.1", "1..1", "1.1", "11", "1"], "groups": [["4444", "3333", "7777"], ["444", "333", "777"], ["44", "33", "77"]], "dressing": {"1": "m_sideboard", "3": "m_table", "4": "m_chair:s", "7": "m_chair:n"}}, {"id": "music_room", "walls": ["2.1.1.2", "2.1.2", "1..1", "2.2", "22", "2"], "groups": [["..3..", ".....", "7.7.7", "7.7.7"], [".3.", "...", "777"]], "dressing": {"1": "m_sideboard", "2": "m_bookcase", "3": "m_piano:s", "7": "m_chair:n"}}])
+scenes = Array[Dictionary]([{"id": "card_table", "rows": [".4.", "516", ".7."], "dressing": {"1": "m_table", "4": "m_armchair:s", "5": "m_armchair:e", "6": "m_armchair:w", "7": "m_armchair:n"}}, {"id": "recital", "rows": ["..1..", ".....", "2.2.2", "2.2.2"], "dressing": {"1": "m_piano:s", "2": "m_chair:n"}}, {"id": "shut_up_for_winter", "rows": ["1.1", ".2.", "1.1"], "dressing": {"1": "dust_sheet", "2": "m_table"}}, {"id": "nursery", "rows": ["1.1", ".2.", "1.1"], "dressing": {"1": "m_horse", "2": "dust_sheet"}}])
 arena = Array[StringName]([&"m_bookcase", &"o_urn", &"a_index"])
 square_walls = true
 tile_art = &"hollowmere_manor"
