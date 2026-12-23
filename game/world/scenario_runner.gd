@@ -548,6 +548,7 @@ func _show() -> void:
 	# Every mob in the game has a go at them, and some shove or drag: put them back for the checks that follow.
 	var stood := pc.global_position
 	await _attack_styles(pc)
+	await _frames(30)  # The last shove wears off.
 	pc.global_position = stood
 	await _coop_revive(pc)
 	await _coop_shop(pc, director)
@@ -893,6 +894,7 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 		# Ghouls (the rehired) only exist as somebody's hires; their lunge is the grunt's.
 		if def == null or not def.behavior in [&"grunt", &"spitter", &"boss"] or def.family == &"rehired":
 			continue
+		var stand := pc.global_position
 		var spot := Vector2.ZERO
 		for gap: float in ([24.0] if def.behavior == &"grunt" else [70.0, 50.0, 36.0]):
 			for i in 16:
@@ -919,6 +921,7 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 		for move: Variant in moves:
 			if enemy is Boss:
 				var boss := enemy as Boss
+				pc.global_position = stand
 				boss.global_position = spot
 				boss.facing = (pc.global_position - spot).normalized()
 				boss.begin_move(move)
@@ -960,8 +963,11 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 			var state := "gone" if not is_instance_valid(enemy) else "ai=%s hp=%d dist=%.0f" % [EnemyBase.AI.find_key(enemy.ai), enemy.health.current, enemy.global_position.distance_to(pc.global_position)]
 			_expect(attacked, "%s attacks (%s)" % [label, state])
 			# Lobs mark their own landing spots.
-			if enemy is Boss or not style in [&"lob", &"puddle", &"cluster", &"volley"]:
+			# (A boss's shots and walk-throughs are read by eye; the `bosses` scenario checks they can be dodged.)
+			if BossMoves.mode(BossMoves.of(move)) == &"beats" if enemy is Boss else not style in [&"lob", &"puddle", &"cluster", &"volley"]:
 				_expect(zone, "%s marks its danger zone for the bots" % label)
+		if enemy is Boss:
+			pc.global_position = stand  # Its blows shove you about.
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await get_tree().physics_frame
@@ -998,14 +1004,19 @@ func _hook_and_charge(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void
 	# Straight at a wall: walk out from the contestant until there's one, and stand the boar before it. It has
 	# to be met head on: a charge slides along a wall it only glances off.
 	var space := pc.get_world_2d().direct_space_state
-	for i in 32:
+	for i in 32 * 24:
+		# From where we stand, then from further and further off: the last check may have left us in the open.
+		var ring := i / 32
+		var from := home + Vector2.from_angle(TAU * ring / 8.0) * 40.0 * ceilf(ring / 8.0)
+		if not map.layout.is_walkable(map.world_to_cell(from)):
+			continue
 		var dir := Vector2.from_angle(TAU * i / 32.0)
-		var wall := space.intersect_ray(PhysicsRayQueryParameters2D.create(home, home + dir * 90.0, Layers.WORLD))
+		var wall := space.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + dir * 90.0, Layers.WORLD))
 		if wall.is_empty() or (wall.normal as Vector2).dot(dir) > -0.7:
 			continue
-		if map.has_line_of_sight(home, home + dir * 40.0, 8.0, Layers.WORLD | Layers.PITS | Layers.PROPS) \
-				and not map.has_line_of_sight(home, home + dir * 90.0, 0.0, Layers.WORLD):
-			var boar := EnemyFactory.create(load("res://data/enemies/tusked_boar.tres") as EnemyDefinition, world, map, home + dir * 24.0) as Grunt
+		if map.has_line_of_sight(from, from + dir * 40.0, 8.0, Layers.WORLD | Layers.PITS | Layers.PROPS) \
+				and not map.has_line_of_sight(from, from + dir * 90.0, 0.0, Layers.WORLD):
+			var boar := EnemyFactory.create(load("res://data/enemies/tusked_boar.tres") as EnemyDefinition, world, map, from + dir * 24.0) as Grunt
 			world.add_child(boar)
 			boar.set("target", pc)
 			boar.set("_lunge_dir", dir)
