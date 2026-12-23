@@ -219,12 +219,41 @@ func test_a_beam_turns_corners_until_it_hits() -> void:
 	assert_eq(BeamPuzzle.bounce(0, Vector2i.RIGHT), Vector2i.ZERO, "no light off its back")
 
 
+## Something heavy in the light: turning the mirrors isn't enough until it's shoved out, and it can be shoved back.
+func test_a_blocker_has_to_leave_the_light() -> void:
+	var open := func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < 12 and c.y < 12
+	var mirrors: Array[Vector2i] = [Vector2i(8, 3)]
+	var p := BeamPuzzle.create(Vector2i(1, 3), mirrors, Vector2i(8, 9), 3)
+	p.turns = p.answer.duplicate()
+	assert_true(p.trace(open).hit)
+	var stood := Vector2i(4, 3)
+	var pieces: Array = [p.lamp, p.eye] + mirrors
+	p.blocker = CratePuzzle.create_blocker(stood, CratePuzzle.blocker_area(stood, pieces, open), BeamPuzzle.path_cells(p.lamp, mirrors, p.eye))
+	assert_false(p.trace(open).hit, "it stops the light")
+	assert_eq(p.trace(open).points[-1], Vector2i(3, 3), "just short of it")
+	assert_true(p.blocker.push(0, Vector2i.RIGHT), "it goes along the light too")
+	assert_false(p.blocker.solved(), "but that's still in the way")
+	assert_true(p.blocker.push(0, Vector2i.DOWN))
+	assert_true(p.blocker.solved())
+	assert_true(p.trace(open).hit)
+	assert_true(p.blocker.push(0, Vector2i.UP), "it can be shoved back in")
+	assert_false(p.trace(open).hit)
+	var next := p.blocker.next_push()
+	assert_true(not next.is_empty() and p.blocker.solvable(), "and the bots know the way out")
+	p.finish()
+	assert_true(p.trace(open).hit, "a floor resumed after it was solved has it out of the way")
+	var step := {"id": "l", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["a"], "blocker": {"name": "", "look": "f_haystack"}}
+	assert_false(QuestLog.validate([step], false, false, "t").is_empty(), "a blocker has a name")
+	step.blocker.name = "Haystack"
+	assert_eq(QuestLog.validate([step], false, false, "t"), PackedStringArray())
+
+
 ## Both new kinds, dropped on every set: the generator finds them room, they can be solved, and nothing the
 ## room is dressed with stands in the way.
 func test_push_and_beam_puzzles_fit_every_set() -> void:
 	var steps := [
 		{"id": "c", "kind": "push", "label": "Push", "look": "archive_box", "parts": ["a", "b"], "at": "far", "hazards": 1, "hazard_look": "cart"},
-		{"id": "l", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["a", "b"], "at": "combat"},
+		{"id": "l", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["a", "b"], "blocker": {"name": "Box", "look": "archive_box"}, "at": "combat"},
 	]
 	assert_eq(QuestLog.validate(steps, false, false, "t"), PackedStringArray())
 	var org: OrgDefinition = load("res://data/orgs/velocorp.tres")
@@ -270,6 +299,14 @@ func _check_boards(plan: FloorPlan, steps: Array, where: String) -> void:
 			assert_true(board.solved() and pushes >= 3 * parts.size(), "%s: %s is solvable and takes a few pushes (%d)" % [where, st.id, pushes])
 		elif str(st.kind) == "beam":
 			var beam := BeamPuzzle.create(plan.quest_cells["%s@lamp" % st.id], parts, plan.quest_cells["%s@eye" % st.id])
+			if st.has("blocker"):
+				var path := BeamPuzzle.path_cells(beam.lamp, parts, beam.eye)
+				beam.blocker = CratePuzzle.create_blocker(plan.quest_cells["%s@blocker" % st.id], plan.quest_areas[str(st.id)], path)
+				beam.turns = beam.answer.duplicate()
+				assert_false(beam.trace(lay.is_walkable).hit, "%s: %s's blocker stands in the light" % [where, st.id])
+				assert_true(beam.blocker.solvable(), "%s: %s's blocker can be shoved aside" % [where, st.id])
+				for c: Vector2i in beam.blocker.area:
+					assert_true(lay.is_walkable(c) and not solid.has(c), "%s: %s's blocker has room at %s" % [where, st.id, c])
 			beam.finish()
 			assert_true(beam.trace(lay.is_walkable).hit, "%s: %s's light reaches its target" % [where, st.id])
 			for c in BeamPuzzle.path_cells(beam.lamp, beam.mirrors, beam.eye):

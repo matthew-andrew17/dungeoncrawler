@@ -239,3 +239,24 @@ func test_a_person_needs_something_to_say() -> void:
 	m.folk = m.folk.duplicate(true)
 	m.folk[0].erase("lines")
 	assert_true(" ".join(m.validate()).contains("needs a label and lines"))
+
+
+func test_the_pumping_station_runs_on_the_river() -> void:
+	var plan := (load("res://data/campaign/pumping_station.tres") as CampaignMap).to_plan()
+	assert_true(plan.rivers.size() >= 4, "the river and a race for each wheel (%d)" % plan.rivers.size())
+	var flows := {}
+	for r: Dictionary in plan.rivers:
+		flows[(r.flow as Vector2i).abs()] = true
+	assert_eq(flows.size(), 2, "the races run off across the river's way")
+	var lay := plan.layout()
+	for b: Dictionary in plan.bridges:
+		for c: Vector2i in b.cells:
+			assert_false(lay.is_pit(c + b.across) and lay.is_pit(c - b.across), "the planks at %s lead somewhere" % c)
+
+
+func test_a_map_can_have_its_own_tiles() -> void:
+	var m := load("res://data/campaign/floor_31.tres") as CampaignMap
+	assert_eq(m.set_for(load("res://data/biomes/%s.tres" % m.biome)).tile_art, &"floor_31")
+	var copy := m.duplicate() as CampaignMap
+	copy.tile_art = &"no_such_sheet"
+	assert_true("\n".join(copy.validate()).contains("tile_art"), "a map's tiles have to exist")

@@ -13,6 +13,8 @@ const SPLATS := {
 	&"poison": Color(0.35, 0.6, 0.15),
 }
 
+## The generator busy raising it: two on one corpse would raise two ghouls on the same spot, which shoves both through the wall.
+var raiser: Node2D
 var enemy_id: StringName = &""
 var damage_type: StringName = &"physical"
 var body_radius: float = 6.0

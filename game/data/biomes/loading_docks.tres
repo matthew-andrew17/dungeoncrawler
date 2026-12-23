@@ -118,6 +118,8 @@ hazards_per_floor = 1
 display_name = "The Loading Docks"
 layout_style = "open_plan"
 themes = Array[Dictionary]([{"id": "staging", "wall": [&"pallet_stack", &"pallet_rack"], "centre": [&"pallet_stack"], "run": 2}, {"id": "sorting", "wall": [&"pallet_rack"], "centre": [&"d_conveyor"], "run": 3}])
+scenes = Array[Dictionary]([{"id": "missort", "rows": ["111.", "...2", ".2.3"], "dressing": {"1": &"d_conveyor", "2": &"archive_box", "3": &"pallet_stack"}}, {"id": "tea_point", "rows": ["12..", "...1", ".1.."], "dressing": {"1": &"d_canteen", "2": &"b_vending"}}, {"id": "tower", "rows": ["11..", "1.2.", "...2"], "dressing": {"1": &"pallet_stack", "2": &"archive_box"}}, {"id": "trolley_park", "rows": ["1.1.1", ".....", "2...2"], "dressing": {"1": &"s_trolley", "2": &"pallet_rack"}}])
+arena = Array[StringName]([&"pallet_rack", &"pallet_stack", &"d_conveyor"])
 open_plan_banks = "racking"
 prop_skins = {
 &"copier": &"pallet_stack",

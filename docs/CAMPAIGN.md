@@ -236,7 +236,7 @@ opens the next gate, and a death in Act 2 wakes you in the village.
 | `lowfield`, *Lowfield Village* | hub | Mabel Thresh, Nell Cray and Cobb; Duchess the cow once she's home. People have new lines each time a map is done | none | none |
 | `thresh_farm`, *Thresh's Farm* | 9-11 | The Board's surveyors stake each hole the day before it opens | read the survey plan, push hay onto the soft ground | none (Land Surveyors lead) |
 | `mill_hill`, *Mill Hill* | 10-12 | Every stake on the plan points at the hill | talk to Pell, pull the mill's clutch | The Threshing Engine (*The Harvest*) |
-| `floor_31`, *Floor 31, Feature: Rustic* | 11-12 | The swallowed fields, in the dark. The river isn't being drunk, it is being fed to the Dungeon | find the bell, fetch Duchess, turn the light onto the sun lock | none |
+| `floor_31`, *Floor 31, Feature: Rustic* | 11-12 | The swallowed fields, in the dark. The river isn't being drunk, it is being fed to the Dungeon | find the bell, fetch Duchess, turn the light onto the sun lock (a haystack is in its way) | none |
 | `pumping_station`, *The Pumping Station* | 12-14 | Shut the three sluices and the Dungeon stops growing, for now | talk to Nell, turn the three wheels in order | Head Keeper Penstock (*Water Hammer*) |
 
 Tickets 0006-0009 go with them (`quests.json`). **Left open for Act 3:** the Dungeon had already had enough water for

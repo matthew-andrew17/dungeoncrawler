@@ -61,6 +61,8 @@ func become(base: StringName, sub: StringName) -> void:
 	if sub != &"":
 		pc.build.promote(sub)
 	pc.refresh_build()
+	# The checks compare one blow with another: a lucky roll would make the weaker one look better.
+	pc.stats.set_base(StatBlock.CRIT_CHANCE, -9.0)
 
 
 func _kit(base: StringName, sub: StringName) -> void:

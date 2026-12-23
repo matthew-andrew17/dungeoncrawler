@@ -96,3 +96,68 @@ func test_campaign_places_look_like_their_stories() -> void:
 		var plan := (load("res://data/campaign/%s.tres" % want[0]) as CampaignMap).to_plan()
 		assert_true(plan.props.any(func(p: Dictionary) -> bool: return p.get("skin", &"") == StringName(want[1])), "%s has a %s" % want)
 	assert_true((load("res://data/campaign/vask_lab.tres") as CampaignMap).river_water, "Vask's turbines stand on the River Marrow")
+
+
+## Share of the floor (outside the boss arena) lying in an empty square of FloorGenerator.SCENE_SQUARE cells a side.
+func _bare_share(plan: FloorPlan) -> float:
+	var lay := plan.layout()
+	var taken := {}
+	for p: Dictionary in plan.props:
+		taken[p.cell] = true
+	var side := FloorGenerator.SCENE_SQUARE
+	var bare := {}
+	var squares := {}
+	var total := 0
+	for y in range(1, plan.height):
+		for x in range(1, plan.width):
+			var c := Vector2i(x, y)
+			if not lay.is_walkable(c) or plan.boss_arena.has_point(c):
+				continue
+			total += 1
+			if taken.has(c):
+				continue
+			squares[c] = 1 + mini(int(squares.get(c + Vector2i.LEFT, 0)), mini(int(squares.get(c + Vector2i.UP, 0)), int(squares.get(c - Vector2i.ONE, 0))))
+			if squares[c] >= side:
+				for dy in side:
+					for dx in side:
+						bare[c - Vector2i(dx, dy)] = true
+	return bare.size() / float(maxi(1, total))
+
+
+func test_open_sets_have_no_wide_bare_ground() -> void:
+	for b in _biomes():
+		if b.scenes.is_empty():
+			continue
+		var gen := FloorGenerator.new(b)
+		var share := 0.0
+		for s in 6:
+			share += _bare_share(gen.generate(2 + s % 3, 400 + s)) / 6.0
+		assert_true(share <= 0.22, "%s: %d%% of the floor is empty squares" % [b.id, roundi(share * 100.0)])
+
+
+func test_boss_arenas_are_furnished_along_the_walls_only() -> void:
+	for b in _biomes():
+		var gen := FloorGenerator.new(b)
+		gen.boss_floor = true
+		for s in 2:
+			var where := "%s seed %d" % [b.id, 300 + s]
+			var plan := gen.generate(5, 300 + s)
+			if plan.boss_arena.size == Vector2i.ZERO:
+				assert_true(false, "%s: no arena" % where)
+				continue
+			var pieces := 0
+			for p: Dictionary in plan.props:
+				if p.kind == &"dressing" and plan.boss_arena.has_point(p.cell):
+					pieces += 1
+					assert_true(Vector2(p.cell - plan.boss_arena.get_center()).length() >= FloorGenerator.ARENA_CLEAR, "%s: %s is in the middle of the fight" % [where, p.skin])
+			assert_true(pieces >= 4, "%s: %d pieces in the arena" % [where, pieces])
+
+
+func test_validators_reject_bad_scenes() -> void:
+	var b := (load("res://data/biomes/grounds.tres") as BiomeDefinition).duplicate() as BiomeDefinition
+	assert_eq(b.validate(), PackedStringArray())
+	b.arena = [] as Array[StringName]
+	assert_true("\n".join(b.validate()).contains("arena"), "every set furnishes its boss arena")
+	b = (load("res://data/biomes/grounds.tres") as BiomeDefinition).duplicate() as BiomeDefinition
+	b.scenes = [{"id": "t", "rows": ["1."], "dressing": {"1": "no_such_sprite"}}] as Array[Dictionary]
+	assert_false(b.validate().is_empty(), "a scene's pieces need sprites")
