@@ -47,6 +47,10 @@ const SWING_OVERSHOOT := 0.15
 const WEAPON_TURN_SPEED := 18.0
 ## Seconds a cast pushes the held weapon toward the aim (staff thrust, tip flare).
 const CAST_KICK_TIME := 0.18
+## The body behind a main attack that shoots (the skill's `pose`): this long standing, shorter on the run so the feet
+## get their turn.
+const SHOT_POSE_TIME := 0.28
+const SHOT_POSE_RUN := 0.17
 ## Seconds a skill's pose lasts (weapon raised for a shout, pointed for a spell).
 const POSE_TIME := 0.35
 ## Where the body turns about in a somersault, from the feet.
@@ -157,6 +161,8 @@ var _swing_dir: Vector2 = Vector2.RIGHT
 ## The held weapon's drawn angle (see _update_weapon_angle), a cast's thrust and a skill's pose.
 var _weapon_angle: float = 0.0
 var _cast_kick: float = 0.0
+var _shot_pose: StringName = &""
+var _shot_time: float = 1.0
 var _pose: StringName = &""
 var _pose_time: float = 0.0
 var _pose_color: Color = Color.WHITE
@@ -845,6 +851,7 @@ func _tick_timers(delta: float) -> void:
 	_loosed = maxf(0.0, _loosed - delta)
 	_cast_kick = maxf(0.0, _cast_kick - delta)
 	_pose_time = maxf(0.0, _pose_time - delta)
+	_shot_time += delta
 	_deny_timer = maxf(0.0, _deny_timer - delta)
 	_parry_left = maxf(0.0, _parry_left - delta)
 	_opening_left = maxf(0.0, _opening_left - delta)
@@ -927,6 +934,8 @@ func _try_basic_attack() -> bool:
 				SkillCaster.cast(self, def, build.rank(def.id), Vector2.ZERO)
 				show_cast(def, p)
 				_cast_kick = CAST_KICK_TIME
+				_shot_pose = StringName(str(p.get("pose", "")))
+				_shot_time = 0.0
 				EventBus.basic_attack_used.emit(self, &"spell", def.id, false)
 			mana.spend(def.mana_cost)
 			_shot_timer = float(p.interval) / _attack_speed_stat()
@@ -1834,6 +1843,8 @@ func _update_sprite(delta: float) -> void:
 			else:
 				_sprite.play(&"cast")
 				_sprite.advance(delta)
+		State.IDLE, State.MOVE when _shot_pose != &"" and _shot_time < (SHOT_POSE_RUN if state == State.MOVE else SHOT_POSE_TIME):
+			_sprite.show_progress(_shot_pose, 0.3 + 0.69 * _shot_time / SHOT_POSE_TIME)
 		State.MOVE:
 			_sprite.play(&"run")
 			_sprite.advance(delta, 0.6 if crouch < 1.0 else 1.0)
@@ -1852,7 +1863,8 @@ func _update_sprite(delta: float) -> void:
 	_weapon_layer.rotation = _sprite.rotation
 	if _flash > 0.0 and state in [State.IDLE, State.MOVE]:
 		_sprite.show_progress(&"hurt", 0.0)
-	_sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
+	# White for a blink, then thin enough to see what hit you.
+	_sprite.set_flash(0.0 if _flash <= 0.0 else (1.0 if _flash > FLASH_TIME - FLASH_WHITE else FLASH_THIN))
 	_sprite.show_status(self)
 	if crouch < 1.0 and not (is_burning() or is_rooted() or is_slowed()):
 		_sprite.set_tint(Color.BLACK, 0.25)
@@ -1896,8 +1908,12 @@ func _body_turn() -> float:
 ## The body behind the blow: back a little on the wind-up, thrown forward as it lands, up off the floor for the last
 ## one. Drawing only; the lunge is what moves you.
 func _body_shift() -> Vector2:
+	if state == State.DRAW:
+		# Leaning into the draw.
+		return -facing * 2.0 * draw_charge()
 	if state != State.ATTACK:
-		return Vector2.ZERO
+		# A spell is pushed out; a bow pushes back.
+		return facing * 2.5 * _cast_kick / CAST_KICK_TIME - facing * 3.0 * _loosed_power * maxf(_loosed, 0.0) / LOOSE_TIME
 	var step: Dictionary = _combo[_combo_index]
 	match _phase:
 		Phase.WINDUP:

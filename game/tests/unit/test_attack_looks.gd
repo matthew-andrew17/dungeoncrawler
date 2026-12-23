@@ -32,6 +32,20 @@ func test_looks_name_poses_the_contestant_has() -> void:
 			assert_true(pose == "" or anims.has(pose), "%s: no pose %s on %s" % [id, pose, sheet])
 
 
+## A main attack that shoots moves the body too, each its own way (review 2026-12-23). Bows have the draw.
+func test_every_shot_has_a_body_behind_it() -> void:
+	var seen := {}
+	for id: StringName in GameContent.skills():
+		var def := GameContent.skill(id)
+		if def.category != &"attack" or def.delivery != &"projectile" or def.tags.has("bow"):
+			continue
+		var pose := StringName(str(def.params.get("pose", "")))
+		assert_true(AttackLook.POSES.has(pose), "%s: a pose from AttackLook.POSES" % id)
+		assert_false(seen.has(pose), "%s and %s move alike" % [id, seen.get(pose, "")])
+		seen[pose] = id
+	assert_true(seen.size() >= 7, "found the shots: %d" % seen.size())
+
+
 func test_a_skill_without_a_look_is_refused() -> void:
 	assert_false(AttackLook.validate(&"melee_combo", {}).is_empty())
 	assert_false(AttackLook.validate(&"buff", {"aura": "sparkles"}).is_empty())

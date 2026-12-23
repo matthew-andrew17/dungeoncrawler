@@ -44,6 +44,23 @@ const BEATS := {
 		{"at": 0.24, "kind": &"disc", "angles": [0.0], "out": 67.0, "r": 13.0, "share": 0.8},
 		{"at": 0.36, "kind": &"disc", "angles": [0.0], "out": 90.0, "r": 13.0, "share": 0.8},
 	],
+	# Three swings of the scythe, a step between each, from alternate sides. Behind it is always safe.
+	&"reap": [
+		{"at": 0.0, "kind": &"wedge", "angles": [0.45], "r": 50.0, "half": 0.95, "share": 0.7},
+		{"at": 0.5, "kind": &"wedge", "angles": [-0.45], "r": 50.0, "half": 0.95, "share": 0.7, "re_aim": true, "step": 105.0, "out": 26.0},
+		{"at": 1.05, "kind": &"wedge", "angles": [0.0], "r": 56.0, "half": 1.25, "share": 1.0, "re_aim": true, "step": 105.0, "out": 26.0},
+	],
+	# Two boundary lines, and then everything between them is condemned.
+	&"stakes": [
+		{"at": 0.0, "kind": &"lane", "angles": [-0.42, 0.42], "r": 98.0, "half": 6.0, "share": 0.7},
+		{"at": 0.55, "kind": &"wedge", "angles": [0.0], "r": 94.0, "half": 0.42, "share": 1.0},
+	],
+	# Roots in three directions at once, coming up further and further out.
+	&"roots": [
+		{"at": 0.0, "kind": &"disc", "angles": [-0.6, 0.0, 0.6], "out": 22.0, "r": 13.0, "share": 1.0},
+		{"at": 0.16, "kind": &"disc", "angles": [-0.6, 0.0, 0.6], "out": 44.0, "r": 12.0, "share": 0.8},
+		{"at": 0.32, "kind": &"disc", "angles": [-0.6, 0.0, 0.6], "out": 66.0, "r": 12.0, "share": 0.8},
+	],
 	# The hook drags you in; the swing that follows is why.
 	&"reel": [
 		{"at": 0.0, "kind": &"lane", "angles": [0.0], "r": 104.0, "half": 6.0, "share": 0.4, "pull": true},
@@ -52,7 +69,7 @@ const BEATS := {
 }
 ## Range at which each style starts its wind-up.
 const REACH := {&"backswing": 38.0, &"snip": 60.0, &"chops": 40.0, &"lash": 52.0, &"quake": 34.0, &"shatter": 26.0,
-	&"fissure": 72.0, &"reel": 90.0}
+	&"fissure": 72.0, &"reel": 90.0, &"reap": 42.0, &"stakes": 70.0, &"roots": 54.0}
 ## A contestant's feet have some width: shapes catch anyone this close to their edge.
 const FEET := 3.0
 ## The swing's follow-through after the last beat.

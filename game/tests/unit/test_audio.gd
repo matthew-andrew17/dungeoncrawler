@@ -64,7 +64,7 @@ func test_every_look_has_a_sound() -> void:
 			for beat in 2:
 				for cue in AttackSounds.mob(def, style, beat):
 					used[cue] = true
-			assert_false(style != &"pounce" and AttackSounds.mob(def, style)[0] in [&"enemy_swing", &"enemy_shot"], "%s's %s is its own sound" % [def.id, style])
+			assert_false(not style in AttackSounds.LEAPS and AttackSounds.mob(def, style)[0] in [&"enemy_swing", &"enemy_shot"], "%s's %s is its own sound" % [def.id, style])
 	assert_true(used.size() > 25, "mobs sound different from each other (%d sounds)" % used.size())
 
 
@@ -86,7 +86,7 @@ func test_every_attack_cue_exists_and_is_used() -> void:
 		used[row[1]] = true
 	for path in DirAccess.get_files_at("res://data/skills"):
 		used[AttackSounds.skill(load("res://data/skills/" + path) as SkillDefinition)] = true
-	for cue: StringName in [&"mob_slam", &"mob_chain"]:
+	for cue: StringName in [&"mob_slam", &"mob_chain", &"mob_dig"]:
 		used[cue] = true
 	# Every boss's routine brings cues of its own, and shares none.
 	for id: StringName in BossSignature.KINDS:

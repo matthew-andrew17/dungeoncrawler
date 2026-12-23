@@ -14,5 +14,5 @@ basic = true
 category = &"attack"
 noise = 50.0
 damage = 10.0
-params = {"speed": 260.0, "range": 190.0, "radius": 5.0, "interval": 0.5, "damage_type": "arcane", "knockback": 40.0, "weapon": "staff"}
+params = {"pose": "punch", "speed": 260.0, "range": 190.0, "radius": 5.0, "interval": 0.5, "damage_type": "arcane", "knockback": 40.0, "weapon": "staff"}
 color = Color(0.65, 0.55, 1, 1)
