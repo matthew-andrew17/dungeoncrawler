@@ -201,6 +201,10 @@ Two voices, two looks (mockups in the project's `menu-styles` folder):
 - **Broadcast Moments** for the show-runners' beats (run summary, level-up and Casting Call cards, tips): a LIVE
   bug, CANCELLED / RENEWED chyron with a slanted white tag, stat tiles, sponsor cards, ticker. Bebas Neue +
   Chakra Petch. `ui/broadcast.gd`.
+- **The Casting Call and promotions** (2026-12-23) are Broadcast too, but an audition, not a hand of cards: the
+  contestant on a lit stage doing the class's own attack, its sheet beside them, a lineup of logos below.
+- **Class logos** (`art/class_art.py`, 48x48): the badge shape is the base class (shield, gem, target, plectrum,
+  diamond, octagon), one bold symbol is the class, the colour is its accent, a gold star means promoted.
 
 ## Decisions (resolved, kept for history)
 

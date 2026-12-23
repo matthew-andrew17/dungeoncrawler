@@ -689,6 +689,8 @@ func _build_character_page() -> void:
 	var b := pc.build
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
+	if ClassLogo.has(b.klass):
+		head.add_child(ClassLogo.create(b.klass, 24))
 	head.add_child(_text("P%d  %s %s  -  level %d  -  $%d" % [pc.player_index + 1, b.race_def().display_name,
 		b.class_title(), pc.experience.level, pc.gold], 10, GOLD))
 	if PlayerRegistry.count() > 1:

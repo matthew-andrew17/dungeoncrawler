@@ -1,6 +1,6 @@
 class_name CardPicker
 extends CanvasLayer
-## A row of cards to pick one from: level-up offers and the Casting Call's classes. Single player:
+## A row of cards to pick one from: level-up offers. CastingStage lays classes out its own way. Single player:
 ## the game pauses while it's open, or with `slow_time` (level-ups) runs at SLOW_TIME_SCALE so the
 ## fight stays visible. Co-op: the game keeps running. The picking contestant's gameplay buttons are
 ## always locked (PlayerInput.menu_lock).
@@ -20,7 +20,7 @@ const ROW_CARD_SIZE := Vector2(122, 66)
 const SAFE_WIDTH := 600.0
 const CARD_GAP := 6
 const GOLD := Color(1.0, 0.85, 0.3)
-## A card's "warn" line (a subclass's downside).
+## A downside's colour (CastingStage).
 const WARNING := Color(1.0, 0.45, 0.35)
 const SLOW_TIME_SCALE := 0.15
 
@@ -83,7 +83,12 @@ func _ready() -> void:
 			get_tree().paused = true
 	if is_instance_valid(player) and player.input:
 		player.input.menu_lock = true
+	_build_frame()
+	_build_cards()
 
+
+## Everything round the cards: the shade, the headline, the hint line.
+func _build_frame() -> void:
 	var shade := ColorRect.new()
 	# Two rows of cards cover most of the screen: a darker shade keeps the HUD behind from reading through.
 	shade.color = Color(0.0, 0.01, 0.05, 0.8 if _grouped() else 0.55)
@@ -117,7 +122,6 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	root.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	root.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_build_cards()
 
 
 func _grouped() -> bool:
@@ -131,7 +135,7 @@ static func card_width(base: float, count: int) -> float:
 
 
 ## A card's text split into its pitch (the first paragraph) and its facts (the lines after it:
-## cost, cooldown, scaling, a class's kit), which go in the card's footer.
+## cost, cooldown, scaling), which go in the card's footer.
 static func split_text(text: String) -> PackedStringArray:
 	var parts := text.split("\n", true, 1)
 	var pitch := parts[0].strip_edges()
@@ -229,8 +233,7 @@ func _build_cards() -> void:
 			pad.add_theme_constant_override("margin_" + side, 6 if side != "top" else 4)
 		pad.add_child(body)
 		box.add_child(pad)
-		var warn := str(card.get("warn", ""))
-		if text[1] != "" or warn != "":
+		if text[1] != "":
 			# The facts sit at the bottom of the card on a tinted strip, in the card's accent.
 			var spacer := Control.new()
 			spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -244,14 +247,7 @@ func _build_cards() -> void:
 			fs.corner_radius_bottom_right = 3
 			foot.add_theme_stylebox_override("panel", fs)
 			foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var foot_box := VBoxContainer.new()
-			foot_box.add_theme_constant_override("separation", 1)
-			foot.add_child(foot_box)
-			if text[1] != "":
-				foot_box.add_child(Broadcast.wrapped(text[1], 6, color.lightened(0.55), size.x - 12))
-			if warn != "":
-				# A downside (promotion cards): its own colour, so nobody can say it was hidden.
-				foot_box.add_child(Broadcast.wrapped(warn, 6, WARNING, size.x - 12))
+			foot.add_child(Broadcast.wrapped(text[1], 6, color.lightened(0.55), size.x - 12))
 			box.add_child(foot)
 		line.add_child(panel)
 		_panels.append(panel)
@@ -302,7 +298,7 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 	var mb := event as InputEventMouseButton
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
-		_choose(index)
+		_pick(index)
 
 
 ## True when this picker's prompts should name pad buttons (its player's device, or the setting).
@@ -343,7 +339,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				var i := key.keycode - KEY_1
 				if i < cards.size():
 					get_viewport().set_input_as_handled()
-					_choose(i)
+					_pick(i)
 				return
 			KEY_A, KEY_LEFT: action = "left"
 			KEY_D, KEY_RIGHT: action = "right"
@@ -382,6 +378,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				close()
 		"reroll", "banish":
 			_extra(action)
+
+
+## A number key or a click on a card.
+func _pick(index: int) -> void:
+	_choose(index)
 
 
 ## To the card in the same column (or the last one) of the row above / below.

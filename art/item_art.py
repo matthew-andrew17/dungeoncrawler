@@ -52,12 +52,15 @@ def tones(c):
 
 
 class Canvas:
-    def __init__(self):
-        self.img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    """A square pixel canvas (class_art.py paints on a bigger one)."""
+
+    def __init__(self, size=S):
+        self.s = size
+        self.img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
     # -- masks ----------------------------------------------------------------------------------
     def _mask(self, fn):
-        m = Image.new("L", (S, S), 0)
+        m = Image.new("L", (self.s, self.s), 0)
         fn(ImageDraw.Draw(m))
         return m.load(), m
 
@@ -67,10 +70,10 @@ class Canvas:
         out = self.img.load()
 
         def on(x, y):
-            return 0 <= x < S and 0 <= y < S and px[x, y] > 0
+            return 0 <= x < self.s and 0 <= y < self.s and px[x, y] > 0
 
-        for y in range(S):
-            for x in range(S):
+        for y in range(self.s):
+            for x in range(self.s):
                 if not on(x, y):
                     continue
                 if not bevel:
@@ -113,20 +116,20 @@ class Canvas:
 
     # -- raw detail -----------------------------------------------------------------------------
     def px(self, x, y, c):
-        if 0 <= x < S and 0 <= y < S and self.img.getpixel((int(x), int(y)))[3] > 0:
+        if 0 <= x < self.s and 0 <= y < self.s and self.img.getpixel((int(x), int(y)))[3] > 0:
             self.img.putpixel((int(x), int(y)), col(c))
 
     def dot(self, x, y, c):
         """Paint even on transparent pixels."""
-        if 0 <= x < S and 0 <= y < S:
+        if 0 <= x < self.s and 0 <= y < self.s:
             self.img.putpixel((int(x), int(y)), col(c))
 
     def line(self, p0, p1, c, w=1, over=False):
-        m = Image.new("L", (S, S), 0)
+        m = Image.new("L", (self.s, self.s), 0)
         ImageDraw.Draw(m).line([tuple(p0), tuple(p1)], fill=255, width=w)
         mp, cc = m.load(), col(c)
-        for y in range(S):
-            for x in range(S):
+        for y in range(self.s):
+            for x in range(self.s):
                 if mp[x, y] and (over or self.img.getpixel((x, y))[3] > 0):
                     self.img.putpixel((x, y), cc)
 
@@ -151,14 +154,14 @@ class Canvas:
         src = self.img
         out = src.copy()
         sp, op = src.load(), out.load()
-        for y in range(S):
-            for x in range(S):
+        for y in range(self.s):
+            for x in range(self.s):
                 if sp[x, y][3] > 0:
                     continue
                 best = None
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     nx, ny = x + dx, y + dy
-                    if 0 <= nx < S and 0 <= ny < S and sp[nx, ny][3] > 0:
+                    if 0 <= nx < self.s and 0 <= ny < self.s and sp[nx, ny][3] > 0:
                         best = sp[nx, ny]
                         break
                 if best:
