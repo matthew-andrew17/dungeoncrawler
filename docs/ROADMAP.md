@@ -1365,6 +1365,15 @@ Done. See the detailed plan above. Original scope:
   longer breaks into the river (it left notches that looked like a way over), bridges don't sit on a bend, and walls
   that would pinch a one-cell path shut stay square on every set (`PassageCheck`, `test_passages`). Channels got a kerb and brick sides, rivers an
   outfall, and the rolling barrel became a sludge skip on rails (`art/hazard_art.py`). Not playtested by Matt yet.
+- ✅ 2026-12-23 **The Lot and its vendors, redesigned** (Matt: "Lot needs a comprehensive review: vendors are unclear and interface
+  is poorly designed"). What was wrong: names didn't say what anyone sells, two doors both said STAFF ONLY, Help Wanted signs read
+  as four more vendors, every window was the same plain list with the price, the requirements and the reason it was blocked buried
+  in text, and a permanent hire took one press. Now: `LotGuide` gives each vendor one emblem and one short purpose, used on its
+  sign, the district signposts, the big map (with a legend) and its window; windows have pages, a goods list and a detail card with
+  a picture, what it gives, a checklist of needs and the action or the reason it's blocked; closed stores show their stock; Help
+  Wanted opens the store's own Staff page and hiring asks twice; the Studio Tour has a Who's Who that leads you to a vendor; the HUD
+  shows your purse and one next step; the Guild Hall uses the same window. Checked by `test_lot_guide` and the `lot` scenario. Not
+  playtested by Matt yet. Open: Craft Services sells nothing new at tiers 2 and 3.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

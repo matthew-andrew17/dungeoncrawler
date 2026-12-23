@@ -57,7 +57,7 @@ godot --path game -- --seed=7 --class=fighter --items=12 --open=inventory --scre
 godot --path game -- --seed=7 --depth=2 --screenshot=out.png --screenshot-frames=200     # the Casting Call picker
 ```
 Useful game options (after `--`): `--seed=N --depth=N --arena --bot --players=N --lazy-bot --debug
---genview --fog=los|radius|off --vision=PX --smoke-test --floors=N --org=velocorp|gravemark|bureau --biome=ID --race=ID --body=male|female --class=A,B,C --promote=ID --level=N --items=N --unique=ID --weapon=A,B --ranks=N --prompts=auto|keyboard|controller --perf=N --crowd=N --overview[=ZOOM] --scenario=menus|show|title|lot|dev|bosses|attacks|campaign|film --story-season=N --rerun=N --premiere --dialogue --arc=N --secrets=all --dev-tools --god --corpse-runs --campaign --campaign-map=ID --title --cold-open --lot --demo-profile --tips --open-lead=N --finisher=KIND --screenshot-burst=N --screenshot-step=S --open=inventory|skills|stats|character|controls|guide|guide_tree|guide_armory|guide_bestiary|exit|shop|shop_gear|shop_sell|shop_boxes|shop_sponsors|shop_unbox|level_up|promotion|summary_death|summary_win|finisher|guild|green_room|guild_room|lot_stage|lot_tour|lot_accounts|lot_fame|lot_merch|lot_craft|lot_help_merch|lot_help_craft|lot_tavern|lot_help_tavern|tavern_room|back_room|lot_prop|lot_network|lot_vat|notebook_rules|notebook_story|notebook_incidents|show_quests|show_cast|dev|options_game` (`dev` needs `--dev-tools`; `options_game` needs `--title`). Without `--seed`/`--depth` or an automation
+--genview --fog=los|radius|off --vision=PX --smoke-test --floors=N --org=velocorp|gravemark|bureau --biome=ID --race=ID --body=male|female --class=A,B,C --promote=ID --level=N --items=N --unique=ID --weapon=A,B --ranks=N --prompts=auto|keyboard|controller --perf=N --crowd=N --overview[=ZOOM] --scenario=menus|show|title|lot|dev|bosses|attacks|campaign|film --story-season=N --rerun=N --premiere --dialogue --arc=N --secrets=all --dev-tools --god --corpse-runs --campaign --campaign-map=ID --title --cold-open --lot --demo-profile --tips --open-lead=N --finisher=KIND --screenshot-burst=N --screenshot-step=S --open=inventory|skills|stats|character|controls|guide|guide_tree|guide_armory|guide_bestiary|exit|shop|shop_gear|shop_sell|shop_boxes|shop_sponsors|shop_unbox|level_up|promotion|summary_death|summary_win|finisher|guild|green_room|guild_room|lot_stage|lot_tour|lot_accounts|lot_fame|lot_merch|lot_craft|lot_help_merch|lot_help_craft|lot_tavern|lot_help_tavern|tavern_room|back_room|lot_prop|lot_network|lot_vat|lot_at|lot_map|notebook_rules|notebook_story|notebook_incidents|show_quests|show_cast|dev|options_game` (`dev` needs `--dev-tools`; `options_game` needs `--title`; `lot_at` takes `--lot-at=<vendor>` to stand at one, and any Lot window takes `--lot-tab=<page>`). Without `--seed`/`--depth` or an automation
 flag, the game opens the title screen (new season / continue). In-game admin keys are listed on the pause menu's Controls page (Esc).
 
 ## 3. Architecture in one screen
@@ -167,6 +167,7 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 | New tip (onboarding) | A row in `data/tips/orientation.json` (id, `event`, `voice` system/showrunner, `chapter`, title, text with `{action}` tokens for controls). A new moment: add it to `Orientation.EVENTS`, then map a bus event to it in `TipTracker._ready` or emit `EventBus.tip_moment.emit("<moment>")` where it happens. `test_orientation` validates the file. |
 | New perk | A row in `Perks.ALL` (System AI text). |
 | New Tavern dish | A row in `MetaRules.TAVERN_MENU` (name, cost, tier 1-3, `mods` as `ModifierText` strings, System AI `text`, optional `bailouts`); `validate_tavern_menu` (run by `test_meta`) checks it. `Profile.outfit` serves it to player 1 as `CharacterBuild.boons` for the season. |
+| New Lot vendor or window | The words and emblem first: a row in `LotGuide.VENDORS` (`systems/meta/lot_guide.gd`: `name`, a `purpose` of a few words that says what it is FOR, `about`, `icon`, `district`) and its place in `DIRECTORY`; the sign, window header, signpost, map legend and the Studio Tour's Who's Who all read it (`test_lot_guide`). Icons are 16x16 grids in `art/lot_icons.py` (run `python3 art/lot_art.py`). The window is a `LotMenu` built in `lot_hub.gd` (`with_info`, `with_tabs`): a row is a dictionary (`text`, `icon`, `price`, `kicker`, `gives`, `detail`, `needs`, `blocker`, `verb`, `step`; see the top of `lot_menu.gd`), so say what it gives, what it needs and why it is blocked in those fields, not in the name. Anything permanent asks twice. Look with `--lot --demo-profile --open=lot_<id> --lot-tab=<page>`, and at 150% text size. |
 | New stat | A constant on `StatBlock`, a base in `CharacterDefinition.to_stats`, a label in `ModifierText.LABELS`, and the code that **reads** it (a stat nobody reads does nothing; `gold_find` was silently ignored until M3 shipped). |
 | New shop item | A row in `ShopCatalog.ITEMS` (System AI text) and a `match` branch in `RunDirector.buy`. Gear stock (`ShopCatalog.roll_stock`, seeded per floor) and skill licenses (generic skills) need no code. |
 | Tuning XP / difficulty | `data/progression/contestant_curve.tres`, the org's ramp fields, enemy `xp_value`. Check with the `season` smoke suite (asserts the level band) and `dev.gd -- bench`. |
@@ -217,6 +218,8 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
 - **Scenarios** (`game/world/scenario_runner.gd`, `--scenario=menus|show|title`) drive the real game. Add a check
   there when you add a menu or button flow; they redirect saves/settings/keybinds (`RunState.save_path`,
   `Settings.path`, `Keybinds`) to `user://scenario_*` so the player's files are never touched.
+- **Scenarios run at the same time share `user://scenario_*`:** one run's save makes another's "Start the season" ask
+  twice and fail. Give each parallel run its own `XDG_DATA_HOME` (Linux).
 - **Modals pause the tree** (shop, run summary, seed prompt) and join the `modal_prompt` group; HUD input and
   the pause menu ignore keys while one is open. Anything that must run during a modal needs `PROCESS_MODE_ALWAYS`.
 - **Physics layers:** `DOORS` is solid for enemies only (players don't mask it); `SIGHT` blocks enemy sight
@@ -227,9 +230,9 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
   `load()`. Pass `--players=0` so the run counts as automated and never writes the player's save or notes.
 - **Build changes need `refresh_build()`:** after changing a `CharacterBuild` (class, offer, equip, sell), call
   `PlayerCharacter.refresh_build()`; it re-derives stats (keeping the health/mana ratio) and emits `build_changed`.
-- **Shop windows share `ui/shop_chrome.gd`** (title band, segmented tab bar, wallet chips, fixed-size
-  list): the Green Room (`shop_menu.gd`) and The Lot's booths (`lot_menu.gd`) both build through it,
-  and the shop's list heights are clamped to the 640x360 pixel-art viewport — a tall minimum pushes
+- **Shop windows:** the Green Room (`shop_menu.gd`) builds through `ui/shop_chrome.gd` (title band, segmented
+  tab bar, wallet chips, fixed-size list); The Lot's vendors and the Guild Hall are `lot_menu.gd` (list +
+  detail card, rows drawn by `lot_row.gd`, pictures by `lot_icon.gd`, title and tab styles from the chrome). Both are clamped to the 640x360 pixel-art viewport — a tall minimum pushes
   the window's top off-screen. Picker cards carry painted emblems (`ui/card_art.gd`, keyed by skill
   delivery / item family / class id via the card dict's `icon`); item bases have a `class_affinity`
   tag that smart loot, loot boxes and the shop's gear stock lean toward for that class.
