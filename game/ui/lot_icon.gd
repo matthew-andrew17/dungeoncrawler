@@ -2,7 +2,8 @@ class_name LotIcon
 extends Control
 ## A little picture in a vendor's menu: a Lot emblem (art/lot_icons.py), an item, a class or skill
 ## emblem, or a person. Rows name theirs with an `icon` spec:
-##   &"potion" (LotIconMeta)  |  Item  |  {"emblem": key, "color": Color} (CardArt)  |  {"member": CastPortrait entry}
+##   &"potion" (LotIconMeta)  |  Item  |  {"emblem": key, "color": Color} (CardArt)  |
+##   {"class": id} (ClassLogo)  |  {"member": CastPortrait entry}
 
 static var _sheet: Texture2D
 
@@ -31,6 +32,9 @@ func _draw() -> void:
 	elif spec is Dictionary and (spec as Dictionary).has("emblem"):
 		var side := minf(size.x, size.y)
 		CardArt.draw(self, str(spec.emblem), size.x * 0.5, size.y * 0.5, side * 0.9, (spec as Dictionary).get("color", accent))
+	elif spec is Dictionary and (spec as Dictionary).has("class"):
+		var side := minf(size.x, size.y)
+		ClassLogo.draw_on(self, spec["class"], Rect2(((size - Vector2(side, side)) * 0.5).floor(), Vector2(side, side)))
 	elif spec is StringName or spec is String:
 		paint(self, rect, StringName(spec))
 

@@ -857,7 +857,7 @@ Ideas raised after the M2 playtest. Each one is folded into a milestone's scope 
 | **Show-runners satirise different media** (reality TV vs prestige drama vs nature docs vs game shows) | M4 (voices), M8 | From the fourth M3 playtest; see design §3 |
 | **Hype meter + finisher** (Hades-style call) | M4 (Hype), M6 (finisher feel) | From the fourth M3 playtest; see design §6 |
 | **Quests** | M8+ (campaign series) | From the fourth M3 playtest; the Bureau's contracts are the roguelike-format version |
-| **Sponsors / patrons** (shelved after the fifth M4 playtest: they felt irrelevant and the game already has many mechanics) | M5–M8, re-enable with `Features.SPONSORS` | Two patrons are built and tested; bring them back when they can matter (e.g. stronger tier powers, a sponsor-driven floor quest, or part of the M5 meta) |
+| **Sponsors / patrons** ✅ | Back since the finisher contracts; eight since 2026-12-23 | One per play style, each with their own finisher, likes and perks (GAME_DESIGN §4). Still open: a sponsor-driven floor quest |
 | **Run length and skill-tree depth** (after the fifth M4 playtest): real runs are much shorter than the design targets (Velocorp aims for 60–75 min; the bot season takes about 8.5 game-minutes and human runs are short too), and players never get high up the skill tree | M6 (pacing pass), M8 (tuning) | Accepted for now. Tune later: floor size and count, XP curve and skill-point flow, tier requirements, or M5 meta (Training Guild drills, starting skills) that lets later runs start further up the tree |
 | **Crafting** | M8+ (full RPG mode) | Fits the classical-RPG series and Hungering Deep Media; materials from salvage; not in roguelike seasons at first |
 
@@ -1354,10 +1354,17 @@ Done. See the detailed plan above. Original scope:
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide
   enemies jammed on a crate dead ahead, and moving hazards ran through furniture. Checked by `test_dressing`; look with
   `--overview`. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Gear and skill screens** (playtest, Matt): Inventory and Character are one page with Gear, Skills and Stats tabs.
+  Gear has item pictures, a card per item and your main numbers with the change before you wear it. Skills shows the real
+  buttons; pick a skill up and press the button, choose a slot, or drag. Open: skill pictures are still one per kind of skill.
 - ✅ 2026-12-23 **Level design, second pass** (Matt): small `scenes` on the wide bare ground of open sets (empty 8x8 squares went from
   28% to 9% of a Cubicle Farm floor), an `arena` line in every set that furnishes its boss arena, the Pumping Station rebuilt round its
   river and wheels, Floor 31's own tiles, blue ponds, and a `blocker` for light puzzles (two chapters and Floor 31), plus a third
   barrel in the Cold Store. Checked by `test_dressing`, `test_quest`, `test_campaign_map` and bots. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Sewer river and traps** (Matt's playtest): banks are two cells wide and kept clear, a room's own sludge no
+  longer breaks into the river (it left notches that looked like a way over), bridges don't sit on a bend, and walls
+  that would pinch a one-cell path shut stay square on every set (`PassageCheck`, `test_passages`). Channels got a kerb and brick sides, rivers an
+  outfall, and the rolling barrel became a sludge skip on rails (`art/hazard_art.py`). Not playtested by Matt yet.
 - ✅ 2026-12-23 **The Lot and its vendors, redesigned** (Matt: "Lot needs a comprehensive review: vendors are unclear and interface
   is poorly designed"). What was wrong: names didn't say what anyone sells, two doors both said STAFF ONLY, Help Wanted signs read
   as four more vendors, every window was the same plain list with the price, the requirements and the reason it was blocked buried

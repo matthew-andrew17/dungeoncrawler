@@ -83,7 +83,7 @@ func open_for(pc: PlayerCharacter) -> LotMenu:
 	var menu := LotMenu.new().setup(title, said, ACCENT, rows_for.bind(pc), func() -> Array:
 		return [["%d / %d" % [bought(pc), tier], "RANKS THIS FLOOR"], ["$%d" % pc.gold, "P%d GOLD" % (pc.player_index + 1)]])
 	menu.with_info(func() -> Dictionary: return {"purpose": "Gold buys skill ranks", "speaker": coach_look, "blurb": said,
-		"icon": {"emblem": String(klass.id), "color": klass.accent} if klass else &"lock",
+		"icon": {"class": klass.id} if klass else &"lock",
 		"badge": "Tier %d of %d" % [tier, MetaRules.MAX_TIER] if tier > 0 else "Closed", "badge_color": Term.GREEN if tier > 0 else Term.AMBER})
 	menu.saves_profile = false
 	menu.owner_input = pc.input

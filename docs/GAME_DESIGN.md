@@ -319,8 +319,22 @@ powers as your **favor** grows. Patrons are the main mid-run build-defining choi
 likes ambushes, crits, sneak, leader and fleeing kills and finishers, and hates bailouts and time in the Green Room.
 Favour tiers at 20/50/100 (15/40/80 until the Dec 7 night playtest) grant a stat power each and a loot box.
 
-*Shelved (2026-12-15):* sponsors felt irrelevant next to everything else, so `Features.SPONSORS` is off
-(no Sponsors tab). The system stays in code and tests and returns when it can matter.
+*Eight sponsors (2026-12-23, Matt: "need more sponsors"):* every play style has someone who pays for it, and
+the Sponsors tab leads with that (`PatronDefinition.suits`). No two share a finisher, tastes or perks (`test_show`).
+
+| Sponsor | Pays for | Hates | Perks at 20 / 50 / 100 | Finisher |
+|---|---|---|---|---|
+| Chef Grimtooth | fire, blasts, traps | potions, acid | damage, health, damage | Flambe Service |
+| The Algorithm | sneaking, ambushes, crits | bailouts, Guild Hall training | crit, attack speed, cooldowns | Going Viral |
+| Dolores Krunk, landlady and wrestler | blunt and weapon kills, low health, leaders | sneaking, ambushes, killing runners | armor, health, damage | Eviction Notice (leap, shockwave, folding chairs) |
+| Quill & Quarry, outfitters | crits, runners, weapon kills | traps, explosions, fire | move speed, crit damage, attack speed | Open Season (arrow volley) |
+| Uncle Fuse, discount fireworks | blasts, traps, secrets | quiet: sneaking, ambushes, Magic Missiles | cooldowns, damage, cooldowns | Everything Must Go (rockets) |
+| Auntie Jackpot, sweepstakes | buying things, secrets, crits | training, traps | gold find, shop discount, Charisma | Instant Winner (cannon, falling prizes) |
+| Evermore Mutual, insurer | traps, runners, leaders, co-op rescues | potions, bailouts, low health | health, armor, health | Claim Denied (a giant rubber stamp) |
+| Mother Brine, retired sea goddess | magic, arcane and acid kills, ghouls | fire, bailouts | mana, mana per kill, Intellect | Bath Time (flood, tentacles, whirlpool) |
+
+*History:* shelved for a while after the fifth M4 playtest (they felt irrelevant next to everything else), back since
+finishers became sponsor contracts. `Features.SPONSORS` still switches the whole system off.
 
 ---
 
@@ -762,6 +776,9 @@ Summary: **M0** combat prototype → **M1** procgen floor → **M2** run loop �
 | 2026-12-22 | Campaign Act 2 (Matt: "Start all 3"): **each act has its own home.** Lowfield Village is a second hub with its own gates; Act 2's maps come back to it and its dead wake in it, and the way back to the camp stays open. The act's turn: the Board isn't measuring the Dungeon's growth, it is steering it, by feeding it the River Marrow. |
 | 2026-12-23 | Boss second pass (Matt: "do another run at all ... boss designs"): **a boss shares nothing with another boss.** Not an ordinary attack, a silhouette, a second-phase look or a floor. The second phase must show on the boss itself (coat off, wire showing, boiler alight), not only on its health bar. |
 | 2026-12-23 | Level design, second pass (Matt: "do another run at all level designs"): **empty ground is for fights, not for lack of ideas.** Open sets get small scenes on their widest bare stretches (a picnic, a half-built display), at most eight a floor. **Boss arenas are furnished along the walls only**: the middle 4 cells stay bare. The Pumping Station is built round its machinery (river, three races, a wheel at the head of each), Floor 31 is walled with the Dungeon's filing drawers so it can't be mistaken for the fields above, and ponds are blue so they don't read as pits. Later light puzzles have something heavy in the way. |
+| 2026-12-23 | Playtest (Matt: "need more sponsors"): **eight sponsors, one per play style** (§4 table). The four finisher styles nobody owned got owners and now grow with the tier; two are new (a rubber stamp, a bath with tentacles). Kill tags follow the real damage types (`kill_blunt`, `kill_arcane`, `kill_magic`, `kill_acid`; frost and poison never happened), gear, licenses and ammo count as purchases, and the Sponsors tab leads with the play style each one pays for. |
+| 2026-12-23 | Casting Call redesign (Matt: "Casting call design and class logos need a redesign"): **a permanent choice shows you what you are choosing, and takes two steps.** The highlighted class performs its own attack on a stage; a number key or click looks, the same again (or Enter / E / A / SIGN) signs. Promotions use the same screen, with the downside always on the sheet. Classes not yet unlocked stand in the lineup as silhouettes. Every class and subclass has its own logo (`art/class_art.py`), also on the Character page and the Skill Tree. |
+| 2026-12-23 | Gear and skill screens redesigned (Matt: "inventory could use a design, particularly the character skill equip interface"): **the skill bar on screen is the skill bar in your hands.** Every slot is labelled with its real button, and you equip by picking a skill up and pressing the button you want it on. Gear and Skills share one set of tiles and one set of keys (A does the main thing, X the second, B lets go). A sale takes two presses because it can't be undone. |
 | 2026-12-23 | Playtest (Matt: "Lot needs a comprehensive review: vendors are unclear and interface is poorly designed"): **every Lot vendor says what it is for before you walk up to it.** One emblem and one short purpose per vendor (`LotGuide`), the same on its sign, signpost, map and window. Every vendor window has the same shape: pages on top, goods on the left, one card on the right that says what it gives, what it needs and why you can't have it yet. A Help Wanted sign is a door to its store's Staff page, not a vendor of its own; closed stores show their stock so you know what hiring buys; hiring is for life, so it asks twice. The Holding Pen is just **the Tavern** on signs and menus. |
 
 ### Still open

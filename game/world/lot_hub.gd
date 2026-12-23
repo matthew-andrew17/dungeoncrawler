@@ -1089,7 +1089,7 @@ func _unlock_rows(kind: StringName) -> Array:
 			&"class":
 				var klass := GameContent.get_class_def(def.target)
 				if klass:
-					row.icon = {"emblem": String(def.target), "color": klass.accent}
+					row.icon = {"class": def.target}
 					row.color = klass.accent
 					row.gives = klass.role_text
 				row.art = _model(&"human", def.target)
