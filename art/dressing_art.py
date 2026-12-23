@@ -1095,6 +1095,67 @@ def t_bed():
     return s.done()
 
 
+# --- Chairs for the other sets' tables ----------------------------------------------------------
+
+def _chair(back_oy, seat, wood, wood_lo, height=16):
+    """A plain chair: seat colour, frame colours. back_oy says which side its back is on."""
+    s = Prop()
+
+    def back():
+        p = s.box(4, 0.8, height, wood, wood, wood_lo, oy=back_oy)
+        s.poly([p(-2.8, 0.8, height - 6), p(2.8, 0.8, height - 6), p(2.8, 0.8, height - 2), p(-2.8, 0.8, height - 2)], seat)
+    if back_oy < 0:
+        back()
+    for ox, oy in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
+        s.box(0.7, 0.7, 6, wood_lo, wood_lo, wood_lo, ox=ox, oy=oy)
+    s.box(4, 4, 2, seat, wood, wood_lo, z0=6)
+    if back_oy > 0:
+        back()
+    return s.done()
+
+
+def _office_chair(back_oy):
+    """A swivel chair on five castors. One of them works."""
+    s = Prop()
+
+    def back():
+        p = s.box(4, 1, 11, CU["blue"], CU["blue"], CU["base"], z0=9, oy=back_oy)
+        s.line([p(-4, 1, 11), p(4, 1, 11)], CU["trim_lo"])
+    for ox, oy in ((-4, 0), (4, 0), (0, -4), (0, 4)):
+        s.box(0.8, 0.8, 1.5, CU["metal_hi"], CU["metal"], CU["void"], ox=ox, oy=oy)
+    s.box(1, 1, 6, CU["metal_hi"], CU["metal"], CU["metal"], z0=1)
+    if back_oy < 0:
+        back()
+    s.box(4.5, 4.5, 2.5, CU["blue"], CU["fabric_lo"], CU["base"], z0=7)
+    if back_oy > 0:
+        back()
+    return s.done()
+
+
+def b_chair():
+    return _office_chair(-4)
+
+
+def b_chair_back():
+    return _office_chair(4)
+
+
+def s_chair():
+    return _chair(-3.5, SR["blue"], SR["birch"], SR["birch_lo"])
+
+
+def s_chair_back():
+    return _chair(3.5, SR["blue"], SR["birch"], SR["birch_lo"])
+
+
+def a_chair():
+    return _chair(-3.5, AR["green_hi"], AR["cab_hi"], AR["cab_lo"], 18)
+
+
+def a_chair_back():
+    return _chair(3.5, AR["green_hi"], AR["cab_hi"], AR["cab_lo"], 18)
+
+
 DRESSING = {f.__name__: f for f in (
     m_table, m_bookcase, m_armchair, m_piano, m_sideboard, m_horse,
     k_range, k_block, k_shelf, k_barrel, k_tub, k_sacks,
@@ -1111,7 +1172,8 @@ DRESSING = {f.__name__: f for f in (
     f_haystack, f_cart, f_rail_x, f_rail_y, f_trough, f_stake, f_theodolite, f_well, f_cabbages, f_sign, f_cow,
     p_pump, p_gauges, p_locker,
     t_tent, t_fire, t_sign, t_bed,
-    m_armchair_back, m_chair, m_chair_back, o_pew_back)}
+    m_armchair_back, m_chair, m_chair_back, o_pew_back,
+    b_chair, b_chair_back, s_chair, s_chair_back, a_chair, a_chair_back)}
 
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ const RUG_DARK := Color("4e1522")
 const RUG_LIGHT := Color("8a2a3c")
 const GOLD := Color("c9a24a")
 const GOLD_DARK := Color("8f6f2c")
+const MAT := Color("5a6a8a")
+const MAT_EDGE := Color("e8c22e")
 const ARROW := Color(0.25, 0.62, 0.36, 0.85)
 const ROUTE := Color(0.16, 0.29, 0.6, 0.75)
 ## One route arrow every so many cells.
@@ -44,14 +46,19 @@ func setup(plan: FloorPlan, kind: StringName, map: ArenaMap) -> FloorDecor:
 	return self
 
 
-## The decoration for a floor: [{type: "rug", rect: Rect2i} | {type: "arrow", from: Vector2i,
+## The decoration for a floor: [{type: "rug" | "mat", rect: Rect2i} | {type: "arrow", from: Vector2i,
 ## dir: Vector2i, length: int} | {type: "tape", cell: Vector2i, color: int}].
 static func place(plan: FloorPlan, kind: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kind == &"":
 		return out
 	if kind == &"route_arrows":
-		return _route_arrows(route(plan, plan.stairs_cell))
+		# The Showroom stands its room sets on display mats, off the marked route.
+		for group in plan.arrangements:
+			if _all_floor(plan, group.grow(1)):
+				out.append({"type": "mat", "rect": group.grow(1)})
+		out.append_array(_route_arrows(route(plan, plan.stairs_cell)))
+		return out
 	if PATHS.has(kind):
 		for to: Vector2i in [plan.stairs_cell] + plan.waypoints:
 			var cells := route(plan, to)
@@ -203,6 +210,7 @@ func _draw() -> void:
 		match item.type:
 			"slab": _draw_slab(item.rect)
 			"rug": _draw_rug(item.rect)
+			"mat": _draw_mat(item.rect)
 			"arrow": _draw_arrow(item.from, item.dir, item.length, item.get("color", ARROW))
 			"tape": _draw_tape(item.cell, TAPES[item.color])
 
@@ -223,6 +231,16 @@ func _draw_rug(r: Rect2i) -> void:
 			draw_colored_polygon(d, RUG_DARK)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2), c + Vector2(4, 0), c + Vector2(0, 2), c + Vector2(-4, 0)]),
 				RUG_LIGHT if (x + y) % 2 else GOLD_DARK)
+
+
+## A display mat: plain carpet with a bright border, the edge of somebody's imaginary living room.
+func _draw_mat(r: Rect2i) -> void:
+	var x0 := r.position.x - 0.45
+	var y0 := r.position.y - 0.45
+	var x1 := r.end.x - 0.55
+	var y1 := r.end.y - 0.55
+	draw_colored_polygon(_quad(x0, y0, x1, y1), MAT_EDGE)
+	draw_colored_polygon(_quad(x0 + 0.12, y0 + 0.12, x1 - 0.12, y1 - 0.12), MAT)
 
 
 ## Trodden paths: every route's verge first, then every surface, so crossing paths run into each other.

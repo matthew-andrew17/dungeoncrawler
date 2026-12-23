@@ -1,7 +1,8 @@
 extends TestCase
 ## PropRules (how tough furniture is, what barrels do) and rooms arranged by hand (BiomeDefinition.themes `groups`).
 
-const ARRANGED: Array[String] = ["hollowmere_manor", "ossuary_set", "kitchens", "grounds"]
+const ARRANGED: Array[String] = ["hollowmere_manor", "ossuary_set", "kitchens", "grounds",
+	"cubicle_farm", "showroom", "loading_docks", "sewers", "archive", "condemned_wing"]
 
 
 func _biome(id: String) -> BiomeDefinition:
@@ -60,7 +61,7 @@ func test_pieces_turn_with_their_room() -> void:
 	assert_true(RoomPrefab.entry_error("m_chair:up") != "", "there are four ways to look")
 
 
-func test_gravemark_rooms_are_arranged() -> void:
+func test_rooms_are_arranged() -> void:
 	for id in ARRANGED:
 		var b := _biome(id)
 		for t in b.themes:
@@ -83,22 +84,24 @@ func test_gravemark_rooms_are_arranged() -> void:
 
 
 func test_chairs_look_at_something() -> void:
+	for id: String in ["hollowmere_manor", "cubicle_farm", "showroom", "archive"]:
+		_check_chairs(id)
+
+
+func _check_chairs(id: String) -> void:
+	var chairs := 0
 	for s in 8:
-		var plan := FloorGenerator.new(_biome("hollowmere_manor")).generate(1 + s % 3, 40 + s)
+		var plan := FloorGenerator.new(_biome(id)).generate(1 + s % 3, 40 + s)
 		var solid := {}
 		for p: Dictionary in plan.props:
 			solid[p.cell] = p.get("skin", &"")
 		for p: Dictionary in plan.props:
 			var skin := String(p.get("skin", ""))
-			if not skin.begins_with("m_chair"):
+			if not skin.trim_suffix("_back").ends_with("_chair"):
 				continue
-			var back := skin.ends_with("_back")
-			var looks := (Vector2i.LEFT if p.flip else Vector2i.UP) if back else (Vector2i.RIGHT if p.flip else Vector2i.DOWN)
-			var sees := false
-			for k in range(1, 5):
-				for side in range(-2, 3):
-					sees = sees or String(solid.get(p.cell + looks * k + Vector2i(looks.y, looks.x) * side, "")) in ["m_table", "m_piano"]
-			assert_true(sees, "seed %d: the chair at %s looks at a table or a piano" % [40 + s, p.cell])
+			chairs += 1
+			assert_true(FloorGenerator.chair_faces_something(p, solid), "%s seed %d: the chair at %s looks at a table or a piano" % [id, 40 + s, p.cell])
+	assert_true(chairs > 0, "%s has chairs" % id)
 
 
 func test_validator_rejects_bad_arrangements() -> void:

@@ -25,6 +25,7 @@ const DOOR_MAX_WIDTH := 3
 const BOSS_ARENA_MAX := 15
 const BOSS_ARENA_GOOD := 12
 const BOSS_GATE_MAX := 5
+const BOSS_GATE_WIDTH := 3
 const HIDDEN_ROOM_CRATES := 2
 ## Open plan: share of combat rooms walled in as meeting rooms.
 const OPEN_PLAN_WALLED := 0.45
@@ -56,6 +57,9 @@ const SAFE_ROOM_FURNITURE_MAX := 10
 const MANOR_WALL_MAX := 3
 ## Boss arenas (_dress_arena): cells from one piece to the next.
 const ARENA_GAP := 2
+## What a chair can be drawn up to, and from how far (a recital's back row).
+const CHAIRS_FACE: Array[StringName] = [&"m_table", &"m_piano", &"b_table", &"a_table"]
+const CHAIR_SEES := 4
 ## Cells round the middle that stay bare, for the fight.
 const ARENA_CLEAR := 4.0
 const ARENA_PIECES_MIN := 4
@@ -1413,7 +1417,7 @@ func _add_green_room_doors() -> void:
 
 
 ## Boss floors: every corridor mouth of the arena becomes a gate (plan.boss_gates); a long side
-## opening (a corridor grazing the room) is walled off unless it's the only one.
+## opening (a corridor grazing the room) is walled off, or cut down to a gateway if there's nothing else.
 func _gate_boss_arena() -> void:
 	if not boss_floor or biome.boss == null:
 		return
@@ -1427,13 +1431,33 @@ func _gate_boss_arena() -> void:
 		if run.size() <= BOSS_GATE_MAX:
 			gated.append(run)
 	if gated.is_empty() and not runs.is_empty():
-		gated.append(runs[0])
+		gated.append(_gateway(runs))
 	for run in runs:
-		if not gated.has(run):
-			for c: Vector2i in run:
+		for c: Vector2i in run:
+			if not gated.any(func(gate: Array) -> bool: return gate.has(c)):
 				_set_cell(c, WALL)
 	for run in gated:
 		_plan.boss_gates.append(run.duplicate())
+
+
+## An arena open along whole sides (open plans) gets one gateway, BOSS_GATE_WIDTH wide: in the side nearest
+## the start, as near its middle as there is clear floor on both sides of it.
+func _gateway(runs: Array) -> Array:
+	var best: Array = runs[0]
+	var best_score := INF
+	for run: Array in runs:
+		var middle: Vector2i = run[run.size() / 2]
+		var along: Vector2i = run[1] - run[0]
+		var out := Vector2i(along.y, along.x)
+		for i in run.size() - BOSS_GATE_WIDTH + 1:
+			var gate := run.slice(i, i + BOSS_GATE_WIDTH)
+			if not gate.all(func(c: Vector2i) -> bool: return _cell_at(c + out) == FLOOR and _cell_at(c - out) == FLOOR):
+				continue
+			var score := _cell_distance(middle, _plan.start_cell) + _cell_distance(gate[BOSS_GATE_WIDTH / 2], middle) * 100.0
+			if score < best_score:
+				best_score = score
+				best = gate
+	return best
 
 
 ## Sometimes the vault is a hidden room: when it's a dead end with a single corridor mouth, that
@@ -2488,6 +2512,32 @@ func _dress_rooms() -> void:
 			_dress_centre(room.rect, theme.centre, int(theme.run), keep, rng)
 	_dress_arena(keep)
 	_fill_bare_ground(keep, rng)
+	_drop_lone_chairs()
+
+
+## A quest or a doorway can keep a table out of a room: its chairs go too.
+func _drop_lone_chairs() -> void:
+	var skins := {}
+	for p: Dictionary in _plan.props:
+		skins[p.cell] = String(p.get("skin", ""))
+	for i in range(_plan.props.size() - 1, -1, -1):
+		var p: Dictionary = _plan.props[i]
+		if String(p.get("skin", "")).trim_suffix("_back").ends_with("_chair") and not chair_faces_something(p, skins):
+			_occupied.erase(p.cell)
+			_plan.props.remove_at(i)
+
+
+## Is there a table (or a piano) in front of this chair? `skins`: cell -> sprite of everything standing on the floor.
+static func chair_faces_something(chair: Dictionary, skins: Dictionary) -> bool:
+	var flip: bool = chair.get("flip", false)
+	var looks := Vector2i.RIGHT if flip else Vector2i.DOWN
+	if String(chair.skin).ends_with("_back"):
+		looks = Vector2i.LEFT if flip else Vector2i.UP
+	for k in range(1, CHAIR_SEES + 1):
+		for side in range(-2, 3):
+			if CHAIRS_FACE.has(StringName(skins.get(chair.cell + looks * k + Vector2i(looks.y, looks.x) * side, ""))):
+				return true
+	return false
 
 
 ## Cells dressing stays off: the way in and out, story and quest spots, footprints and hazard tracks.

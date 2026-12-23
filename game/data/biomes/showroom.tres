@@ -63,15 +63,15 @@ script = ExtResource("2_room")
 id = &"model_kitchen"
 display_name = "Model Room: Lair Kitchen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".####..####.", "..222..22...", "..e......e..", "....77......", "..b..77..b..", "............")
-dressing = {"2": &"s_kitchen", "7": &"b_table"}
+rows = PackedStringArray("............", ".####..####.", "..222..222..", "..e......e..", ".....88.....", "..b..77..b..", ".....99.....", "............")
+dressing = {"2": "s_kitchen", "7": "b_table", "8": "s_chair:s", "9": "s_chair:n"}
 
 [sub_resource type="Resource" id="combat_model_bedroom"]
 script = ExtResource("2_room")
 id = &"model_bedroom"
 display_name = "Model Room: Lair Bedroom"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".##.....##.", ".#1..e..1#.", ".3.......3.", "...........", "..b.4.4.b..", "....e......", "...........")
+rows = PackedStringArray("...........", ".##.....##.", ".#3..e..3#.", ".1.......1.", "...........", "..b.4.4.b..", "....e......", "...........")
 dressing = {"1": &"s_bed", "3": &"s_wardrobe", "4": &"gr_sofa"}
 
 [sub_resource type="Resource" id="combat_model_office"]
@@ -87,8 +87,8 @@ script = ExtResource("2_room")
 id = &"canteen"
 display_name = "The Canteen"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e.7.........", "...9.9.9.9...", "...9.9.9.9...", "...........e.", ".b...7.....b.", ".............")
-dressing = {"7": &"b_vending", "9": &"b_table"}
+rows = PackedStringArray(".............", ".e.7.7.......", "...5.5.5.5...", "...9.9.9.9...", "...6.6.6.6...", "...........e.", ".b.........b.", ".............")
+dressing = {"7": "b_vending", "9": "b_table", "5": "s_chair:s", "6": "s_chair:n"}
 
 [sub_resource type="Resource" id="combat_self_serve"]
 script = ExtResource("2_room")
@@ -104,7 +104,7 @@ script = ExtResource("2_room")
 id = &"bargain_bins"
 display_name = "Bargain Bins"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t.9b.9.t.", "....e.....", "..9.9..9..", ".b....e.b.", "..........")
+rows = PackedStringArray("..........", ".t..b...t.", "..9.9.9.9.", "....e.....", "..9.9.9.9.", ".b....e.b.", "..........")
 dressing = {"9": &"s_bin"}
 min_depth = 3
 
@@ -117,8 +117,8 @@ hazard_look = "polisher"
 hazards_per_floor = 1
 display_name = "The Showroom"
 layout_style = "dungeon"
-themes = Array[Dictionary]([{"id": "bedroom", "wall": [&"s_wardrobe", &"s_wardrobe", &"plant"], "centre": [&"s_bed"], "run": 1}, {"id": "kitchen", "wall": [&"s_kitchen", &"s_kitchen", &"s_wardrobe"], "centre": [&"b_table"], "run": 2}, {"id": "clearance", "wall": [&"pallet_rack", &"s_trolley"], "centre": [&"s_bin"], "run": 2}])
-scenes = Array[Dictionary]([{"id": "bedroom", "rows": ["1.3", "...", "2.2"], "dressing": {"1": &"s_wardrobe", "2": &"s_bed", "3": &"plant"}}, {"id": "last_chance", "rows": ["1.1", ".2.", "1.1"], "dressing": {"1": &"s_bin", "2": &"s_trolley"}}, {"id": "dinner_for_six", "rows": ["11.", "..2", "3.."], "dressing": {"1": &"b_table", "2": &"s_kitchen", "3": &"plant"}}])
+themes = Array[Dictionary]([{"id": "bedroom", "walls": ["11.2.11", "1.2.1", "1.1", "11", "2"], "groups": [["1331"], ["131"]], "dressing": {"1": "s_wardrobe", "2": "plant", "3": "s_bed"}}, {"id": "kitchen", "walls": ["12221", "1221", "121", "22", "2"], "groups": [["444", "333", "777"], ["44", "33", "77"]], "dressing": {"1": "s_wardrobe", "2": "s_kitchen", "3": "b_table", "4": "s_chair:s", "7": "s_chair:n"}}, {"id": "clearance", "walls": ["1.555.1", "1.5.1", "1.1", "1"], "groups": [["3.3.3", ".....", "3.3.3"], ["3.3", "...", "3.3"]], "dressing": {"1": "pallet_rack", "3": "s_bin", "5": "s_trolley"}}])
+scenes = Array[Dictionary]([{"id": "bedroom", "rows": ["1221", "....", "3..3"], "dressing": {"1": "s_wardrobe", "2": "s_bed", "3": "plant"}}, {"id": "last_chance", "rows": ["1.1", ".2.", "1.1"], "dressing": {"1": "s_bin", "2": "s_trolley"}}, {"id": "dinner_for_six", "rows": ["444", "111", "777"], "dressing": {"1": "b_table", "4": "s_chair:s", "7": "s_chair:n"}}])
 arena = Array[StringName]([&"pallet_rack", &"s_trolley", &"pallet_stack"])
 tile_art = &"showroom"
 floor_decor = &"route_arrows"
