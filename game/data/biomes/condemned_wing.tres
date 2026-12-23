@@ -16,7 +16,7 @@ script = ExtResource("2_room")
 id = &"site_hut"
 display_name = "Site Hut"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b..4....3.", "...........", ".....P.....", "...........", ".O..3....O.", "...........")
+rows = PackedStringArray("...........", ".3..4.4..3.", "...........", ".....P.....", "...........", ".O..b....O.", "...........")
 dressing = {"3": &"c_bricks", "4": &"c_trestle"}
 
 [sub_resource type="Resource" id="start_hoarding"]
@@ -24,7 +24,7 @@ script = ExtResource("2_room")
 id = &"hoarding"
 display_name = "Site Hoarding"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".#1#..#1#.", "..........", "....P.....", "..........", ".b..3...b.", "..........")
+rows = PackedStringArray("..........", ".#1#..#1#.", "..........", "....P.....", "..........", ".b.3..3.b.", "..........")
 dressing = {"1": &"c_scaffold", "3": &"c_bricks"}
 
 [sub_resource type="Resource" id="stairs_ladder_shaft"]
@@ -117,8 +117,8 @@ hazard_look = "wrecking"
 hazards_per_floor = 1
 display_name = "The Condemned Wing"
 layout_style = "open_plan"
-themes = Array[Dictionary]([{"id": "masonry", "wall": [&"c_bricks", &"c_scaffold"], "centre": [&"c_mixer"], "run": 1}, {"id": "joinery", "wall": [&"c_drum", &"c_scaffold"], "centre": [&"c_trestle"], "run": 1}])
-scenes = Array[Dictionary]([{"id": "tea_break", "rows": [".1.", "1.2", "..1"], "dressing": {"1": &"c_bricks", "2": &"c_drum"}}, {"id": "gave_up_on_the_wall", "rows": ["11111", "....1", "2..3."], "dressing": {"1": &"c_bricks", "2": &"c_mixer", "3": &"c_trestle"}}, {"id": "nobody_signed_this", "rows": ["1.1.1", "1.1..", "...2."], "dressing": {"1": &"c_scaffold", "2": &"c_trestle"}}, {"id": "cable_run", "rows": ["1..1", "....", "2.1."], "dressing": {"1": &"c_drum", "2": &"c_trestle"}}, {"id": "mixing", "rows": ["1..2", ".22.", "1..."], "dressing": {"1": &"c_mixer", "2": &"c_bricks"}}])
+themes = Array[Dictionary]([{"id": "masonry", "walls": ["11.2.11", "1.2.1", "1.1", "11", "1"], "groups": [["1.1", ".3.", "1.1"], ["131"]], "dressing": {"1": "c_bricks", "2": "c_scaffold", "3": "c_mixer"}}, {"id": "joinery", "walls": ["2.4.2", "2.2", "4"], "groups": [["5.5", "...", "5.5"], ["555"]], "dressing": {"2": "c_scaffold", "4": "c_drum", "5": "c_trestle"}}, {"id": "bays", "walls": ["1.22.1", "1.2.1", "22", "2"], "groups": [["22", "..", "22"], ["222"]], "dressing": {"1": "c_bricks", "2": "c_scaffold"}}])
+scenes = Array[Dictionary]([{"id": "tea_break", "rows": [".1.", "121", ".1."], "dressing": {"1": "c_bricks", "2": "c_drum"}}, {"id": "gave_up_on_the_wall", "rows": ["11111", "....1", "2..3."], "dressing": {"1": "c_bricks", "2": "c_mixer", "3": "c_trestle"}}, {"id": "nobody_signed_this", "rows": ["1.1.1", ".....", "1.1.1"], "dressing": {"1": "c_scaffold"}}, {"id": "cable_run", "rows": ["1..1", "....", "2222"], "dressing": {"1": "c_drum", "2": "c_trestle"}}, {"id": "mixing", "rows": ["2222", "....", ".11."], "dressing": {"1": "c_mixer", "2": "c_bricks"}}])
 arena = Array[StringName]([&"c_scaffold", &"a_cabinet", &"a_papers"])
 tile_art = &"condemned_wing"
 prop_skins = {

@@ -72,7 +72,7 @@ script = ExtResource("2_room")
 id = &"printer_graveyard"
 display_name = "Printer Graveyard (Shredder Pits)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e.1..~~..1..", "......~~...b.", "..b1.........", ".1...~~~~..e.", ".......1.1...", ".............")
+rows = PackedStringArray(".............", ".e.1.1.1.1...", ".............", "..b.~~.~~..e.", "....~~.~~..b.", ".............", "...1.1.1.1...", ".............")
 dressing = {"1": &"copier"}
 
 [sub_resource type="Resource" id="combat_meeting"]
@@ -80,16 +80,16 @@ script = ExtResource("2_room")
 id = &"meeting"
 display_name = "Meeting That Could Have Been an Email"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".e........5.", "...333333...", "...333333...", "..........e.", ".b...4....b.", "............")
-dressing = {"3": &"b_table", "4": &"cooler", "5": &"plant"}
+rows = PackedStringArray("............", ".e.888888.5.", "...333333...", "...333333...", "...999999.e.", ".b...4....b.", "............")
+dressing = {"3": "b_table", "4": "cooler", "5": "plant", "8": "b_chair:s", "9": "b_chair:n"}
 
 [sub_resource type="Resource" id="combat_break_room"]
 script = ExtResource("2_room")
 id = &"break_room"
 display_name = "Break Room (Fridge Unsanitary)"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t.77.b.t.", "....e.....", "..33..33..", ".t......t.", ".4..e...4.", "..........")
-dressing = {"3": &"b_table", "4": &"cooler", "7": &"b_vending"}
+rows = PackedStringArray("..........", ".t.77.4.t.", "....e...b.", "..88..88..", "..33..33..", "..99..99..", ".t..e...t.", "..........")
+dressing = {"3": "b_table", "4": "cooler", "7": "b_vending", "8": "b_chair:s", "9": "b_chair:n"}
 min_depth = 2
 
 [sub_resource type="Resource" id="combat_server_room"]
@@ -109,8 +109,8 @@ hazard_look = "polisher"
 hazards_per_floor = 1
 display_name = "The Cubicle Farm"
 layout_style = "open_plan"
-themes = Array[Dictionary]([{"id": "boardroom", "wall": [&"plant", &"cooler", &"copier"], "centre": [&"b_table"], "run": 3}, {"id": "comms_room", "wall": [&"b_server", &"b_server", &"cooler"], "centre": [&"b_server"], "run": 2}, {"id": "kitchenette", "wall": [&"b_vending", &"plant"], "centre": [&"b_table"], "run": 1}])
-scenes = Array[Dictionary]([{"id": "leaving_party", "rows": ["1..4", ".22.", "....", "3..1"], "dressing": {"1": &"plant", "2": &"b_table", "3": &"archive_box", "4": &"b_vending"}}, {"id": "hot_desks", "rows": ["1122", "....", "2211"], "dressing": {"1": &"desk", "2": &"desk_back"}}, {"id": "paper_jam", "rows": ["12..", ".1.2", "2..."], "dressing": {"1": &"copier", "2": &"archive_box"}}, {"id": "overheating", "rows": ["2..", "11.", "11.", "..2"], "dressing": {"1": &"b_server", "2": &"cooler"}}, {"id": "desk_fort", "rows": [".111", "1..2", "1..."], "dressing": {"1": &"archive_box", "2": &"desk"}}])
+themes = Array[Dictionary]([{"id": "boardroom", "walls": ["1..2..1", "1.2.1", "1.1", "2"], "groups": [["4444", "3333", "3333", "7777"], ["44", "33", "33", "77"], ["444", "333", "777"]], "dressing": {"1": "plant", "2": "cooler", "3": "b_table", "4": "b_chair:s", "7": "b_chair:n"}}, {"id": "comms_room", "walls": ["22.1.22", "22.22", "2.1.2", "2.2", "22", "2"], "groups": [["222", "...", "222"], ["22", "..", "22"]], "dressing": {"1": "cooler", "2": "b_server"}}, {"id": "kitchenette", "walls": ["1.22.1", "1.2.1", "22", "2"], "groups": [[".4.", "536", ".7."], ["44", "33", "77"]], "dressing": {"1": "plant", "2": "b_vending", "3": "b_table", "5": "b_chair:e", "6": "b_chair:w", "4": "b_chair:s", "7": "b_chair:n"}}])
+scenes = Array[Dictionary]([{"id": "leaving_party", "rows": ["1.44.1", "..22..", "1.77.1"], "dressing": {"1": "plant", "2": "b_table", "4": "b_chair:s", "7": "b_chair:n"}}, {"id": "hot_desks", "rows": ["22.22", "11.11"], "dressing": {"1": "desk", "2": "desk_back"}}, {"id": "paper_jam", "rows": ["111", "...", "2.2"], "dressing": {"1": "copier", "2": "archive_box"}}, {"id": "overheating", "rows": ["2112", "2112"], "dressing": {"1": "b_server", "2": "cooler"}}, {"id": "desk_fort", "rows": ["1221", "1..1", "1..1"], "dressing": {"1": "archive_box", "2": "desk"}}])
 arena = Array[StringName]([&"plant", &"b_server", &"cooler", &"plant"])
 tile_art = &"cubicle_farm"
 floor_decor = &"evac_arrows"

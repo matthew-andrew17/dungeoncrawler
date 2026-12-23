@@ -15,7 +15,7 @@ script = ExtResource("2_room")
 id = &"freight_lift"
 display_name = "Foot of the Freight Lift"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".b..2....2.", "...........", ".....P.....", "...........", ".2.......b.", "...........")
+rows = PackedStringArray("...........", ".b.2...2.b.", "...........", ".....P.....", "...........", ".2.......2.", "...........")
 dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="start_goods_in"]
@@ -63,7 +63,7 @@ script = ExtResource("2_room")
 id = &"pallet_aisles"
 display_name = "Pallet Aisles"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".333.333.333..", "..............", "..e.......e...", "..............", ".333.333.333..", "..............", "......b..2..2.", "..............")
+rows = PackedStringArray("..............", ".333.333.333..", "..............", "..e.......e...", "..............", ".333.333.333..", "..............", ".b..22..22....", "..............")
 dressing = {"2": &"pallet_stack", "3": &"pallet_rack"}
 
 [sub_resource type="Resource" id="combat_conveyor"]
@@ -79,7 +79,7 @@ script = ExtResource("2_room")
 id = &"loading_bay"
 display_name = "Loading Bay"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..............", ".O.22.O..2.O..", "...e......b...", "..............", "...b......e...", ".O.2..O.22.O..", "..............")
+rows = PackedStringArray("..............", ".O.22.OO.22.O.", "...e......b...", "..............", "...b......e...", ".O.22.OO.22.O.", "..............")
 dressing = {"2": &"pallet_stack"}
 
 [sub_resource type="Resource" id="combat_freight_scale"]
@@ -119,8 +119,8 @@ display_name = "The Loading Docks"
 layout_style = "open_plan"
 barrel = &"w_barrel"
 barrel_chance = 0.6
-themes = Array[Dictionary]([{"id": "staging", "wall": [&"pallet_stack", &"pallet_rack"], "centre": [&"pallet_stack"], "run": 2}, {"id": "sorting", "wall": [&"pallet_rack"], "centre": [&"d_conveyor"], "run": 3}])
-scenes = Array[Dictionary]([{"id": "missort", "rows": ["111.", "...2", ".2.3"], "dressing": {"1": &"d_conveyor", "2": &"archive_box", "3": &"pallet_stack"}}, {"id": "tea_point", "rows": ["12..", "...1", ".1.."], "dressing": {"1": &"d_canteen", "2": &"b_vending"}}, {"id": "tower", "rows": ["11..", "1.2.", "...2"], "dressing": {"1": &"pallet_stack", "2": &"archive_box"}}, {"id": "trolley_park", "rows": ["1.1.1", ".....", "2...2"], "dressing": {"1": &"s_trolley", "2": &"pallet_rack"}}])
+themes = Array[Dictionary]([{"id": "staging", "walls": ["22.1.22", "2.1.2", "2.2", "22", "1"], "groups": [["11.11", "11.11"], ["11", "11"]], "dressing": {"1": "pallet_stack", "2": "pallet_rack"}}, {"id": "sorting", "walls": ["22.22", "2.2", "22", "2"], "groups": [["3333", "....", "3333"], ["333", "...", "333"], ["333"]], "dressing": {"2": "pallet_rack", "3": "d_conveyor"}}])
+scenes = Array[Dictionary]([{"id": "missort", "rows": ["1111", "....", "2332"], "dressing": {"1": "d_conveyor", "2": "archive_box", "3": "pallet_stack"}}, {"id": "tea_point", "rows": ["22", "..", "11", "11"], "dressing": {"1": "d_canteen", "2": "b_vending"}}, {"id": "tower", "rows": ["112", "112"], "dressing": {"1": "pallet_stack", "2": "archive_box"}}, {"id": "trolley_park", "rows": ["11111", ".....", "2...2"], "dressing": {"1": "s_trolley", "2": "pallet_rack"}}])
 arena = Array[StringName]([&"pallet_rack", &"pallet_stack", &"d_conveyor"])
 open_plan_banks = "racking"
 prop_skins = {

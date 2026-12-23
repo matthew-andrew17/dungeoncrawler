@@ -96,10 +96,10 @@ func test_floor_decor_is_deterministic_and_on_floor() -> void:
 			var b := FloorDecor.place(plan, biome.floor_decor)
 			assert_eq(a, b, "%s seed %d: same seed, same decoration" % [id, s])
 			for item in a:
-				assert_eq(item.type, expected[id], id)
+				assert_true(item.type == expected[id] or (id == "showroom" and item.type == "mat"), "%s: %s" % [id, item.type])
 				found += 1
 				match item.type:
-					"rug":
+					"rug", "mat":
 						var r: Rect2i = item.rect
 						for y in range(r.position.y, r.end.y):
 							for x in range(r.position.x, r.end.x):

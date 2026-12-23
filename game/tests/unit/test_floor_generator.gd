@@ -146,7 +146,8 @@ func test_boss_floor_guards_the_stairs() -> void:
 
 func test_boss_arenas_are_compact_and_gated_on_every_layout() -> void:
 	for path in ["res://data/biomes/sewers.tres", "res://data/biomes/cubicle_farm.tres",
-			"res://data/biomes/ossuary_set.tres", "res://data/biomes/hollowmere_manor.tres"]:
+			"res://data/biomes/ossuary_set.tres", "res://data/biomes/hollowmere_manor.tres",
+			"res://data/biomes/loading_docks.tres", "res://data/biomes/condemned_wing.tres"]:
 		var gen := FloorGenerator.new(load(path) as BiomeDefinition)
 		gen.boss_floor = true
 		for s in 30:
@@ -161,6 +162,7 @@ func test_boss_arenas_are_compact_and_gated_on_every_layout() -> void:
 			assert_false(plan.boss_gates.is_empty(), tag + ": the arena has a gate")
 			var lay := plan.layout()
 			for gate in plan.boss_gates:
+				assert_true(gate.size() <= FloorGenerator.BOSS_GATE_MAX, tag + ": gate of %d is a doorway, not a whole side" % gate.size())
 				for c: Vector2i in gate:
 					assert_true(arena.grow(1).has_point(c) and not arena.has_point(c), tag + ": gate %s rings the arena" % c)
 			# With the gates shut nothing gets in or out: every way in is gated.

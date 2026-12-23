@@ -15,15 +15,15 @@ script = ExtResource("2_room")
 id = &"reading_room"
 display_name = "Reading Room"
 tags = PackedStringArray("start")
-rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...........", ".b.33.33.b.", "...........")
-dressing = {"3": &"a_table"}
+rows = PackedStringArray("...........", ".O.......O.", "...........", ".....P.....", "...44.44...", ".b.33.33.b.", "...........")
+dressing = {"3": "a_table", "4": "a_chair:s"}
 
 [sub_resource type="Resource" id="start_front_desk"]
 script = ExtResource("2_room")
 id = &"front_desk"
 display_name = "Front Desk"
 tags = PackedStringArray("start")
-rows = PackedStringArray("..........", ".1.####.1.", "..........", "....P.....", "..........", ".b.33..4b.", "..........")
+rows = PackedStringArray("..........", ".1.####.1.", "..........", "....P.....", "..........", ".b.4334.b.", "..........")
 dressing = {"1": &"a_cabinet", "3": &"a_table", "4": &"a_papers"}
 
 [sub_resource type="Resource" id="stairs_book_lift"]
@@ -71,7 +71,7 @@ script = ExtResource("2_room")
 id = &"card_index"
 display_name = "Card Index"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("............", ".22.22.22.2.", "............", "..e..3...e..", "............", ".2.22.22.22.", "............")
+rows = PackedStringArray("............", ".22.2..2.22.", "............", "..e..3...e..", "............", ".22.2..2.22.", "............")
 dressing = {"2": &"a_index", "3": &"a_table"}
 
 [sub_resource type="Resource" id="combat_paper_drift"]
@@ -87,15 +87,15 @@ script = ExtResource("2_room")
 id = &"map_room"
 display_name = "Map Room"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("...........", ".O.......O.", "....e......", "....333....", ".b..333.b..", "......e....", ".O..2.2..O.", "...........")
-dressing = {"2": &"a_index", "3": &"a_table"}
+rows = PackedStringArray("...........", ".O.......O.", "....e......", "....444....", ".b..333..b.", "....777....", "......e....", ".O..2.2..O.", "...........")
+dressing = {"2": "a_index", "3": "a_table", "4": "a_chair:s", "7": "a_chair:n"}
 
 [sub_resource type="Resource" id="combat_sorting_office"]
 script = ExtResource("2_room")
 id = &"sorting_office"
 display_name = "Sorting Office"
 tags = PackedStringArray("combat")
-rows = PackedStringArray(".............", ".e.4.........", "...3333333...", "...........e.", ".b...4..4..b.", ".............")
+rows = PackedStringArray(".............", ".e...4.4.....", "...3333333...", "...........e.", ".b...4.4...b.", ".............")
 dressing = {"3": &"a_table", "4": &"a_papers"}
 
 [sub_resource type="Resource" id="combat_binding_room"]
@@ -103,7 +103,7 @@ script = ExtResource("2_room")
 id = &"binding_room"
 display_name = "Binding Room"
 tags = PackedStringArray("combat")
-rows = PackedStringArray("..........", ".t..4...t.", "....e.....", "..33..33..", ".b....e.1.", "..........")
+rows = PackedStringArray("..........", ".t..44..t.", "....e.....", "..33..33..", ".b.11..e..", "..........")
 dressing = {"1": &"a_cabinet", "3": &"a_table", "4": &"a_papers"}
 min_depth = 2
 
@@ -116,8 +116,8 @@ hazard_look = "cart"
 hazards_per_floor = 1
 display_name = "The Archive"
 layout_style = "dungeon"
-themes = Array[Dictionary]([{"id": "filing", "wall": [&"a_cabinet", &"a_index"], "centre": [&"a_table"], "run": 2}, {"id": "backlog", "wall": [&"a_papers", &"a_cabinet"], "centre": [&"a_papers"], "run": 2}])
-scenes = Array[Dictionary]([{"id": "overdue", "rows": ["1.2", "...", "2.1"], "dressing": {"1": &"a_table", "2": &"a_papers"}}, {"id": "misfiled", "rows": ["12.", "..1", "2.."], "dressing": {"1": &"a_cabinet", "2": &"a_papers"}}])
+themes = Array[Dictionary]([{"id": "filing", "walls": ["11.2.2.11", "11.2.11", "1.2.1", "11", "1"], "groups": [["444", "333", "777"], ["44", "33", "77"]], "dressing": {"1": "a_cabinet", "2": "a_index", "3": "a_table", "4": "a_chair:s", "7": "a_chair:n"}}, {"id": "backlog", "walls": ["1.55.1", "1.5.1", "5.5", "1"], "groups": [["55.55", "55.55"], ["5.5", "...", "5.5"]], "dressing": {"1": "a_cabinet", "5": "a_papers"}}, {"id": "catalogue", "walls": ["22.22", "2.2", "22", "2"], "groups": [["222", "...", "222"], ["22", "..", "22"]], "dressing": {"2": "a_index"}}])
+scenes = Array[Dictionary]([{"id": "overdue", "rows": [".44.", "2112", ".77."], "dressing": {"1": "a_table", "2": "a_papers", "4": "a_chair:s", "7": "a_chair:n"}}, {"id": "misfiled", "rows": ["111", "...", "2.2"], "dressing": {"1": "a_cabinet", "2": "a_papers"}}])
 arena = Array[StringName]([&"a_cabinet", &"a_papers", &"a_index"])
 tile_art = &"archive"
 lamp_style = &"candles"
