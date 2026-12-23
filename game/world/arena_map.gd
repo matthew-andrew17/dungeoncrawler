@@ -52,6 +52,8 @@ var _wall_body: StaticBody2D
 var _salt := 0
 ## The biome wants square rooms (BiomeDefinition.square_walls): every wall cell is pinned.
 var _square := false
+## Wall cells whose rounded corners would pinch a path shut (_open_pinched_paths).
+var _kept_square := {}
 
 
 func build(y_sort_root: Node2D, rows: Array = LAYOUT, biome: BiomeDefinition = null) -> void:
@@ -115,6 +117,7 @@ func build(y_sort_root: Node2D, rows: Array = LAYOUT, biome: BiomeDefinition = n
 		y_sort_root.add_child(smooth_walls)
 		smooth_walls.rebuild(_is_pinned, _salt)
 		_rebuild_collision()
+		_open_pinched_paths()
 
 
 func cell_to_world(cell: Vector2i) -> Vector2:
@@ -310,10 +313,42 @@ func _is_pinned(cell: Vector2i) -> bool:
 		return false
 	if layout.is_door(cell) or layout.is_secret(cell) or building_walls.has(cell):
 		return true
-	if _square:
+	if _square or _kept_square.has(cell):
 		return layout.is_wall(cell)
 	return layout.is_wall(cell) and _tileset.has_source(ArenaTiles.INNER_WALL) and not layout.is_front_edge(cell) \
 		and ArenaTiles.is_inner_wall(cell, _is_open)
+
+
+## Rounding a wall can bulge it into a path one cell wide (a pit or another wall right across it), and what
+## looks like a way through is then too thin to walk. Where that happens the walls keep their square corners.
+func _open_pinched_paths() -> void:
+	var tight: Array[Vector2i] = []
+	for cell in layout.walkable_cells():
+		if _is_tight(cell):
+			tight.append(cell)
+	if tight.is_empty():
+		return
+	for pair in PassageCheck.new(self).blocked_pairs(tight):
+		for cell: Vector2i in pair:
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if layout.is_wall(cell + Vector2i(dx, dy)):
+						_kept_square[cell + Vector2i(dx, dy)] = true
+	if not _kept_square.is_empty():
+		smooth_walls.rebuild(_is_pinned, _salt)
+		_rebuild_collision()
+
+
+## Shut in from two opposite sides (or corners).
+func _is_tight(cell: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
+		if _is_shut(cell + d) and _is_shut(cell - d):
+			return true
+	return false
+
+
+func _is_shut(cell: Vector2i) -> bool:
+	return layout.is_wall(cell) or layout.is_pit(cell)
 
 
 ## A full-height wall clutter can pile against (not a cracked wall or a front-edge low wall).

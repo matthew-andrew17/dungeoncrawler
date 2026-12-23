@@ -1,8 +1,8 @@
 class_name PauseMenu
 extends PanelContainer
 ## The pause screen (owned by the HUD; shown while the tree is paused and no modal is open).
-## Sidebar: Resume, Inventory (equipment and bag: compare, wear, take off, sell at the remote
-## buyback rate), Character (stats and skills), The Show (season goals, show-runner quests, sets), Controls (rebindable keys), Bestiary, Notebook,
+## Sidebar: Resume, Character (tabs: Gear, InventoryPanel, selling at the remote buyback rate; Skills,
+## SkillsPanel; Stats), The Show (season goals, show-runner quests, sets), Controls (rebindable keys), Bestiary, Notebook,
 ## Settings, New Season, Quit to Title, Exit Game. Works with mouse, keyboard (arrows / Enter) and gamepad (D-pad / A).
 ## Destructive entries ask for a second press. Controls rebinding lives in ControlsPanel. Gamepad: B
 ## inside a page goes back to the sidebar, B on the sidebar (or START) resumes.
@@ -12,7 +12,9 @@ const PAGE_HEIGHT := 262.0
 const CONFIRM_TIME := 3.0
 const GOLD := Term.AMBER
 const DIM := Term.DIM
-const SKILL_LABEL_WIDTH := 250.0
+const CHARACTER_TABS := [["gear", "Gear"], ["skills", "Skills"], ["stats", "Stats"]]
+## open_page names for those tabs.
+const CHARACTER_PAGES := {"inventory": "gear", "skills": "skills", "stats": "stats"}
 const GUIDE_TABS := [["skills", "Skills"], ["tree", "Skill Tree"], ["armory", "Armory"], ["bestiary", "Bestiary"]]
 ## Skill Tree indent per level of requirement.
 const TREE_VIEW_WIDTH := 240.0
@@ -47,6 +49,11 @@ var _confirm_left := 0.0
 var _char_index := 0
 ## Co-op (M7): whose controls opened the menu (null: anyone's). Only they steer it until it closes.
 var owner_input: PlayerInput = null
+var _character_tab := "gear"
+## The open Gear or Skills tab (null on every other page).
+var _loadout: LoadoutPanel
+## Opened with the character key: the cursor starts on the page, not the sidebar.
+var _enter_page := false
 var _guide_tab := "skills"
 var _tree_group: StringName = &""
 var _beast_family := "workforce"
@@ -87,7 +94,6 @@ func _ready() -> void:
 	var in_campaign := not LotHub.pending and CampaignState.current != null
 	_sections = [
 		{"id": "resume", "label": "Resume"},
-		{"id": "inventory", "label": "Inventory", "page": true},
 		{"id": "character", "label": "Character", "page": true},
 		# The campaign's story page is a journal, not a show.
 		{"id": "show", "label": "Journal" if in_campaign else "The Show", "page": true},
@@ -158,7 +164,11 @@ func _on_visibility_changed() -> void:
 		return
 	_refresh_info()
 	_show_page(_page)
-	UiUtil.focus_later(_buttons.resume as Button)
+	if _enter_page:
+		_focus_page_start.call_deferred()
+	else:
+		UiUtil.focus_later(_buttons.resume as Button)
+	_enter_page = false
 
 
 func _process(delta: float) -> void:
@@ -190,6 +200,11 @@ func resume() -> void:
 ## LB / RB (or Q / E) step through the tabs of a tabbed page (Field Guide, Notebook).
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or is_capturing():
+		return
+	# The key that opens your bag closes it again.
+	if _page == "character" and Keybinds.matches(&"character", event):
+		get_viewport().set_input_as_handled()
+		resume()
 		return
 	var step := 0
 	var key := event as InputEventKey
@@ -248,6 +263,10 @@ func _on_sidebar_input(event: InputEvent, id: String) -> void:
 
 
 func _focus_page_start() -> void:
+	# Gear and Skills start on the tiles: LB / RB change tabs, so nobody has to walk past the tab row.
+	if is_instance_valid(_loadout):
+		_loadout.focus_first()
+		return
 	var target := _first_focusable(_page_head)
 	if target == null:
 		target = _first_focusable(_page_box)
@@ -261,6 +280,9 @@ func step_tab(step: int) -> bool:
 	var tabs: Array = []
 	var current := ""
 	match _page:
+		"character":
+			tabs = CHARACTER_TABS
+			current = _character_tab
 		"guide":
 			tabs = GUIDE_TABS
 			current = _guide_tab
@@ -279,12 +301,19 @@ func step_tab(step: int) -> bool:
 	var next: String = tabs[wrapi(i + step, 0, tabs.size())][0]
 	if _page == "guide":
 		_guide_tab = next
+	elif _page == "character":
+		_character_tab = next
 	elif _page == "show":
 		_show_tab = next
 	else:
 		_notebook_tab = next
 	var focus := get_viewport().gui_get_focus_owner()
 	var on_tab := focus != null and str(focus.get_meta("focus_key", "")).begins_with(_page + "_")
+	var in_body := focus != null and _scroll.is_ancestor_of(focus)
+	if in_body and _page == "character":
+		# These tabs have nothing in common to keep the cursor's place by: start where the new one starts.
+		focus.release_focus()
+		_focus_page_start.call_deferred()
 	_show_page(_page)
 	if on_tab:
 		# Focus follows the tab you moved to (queued after _show_page's own restore).
@@ -362,11 +391,11 @@ func _show_page(id: String) -> void:
 	var refocus := _focus_trail()
 	_page = id
 	_controls = null
+	_loadout = null
 	_refresh_labels()
 	UiUtil.clear(_page_head)
 	UiUtil.clear(_page_box)
 	match id:
-		"inventory": _build_inventory_page()
 		"character": _build_character_page()
 		"controls": _build_controls_page()
 		"guide": _build_guide_page()
@@ -613,7 +642,7 @@ func _dev_button(parent: Control, label: String, action: Callable) -> void:
 
 # --- Character (build, equipment, bag) ---
 
-## Co-op (M7): the menu belongs to whoever pressed pause (their sheet first on the Character pages).
+## Co-op (M7): the menu belongs to whoever pressed pause (their sheet first on the Character page).
 func opened_by(event: InputEvent) -> void:
 	var pc := MenuOwner.player_for(get_tree(), event) as PlayerCharacter
 	if pc == null:
@@ -625,15 +654,19 @@ func opened_by(event: InputEvent) -> void:
 		_char_index = i
 
 
-## Opens straight onto the Inventory page (the "character" key).
+## Opens on the Character page's last tab, cursor on the page (the "character" key).
 func open_character() -> void:
-	open_page("inventory")
+	_enter_page = true
+	open_page("character")
 
 
 ## Selects a page (shown now if the menu is open, else when the game pauses).
-## "guide_armory" etc. open the Field Guide on that tab.
+## "inventory", "skills" and "stats" are the Character page's tabs; "guide_armory" etc. open the Field Guide on that tab.
 func open_page(id: String) -> void:
-	if id.begins_with("guide_"):
+	if CHARACTER_PAGES.has(id):
+		_character_tab = CHARACTER_PAGES[id]
+		id = "character"
+	elif id.begins_with("guide_"):
 		_guide_tab = id.trim_prefix("guide_")
 		id = "guide"
 	elif id.begins_with("notebook_"):
@@ -645,32 +678,6 @@ func open_page(id: String) -> void:
 	_page = id
 	if visible:
 		_show_page(id)
-
-
-func _build_inventory_page() -> void:
-	var pc := _character_player()
-	if pc == null:
-		_page_box.add_child(_text("No contestants. Bleak.", 9, DIM))
-		return
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	var title := _text("", 10, GOLD)
-	var refresh_title := func() -> void:
-		title.text = "P%d  %s %s  -  $%d" % [pc.player_index + 1, pc.build.race_def().display_name,
-			pc.build.class_title(), pc.gold]
-	refresh_title.call()
-	head.add_child(title)
-	if PlayerRegistry.count() > 1:
-		var next := _button("Next contestant >", 8)
-		next.pressed.connect(func() -> void:
-			_char_index += 1
-			_show_page("inventory"))
-		head.add_child(next)
-	_page_box.add_child(head)
-	var panel := InventoryPanel.new().setup(pc, REMOTE_SELL_RATE)
-	panel.changed.connect(refresh_title)
-	panel.status.connect(func(text: String) -> void: _status.text = text)
-	_page_box.add_child(panel)
 
 
 func _character_player() -> PlayerCharacter:
@@ -686,121 +693,89 @@ func _build_character_page() -> void:
 	if pc == null:
 		_page_box.add_child(_text("No contestants. Bleak.", 9, DIM))
 		return
-	var b := pc.build
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	if ClassLogo.has(b.klass):
-		head.add_child(ClassLogo.create(b.klass, 24))
-	head.add_child(_text("P%d  %s %s  -  level %d  -  $%d" % [pc.player_index + 1, b.race_def().display_name,
-		b.class_title(), pc.experience.level, pc.gold], 10, GOLD))
+	# Tabs on the left, whose sheet it is on the right.
+	var tabs := _tab_row(CHARACTER_TABS.map(func(t: Array) -> Array: return [t[0], _character_tab_label(t, pc.build), TAB_COLOR]),
+		_character_tab, func(id: String) -> void:
+			_character_tab = id
+			_show_page("character"), "character_")
+	tabs.add_child(_text("LB / RB" if Keybinds.pad_prompts() else "Q / E", 7, DIM))
+	var who := _text("", 9, GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.clip_text = true
+	var refresh_who := func() -> void:
+		who.text = "%s%s %s   $%d" % ["P%d  " % (pc.player_index + 1) if PlayerRegistry.count() > 1 else "",
+			pc.build.race_def().display_name, pc.build.class_def().display_name, pc.gold]
+	refresh_who.call()
+	tabs.add_child(who)
+	if ClassLogo.has(pc.build.klass):
+		tabs.add_child(ClassLogo.create(pc.build.klass, 16))
 	if PlayerRegistry.count() > 1:
-		var next := _button("Next contestant >", 8)
+		var next := _button("Next >", 8)
 		next.set_meta("focus_key", "next_contestant")
 		next.pressed.connect(func() -> void:
 			_char_index += 1
 			_show_page("character"))
-		head.add_child(next)
-	_page_head.add_child(head)
+		tabs.add_child(next)
+	match _character_tab:
+		"skills": _loadout = SkillsPanel.new().setup(pc)
+		"stats": _build_stats_tab(pc)
+		_: _loadout = InventoryPanel.new().setup(pc, REMOTE_SELL_RATE)
+	if _loadout:
+		_loadout.owner_input = owner_input
+		_loadout.changed.connect(refresh_who)
+		_loadout.status.connect(func(text: String) -> void: _status.text = text)
+		_page_box.add_child(_loadout)
+
+
+## A tab's label; a mark says there's something to spend on it.
+func _character_tab_label(tab: Array, b: CharacterBuild) -> String:
+	return "%s (%d)" % [tab[1], b.stat_points] if tab[0] == "stats" and b.stat_points > 0 else str(tab[1])
+
+
+func _build_stats_tab(pc: PlayerCharacter) -> void:
+	var b := pc.build
 	if b.picks > 0:
 		_page_box.add_child(_text("%d level-up pick(s) banked: press %s in game." % [b.picks, Keybinds.short_label(&"level_up")],
 			8, Color(0.55, 1.0, 0.75)))
-	if b.stat_points > 0:
-		var row := HBoxContainer.new()
-		row.add_child(_text("%d attribute point(s):" % b.stat_points, 8, Color(0.55, 1.0, 0.75)))
-		for a: StringName in Attributes.ALL:
-			var plus := _button("+" + str(Attributes.SHORT[a]), 8)
-			plus.pressed.connect(func() -> void:
-				if pc.spend_stat_point(a):
-					_show_page("character"))
-			row.add_child(plus)
-		_page_box.add_child(row)
 	if not b.has_class():
 		_page_box.add_child(_text("Unclassed. The Casting Call comes on floor %d." % _casting_floor(), 8, DIM))
-
+	elif b.promoted_from != &"":
+		_page_box.add_child(_text("%s, level %d" % [b.class_title(), pc.experience.level], 8, DIM))
+	_page_box.add_child(_attribute_row(pc))
 	_page_box.add_child(_stat_table(pc))
-
-	_page_box.add_child(_text("SKILLS", 9, GOLD))
-	var basic := pc.basic_def()
-	_page_box.add_child(_text("Attack [%s]: %s (rank %d)" % [Keybinds.short_label(&"attack"), basic.display_name,
-		b.rank(basic.id)], 8, basic.color))
-	for i in b.slots.size():
-		var def := pc.slot_def(i)
-		var key := Keybinds.short_label(StringName("skill_%d" % (i + 1)))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 3)
-		_page_box.add_child(row)
-		if def == null:
-			var empty := _text("[%s] -- empty --" % key, 8, DIM)
-			empty.custom_minimum_size = Vector2(SKILL_LABEL_WIDTH, 0)
-			row.add_child(empty)
-			continue
-		var label := _text("[%s] %s  rank %d/%d  -  %d mana, %.1fs" % [key, def.display_name, b.rank(def.id), def.max_rank,
-			int(def.mana_cost), pc.cooldown_total(def)], 8, def.color)
-		label.custom_minimum_size = Vector2(SKILL_LABEL_WIDTH, 0)
-		row.add_child(label)
-		_slot_action(row, pc, "Up", i > 0, func() -> bool: return b.swap_slots(i, i - 1))
-		_slot_action(row, pc, "Down", i < b.slots.size() - 1, func() -> bool: return b.swap_slots(i, i + 1))
-		_slot_action(row, pc, "Remove", true, func() -> bool: return b.unslot(i))
-		_page_box.add_child(_wrapped("      " + def.summary(b.rank(def.id)), 7, Color(0.8, 0.8, 0.85)))
-	var book := b.unslotted_skills()
-	if not book.is_empty():
-		_page_box.add_child(_text("SKILL BOOK (known, not slotted)", 9, GOLD))
-		for id in book:
-			var def := GameContent.skill(id)
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 3)
-			_page_box.add_child(row)
-			var label := _text("%s  rank %d/%d  -  %d mana" % [def.display_name, b.rank(id), def.max_rank, int(def.mana_cost)],
-				8, def.color.darkened(0.15))
-			label.custom_minimum_size = Vector2(SKILL_LABEL_WIDTH, 0)
-			row.add_child(label)
-			_slot_action(row, pc, "Equip" if b.free_slot() >= 0 else "Equip (slots full)", b.free_slot() >= 0,
-				func() -> bool: return b.slot_skill(id))
-	_page_box.add_child(_wrapped("Reorder with Up / Down; Remove sends a skill to the skill book (still known, ranks kept). Full details in the Field Guide.",
-		7, DIM))
-	_finisher_block(pc)
 	if not b.perks.is_empty():
 		var perk_names := PackedStringArray()
 		for id: StringName in b.perks:
 			perk_names.append("%s x%d" % [Perks.find(id).get("name", String(id)), b.perk_count(id)])
 		_page_box.add_child(_wrapped("Perks: " + ", ".join(perk_names), 8, Color(1.0, 0.8, 0.6)))
 
-	var worn := PackedStringArray()
-	for slot: StringName in Item.SLOTS:
-		var item := b.equipped(slot)
-		if item:
-			worn.append(item.name)
-	_page_box.add_child(_text("GEAR", 9, GOLD))
-	_page_box.add_child(_wrapped("Wearing: %s.  Bag %d/%d. Compare, wear and sell on the Inventory page (%s)." % [
-		", ".join(worn) if not worn.is_empty() else "nothing", b.bag.size(), CharacterBuild.BAG_SIZE,
-		Keybinds.short_label(&"character")], 8, Color(0.85, 0.85, 0.9)))
 
-## The finisher under the skills (playtest 2026-12-07): what full hype plays now, how charged it is,
-## its damage, and how to get one (a sponsor contract) if none is live. Nobody starts with a finisher.
-func _finisher_block(pc: PlayerCharacter) -> void:
-	var contract := pc.finisher_contract()
-	var key := Keybinds.short_label(&"finisher")
-	_page_box.add_child(_text("FINISHER", 9, GOLD))
-	if contract == null:
-		var offers := PackedStringArray()
-		for def: PatronDefinition in GameContent.patron_list():
-			offers.append(("%s's %s (on signing)" % [def.display_name, def.finisher_name]) if def.finisher_tier <= 0
-				else "%s's %s (tier %d)" % [def.display_name, def.finisher_name, def.finisher_tier])
-		var signed := GameContent.patron(pc.patron) if pc.patron != &"" else null
-		_page_box.add_child(_text("None. Finishers belong to sponsors.", 8, Color(0.7, 0.7, 0.78)))
-		_page_box.add_child(_wrapped(("Signed with %s: reach favour tier %d and full hype plays %s." % [signed.display_name, signed.finisher_tier, signed.finisher_name])
-			if signed else "Sign a sponsor in the Concierge's Sponsors tab and reach their contract tier: %s." % ", ".join(offers), 7, Color(0.8, 0.8, 0.85)))
-		return
-	var accent := contract.color
-	var move_name := contract.finisher_name
-	var charge := "READY" if pc.hype.is_full() else "hype %d%%" % roundi(pc.hype.ratio() * 100.0)
-	if pc.finisher_locked():
-		charge += ", airs from floor %d" % HypeMeter.FINISHER_FLOOR
-	_page_box.add_child(_text("[%s] %s  -  %s" % [key, move_name, charge], 8, accent))
-	var line := "Spends a full hype meter: you're shielded while it plays and it hits everything within %d px for ~%d %s damage." % [
-		roundi(PlayerCharacter.FINISHER_RADIUS), roundi(pc.finisher_damage()), String(contract.finisher_type())]
-	line += " Billed by %s: %s" % [contract.display_name, contract.finisher_text]
-	_page_box.add_child(_wrapped(line, 7, Color(0.8, 0.8, 0.85)))
+## The five attributes across the page, what the one under the cursor does, and a point spent per press.
+func _attribute_row(pc: PlayerCharacter) -> Control:
+	var points := pc.build.stat_points
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	box.add_child(row)
+	var idle := "%d point%s to spend: pick an attribute." % [points, "" if points == 1 else "s"] if points > 0 else "Two points come with every level."
+	var blurb := _wrapped(idle, 7, GOLD if points > 0 else DIM)
+	blurb.custom_minimum_size.y = 24.0
+	for a: StringName in Attributes.ALL:
+		var tile := _button("%s  %d%s" % [Attributes.SHORT[a], int(pc.stats.get_value(a)), "  +" if points > 0 else ""], 10)
+		tile.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.custom_minimum_size = Vector2((PAGE_WIDTH - 16.0) / 5.0, 22)
+		tile.add_theme_stylebox_override("normal", Term.inset(1))
+		tile.set_meta("focus_key", "attribute_" + String(a))
+		var explain := func() -> void: blurb.text = "%s: %s" % [String(a).capitalize(), Attributes.BLURBS[a]]
+		tile.focus_entered.connect(explain)
+		tile.mouse_entered.connect(explain)
+		tile.pressed.connect(func() -> void:
+			if pc.spend_stat_point(a):
+				_show_page("character"))
+		row.add_child(tile)
+	box.add_child(blurb)
+	return box
 
 
 ## The numbers that matter, in labelled blocks: what the attack button actually does (per hit, per
@@ -842,10 +817,6 @@ func _stat_table(pc: PlayerCharacter) -> Control:
 		["Move speed", "%d" % int(s.get_value(StatBlock.MOVE_SPEED))],
 		["Gold find", "+%d%%" % roundi((s.get_value(StatBlock.GOLD_FIND) - 1.0) * 100.0)],
 		["Shop prices", "x%.2f" % Attributes.price_multiplier(s)]], Color(0.6, 1.0, 0.7)))
-	var attrs: Array = []
-	for a in Attributes.ALL:
-		attrs.append([String(a).capitalize(), "%d" % int(s.get_value(a))])
-	right.add_child(_stat_block("ATTRIBUTES", attrs, Color(0.85, 0.75, 1.0)))
 	return columns
 
 
@@ -875,17 +846,6 @@ func _stat_block(title: String, rows: Array, color: Color) -> PanelContainer:
 		line.add_child(_text(row[1], 7, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
 		box.add_child(line)
 	return card
-
-
-## A small button on a skill row: runs the edit, then re-derives the build and redraws the page.
-func _slot_action(row: HBoxContainer, pc: PlayerCharacter, label: String, enabled: bool, edit: Callable) -> void:
-	var b := _button(label, 7)
-	b.disabled = not enabled
-	b.pressed.connect(func() -> void:
-		if edit.call():
-			pc.refresh_build()
-		_show_page(_page))
-	row.add_child(b)
 
 
 func _casting_floor() -> int:

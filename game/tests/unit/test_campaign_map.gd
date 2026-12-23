@@ -85,7 +85,7 @@ func test_recordings_tracks_and_bridges() -> void:
 	var m := CampaignMap.new()
 	m.id = &"tiny_river"
 	m.biome = &"sewers"
-	m.hazard_look = "barrel"
+	m.hazard_look = "skip"
 	m.river_flow = Vector2i(1, 0)
 	m.recordings = [{"label": "Tape", "lines": [{"speaker": "Dr. Vask", "text": "Testing."}]}]
 	var path := "user://test_campaign_river.txt"

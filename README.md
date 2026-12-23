@@ -71,7 +71,7 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Join as another player (local co-op): START on a controller nobody is using yet. You appear next to your friend; the camera zooms out to keep everyone on screen | — | START (second pad) |
 | Take the stairs (stand on the hatch, whole party nearby) / use the Green Room shop terminal (tabs: Services, Gear, Sell, Loot Boxes, Sponsors; mouse, or Q/E tabs, W/S pick, Enter buy, Esc leave; pad: LB/RB tabs, A on a Gear row jumps to Buy, B steps back, START leaves) | E / Enter | B |
 | Map: corner radar / full map | Tab / M | R3 / Touchpad |
-| Pause menu: Resume, Inventory, Character (stats; reorder / remove skills, equip from the skill book), The Show (show-runner, quests with live status, the season's sets), Controls (rebinding), Field Guide, Notebook, Settings (fog), New Season, Back to The Lot, Quit to Title, Exit Game. The page scrolls to follow the selection; right stick scrolls text pages. B inside a page returns to the sidebar, B on the sidebar resumes | Esc | START (on your own pad) |
+| Pause menu: Resume, Character (Gear, Skills and Stats tabs; LB / RB or Q / E switch. On Skills: pick a skill up with A / Enter / click, then press the button you want it on, choose a slot, or drag it), The Show (show-runner, quests with live status, the season's sets), Controls (rebinding), Field Guide, Notebook, Settings (fog), New Season, Back to The Lot, Quit to Title, Exit Game. The page scrolls to follow the selection; right stick scrolls text pages. B inside a page returns to the sidebar, B on the sidebar resumes | Esc | START (on your own pad) |
 | Run summary: Enter / A to The Lot, Esc / B to the title; after a death R / Y restarts the run (same show, floor 1); after a win R / Y retires player 1 (R re-rolls the name, Enter confirms) | Keys | A / B / Y |
 | Title screen: Continue, New Season (asks before replacing a save), The Lot, Show (org), Species (only unlocked ones), Options (Play (difficulty, aim assist) / Sound / Video / Controls / Game tabs; Q / E or LB / RB switch), Quit. Mouse, or W/S + Enter; show / species with A/D or left/right (right-click: back). The Lot's Stage Door rows cycle the same way. Pause menu: Q/E or LB/RB switch Field Guide and Notebook tabs; right from the sidebar enters the page at its top | Mouse / keys | D-pad (left/right change), A, B, LB / RB |
 | Debug overlay + hitboxes | F3 | — |
@@ -124,7 +124,7 @@ game/
               orgs (show-runners), patrons, unlocks (meta unlock pool), progression (level curves), barks/*.json (System AI and show-runner lines)
   world/      layout/tiles/map, generation (pure-logic floor generator + scene builder), fog of war, camera,
               run director (season rules), The Lot hub (LotHub), main scene
-  ui/         title screen (species), HUD, player panels, card picker (level-up, Casting Call), pause menu (inventory, character sheet), inventory panel, shop (tabs incl. loot boxes and sponsors, box reveal), run summary (payout, retirement), Lot menu, minimap, debug overlay, generation debug tools
+  ui/         title screen (species), HUD, player panels, card picker (level-up, Casting Call), pause menu (character page: gear, skills, stats), inventory and skills panels, shop (tabs incl. loot boxes and sponsors, box reveal), run summary (payout, retirement), Lot menu, minimap, debug overlay, generation debug tools
   tools/      dev.gd (checked test/smoke/CI entry point), checked_run.gd, dump_floor.gd
   tests/      headless test runner + unit tests
 ```
