@@ -82,8 +82,8 @@ const HOP_DAMAGE := 0.7
 ## Styles that go out of sight and come back where you are: how long and how fast they follow, how long they
 ## then stand still over (or under) the spot, and how wide the blow is.
 const HUNTS := {
-	&"burrow": {"reach": 100.0, "time": 0.8, "speed": 150.0, "lock": 0.4, "r": 23.0},
-	&"drop": {"reach": 86.0, "time": 0.7, "speed": 135.0, "lock": 0.42, "r": 21.0},
+	&"burrow": {"reach": 100.0, "time": 0.65, "speed": 165.0, "lock": 0.38, "r": 23.0},
+	&"drop": {"reach": 86.0, "time": 0.55, "speed": 160.0, "lock": 0.34, "r": 23.0},
 }
 const DROP_RISE := 0.16
 const DROP_FALL := 0.1
@@ -237,7 +237,7 @@ func telegraph_progress() -> float:
 
 ## A routine is still a threat between its beats.
 func is_telegraphing() -> bool:
-	if ai == AI.ATTACK and (HUNTS.has(style()) and not _landed or style() == &"hops" and _half < HOPS):
+	if ai == AI.ATTACK and (HUNTS.has(style()) and not _landed and _state_time >= float(HUNTS[style()].time) or style() == &"hops" and _half < HOPS):
 		return true
 	return super() or (ai == AI.ATTACK and MeleePattern.has(style()) and _next_beat() >= 0)
 
