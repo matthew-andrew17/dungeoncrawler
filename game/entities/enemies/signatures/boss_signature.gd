@@ -37,8 +37,6 @@ const OPEN_ARENA := 13
 const LONG_SOUNDS: Array[StringName] = [&"sig_freight", &"sig_pen", &"sig_clockwork"]
 const WARN := Color(1.0, 0.16, 0.1)
 const SAFE := Color(0.35, 0.95, 0.55)
-## Bots: the steps they try to get out.
-const ESCAPE_STEPS: Array[float] = [16.0, 32.0, 52.0, 76.0, 104.0]
 
 var boss: Boss
 var map: ArenaMap
@@ -206,34 +204,8 @@ func escape(from: Vector2, speed: float) -> Dictionary:
 
 
 func _find_escape(from: Vector2, speed: float) -> Dictionary:
-	var first := _first_hit(from, Vector2.ZERO, 0.0, speed)
-	if first < 0.0:
-		return {}
-	var best := Vector2.ZERO
-	var best_score := first
-	for d in ESCAPE_STEPS:
-		for i in 16:
-			var dir := Vector2.from_angle(TAU * i / 16.0)
-			if not is_floor(from + dir * d) or not map.has_line_of_sight(from, from + dir * d, 5.0):
-				continue
-			var hit := _first_hit(from, dir, d, speed)
-			if hit < 0.0:
-				return {"move": dir, "urgent": false}
-			if hit > best_score:
-				best_score = hit
-				best = dir
-	return {"move": best, "urgent": first < 0.2}
-
-
-## Seconds until a walk of `dist` along `dir` (then standing there) is hit; -1 = not within the look-ahead.
-func _first_hit(from: Vector2, dir: Vector2, dist: float, speed: float) -> float:
-	var span := look_ahead + dist / speed
-	var s := 0.05
-	while s < span:
-		if hits_at(from + dir * minf(dist, speed * s), t + s):
-			return s
-		s += 0.07
-	return -1.0
+	return DodgeSense.way_out(from, speed, look_ahead, func(p: Vector2, s: float) -> bool: return hits_at(p, t + s),
+		func(p: Vector2) -> bool: return is_floor(p) and map.has_line_of_sight(from, p, 5.0))
 
 
 # --- for the subclasses ---

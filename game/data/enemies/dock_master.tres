@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"dock_master"
 display_name = "The Dock Master"
-description = "The hobgoblin who runs the freight scale and weighs everything, including you. Stamps, charges down the aisles, and sweeps the scale's arm round in a wide arc. Whistles, and a wall of crates comes through; at half weight he whistles up the whole night shift."
+description = "The hobgoblin who runs the freight scale and weighs everything, including you. Drops his whole weight on the bay, barges down the aisles, and swings the scale's arm all the way round. Whistles, and a wall of crates comes through; at half weight he whistles up the whole night shift."
 color = Color(0.62, 0.48, 0.3, 1)
 sprite = &"dock_master"
 body_radius = 14.0
@@ -28,7 +28,7 @@ xp_value = 90
 budget_cost = 20
 behavior = &"boss"
 family = &"workforce"
-boss_moves = Array[StringName]([&"slam", &"charge", &"cleave"])
+boss_moves = Array[StringName]([&"overweight", &"scale_arm", &"coming_through"])
 signature = &"freight"
 phase_title = "THE NIGHT SHIFT"
 phase_bark = "The night shift is unloading. You are standing in Receiving. Nobody is going to sign for you."

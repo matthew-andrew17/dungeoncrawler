@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"lady_hollowmere"
 display_name = "Lady Hollowmere, Not Yet Dead"
-description = "Head of the Hollowmere family, cursed to stay alive until an heir signs for the house, and in a mood about it for twenty years. Sweeps you off the premises, returns your correspondence, and sets her fountain pen to write wherever you run. At half health there are two pens. Do not take the pen."
+description = "Head of the Hollowmere family, cursed to stay alive until an heir signs for the house, and in a mood about it for twenty years. Shows you out with one sweep of the fan, returns your correspondence, walks straight through you with an excuse-me, and sets her fountain pen to write wherever you run. At half health there are two pens. Do not take the pen."
 color = Color(0.72, 0.2, 0.36, 1)
 sprite = &"lady_hollowmere"
 body_radius = 14.0
@@ -29,7 +29,7 @@ budget_cost = 20
 behavior = &"boss"
 family = &"household"
 creature_type = &"undead"
-boss_moves = Array[StringName]([&"cleave", &"barrage", &"line"])
+boss_moves = Array[StringName]([&"show_out", &"return_to_sender", &"excuse_me"])
 signature = &"dotted_line"
 phase_title = "THE LAST SIGNATURE"
 phase_bark = "She has found the pen. She has found the other pen. Do not let either of them finish."

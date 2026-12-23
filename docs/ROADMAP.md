@@ -1335,6 +1335,13 @@ Done. See the detailed plan above. Original scope:
   - *Caveats:* bots dodge from `telegraph_progress()` / `danger_zone()`, so near-instant attacks land on them
     more often; smoke seeds can tip after any attack change (bisect, then re-seed), and check `dev.gd -- bench`
     damage per depth before and after.
+- ✅ 2026-12-23 **Bosses, second pass** (Matt: "do another run at all level designs, attack styles and animations, boss designs"): the
+  signatures were unique but everything between them was not: all bosses shared the same five attacks, one wind-up and one
+  square room, and five of them looked like their own mobs. Now each of the 13 has **3-4 ordinary attacks of its own** (`BossMoves`), some with a
+  harder version in the second phase; **a pose per kind of attack and a second look from half health** (`art/boss_art.py`; Gordon's
+  truck, the Topiary Dragon, the Gravy, the Great File and the Dock Master redrawn); and **its own floor** in the middle of the arena
+  (`art/arena_art.py`). Bots read every attack (`DodgeSense`); the `bosses` scenario checks each one hits someone standing still and
+  can be dodged, in both phases (`--only=<id>,<id>` for some of them).
 - ✅ 2026-12-21 **Unique boss fights** (playtest, Matt: "I don't love how all bosses have the same all hands attacks"): 11 signatures in
   `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
   painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by

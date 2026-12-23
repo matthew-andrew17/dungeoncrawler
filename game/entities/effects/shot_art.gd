@@ -4,7 +4,8 @@ extends RefCounted
 ## stinger, a returned parcel. Every one keeps a bright edge so it reads on a dark floor.
 
 const KINDS: Array[StringName] = [&"letter", &"leaf", &"rag", &"stinger", &"grease", &"parcel", &"slate", &"straw", &"plank",
-	&"web", &"ink", &"coal", &"sludge", &"plate", &"meatball", &"form", &"script"]
+	&"web", &"ink", &"coal", &"sludge", &"plate", &"meatball", &"form", &"script",
+	&"skull", &"gravy", &"bolt", &"bale", &"water"]
 
 
 ## `c` where it is, `dir` where it's going, `age` seconds in flight, `r` its size.
@@ -102,6 +103,38 @@ static func draw(ci: CanvasItem, kind: StringName, c: Vector2, dir: Vector2, age
 			PixelBrush.dot(ci, c + Vector2(-2, -2), Color(0.85, 0.55, 0.35), 2)
 			PixelBrush.dot(ci, c + Vector2.from_angle(turn) * 2.0, Color(0.3, 0.14, 0.08), 1)
 			PixelBrush.dot(ci, c - dir * 6.0 + Vector2(0, 2), Color(0.72, 0.16, 0.08), 2)
+		&"skull":
+			# The Curator's: it looks at you, whichever way up it is.
+			var up := Vector2.from_angle(turn * 0.6)
+			PixelBrush.disc(ci, c, r + 1.0, r + 1.0, Color(0.14, 0.11, 0.14))
+			PixelBrush.disc(ci, c, r, r, Color(0.93, 0.9, 0.78))
+			PixelBrush.disc(ci, c + up * r * 0.75, r * 0.6, r * 0.5, Color(0.84, 0.8, 0.66))
+			for s: float in [-1.0, 1.0]:
+				PixelBrush.disc(ci, c + up.orthogonal() * s * r * 0.42 + up * r * 0.1, r * 0.28, r * 0.28, Color(0.14, 0.06, 0.08))
+				PixelBrush.dot(ci, c + up.orthogonal() * s * r * 0.42 + up * r * 0.1, Color(1.0, 0.7, 0.25), 1)
+		&"gravy":
+			PixelBrush.blob(ci, c, r + 2.0 + sin(turn), Color(0.46, 0.27, 0.12))
+			PixelBrush.disc(ci, c - dir * 7.0, r * 0.6, r * 0.5, Color(0.36, 0.2, 0.09))
+			PixelBrush.dot(ci, c + Vector2(-2, -3), Color(0.86, 0.62, 0.36), 2)
+		&"bolt":
+			# A crossbow bolt coming down, fletching up.
+			var d := Vector2(dir.x * 0.4, 1.0).normalized() * 8.0
+			PixelBrush.line(ci, c - d, c + d, Color(0.12, 0.08, 0.06), 4)
+			PixelBrush.line(ci, c - d, c + d * 0.7, Color(0.62, 0.42, 0.24), 2)
+			PixelBrush.line(ci, c + d * 0.6, c + d, Color(0.92, 0.94, 1.0), 2)
+			PixelBrush.line(ci, c - d + Vector2(-2, 0), c - d + Vector2(2, 0), Color(0.82, 0.2, 0.2), 2)
+		&"bale":
+			# Round, rolling, tied twice.
+			PixelBrush.disc(ci, c, r + 1.0, r + 1.0, Color(0.28, 0.18, 0.08))
+			PixelBrush.disc(ci, c, r, r, Color(0.86, 0.68, 0.3))
+			PixelBrush.disc(ci, c + Vector2(-2, -2), r * 0.7, r * 0.7, Color(0.95, 0.8, 0.42))
+			for i in 3:
+				var d := Vector2.from_angle(turn * 0.5 + i * TAU / 3.0)
+				PixelBrush.line(ci, c + d * r * 0.25, c + d.rotated(0.9) * r * 0.85, Color(0.6, 0.43, 0.18), 2)
+		&"water":
+			for i in 3:
+				PixelBrush.disc(ci, c - dir * 5.0 * i, r - i, r - i, Color(0.4, 0.75, 0.9, 0.9 - i * 0.25))
+			PixelBrush.disc(ci, c, r * 0.6, r * 0.6, Color(0.93, 1.0, 1.0))
 
 
 static func _box(ci: CanvasItem, c: Vector2, w: float, h: float, fill: Color, edge: Color) -> void:

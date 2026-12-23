@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"vp_of_synergy"
 display_name = "The VP of Synergy"
-description = "Runs the Cubicle Farm from a glass office with no door handle on the inside. Slams the desk, charges at quarterly targets, and presents a pie chart on the floor in which you are one of the slices. At half health it's the full deck. Read the slide deck."
+description = "Runs the Cubicle Farm from a glass office with no door handle on the inside. Right-sizes the room from the outside in, pivots three times in one charge, and presents a pie chart on the floor in which you are one of the slices. At half health it's the full deck. Read the slide deck."
 color = Color(0.88, 0.76, 0.3, 1)
 sprite = &"vp_of_synergy"
 body_radius = 14.0
@@ -28,7 +28,7 @@ xp_value = 80
 budget_cost = 20
 behavior = &"boss"
 family = &"management"
-boss_moves = Array[StringName]([&"slam", &"charge", &"cleave", &"barrage"])
+boss_moves = Array[StringName]([&"right_sizing", &"pivot", &"action_items"])
 signature = &"pie_chart"
 phase_title = "THE SLIDE DECK"
 phase_bark = "There is a slide deck. There is always a slide deck. You are the slice marked \"savings\"."

@@ -997,6 +997,8 @@ def main() -> None:
     write_meta(sheets, tilesets, props, loot)
     import fx_art
     fx_art.build(SPRITES)
+    import arena_art
+    arena_art.build()
     import roof_art
     roof_art.build(TILES)
 

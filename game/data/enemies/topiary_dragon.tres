@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"topiary_dragon"
 display_name = "The Topiary Dragon"
-description = "The Groundskeeper's masterpiece: forty years of yew clipped into a dragon, and it has finally noticed. Lashes its tail in a wide arc, charges down the lawn, and grows rings of thorn with just enough gap to walk through. At half height it stops counting the rings."
+description = "The Groundskeeper's masterpiece: forty years of yew clipped into a dragon, and it has finally noticed. Lashes with its tail behind and bites in front, breathes thorns, pounces the length of the lawn, and grows rings of thorn with just enough gap to walk through. At half height it stops counting the rings."
 color = Color(0.2, 0.36, 0.2, 1)
 sprite = &"topiary_dragon"
 body_radius = 14.0
@@ -29,7 +29,7 @@ budget_cost = 20
 behavior = &"boss"
 family = &"household"
 creature_type = &"wood"
-boss_moves = Array[StringName]([&"cleave", &"charge", &"line"])
+boss_moves = Array[StringName]([&"tail_lash", &"thorn_breath", &"pounce"])
 signature = &"hedge_rings"
 phase_title = "GONE TO SEED"
 phase_bark = "It has put roots down. The roots have thorns. Forty years of pruning, undone in one afternoon."

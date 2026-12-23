@@ -9,7 +9,8 @@ extends RefCounted
 ## `r0` + `r` (ring), `r` + `half` (wedge: reach and half angle), `r` + `half` (lane: length and half width).
 ## Optional: `re_aim` (locks on when the beat before it lands, from wherever the enemy stands by then), `step`
 ## (walks that fast towards you until this beat), `pull` (drags whoever it hits up to the enemy), `shards`
-## (throws that many splinters out in a ring).
+## (throws that many splinters out in a ring). Bosses (BossMoves) also use `arc` (`r0` + `r` + `half`: a wedge that
+## leaves the middle alone) and `offs` on a lane (parallel lanes, that far to the side).
 
 const BEATS := {
 	# The Heir swings where you are, then where everybody runs to: behind him.
@@ -72,6 +73,7 @@ const REACH := {&"backswing": 38.0, &"snip": 60.0, &"chops": 40.0, &"lash": 52.0
 	&"fissure": 72.0, &"reel": 90.0, &"reap": 42.0, &"stakes": 70.0, &"roots": 54.0}
 ## A contestant's feet have some width: shapes catch anyone this close to their edge.
 const FEET := 3.0
+const NO_OFFS: Array[float] = [0.0]
 ## The swing's follow-through after the last beat.
 const FOLLOW_THROUGH := 0.22
 
@@ -111,9 +113,14 @@ static func hits(beat: Dictionary, aim: Vector2, p: Vector2) -> bool:
 			&"wedge":
 				if p.length() <= float(beat.r) + FEET and (p.length() <= FEET * 2.0 or absf(dir.angle_to(p)) <= float(beat.half)):
 					return true
-			&"lane":
-				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2.ZERO, dir * float(beat.r))) <= float(beat.half) + FEET:
+			&"arc":
+				if p.length() >= float(beat.r0) - FEET and p.length() <= float(beat.r) + FEET and absf(dir.angle_to(p)) <= float(beat.half):
 					return true
+			&"lane":
+				for off: float in beat.get("offs", NO_OFFS):
+					var side := dir.orthogonal() * off
+					if p.distance_to(Geometry2D.get_closest_point_to_segment(p, side, side + dir * float(beat.r))) <= float(beat.half) + FEET:
+						return true
 	return false
 
 
@@ -144,7 +151,14 @@ static func outlines(beat: Dictionary, aim: Vector2) -> Array[PackedVector2Array
 		if beat.kind == &"lane":
 			var side := dir.orthogonal() * float(beat.half)
 			var tip := dir * float(beat.r)
-			pts = PackedVector2Array([side, tip + side, tip - side, -side])
+			for off: float in beat.get("offs", NO_OFFS):
+				var at := dir.orthogonal() * off
+				out.append(PackedVector2Array([at + side, at + tip + side, at + tip - side, at - side]))
+		elif beat.kind == &"arc":
+			for i in 9:
+				pts.append(dir.rotated(lerpf(-1.0, 1.0, i / 8.0) * float(beat.half)) * float(beat.r))
+			for i in 9:
+				pts.append(dir.rotated(lerpf(1.0, -1.0, i / 8.0) * float(beat.half)) * float(beat.r0))
 		elif beat.kind == &"wedge":
 			pts.append(Vector2.ZERO)
 			for i in 13:

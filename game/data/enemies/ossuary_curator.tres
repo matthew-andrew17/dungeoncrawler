@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"ossuary_curator"
 display_name = "The Ossuary Curator"
-description = "The family's clockwork crypt-keeper, brass and bone. Guards the stair down to the crypt and lets nobody pass who hasn't wound it. It is overdue. Slams on the tick, sweeps on the tock, and swings its hands round the whole crypt; at half health the spring slips and they run backwards."
+description = "The family's clockwork crypt-keeper, brass and bone. Guards the stair down to the crypt and lets nobody pass who hasn't wound it. It is overdue. Strikes one half of the dial on the tick and the other on the tock, chimes the hour in rings, and swings its hands round the whole crypt; at half health the spring slips and they run backwards."
 color = Color(0.72, 0.68, 0.55, 1)
 sprite = &"ossuary_curator"
 body_radius = 14.0
@@ -29,7 +29,7 @@ budget_cost = 20
 behavior = &"boss"
 family = &"household"
 creature_type = &"construct"
-boss_moves = Array[StringName]([&"line", &"slam", &"cleave"])
+boss_moves = Array[StringName]([&"tick_tock", &"chime", &"overdue"])
 signature = &"clockwork"
 phase_title = "OVERWOUND"
 phase_bark = "You have wound it. Too far. It will now tell you the time until one of you stops."

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"the_gravy"
 display_name = "THE GRAVY"
-description = "Two hundred and twenty years of unwashed gravy, risen out of the great sink, wearing Cousin Percival's hat. Slaps hard, throws itself in lumps, and drains into the floor to come up underneath you; at half strength it doesn't stop at once. The missing relatives are inside it. They would like to be out."
+description = "Two hundred and twenty years of unwashed gravy, risen out of the great sink, wearing Cousin Percival's hat. Slaps left, right and with everything, offers second helpings by the lump, and drains into the floor to come up underneath you; at half strength it doesn't stop at once. The missing relatives are inside it. They would like to be out."
 color = Color(0.48, 0.29, 0.13, 1)
 sprite = &"the_gravy"
 body_radius = 14.0
@@ -29,7 +29,7 @@ budget_cost = 20
 behavior = &"boss"
 family = &"household"
 creature_type = &"ooze"
-boss_moves = Array[StringName]([&"slam", &"barrage", &"charge"])
+boss_moves = Array[StringName]([&"slaps", &"second_helpings", &"glorp"])
 signature = &"down_the_sink"
 phase_title = "DOWN THE PLUGHOLE"
 phase_bark = "It has gone down the plughole. This is not good news. You are standing on the plughole."

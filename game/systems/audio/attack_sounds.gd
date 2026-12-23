@@ -61,9 +61,12 @@ const SHOT_STYLES := {
 	&"ricochet": &"shot_spark", &"boomerang": &"shot_plate", &"seeker": &"shot_wisp", &"firewall": &"shot_coal", &"spiral": &"shot_shred",
 	&"toll": &"shot_bell", &"weave": &"shot_moth", &"stitch": &"shot_nails", &"sinkhole": &"shot_sinkhole",
 }
-## Boss.MOVE_IDS -> the move. A signature brings its own (BossSignature.sound).
-const BOSS_MOVES := {&"slam": &"boss_slam", &"charge": &"boss_charge", &"cleave": &"boss_swing", &"swipe": &"boss_swing",
-	&"barrage": &"boss_throw", &"line": &"boss_throw"}
+## How a boss's move sounds (BossMoves `sound`). A signature brings its own (BossSignature.sound).
+const BOSS_MOVES := {&"slam": &"boss_slam", &"charge": &"boss_charge", &"swing": &"boss_swing", &"throw": &"boss_throw"}
+
+
+static func boss_move(id: StringName) -> StringName:
+	return BOSS_MOVES.get(BossMoves.of(id).get("sound", &"swing") if id != &"signature" else &"", &"")
 
 
 ## One blow of a class's or a weapon's melee attack.

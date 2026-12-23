@@ -144,6 +144,12 @@ class Body:
         self.aim = pose.get("aim", (1.0, 0.5))
         self.hem = pose.get("hem", 0)
         self.mood = pose.get("mood", "")
+        # Bosses: which of its poses this is (BOSS_POSES), whether the blow is landing, which frame of
+        # it, and whether this is the half-health sheet.
+        self.act = pose.get("act", "")
+        self.hit = pose.get("hit", False)
+        self.step = pose.get("step", 0)
+        self.worn = spec.get("worn", False)
 
 
 def figure(spec: dict, view: str, pose: dict) -> tuple[Image.Image, tuple[int, int]]:
@@ -400,6 +406,11 @@ ATTACK = {
 }
 
 
+# A boss has a pose for each kind of attack (BossMoves "pose"): `windup_slam`, `attack_throw`... A spec
+# can swap a rig pose for another (`poses={"sweep": "staff"}`).
+BOSS_POSES = {"slam": "overhead", "charge": "lunge", "sweep": "cleave", "throw": "throw"}
+
+
 # --- Mob motions (attack review, second pass, 2026-12-23) ------------------------------------------
 # What the body does for each attack style (EnemyDefinition.MELEE_STYLES / RANGED_STYLES): `windup` runs from rest
 # to fully coiled over the telegraph, `attack` over the blow (or once per blow), `recover` is where it leaves them:
@@ -541,7 +552,7 @@ def style_of(name: str, key: str) -> str:
 def motions(spec: dict, name: str) -> dict[str, dict]:
     """Animation suffix -> motion: "" for the main attack, "_alt" for the other one. A spec's own `motion` wins (the
     footman's bow); what has no arms to swing ("spit") swells and lets go whatever it fires. Bosses and NPCs: none."""
-    if spec["k"] >= 14 / 6 or not os.path.exists(os.path.join(DATA, name + ".tres")):
+    if spec.get("boss") or spec["k"] >= 14 / 6 or not os.path.exists(os.path.join(DATA, name + ".tres")):
         return {}
     main = spec.get("motion") or ("spit" if spec["attack"] == "spit" else STYLE_MOTION.get(style_of(name, "attack_style"), spec["attack"]))
     out = {"": MOTIONS[main if main in MOTIONS else "slam"]}
@@ -570,6 +581,12 @@ def frames(spec: dict, view: str, name: str = "") -> dict[str, list]:
     if not moves:
         anims["windup"] = [figure(spec, view, dict(p, hem=0)) for p in WINDUP[style]]
         anims["attack"] = [figure(spec, view, dict(p, hem=1)) for p in ATTACK[style]]
+    if spec.get("boss"):
+        for act, rig in BOSS_POSES.items():
+            rig = spec.get("poses", {}).get(act, rig)
+            anims["windup_" + act] = [figure(spec, view, dict(p, act=act, step=i)) for i, p in enumerate(WINDUP[rig])]
+            anims["attack_" + act] = [figure(spec, view, dict(p, act=act, step=i, hit=True, hem=1))
+                                      for i, p in enumerate(ATTACK[rig])]
     anims["hurt"] = [figure(spec, view, dict(lean=-1, head_dx=-1, hand=(22, 15), back_hand=(7, 15), mood="hurt"))]
     anims["death"] = death(spec, view)
     return anims
@@ -1982,7 +1999,6 @@ def scullery_maid():
                 torso=torso, head=head, prop=prop, attack="lunge", rest=rest)
 
 
-
 # ===================================================================================================
 # Hollowmere: the house's own things, and the crypt's
 # ===================================================================================================
@@ -2313,49 +2329,6 @@ def dumbwaiter():
                 shoes=wood_lo, wide=1, torso=torso, head=head, attack="spit")
 
 
-def the_gravy():
-    """THE GRAVY: two hundred and twenty years of unwashed gravy, risen out of the great sink in a
-    brown wave, wearing Cousin Percival's hunting cap. A relative's hand still waves from inside it."""
-    gravy, gravy_hi, gravy_lo, gravy_dk = hexc("7a4a22"), hexc("b0783e"), hexc("54300f"), hexc("341c08")
-    tweed, skin = hexc("8a7a54"), hexc("e8bca0")
-
-    def torso(c, b, f):
-        cx = (b.x0 + b.x1) / 2 + 0.5
-        c.disc(cx, b.y1 - 1, 9.0, gravy_dk, 7.0)
-        c.disc(cx + 0.5, b.y1 - 2, 8.2, gravy_lo, 6.3)
-        c.disc(cx + 1, b.y1 - 3, 7.0, gravy, 5.2)
-        c.disc(cx + 3, b.y0 + 3, 2.0, gravy_hi, 1.2)                                     # the skin on top
-        c.disc(cx - 4, b.y0 + 5, 1.0, gravy_hi, 0.6)
-        if f:
-            c.disc(cx - 5, b.y1 - 2, 1.2, skin)                                          # a relative's hand
-            c.line((cx - 5, b.y1 - 3), (cx - 6, b.y1 - 5), skin, 0.5)
-            c.line((cx - 4.4, b.y1 - 3), (cx - 4.4, b.y1 - 5.5), skin, 0.5)
-        for x in (-7, 0, 6):
-            c.rect(cx + x, b.y1 + 3, cx + x + 1, b.y1 + 6, gravy_lo)                       # drips
-
-    def head(c, b, f):
-        cx, cy = b.head
-        cy += 2
-        c.disc(cx, cy, 5.0, gravy_lo, 4.4)
-        c.disc(cx + 0.5, cy - 0.4, 4.4, gravy, 3.8)
-        c.disc(cx, cy - 4.5, 3.6, tweed, 1.8)                                             # Percival's cap
-        c.rect(cx + 1, cy - 4, cx + 6, cy - 3, lo(tweed, 0.75))
-        if f:
-            for ex in (cx - 1.5, cx + 2.5):
-                c.disc(ex, cy, 1.3, hexc("f8e8b0"))
-                if b.mood == "dead":
-                    c.line((ex - 1, cy), (ex + 1, cy), gravy_dk, 0.4)
-                else:
-                    c.disc(ex + 0.3, cy + 0.2, 0.6, gravy_dk)
-            if b.mood == "angry":
-                c.disc(cx + 0.5, cy + 3, 2.0, gravy_dk, 1.2)
-            else:
-                c.rect(cx - 1, cy + 2.6, cx + 2, cy + 3, gravy_dk)
-
-    return dict(k=14 / 6, sleeve=gravy, skin=gravy, hand_col=gravy_lo, arm_w=2.0, legs=("skirt", gravy_lo, 4),
-                shoes=None, wide=1, torso=torso, head=head, attack="overhead")
-
-
 # ===================================================================================================
 # Velocorp Season 2: the Loading Docks and the Showroom
 # ===================================================================================================
@@ -2550,39 +2523,6 @@ def packing_station():
                 shoes=steel_lo, wide=1, torso=torso, head=head, attack="spit")
 
 
-def dock_master():
-    """The Docks' boss: a huge hobgoblin in a hi-vis coat and a peaked cap, a clipboard on a lanyard and
-    the freight scale's iron weighing arm for a club."""
-    skin, skin_lo, coat_c = hexc("6a7a4c"), hexc("4a5a34"), hexc("e8d030")
-
-    def torso(c, b, f):
-        coat(c, b, coat_c)
-        c.rect(b.x0, b.y0, b.x0 + 1, b.y1, HIVIS_LO)
-        c.rect(b.x0 + 1, b.y0 + 4, b.x1 - 1, b.y0 + 5, hexc("d8d8d8"))
-        c.rect(b.x0 + 1, b.y1 - 3, b.x1 - 1, b.y1 - 2, hexc("d8d8d8"))
-        if f:
-            cx = (b.x0 + b.x1) // 2 + 1
-            c.rect(cx - 2, b.y0 + 6, cx + 2, b.y0 + 10, hexc("a07a4a"))                     # clipboard
-            c.rect(cx - 1.5, b.y0 + 6.5, cx + 1.5, b.y0 + 9.5, WHITE)
-
-    def head(c, b, f):
-        cx, cy = b.head
-        face(c, b, skin, r=4.8, front=f, mouth=skin_lo)
-        c.disc(cx, cy - 3.5, 4.6, hexc("2a3450"), 2.0)                                       # peaked cap
-        c.rect(cx, cy - 2.5, cx + 6, cy - 2, hexc("1a2030"))
-        if f:
-            c.px(cx - 1, cy + 3, WHITE)
-            c.px(cx + 3, cy + 3, WHITE)
-            c.poly([(cx - 5, cy - 1), (cx - 8, cy - 3), (cx - 5, cy + 1)], skin)
-
-    def prop(c, b, f):
-        tip = held_line(c, b, 10, hexc("3a3a40"), w=1.0)
-        c.disc(tip[0], tip[1], 2.2, hexc("5a5a62"), 1.8)                                      # the counterweight
-
-    return dict(k=14 / 6, sleeve=coat_c, skin=skin, hand_col=skin_lo, legs=("trousers", hexc("2a2a34")),
-                shoes=hexc("1a1a1a"), wide=1, torso=torso, head=head, prop=prop, attack="overhead")
-
-
 def flat_pack_golem():
     """Assembled from the wrong instructions: birch panels in roughly the right places, a drawer for a
     chest, shelves for arms, a hex key stuck in its head, screws left over."""
@@ -2763,41 +2703,6 @@ def returns_desk():
 
     return dict(k=7 / 6, sleeve=blue_lo, skin=blue, hand_col=blue_lo, arm_w=0.8, legs=("trousers", blue_lo),
                 shoes=blue_lo, wide=1, torso=torso, head=head, attack="spit")
-
-
-def gordon_reach_truck():
-    """Gordon from Facilities at the wheel of the biggest reach truck in the warehouse: yellow chassis,
-    a safety cage, an orange beacon, and Gordon in hi-vis and a tie with a label maker, raising the forks."""
-    yellow, yellow_lo, black, skin = hexc("f0c020"), hexc("b08a10"), hexc("26242a"), hexc("e8b898")
-
-    def torso(c, b, f):
-        c.rect(b.x0 - 3, b.y0 + 3, b.x1 + 3, b.y1 + 3, yellow_lo)                                 # the chassis
-        c.rect(b.x0 - 2, b.y0 + 3, b.x1 + 3, b.y1 + 2, yellow)
-        for x in (b.x0 - 2, b.x1 + 2):
-            c.rect(x, b.y0 - 13, x + 0.6, b.y0 + 3, black)                                          # cage posts
-        c.rect(b.x0 - 2, b.y0 - 13, b.x1 + 2.6, b.y0 - 12.4, black)
-        c.disc((b.x0 + b.x1) / 2, b.y0 - 14, 1.4, hexc("ff8020"), 1.0)                                  # beacon
-        c.rect(b.x0, b.y0 - 2, b.x1, b.y0 + 3, HIVIS)                                                 # Gordon
-        if f:
-            c.rect((b.x0 + b.x1) // 2, b.y0 - 2, (b.x0 + b.x1) // 2 + 0.8, b.y0 + 2, hexc("a02020"))    # the tie
-            c.rect(b.x0 + 1, b.y0 + 6, b.x0 + 4, b.y0 + 7, black)                                        # GORDON
-            c.rect(b.x0 + 1.5, b.y0 + 6.3, b.x0 + 3.5, b.y0 + 6.7, WHITE)
-
-    def head(c, b, f):
-        cx, cy = b.head
-        cy += 2
-        face(c, b, skin, r=4.4, front=f, mouth=hexc("8a4a3a"))
-        c.disc(cx, cy - 4, 3.6, hexc("8a8a8a"), 1.0)                                                     # combover
-        if f:
-            c.rect(cx - 2.5, cy - 1.5, cx + 3.5, cy - 1.2, hexc("2a2a2a"))                              # specs
-            c.line((cx - 1, cy + 4), (cx, cy + 8), hexc("3a6ab0"), 0.4)                                   # lanyard
-
-    def prop(c, b, f):
-        tip = held_line(c, b, 9, hexc("5a5a62"), w=1.0)                                                    # the forks
-        c.rect(tip[0] - 4, tip[1] - 1, tip[0] + 4, tip[1], hexc("6a4a2e"))                                   # boardroom table
-
-    return dict(k=14 / 6, sleeve=HIVIS_LO, skin=skin, hand_col=skin, legs=("trousers", black),
-                shoes=black, wide=1, headroom=7, torso=torso, head=head, prop=prop, attack="overhead")
 
 
 # ===================================================================================================
@@ -2982,33 +2887,6 @@ def chapel_bell():
 
     return dict(k=7 / 6, sleeve=wood, skin=bronze, hand_col=wood, arm_w=0.1, legs=("trousers", wood),
                 shoes=wood, wide=1, torso=torso, head=head, attack="spit")
-
-
-def topiary_dragon():
-    """The Groundskeeper's masterpiece: a dragon of clipped yew, a long neck, a crest of clipped spikes,
-    wings like hedge buttresses, berry eyes and a mouth full of thorn."""
-    def torso(c, b, f):
-        cx = (b.x0 + b.x1) / 2 + 0.5
-        for side in (-1, 1):
-            c.poly([(cx + side * 3, b.y0 + 2), (cx + side * 11, b.y0 - 5), (cx + side * 10, b.y0 + 3),
-                    (cx + side * 6, b.y1)], YEW_LO if side < 0 else YEW)                                   # wings
-        _hedge(c, cx, b.y1 - 2, 8.0, 6.0, 3)
-        _hedge(c, cx + 1, b.y0 + 3, 4.5, 4.0, 4)
-
-    def head(c, b, f):
-        cx, cy = b.head
-        _hedge(c, cx, cy, 4.4, 3.6, 5)
-        for i in range(3):
-            c.poly([(cx - 3 + i * 2.5, cy - 3), (cx - 2 + i * 2.5, cy - 7), (cx - 1 + i * 2.5, cy - 3)], YEW_LO)
-        if f:
-            c.poly([(cx + 2, cy - 1), (cx + 8, cy + 1), (cx + 2, cy + 3)], YEW)
-            for x in (3, 5, 7):
-                c.px(cx + x, cy + 1.6, hexc("e8e0c0"))                                                     # thorns
-            if b.mood != "dead":
-                c.disc(cx + 1, cy - 1, 0.9, hexc("ff3a3a"))
-
-    return dict(k=14 / 6, sleeve=YEW_LO, skin=YEW, hand_col=YEW_LO, arm_w=2.0, legs=("trousers", YEW_LO),
-                shoes=YEW_LO, wide=1, torso=torso, head=head, attack="overhead")
 
 
 # ===================================================================================================
@@ -4144,14 +4022,6 @@ def clerk_of_records():
 NPCS = {"concierge": concierge}
 
 
-def the_great_file():
-    """The Archive's boss: the Clerk's guardian, a paper golem folded from an entire filing room."""
-    spec = paper_golem()
-    spec["k"] = 13 / 6
-    spec["headroom"] = max(spec.get("headroom", 0), 4)
-    return spec
-
-
 ENEMIES = {
     "sewer_spitter": sewer_spitter, "rehired_intern": rehired_intern, "crispy_rehire": crispy_rehire,
     "shift_supervisor": shift_supervisor, "regional_manager": regional_manager,
@@ -4166,18 +4036,18 @@ ENEMIES = {
     "suit_of_armour": suit_of_armour, "scullery_maid": scullery_maid,
     "dust_sheet_phantom": dust_sheet_phantom, "crypt_bat": crypt_bat, "bone_golem": bone_golem,
     "giant_cockroach": giant_cockroach, "sink_lamprey": sink_lamprey, "copper_pan_poltergeist": copper_pan_poltergeist,
-    "range_salamander": range_salamander, "ogre_cook": ogre_cook, "dumbwaiter": dumbwaiter, "the_gravy": the_gravy,
+    "range_salamander": range_salamander, "ogre_cook": ogre_cook, "dumbwaiter": dumbwaiter,
     "crate_mimic": crate_mimic, "pallet_golem": pallet_golem, "kobold_dockhand": kobold_dockhand, "rack_spider": rack_spider,
-    "hobgoblin_foreman": hobgoblin_foreman, "packing_station": packing_station, "dock_master": dock_master,
+    "hobgoblin_foreman": hobgoblin_foreman, "packing_station": packing_station,
     "flat_pack_golem": flat_pack_golem, "rug_lurker": rug_lurker, "display_moth": display_moth,
     "meatball_jelly": meatball_jelly, "assembly_imp": assembly_imp, "returns_desk": returns_desk,
-    "gordon_reach_truck": gordon_reach_truck,
+   
     "topiary_hound": topiary_hound, "lake_toad": lake_toad, "scarecrow": scarecrow, "marsh_wisp": marsh_wisp,
-    "groundskeeper": groundskeeper, "chapel_bell": chapel_bell, "topiary_dragon": topiary_dragon,
+    "groundskeeper": groundskeeper, "chapel_bell": chapel_bell,
     "board_hound": board_hound, "tusked_boar": tusked_boar, "bramble_shambler": bramble_shambler, "spriggan": spriggan, "huntsman": huntsman, "wasp_nest": wasp_nest, "wasp": wasp, "giant_mole": giant_mole, "crow_flock": crow_flock, "gnoll_reaper": gnoll_reaper,
     "sinkhole_ooze": sinkhole_ooze, "land_surveyor": land_surveyor, "straw_pile": straw_pile, "strawman": strawman,
     "threshing_engine": threshing_engine, "mr_penstock": mr_penstock, "warden_ashby": warden_ashby,
-    "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records, "the_great_file": the_great_file,
+    "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records,
 }
 
 
@@ -4210,10 +4080,14 @@ def build_enemy_sheet(name: str, spec: dict, out_dir: str) -> dict:
             meta["hands"][view][anim] = hands
             if vi == 0:
                 meta["anims"][anim] = {"row": ai, "count": len(per_view[view][anim]),
-                                       "fps": ms.ANIM_FPS.get(anim, 8.0), "loop": ms.ANIM_LOOP.get(anim, False)}
+                                       "fps": ms.ANIM_FPS.get(anim.split("_")[0], 8.0),
+                                       "loop": ms.ANIM_LOOP.get(anim.split("_")[0], False)}
     sheet.save(os.path.join(out_dir, name + ".png"))
     return meta
 
 
 def build(out_dir: str) -> dict:
-    return {name: build_enemy_sheet(name, make(), out_dir) for name, make in dict(ENEMIES, **NPCS).items()}
+    import boss_art  # it dresses the rig above
+    specs = {name: make() for name, make in dict(ENEMIES, **NPCS).items()}
+    specs.update(boss_art.specs())
+    return {name: build_enemy_sheet(name, spec, out_dir) for name, spec in specs.items()}
