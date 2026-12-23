@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"doctor_ampersand"
+display_name = "Doctor Ampersand"
+title = "Television Scientist, Struck Off Twice"
+suits = "hitting enemy weaknesses"
+description = "Presented 'Will It Conduct?' until it did. Pays for the right tool: fire on the undead, blunt on stone, whatever the Field Guide says it can't stand. Approves of study. Calls lucky hits 'an insult to method'."
+color = Color(0.55, 0.95, 0.85, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 4,
+&"guild_training": 3,
+&"trap_kill": 1,
+&"weak_kill": 2
+}
+dislikes = {
+&"bailout": 5,
+&"crit_kill": 1
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("mana_regen +0.3", "intellect +3", "damage +8%")
+tier_power_text = PackedStringArray("Grant Money: +0.3 mana/s.", "Further Reading: +3 Intellect.", "Statistical Significance: +8% damage.")
+like_lines = PackedStringArray("Ampersand: \"As predicted! Write that down. Not on him.\"", "Ampersand: \"The hypothesis was 'it burns'. Splendid.\"", "Ampersand: \"Repeatable! Do it again! That's what repeatable means!\"", "Ampersand: \"The control group is also dead. We'll say that was on purpose.\"")
+dislike_lines = PackedStringArray("Ampersand: \"Luck? You can't publish LUCK.\"", "Ampersand: \"That result is an outlier, and so are you.\"", "Ampersand: \"You died? In the middle of my data?\"")
+signed_line = "Ampersand: \"Sign the waiver. It's laminated. The last one caught fire.\""
+finisher_kind = &"coil"
+finisher_name = "Peer Review"
+finisher_tier = 0
+finisher_billing = "DOCTOR AMPERSAND SUBMITS FOR"
+finisher_damage_type = &"arcane"
+finisher_stun = 1.0
+finisher_text = "Full hype plays Peer Review: a brass coil unfolds behind you and starts to hum. The arc jumps from the coil to the nearest enemy, from them to the next, and so on down the queue, until the whole thing overloads. Arcane damage. Enemies in reach are slowed for a second. Each sponsorship tier adds links to the chain; tier 2 overloads twice."
+finisher_line = "Ampersand: \"Full hype is four million volts. I've rounded down for the insurers.\""

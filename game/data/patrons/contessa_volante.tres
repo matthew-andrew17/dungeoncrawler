@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"contessa_volante"
+display_name = "Contessa Volante"
+title = "Ballroom Champion, Nine Centuries Running"
+suits = "close dodges, tidy footwork"
+description = "Has not lost a dance since the candles were the new thing. Pays for near misses: let it swing, and be elsewhere. Hates blood on the parquet (yours; she is particular about whose) and anyone who fights with a mallet."
+color = Color(0.86, 0.6, 1, 1)
+likes = {
+&"boss_kill": 6,
+&"close_dodge": 1,
+&"finisher": 4,
+&"leader_kill": 3,
+&"tag_team": 2
+}
+dislikes = {
+&"kill_blunt": 1,
+&"low_hp_kill": 2
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("agility +3", "move_speed +5%", "cooldown_rate +0.08")
+tier_power_text = PackedStringArray("Good Posture: +3 Agility.", "Light on Your Feet: +5% move speed.", "Second Wind: +8% cooldown recovery.")
+like_lines = PackedStringArray("Contessa: \"Ah! It missed you by a waistcoat button.\"", "Contessa: \"And turn. And step. And step over him.\"", "Contessa: \"I have buried nine partners. None of them moved like that.\"", "Contessa: \"Lovely. He never found the beat, or his head.\"")
+dislike_lines = PackedStringArray("Contessa: \"You are dripping. This floor is walnut.\"", "Contessa: \"A mallet? Are we dancing or putting up a tent?\"", "Contessa: \"Do not faint on me. I would have to lead.\"")
+signed_line = "Contessa: \"Enchanted. Take my hand. No, leave it where it is, I will want it back.\""
+finisher_kind = &"waltz"
+finisher_name = "The Last Waltz"
+finisher_tier = 0
+finisher_billing = "CONTESSA VOLANTE REQUESTS"
+finisher_damage_type = &"physical"
+finisher_stun = 1.2
+finisher_text = "Full hype plays The Last Waltz: a chandelier comes down out of the dark, the late guests take the floor, and the crystals fly off it at whoever is nearest. Then the chain lets go. Physical damage. Enemies in reach are slowed for a second. Each sponsorship tier adds crystals; tier 2 has the candles go up after it."
+finisher_line = "Contessa: \"At full hype, they play our song. Mind the chandelier.\""

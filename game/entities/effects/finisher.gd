@@ -23,6 +23,7 @@ extends Node2D
 ##             the floor, then comes down on the whole room.
 ##   bath      (Mother Brine) a clawfoot tub lands behind the contestant and overflows, tentacles come up
 ##             through the floor under the nearest enemies, then the plug is pulled: a whirlpool.
+##   waltz, coil, stampede, wrecker, encore, book: the second batch, each a FinisherAct in finishers/.
 ## Every style has one real object in it (the skillet, the camera, the light, the target, the rack, the
 ## cannon), painted like the prop sprites (outlined, shaded, lit from the upper left; playtest
 ## 2026-12-10: "something unusual appearing", not cartoony).
@@ -35,14 +36,18 @@ extends Node2D
 
 const KINDS := PatronDefinition.FINISHER_KINDS
 const DURATION := {&"confetti": 1.3, &"slam": 1.25, &"arrow_rain": 1.15, &"fireworks": 1.2, &"flambe": 1.45, &"viral": 1.5,
-	&"stamp": 1.8, &"bath": 1.6}
+	&"stamp": 1.8, &"bath": 1.6, &"waltz": 1.65, &"coil": 1.55, &"stampede": 1.7, &"wrecker": 1.7, &"encore": 1.65, &"book": 1.7}
 ## Invulnerable this long after the move ends (guard_of).
 const GUARD_TAIL := 0.25
 ## Extra gawp (slow) seconds per sponsorship tier (stun_of).
 const TIER_STUN := 0.2
 ## Seconds the contestant holds the pose: free to move, but no attacks or skills.
 const LOCK := {&"confetti": 0.5, &"slam": 0.6, &"arrow_rain": 0.45, &"fireworks": 0.5, &"flambe": 0.55, &"viral": 0.6,
-	&"stamp": 0.55, &"bath": 0.6}
+	&"stamp": 0.55, &"bath": 0.6, &"waltz": 0.6, &"coil": 0.55, &"stampede": 0.5, &"wrecker": 0.6, &"encore": 0.55, &"book": 0.55}
+## Styles with a script of their own (FinisherAct): add new ones here rather than to this file.
+const ACTS := {&"waltz": "waltz", &"coil": "coil", &"stampede": "stampede", &"wrecker": "wrecker", &"encore": "encore",
+	&"book": "book"}
+const ACT_DIR := "res://entities/effects/finishers"
 ## Flambe: when the brandy goes up, and when each flaming dish lands.
 const FLAMBE_IGNITE := 0.42
 const FLAMBE_DISHES: Array[int] = [5, 6, 8, 10]
@@ -139,6 +144,8 @@ var _lines_age := -1.0
 var _slowed := false
 ## When the move's biggest hit lands (the impact: white flash, speed lines).
 var _impact_t := 0.0
+## The style's own script (ACTS); null for the styles written out in this file.
+var _act: FinisherAct
 
 
 ## spec carries the crit stats and source; its amount is scaled per hit. targets are enemy positions
@@ -186,6 +193,12 @@ static func stun_of(base: float, p_tier: int) -> float:
 func _plan(targets: Array[Vector2]) -> void:
 	_hits.clear()
 	_marks.clear()
+	if ACTS.has(kind):
+		# Loaded by path: preloading a script that names this one would be a cycle.
+		_act = (load("%s/%s.gd" % [ACT_DIR, ACTS[kind]]) as GDScript).new() as FinisherAct
+		_act.setup(self)
+		_act.plan(targets)
+		return
 	match kind:
 		&"flambe":
 			_hit(FLAMBE_IGNITE, Vector2.ZERO, radius * 0.55, 0.3, Color(1.0, 0.55, 0.15))
@@ -362,6 +375,9 @@ func _spawn_fx() -> void:
 	if _glow == null:
 		return
 	var at := global_position
+	if _act:
+		_act.fx(at)
+		return
 	match kind:
 		&"flambe":
 			_flambe_fx(at)
@@ -631,7 +647,7 @@ func _fire_due() -> void:
 			var blast := Explosion.new().setup(Faction.PLAYER, global_position + Vector2(h.pos), float(h.radius), spec, h.color, 0.0)
 			# The big blasts centred on the contestant are rings, so the hero of the moment stays in view.
 			blast.ring_only = float(h.radius) >= radius * 0.5
-			blast.own_fx = kind == &"flambe"
+			blast.own_fx = kind == &"flambe" or kind == &"encore"
 			blast.pixel = true
 			parent.add_child(blast)
 		if is_equal_approx(float(h.t), _impact_t) and not _fx_done.has("impact_cine"):
@@ -806,6 +822,9 @@ func _bar() -> float:
 # --- Drawing -----------------------------------------------------------------------------------
 
 func _draw() -> void:
+	if _act:
+		_act.draw()
+		return
 	match kind:
 		&"flambe":
 			_draw_flambe()

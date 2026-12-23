@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"madame_pawlova"
+display_name = "Madame Pawlova"
+title = "Pet Psychic, Groomer to the Damned"
+suits = "pets, summons, teamwork"
+description = "Speaks to animals. They have asked her to stop. Pays when your pets, your summons or your teammates do the biting, and for a good game of chase. Hates loud bangs, which upset everyone under the sofa."
+color = Color(1, 0.75, 0.62, 1)
+likes = {
+&"ally_kill": 3,
+&"assist": 2,
+&"boss_kill": 6,
+&"finisher": 4,
+&"flee_kill": 2,
+&"leader_kill": 2,
+&"rescue": 3,
+&"tag_team": 2
+}
+dislikes = {
+&"kill_blast": 2,
+&"trap_kill": 1
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("vitality +3", "attack_speed +0.05", "damage +7%")
+tier_power_text = PackedStringArray("Glossy Coat: +3 Vitality.", "Extra Walkies: +5% attack speed.", "Best in Show: +7% damage.")
+like_lines = PackedStringArray("Pawlova: \"WHO'S a good boy? He says he is. He's very sure.\"", "Pawlova: \"She only wanted to play! And then to eat him!\"", "Pawlova: \"Fetch! Oh, he's brought you a bit of it.\"", "Pawlova: \"I'm sensing contentment. And a femur.\"")
+dislike_lines = PackedStringArray("Pawlova: \"That BANG! Now nobody will come out from under the sofa.\"", "Pawlova: \"A trap? He says that's how he lost the leg.\"", "Pawlova: \"The tortoise is very disappointed. He'll tell you himself by Friday.\"")
+signed_line = "Pawlova: \"They like you! They'd like you more with gravy.\""
+finisher_kind = &"stampede"
+finisher_name = "Walkies"
+finisher_tier = 0
+finisher_billing = "MADAME PAWLOVA SAYS"
+finisher_damage_type = &"physical"
+finisher_stun = 1.0
+finisher_text = "Full hype plays Walkies: a pet carrier lands beside you, rattles, and opens. Everything in it has picked out an enemy. Then Duchess arrives, who does not fit in the carrier. Physical damage. Enemies in reach are slowed for a second. Each sponsorship tier adds pets; from tier 2 Duchess barks."
+finisher_line = "Pawlova: \"At full hype I say the word. DON'T say the word before that.\""

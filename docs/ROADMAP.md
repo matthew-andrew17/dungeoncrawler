@@ -857,7 +857,7 @@ Ideas raised after the M2 playtest. Each one is folded into a milestone's scope 
 | **Show-runners satirise different media** (reality TV vs prestige drama vs nature docs vs game shows) | M4 (voices), M8 | From the fourth M3 playtest; see design §3 |
 | **Hype meter + finisher** (Hades-style call) | M4 (Hype), M6 (finisher feel) | From the fourth M3 playtest; see design §6 |
 | **Quests** | M8+ (campaign series) | From the fourth M3 playtest; the Bureau's contracts are the roguelike-format version |
-| **Sponsors / patrons** ✅ | Back since the finisher contracts; eight since 2026-12-23 | One per play style, each with their own finisher, likes and perks (GAME_DESIGN §4). Still open: a sponsor-driven floor quest |
+| **Sponsors / patrons** ✅ | Back since the finisher contracts; fourteen since 2026-12-23 | One per play style, each with their own finisher, likes and perks (GAME_DESIGN §4). Still open: a sponsor-driven floor quest |
 | **Run length and skill-tree depth** (after the fifth M4 playtest): real runs are much shorter than the design targets (Velocorp aims for 60–75 min; the bot season takes about 8.5 game-minutes and human runs are short too), and players never get high up the skill tree | M6 (pacing pass), M8 (tuning) | Accepted for now. Tune later: floor size and count, XP curve and skill-point flow, tier requirements, or M5 meta (Training Guild drills, starting skills) that lets later runs start further up the tree |
 | **Crafting** | M8+ (full RPG mode) | Fits the classical-RPG series and Hungering Deep Media; materials from salvage; not in roguelike seasons at first |
 
