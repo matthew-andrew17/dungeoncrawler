@@ -329,7 +329,7 @@ the Sponsors tab leads with that (`PatronDefinition.suits`). No two share a fini
 | Dolores Krunk, landlady and wrestler | blunt and weapon kills, low health, leaders | sneaking, ambushes, killing runners | armor, health, damage | Eviction Notice (leap, shockwave, folding chairs) |
 | Quill & Quarry, outfitters | crits, runners, weapon kills | traps, explosions, fire | move speed, crit damage, attack speed | Open Season (arrow volley) |
 | Uncle Fuse, discount fireworks | blasts, traps, secrets | quiet: sneaking, ambushes, Magic Missiles | cooldowns, damage, cooldowns | Everything Must Go (rockets) |
-| Auntie Jackpot, sweepstakes | buying things, secrets, crits | training, traps | gold find, shop discount, Charisma | You May Already Have Won (cannon, falling prizes) |
+| Auntie Jackpot, sweepstakes | buying things, secrets, crits | training, traps | gold find, shop discount, Charisma | Instant Winner (cannon, falling prizes) |
 | Evermore Mutual, insurer | traps, runners, leaders, co-op rescues | potions, bailouts, low health | health, armor, health | Claim Denied (a giant rubber stamp) |
 | Mother Brine, retired sea goddess | magic, arcane and acid kills, ghouls | fire, bailouts | mana, mana per kill, Intellect | Bath Time (flood, tentacles, whirlpool) |
 
