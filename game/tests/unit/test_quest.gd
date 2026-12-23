@@ -170,3 +170,170 @@ func test_no_quest_step_hides_behind_the_boss_gates() -> void:
 		var reach := FloorPlan._reachable(plan.layout(), plan.start_cell, plan.arena_cells())
 		for st: Dictionary in story.steps(5):
 			assert_true(reach.has(plan.quest_cells[str(st.id)]), "seed %d: %s is on this side of the gates" % [s, st.id])
+
+
+func test_every_crate_can_be_pushed_home() -> void:
+	var open := func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < 8 and c.y < 7
+	var area := CratePuzzle.area_in(Rect2i(0, 0, 8, 7), open)
+	assert_eq(area.size(), 30, "crates keep a cell clear of the walls")
+	var p := CratePuzzle.create([Vector2i(2, 2), Vector2i(3, 2)] as Array[Vector2i], [Vector2i(5, 4), Vector2i(1, 1)] as Array[Vector2i], area)
+	assert_false(p.push(0, Vector2i.RIGHT), "another crate is in the way")
+	assert_false(p.can_push(1, Vector2i.RIGHT), "nobody can stand where the other crate is")
+	var pushes := 0
+	while not p.solved() and pushes < 40:
+		var next := p.next_push()
+		assert_true(p.push(int(next.crate), next.dir), "the plan's push works")
+		pushes += 1
+	assert_true(p.solved(), "solved in %d pushes" % pushes)
+	assert_true(p.next_push().is_empty() and not p.push(0, Vector2i.UP), "and then it stays put")
+	# The two crates on each other's plates: one has to step aside.
+	var swap := CratePuzzle.create([Vector2i(2, 2), Vector2i(4, 3)] as Array[Vector2i], [Vector2i(4, 3), Vector2i(2, 2)] as Array[Vector2i], area)
+	pushes = 0
+	while not swap.solved() and pushes < 60:
+		var next := swap.next_push()
+		swap.push(int(next.crate), next.dir)
+		pushes += 1
+	assert_true(swap.solved(), "swapped crates sort themselves out")
+
+
+func test_a_beam_turns_corners_until_it_hits() -> void:
+	var open := func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < 12 and c.y < 12
+	var mirrors: Array[Vector2i] = [Vector2i(6, 1), Vector2i(6, 7)]
+	var p := BeamPuzzle.create(Vector2i(1, 1), mirrors, Vector2i(2, 7), 3)
+	assert_eq(p.answer.size(), 2)
+	assert_false(p.trace(open).hit, "it never starts solved")
+	var turns := 0
+	while p.next_mirror() >= 0:
+		p.turn(p.next_mirror())
+		turns += 1
+	assert_true(turns >= 2 and turns <= 6, "each mirror needs one to three turns (%d)" % turns)
+	var light := p.trace(open)
+	assert_true(light.hit)
+	assert_eq(light.points, [Vector2i(1, 1), Vector2i(6, 1), Vector2i(6, 7), Vector2i(2, 7)] as Array[Vector2i])
+	p.turn(0)
+	assert_false(p.trace(open).hit, "one mirror off is enough to miss")
+	p.finish()
+	var walled := func(c: Vector2i) -> bool: return open.call(c) and c != Vector2i(6, 4)
+	assert_false(p.trace(walled).hit, "a wall stops it")
+	assert_true(BeamPuzzle.solution(Vector2i(1, 1), mirrors, Vector2i(3, 9)).is_empty(), "pieces out of line have no answer")
+	assert_eq(BeamPuzzle.bounce(0, Vector2i.RIGHT), Vector2i.ZERO, "no light off its back")
+
+
+## Both new kinds, dropped on every set: the generator finds them room, they can be solved, and nothing the
+## room is dressed with stands in the way.
+func test_push_and_beam_puzzles_fit_every_set() -> void:
+	var steps := [
+		{"id": "c", "kind": "push", "label": "Push", "look": "archive_box", "parts": ["a", "b"], "at": "far", "hazards": 1, "hazard_look": "cart"},
+		{"id": "l", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["a", "b"], "at": "combat"},
+	]
+	assert_eq(QuestLog.validate(steps, false, false, "t"), PackedStringArray())
+	var org: OrgDefinition = load("res://data/orgs/velocorp.tres")
+	for file in DirAccess.get_files_at("res://data/biomes"):
+		if not file.ends_with(".tres"):
+			continue
+		var biome: BiomeDefinition = load("res://data/biomes/" + file)
+		for s in 3:
+			var gen := FloorGenerator.new(biome, org)
+			gen.quest_steps = steps
+			var plan := gen.generate(2, 900 + s)
+			var where := "%s seed %d" % [file, 900 + s]
+			assert_eq(plan.validate(), PackedStringArray(), where)
+			_check_boards(plan, steps, where)
+
+
+func _check_boards(plan: FloorPlan, steps: Array, where: String) -> void:
+	var lay := plan.layout()
+	var solid := {}
+	for p in plan.props:
+		if FloorPlan.SOLID_PROPS.has(p.kind):
+			solid[p.cell] = true
+	for st: Dictionary in steps:
+		var parts := QuestLog.part_cells(st, plan.quest_cells)
+		if str(st.kind) == "push":
+			assert_eq(parts.size(), (st.parts as Array).size(), "%s: %s has its crates" % [where, st.id])
+			var pads: Array[Vector2i] = []
+			for i in parts.size():
+				pads.append(plan.quest_cells["%s@%d" % [st.id, i]])
+			var board := CratePuzzle.create(parts, pads, plan.quest_areas[str(st.id)])
+			for c: Vector2i in board.area:
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var n := c + Vector2i(dx, dy)
+						assert_true(lay.is_walkable(n) and not solid.has(n), "%s: %s keeps clear of %s" % [where, st.id, n])
+			var pushes := 0
+			while not board.solved() and pushes < 80:
+				var next := board.next_push()
+				if next.is_empty():
+					break
+				board.push(int(next.crate), next.dir)
+				pushes += 1
+			assert_true(board.solved() and pushes >= 3 * parts.size(), "%s: %s is solvable and takes a few pushes (%d)" % [where, st.id, pushes])
+		elif str(st.kind) == "beam":
+			var beam := BeamPuzzle.create(plan.quest_cells["%s@lamp" % st.id], parts, plan.quest_cells["%s@eye" % st.id])
+			beam.finish()
+			assert_true(beam.trace(lay.is_walkable).hit, "%s: %s's light reaches its target" % [where, st.id])
+			for c in BeamPuzzle.path_cells(beam.lamp, beam.mirrors, beam.eye):
+				assert_false(solid.has(c), "%s: nothing stands in %s's light" % [where, st.id])
+
+
+## A campaign map runs the same steps, placed by the map's own marks (CampaignMap.steps / step_marks).
+func test_a_campaign_map_can_have_a_quest() -> void:
+	var m := CampaignMap.new()
+	m.id = &"steps"
+	m.biome = &"grounds"
+	var path := "user://test_campaign_steps.txt"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("\n".join(PackedStringArray([
+		"##############################",
+		"#S...........#...............#",
+		"#............#..L.....M......#",
+		"#...K........#...............#",
+		"#............+...............#",
+		"#.....Q......#...............#",
+		"#............#........E......#",
+		"#......n.....#...............#",
+		"#.................R..........#",
+		"#............#...............#",
+		"###########################HH#",
+		"#............................#",
+		"#...X.............D..........#",
+		"#............................#",
+		"##############################"])))
+	f.close()
+	m.rows_file = path
+	m.steps = [
+		{"id": "ask", "kind": "talk", "label": "Ask"},
+		{"id": "crate", "kind": "push", "label": "Push", "look": "k_barrel", "parts": ["Barrel"], "requires": ["ask"]},
+		{"id": "light", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["Mirror"]},
+		{"id": "rope", "kind": "find", "label": "Rope", "item": "Rope", "main": false},
+		{"id": "gate", "kind": "use", "label": "Open", "verb": "Open", "lock": true, "at": "vault", "requires": ["crate", "light"]},
+		{"id": "deed", "kind": "read", "label": "Read", "requires": ["gate"], "prop": {"kind": "deed", "title": "Deed", "text": "All of it."}},
+	]
+	m.step_marks = {"K": "crate", "Q": "crate@0", "L": "light@lamp", "M": "light", "E": "light@eye", "R": "rope", "H": "gate", "D": "deed"}
+	assert_eq(m.validate(), PackedStringArray())
+	var plan := m.to_plan()
+	assert_eq(plan.quest_cells["ask"], plan.npc_cell)
+	assert_eq(plan.locks.size(), 1)
+	assert_eq((plan.locks[0].runs[0] as Array).size(), 2, "touching marks are one doorway")
+	assert_eq(plan.locks[0].approach, Vector2i(27, 9), "you open it from this side")
+	_check_boards(plan, m.steps, "campaign")
+	m.step_marks = {"K": "crate", "Q": "crate@0", "L": "light@lamp", "E": "light", "M": "light@eye", "R": "rope", "H": "gate"}
+	var errors := " ".join(m.validate())
+	assert_true(errors.contains("unknown map char 'D'"), errors)
+	m.step_marks["D"] = "deeds"
+	errors = " ".join(m.validate())
+	assert_true(errors.contains("which no step uses") and errors.contains("nothing on the map is marked 'deed'"), errors)
+	m.step_marks["D"] = "deed"
+	errors = " ".join(m.validate())
+	assert_true(errors.contains("must line up"), errors)
+
+
+func test_campaign_steps_last_until_the_exit() -> void:
+	var c := CampaignState.create(5, GameContent.org(&"gravemark"))
+	c.map_quest(&"old_lab")["quest"] = ["ask"]
+	var back := CampaignState.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	assert_eq(back.map_quest(&"old_lab").quest, ["ask"], "done steps are in the save")
+	back.travel(CampaignState.HUB)
+	assert_eq(back.map_quest(&"old_lab").quest, ["ask"], "and outlast a trip to the hub")
+	back.clear_map(&"old_lab")
+	assert_true(back.map_quest(&"old_lab").is_empty(), "the exit clears them")

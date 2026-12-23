@@ -15,6 +15,6 @@ level_max = 5
 next_map = &"camp"
 unlocks = Array[StringName]([&"deep_wychwood"])
 intro = [{"speaker": "The System AI", "text": "Wychwood. Old oaks, a stream, ruins older than the paperwork and, somewhere in the middle, Doctor Vask. Mind the undergrowth; the undergrowth minds you."}, {"speaker": "The System AI", "text": "Those are not the estate's dogs. The brass tags read PROPERTY OF THE BOARD. Warden Ashby is in these woods, and he is looking for the same woman you are."}]
-npc = {"label": "Tamsin, charcoal-burner", "outfit": "intern", "giver": "tamsin", "lines": [{"speaker": "Tamsin", "look": "facilities", "text": "Smoke's the only thing that keeps the wasps off. Stand downwind and you'll live. Stand upwind and you'll smell like me."}]}
+npc = {"label": "Tamsin, charcoal-burner", "outfit": "charcoal", "giver": "tamsin", "lines": [{"speaker": "Tamsin", "look": "facilities", "text": "Smoke's the only thing that keeps the wasps off. Stand downwind and you'll live. Stand upwind and you'll smell like me."}]}
 journal = "The edge of Wychwood. The Board's hounds are here ahead of you, so Warden Ashby is too. Find the way north, to the old oaks."
 journal_done = "You got past the hounds. Ashby is camped in the heart of the wood, across Vask's trail, waiting for one of you."

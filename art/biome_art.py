@@ -1267,6 +1267,113 @@ def wychwood_tiles():
 
 
 # ==================================================================================================
+# Lowfield (the campaign's Act 2): farmland in late afternoon light, with holes in it
+# ==================================================================================================
+
+LO = hx({
+    "grass": "5c7a34", "grass_hi": "74943e", "grass_lo": "4a662c", "stubble": "a08a48", "stubble_hi": "c0a858",
+    "stubble_lo": "7c6a3a", "soil": "6a4a2e", "soil_hi": "80603e", "soil_lo": "4e3622", "stone": "a09a88", "stone_hi": "bcb6a4",
+    "stone_lo": "726c5e", "hedge": "3a6228", "hedge_hi": "527e34", "hedge_lo": "284a1e", "hedge_dk": "16301a",
+    "may": "efe6ee", "haw": "b03a30", "bark": "5a4430", "bark_hi": "725840", "bark_lo": "3c2c20", "pit": "0c0806",
+    "pit_soil": "2e2016", "pit_root": "5a4028", "wheat": "d0a848", "wheat_hi": "ecd078", "wheat_lo": "a07c34",
+    "wood": "8a6a44", "wood_hi": "a8865a", "wood_lo": "644a2e", "lime": "e6decc", "lime_lo": "c2b8a2", "thatch": "b8944a",
+    "thatch_lo": "8a6a32", "iron": "4a4c54", "iron_hi": "7a7e88", "red": "b8322a", "red_hi": "dc5a48", "water": "3a6a7a", "water_hi": "8ac0c8",
+})
+
+
+def lf_floor(variant):
+    def fn(x, y, u, v):
+        if variant == 2:
+            # A cart track: pale soil, two ruts.
+            n = h32(x, y // 2, 5) % 9
+            return LO["soil_hi"] if n < 2 else (LO["soil_lo"] if n == 8 else LO["soil"])
+        n = h32(x // 2, y, 3 + variant) % 12
+        c = LO["grass_lo"] if n < 3 else (LO["grass_hi"] if n > 9 else LO["grass"])
+        if variant == 1 and h32(x // 3, y // 2, 31) % 6 == 0:
+            c = LO["stubble_lo"] if h32(x, y, 8) % 2 else LO["stubble"]     # last year's straw in the grass
+        elif h32(x, y, 41) % 61 == 0:
+            c = LO["may"] if h32(x, y, 2) % 3 else hexc("e8c83a")           # daisies and buttercups
+        return c
+    return diamond(fn)
+
+
+def lf_pit():
+    """A sinkhole: raw soil with roots hanging out of it, then nothing."""
+    def fn(x, y, u, v):
+        n = h32(x // 2, y // 2, 13) % 31
+        return LO["pit_root"] if n == 0 else (LO["pit_soil"] if n < 3 else LO["pit"])
+    return diamond(fn)
+
+
+def lf_leaf(u, vy, salt=0):
+    n = h32(int(u) // 2 + salt, int(vy) // 2, 19) % 10
+    if h32(int(u) + salt, int(vy), 27) % 29 == 0:
+        return LO["may"] if vy < 9 else LO["haw"]                            # hawthorn: blossom up top, berries below
+    return (LO["hedge"], LO["hedge_hi"], LO["hedge_lo"], LO["hedge"], LO["hedge_dk"], LO["hedge"], LO["hedge_hi"],
+            LO["hedge_lo"], LO["hedge"], LO["hedge_hi"])[n]
+
+
+def lf_face(variant, height):
+    def face(u, vy, left):
+        c = lf_leaf(u, vy)
+        if height <= 10:
+            return c
+        if variant == "stone" and vy >= 7:
+            # A drystone wall with the hedge grown over it.
+            course = int(vy // 4)
+            su = u + (4 if course % 2 else 1)
+            if vy % 4 < 1 or su % 7 < 1:
+                return LO["stone_lo"]
+            return LO["stone_hi"] if h32(int(su // 7), course, 3) % 3 == 0 else LO["stone"]
+        if variant == "rails" and int(vy) in (WALL_H - 10, WALL_H - 9, WALL_H - 5, WALL_H - 4):
+            return LO["wood_hi"] if int(vy) in (WALL_H - 10, WALL_H - 5) else LO["wood_lo"]
+        if variant == "rails" and int(u) in (3, 4, 12, 13) and vy >= WALL_H - 13:
+            return LO["wood"]
+        if variant == "elm" and vy >= WALL_H - 10 and 5 <= int(u) <= 9:
+            return LO["bark_hi"] if int(u) == 5 else (LO["bark_lo"] if int(u) == 9 or h32(int(u), int(vy), 7) % 4 == 0 else LO["bark"])
+        return c
+    return face
+
+
+def lf_cap(x, y):
+    return lf_leaf(x, y * 2, 44)
+
+
+def lf_decal(side, variant):
+    d = Decal(side, 93 + variant * 7)
+    if variant == 0:
+        for i in range(9):                                                   # wheat seeded along the hedge bottom
+            x, y = d.edge(0.08 + i * 0.1, 1.0 + d.h(i) % 3)
+            d.px(x, y, LO["wheat"])
+            d.px(x, y - 1, LO["wheat_hi"])
+    else:
+        for t in (0.25, 0.4, 0.62, 0.75):                                    # poppies
+            x, y = d.edge(t, 1.5)
+            d.blob(x, y, 0.9, LO["red"], LO["red_hi"])
+    return d.img
+
+
+def lf_cracked_face(u, vy, left):
+    """A gap in the hedge stopped up with hurdles: somebody didn't want this field found."""
+    c = lf_face("plain", WALL_H)(u, vy, left)
+    if 2 <= u <= 13 and 5 <= vy < WALL_H:
+        return LO["wood_hi"] if (int(vy) + int(u) // 3 % 2) % 3 == 0 else (LO["wood_lo"] if int(u) % 4 == 0 else LO["wood"])
+    return c
+
+
+def lowfield_tiles():
+    face = lf_face("plain", WALL_H)
+    low_face = lf_face("plain", LOW_H)
+    return [lf_floor(0), lf_floor(1), lf_floor(2), lf_pit(), block(WALL_H, lf_cap, face), block(LOW_H, lf_cap, low_face),
+            block(WALL_H, lf_cap, lf_face("elm", WALL_H)), block(WALL_H, lf_cap, lf_face("stone", WALL_H)),
+            block(WALL_H, lf_cap, lf_face("rails", WALL_H))] \
+        + [wedge(WALL_H, k, lf_cap, face, LO["hedge_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, lf_cap, low_face, LO["hedge_hi"]) for k in WEDGES] \
+        + [lf_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(lf_cap, LO["hedge_dk"], 11), lf_cracked_face)]
+
+
+# ==================================================================================================
 # The Bureau (third show-runner): the Archive records vault and the Condemned Wing
 # ==================================================================================================
 
@@ -2010,7 +2117,7 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
-            "grounds": grounds_tiles, "wychwood": wychwood_tiles,
+            "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles,
             "archive": archive_tiles, "condemned_wing": condemned_tiles}
 
 

@@ -96,6 +96,12 @@ func _draw() -> void:
 			"inspector": _draw_inspector()
 			"scientist": _draw_scientist()
 			"warden": _draw_warden()
+			"farmer": _draw_farmer()
+			"drains": _draw_drains()
+			"miller": _draw_miller()
+			"keeper": _draw_keeper()
+			"executive": _draw_executive()
+			"duchess": _draw_duchess()
 			_: _draw_contestant()
 		draw_set_transform(Vector2.ZERO)
 	var edge := accent
@@ -433,3 +439,149 @@ func _draw_contestant() -> void:
 	draw_line(Vector2(29, 39), Vector2(24, 46), Color(0.2, 0.35, 0.8), 1.0)
 	draw_rect(Rect2(19, 46, 10, 8), Color(0.95, 0.95, 0.9))
 	draw_string(ThemeDB.fallback_font, Vector2(19, 53), "#?", HORIZONTAL_ALIGNMENT_CENTER, 10, 6, Color(0.1, 0.1, 0.1))
+
+
+func _head(skin: Color) -> void:
+	draw_rect(Rect2(20, 34, 8, 6), skin.darkened(0.12))
+	_poly([Vector2(15, 17), Vector2(33, 17), Vector2(33, 28), Vector2(29, 35), Vector2(19, 35), Vector2(15, 28)], skin)
+
+
+## Mabel Thresh, who farms Lowfield: a straw hat older than the Dungeon, a waxed jacket, a red neckerchief and
+## a face that has already heard your excuse.
+func _draw_farmer() -> void:
+	var skin := Color("d0906a")
+	var straw := Color("dcbc64")
+	_shoulders(Color("56623a"))
+	_poly([Vector2(19, 40), Vector2(29, 40), Vector2(27, 56), Vector2(21, 56)], Color("c8b48a"))
+	draw_line(Vector2(19, 40), Vector2(17, 56), Color("3a4426"), 1.0)
+	draw_line(Vector2(29, 40), Vector2(31, 56), Color("3a4426"), 1.0)
+	_head(skin)
+	_poly([Vector2(16, 37), Vector2(32, 37), Vector2(25, 45), Vector2(23, 45)], Color("a83a2c"))
+	_poly([Vector2(13, 31), Vector2(13, 19), Vector2(17, 17), Vector2(17, 28)], Color("c8c4b8"))
+	_poly([Vector2(35, 31), Vector2(35, 19), Vector2(31, 17), Vector2(31, 28)], Color("b4b0a4"))
+	_poly([Vector2(5, 19), Vector2(12, 14), Vector2(36, 14), Vector2(43, 19), Vector2(24, 21)], straw.darkened(0.18))
+	_poly([Vector2(14, 15), Vector2(17, 6), Vector2(31, 6), Vector2(34, 15)], straw)
+	draw_rect(Rect2(14, 13, 20, 2), Color("7a3a2a"))
+	for i in 5:
+		draw_line(Vector2(17 + i * 3.4, 7), Vector2(16 + i * 3.8, 12), straw.darkened(0.14), 1.0)
+	# A straw, and one eyebrow up.
+	draw_line(Vector2(26, 31), Vector2(35, 28), Color("e8d08a"), 1.0)
+	draw_line(Vector2(17, 23), Vector2(21, 23), Color("6a5a4a"), 1.0)
+	draw_line(Vector2(26, 21), Vector2(31, 22), Color("6a5a4a"), 1.0)
+	draw_rect(Rect2(18, 25, 3, 1), Color("1d1626"))
+	draw_rect(Rect2(27, 24, 3, 2), Color("1d1626"))
+	draw_line(Vector2(20, 32), Vector2(27, 31), Color("7a3e30"), 1.0)
+
+
+## Nell Cray, county drains: a yellow hard hat with a lamp on it, orange waterproofs, a dipstick over one shoulder.
+func _draw_drains() -> void:
+	var skin := Color("8a5a3e")
+	var hat := Color("e8d24a")
+	draw_line(Vector2(40, 56), Vector2(43, 4), Color("d8d8d0"), 2.0)
+	for i in 8:
+		draw_rect(Rect2(41, 8 + i * 6, 3, 1), Color("b83a2a"))
+	_shoulders(Color("d86a24"))
+	draw_rect(Rect2(6, 49, 36, 3), Color("e4e6d8"))
+	_poly([Vector2(17, 40), Vector2(31, 40), Vector2(24, 48)], Color("3e5262"))
+	_head(skin)
+	_poly([Vector2(13, 32), Vector2(13, 18), Vector2(16, 18), Vector2(17, 30)], Color("1e1a1c"))
+	_poly([Vector2(35, 32), Vector2(35, 18), Vector2(32, 18), Vector2(31, 30)], Color("1e1a1c"))
+	_poly([Vector2(12, 18), Vector2(14, 9), Vector2(20, 5), Vector2(28, 5), Vector2(34, 9), Vector2(36, 18)], hat)
+	draw_rect(Rect2(10, 17, 28, 2), hat.darkened(0.2))
+	draw_rect(Rect2(22, 5, 4, 12), hat.lightened(0.2))
+	draw_circle(Vector2(24, 12), 3.5, Color("3a3a40"))
+	draw_circle(Vector2(24, 12), 2.5, Color("fff6c8"))
+	draw_rect(Rect2(18, 23, 3, 2), Color("1a1214"))
+	draw_rect(Rect2(27, 23, 3, 2), Color("1a1214"))
+	draw_line(Vector2(20, 31), Vector2(28, 30), Color("5a2e22"), 1.0)
+
+
+## Pell, the miller: flour to the eyebrows, a soft white cap and a moustache you could bake.
+func _draw_miller() -> void:
+	var skin := Color("e4c0a4")
+	_shoulders(Color("cfc6b0"))
+	_poly([Vector2(14, 41), Vector2(34, 41), Vector2(36, 56), Vector2(12, 56)], Color("ece6d6"))
+	draw_line(Vector2(15, 41), Vector2(18, 37), Color("b0a68e"), 1.0)
+	draw_line(Vector2(33, 41), Vector2(30, 37), Color("b0a68e"), 1.0)
+	_head(skin)
+	_poly([Vector2(12, 18), Vector2(10, 11), Vector2(16, 5), Vector2(30, 4), Vector2(38, 10), Vector2(36, 18)], Color("f2eee2"))
+	draw_rect(Rect2(13, 16, 22, 3), Color("d6cfbc"))
+	draw_rect(Rect2(17, 21, 5, 1), Color("f6f2e8"))
+	draw_rect(Rect2(26, 21, 5, 1), Color("f6f2e8"))
+	draw_rect(Rect2(18, 23, 3, 2), Color("2a2430"))
+	draw_rect(Rect2(27, 23, 3, 2), Color("2a2430"))
+	_poly([Vector2(14, 31), Vector2(20, 27), Vector2(24, 28), Vector2(28, 27), Vector2(34, 31), Vector2(28, 31), Vector2(24, 30), Vector2(20, 31)], Color("e6e0d0"))
+	for at: Vector2 in [Vector2(16, 27), Vector2(31, 26), Vector2(28, 33), Vector2(12, 47), Vector2(34, 50)]:
+		draw_rect(Rect2(at, Vector2(1, 1)), Color.WHITE)
+
+
+## Head Keeper Penstock, dressed as the boss sprite: blue serge, brass buttons, a peaked cap and mutton chops.
+func _draw_keeper() -> void:
+	var skin := Color("d49a80")
+	var serge := Color("2e4258")
+	var brass := Color("d8b040")
+	_shoulders(serge)
+	draw_line(Vector2(24, 40), Vector2(24, 56), serge.darkened(0.4), 1.0)
+	for y: float in [43.0, 48.0, 53.0]:
+		draw_rect(Rect2(20, y, 2, 2), brass)
+		draw_rect(Rect2(27, y, 2, 2), brass)
+	_poly([Vector2(17, 39), Vector2(31, 39), Vector2(29, 43), Vector2(19, 43)], serge.darkened(0.25))
+	_head(skin)
+	_poly([Vector2(13, 18), Vector2(18, 20), Vector2(19, 32), Vector2(15, 35), Vector2(12, 28)], Color("b8a890"))
+	_poly([Vector2(35, 18), Vector2(30, 20), Vector2(29, 32), Vector2(33, 35), Vector2(36, 28)], Color("a4947c"))
+	_poly([Vector2(12, 15), Vector2(11, 8), Vector2(18, 5), Vector2(32, 5), Vector2(38, 9), Vector2(36, 15)], serge.lightened(0.08))
+	draw_rect(Rect2(12, 14, 24, 3), Color("1c2632"))
+	_poly([Vector2(14, 17), Vector2(34, 17), Vector2(32, 20), Vector2(16, 20)], Color("14181e"))
+	draw_rect(Rect2(22, 9, 4, 4), brass)
+	draw_line(Vector2(18, 22), Vector2(22, 23), Color("7a6a54"), 1.0)
+	draw_line(Vector2(26, 23), Vector2(30, 22), Color("7a6a54"), 1.0)
+	draw_rect(Rect2(19, 24, 3, 2), Color("1d1626"))
+	draw_rect(Rect2(26, 24, 3, 2), Color("1d1626"))
+	draw_line(Vector2(21, 32), Vector2(27, 32), Color("6a3428"), 1.0)
+
+
+## Chair Calloway of the Board, who owns the Dungeon's charter: silver hair cut like a decision, a charcoal suit,
+## a chain of office and nothing at all behind the smile.
+func _draw_executive() -> void:
+	var skin := Color("e0bca6")
+	_shoulders(Color("2c2c34"))
+	_poly([Vector2(20, 39), Vector2(28, 39), Vector2(24, 50)], Color("eceae4"))
+	_poly([Vector2(17, 39), Vector2(20, 39), Vector2(24, 50), Vector2(21, 54)], Color("1e1e26"))
+	_poly([Vector2(31, 39), Vector2(28, 39), Vector2(24, 50), Vector2(27, 54)], Color("1e1e26"))
+	draw_polyline(PackedVector2Array([Vector2(11, 43), Vector2(16, 51), Vector2(24, 54), Vector2(32, 51), Vector2(37, 43)]), Color("d8b040"), 2.0)
+	draw_circle(Vector2(24, 54), 3.0, Color("e8c860"))
+	draw_circle(Vector2(24, 54), 1.5, Color("7a1e2a"))
+	_head(skin)
+	var hair := Color("d2d4da")
+	_poly([Vector2(13, 27), Vector2(13, 14), Vector2(20, 7), Vector2(31, 7), Vector2(36, 13), Vector2(35, 27), Vector2(33, 19), Vector2(22, 14), Vector2(16, 20)], hair)
+	draw_line(Vector2(20, 9), Vector2(33, 13), hair.darkened(0.2), 1.0)
+	draw_line(Vector2(17, 21), Vector2(21, 22), Color("8a8c94"), 1.0)
+	draw_line(Vector2(27, 22), Vector2(31, 21), Color("8a8c94"), 1.0)
+	draw_rect(Rect2(18, 24, 3, 1), Color("3a5a7a"))
+	draw_rect(Rect2(27, 24, 3, 1), Color("3a5a7a"))
+	draw_polyline(PackedVector2Array([Vector2(19, 30), Vector2(22, 32), Vector2(27, 32), Vector2(30, 29)]), Color("8a4038"), 1.0)
+	draw_rect(Rect2(22, 31, 5, 1), Color.WHITE)
+
+
+## Duchess, a cow. She was in Barn 7 when it went.
+func _draw_duchess() -> void:
+	var hide := Color("f0eadc")
+	var patch := Color("5a3626")
+	_poly([Vector2(6, 56), Vector2(10, 42), Vector2(38, 42), Vector2(42, 56)], hide)
+	_poly([Vector2(28, 42), Vector2(38, 42), Vector2(42, 56), Vector2(32, 56)], patch)
+	_poly([Vector2(4, 18), Vector2(13, 15), Vector2(14, 22), Vector2(7, 24)], patch)
+	_poly([Vector2(44, 18), Vector2(35, 15), Vector2(34, 22), Vector2(41, 24)], hide.darkened(0.1))
+	_poly([Vector2(14, 13), Vector2(11, 5), Vector2(17, 11)], Color("cbbf9e"))
+	_poly([Vector2(34, 13), Vector2(37, 5), Vector2(31, 11)], Color("cbbf9e"))
+	_poly([Vector2(13, 12), Vector2(35, 12), Vector2(33, 30), Vector2(31, 40), Vector2(17, 40), Vector2(15, 30)], hide)
+	_poly([Vector2(13, 12), Vector2(22, 12), Vector2(20, 26), Vector2(15, 28)], patch)
+	_poly([Vector2(16, 32), Vector2(32, 32), Vector2(32, 39), Vector2(28, 43), Vector2(20, 43), Vector2(16, 39)], Color("e0a49a"))
+	draw_rect(Rect2(19, 35, 2, 3), Color("7a4038"))
+	draw_rect(Rect2(27, 35, 2, 3), Color("7a4038"))
+	draw_rect(Rect2(17, 21, 3, 3), Color("1d1626"))
+	draw_rect(Rect2(28, 21, 3, 3), Color("1d1626"))
+	draw_rect(Rect2(17, 21, 1, 1), Color.WHITE)
+	draw_rect(Rect2(28, 21, 1, 1), Color.WHITE)
+	draw_rect(Rect2(18, 45, 12, 2), Color("7a2a24"))
+	draw_circle(Vector2(24, 50), 4.0, Color("d8b040"))
+	draw_rect(Rect2(23, 51, 2, 3), Color("6a5018"))

@@ -41,6 +41,10 @@ var npc_cell: Vector2i = Vector2i(-1, -1)
 var quest_cells := {}
 var locks: Array[Dictionary] = []
 var quest_trails := {}
+## Push puzzles: the cells their crates may stand on (step id -> {cell: true}, CratePuzzle.area).
+var quest_areas := {}
+## Quest cells the generator found no room for: the floor couldn't be finished, so it isn't valid.
+var quest_missing: Array[String] = []
 ## Moving hazards guarding puzzle steps: {id (the step), a, b (the cells it sweeps between), look
 ## (QuestLog.HAZARD_LOOKS), phase (0..1, where in its swing it starts)}. A puzzle's parts after the first are
 ## quest_cells "<id>#1", "<id>#2"...
@@ -241,6 +245,8 @@ func validate() -> PackedStringArray:
 		errors.append("story prop at %s unreachable or on top of something" % story_cell)
 	if npc_cell.x >= 0 and (not reach.has(npc_cell) or occupied.has(npc_cell) or npc_cell == story_cell):
 		errors.append("story character at %s unreachable or on top of something" % npc_cell)
+	for key in quest_missing:
+		errors.append("no room for quest step %s" % key)
 	for id: String in quest_cells:
 		var qc: Vector2i = quest_cells[id]
 		var is_lock := false

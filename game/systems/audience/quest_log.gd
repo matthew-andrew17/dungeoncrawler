@@ -15,14 +15,21 @@ extends RefCounted
 ## room, worked with Interact in the right order; the order is hinted by `clue`; a wrong one resets them all)
 ## and `timed` (2-4 `parts` (plates) to step on within `time` seconds). Either can take `hazards` (0-2 moving
 ## hazards that sweep the room between the parts, drawn as `hazard_look`). QuestPuzzle is the pure state.
+## `push` (1-3 `parts`, the things you shove, each onto its own plate; `look` is any SpriteMeta.PROPS sprite;
+## CratePuzzle) and `beam` (1-3 `parts`, mirrors you turn until the lamp's light reaches the target; `look` is
+## one of BEAM_LOOKS; BeamPuzzle) take the same `clue` and `hazards`.
+## On a campaign map (CampaignMap.steps) a `read` step carries its own document as `prop` {kind, title, text},
+## and a `talk` step may name `who` it wants (an npc's label).
 
-const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed"]
-const PUZZLE_KINDS: Array[String] = ["sequence", "timed"]
+const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed", "push", "beam"]
+const PUZZLE_KINDS: Array[String] = ["sequence", "timed", "push", "beam"]
+## How a beam puzzle is dressed: a lantern, brass mirrors and a sun seal; or a projector and a photocell.
+const BEAM_LOOKS: Array[String] = ["mirror", "projector"]
 ## How a moving hazard looks (MovingHazard): a swinging blade, a runaway filing cart, a floor polisher,
 ## a cleaver on a chain, a mower, a forklift, a rolling sludge barrel, a wrecking ball, a swinging censer,
 ## a log on ropes. Sets use them outside quests too (BiomeDefinition.hazard_look).
 const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower", "forklift", "barrel",
-	"wrecking", "censer", "log"]
+	"wrecking", "censer", "log", "bale"]
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 ## How quest objects are drawn (QuestItem for find, QuestTarget for use).
 const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift",
@@ -62,6 +69,36 @@ func step(id: String) -> Dictionary:
 
 func is_done(id: String) -> bool:
 	return done.has(id)
+
+
+## Every key a step uses in FloorPlan.quest_cells: its own id, a puzzle's further parts ("<id>#1"...), a push
+## puzzle's plates ("<id>@0"...) and a beam puzzle's lamp and target ("<id>@lamp", "<id>@eye").
+static func cell_keys(s: Dictionary) -> Array[String]:
+	var id := str(s.get("id", ""))
+	var kind := str(s.get("kind", ""))
+	var out: Array[String] = [id]
+	if PUZZLE_KINDS.has(kind):
+		var count := (s.get("parts", []) as Array).size()
+		for i in range(1, count):
+			out.append("%s#%d" % [id, i])
+		if kind == "push":
+			for i in count:
+				out.append("%s@%d" % [id, i])
+		elif kind == "beam":
+			out.append("%s@lamp" % id)
+			out.append("%s@eye" % id)
+	return out
+
+
+## Where a puzzle's parts stand, in order ([] if any is missing).
+static func part_cells(s: Dictionary, quest_cells: Dictionary) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i in (s.get("parts", []) as Array).size():
+		var key := str(s.id) if i == 0 else "%s#%d" % [s.id, i]
+		if not quest_cells.has(key):
+			return [] as Array[Vector2i]
+		out.append(quest_cells[key])
+	return out
 
 
 static func is_main(s: Dictionary) -> bool:
@@ -127,8 +164,9 @@ func done_ids() -> Array[String]:
 
 
 ## Problems with a chapter's steps; `has_npc` / `has_prop`: whether the chapter has someone to talk to
-## and a document to read. Speakers and line lengths are checked by StoryBook.
-static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String) -> PackedStringArray:
+## and a document to read. Speakers and line lengths are checked by StoryBook. `own_props`: read steps bring their
+## own documents (a campaign map), so there can be several.
+static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, own_props: bool = false) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if not (raw is Array):
 		errors.append("%s: steps must be a list" % at)
@@ -166,8 +204,12 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String) ->
 		if place.begins_with("near:") and not seen.has(place.substr(5)):
 			errors.append("%s: %s isn't an earlier step" % [where, place])
 		var look := str(s.get("look", ""))
-		if look != "" and not LOOKS.has(look):
-			errors.append("%s: look must be one of %s" % [where, LOOKS])
+		var looks := BEAM_LOOKS if kind == "beam" else LOOKS
+		if kind == "push":
+			if not SpriteMeta.PROPS.has(StringName(look)):
+				errors.append("%s: a push step's look is a SpriteMeta.PROPS sprite" % where)
+		elif look != "" and not looks.has(look):
+			errors.append("%s: look must be one of %s" % [where, looks])
 		match kind:
 			"find":
 				if str(s.get("item", "")) == "":
@@ -182,12 +224,17 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String) ->
 					errors.append("%s: a talk step needs the chapter's npc" % where)
 			"read":
 				reads += 1
-				if not has_prop:
+				var own: Variant = s.get("prop", null)
+				if own_props and (not (own is Dictionary) or str(own.get("title", "")) == "" or str(own.get("text", "")) == ""):
+					errors.append("%s: a read step needs its prop (kind, title, text)" % where)
+				if not own_props and not has_prop:
 					errors.append("%s: a read step needs the chapter's prop" % where)
-			"sequence", "timed":
+			"sequence", "timed", "push", "beam":
 				var parts: Variant = s.get("parts", [])
-				if not (parts is Array) or (parts as Array).size() < 2 or (parts as Array).size() > 4:
-					errors.append("%s: a puzzle has 2-4 parts" % where)
+				var fewest := 1 if kind in ["push", "beam"] else 2
+				var most := 3 if kind in ["push", "beam"] else 4
+				if not (parts is Array) or (parts as Array).size() < fewest or (parts as Array).size() > most:
+					errors.append("%s: a %s puzzle has %d-%d parts" % [where, kind, fewest, most])
 				if kind == "sequence" and str(s.get("clue", "")) == "":
 					errors.append("%s: a sequence needs a clue (the order, hinted)" % where)
 				if kind == "timed" and (float(s.get("time", 0)) < 4.0 or float(s.get("time", 0)) > 30.0):
@@ -199,7 +246,7 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String) ->
 				if place == "vault" or place.begins_with("near:"):
 					errors.append("%s: a puzzle needs a room of its own (combat, far, start or prefab:)" % where)
 		seen[id] = is_main(s)
-	if reads > 1:
+	if reads > 1 and not own_props:
 		errors.append("%s: one read step per chapter (it's the chapter's prop)" % at)
 	if not list.is_empty() and mains == 0:
 		errors.append("%s: at least one main step (they open the exit)" % at)

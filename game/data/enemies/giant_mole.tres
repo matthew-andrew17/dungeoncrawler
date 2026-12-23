@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"giant_mole"
+display_name = "Giant Mole"
+description = "A mole the size of a wheelbarrow, which is what it was digging under when it met the Dungeon. Has started including people in its earthworks. Watch the ground. It is not watching you; it can't."
+sprite = &"giant_mole"
+color = Color(0.3, 0.25, 0.27, 1)
+body_radius = 6.0
+max_health = 36.0
+move_speed = 72.0
+armor = 1.0
+damage = 11.0
+opener_telegraph = 0.3
+buried = true
+knockback = 120.0
+aggro_radius = 66.0
+attack_range = 58.0
+telegraph_time = 0.5
+attack_time = 0.34
+recover_time = 0.6
+attack_cooldown = 0.6
+xp_value = 4
+budget_cost = 1
+behavior = &"grunt"
+family = &"fields"
+creature_type = &"flesh"
+attack_style = &"pounce"
+strike = &"claw"
+gold_min = 1
+gold_max = 2
+health_orb_chance = 0.12
