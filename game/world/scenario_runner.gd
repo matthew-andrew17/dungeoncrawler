@@ -882,13 +882,35 @@ func _ghouls(pc: PlayerCharacter) -> void:
 	_expect(raised[0] > Generator.MAX_GHOULS, "a fired ghoul is pruned and replaced (raised %d)" % raised[0])
 
 
+## The nearest spot with room all round it: no furniture, wall or pit for a knockback or a wide body to meet.
+func _open_ground(map: ArenaMap, from: Vector2) -> Vector2:
+	var best := from
+	var best_d := INF
+	for y in map.layout.height:
+		for x in map.layout.width:
+			var at := map.cell_to_world(Vector2i(x, y))
+			if not map.layout.is_walkable(Vector2i(x, y)) or at.distance_to(from) >= best_d:
+				continue
+			var clear := true
+			for i in 12:
+				clear = clear and map.has_line_of_sight(at, at + Vector2.from_angle(TAU * i / 12.0) * 44.0, 10.0,
+					Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.DOORS)
+			if clear:
+				best = at
+				best_d = at.distance_to(from)
+	return best
+
+
 ## Fourth M4 playtest: every mob's attack style and every boss move runs live (telegraph, attack,
 ## recover) and the styles that aim down a lane or at an area tell the bots where. Mob attack review
 ## 2026-12-22: standing still through any of them gets you hit, alt styles included.
 func _attack_styles(pc: PlayerCharacter) -> void:
 	var world := game.get("world") as Node2D
 	var map := game.get("map") as ArenaMap
+	var home := _open_ground(map, pc.global_position)
 	for file in DirAccess.get_files_at("res://data/enemies"):
+		# Every one starts from the same spot, not wherever the last one's knockback left you.
+		pc.global_position = home
 		var def := load("res://data/enemies/" + file) as EnemyDefinition
 		# Ghouls (the rehired) only exist as somebody's hires; their lunge is the grunt's.
 		if def == null or not def.behavior in [&"grunt", &"spitter", &"boss"] or def.family == &"rehired":
@@ -924,6 +946,8 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 				boss.call("_set_ai", EnemyBase.AI.TELEGRAPH)
 			var grunt := enemy as Grunt
 			if grunt:
+				pc.global_position = home
+				grunt.global_position = spot
 				grunt.set("_attacks", def.alt_every - 1 if move != null else 0)
 				if move != null:
 					grunt.get("attack_hitbox").deactivate()

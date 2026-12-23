@@ -480,7 +480,7 @@
 				{
 					"title": "Episode 4: The Family Crypt",
 					"set": "ossuary_set",
-					"objective": "Find Edmund in the family crypt, then search his mother's empty tomb for her orders before she finds you.",
+					"objective": "Find Edmund in the family crypt, turn the mirrors to open his mother's empty tomb, and find her orders before she finds you.",
 					"intro": "The ossuary. Edmund has come down here to hide from his mother beside her own tomb. Find him, then find the orders she left for the day he came home.",
 					"dialogue": [
 						{
@@ -502,7 +502,7 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "That's hers. The one marked 'NOT YET'. I've dusted it every week for twenty years and never once looked inside.",
+								"text": "That's hers. 'NOT YET'. It only opens when the lamp's on it; she wanted to be seen in the best light. I've polished those mirrors for twenty years.",
 								"look": "intern"
 							},
 							{
@@ -565,18 +565,27 @@
 						},
 						{
 							"id": "tomb",
-							"kind": "use",
-							"label": "Search Lady Hollowmere's empty tomb",
-							"look": "tomb",
+							"kind": "beam",
+							"label": "Light the lock on Lady Hollowmere's tomb",
+							"look": "mirror",
+							"parts": [
+								"Dressing Mirror",
+								"Mourning Mirror"
+							],
+							"target": "Her Tomb",
 							"at": "far",
 							"requires": [
 								"edmund"
 							],
-							"verb": "Search the tomb",
+							"clue": "Carved beside the lamp: 'I shall be seen in the best light, or not at all. Turn the mirrors.'",
 							"dialogue": [
 								{
+									"speaker": "Lady Hollowmere",
+									"text": "Who is in my light? Nobody has turned those mirrors since I chose them. The left one was always unkind."
+								},
+								{
 									"speaker": "The System AI",
-									"text": "Tomb occupancy: zero. Label: 'NOT YET'. Handwriting: furious."
+									"text": "Tomb open. Occupancy: zero. Label: 'NOT YET'. Handwriting: furious."
 								}
 							]
 						},
@@ -1360,7 +1369,7 @@
 				{
 					"title": "Episode 5: The Back Stairs",
 					"set": "hollowmere_manor",
-					"objective": "Follow the wet trail down the back stairs and find out who has been cataloguing the relatives.",
+					"objective": "Follow the wet trail down the back stairs, bring noon to the Curator's cabinet, and find out who he has been cataloguing.",
 					"intro": "The back stairs: the servants' way down, steep, unlit, and lined with little brass labels. The wet trail goes down them. So, it seems, did four relatives.",
 					"dialogue": [
 						{
@@ -1387,7 +1396,7 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "He's not wicked. He's a filing system with legs. Anything on the stairs gets a label and goes in the cabinet.",
+								"text": "He's not wicked. He's a filing system with legs. His cabinet opens at noon, when the light falls on it. There's no noon down here, so he keeps a lamp.",
 								"look": "intern"
 							},
 							{
@@ -1399,7 +1408,7 @@
 							"key": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "The cabinet key! The Curator hangs it on the newel post so he never loses it. He's never lost it. Until now.",
+									"text": "Noon, at last! He'll be furious. He's been waiting for that since the clock stopped, and he wanted to do it himself.",
 									"look": "intern"
 								}
 							]
@@ -1408,19 +1417,24 @@
 					"steps": [
 						{
 							"id": "key",
-							"kind": "find",
-							"label": "Find the specimen cabinet key",
-							"item": "Cabinet Key",
-							"look": "key",
+							"kind": "beam",
+							"label": "Bring noon to the Curator's sundial",
+							"look": "mirror",
+							"parts": [
+								"Item 212: Mirror",
+								"Item 213: Mirror, sulking"
+							],
+							"target": "Sundial (Indoor)",
 							"at": "far",
+							"clue": "A little brass label: 'Noon. Twelve sharp. Turn mirrors until it arrives. Do not hurry it.'",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "A small brass key, labelled 'KEY'. He labels everything. Even this."
+									"text": "Noon, on the back stairs, at heaven knows what hour of the night. Somewhere below, a cabinet unlocks itself."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The label is labelled. The recursion is beautiful. Do not tell him I said so."
+									"text": "It is now officially noon. I have amended the clocks. Everyone in the building is late for lunch."
 								}
 							]
 						},
@@ -1434,7 +1448,7 @@
 							"requires": [
 								"key"
 							],
-							"verb": "Unlock the specimen cabinet"
+							"verb": "Open the specimen cabinet"
 						},
 						{
 							"id": "catalogue",
@@ -1700,7 +1714,7 @@
 				{
 					"title": "Episode 7: The Cold Store",
 					"set": "kitchens",
-					"objective": "Get into the cold store, find the cook's ledger, and bring the frozen relatives round before dawn.",
+					"objective": "Put the cook's barrels back on the cold store's counterweight, find her ledger, and bring the frozen relatives round before dawn.",
 					"intro": "The cold store, off the old kitchens: ice to the rafters, hams on hooks, and three relatives standing very still beside the butter. The gravy put them here to keep.",
 					"dialogue": [
 						{
@@ -1727,7 +1741,7 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "The ice-house door froze shut in 1806 and nobody tried again. Cook kept the key in the flour bin. Everyone knew. Nobody checked.",
+								"text": "Cook hung the ice-house door on a counterweight. Put her two barrels back on their plates and it lifts. Percival moved them. For the leg room.",
 								"look": "intern"
 							},
 							{
@@ -1739,7 +1753,7 @@
 							"key": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Floury. That's the one. The door's at the back, behind the hams. Don't look the hams in the eye.",
+									"text": "Hear that clunk? That's the bolt. The door's at the back, behind the hams. Don't look the hams in the eye.",
 									"look": "intern"
 								}
 							],
@@ -1755,33 +1769,37 @@
 					"steps": [
 						{
 							"id": "key",
-							"kind": "find",
-							"label": "Find the ice-house key in the flour bins",
-							"item": "Ice-House Key",
-							"look": "key",
+							"kind": "push",
+							"label": "Push Cook's barrels onto the counterweight",
+							"look": "k_barrel",
+							"parts": [
+								"Barrel: Flour",
+								"Barrel: Not Flour"
+							],
 							"at": "far",
+							"clue": "Chalked on the wall in Cook's hand: 'BOTH barrels, EACH on its own plate. If you can lift one, put it down, you are a ghost.'",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The key, in a bin of flour, exactly where everyone knew it was. Nobody ever looked."
+									"text": "Two barrels, two plates, and a clunk behind the hams. The bolt has not moved since 1806."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Two hundred years of flour. The key has been breaded."
+									"text": "The door has been opened with groceries. My locks department has asked for the rest of the day off."
 								}
 							]
 						},
 						{
 							"id": "door",
 							"kind": "use",
-							"label": "Unlock the cold store",
+							"label": "Open the cold store",
 							"lock": true,
 							"look": "lock",
 							"at": "vault",
 							"requires": [
 								"key"
 							],
-							"verb": "Unlock the cold store"
+							"verb": "Haul the cold store open"
 						},
 						{
 							"id": "ledger",
