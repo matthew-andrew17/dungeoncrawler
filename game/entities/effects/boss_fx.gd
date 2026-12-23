@@ -240,7 +240,8 @@ func _draw() -> void:
 					for i in int(out / 9.0):
 						var p := dir * (i * 9.0 + 5.0) + up
 						PixelBrush.line(self, p + side * 0.8, p - side * 0.8, PAPER if i % 2 == 0 else Color(0.85, 0.78, 0.55), 3)
-					draw_colored_polygon(PackedVector2Array([tip + side, tip - side, tip - side + up * 1.3, tip + side + up * 1.3]), Color(0.68, 0.61, 0.42))
+					if absf(side.x) > 1.0:  # Pulled straight across, the front is edge on.
+						draw_colored_polygon(PackedVector2Array([tip + side, tip - side, tip - side + up * 1.3, tip + side + up * 1.3]), Color(0.68, 0.61, 0.42))
 					PixelBrush.line(self, tip + side + up * 1.3, tip - side + up * 1.3, Color(0.9, 0.84, 0.62), 1)
 					PixelBrush.disc(self, tip + up * 0.6, 3.0, 2.0, BRASS)
 			&"approved":
