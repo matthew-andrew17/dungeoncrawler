@@ -12,7 +12,8 @@ extends Resource
 const TAGS: Array[StringName] = [&"kill_physical", &"kill_blunt", &"kill_fire", &"kill_blast", &"kill_arcane", &"kill_magic", &"kill_acid",
 	&"crit_kill", &"ambush", &"trap_kill", &"leader_kill", &"flee_kill", &"ghoul_kill", &"low_hp_kill",
 	&"potion", &"green_room", &"finisher", &"bailout", &"secret", &"boss_kill", &"item_bought", &"sneak_kill", &"guild_training",
-	&"assist", &"tag_team", &"rescue"]
+	&"assist", &"tag_team", &"rescue",
+	&"close_dodge", &"weak_kill", &"ally_kill", &"multi_kill", &"smash", &"story"]
 
 ## Longest name + suits that fits a row of the Sponsors tab.
 const SUITS_MAX := 46
@@ -23,7 +24,9 @@ const TAG_LABELS := {&"kill_physical": "weapon kills", &"kill_blunt": "blunt kil
 	&"flee_kill": "killing runners", &"ghoul_kill": "ghouls", &"low_hp_kill": "kills at low health", &"potion": "potions",
 	&"green_room": "Green Room visits", &"finisher": "finishers", &"bailout": "bailouts", &"secret": "secrets",
 	&"boss_kill": "bosses", &"item_bought": "buying things", &"sneak_kill": "kills while sneaking",
-	&"guild_training": "Guild Hall training", &"assist": "assists", &"tag_team": "tag-team kills", &"rescue": "rescues"}
+	&"guild_training": "Guild Hall training", &"assist": "assists", &"tag_team": "tag-team kills", &"rescue": "rescues",
+	&"close_dodge": "close dodges", &"weak_kill": "weakness kills", &"ally_kill": "kills by pets and summons",
+	&"multi_kill": "multi-kills", &"smash": "smashed props", &"story": "quest steps and papers"}
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -49,7 +52,7 @@ const TAG_LABELS := {&"kill_physical": "weapon kills", &"kill_blunt": "blunt kil
 @export_group("Finisher contract")
 ## Finisher styles a sponsor can own (drawn and timed by the Finisher effect).
 const FINISHER_KINDS: Array[StringName] = [&"flambe", &"viral", &"slam", &"arrow_rain", &"fireworks", &"confetti",
-	&"stamp", &"bath"]
+	&"stamp", &"bath", &"waltz", &"coil", &"stampede", &"wrecker", &"encore", &"book"]
 ## Their finisher (FINISHER_KINDS) and the name the show gives it.
 @export var finisher_kind: StringName = &"confetti"
 @export var finisher_name: String = ""

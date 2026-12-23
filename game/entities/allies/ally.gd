@@ -132,6 +132,7 @@ func _bite() -> void:
 	_bite_left = BITE_ACTIVE
 	var spec := DamageSpec.new(bite_damage * (HitEffects.MARK_DAMAGE if _target and _target.is_marked() else 1.0), 40.0)
 	spec.source = owner_player()
+	spec.by_ally = true
 	spec.hitstop = 0.02
 	_hitbox.activate(spec)
 

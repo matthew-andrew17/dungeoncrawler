@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"miss_margin"
+display_name = "Miss Margin"
+title = "Publisher of Penny Dreadfuls"
+suits = "quests, papers, secrets"
+description = "Publishes a cheap, thick book every week and has never let anyone else write the ending. Pays for plot: finish the quest, read the letter, look behind the wall. Hates fire near paper, and killing a character who was just leaving."
+color = Color(0.93, 0.86, 0.68, 1)
+likes = {
+&"boss_kill": 7,
+&"finisher": 4,
+&"leader_kill": 3,
+&"secret": 4,
+&"story": 5
+}
+dislikes = {
+&"flee_kill": 2,
+&"kill_fire": 2
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("max_health +10", "crit_chance +0.03", "charisma +2")
+tier_power_text = PackedStringArray("Thicker Boards: +10 max health.", "Sharp Dialogue: +3% crit chance.", "Famous Author: +2 Charisma.")
+like_lines = PackedStringArray("Miss Margin: \"A clue! Chapter breaks have been built on less.\"", "Miss Margin: \"Oh, I did not see that coming. I wrote it, and I didn't.\"", "Miss Margin: \"Good. The villain needed to be shorter.\"", "Miss Margin: \"Keep going. I'm paid by the word.\"")
+dislike_lines = PackedStringArray("Miss Margin: \"He was LEAVING. I had a sequel for him.\"", "Miss Margin: \"Fire? In front of the manuscript?\"", "Miss Margin: \"Cut that. Cut all of that.\"")
+signed_line = "Miss Margin: \"You're the hero. It's a horror, so don't read ahead.\""
+finisher_kind = &"book"
+finisher_name = "The End"
+finisher_tier = 0
+finisher_billing = "MISS MARGIN HAS WRITTEN"
+finisher_damage_type = &"magic"
+finisher_stun = 1.2
+finisher_text = "Full hype plays The End: a book the size of a barn door opens behind you, and the words come off the page at whoever is nearest. Then it shuts. Magic damage, which nothing resists. Enemies in reach are slowed for a second. Each sponsorship tier adds letters; tier 2 adds an epilogue."
+finisher_line = "Miss Margin: \"At full hype we skip to the last page.\""

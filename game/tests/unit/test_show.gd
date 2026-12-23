@@ -99,7 +99,7 @@ func test_loot_boxes_upgrade_with_hype_and_roll_their_table() -> void:
 
 func test_shipped_patrons_are_valid_and_tier_up() -> void:
 	var patrons := GameContent.patron_list()
-	assert_true(patrons.size() >= 8, "found patrons")
+	assert_true(patrons.size() >= 14, "found patrons")
 	for def: PatronDefinition in patrons:
 		assert_eq(def.validate(), PackedStringArray(), String(def.id))
 		assert_eq(def.tier_for(0), 0)
@@ -139,10 +139,19 @@ func test_every_way_to_kill_pleases_a_patron() -> void:
 		assert_true(PatronDefinition.TAG_LABELS.has(tag), "'%s' has a plain name" % tag)
 		if String(tag).begins_with("kill_"):
 			assert_true(EnemyDefinition.DAMAGE_TYPE_NAMES.has(StringName(String(tag).trim_prefix("kill_"))), "'%s' can happen" % tag)
+	for tag: StringName in [&"close_dodge", &"weak_kill", &"ally_kill", &"multi_kill", &"smash", &"story"]:
+		assert_true(GameContent.patron_list().any(func(def: PatronDefinition) -> bool: return def.points_for(tag) > 0), "some patron likes '%s'" % tag)
 	for type: StringName in EnemyDefinition.DAMAGE_TYPE_NAMES:
 		var tag := StringName("kill_%s" % type)
 		var fans := GameContent.patron_list().filter(func(def: PatronDefinition) -> bool: return def.points_for(tag) > 0)
 		assert_true(not fans.is_empty(), "some patron likes %s kills" % type)
+
+
+func test_an_allys_hit_is_marked_all_the_way_to_the_result() -> void:
+	var spec := DamageSpec.new(5.0)
+	assert_false(Damage.resolve(spec, 0.0, 1.0, false).by_ally, "a contestant's own hit")
+	spec.by_ally = true
+	assert_true(Damage.resolve(spec.copy(), 0.0, 1.0, false).by_ally, "a pet's bite")
 
 
 func test_patron_validator_reports_problems() -> void:

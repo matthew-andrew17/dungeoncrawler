@@ -10,10 +10,14 @@ const FINISHER_BOX_KILLS := 5
 const PATRON_TOAST_COOLDOWN := 6.0
 const TRAP_CREDIT_RADIUS := 400.0
 const CLOSE_DODGE_RADIUS := 40.0
+## How near a contestant has to be to a prop to get the credit for smashing it.
+const SMASH_CREDIT_RADIUS := 160.0
 
 var _time := 0.0
 var _toast_at := {}
 var _coop := CoopMoments.new()
+## Contestant instance id -> when they last killed something (multi_kill).
+var _last_kill := {}
 
 
 ## Banks a loot box on a contestant (upgraded a tier at Must-See hype or better).
@@ -78,7 +82,14 @@ func _ready() -> void:
 	EventBus.story_found.connect(func(p: Node, _org: StringName, _depth: int) -> void:
 		var pc := p as PlayerCharacter
 		if pc and pc.is_alive():
-			pc.add_hype(&"story"))
+			pc.add_hype(&"story")
+			_tag(pc, &"story"))
+	# Quests belong to the whole party.
+	EventBus.quest_step.connect(func(_depth: int, _step: String, _label: String) -> void:
+		for p in _players():
+			if p.is_alive():
+				_tag(p, &"story"))
+	EventBus.prop_broken.connect(func(_kind: StringName, pos: Vector2) -> void: _tag(_nearest_player(pos, SMASH_CREDIT_RADIUS), &"smash"))
 	EventBus.player_revived.connect(func(_p: Node, by: Node) -> void:
 		var pc := by as PlayerCharacter
 		if pc and pc.is_alive():
@@ -134,6 +145,14 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 		tags.append(&"trap_kill")
 	else:
 		tags.append(StringName("kill_%s" % result.damage_type))
+	if result.effectiveness > 1.0:
+		tags.append(&"weak_kill")
+	if result.by_ally:
+		tags.append(&"ally_kill")
+	var key := player.get_instance_id()
+	if _time - float(_last_kill.get(key, -999.0)) <= HypeMeter.MULTI_WINDOW:
+		tags.append(&"multi_kill")
+	_last_kill[key] = _time
 	if result.is_crit:
 		tags.append(&"crit_kill")
 	if result.is_ambush:
@@ -194,6 +213,7 @@ func _on_dodged(p: Node) -> void:
 		# sleeping one is not a close dodge.
 		if e and e.is_alive() and e.target != null and e.global_position.distance_to(pc.global_position) <= CLOSE_DODGE_RADIUS:
 			pc.add_hype(&"close_dodge")
+			_tag(pc, &"close_dodge")
 			return
 
 
