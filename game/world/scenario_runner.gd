@@ -1568,7 +1568,12 @@ func _title() -> void:
 	_expect(picker != null, "the Casting Call opens by itself on floor 1")
 	_expect(picker != null and picker.cards.size() == GameContent.selectable_classes().size(), "the Casting Call offers every class")
 	if picker:
-		picker._choose(0)
+		# A permanent choice takes two presses: the first only puts the class on the stage.
+		await _press_key(KEY_2)
+		_expect(not pc.build.has_class() and picker._index == 1, "a number key looks at a class without signing")
+		await _press_key(KEY_1)
+		await _press_key(KEY_1)
+		_expect(pc.build.klass == (GameContent.selectable_classes()[0] as ClassDefinition).id, "the same key again signs")
 		await _frames(2)
 	_expect(pc.build.has_class(), "the Casting Call pick sets a class")
 	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the Casting Call closes after the pick")
@@ -1954,6 +1959,19 @@ func _campaign_act_two(c: CampaignState) -> void:
 	game.call("campaign_travel", &"lowfield")
 	await _wait_scene(old)
 	_expect(get_tree().get_nodes_in_group("story_npcs").size() == 4, "Duchess is home")
+
+
+func _press_key(code: Key) -> void:
+	var press := InputEventKey.new()
+	press.keycode = code
+	press.physical_keycode = code
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(2)
+	var release := press.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _frames(2)
 
 
 func _close_pickers() -> void:

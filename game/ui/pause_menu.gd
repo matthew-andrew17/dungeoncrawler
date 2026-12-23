@@ -707,6 +707,8 @@ func _build_character_page() -> void:
 			pc.build.race_def().display_name, pc.build.class_def().display_name, pc.gold]
 	refresh_who.call()
 	tabs.add_child(who)
+	if ClassLogo.has(pc.build.klass):
+		tabs.add_child(ClassLogo.create(pc.build.klass, 16))
 	if PlayerRegistry.count() > 1:
 		var next := _button("Next >", 8)
 		next.set_meta("focus_key", "next_contestant")
