@@ -313,7 +313,7 @@ func _on_enemy_attacked(e: Node) -> void:
 	if enemy == null or enemy.definition == null:
 		return
 	if enemy is Boss:
-		sfx(AttackSounds.BOSS_MOVES.get((enemy as Boss).move_id(), &""), enemy.global_position)
+		sfx(AttackSounds.boss_move((enemy as Boss).move_id()), enemy.global_position)
 		return
 	var grunt := enemy as Grunt
 	var style := grunt.style() if grunt else enemy.definition.style()

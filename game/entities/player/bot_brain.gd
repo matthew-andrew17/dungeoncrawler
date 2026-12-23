@@ -374,6 +374,12 @@ func _find_danger(player: PlayerCharacter) -> Dictionary:
 			return way
 	for node in tree.get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
+		if e is Boss and e.is_telegraphing():
+			var way := (e as Boss).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
+			if not way.is_empty():
+				return way
+			if (e as Boss).reads_itself():
+				continue
 		if e and e.is_telegraphing():
 			var zone := e.danger_zone()
 			if not zone.is_empty() and player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:

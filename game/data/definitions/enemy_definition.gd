@@ -49,9 +49,6 @@ const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"
 const THROWN_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"volley", &"cluster"]
 ## Styles with no pool of their own that take `pool_slow`: where they land stays slippery (no damage).
 const SLICK_STYLES: Array[StringName] = [&"slam", &"skid"]
-## Boss moves: slam (ring), charge (lane), cleave (arc), barrage (a scatter of lobs), line (a marching
-## row of blasts towards you).
-const BOSS_MOVES: Array[StringName] = [&"slam", &"charge", &"cleave", &"barrage", &"line"]
 ## Each boss's own multi-stage attack (BossSignature.KINDS) and how the bestiary puts it. One boss each:
 ## test_boss_signatures fails when two share one.
 const SIGNATURES := {
@@ -125,7 +122,7 @@ const STYLE_TEXT := {
 @export_range(2, 5) var alt_every: int = 3
 ## Hits and runs: spends its recovery getting away (melee) or to a new spot (ranged) instead of standing there.
 @export var skirmish: bool = false
-## The moves a boss picks from (see BOSS_MOVES).
+## The moves a boss picks from (see BossMoves.MOVES).
 @export var boss_moves: Array[StringName] = []
 ## Bosses only: its own multi-stage attack (see SIGNATURES), the name it goes by from half health (boss
 ## bar and shout) and what the System AI says when it starts.
@@ -215,8 +212,8 @@ func attack_text() -> String:
 	if behavior == &"boss":
 		var parts := PackedStringArray()
 		for m in boss_moves:
-			parts.append(String(STYLE_TEXT.get(m, m)) if m != &"slam" and m != &"cleave" else ("slams the floor" if m == &"slam" else "sweeps a wide arc"))
-		return "Boss: %s. %s From half health it does the whole routine. Every move is telegraphed." % [", ".join(parts), SIGNATURES.get(signature, "")]
+			parts.append(String(BossMoves.of(m).get("text", m)))
+		return "Boss: %s. %s From half health it does the whole routine. Every move is telegraphed." % ["; ".join(parts), SIGNATURES.get(signature, "")]
 	var text: String = STYLE_TEXT.get(&"charge_mob" if style() == &"charge" else style(), "")
 	if alt_style != &"":
 		text += " Now and then: " + String(STYLE_TEXT.get(alt_style, "")).to_lower()
@@ -267,7 +264,7 @@ func validate() -> PackedStringArray:
 		errors.append("%s: opener_telegraph must be -1 (off) or >= 0, and bosses don't ambush" % who)
 	if not DAMAGE_TYPE_NAMES.has(damage_type):
 		errors.append("%s: unknown damage_type '%s'" % [who, damage_type])
-	if pool_slow > 0.0 and ((style() != &"puddle" and not SLICK_STYLES.has(style()) and not boss_moves.has(&"slam")) or pool_slow > 0.6):
+	if pool_slow > 0.0 and ((style() != &"puddle" and not SLICK_STYLES.has(style()) and behavior != &"boss") or pool_slow > 0.6):
 		errors.append("%s: pool_slow is for puddle spitters, slams and skids, at most 0.6" % who)
 	if buried and behavior != &"grunt":
 		errors.append("%s: only grunts can be buried" % who)
@@ -285,7 +282,7 @@ func validate() -> PackedStringArray:
 		if boss_moves.is_empty():
 			errors.append("%s: a boss needs boss_moves" % who)
 		for m in boss_moves:
-			if not BOSS_MOVES.has(m):
+			if not BossMoves.has(m):
 				errors.append("%s: unknown boss move '%s'" % [who, m])
 		if not SIGNATURES.has(signature):
 			errors.append("%s: a boss needs a signature of its own (known: %s)" % [who, SIGNATURES.keys()])

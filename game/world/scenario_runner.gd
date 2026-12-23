@@ -909,16 +909,16 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 		enemy.alert()
 		var moves: Array = [null]
 		if enemy is Boss:
-			moves = def.boss_moves.map(func(m: StringName) -> int: return Boss.MOVE_IDS.find_key(m))
-			moves.append(Boss.Move.SWIPE)
+			moves = Array(def.boss_moves)
+			moves.append(Boss.SWIPE)
 		elif def.alt_style != &"" and def.alt_style != &"whistle":
 			moves.append(&"alt")
 		for move: Variant in moves:
 			if enemy is Boss:
 				var boss := enemy as Boss
-				boss.set("_move", move)
-				boss.set("_charge_dir", (pc.global_position - boss.global_position).normalized())
-				boss.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+				boss.global_position = spot
+				boss.facing = (pc.global_position - spot).normalized()
+				boss.begin_move(move)
 			var grunt := enemy as Grunt
 			if grunt:
 				grunt.set("_attacks", def.alt_every - 1 if move != null else 0)
@@ -953,7 +953,7 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 					await get_tree().physics_frame
 				_expect(hits[0] > 0, "%s: standing still through its %s gets you hit" % [def.id, style])
 			EventBus.damage_dealt.disconnect(count)
-			var label := "%s %s" % [def.id, Boss.MOVE_IDS[move] if enemy is Boss else style]
+			var label := "%s %s" % [def.id, move if enemy is Boss else style]
 			var state := "gone" if not is_instance_valid(enemy) else "ai=%s hp=%d dist=%.0f" % [EnemyBase.AI.find_key(enemy.ai), enemy.health.current, enemy.global_position.distance_to(pc.global_position)]
 			_expect(attacked, "%s attacks (%s)" % [label, state])
 			# Lobs mark their own landing spots.
@@ -1084,15 +1084,21 @@ func _bosses() -> void:
 	if pc == null or arena == null:
 		_fail("no player or boss arena")
 		return
+	(game.get("director") as RunDirector).clock.extend(36000.0)  # No overtime rigs in the middle of a check.
 	# The arena itself stays open: this swaps bosses in and out of it.
 	arena.set_physics_process(false)
 	for node in get_tree().get_nodes_in_group("enemies"):
 		node.queue_free()
 	await _frames(2)
 	var center := map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center()))
+	# `--only=the_gravy,dock_master` checks just those.
+	var only: PackedStringArray = []
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=").split(",")
 	for file in DirAccess.get_files_at("res://data/enemies"):
 		var def := load("res://data/enemies/" + file) as EnemyDefinition
-		if def == null or def.behavior != &"boss":
+		if def == null or def.behavior != &"boss" or not (only.is_empty() or String(def.id) in only):
 			continue
 		var still := await _signature_run(pc, map, arena, def, center, 2, false)
 		var short := await _signature_run(pc, map, arena, def, center, 1, true)
@@ -1100,15 +1106,86 @@ func _bosses() -> void:
 		print("[bosses] %s (%s): standing still %d hits, dodging %d short / %d whole" % [def.id, def.signature, still, short, whole])
 		_expect(still > 0, "%s: standing still through the %s gets you hit" % [def.id, def.signature])
 		_expect(short <= BOSS_HITS_DODGING and whole <= BOSS_HITS_DODGING, "%s: the %s can be read and dodged" % [def.id, def.signature])
+		for move in def.boss_moves:
+			await _move_check(pc, map, arena, def, center, move)
 	await _signature_stun(pc, map, arena, center)
 
 
-func _stage_boss(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, phase: int) -> Boss:
-	for node in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("hazards") + get_tree().get_nodes_in_group("lobbed_projectiles"):
-		if node is EnemyBase or node is SkillZone or node is LobbedProjectile:
+## Every ordinary move, in both phases: it catches someone standing where it starts from, and steers clear of
+## someone who does what the bots do (keeps out of the zone it marks, then of whatever is in the air).
+func _move_check(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, move: StringName) -> void:
+	for phase in [1, 2]:
+		var data := BossMoves.of(move, phase)
+		var gap := clampf(lerpf(float(data.near), float(data.far), 0.5), 30.0, 72.0)
+		var still := await _move_run(pc, map, arena, def, center, move, phase, gap, false)
+		var dodged := await _move_run(pc, map, arena, def, center, move, phase, gap, true)
+		print("[bosses]   %s %s, phase %d: standing still %d hits, dodging %d" % [def.id, move, phase, still, dodged])
+		_expect(still > 0, "%s: standing still through %s gets you hit" % [def.id, move])
+		_expect(dodged <= BOSS_HITS_DODGING, "%s: %s can be read and dodged" % [def.id, move])
+
+
+func _move_run(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, move: StringName,
+		phase: int, gap: float, dodging: bool) -> int:
+	var hits := [0]
+	# Patches only nibble; that isn't the blow catching you.
+	var count := func(victim: Node, result: DamageResult, _source: Node) -> void:
+		if victim == pc and result.amount > def.damage * 0.2:
+			hits[0] += 1
+	var boss := await _stage_boss(pc, map, arena, def, center, phase, move, gap)
+	EventBus.damage_dealt.connect(count)
+	var delta := get_physics_process_delta_time()
+	var speed := pc.stats.get_value(StatBlock.MOVE_SPEED)
+	var over := 0
+	for frame in 60 * 9:
+		pc.health.set_max(100000, true)
+		await get_tree().physics_frame
+		if not is_instance_valid(boss):
+			break
+		boss.set("_swipe_timer", 999.0)
+		var lobs := get_tree().get_nodes_in_group("lobbed_projectiles")
+		if boss.ai in [EnemyBase.AI.RECOVER, EnemyBase.AI.CHASE]:
+			boss.set("_attack_cooldown", 999.0)
+			boss.set("_signature_timer", 999.0)
+			boss.set_physics_process(false)
+			over += 1
+			# Shots still flying get their chance (a returning letter, a bowled skull).
+			if over > 60 * 3 and lobs.is_empty():
+				break
+		if not dodging:
+			continue
+		var way := Vector2.ZERO
+		if boss.reads_itself():
+			way = boss.escape(pc.global_position, speed).get("move", Vector2.ZERO)
+		# A shot coming this way: out of its line.
+		for node in pc.get_parent().get_children():
+			var shot := node as SkillProjectile
+			if shot == null or way != Vector2.ZERO:
+				continue
+			var to := pc.global_position - shot.global_position
+			var side := shot.direction.orthogonal()
+			if to.length() < 110.0 and to.dot(shot.direction) > 0.0 and absf(to.dot(side)) < shot.radius + 11.0:
+				way = side * (1.0 if to.dot(side) >= 0.0 else -1.0)
+		for node in lobs:
+			var lob := node as LobbedProjectile
+			if way == Vector2.ZERO and lob and pc.global_position.distance_to(lob.target) < lob.radius + 8.0:
+				way = pc.global_position - lob.target
+				if way.length() < 1.0:
+					way = boss.facing.orthogonal()
+		if way != Vector2.ZERO:
+			pc.move_and_collide(way.normalized() * speed * delta)
+	EventBus.damage_dealt.disconnect(count)
+	if is_instance_valid(boss):
+		_expect(boss.sprite == null or boss.sprite.position == Vector2.ZERO, "%s is back on the ground after %s" % [def.id, move])
+	return hits[0]
+
+
+func _stage_boss(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: EnemyDefinition, center: Vector2, phase: int,
+		move: StringName = Boss.SIGNATURE, gap: float = 63.0) -> Boss:
+	for node in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("hazards") + get_tree().get_nodes_in_group("lobbed_projectiles") + pc.get_parent().get_children():
+		if node is EnemyBase or node is SkillZone or node is LobbedProjectile or node is SkillProjectile:
 			node.queue_free()
 	await get_tree().physics_frame
-	pc.global_position = map.cell_to_world(map.layout.nearest_walkable(map.world_to_cell(center + Vector2(62, 14))))
+	pc.global_position = map.cell_to_world(map.layout.nearest_walkable(map.world_to_cell(center + Vector2(62, 14).normalized() * gap)))
 	var boss := EnemyFactory.create(def, pc.get_parent() as Node2D, map, center) as Boss
 	boss.always_aggro = true
 	boss.minion_def = null
@@ -1116,10 +1193,11 @@ func _stage_boss(pc: PlayerCharacter, map: ArenaMap, arena: BossArena, def: Enem
 	arena.boss = boss
 	await get_tree().physics_frame
 	boss.phase = phase
-	boss.set("_move", Boss.Move.SIGNATURE)
 	boss.set("_swipe_timer", 999.0)
 	boss.set("_attack_cooldown", 999.0)
-	boss.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+	boss.facing = (pc.global_position - boss.global_position).normalized()
+	boss.target = pc
+	boss.begin_move(move)
 	return boss
 
 
