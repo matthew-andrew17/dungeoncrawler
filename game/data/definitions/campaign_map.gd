@@ -71,6 +71,9 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 @export var boss: StringName = &""
 ## How dark it is here, instead of the set's own light (BiomeDefinition.ambient_darkness); -1 = the set's.
 @export_range(-1.0, 0.9) var darkness: float = -1.0
+## Painted tiles instead of the set's own (a SpriteMeta.TILESETS sheet): Floor 31 is Lowfield's fields between the
+## Dungeon's filing drawers.
+@export var tile_art: StringName = &""
 ## Played once, the first time a campaign arrives here (CampaignState.flags "seen:<id>"): dialogue lines
 ## [{speaker, text (<= 200 chars), look?}] that say where you are and why (playtest 2026-12-16: "why am I
 ## starting in the grounds? what's happening?").
@@ -107,13 +110,15 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 
 ## The set as this map uses it: its own boss and light where it names them.
 func set_for(base: BiomeDefinition) -> BiomeDefinition:
-	if base == null or (boss == &"" and darkness < 0.0):
+	if base == null or (boss == &"" and darkness < 0.0 and tile_art == &""):
 		return base
 	var out := base.duplicate() as BiomeDefinition
 	if boss != &"":
 		out.boss = load("res://data/enemies/%s.tres" % boss) as EnemyDefinition
 	if darkness >= 0.0:
 		out.ambient_darkness = darkness
+	if tile_art != &"":
+		out.tile_art = tile_art
 	return out
 
 
@@ -235,7 +240,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 		plan.buildings.append(_building(hut, rows))
 	if river_flow != Vector2i.ZERO:
 		if not water.is_empty():
-			plan.rivers.append({"cells": water, "flow": river_flow, "water": river_water})
+			_group_water(plan, water)
 		_group_bridges(plan, decks)
 	if spawn_at.x >= 0:
 		_move_start(plan, spawn_at)
@@ -267,6 +272,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: no biome" % id)
 	if music != &"" and not SoundBank.has_music(music):
 		errors.append("%s: no music called %s (audio/music.py)" % [id, music])
+	if tile_art != &"" and not SpriteMeta.TILESETS.has(tile_art):
+		errors.append("%s: unknown tile_art '%s'" % [id, tile_art])
 	if level_min < 1 or level_max < level_min:
 		errors.append("%s: bad level band %d-%d" % [id, level_min, level_max])
 	var src := source_rows()
@@ -552,22 +559,56 @@ static func _set_char(plan: FloorPlan, cell: Vector2i, ch: String) -> void:
 
 
 ## Each connected patch of '=' is one bridge, walked across the river's flow.
+## The map's water: all one river along `river_flow`, except narrow races running off it the other way (the Pumping
+## Station's), which flow down their own length.
+func _group_water(plan: FloorPlan, water: Array[Vector2i]) -> void:
+	var left := {}
+	for c in water:
+		left[c] = true
+	var river: Array[Vector2i] = []
+	for first in water:
+		if not left.has(first):
+			continue
+		var body := _flood(left, first)
+		var box := Rect2i(first, Vector2i.ONE)
+		for c in body:
+			box = box.merge(Rect2i(c, Vector2i.ONE))
+		var along := box.size.x if river_flow.x != 0 else box.size.y
+		var over := box.size.y if river_flow.x != 0 else box.size.x
+		if over >= along * 3:
+			plan.rivers.append({"cells": body, "flow": Vector2i(river_flow.y, river_flow.x).abs(), "water": river_water})
+		else:
+			river.append_array(body)
+	if not river.is_empty():
+		plan.rivers.push_front({"cells": river, "flow": river_flow, "water": river_water})
+
+
+## Takes the cells joined to `first` (side by side) out of `left` and returns them.
+static func _flood(left: Dictionary, first: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var frontier: Array[Vector2i] = [first]
+	left.erase(first)
+	while not frontier.is_empty():
+		var c: Vector2i = frontier.pop_back()
+		cells.append(c)
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if left.has(c + d):
+				left.erase(c + d)
+				frontier.append(c + d)
+	return cells
+
+
+## Each patch of planks is one bridge, walked over away from the water at its ends.
 func _group_bridges(plan: FloorPlan, decks: Dictionary) -> void:
-	var across := Vector2i(0, 1) if river_flow.x != 0 else Vector2i(1, 0)
+	var lay := ArenaLayout.new(plan.rows)
 	var left := decks.duplicate()
 	for first: Vector2i in decks:
 		if not left.has(first):
 			continue
-		var cells: Array[Vector2i] = []
-		var frontier: Array[Vector2i] = [first]
-		left.erase(first)
-		while not frontier.is_empty():
-			var c: Vector2i = frontier.pop_back()
-			cells.append(c)
-			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				if left.has(c + d):
-					left.erase(c + d)
-					frontier.append(c + d)
+		var cells := _flood(left, first)
+		var across := Vector2i(0, 1) if river_flow.x != 0 else Vector2i(1, 0)
+		if cells.any(func(c: Vector2i) -> bool: return lay.is_pit(c + across) or lay.is_pit(c - across)):
+			across = Vector2i(across.y, across.x)
 		plan.bridges.append({"cells": cells, "across": across})
 
 

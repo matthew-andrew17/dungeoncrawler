@@ -1060,7 +1060,7 @@ GR = hx({
     "grass": "2b412a", "grass_hi": "36502f", "grass_lo": "223621", "blade": "466a3a", "gravel": "5a5446",
     "gravel_hi": "6e6856", "gravel_lo": "4a4438", "leaf": "1e3a20", "leaf_hi": "2e5430", "leaf_lo": "142a16",
     "leaf_dk": "0c1c0e", "bark": "3a2a1e", "bark_lo": "2a1e14", "stone": "8a887e", "stone_lo": "6a685e",
-    "brick": "5e3a2c", "brick_lo": "48291e", "mortar": "6e6658", "water": "0c1418", "water_hi": "1e3038",
+    "brick": "5e3a2c", "brick_lo": "48291e", "mortar": "6e6658", "water": "17323e", "water_hi": "2c5462",
     "moon": "8aa0a8", "berry": "a02030",
 })
 
@@ -1371,6 +1371,70 @@ def lowfield_tiles():
         + [wedge(LOW_H, k, lf_cap, low_face, LO["hedge_hi"]) for k in WEDGES] \
         + [lf_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
         + [None, block(WALL_H, cracked_cap(lf_cap, LO["hedge_dk"], 11), lf_cracked_face)]
+
+
+# ==================================================================================================
+# Floor 31 (Lowfield's swallowed fields): the same grass, put away between the Dungeon's filing drawers
+# ==================================================================================================
+
+FI = hx({
+    "rock": "4a4e5a", "rock_hi": "5c606e", "rock_lo": "383b46", "joint": "24262e", "cap": "3e424e", "cap_hi": "4c505e",
+    "steel": "68707c", "steel_hi": "8a93a0", "steel_lo": "4c535e", "gap": "20232a", "card": "e6decc", "card_lo": "b8ae96",
+    "ink": "3a3428",
+})
+
+
+def fi_cap(x, y):
+    n = h32(x // 3, y // 2, 47) % 9
+    return FI["cap_hi"] if n == 0 else (FI["rock_lo"] if n < 3 else FI["cap"])
+
+
+def fi_face(variant, height):
+    def face(u, vy, left):
+        u, vy = int(u), int(vy)
+        # The slab of field the wall stands on: turf, then soil with the roots cut off square.
+        if vy >= height - 4:
+            if vy == height - 4:
+                return LO["grass_hi"] if h32(u, 3, 5) % 3 == 0 else LO["grass"]
+            return LO["pit_root"] if h32(u, vy, 9) % 7 == 0 else LO["soil_lo"]
+        if height <= 10 or variant == "rock":
+            course = vy // 5
+            su = u + (4 if course % 2 else 0)
+            if vy % 5 == 0 or su % 8 == 0:
+                return FI["joint"]
+            n = h32(su // 8, course, 13) % 4
+            return FI["rock_hi"] if n == 0 or vy % 5 == 1 else (FI["rock_lo"] if n == 1 else FI["rock"])
+        # Two filing drawers, a card in each: what the parish has been put under.
+        dy = vy % 10
+        if u in (0, 15) or dy == 0:
+            return FI["gap"]
+        if u in (1, 14) or dy in (1, 9):
+            return FI["steel_hi"] if dy == 1 or u == 1 else FI["steel_lo"]
+        if 5 <= u <= 10 and 3 <= dy <= 5:
+            return FI["ink"] if dy == 4 and u in (6, 7, 9) else FI["card"]
+        if dy == 7 and 6 <= u <= 9:
+            return FI["gap"]
+        if variant == "stuffed" and vy < 10 and dy == 2 and u % 3:
+            return LO["wheat_hi"] if u % 2 else LO["wheat"]
+        return FI["steel"]
+    return face
+
+
+def fi_cracked_face(u, vy, left):
+    c = fi_face("rock", WALL_H)(u, vy, left)
+    return FI["joint"] if vy < WALL_H - 4 and abs(int(u) - 7 - (h32(int(vy) // 3, 1, 5) % 5 - 2)) < 1 else c
+
+
+def floor_31_tiles():
+    face = fi_face("rock", WALL_H)
+    low_face = fi_face("rock", LOW_H)
+    return [lf_floor(0), lf_floor(1), lf_floor(2), lf_pit(), block(WALL_H, fi_cap, face), block(LOW_H, fi_cap, low_face),
+            block(WALL_H, fi_cap, fi_face("drawers", WALL_H)), block(WALL_H, fi_cap, fi_face("stuffed", WALL_H)),
+            block(WALL_H, fi_cap, fi_face("drawers", WALL_H))] \
+        + [wedge(WALL_H, k, fi_cap, face, FI["rock_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, fi_cap, low_face, FI["rock_hi"]) for k in WEDGES] \
+        + [lf_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None, block(WALL_H, cracked_cap(fi_cap, FI["joint"], 11), fi_cracked_face)]
 
 
 # ==================================================================================================
@@ -2117,7 +2181,7 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
-            "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles,
+            "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles, "floor_31": floor_31_tiles,
             "archive": archive_tiles, "condemned_wing": condemned_tiles}
 
 

@@ -17,6 +17,7 @@ next_map = &"lowfield"
 unlocks = Array[StringName]([&"pumping_station"])
 hazard_look = "bale"
 darkness = 0.45
+tile_art = &"floor_31"
 intro = [{"speaker": "The System AI", "text": "Floor 31, Feature: Rustic. This is where I put it. Eleven acres, two barns, a duck pond without the duck. It is dark because nobody packed the sky."}, {"speaker": "The System AI", "text": "I did not take it to be cruel. I was given the water, and the water has to go somewhere, and then so do I. The farm was in between."}, {"speaker": "The System AI", "text": "Barn 7 is through there. The moles run it now. There is an intake at the far end with a pipe the size of a church. It goes to the river. Do have a look. I would like to know who fitted it."}]
 npc = {"label": "Duchess, a cow", "sprite": "f_cow", "lines": [{"speaker": "Duchess", "look": "duchess", "text": "Moo."}, {"speaker": "The System AI", "text": "She has been here nine days. She is the only resident who has not filed a complaint."}]}
 journal = "The swallowed fields, filed underground. Barn 7 is here, and so is Mabel's cow. At the far end is the intake: a pipe that brings the River Marrow down from the old Pumping Station."
