@@ -1,58 +1,42 @@
 class_name InventoryPanel
-extends VBoxContainer
-## Equipment and bag for one contestant: the worn slots on the left, the bag as a 4x3 grid on the
-## right, and a detail box below with the selected item's stats, what wearing it would change, and
-## the actions (Wear / Take off / Sell). Used by the pause menu's Inventory page and the Green Room
-## shop's Sell tab. Hover or focus previews an item; click / A selects it and moves focus to its
-## actions; B (gamepad) deselects and returns to the item. Double-click wears or takes off. The
-## detail text scrolls inside a fixed box, so the layout never jumps as you move between items.
-## Rebuilding only redraws this panel, so the page never scrolls. Hovering or focusing a quiver button
-## shows what that ammo does; clicking it loads it.
+extends LoadoutPanel
+## The Gear tab, and the Green Room shop's Sell tab: the contestant wearing their gear (PaperDoll, a tile
+## per slot), the bag as a grid of item pictures, and a card for the item under the cursor: what it does,
+## what would change if you wore it, and what you can do with it. In the pause menu the figure has your
+## main numbers beside it, which show the change before you wear anything.
+##
+## A / Enter wears a bag item or takes off a worn one, X sells (press twice: a sale is final). With a mouse:
+## click picks, double-click or right-click wears / takes off, or drag between the bag and the figure.
 
-const SLOT_WIDTH := 150.0
-const CELL := Vector2(62, 30)
-## Letters per line, and lines, of a bag tile's name (the icon takes the left of the tile).
-const TILE_CHARS := 10
-const TILE_LINES := 3
-## Bag cells beside a side detail panel (the shop's Sell tab): shorter, so the whole panel fits the
-## shop body without scrolling (a scrolling body jumps as the d-pad moves focus).
-const SIDE_CELL := Vector2(62, 26)
-const UPGRADE_HINT := "+ = better than what you wear (by rarity and depth)"
-## Item pictures in bag cells.
-const ICON := 16.0
-const BAG_COLUMNS := 4
-const DETAIL_HEIGHT := 64.0
-const ACTION_HEIGHT := 14.0
-const GOLD := Term.AMBER
-const DIM := Term.DIM
+const CELL := Vector2(36, 36)
+const GAP := 2
+## Columns of the bag under the figure (pause menu) and beside it (the shop).
+const BAG_COLUMNS := 6
+const SIDE_COLUMNS := 4
+const PANEL_WIDTH := 420.0
+const PANEL_HEIGHT := 236.0
+const READOUT_WIDTH := 72.0
 const GAIN := Color(0.5, 1.0, 0.55)
 const LOSS := Color(1.0, 0.45, 0.4)
-## Detail text: small and tightly spaced so a whole item fits the box.
-const DETAIL_LINE_SPACING := 0
+const DIM := Term.DIM
 
-## Fired after anything changes (gold, gear); the owner refreshes its own labels.
-signal changed
-## A line for the owner's status bar ("Sold for $12...").
-signal status(text: String)
-
-var player: PlayerCharacter
 ## Share of an item's value paid when selling here (the Concierge pays in full; the pause menu's
 ## remote buyback takes a cut).
 var sell_rate := 1.0
 var allow_equip := true
-## Above zero: the detail pane sits beside a three-column bag at this width and the panel's full
-## height (the shop's Sell tab), instead of a short strip under everything.
-var side_width := 0.0
-var side_height := 0.0
-## {"kind": "bag"/"equip", "key": bag index or slot}; empty when nothing is selected.
+## Above zero: the shop's layout, for a body this size: figure, bag and card side by side.
+var side_size := Vector2.ZERO
+## {"kind": "bag" / "equip" / "ammo", "key": bag index, slot or ammo id}: the tile focused or clicked last.
 var _selected := {}
+## The tile under the mouse; its details show while it's there.
 var _preview := {}
+## The sale waiting for its second press.
+var _selling: Item = null
 var _detail: VBoxContainer
 var _detail_scroll: ScrollContainer
 var _action_row: HBoxContainer
-var _selected_button: Button
-## Set by a sale: after the rebuild, focus the selected (next) item, or the first slot if the bag is empty.
-var _focus_after_rebuild := false
+## Your main numbers beside the figure (pause menu only).
+var _readout: VBoxContainer
 
 
 func setup(p_player: PlayerCharacter, p_sell_rate: float = 1.0, p_allow_equip: bool = true) -> InventoryPanel:
@@ -63,339 +47,459 @@ func setup(p_player: PlayerCharacter, p_sell_rate: float = 1.0, p_allow_equip: b
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 4)
 	rebuild()
 
 
 func rebuild() -> void:
-	var owner_now := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	var had_focus := owner_now != null and is_ancestor_of(owner_now)
-	_selected_button = null
+	var had_focus := _has_focus_inside()
 	UiUtil.clear(self)
+	_readout = null
 	if not is_instance_valid(player):
 		return
-	_validate_selection()
-	var b := player.build
+	if not _exists(_selected):
+		_selected = _first()
+	_preview = {}
+	_selling = null
+	var shop := side_size.x > 0.0
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
-
-	var gear := VBoxContainer.new()
-	gear.add_theme_constant_override("separation", 1)
-	gear.custom_minimum_size.x = SLOT_WIDTH
-	row.add_child(gear)
-	gear.add_child(_text("EQUIPPED", 9, GOLD))
-	var doll := PaperDoll.new().setup(player.look(), player.weapon_look())
-	gear.add_child(doll)
-	for slot: StringName in Item.SLOTS:
-		var item := b.equipped(slot)
-		var box := _slot_button("", item.color() if item else DIM, PaperDoll.BOX)
-		box.tooltip_text = "%s: %s" % [Item.SLOT_LABELS[slot], item.name if item else "empty"]
-		box.add_child(_icon(item, slot, PaperDoll.BOX))
-		_wire(box, {"kind": "equip", "key": slot})
-		doll.add_box(slot, box)
-
-	var bag_box := VBoxContainer.new()
-	bag_box.add_theme_constant_override("separation", 1)
-	row.add_child(bag_box)
-	bag_box.add_child(_text("BAG  %d/%d" % [b.bag.size(), CharacterBuild.BAG_SIZE], 9, GOLD))
-	var grid := GridContainer.new()
-	grid.columns = _bag_columns()
-	grid.add_theme_constant_override("h_separation", 3)
-	grid.add_theme_constant_override("v_separation", 3)
-	bag_box.add_child(grid)
-	for i in CharacterBuild.BAG_SIZE:
-		if i >= b.bag.size():
-			var empty := _slot_button("", DIM, _cell())
-			empty.disabled = true
-			empty.focus_mode = Control.FOCUS_NONE
-			grid.add_child(empty)
-			continue
-		var item: Item = b.bag[i]
-		var mark := "+ " if _is_upgrade(item) else ""
-		# The whole name over up to three lines (the icon already says the slot; playtest 2026-12-16: names cut to
-		# ten letters couldn't be read). The tooltip and the detail box below give it in full.
-		var cell := _slot_button(wrap_name(item.name, TILE_CHARS, TILE_LINES, mark), item.color(), _cell())
-		cell.tooltip_text = "%s (%s %s)" % [item.name, item.rarity_name(), Item.SLOT_LABELS[item.slot]]
-		cell.add_theme_constant_override("line_spacing", -2)
-		cell.add_theme_font_size_override("font_size", Term.size(7))
-		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-			var style := cell.get_theme_stylebox(state) as StyleBoxFlat
-			if style:
-				style.content_margin_left = ICON + 4
-				style.content_margin_top = 0
-				style.content_margin_bottom = 0
-		cell.add_child(_icon(item, item.slot, Vector2(ICON + 4, _cell().y)))
-		_wire(cell, {"kind": "bag", "key": i})
-		grid.add_child(cell)
-	if side_width <= 0.0:
-		bag_box.add_child(_text(UPGRADE_HINT, 7, DIM))
-	if player.uses_ammo() or not b.ammo.is_empty():
-		bag_box.add_child(_quiver())
-
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.01, 0.05, 0.07, 0.95)
-	style.border_color = Color(Term.CYAN, 0.3)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(4)
-	panel.add_theme_stylebox_override("panel", style)
-	if side_width > 0.0:
-		panel.custom_minimum_size = Vector2(side_width, side_height)
-		row.add_child(panel)
+	var doll := _build_doll()
+	if shop:
+		row.add_child(doll)
+		var side := _build_bag(SIDE_COLUMNS)
+		if _has_quiver():
+			side.add_child(_quiver(SIDE_COLUMNS * (CELL.x + GAP) - GAP))
+		row.add_child(side)
 	else:
-		add_child(panel)
-	var detail_box := VBoxContainer.new()
-	detail_box.add_theme_constant_override("separation", 2)
-	panel.add_child(detail_box)
-	_detail_scroll = ScrollContainer.new()
-	_detail_scroll.custom_minimum_size = Vector2(0, maxf(DETAIL_HEIGHT, side_height - ACTION_HEIGHT - 12.0) if side_width > 0.0 else DETAIL_HEIGHT)
-	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
-	_detail_scroll.add_to_group(UiUtil.STICK_SCROLL_GROUP)
-	detail_box.add_child(_detail_scroll)
-	_detail = VBoxContainer.new()
-	_detail.add_theme_constant_override("separation", 1)
-	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_scroll.add_child(_detail)
-	_action_row = HBoxContainer.new()
-	_action_row.add_theme_constant_override("separation", 4)
-	_action_row.custom_minimum_size = Vector2(0, ACTION_HEIGHT)
-	detail_box.add_child(_action_row)
-	_show_detail()
-	if _focus_after_rebuild:
-		_focus_after_rebuild = false
-		focus_first.call_deferred()
-	elif had_focus and _selected_button:
-		UiUtil.focus_later(_selected_button)
+		var left := VBoxContainer.new()
+		left.add_theme_constant_override("separation", 4)
+		row.add_child(left)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 4)
+		left.add_child(top)
+		top.add_child(doll)
+		var beside := VBoxContainer.new()
+		beside.add_theme_constant_override("separation", 4)
+		beside.custom_minimum_size.x = READOUT_WIDTH
+		top.add_child(beside)
+		_readout = VBoxContainer.new()
+		_readout.add_theme_constant_override("separation", 0)
+		beside.add_child(_readout)
+		if _has_quiver():
+			beside.add_child(_quiver(READOUT_WIDTH))
+		left.add_child(_build_bag(BAG_COLUMNS))
+	var card := _detail_card(Vector2(_card_width(), side_size.y if shop else PANEL_HEIGHT), true)
+	_detail = card.body
+	_detail_scroll = card.scroll
+	_action_row = card.actions
+	row.add_child(card.card)
+	_refresh()
+	if had_focus:
+		UiUtil.focus_later(_tile_for(_selected))
 
 
-## Special ammo: one button per type (plus plain arrows); the gold one is loaded.
-func _quiver() -> Control:
+func _card_width() -> float:
+	if side_size.x > 0.0:
+		return side_size.x - PaperDoll.DOLL_SIZE.x - SIDE_COLUMNS * (CELL.x + GAP) + GAP - 16.0
+	return PANEL_WIDTH - BAG_COLUMNS * (CELL.x + GAP) + GAP - 8.0
+
+
+## Detail text width: inside the card's margins and its reserved scrollbar.
+func _detail_width() -> float:
+	return _card_width() - 26.0
+
+
+func _build_doll() -> PaperDoll:
+	var doll := PaperDoll.new().setup(player.look(), player.weapon_look())
+	doll.set_drag_forwarding(Callable(), _can_drop.bind({}), _drop.bind({}))
+	for slot: StringName in Item.SLOTS:
+		var item := player.build.equipped(slot)
+		var tile := _tile({"kind": "equip", "key": slot}, PaperDoll.BOX, item, slot)
+		tile.tooltip_text = "%s: %s" % [Item.SLOT_LABELS[slot], item.name if item else "empty"]
+		doll.add_box(slot, tile)
+	return doll
+
+
+func _build_bag(columns: int) -> VBoxContainer:
+	var bag := player.build.bag
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 1)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
+	head.add_child(_text("BAG %d/%d" % [bag.size(), CharacterBuild.BAG_SIZE], 8, Term.AMBER))
+	if columns == BAG_COLUMNS:
+		head.add_child(_text("Green arrow: likely better", 6, Term.DIM))
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", GAP)
+	grid.add_theme_constant_override("v_separation", GAP)
+	box.add_child(grid)
+	for i in CharacterBuild.BAG_SIZE:
+		var item: Item = bag[i] if i < bag.size() else null
+		var tile := _tile({"kind": "bag", "key": i}, CELL, item)
+		if item:
+			tile.tooltip_text = "%s (%s %s)" % [item.name, item.rarity_name(), Item.SLOT_LABELS[item.slot]]
+			tile.upgrade = _is_upgrade(item)
+		else:
+			tile.disabled = true
+			tile.focus_mode = Control.FOCUS_NONE
+		grid.add_child(tile)
+	return box
+
+
+func _has_quiver() -> bool:
+	return player.uses_ammo() or not player.build.ammo.is_empty()
+
+
+## Arrows: a small tile per kind with its count; the lit one is loaded.
+func _quiver(width: float) -> Control:
 	var b := player.build
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 1)
+	box.add_child(_text("ARROWS", 6, Term.AMBER))
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 2)
-	row.add_theme_constant_override("v_separation", 2)
-	row.custom_minimum_size.x = CELL.x * _bag_columns() + 9
-	row.add_child(_text("QUIVER [%s]" % Keybinds.short_label(&"ammo"), 7, GOLD))
-	var choices: Array = [[&"", "Plain", Color(0.85, 0.8, 0.7)]]
+	row.add_theme_constant_override("h_separation", GAP)
+	row.add_theme_constant_override("v_separation", GAP)
+	row.custom_minimum_size.x = width
+	box.add_child(row)
+	var ids: Array[StringName] = [&""]
 	for def: AmmoDefinition in GameContent.ammo_list():
 		if b.ammo_count(def.id) > 0:
-			choices.append([def.id, "%s %d" % [def.display_name.get_slice(" ", 0), b.ammo_count(def.id)], def.color])
-	for c: Array in choices:
-		var button := _action_button(("> " if b.ammo_selected == c[0] else "") + str(c[1]))
-		button.add_theme_color_override("font_color", c[2])
-		button.add_theme_font_size_override("font_size", Term.size(7))
-		button.custom_minimum_size = Vector2(0, 12)
-		button.clip_text = false
-		button.pressed.connect(func() -> void:
-			b.select_ammo(c[0])
-			EventBus.build_changed.emit(player)
-			rebuild())
-		button.mouse_entered.connect(_show_ammo.bind(c[0]))
-		button.focus_entered.connect(_show_ammo.bind(c[0]))
-		button.mouse_exited.connect(_show_detail)
-		button.focus_exited.connect(_show_detail)
-		row.add_child(button)
-	return row
+			ids.append(def.id)
+	for id in ids:
+		var tile := LoadoutTile.new()
+		tile.custom_minimum_size = Vector2(22, 13)
+		tile.caption = str(b.ammo_count(id)) if id != &"" else "inf"
+		tile.accent = _ammo_color(id)
+		tile.target = b.ammo_selected == id
+		tile.tooltip_text = _ammo_name(id)
+		_wire(tile, {"kind": "ammo", "key": id})
+		row.add_child(tile)
+	return box
 
 
-## Focus for keyboard / gamepad users arriving at the panel.
+static func _ammo_name(id: StringName) -> String:
+	var def := GameContent.ammo_def(id)
+	return def.display_name if def else "Plain Arrows"
+
+
+static func _ammo_color(id: StringName) -> Color:
+	var def := GameContent.ammo_def(id)
+	return def.color if def else Color(0.85, 0.75, 0.6)
+
+
+# --- Tiles ---
+
+func _tile(sel: Dictionary, tile_size: Vector2, item: Item, slot: StringName = &"") -> LoadoutTile:
+	var tile := LoadoutTile.new()
+	tile.custom_minimum_size = tile_size
+	tile.is_empty = item == null
+	if item:
+		tile.accent = item.color()
+	if item or slot != &"":
+		tile.picture = _item_picture.bind(item, item.slot if item else slot)
+		tile.picture_size = 32.0 if item else 22.0
+	_wire(tile, sel)
+	return tile
+
+
+static func _item_picture(canvas: CanvasItem, rect: Rect2, item: Item, slot: StringName) -> void:
+	ItemIcon.paint(canvas, rect, item, slot)
+
+
+func _wire(tile: LoadoutTile, sel: Dictionary) -> void:
+	tile.set_meta(&"sel", sel)
+	tile.focus_entered.connect(func() -> void:
+		_selected = sel
+		_preview = {}
+		_refresh())
+	tile.mouse_entered.connect(func() -> void:
+		if not tile.disabled:
+			_preview = sel
+			_refresh())
+	tile.mouse_exited.connect(func() -> void:
+		if _preview == sel:
+			_preview = {}
+			_refresh())
+	# A click only picks (the tile takes focus); the card's buttons act. A and Enter act at once.
+	tile.pressed.connect(func() -> void:
+		if not _by_mouse or sel.kind == "ammo":
+			act(sel))
+	tile.gui_input.connect(func(event: InputEvent) -> void:
+		var mouse := event as InputEventMouseButton
+		if mouse and mouse.pressed and not tile.disabled and (mouse.button_index == MOUSE_BUTTON_RIGHT
+				or (mouse.button_index == MOUSE_BUTTON_LEFT and mouse.double_click)):
+			accept_event()
+			act(sel))
+	tile.set_drag_forwarding(_drag_from.bind(sel), _can_drop.bind(sel), _drop.bind(sel))
+
+
 func focus_first() -> void:
-	var target := _selected_button
-	if target == null:
-		for b in find_children("*", "Button", true, false):
-			if (b as Button).focus_mode != Control.FOCUS_NONE:
-				target = b
-				break
-	if target:
-		target.grab_focus()
+	var tile := _tile_for(_selected)
+	if tile:
+		tile.grab_focus()
 
 
 func selected_item() -> Item:
 	return _item_for(_selected)
 
 
-func _item_for(sel: Dictionary) -> Item:
-	if sel.is_empty() or not is_instance_valid(player):
-		return null
-	var b := player.build
-	if sel.kind == "equip":
-		return b.equipped(sel.key)
-	var i := int(sel.key)
-	return b.bag[i] if i >= 0 and i < b.bag.size() else null
-
-
-func _validate_selection() -> void:
-	if _item_for(_selected) == null:
-		_selected = {}
-	if _item_for(_preview) == null:
-		_preview = {}
-
-
-func _wire(button: Button, sel: Dictionary) -> void:
-	if sel == _selected:
-		_selected_button = button
-	button.set_meta(&"sel", sel)
-	button.pressed.connect(func() -> void:
-		_selected = sel
-		_preview = {}
-		_show_detail()
-		_focus_first_action())
-	button.focus_entered.connect(func() -> void:
-		_preview = sel
-		_show_detail())
-	button.focus_exited.connect(func() -> void:
-		if _preview == sel:
-			_preview = {}
-			_show_detail())
-	button.mouse_entered.connect(func() -> void:
-		_preview = sel
-		_show_detail())
-	button.mouse_exited.connect(func() -> void:
-		if _preview == sel:
-			_preview = {}
-			_show_detail())
-	button.gui_input.connect(func(event: InputEvent) -> void:
-		var mouse := event as InputEventMouseButton
-		if mouse and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT:
-			_selected = sel
-			if sel.kind == "bag":
-				_wear()
-			else:
-				_take_off())
-
-
-## Gamepad B with an item selected: drop the selection and return focus to that item. Uses _input
-## because pad / key events only reach the focused control's gui_input, they don't bubble up.
-func _input(event: InputEvent) -> void:
-	var pad := event as InputEventJoypadButton
-	if pad == null or not pad.pressed or pad.button_index != JOY_BUTTON_B or _selected.is_empty():
-		return
-	var focus := get_viewport().gui_get_focus_owner()
-	if not is_visible_in_tree() or focus == null or not is_ancestor_of(focus):
-		return
-	get_viewport().set_input_as_handled()
-	var cell := _button_for(_selected)
-	_selected = {}
-	_show_detail()
-	if cell:
-		cell.grab_focus()
-
-
-func _button_for(sel: Dictionary) -> Button:
-	for b in find_children("*", "Button", true, false):
-		if b.has_meta(&"sel") and b.get_meta(&"sel") == sel:
-			return b
+func _tile_for(sel: Dictionary) -> LoadoutTile:
+	for node in find_children("*", "Button", true, false):
+		if node.has_meta(&"sel") and node.get_meta(&"sel") == sel:
+			return node as LoadoutTile
 	return null
 
 
-func _focus_first_action() -> void:
-	for child in _action_row.get_children():
-		var b := child as Button
-		if b and not b.disabled:
-			b.grab_focus()
-			return
+func _item_for(sel: Dictionary) -> Item:
+	if sel.is_empty() or not is_instance_valid(player):
+		return null
+	match sel.kind:
+		"equip": return player.build.equipped(sel.key)
+		"bag": return player.build.bag[int(sel.key)] if int(sel.key) < player.build.bag.size() else null
+	return null
 
 
-func _show_detail() -> void:
-	if not is_instance_valid(_detail):
+func _exists(sel: Dictionary) -> bool:
+	match sel.get("kind", ""):
+		"equip": return true
+		"bag": return _item_for(sel) != null
+		"ammo": return _has_quiver() and (sel.key == &"" or player.build.ammo_count(sel.key) > 0)
+	return false
+
+
+## Where the cursor starts: the top of the bag, else the weapon.
+func _first() -> Dictionary:
+	return {"kind": "equip", "key": &"weapon"} if player.build.bag.is_empty() else {"kind": "bag", "key": 0}
+
+
+# --- Doing things ---
+
+## The main thing a tile does: wear, take off, load.
+func act(sel: Dictionary) -> void:
+	_selected = sel
+	match sel.kind:
+		"bag": _wear()
+		"equip": _take_off()
+		"ammo":
+			player.build.select_ammo(sel.key)
+			EventBus.build_changed.emit(player)
+			_after_change()
+
+
+func _on_input(event: InputEvent) -> bool:
+	if _is_second(event) and _has_focus_inside() and _selected.get("kind") == "bag":
+		_sell()
+		return true
+	if _selling and _is_back(event):
+		_selling = null
+		_refresh()
+		return true
+	return false
+
+
+func _on_device_changed() -> void:
+	_refresh()
+
+
+func sale_price(item: Item) -> int:
+	return maxi(1, roundi(item.sell_value() * sell_rate))
+
+
+func _wear() -> void:
+	if _selected.get("kind") != "bag" or not allow_equip:
 		return
-	UiUtil.clear(_detail)
-	UiUtil.clear(_action_row)
-	_detail_scroll.scroll_vertical = 0
-	var sel := _preview if not _preview.is_empty() else _selected
-	var item := _item_for(sel)
+	var item := _item_for(_selected)
+	if item and player.build.equip_from_bag(int(_selected.key)):
+		player.refresh_build()
+		status.emit("Wearing %s." % item.name)
+		_after_change()
+
+
+func _take_off() -> void:
+	if _selected.get("kind") != "equip" or not allow_equip:
+		return
+	var item := _item_for(_selected)
 	if item == null:
-		_detail.add_child(_worn_list())
-		_detail.add_child(_wrapped("Click or A picks an item, B lets go, double-click wears or takes off. Right stick scrolls long descriptions.", 7, DIM))
-		if side_width > 0.0:
-			_detail.add_child(_wrapped(UPGRADE_HINT, 7, DIM))
 		return
-	var b := player.build
-	_detail.add_child(detail_label(item.name, 8, item.color(), _detail_width()))
-	var worn := b.equipped(item.slot)
-	var header := "%s %s  -  item level %d" % [item.rarity_name(), Item.SLOT_LABELS[item.slot], item.item_level]
-	if sel.kind == "equip":
-		header += "  -  worn"
-	if item.slot == &"weapon" and b.class_def().weapon_families.has(item.family):
-		header += "  -  class weapon (+10% damage)"
-	_detail.add_child(detail_label(header, 6, Color(0.75, 0.75, 0.85), _detail_width()))
-	_detail.add_child(detail_label(", ".join(item.describe_lines()), 7, Color.WHITE, _detail_width()))
-	if item.signature_text() != "":
-		_detail.add_child(detail_label(item.signature_text(), 7, Item.SIGNATURE_COLOR, _detail_width()))
-	if item.slot == &"weapon":
-		_detail.add_child(weapon_line(player, item, _detail_width()))
-	_detail.add_child(detail_label(item.flavor_text(b.class_def()), 6, Color(0.75, 0.75, 0.8), _detail_width()))
-	if sel.kind == "bag":
-		_detail.add_child(compare_row(item, worn))
-	if sel == _selected:
-		_actions(sel, item, _action_row)
+	if player.build.unequip(_selected.key):
+		player.refresh_build()
+		status.emit("Took off %s." % item.name)
 	else:
-		_action_row.add_child(detail_label("Click / A to select for Wear, Take off or Sell.", 7, DIM, _detail_width()))
+		status.emit("Bag full. Sell something; I take a cut.")
+	_after_change()
 
 
-## Everything worn, slot by slot, in rarity colours (the detail box with nothing picked).
-func _worn_list() -> Control:
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 0)
-	for slot: StringName in Item.SLOTS:
-		var item := player.build.equipped(slot)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 3)
-		row.custom_minimum_size.x = _detail_width() / 2.0 - 12.0
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(_text(Item.SLOT_LABELS[slot] + ":", 7, DIM))
-		var name_label := _text(item.name if item else "-", 7, item.color() if item else DIM)
-		name_label.clip_text = true
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.custom_minimum_size.x = 1.0
-		row.add_child(name_label)
-		grid.add_child(row)
-	return grid
+## The first press asks, the second sells.
+func _sell() -> void:
+	if _selected.get("kind") != "bag":
+		return
+	var item := _item_for(_selected)
+	if item == null:
+		return
+	if _selling != item:
+		_preview = {}
+		_refresh()
+		_selling = item
+		_show_actions(_selected, item)
+		if sell_rate < 1.0:
+			status.emit("Sell for $%d? The Concierge would pay $%d. Press again to sell." % [sale_price(item), item.sell_value()])
+		else:
+			status.emit("Sell for $%d? Press again to sell." % sale_price(item))
+		return
+	var price := sale_price(item)
+	var index := int(_selected.key)
+	player.build.sell_from_bag(index)
+	player.gold += price
+	status.emit("Sold %s for $%d. A steal. For me." % [item.name, price])
+	# The next item moves into this place, so selling down the bag is X, X, X, X.
+	var bag := player.build.bag
+	_selected = {"kind": "bag", "key": mini(index, bag.size() - 1)} if not bag.is_empty() else _first()
+	_after_change()
 
 
-## What a quiver entry does (hover / focus): name, rounds, effect and the System AI's description.
-func _show_ammo(id: StringName) -> void:
+func _after_change() -> void:
+	# Deferred: the pressed tile is freed by the rebuild.
+	rebuild.call_deferred()
+	changed.emit()
+
+
+## Likely better than what you wear, by rarity and depth. Weapons your class doesn't train with never count.
+func _is_upgrade(item: Item) -> bool:
+	if item.slot == &"weapon" and player.build.has_class() and not player.build.class_def().weapon_families.has(item.family):
+		return false
+	var worn := player.build.equipped(item.slot)
+	return worn == null or item.score() > worn.score()
+
+
+func _drag_from(_at: Vector2, sel: Dictionary) -> Variant:
+	var item := _item_for(sel)
+	if item == null or not allow_equip:
+		return null
+	set_drag_preview(_drag_picture(_item_picture.bind(item, item.slot), item.color()))
+	return {"gear": sel}
+
+
+## Bag items land anywhere on the figure (each knows its slot); worn ones anywhere in the bag.
+func _can_drop(_at: Vector2, data: Variant, sel: Dictionary) -> bool:
+	if not (data is Dictionary and data.has("gear")):
+		return false
+	return (data.gear.kind == "bag") != (sel.get("kind", "equip") == "bag") and sel.get("kind", "equip") != "ammo"
+
+
+func _drop(_at: Vector2, data: Variant, _sel: Dictionary) -> void:
+	act(data.gear)
+
+
+# --- What it says ---
+
+## Brings the tiles, numbers and card up to date with the cursor (no rebuild: tiles keep focus).
+func _refresh() -> void:
 	if not is_instance_valid(_detail):
 		return
+	_selling = null
+	var shown := _preview if not _preview.is_empty() else _selected
+	for node in find_children("*", "Button", true, false):
+		var tile := node as LoadoutTile
+		if tile and tile.has_meta(&"sel") and tile.current != (tile.get_meta(&"sel") == shown):
+			tile.current = not tile.current
+			tile.queue_redraw()
+	_show_readout(shown)
 	UiUtil.clear(_detail)
 	UiUtil.clear(_action_row)
 	_detail_scroll.scroll_vertical = 0
-	var b := player.build
-	var loaded := b.ammo_selected == id
-	var def := GameContent.ammo_def(id)
-	if def == null:
-		_detail.add_child(detail_label("Plain Arrows", 8, Color(0.85, 0.8, 0.7), _detail_width()))
-		_detail.add_child(detail_label("Free and endless. No effect" + ("  -  loaded" if loaded else ""), 6, Color(0.75, 0.75, 0.85), _detail_width()))
-		_detail.add_child(detail_label("\"Pointy end goes toward the problem. That's the whole manual.\"\n- The System AI, Training Department",
-			6, Color(0.75, 0.75, 0.8), _detail_width()))
+	if shown.kind == "ammo":
+		_show_ammo(shown.key)
+		return
+	var item := _item_for(shown)
+	if item:
+		_show_item(shown, item)
 	else:
-		_detail.add_child(detail_label(def.display_name, 8, def.color, _detail_width()))
-		_detail.add_child(detail_label("Special ammo  -  %d in the quiver%s" % [b.ammo_count(id), "  -  loaded" if loaded else ""],
-			6, Color(0.75, 0.75, 0.85), _detail_width()))
-		_detail.add_child(detail_label(def.short_effect(), 7, Color.WHITE, _detail_width()))
-		_detail.add_child(detail_label(def.description, 6, Color(0.75, 0.75, 0.8), _detail_width()))
-	_action_row.add_child(_text("Already loaded. Fire away." if loaded else "Click / A loads it (or %s cycles)." % Keybinds.short_label(&"ammo"), 7, DIM))
+		_detail.add_child(detail_label("%s: empty" % Item.SLOT_LABELS.get(shown.key, "Slot"), 8, Term.MID, _detail_width()))
+		_detail.add_child(detail_label("Nothing here. Not even a sticker.", 7, Term.DIM, _detail_width()))
 
 
-func _detail_width() -> float:
-	if side_width > 0.0:
-		return side_width - 16.0
-	return SLOT_WIDTH + CELL.x * BAG_COLUMNS + 3
+func _show_item(sel: Dictionary, item: Item) -> void:
+	var width := _detail_width()
+	var worn := player.build.equipped(item.slot)
+	var kind := "%s %s" % [item.rarity_name(), String(Item.SLOT_LABELS[item.slot]).to_lower()]
+	_detail.add_child(_heading(_item_picture.bind(item, item.slot), item.color(), item.name,
+		[kind, "Level %d%s" % [item.item_level, ", worn" if sel.kind == "equip" else ""]] as Array[String], width))
+	for line in item.describe_lines():
+		_detail.add_child(detail_label(line, 7, Color.WHITE, width))
+	if item.signature_text() != "":
+		_detail.add_child(detail_label(item.signature_text(), 7, Item.SIGNATURE_COLOR, width))
+	if item.slot == &"weapon":
+		_detail.add_child(weapon_line(player, item, width))
+		if player.build.class_def().weapon_families.has(item.family):
+			_detail.add_child(detail_label("Class weapon: +10% damage", 7, Term.TEXT, width))
+	if sel.kind == "bag":
+		_detail.add_child(_rule(width))
+		_detail.add_child(detail_label("Instead of %s:" % worn.name if worn else "In your empty %s slot:" % String(Item.SLOT_LABELS[item.slot]).to_lower(),
+			6, Term.DIM, width))
+		var diff := item.compare_to(worn)
+		if diff.is_empty():
+			_detail.add_child(detail_label("no change", 7, Term.DIM, width))
+		for m in diff:
+			_detail.add_child(detail_label(ModifierText.describe(m), 7, GAIN if m.value > 0.0 else LOSS, width))
+	_detail.add_child(_rule(width))
+	_detail.add_child(detail_label(item.flavor_text(player.build.class_def()), 6, Term.MID, width))
+	_show_actions(sel, item)
 
 
-func _cell() -> Vector2:
-	return SIDE_CELL if side_width > 0.0 else CELL
+func _show_actions(sel: Dictionary, item: Item) -> void:
+	UiUtil.clear(_action_row)
+	if sel.kind == "equip":
+		if allow_equip:
+			_action_row.add_child(_card_button("Take off", _main_key(), act.bind(sel)))
+		return
+	if allow_equip:
+		_action_row.add_child(_card_button("Wear", _main_key(), act.bind(sel)))
+	var sure := _selling == item
+	_action_row.add_child(_card_button("Sure? $%d" % sale_price(item) if sure else "Sell $%d" % sale_price(item), "X", func() -> void:
+		_selected = sel
+		_sell(), sure))
 
 
-func _bag_columns() -> int:
-	return 3 if side_width > 0.0 else BAG_COLUMNS
+## Your main numbers, and what the bag item under the cursor would make of them.
+func _show_readout(sel: Dictionary) -> void:
+	if _readout == null:
+		return
+	UiUtil.clear(_readout)
+	var now := player.gear_numbers()
+	var item := _item_for(sel) if sel.kind == "bag" else null
+	var then := player.gear_numbers(item) if item else now
+	for row: Array in [["DPS", "dps"], ["Armor", "armor"], ["Health", "health"], ["Mana", "mana"]]:
+		_readout.add_child(_text(row[0], 6, Term.DIM))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 4)
+		_readout.add_child(line)
+		line.add_child(_text(str(roundi(now[row[1]])), 8, Color.WHITE))
+		var delta := roundi(then[row[1]] - now[row[1]])
+		if delta != 0:
+			line.add_child(_text("%+d" % delta, 8, GAIN if delta > 0 else LOSS))
+
+
+## What a quiver entry does: name, rounds, effect and the System AI's description.
+func _show_ammo(id: StringName) -> void:
+	var width := _detail_width()
+	var loaded := player.build.ammo_selected == id
+	var def := GameContent.ammo_def(id)
+	_detail.add_child(detail_label(_ammo_name(id), 8, _ammo_color(id), width))
+	if def == null:
+		_detail.add_child(detail_label("Free and endless. No effect.", 7, Color.WHITE, width))
+		_detail.add_child(detail_label("\"Pointy end goes toward the problem. That's the whole manual.\"\n- The System AI, Training Department",
+			6, Term.MID, width))
+	else:
+		_detail.add_child(detail_label("Special ammo, %d left" % player.build.ammo_count(id), 6, Term.MID, width))
+		_detail.add_child(detail_label(def.short_effect(), 7, Color.WHITE, width))
+		_detail.add_child(detail_label(def.description, 6, Term.MID, width))
+	if loaded:
+		_action_row.add_child(_text("Loaded. [%s] cycles in play." % Keybinds.prompt_label(&"ammo", _pad), 7, Term.DIM))
+	else:
+		_action_row.add_child(_card_button("Load", _main_key(), act.bind({"kind": "ammo", "key": id})))
 
 
 ## A weapon's numbers in your hands: damage per hit, DPS, and the DPS change against the worn
@@ -416,15 +520,6 @@ static func weapon_line(who: PlayerCharacter, item: Item, width: float) -> Contr
 	return detail_label(text, 7, color, width)
 
 
-## Wrapped, tightly spaced detail text of a fixed width (also used by the shop).
-static func detail_label(text: String, font_size: int, color: Color, width: float) -> Label:
-	var label := _text(text, font_size, color)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = width
-	label.add_theme_constant_override("line_spacing", DETAIL_LINE_SPACING)
-	return label
-
-
 ## "vs Hard Hat: +5 armor -2 Agility", gains green and losses red (also used by the shop).
 static func compare_row(item: Item, worn: Item) -> Control:
 	var row := HFlowContainer.new()
@@ -436,114 +531,6 @@ static func compare_row(item: Item, worn: Item) -> Control:
 	for m in diff:
 		row.add_child(_text(ModifierText.describe(m), 6, GAIN if m.value > 0.0 else LOSS))
 	return row
-
-
-func _actions(sel: Dictionary, item: Item, row: HBoxContainer) -> void:
-	if sel.kind == "bag":
-		if allow_equip:
-			var wear := _action_button("Wear")
-			wear.pressed.connect(_wear)
-			row.add_child(wear)
-		var sell := _action_button("Sell $%d" % sale_price(item))
-		sell.pressed.connect(_sell)
-		row.add_child(sell)
-	elif allow_equip:
-		var off := _action_button("Take off")
-		off.pressed.connect(_take_off)
-		row.add_child(off)
-	if sell_rate < 1.0 and sel.kind == "bag":
-		row.add_child(_text("Remote buyback: %d%%. The Concierge pays full price." % roundi(sell_rate * 100.0), 7, DIM))
-
-
-func sale_price(item: Item) -> int:
-	return maxi(1, roundi(item.sell_value() * sell_rate))
-
-
-func _wear() -> void:
-	if _selected.get("kind") != "bag" or not allow_equip:
-		return
-	var i := int(_selected.key)
-	var item := _item_for(_selected)
-	if item and player.build.equip_from_bag(i):
-		player.refresh_build()
-		_selected = {"kind": "equip", "key": item.slot}
-		status.emit("Wearing %s." % item.name)
-		_after_change()
-
-
-func _take_off() -> void:
-	if _selected.get("kind") != "equip" or not allow_equip:
-		return
-	var item := _item_for(_selected)
-	if item == null:
-		return
-	if player.build.unequip(_selected.key):
-		player.refresh_build()
-		_selected = {"kind": "bag", "key": player.build.bag.size() - 1}
-		status.emit("Took off %s." % item.name)
-	else:
-		status.emit("Bag full. Sell something; I take a cut.")
-	_after_change()
-
-
-func _sell() -> void:
-	if _selected.get("kind") != "bag":
-		return
-	var item := _item_for(_selected)
-	if item == null:
-		return
-	var price := sale_price(item)
-	var index := int(_selected.key)
-	player.build.sell_from_bag(index)
-	player.gold += price
-	status.emit("Sold %s for $%d. A steal. For me." % [item.name, price])
-	# The next item moves into this cell: select it, so selling down the bag is A, Sell, A, Sell.
-	var bag := player.build.bag
-	_selected = {"kind": "bag", "key": mini(index, bag.size() - 1)} if not bag.is_empty() else {}
-	_focus_after_rebuild = true
-	_after_change()
-
-
-func _after_change() -> void:
-	_preview = {}
-	# Deferred: the pressed button is being freed by the rebuild.
-	rebuild.call_deferred()
-	changed.emit()
-
-
-func _is_upgrade(item: Item) -> bool:
-	var worn := player.build.equipped(item.slot)
-	return worn == null or item.score() > worn.score()
-
-
-## A name word-wrapped into at most `max_lines` lines of `width` letters (`mark` leads the first line);
-## what doesn't fit ends in ".".
-static func wrap_name(text: String, width: int, max_lines: int, mark: String = "") -> String:
-	var lines: Array[String] = [mark.strip_edges()]
-	for word in text.split(" ", false):
-		var line := lines[lines.size() - 1]
-		if line == "":
-			lines[lines.size() - 1] = word
-		elif line.length() + 1 + word.length() <= width:
-			lines[lines.size() - 1] = line + " " + word
-		else:
-			lines.append(word)
-	if lines.size() > max_lines:
-		lines[max_lines - 1] = lines[max_lines - 1] + " " + " ".join(lines.slice(max_lines))
-		lines.resize(max_lines)
-	for i in lines.size():
-		if lines[i].length() > width:
-			lines[i] = lines[i].substr(0, width - 1).strip_edges() + "."
-	return "\n".join(lines)
-
-
-## An item picture filling a box (inset), ignoring the mouse so the button underneath gets it.
-static func _icon(item: Item, slot: StringName, box: Vector2) -> ItemIcon:
-	var icon := ItemIcon.new().setup(item, slot)
-	var side := minf(box.x, box.y) - 6.0
-	icon.position = Vector2((box.x - side) * 0.5, (box.y - side) * 0.5)
-	icon.size = Vector2(side, side)
-	return icon
 
 
 static func _slot_button(label: String, color: Color, min_size: Vector2) -> Button:
@@ -577,26 +564,3 @@ static func _slot_button(label: String, color: Color, min_size: Vector2) -> Butt
 	b.add_theme_stylebox_override("focus", focus)
 	b.add_theme_stylebox_override("disabled", empty)
 	return b
-
-
-static func _action_button(label: String) -> Button:
-	var b := _slot_button(label, Color.WHITE, Vector2(60, 13))
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return b
-
-
-static func _text(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", Term.size(font_size))
-	label.add_theme_color_override("font_color", Term.tint(color))
-	return label
-
-
-func _wrapped(text: String, font_size: int, color: Color) -> Label:
-	var label := _text(text, font_size, color)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# The detail column's width, not the bag's: in the shop's narrower Sell tab the wider hint stretched
-	# the window whenever the mouse left an item for its description (playtest 2026-12-10).
-	label.custom_minimum_size.x = _detail_width()
-	return label
