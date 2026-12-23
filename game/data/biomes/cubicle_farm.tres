@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="BiomeDefinition" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
 [ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/enemies/reply_all_slinger.tres" id="e2_reply_all_slinger"]
 [ext_resource type="Resource" path="res://data/enemies/seasonal_temp.tres" id="e3_seasonal_temp"]
 [ext_resource type="Resource" path="res://data/enemies/vp_of_synergy.tres" id="e4_vp_of_synergy"]
+[ext_resource type="Resource" path="res://data/enemies/access_control_officer.tres" id="e5_access_control_officer"]
 
 [sub_resource type="Resource" id="start_lobby"]
 script = ExtResource("2_room")
@@ -124,7 +125,8 @@ enemies = {
 &"grunt": ExtResource("e3_seasonal_temp"),
 &"spitter": ExtResource("e2_reply_all_slinger"),
 &"supervisor": ExtResource("e1_middle_manager"),
-&"hr_rep": ExtResource("e0_hr_rep")
+&"hr_rep": ExtResource("e0_hr_rep"),
+&"security": ExtResource("e5_access_control_officer")
 }
 boss = ExtResource("e4_vp_of_synergy")
 packs = Array[Dictionary]([{
@@ -200,6 +202,34 @@ packs = Array[Dictionary]([{
 &"grunt": 3,
 &"spitter": 1,
 &"hr_rep": 1
+},
+"min_depth": 4,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 2,
+&"security": 1
+},
+"min_depth": 1,
+"weight": 2.5
+}, {
+"enemies": {
+&"security": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"spitter": 2,
+&"security": 1
+},
+"min_depth": 3,
+"weight": 1.2
+}, {
+"enemies": {
+&"grunt": 3,
+&"security": 1,
+&"supervisor": 1
 },
 "min_depth": 4,
 "weight": 1.0

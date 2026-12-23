@@ -106,4 +106,24 @@ real interacts; the `gravemark` smoke suite stays green with the bot goal.
 ## 6. After Hollowmere
 - Write Gravemark Season 2 (*The Reading of the Will*, [CONCEPTS.md](CONCEPTS.md) §2) with steps from the start.
 - The campaign's quests (C4 in [CAMPAIGN.md](CAMPAIGN.md)) reuse the same step data.
-- Velocorp stays one memo per floor.
+- Velocorp stays one memo per floor. (Since 2026-12-20 its Season 2 has quests too.)
+
+## 7. Puzzles (2026-12-20 and 2026-12-22)
+Fetch quests get dull, so steps can be puzzles. `sequence` and `timed` came first; 2026-12-22 added:
+- **`push`:** lean on a crate and it slides one cell. Each crate has its own plate (matching pips and colour). Crates only move on
+  ground that is clear all round, so none can be jammed in a corner or block a door: no reset button is needed.
+- **`beam`:** a lamp, one to three mirrors and a target. Interact turns a mirror a quarter; the light is drawn at once, so
+  a turn shows what it did. Walls stop light, people and furniture don't.
+
+| Show | Chapter | Puzzle |
+|---|---|---|
+| Velocorp S2 | 3 *Inventory* | push Gordon's pallets onto the weighbridge |
+| Velocorp S2 | 6 *Follow the Arrows* | aim the display spotlight at the price desk |
+| Gravemark S1 | 4 *The Family Crypt* | light the lock on Lady Hollowmere's tomb |
+| Gravemark S2 | 5 *The Back Stairs* | bring noon to the Curator's sundial |
+| Gravemark S2 | 7 *The Cold Store* | push Cook's barrels onto the counterweight |
+| Bureau S1 | 4 *Not On Any Map* | push the Foreman's bricks onto their marks |
+
+## 8. Campaign maps
+A `CampaignMap` runs the same `steps`, placed by hand with `step_marks` (AGENTS.md "New campaign map"). Its exit waits on the main
+steps, the pause menu's Journal lists them, and what's done outlasts a death or a trip to the hub.
