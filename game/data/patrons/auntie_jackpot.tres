@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"auntie_jackpot"
+display_name = "Auntie Jackpot"
+title = "Sweepstakes Queen"
+suits = "gold, shopping, secrets"
+description = "Has mailed every household in the county the words 'You may already have won'. Nobody has. Loves spenders, lucky shots and snoopers. Hates hard work: anyone who trains with a coach is trying to win on merit."
+color = Color(1, 0.55, 0.85, 1)
+likes = {
+&"boss_kill": 6,
+&"crit_kill": 1,
+&"finisher": 4,
+&"item_bought": 3,
+&"leader_kill": 2,
+&"secret": 6
+}
+dislikes = {
+&"guild_training": 4,
+&"trap_kill": 1
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("gold_find +0.12", "shop_discount +0.08", "charisma +3")
+tier_power_text = PackedStringArray("Consolation Prize: +12% gold find.", "Valued Customer: 8% off in every shop.", "Grand Prize: +3 Charisma.")
+like_lines = PackedStringArray("Auntie Jackpot: \"Ooh, a WINNER! Don't check the small print, love.\"", "Auntie Jackpot: \"Treat yourself! You're only alive the once!\"", "Auntie Jackpot: \"Lucky, lucky, lucky! Buy another!\"", "Auntie Jackpot: \"I had a feeling about you. It cost me a stamp.\"")
+dislike_lines = PackedStringArray("Auntie Jackpot: \"Practising? Oh, love. That's not how winning works.\"", "Auntie Jackpot: \"Rigging it? That's MY job.\"", "Auntie Jackpot: \"All that effort. You'll get lines.\"")
+signed_line = "Auntie Jackpot: \"Congratulations! You have been specially selected from everyone who was standing here.\""
+finisher_kind = &"confetti"
+finisher_name = "Instant Winner"
+finisher_tier = 0
+finisher_billing = "AUNTIE JACKPOT CONGRATULATES YOU"
+finisher_damage_type = &"physical"
+finisher_refund = 0.2
+finisher_stun = 1.0
+finisher_text = "Full hype plays Instant Winner: a brass cannon fires the good news into the floor, then the prizes arrive from a height, gift-wrapped, on the nearest enemies. Physical damage, and 20% of the hype comes back as a runner-up prize. Enemies in reach are slowed for a second. Each sponsorship tier adds prizes."
+finisher_line = "Auntie Jackpot: \"Full hype and it's PRIZES, love. Heavy ones.\""

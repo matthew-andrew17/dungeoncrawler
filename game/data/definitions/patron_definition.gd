@@ -9,15 +9,28 @@ extends Resource
 ## Their lines are their own voice (they care about their brand, not you).
 
 ## Moments a patron can react to (PatronWatcher emits them; validate() checks likes/dislikes).
-const TAGS: Array[StringName] = [&"kill_physical", &"kill_fire", &"kill_frost", &"kill_blast", &"kill_poison",
+const TAGS: Array[StringName] = [&"kill_physical", &"kill_blunt", &"kill_fire", &"kill_blast", &"kill_arcane", &"kill_magic", &"kill_acid",
 	&"crit_kill", &"ambush", &"trap_kill", &"leader_kill", &"flee_kill", &"ghoul_kill", &"low_hp_kill",
 	&"potion", &"green_room", &"finisher", &"bailout", &"secret", &"boss_kill", &"item_bought", &"sneak_kill", &"guild_training",
 	&"assist", &"tag_team", &"rescue"]
+
+## Longest name + suits that fits a row of the Sponsors tab.
+const SUITS_MAX := 46
+## The tags in plain English (Sponsors tab).
+const TAG_LABELS := {&"kill_physical": "weapon kills", &"kill_blunt": "blunt kills", &"kill_fire": "fire kills",
+	&"kill_blast": "blast kills", &"kill_arcane": "arcane kills", &"kill_magic": "magic kills", &"kill_acid": "acid kills",
+	&"crit_kill": "crit kills", &"ambush": "ambush kills", &"trap_kill": "trap kills", &"leader_kill": "pack leaders",
+	&"flee_kill": "killing runners", &"ghoul_kill": "ghouls", &"low_hp_kill": "kills at low health", &"potion": "potions",
+	&"green_room": "Green Room visits", &"finisher": "finishers", &"bailout": "bailouts", &"secret": "secrets",
+	&"boss_kill": "bosses", &"item_bought": "buying things", &"sneak_kill": "kills while sneaking",
+	&"guild_training": "Guild Hall training", &"assist": "assists", &"tag_team": "tag-team kills", &"rescue": "rescues"}
 
 @export var id: StringName = &""
 @export var display_name: String = ""
 ## What they are famous for ("Celebrity Chef").
 @export var title: String = ""
+## The play style they pay for, in a few words: what their row in the Sponsors tab says.
+@export var suits: String = ""
 @export_multiline var description: String = ""
 @export var color: Color = Color(1, 0.8, 0.4)
 ## Tag -> favour gained (likes) or lost (dislikes, positive numbers).
@@ -35,7 +48,8 @@ const TAGS: Array[StringName] = [&"kill_physical", &"kill_fire", &"kill_frost", 
 
 @export_group("Finisher contract")
 ## Finisher styles a sponsor can own (drawn and timed by the Finisher effect).
-const FINISHER_KINDS: Array[StringName] = [&"flambe", &"viral", &"slam", &"arrow_rain", &"fireworks", &"confetti"]
+const FINISHER_KINDS: Array[StringName] = [&"flambe", &"viral", &"slam", &"arrow_rain", &"fireworks", &"confetti",
+	&"stamp", &"bath"]
 ## Their finisher (FINISHER_KINDS) and the name the show gives it.
 @export var finisher_kind: StringName = &"confetti"
 @export var finisher_name: String = ""
@@ -69,6 +83,17 @@ func points_for(tag: StringName) -> int:
 	return int(likes.get(tag, 0)) - int(dislikes.get(tag, 0))
 
 
+## A likes / dislikes table in plain English, strongest first: "bosses (+6), fire kills (+2)".
+static func describe_tags(table: Dictionary, sign_text: String) -> String:
+	var keys: Array = table.keys()
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool:
+		return int(table[a]) > int(table[b]) if int(table[a]) != int(table[b]) else str(a) < str(b))
+	var parts := PackedStringArray()
+	for tag: Variant in keys:
+		parts.append("%s (%s%d)" % [TAG_LABELS.get(StringName(str(tag)), str(tag)), sign_text, int(table[tag])])
+	return ", ".join(parts)
+
+
 func tier_for(favour: int) -> int:
 	var t := 0
 	for i in tier_thresholds.size():
@@ -87,6 +112,8 @@ func validate() -> PackedStringArray:
 	var who := String(id) if id != &"" else resource_path
 	if id == &"" or display_name.strip_edges() == "" or description.strip_edges() == "":
 		errors.append("%s: id, display_name and description are required" % who)
+	if suits.strip_edges() == "" or display_name.length() + suits.length() > SUITS_MAX:
+		errors.append("%s: suits is required, and with the name at most %d characters (one row of the Sponsors tab)" % [who, SUITS_MAX])
 	for table: Dictionary in [likes, dislikes]:
 		for tag: Variant in table:
 			if not TAGS.has(StringName(str(tag))):

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dolores_krunk"
+display_name = "Dolores Krunk"
+title = "Landlady, Undefeated"
+suits = "brawling, blunt weapons"
+description = "Owns eleven buildings and a championship belt, and won both the same way. Respects anyone who settles things by hand, ideally the last thing they do before fainting. Hates sneaking: people who sneak past her door owe rent."
+color = Color(1, 0.42, 0.42, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 4,
+&"kill_blunt": 2,
+&"kill_physical": 1,
+&"leader_kill": 3,
+&"low_hp_kill": 3
+}
+dislikes = {
+&"ambush": 2,
+&"flee_kill": 1,
+&"sneak_kill": 2
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("armor +4", "max_health +20", "damage +8%")
+tier_power_text = PackedStringArray("Reinforced Door: +4 armor.", "Rent-Controlled: +20 max health.", "No Pets, No Mercy: +8% damage.")
+like_lines = PackedStringArray("Dolores: \"THAT'S how you serve notice!\"", "Dolores: \"My mother hit harder. But she'd have liked you.\"", "Dolores: \"Again! He's still on the lease!\"", "Dolores: \"Good. Now do his cousin in 4B.\"")
+dislike_lines = PackedStringArray("Dolores: \"Tiptoeing? In MY building?\"", "Dolores: \"Knock first. Then knock them down. There's an order to it.\"", "Dolores: \"Hit them in the FRONT, dear. That's where they keep the face.\"")
+signed_line = "Dolores: \"First month's violence up front. No subletting.\""
+finisher_kind = &"slam"
+finisher_name = "Eviction Notice"
+finisher_tier = 0
+finisher_billing = "DOLORES KRUNK SERVES YOU WITH"
+finisher_damage_type = &"blunt"
+finisher_stun = 1.2
+finisher_text = "Full hype plays Eviction Notice: you leap, you land, and the whole floor finds out. Blunt damage in one huge shockwave, then an aftershock when a loose light comes down. Enemies in reach are slowed for a second. Each sponsorship tier throws in more folding chairs, aimed at whoever is nearest."
+finisher_line = "Dolores: \"Full hype and you jump on them. That's the whole legal process.\""

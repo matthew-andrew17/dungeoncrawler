@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mother_brine"
+display_name = "Mother Brine"
+title = "Sea Goddess (Retired), Bath Salts"
+suits = "spells, acid"
+description = "Drowned nine kingdoms, then moved into bath products. Fond of spellwork, acid and anything that melts. Lets the dead stay up late. Hates fire, which dries out the skin, and bailouts: she had already laid a place for you."
+color = Color(0.3, 0.85, 0.72, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 4,
+&"ghoul_kill": 1,
+&"kill_acid": 2,
+&"kill_arcane": 2,
+&"kill_magic": 2,
+&"low_hp_kill": 2
+}
+dislikes = {
+&"bailout": 6,
+&"kill_fire": 2
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("max_mana +12", "mana_on_kill +1", "intellect +4")
+tier_power_text = PackedStringArray("Good Long Soak: +12 max mana.", "Salt of the Drowned: +1 mana per kill.", "Deep Thoughts: +4 Intellect.")
+like_lines = PackedStringArray("Mother Brine: \"Lovely. He dissolved like a bath bomb.\"", "Mother Brine: \"Down you go, poppet. Mind the squid.\"", "Mother Brine: \"I used to do that to coastlines.\"", "Mother Brine: \"He'll be so happy down there. Or damp. One of those.\"")
+dislike_lines = PackedStringArray("Mother Brine: \"Fire? With your complexion?\"", "Mother Brine: \"All that smoke. I shall have to moisturise.\"", "Mother Brine: \"Back already? I'd put your name on a towel.\"")
+signed_line = "Mother Brine: \"There, dear. Your soul smells of lavender now.\""
+finisher_kind = &"bath"
+finisher_name = "Bath Time"
+finisher_tier = 0
+finisher_billing = "MOTHER BRINE INSISTS IT'S"
+finisher_damage_type = &"magic"
+finisher_status = {
+"slow": 0.5,
+"slow_time": 2.5
+}
+finisher_stun = 1.0
+finisher_text = "Full hype plays Bath Time: a clawfoot tub lands behind you with the taps running. It overflows, tentacles come up through the floor for the nearest enemies, and then somebody pulls the plug. Magic damage, which nothing resists, and whatever got wet stays slow for longer. Each sponsorship tier adds tentacles; tier 2 pulls the plug twice."
+finisher_line = "Mother Brine: \"At full hype I'll run you a bath. Stand well back, poppet.\""
