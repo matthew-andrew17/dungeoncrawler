@@ -125,6 +125,7 @@ func _ready() -> void:
 	EventBus.showrunner_line.connect(show_on_air)
 	EventBus.story_line.connect(show_story_beat)
 	EventBus.story_found.connect(_on_story_found)
+	EventBus.document_read.connect(_on_document_read)
 	EventBus.patron_line.connect(func(who: String, text: String, color: Color) -> void:
 		show_toast("SPONSOR: %s" % who, text, color))
 	EventBus.run_saved.connect(func(_reason: String) -> void: show_toast("RUN SAVED", "Quit any time; you'll resume from this checkpoint.", Color(0.5, 1.0, 0.65)))
@@ -297,11 +298,24 @@ func _on_story_found(_p: Node, org_id: StringName, depth: int) -> void:
 	if StoryDialogue.enabled:
 		return  # the dialogue box holds the document up beside the lines about it
 	var chapter := _story.chapter(depth)
-	var prop: Dictionary = chapter.get("prop", {})
+	_hold_up(chapter.get("prop", {}), str(chapter.get("title", "")))
+
+
+## A campaign map's document (a `read` step). Its lines hold it up themselves when they play in the dialogue box.
+func _on_document_read(document: Dictionary) -> void:
+	var quest := QuestTracker.of(get_tree())
+	if StoryDialogue.enabled and quest:
+		for s in quest.log.steps:
+			if s.get("prop", {}) == document and not (s.get("dialogue", []) as Array).is_empty():
+				return
+	_hold_up(document, quest.title if quest else "")
+
+
+func _hold_up(prop: Dictionary, heading: String) -> void:
 	for old in get_tree().get_nodes_in_group("story_documents"):
 		old.queue_free()
 	var doc := StoryDocument.new().setup(str(prop.get("kind", "memo")), str(prop.get("title", "")), str(prop.get("text", "")),
-		str(chapter.get("title", "")))
+		heading)
 	# Right of centre, clear of the player panel and the ON AIR banner.
 	doc.position = Vector2(640.0 - StoryDocument.WIDTH - 16.0, 70.0)
 	_root.add_child(doc)

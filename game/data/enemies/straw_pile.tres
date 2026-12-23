@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/enemies/strawman.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"straw_pile"
+display_name = "Restless Straw"
+description = "A heap of straw with a crow on top and opinions inside. Throws bales, and now and then a strawman climbs out of it and comes to see what you want. Extremely flammable. This is the only hint you are getting."
+sprite = &"straw_pile"
+color = Color(0.86, 0.7, 0.32, 1)
+body_radius = 7.0
+max_health = 50.0
+move_speed = 10.0
+armor = 0.0
+damage = 7.0
+knockback = 60.0
+aggro_radius = 170.0
+attack_range = 125.0
+telegraph_time = 0.55
+attack_time = 0.05
+recover_time = 0.6
+attack_cooldown = 2.6
+xp_value = 8
+budget_cost = 3
+behavior = &"generator"
+family = &"fields"
+creature_type = &"wood"
+attack_style = &"cluster"
+shot = &"straw"
+gold_min = 3
+gold_max = 5
+health_orb_chance = 0.2
+item_drop_chance = 0.1
+spawns = ExtResource("2_spawn")

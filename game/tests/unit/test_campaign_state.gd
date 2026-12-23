@@ -118,6 +118,39 @@ func test_an_old_save_gets_the_gates_it_reached() -> void:
 	assert_true(back != null and back.is_gate_open(&"test_grounds") and back.is_gate_open(&"wychwood_edge"))
 
 
+func test_a_save_from_before_act_two_can_go_there() -> void:
+	var c := _campaign()
+	var d := c.to_dict()
+	d.flags = {"seen:camp": true, "cleared:vask_lab": true}
+	var back := CampaignState.from_dict(d)
+	assert_true(back.is_gate_open(&"lowfield"), "Act 1 was already finished")
+	assert_false(back.is_gate_open(&"thresh_farm"), "the village comes first")
+	back.travel(&"lowfield")
+	assert_true(back.is_gate_open(&"thresh_farm") and back.is_gate_open(&"camp"), "then its first road, and the way back")
+	assert_false(back.is_gate_open(&"mill_hill"))
+
+
+func test_each_map_has_a_hub_to_go_home_to() -> void:
+	var c := _campaign()
+	c.first_visit(&"camp")
+	c.first_visit(&"lowfield")
+	assert_eq(c.home_of(&"mill_hill"), &"lowfield")
+	assert_eq(c.home_of(&"wychwood_edge"), &"camp", "a trip back to Act 1 ends in Act 1's camp")
+	assert_eq(c.home_of(&"service_shaft"), &"lowfield", "anywhere else: the latest")
+	assert_false(c.home_on_death(&"lowfield"))
+	c.activate_pod(&"lowfield", Vector2i(5, 5))
+	c.travel(&"mill_hill")
+	assert_eq(c.pod_cell(&"lowfield"), Vector2i(5, 5), "the village's Pod stays the way home")
+
+
+func test_a_homecoming_is_told_once() -> void:
+	var c := _campaign()
+	assert_true(c.homecoming(&"lowfield").is_empty(), "nothing has happened yet")
+	c.clear_map(&"pumping_station")
+	assert_true(c.homecoming(&"lowfield").size() > 2)
+	assert_true(c.homecoming(&"lowfield").is_empty())
+
+
 func test_travel_plays_at_the_maps_own_depth() -> void:
 	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
 	c.travel(&"vask_lab")
@@ -131,7 +164,7 @@ func test_travel_plays_at_the_maps_own_depth() -> void:
 func test_journal_tells_the_story_in_order() -> void:
 	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
 	assert_eq(CampaignState.story_order()[0], CampaignState.FIRST_MAP)
-	assert_eq(CampaignState.story_order().back(), &"vask_lab", "gate maps come in the order they open")
+	assert_eq(CampaignState.story_order().back(), &"pumping_station", "gate maps come in the order they open")
 	assert_eq(c.journal().size(), 1, "nothing you haven't reached")
 	c.first_visit(c.map_id)
 	var before: String = c.journal()[0].text

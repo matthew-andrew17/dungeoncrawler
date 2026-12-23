@@ -15,7 +15,7 @@ const HIT_COOLDOWN := 0.8
 ## Look -> its name in a death notice (one per QuestLog.HAZARD_LOOKS; the campaign scenario checks).
 const NAMES := {"blade": "swinging blade", "cart": "runaway cart", "polisher": "floor polisher", "cleaver": "swinging cleaver",
 	"mower": "lawnmower", "forklift": "forklift", "barrel": "rolling barrel", "wrecking": "wrecking ball",
-	"censer": "swinging censer", "log": "swinging log"}
+	"censer": "swinging censer", "log": "swinging log", "bale": "rolling bale"}
 
 var a := Vector2.ZERO
 var b := Vector2.ZERO
@@ -177,6 +177,16 @@ func _draw() -> void:
 				for k in 3:
 					var puff := at + Vector2(sin(_t * 2.0 + k) * 3.0, -6.0 - k * 5.0)
 					FastDraw.disc(self, puff, 2.5, Color(0.8, 0.8, 0.8, 0.25))
+		"bale":
+			# Straw rolled up tight: the coil on its end turns with the ground it covers.
+			FastDraw.disc(self, Vector2(0, -9), 11.0, Color("4a3214"))
+			FastDraw.disc(self, Vector2(0, -9), 10.0, Color("c99a3e"))
+			var turn := global_position.x * 0.09
+			for k in 3:
+				draw_arc(Vector2(0, -9), 8.0 - k * 2.6, turn + k, turn + k + 4.6, 12, Color("8a6424"), 1.0)
+			for k in 5:
+				var d := Vector2.from_angle(turn + k * TAU / 5.0)
+				draw_line(Vector2(0, -9) + d * 9.0, Vector2(0, -9) + d * 12.0, Color("e6c266"), 1.0)
 		"mower":
 			draw_rect(Rect2(-9, -10, 18, 8), dark)
 			draw_rect(Rect2(-8, -9, 16, 6), Color("4f8a3a"))

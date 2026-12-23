@@ -956,6 +956,15 @@ func _build_journal(c: CampaignState) -> void:
 			"state": &"done" if ready else &"on_track", "text": t.text}))
 	if tickets.is_empty():
 		_page_box.add_child(_wrapped("None. Somebody at the camp or on the road usually wants something dead.", 7, DIM))
+	var quest := QuestTracker.of(get_tree())
+	if quest and not quest.log.is_empty():
+		_page_box.add_child(_section_head("ON THIS MAP", "EXIT OPEN" if quest.log.main_done() else ""))
+		for row in quest.log.rows():
+			_page_box.add_child(_text("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"], 8,
+				DIM if row.state == &"done" else Color.WHITE))
+		for s in quest.log.steps:
+			if quest.log.is_done(str(s.id)) and s.get("prop", null) is Dictionary:
+				_page_box.add_child(_objective_card({"title": s.prop.title, "status": "FOUND", "state": &"done", "text": s.prop.text}))
 	var story := c.journal()
 	_page_box.add_child(_section_head("THE STORY SO FAR", "%d place%s" % [story.size(), "" if story.size() == 1 else "s"]))
 	story.reverse()

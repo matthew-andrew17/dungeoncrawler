@@ -10,7 +10,7 @@ import sys
 
 from PIL import Image
 
-from biome_art import AR, CU, CW, FLAME, FURN, GR, KI, LD, MA, OS, SR, STAFF, WW, Prop, disc, hx
+from biome_art import AR, CU, CW, FLAME, FURN, GR, KI, LD, LO, MA, OS, SR, STAFF, WW, Prop, disc, hx
 
 SW = hx({"pipe": "7a5a3a", "pipe_hi": "a07a50", "pipe_lo": "543c26", "valve": "c23f2f", "rust": "9a4e2a",
          "slime": "6fae3a", "slime_hi": "a8d860", "drum": "4a6a5a", "drum_hi": "64887a", "drum_lo": "32483e",
@@ -799,6 +799,204 @@ def l_turbine():
     return s.done()
 
 
+# --- Lowfield -----------------------------------------------------------------------------------
+
+def f_haystack():
+    s = Prop()
+    s.ell(7, 46, 41, 62, LO["wheat_lo"])
+    s.poly([(7, 54), (10, 40), (17, 30), (24, 26), (32, 31), (38, 41), (41, 54)], LO["wheat"])
+    s.ell(7, 45, 41, 61, LO["wheat"])
+    s.poly([(24, 26), (32, 31), (38, 41), (41, 54), (33, 60), (30, 44)], LO["wheat_lo"])
+    for x, y in ((13, 44), (18, 36), (22, 48), (15, 53), (27, 40), (24, 56), (33, 47), (20, 41)):
+        s.line([(x, y), (x + 3, y + 2)], LO["wheat_hi"])
+    s.line([(24, 27), (24, 18)], LO["wood_lo"], 2)
+    s.poly([(25, 18), (31, 20), (25, 22)], LO["red"])
+    return s.done()
+
+
+def f_cart():
+    """A hay cart with a wheel off."""
+    s = Prop()
+    p = s.box(8, 5, 5, LO["wood_hi"], LO["wood"], LO["wood_lo"], z0=6)
+    s.box(7, 4, 5, LO["wheat_hi"], LO["wheat"], LO["wheat_lo"], z0=11)
+    for a in range(-6, 7, 4):
+        s.line([p(a, 5, 0), p(a, 5, 5)], LO["wood_lo"])
+    for ix in (-5, 5):
+        x, y = p(ix, 6, -2)
+        s.ell(x - 5, y - 5, x + 5, y + 5, LO["wood_lo"])
+        s.ell(x - 3, y - 3, x + 3, y + 3, LO["wood_hi"])
+        s.line([(x - 3, y), (x + 3, y)], LO["wood_lo"])
+        s.line([(x, y - 3), (x, y + 3)], LO["wood_lo"])
+    return s.done()
+
+
+def _rails(along_x):
+    """A length of post and rail; a run of them joins up along its axis."""
+    s = Prop()
+    for z in (4, 9):
+        s.box(8 if along_x else 0.7, 0.7 if along_x else 8, 1.8, LO["wood_hi"], LO["wood"], LO["wood_lo"], z0=z)
+    s.box(1.3, 1.3, 14, LO["wood_hi"], LO["wood"], LO["wood_lo"])
+    return s.done()
+
+
+def f_rail_x():
+    return _rails(True)
+
+
+def f_rail_y():
+    return _rails(False)
+
+
+def f_trough():
+    s = Prop()
+    p = s.box(8, 5, 7, LO["stone_hi"], LO["stone"], LO["stone_lo"])
+    s.poly([p(-6.5, -3.5, 7), p(6.5, -3.5, 7), p(6.5, 3.5, 7), p(-6.5, 3.5, 7)], LO["stone_lo"])
+    s.poly([p(-6, -2.5, 7), p(6, -2.5, 7), p(6, 3.5, 7), p(-6, 3.5, 7)], LO["soil_lo"])        # dry, like everything here
+    s.poly([p(-4, 0, 7), p(2, 0, 7), p(2, 2.5, 7), p(-4, 2.5, 7)], LO["water"])
+    s.line([p(-3, 1, 7), p(0, 1, 7)], LO["water_hi"])
+    return s.done()
+
+
+def f_stake():
+    """A Board survey stake: red and white, numbered, flagged, hammered in without asking."""
+    s = Prop()
+    s.ell(17, 53, 31, 60, LO["soil_lo"])
+    for i in range(6):
+        s.rect(22, 24 + i * 6, 25, 29 + i * 6, LO["red"] if i % 2 else LO["lime"])
+    s.poly([(26, 24), (39, 28), (26, 33)], LO["red"])
+    s.poly([(26, 24), (39, 28), (26, 28)], LO["red_hi"])
+    s.rect(16, 40, 31, 48, LO["lime"])
+    s.line([(18, 43), (29, 43)], LO["iron"])
+    s.line([(18, 45), (25, 45)], LO["iron"])
+    return s.done()
+
+
+def f_theodolite():
+    s = Prop()
+    for x in (14, 24, 35):
+        s.line([(24, 32), (x, 58 if x != 24 else 61)], LO["wood_lo"], 2)
+    s.box(3, 3, 3, LO["iron_hi"], LO["iron"], LO["iron"], z0=22)
+    s.ell(17, 21, 31, 31, hx({"c": "c8a040"})["c"])
+    s.ell(20, 23, 28, 30, LO["iron"])
+    s.poly([(12, 21), (33, 14), (35, 19), (14, 26)], hx({"c": "e0bc60"})["c"])
+    s.ell(31, 13, 37, 20, LO["water_hi"])
+    return s.done()
+
+
+def f_well():
+    s = Prop()
+    s.box(7, 7, 8, LO["stone_hi"], LO["stone"], LO["stone_lo"])
+    s.ell(14, 38, 34, 48, LO["pit"])
+    for x in (13, 34):
+        s.rect(x, 18, x + 1, 46, LO["wood_lo"])
+    s.poly([(8, 22), (24, 10), (40, 22), (24, 27)], LO["thatch"])
+    s.poly([(24, 10), (40, 22), (24, 27)], LO["thatch_lo"])
+    s.line([(14, 30), (34, 30)], LO["wood"], 2)
+    s.line([(24, 30), (24, 39)], LO["wheat_hi"])
+    s.rect(21, 38, 27, 43, LO["wood_hi"])
+    return s.done()
+
+
+def f_cabbages():
+    s = Prop()
+    s.ell(8, 47, 40, 62, LO["soil"])
+    for x, y in ((14, 52), (24, 48), (33, 52), (19, 57), (29, 58)):
+        s.ell(x - 5, y - 6, x + 5, y + 2, LO["hedge_lo"])
+        s.ell(x - 4, y - 6, x + 3, y + 1, hx({"c": "7aa85a"})["c"])
+        s.ell(x - 2, y - 5, x + 2, y - 1, hx({"c": "b0d890"})["c"])
+    return s.done()
+
+
+def f_sign():
+    """NOTICE OF ACQUISITION, on the Board's good card."""
+    s = Prop()
+    s.rect(14, 30, 16, 59, LO["wood_lo"])
+    s.rect(32, 30, 34, 59, LO["wood_lo"])
+    s.rect(9, 20, 39, 42, LO["lime"])
+    s.rect(9, 20, 39, 25, LO["red"])
+    for y, w in ((29, 26), (32, 22), (35, 25)):
+        s.line([(12, y), (11 + w, y)], LO["iron"])
+    s.ell(31, 35, 37, 41, LO["red_hi"])
+    return s.done()
+
+
+def f_cow():
+    """Duchess: black and white, a brass bell, an opinion."""
+    s = Prop()
+    for x in (12, 17, 29, 33):
+        s.rect(x, 48, x + 2, 59, LO["lime_lo"])
+        s.rect(x, 58, x + 2, 60, LO["pit_soil"])
+    s.ell(8, 34, 37, 53, LO["lime"])
+    s.ell(8, 44, 37, 53, LO["lime_lo"])
+    s.ell(9, 36, 18, 47, LO["pit_soil"])
+    s.ell(23, 34, 33, 43, LO["pit_soil"])
+    s.line([(8, 40), (5, 46), (6, 53)], LO["lime_lo"], 2)
+    s.dot(6, 54, LO["pit_soil"])
+    s.ell(31, 27, 43, 40, LO["lime"])
+    s.poly([(31, 28), (37, 27), (36, 36), (31, 35)], LO["pit_soil"])
+    s.ell(35, 35, 45, 42, hx({"c": "e0a8a0"})["c"])
+    s.dot(39, 38, LO["pit_soil"])
+    s.dot(42, 38, LO["pit_soil"])
+    s.dot(38, 32, LO["pit"])
+    s.dot(39, 32, LO["pit"])
+    s.line([(33, 27), (31, 23)], LO["stone_hi"], 2)
+    s.line([(40, 27), (43, 23)], LO["stone_hi"], 2)
+    s.line([(30, 28), (27, 30)], LO["pit_soil"], 2)
+    s.line([(32, 41), (39, 43)], LO["red"], 2)
+    s.rect(34, 43, 37, 47, hx({"c": "d8b040"})["c"])
+    s.dot(35, 47, LO["pit"])
+    return s.done()
+
+
+# --- The Pumping Station ------------------------------------------------------------------------
+
+def p_pump():
+    """A Board pump: a riveted cylinder, a brass band and a pressure dome, running flat out."""
+    s = Prop()
+    s.box(8, 8, 4, SW["metal_hi"], SW["metal"], SW["metal_lo"])
+    s.rect(13, 22, 35, 50, LO["iron"])
+    s.ell(13, 45, 35, 55, LO["iron"])
+    s.rect(13, 22, 17, 49, LO["iron_hi"])
+    s.rect(30, 22, 35, 49, hx({"c": "2e3038"})["c"])
+    for y in (28, 42):
+        s.rect(13, y, 35, y + 2, LAB["copper"])
+        s.rect(13, y, 18, y + 2, LAB["copper_hi"])
+    s.ell(13, 13, 35, 30, LAB["copper"])
+    s.ell(15, 14, 26, 24, LAB["copper_hi"])
+    s.rect(22, 8, 26, 14, LAB["copper_lo"])
+    s.ell(19, 32, 27, 40, LO["lime"])
+    s.line([(23, 36), (26, 34)], LO["red"])
+    s.line([(35, 38), (42, 38), (42, 56)], SW["pipe_hi"], 3)
+    return s.done()
+
+
+def p_gauges():
+    """The gauge board: twelve dials, all of them in the red."""
+    s = Prop()
+    p = s.box(8, 2, 26, SW["metal_hi"], SW["metal"], SW["metal_lo"], oy=-4)
+    for i in range(3):
+        for j in range(3):
+            x, y = p(-5 + i * 5, 2, 21 - j * 7)
+            s.ell(x - 3, y - 3, x + 3, y + 3, LAB["copper_lo"])
+            s.ell(x - 2, y - 2, x + 2, y + 2, LO["lime"])
+            s.line([(x, y), (x + 1, y - 2 + (i + j) % 2)], LO["red"])
+    return s.done()
+
+
+def p_locker():
+    """The night shift's lockers. One name on all six."""
+    s = Prop()
+    p = s.box(8, 3, 24, SW["drum_hi"], SW["drum"], SW["drum_lo"], oy=-3)
+    for a in (-2.6, 2.6):
+        s.line([p(a, 3, 0), p(a, 3, 24)], SW["drum_lo"])
+    for a in (-5.2, 0, 5.2):
+        x, y = p(a, 3, 19)
+        s.rect(round(x) - 1, round(y), round(x) + 1, round(y) + 1, LO["lime"])
+        x, y = p(a + 1.4, 3, 11)
+        s.dot(round(x), round(y), LAB["amber"])
+    return s.done()
+
+
 # --- Camps --------------------------------------------------------------------------------------
 
 def t_tent():
@@ -864,6 +1062,8 @@ DRESSING = {f.__name__: f for f in (
     g_statue, g_bench, g_grave, g_planter,
     y_logs, y_stone, y_kennel, y_kiln, y_stump,
     l_vat, l_console, l_bench, l_turbine,
+    f_haystack, f_cart, f_rail_x, f_rail_y, f_trough, f_stake, f_theodolite, f_well, f_cabbages, f_sign, f_cow,
+    p_pump, p_gauges, p_locker,
     t_tent, t_fire, t_sign, t_bed)}
 
 

@@ -70,6 +70,8 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## Outdoor sets (`wilds`): clumps of tall grass per 100 open cells. Tall grass is soft cover: it
 ## blocks sight (yours and the enemies') but not movement; enemies right next to you still see you.
 @export_range(0.0, 5.0) var soft_cover: float = 0.0
+## What the tall grass looks like: transparent = the first floor colour (wheat isn't).
+@export var cover_color: Color = Color(0, 0, 0, 0)
 ## Outdoor (`wilds`) sets: lone trees become clipped topiary standing in rows on a grid (a kept
 ## garden like the Grounds) instead of scattered at random (a wood).
 @export var tidy_trees: bool = false

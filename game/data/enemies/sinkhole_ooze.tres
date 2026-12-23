@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sinkhole_ooze"
+display_name = "Sinkhole Ooze"
+description = "What comes up when the ground goes down: topsoil, ditchwater and something from Floor 9 that was never meant to see a turnip. Spits. The puddle is technically farmland, so mind where you stand on principle."
+sprite = &"sinkhole_ooze"
+color = Color(0.45, 0.36, 0.2, 1)
+body_radius = 6.0
+max_health = 30.0
+move_speed = 44.0
+armor = 0.0
+damage = 9.0
+damage_type = &"acid"
+knockback = 40.0
+aggro_radius = 165.0
+attack_range = 130.0
+telegraph_time = 0.55
+attack_time = 0.1
+recover_time = 0.6
+attack_cooldown = 1.6
+pool_slow = 0.35
+xp_value = 5
+budget_cost = 2
+behavior = &"spitter"
+family = &"fields"
+creature_type = &"ooze"
+attack_style = &"puddle"
+shot = &"sludge"
+gold_min = 1
+gold_max = 3
+health_orb_chance = 0.15

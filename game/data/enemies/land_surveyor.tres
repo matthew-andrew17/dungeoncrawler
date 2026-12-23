@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"land_surveyor"
+display_name = "Land Surveyor"
+description = "Measures things that belong to other people so that they stop. Drives a steel stake with one swing and the ground opens along the line, which he then writes down. The Board has nine of him. It has budgeted for six."
+sprite = &"land_surveyor"
+color = Color(0.84, 0.6, 0.2, 1)
+body_radius = 8.0
+max_health = 98.0
+move_speed = 58.0
+armor = 2.0
+damage = 18.0
+knockback = 150.0
+aggro_radius = 155.0
+attack_range = 60.0
+telegraph_time = 0.6
+attack_time = 0.2
+recover_time = 0.9
+attack_cooldown = 0.6
+xp_value = 16
+budget_cost = 5
+behavior = &"grunt"
+family = &"board"
+creature_type = &"flesh"
+attack_style = &"fissure"
+alt_style = &"whistle"
+strike = &"stab"
+gold_min = 5
+gold_max = 9
+health_orb_chance = 0.5
+item_drop_chance = 0.25

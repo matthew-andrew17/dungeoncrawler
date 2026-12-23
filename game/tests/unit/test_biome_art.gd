@@ -1,7 +1,7 @@
 extends TestCase
 ## M6 biome art after the Sewers: painted tilesets (art/biome_art.py), prop sprites, floor decoration.
 
-const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds", "wychwood"]
+const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds", "wychwood", "lowfield"]
 
 
 func _biome(id: String) -> BiomeDefinition:
@@ -85,7 +85,7 @@ func test_biome_props_and_lamps_are_skinned() -> void:
 
 func test_floor_decor_is_deterministic_and_on_floor() -> void:
 	var expected := {"hollowmere_manor": "rug", "cubicle_farm": "arrow", "ossuary_set": "slab",
-		"condemned_wing": "tape", "showroom": "arrow", "grounds": "path", "wychwood": "path"}
+		"condemned_wing": "tape", "showroom": "arrow", "grounds": "path", "wychwood": "path", "lowfield": "path"}
 	for id: String in expected:
 		var biome := _biome(id)
 		var gen := FloorGenerator.new(biome)

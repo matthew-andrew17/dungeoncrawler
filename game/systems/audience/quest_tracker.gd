@@ -8,7 +8,8 @@ extends Node
 const GROUP := &"quest_tracker"
 
 var log: QuestLog
-var story: StoryBook
+## What the quest is called on the banner: the story's title, or the campaign map's name.
+var title := ""
 var depth := 1
 ## The floor checkpoint (RunState.checkpoint); done step ids live under "quest".
 var checkpoint: Dictionary = {}
@@ -16,6 +17,9 @@ var checkpoint: Dictionary = {}
 var side_box := -1
 ## Where each step's object stands (world position), for bots and the "go here" hints.
 var positions := {}
+## Puzzles whose next move changes as you go: step id -> Callable(from: Vector2) -> {position, interact, push?
+## (walk this way: lean on a crate)}.
+var guides := {}
 
 
 static func of(tree: SceneTree) -> QuestTracker:
@@ -29,11 +33,17 @@ static func blocks_exit(tree: SceneTree) -> bool:
 
 
 func setup(p_story: StoryBook, p_depth: int, p_checkpoint: Dictionary, p_side_box: int = -1) -> QuestTracker:
-	story = p_story
 	depth = p_depth
+	return setup_steps(p_story.steps(depth), p_story.title, p_checkpoint, p_side_box)
+
+
+## Any list of steps, wherever it comes from (a campaign map's: CampaignMap.steps). Done ones are read from and
+## kept in `p_checkpoint`.
+func setup_steps(steps: Array, p_title: String, p_checkpoint: Dictionary, p_side_box: int = -1) -> QuestTracker:
+	title = p_title
 	checkpoint = p_checkpoint
 	side_box = p_side_box
-	log = QuestLog.from_steps(story.steps(depth), checkpoint.get("quest", []))
+	log = QuestLog.from_steps(steps, checkpoint.get("quest", []))
 	name = "QuestTracker"
 	return self
 
@@ -41,7 +51,7 @@ func setup(p_story: StoryBook, p_depth: int, p_checkpoint: Dictionary, p_side_bo
 func _ready() -> void:
 	add_to_group(GROUP)
 	EventBus.story_found.connect(func(player: Node, _org: StringName, at_depth: int) -> void:
-		if at_depth != depth:
+		if at_depth != depth or CampaignState.current != null:
 			return
 		for s in log.steps:
 			if str(s.get("kind", "")) == "read":
@@ -60,12 +70,16 @@ func complete(id: String, by: Node = null) -> bool:
 	var s := log.step(id)
 	EventBus.quest_step.emit(depth, id, str(s.get("label", id)))
 	var lines := StoryBook._lines(s.get("dialogue", []))
+	if s.get("prop", null) is Dictionary:
+		# The document is held up beside the lines about it.
+		for i in lines.size():
+			lines[i] = lines[i].merged({"item": s.prop})
 	if not lines.is_empty():
 		if StoryDialogue.enabled:
 			EventBus.story_dialogue.emit(lines, "", "")
 		else:
 			var text := str(lines[0].get("text", ""))
-			EventBus.story_line.emit(text, story.title, StoryBook.read_time(text))
+			EventBus.story_line.emit(text, title, StoryBook.read_time(text))
 	if not QuestLog.is_main(s) and side_box >= 0:
 		for p in PlayerRegistry.get_players():
 			if p is PlayerCharacter:
@@ -93,8 +107,15 @@ func gate_text() -> String:
 
 ## Where a bot should go next ({} = nowhere): the next main step's object, and whether to press
 ## Interact there (talking, using a lock or a prop) rather than walk over it.
-func bot_goal() -> Dictionary:
+func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
 	var next := log.next_main()
+	if not next.is_empty() and guides.has(str(next.id)):
+		var guided: Dictionary = (guides[str(next.id)] as Callable).call(from)
+		if not guided.is_empty():
+			guided["id"] = str(next.id)
+			if not guided.has("push"):
+				positions[str(next.id)] = guided.position
+		return guided
 	if next.is_empty() or not positions.has(str(next.id)):
 		return {}
 	var kind := str(next.get("kind", ""))
