@@ -60,17 +60,17 @@ const SMOKE_SUITES := {
 	# would leave the exit shut (the maps were tuned without it: a level-1 bot usually arrives alive).
 	"prologue": [["--smoke-test", "--campaign", "--seed=7", "--floors=4", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=4"],
-	# Campaign Act 2: the swallowed fields in the dark (a bell, a cow, a light puzzle), and the station (its sluice
-	# wheels, its river and its own boss). Each is one map, played to its exit.
-	"lowfield": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=floor_31", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
-		"\\[smoke\\] result=descended .*floors=1"],
-	"station": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=pumping_station", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
-		"\\[smoke\\] result=descended .*floors=1"],
 	# A crate puzzle and a mirror puzzle, worked by a bot that really leans on crates and turns mirrors (--god: it
 	# starts deep in a season at level 1).
 	"crates": [["--smoke-test", "--seed=5", "--org=velocorp", "--story-season=2", "--depth=3", "--floors=1", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 	"mirrors": [["--smoke-test", "--seed=5", "--org=gravemark", "--story-season=1", "--depth=4", "--floors=1", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
+	# Campaign Act 2: the swallowed fields in the dark (a bell, a cow, a light puzzle), and the station (its sluice
+	# wheels, its river and its own boss). Each is one map, played to its exit.
+	"lowfield": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=floor_31", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
+	"station": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=pumping_station", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the

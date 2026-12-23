@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"bramble_shambler"
 display_name = "Bramble Shambler"
-description = "A thicket that got up and walked. Slow, thorny and full of blackberries, none of which you are allowed. It drags itself up, then slams down, and the ring of thorns around it hurts. Fire works. Asking it to move does not."
+description = "A thicket that got up and walked. Slow, thorny and full of blackberries, none of which you are allowed. It stamps, and roots come up in three rows, near to far. Stand between the rows. Fire works. Asking it to move does not."
 color = Color(0.26, 0.2, 0.26, 1)
 sprite = &"bramble_shambler"
 body_radius = 8.0

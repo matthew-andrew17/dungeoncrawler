@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"sinkhole_ooze"
 display_name = "Sinkhole Ooze"
-description = "What comes up when the ground goes down: topsoil, ditchwater and something from Floor 9 that was never meant to see a turnip. Spits. The puddle is technically farmland, so mind where you stand on principle."
+description = "What comes up when the ground goes down: topsoil, ditchwater and something from Floor 9 that was never meant to see a turnip. Opens the ground under you and waits. The hole is technically farmland, so you are technically trespassing."
 sprite = &"sinkhole_ooze"
 color = Color(0.45, 0.36, 0.2, 1)
 body_radius = 6.0

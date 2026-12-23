@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"crypt_bat"
 display_name = "Crypt Bat"
-description = "Roosts in the crypt roof and comes down in pairs. Bites twice and is gone before you've swung. Not a vampire. Has been asked. Finds the question tiresome."
+description = "Roosts in the crypt roof and comes down in pairs. Swoops through you on a curve and is gone before you've swung. Not a vampire. Has been asked. Finds the question tiresome."
 color = Color(0.29, 0.23, 0.25, 1)
 sprite = &"crypt_bat"
 body_radius = 5.0

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"giant_cockroach"
 display_name = "Giant Cockroach"
-description = "Two hundred years of crumbs made them this size. Scuttles in, bites twice and is under the dresser before you've swung. They come in families. Large families."
+description = "Two hundred years of crumbs made them this size. Comes at you in zigzags, bites at the corners and is under the dresser before you've swung. They come in families. Large families."
 color = Color(0.42, 0.23, 0.12, 1)
 sprite = &"giant_cockroach"
 body_radius = 5.0

@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"gnoll_reaper"
 display_name = "Gnoll Reaper"
-description = "Seasonal. Walks up from the south every autumn with a scythe, and has never once been told where the wheat stops. Whirls through whatever is standing. Whatever is standing is you."
+description = "Seasonal. Walks up from the south every autumn with a scythe, and has never once been told where the wheat stops. Three strokes, left, right and the long one, walking all the while. Whatever is standing is you."
 sprite = &"gnoll_reaper"
 color = Color(0.58, 0.46, 0.3, 1)
 body_radius = 7.0

@@ -1315,6 +1315,13 @@ Done. See the detailed plan above. Original scope:
     particles are typed objects, `PixelBrush.disc` draws from one baked sheet, mob blows and floor fire redraw at 30 Hz, and a line
     of fire keeps fewer flames. Re-measured sets are back to the speed before the attack work. `--crowd=N` now spawns every mob of
     the set. Measured without a graphics card: check on a real one with `--crowd=40 --perf=20 --god`.
+  - ✅ 2026-12-23 **Attacks and animations, second pass** (Matt: "do another run at all level designs, attack styles and
+    animations"): all 76 mobs shared 8 body motions; each attack style now has its own painted coil, blow and opening (27
+    motions, `MOTIONS` in `art/enemy_art.py`), pack leaders move differently for their other attack, and bodies leap, heave,
+    rattle and recoil. The red strobe on wind-ups is a glow that heats up to white just before the blow. Nine new attacks for
+    mobs that repeated another set's: `burrow`, `drop`, `hops`, `swoop`, `scuttle`, `reap`, `stakes`, `roots`, `sinkhole`.
+    Casters and bards put their body behind their main shot, and a hit flashes white for two frames so its mark shows. Bots
+    take about the same damage as before; frame cost unchanged. `--scenario=film` films any attack frame by frame.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.
@@ -1331,10 +1338,10 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-21 **Unique boss fights** (playtest, Matt: "I don't love how all bosses have the same all hands attacks"): 11 signatures in
   `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
   painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by
-  `test_boss_signatures` and the `bosses` scenario. Not done: each signature's own sounds (they use the shared heavy hit).
+  `test_boss_signatures` and the `bosses` scenario. Each signature has its own sounds since the "Attack sounds" pass.
 - ✅ 2026-12-22 **Crate and light puzzles** (Matt: "Start all 3"): quest kinds `push` and `beam`, used in six chapters across all three
   shows, and campaign maps can run quest steps (QUEST_PLAN §7-8). Checked by `test_quest` (every set, solved from the generated
-  layout) and the `crates` and `mirrors` smoke suites. No campaign map uses them yet; Act 2 is meant to.
+  layout) and the `crates` and `mirrors` smoke suites. Act 2 of the campaign uses them too.
 - ✅ 2026-12-22 **Level design review** (Matt): 54 painted pieces of set dressing (`art/dressing_art.py`), about 95 season rooms redesigned
   so they look like their names, themes for plain rooms, at most two of the same fight room per floor, paths outdoors and
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide
