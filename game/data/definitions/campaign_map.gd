@@ -13,6 +13,7 @@ extends Resource
 ##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
+##   f more people (`folk`, in reading order)   o the middle of a `landmark`'s 3x3 '#' footprint
 ##   A-Z not used above: set dressing, `dressing` says which piece each letter is
 ##   d desk   p plant   w water cooler   x copier (solid furniture, dressed by the set's `prop_skins`)
 ##   1-9 a recording (`recordings`, in order: Interact to play it)
@@ -20,11 +21,11 @@ extends Resource
 ##   A-Z in `step_marks`: a quest step's thing (`steps`)
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
-##   have r rat, b fatberg, u unblocker); letters within PACK_REACH cells of each other form one pack.
+##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
 const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
-	"r": &"rat", "b": &"fatberg", "u": &"unblocker"}
+	"r": &"rat", "b": &"fatberg", "u": &"unblocker", "e": &"reaper", "k": &"crow"}
 const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap",
 	"d": &"desk", "p": &"plant", "w": &"cooler", "x": &"copier"}
 const RECORDING_MARKS := "123456789"
@@ -34,8 +35,10 @@ const PACK_REACH := 2
 ## generator debug view use rooms).
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
+## Landmark.KINDS, kept here so this stays free of scene scripts.
+const LANDMARKS: Array[StringName] = [&"windmill"]
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
+const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -56,10 +59,25 @@ const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
 @export var unlocks: Array[StringName] = []
 ## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
 @export var npc: Dictionary = {}
+## Everyone else who lives here, one per 'f' in reading order: {label, outfit or sprite, giver?, lines,
+## needs? (a campaign flag, e.g. "cleared:floor_31": they only turn up once it's set)}.
+@export var folk: Array[Dictionary] = []
+## Roofed buildings (outdoor sets): the cells inside each one's ring of '#'. A gap in the ring is the door (the roof
+## lifts for whoever walks in); no gap = a shut cottage, solid all through.
+@export var huts: Array[Rect2i] = []
+## A building too big for a prop at 'o' (Landmark.KINDS), e.g. the windmill.
+@export var landmark: StringName = &""
+## Who stands at 'B' instead of the set's own boss (an EnemyDefinition id).
+@export var boss: StringName = &""
+## How dark it is here, instead of the set's own light (BiomeDefinition.ambient_darkness); -1 = the set's.
+@export_range(-1.0, 0.9) var darkness: float = -1.0
 ## Played once, the first time a campaign arrives here (CampaignState.flags "seen:<id>"): dialogue lines
 ## [{speaker, text (<= 200 chars), look?}] that say where you are and why (playtest 2026-12-16: "why am I
 ## starting in the grounds? what's happening?").
 @export var intro: Array = []
+## A hub's homecomings: gate map id -> dialogue lines, played once, the first time the party is back here after
+## clearing that map (CampaignState.homecoming).
+@export var outros: Dictionary = {}
 ## The pause menu's Journal (CampaignState.journal), in the System AI's words: where the story stands on
 ## reaching this map, and what replaces that once its exit has been taken (empty: `journal` stays).
 @export_multiline var journal: String = ""
@@ -83,6 +101,20 @@ const MARKS := "SXB\"cCtdpwx?n*$G<>=" + RECORDING_MARKS
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
 @export var river_water: bool = false
+## The map's own music (SoundBank.music_path); empty = its set's track.
+@export var music: StringName = &""
+
+
+## The set as this map uses it: its own boss and light where it names them.
+func set_for(base: BiomeDefinition) -> BiomeDefinition:
+	if base == null or (boss == &"" and darkness < 0.0):
+		return base
+	var out := base.duplicate() as BiomeDefinition
+	if boss != &"":
+		out.boss = load("res://data/enemies/%s.tres" % boss) as EnemyDefinition
+	if darkness >= 0.0:
+		out.ambient_darkness = darkness
+	return out
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -139,6 +171,9 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					plan.story_cell = cell
 				"n":
 					plan.npc_cell = cell
+				"o":
+					out += ArenaLayout.WALL
+					continue
 				"*":
 					plan.pods.append(cell)
 				"G":
@@ -195,6 +230,9 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	for c in [plan.npc_cell, plan.terminal_cell] + plan.pods:
 		if c.x >= 0:
 			plan.waypoints.append(c)
+	plan.waypoints.append_array(cells_of("f"))
+	for hut in huts:
+		plan.buildings.append(_building(hut, rows))
 	if river_flow != Vector2i.ZERO:
 		if not water.is_empty():
 			plan.rivers.append({"cells": water, "flow": river_flow, "water": river_water})
@@ -206,6 +244,20 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	return plan
 
 
+static func _building(inside: Rect2i, rows: PackedStringArray) -> Dictionary:
+	var walls: Array[Vector2i] = []
+	var door: Array[Vector2i] = []
+	var ring := inside.grow(1)
+	for y in range(ring.position.y, ring.end.y):
+		for x in range(ring.position.x, ring.end.x):
+			var c := Vector2i(x, y)
+			if rows[y][x] == ArenaLayout.WALL:
+				walls.append(c)
+			elif not inside.has_point(c):
+				door.append(c)
+	return {"rect": inside, "walls": walls, "door": door}
+
+
 ## Problems with the authored map (empty = fine): its file, marks, band, and the plan's own validation.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -213,6 +265,8 @@ func validate() -> PackedStringArray:
 		errors.append("campaign map has no id")
 	if biome == &"":
 		errors.append("%s: no biome" % id)
+	if music != &"" and not SoundBank.has_music(music):
+		errors.append("%s: no music called %s (audio/music.py)" % [id, music])
 	if level_min < 1 or level_max < level_min:
 		errors.append("%s: bad level band %d-%d" % [id, level_min, level_max])
 	var src := source_rows()
@@ -242,11 +296,23 @@ func validate() -> PackedStringArray:
 	for mark: String in ["B", "?", "n"]:
 		if int(counts.get(mark, 0)) > 1:
 			errors.append("%s: at most one '%s'" % [id, mark])
+	if int(counts.get("f", 0)) != folk.size():
+		errors.append("%s: %d marks 'f' for %d folk" % [id, int(counts.get("f", 0)), folk.size()])
+	for who: Dictionary in folk + ([npc] if not npc.is_empty() else []):
+		errors.append_array(_validate_person(who))
+	if int(counts.get("o", 0)) != (1 if landmark != &"" else 0) or (landmark != &"" and not LANDMARKS.has(landmark)):
+		errors.append("%s: one 'o' for a landmark (one of %s), none without" % [id, LANDMARKS])
+	if boss != &"" and (int(counts.get("B", 0)) != 1 or not ResourceLoader.exists("res://data/enemies/%s.tres" % boss)):
+		errors.append("%s: boss '%s' needs a 'B' and an enemy file" % [id, boss])
 	for line: Variant in intro:
 		if not (line is Dictionary) or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "":
 			errors.append("%s: an intro line needs a speaker and text" % id)
 		elif str(line.text).length() > 200:
 			errors.append("%s: intro line over 200 characters" % id)
+	for from: String in outros:
+		errors.append_array(_validate_person({"label": "homecoming " + from, "outfit": "intern", "lines": outros[from]}))
+		if not gates.has(StringName(from)):
+			errors.append("%s: homecoming from '%s', which isn't one of its gates" % [id, from])
 	if int(counts.get("=", 0)) > 0 and river_flow == Vector2i.ZERO:
 		errors.append("%s: bridges need a river_flow" % id)
 	for i in RECORDING_MARKS.length():
@@ -266,6 +332,25 @@ func validate() -> PackedStringArray:
 	errors.append_array(_validate_tracks(plan, int(counts.get("<", 0)), int(counts.get(">", 0))))
 	for e in plan.validate():
 		errors.append("%s: %s" % [id, e])
+	return errors
+
+
+func _validate_person(who: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	var label := str(who.get("label", ""))
+	if label == "" or not who.get("lines") is Array or (who.lines as Array).is_empty():
+		errors.append("%s: someone here needs a label and lines" % id)
+		return errors
+	if who.has("sprite"):
+		if not SpriteMeta.PROPS.has(StringName(str(who.sprite))):
+			errors.append("%s: %s's sprite '%s' is not in SpriteMeta.PROPS" % [id, label, who.sprite])
+	elif not StoryBook.NPC_OUTFITS.has(str(who.get("outfit", "intern"))):
+		errors.append("%s: %s's outfit must be one of %s" % [id, label, StoryBook.NPC_OUTFITS])
+	for line: Variant in who.lines:
+		if not line is Dictionary or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "" or str(line.text).length() > 200:
+			errors.append("%s: %s has a bad line" % [id, label])
+		elif str(line.get("look", "")) != "" and not StoryBook.PORTRAIT_LOOKS.has(str(line.look)):
+			errors.append("%s: %s: unknown look '%s'" % [id, label, line.look])
 	return errors
 
 
@@ -428,11 +513,16 @@ func recording_cells() -> Array[Vector2i]:
 
 ## The hub's gate cells, in reading order (gate i leads to gates[i]).
 func gate_cells() -> Array[Vector2i]:
+	return cells_of("G")
+
+
+## Every cell with a mark, in reading order.
+func cells_of(mark: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var src := source_rows()
 	for y in src.size():
 		for x in src[y].length():
-			if src[y][x] == "G":
+			if src[y][x] == mark:
 				out.append(Vector2i(x, y))
 	return out
 

@@ -1289,6 +1289,7 @@ Done. See the detailed plan above. Original scope:
   - C3, the **hand-built `CampaignMap` -> `FloorPlan`** pipeline with a perf check on a big outdoor map.
   - ✅ 2026-12-16, the **System AI's arc** and the season-to-campaign links ([STORY_ARC_PLAN.md](STORY_ARC_PLAN.md) Parts 2-3): career arc stages (`Profile.arc_stage`, `SystemArc`), a seeded temperament per season, arc/mood-gated System AI barks, the Notebook's Incidents tab, stamp addenda, item margin notes; four **Continuity secrets** hidden on specific airings and paid out at the campaign's next Pod; Back to The Lot from the campaign (the Vat and title bring you back).
   - C4, the `CampaignState` save with Pods, towns and quests, then C5, the Prologue + Act 1 *Wychwood*, are the campaign's vertical slice; C6 is Acts 2-4 (Lowfield, Ashgate streets, the Root).
+  - ✅ 2026-12-22, **Act 2 *Lowfield*** ([CAMPAIGN.md](CAMPAIGN.md) §6): a second hub (the village) and four maps (the farm, Mill Hill, Floor 31, the Pumping Station), four tickets, quest steps on every map, the painted **Lowfield** set (5 mobs and a straw pile that hatches strawmen) and two bosses with their own signatures (The Harvest, Water Hammer), and its own music. Smoke suites `lowfield` and `station`. Not playtested by a person yet; enemy levels are set from the XP the route pays out, and checked with bots.
 - **Enemy variety follow-ups** (from the 2026-12-10 enemy review; the first pass is under M7 above):
   - ✅ 2026-12-22 **Mob attack review** (Matt: "any opportunities to increase variety and interest?"): 24 new attack styles; no two mobs
     of a set attack alike and all 11 pack leaders have their own main attack (seven of them shared one cleave), most with a second one.
@@ -1300,11 +1301,15 @@ Done. See the detailed plan above. Original scope:
     reworked so each main attack works its own way (the Duelist's thrust runs through a line, the Lorekeeper's book comes back, the
     Pressure Point's jabs add up to a burst) and no class has the same skill twice. The promised-but-missing pieces are in: the
     Riposte parries, the Sniper executes, ghouls rise from corpses. `test_player_attacks` and the `attacks` scenario guard it.
-    Not playtested by Matt yet; new attacks have no sounds of their own.
+    Not playtested by Matt yet. (Their sounds: see "Attack sounds" below.)
   - ✅ 2026-12-22 **Attack visuals review** (Matt: "They should look cool and distinct!"): the contestant has 11 new body poses, and
     every main attack its own trail, hit mark and motion; every buff has an aura and every dodge a wake. Mobs' blows look like
     what they are (bites, claws, stings, planks, wet cement) and the throwers throw things (envelopes, parcels, plates, coals).
     Looks only: no timing, reach or damage changed. `test_attack_looks` guards it. Weapons are still code-drawn.
+  - ✅ 2026-12-22 **Attack sounds** (Matt: "Start all 3"): 114 new effects (`audio/attack_sfx.py`), all in the "made of things" house
+    style. Every class and subclass swing has its own; spells, throws, buffs and dodges go by what they are made of; mobs are heard
+    by their teeth, tools or material and by what they throw; every boss routine has cues of its own. `AttackSounds` maps looks to
+    cues. The camp and Vask's rooms have their own music (`CampaignMap.music`). Balanced by measurement, not by ear: awaiting Matt.
   - ✅ 2026-12-22 **Attack performance check** (Matt: "assess performance hits"): in 40-mob fights the new attacks cost about 15%
     more script time, up to about 30% on the worst sets (particles, pixel discs, `crescent` sweeps, fire redrawn every tick). Now
     particles are typed objects, `PixelBrush.disc` draws from one baked sheet, mob blows and floor fire redraw at 30 Hz, and a line
@@ -1326,10 +1331,10 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-21 **Unique boss fights** (playtest, Matt: "I don't love how all bosses have the same all hands attacks"): 11 signatures in
   `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
   painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by
-  `test_boss_signatures` and the `bosses` scenario. Not done: each signature's own sounds (they use the shared heavy hit).
+  `test_boss_signatures` and the `bosses` scenario. Each signature has its own sounds since the "Attack sounds" pass.
 - ✅ 2026-12-22 **Crate and light puzzles** (Matt: "Start all 3"): quest kinds `push` and `beam`, used in six chapters across all three
   shows, and campaign maps can run quest steps (QUEST_PLAN §7-8). Checked by `test_quest` (every set, solved from the generated
-  layout) and the `crates` and `mirrors` smoke suites. No campaign map uses them yet; Act 2 is meant to.
+  layout) and the `crates` and `mirrors` smoke suites. Act 2 of the campaign uses them too.
 - ✅ 2026-12-22 **Level design review** (Matt): 54 painted pieces of set dressing (`art/dressing_art.py`), about 95 season rooms redesigned
   so they look like their names, themes for plain rooms, at most two of the same fight room per floor, paths outdoors and
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide

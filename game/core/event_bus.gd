@@ -23,9 +23,10 @@ signal campaign_gate_used(player: Node, map_id: StringName)
 signal campaign_quest_changed(id: String)
 signal campaign_quest_turned_in(id: String, reward: Dictionary)
 signal player_dodged(player: Node)
-## A basic attack went off, hit or miss: &"swing", &"bow" or &"spell".
-signal basic_attack_used(player: Node, kind: StringName)
-## An enemy started its wind-up / let its attack go.
+## A blow, an arrow or a basic spell went off, hit or miss: &"swing", &"bow" or &"spell", the skill it belongs to,
+## and whether it ends a combo.
+signal basic_attack_used(player: Node, kind: StringName, skill_id: StringName, last: bool)
+## An enemy started its wind-up / let its attack go (once for each blow of a routine: Grunt.attack_beat).
 signal enemy_winding_up(enemy: Node)
 signal enemy_attacked(enemy: Node)
 ## Something in the world made a sound no other event covers (a SoundBank cue). Presentation only.

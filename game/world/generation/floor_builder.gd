@@ -54,7 +54,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		decals.add_child(decor)
 		decals.move_child(decor, 0)  # under lamp pools, traps and everything else on the floor
 	if not plan.cover.is_empty():
-		var grass := biome.floor_colors[0] if not biome.floor_colors.is_empty() else Color(0.25, 0.35, 0.2)
+		var grass := biome.cover_color if biome.cover_color.a > 0.0 else biome.floor_colors[0] if not biome.floor_colors.is_empty() else Color(0.25, 0.35, 0.2)
 		decals.add_child(SoftCover.new().setup(plan.cover, map, grass))
 	for r: Dictionary in plan.rivers:
 		decals.add_child(River.new().setup(r, map, biome.pit_colors))

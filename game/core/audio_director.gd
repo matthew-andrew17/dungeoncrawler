@@ -12,6 +12,8 @@ const FIGHT_OUT := 3.0
 const FIGHT_RADIUS := 360.0
 const POLL_TIME := 0.25
 const SILENT_DB := -60.0
+## The blow that ends a combo.
+const LAST_BLOW_PITCH := 0.88
 
 var _players: Array[AudioStreamPlayer] = []
 var _active := 0
@@ -101,7 +103,10 @@ func stop_music(fade: float = FADE_TIME) -> void:
 
 
 ## Plays a cue (SoundBank.CUES). With a position it's heard from there (quieter far off screen).
-func sfx(cue: StringName, at: Variant = null) -> void:
+## An empty cue is silence.
+func sfx(cue: StringName, at: Variant = null, pitch: float = 1.0) -> void:
+	if cue == &"":
+		return
 	if not SoundBank.CUES.has(cue):
 		push_warning("AudioDirector: unknown cue %s" % cue)
 		return
@@ -115,7 +120,7 @@ func sfx(cue: StringName, at: Variant = null) -> void:
 	player.stream = _stream(SoundBank.sfx_path(cue, _next_take(cue)), false)
 	player.volume_db = float(c.db)
 	var jitter := float(c.jitter)
-	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
+	player.pitch_scale = pitch * (1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0))
 	if positional:
 		(player as AudioStreamPlayer2D).global_position = at
 	player.play()
@@ -123,8 +128,9 @@ func sfx(cue: StringName, at: Variant = null) -> void:
 
 ## Cuts a cue that's still sounding (a long one whose moment has passed).
 func stop_sfx(cue: StringName) -> void:
-	for p: Node in _voices.get(String(cue), []):
-		p.stop()
+	for key: String in [String(cue), "%s@" % cue]:
+		for p: Node in _voices.get(key, []):
+			p.stop()
 
 
 ## A random take of the cue, never the one just heard.
@@ -230,9 +236,9 @@ func _connect_events() -> void:
 	EventBus.player_died.connect(func(_p: Node) -> void: sfx(&"player_down"))
 	EventBus.player_revived.connect(func(_p: Node, _by: Node) -> void: sfx(&"revive"))
 	EventBus.player_respawned.connect(func(_p: Node) -> void: sfx(&"revive"))
-	EventBus.player_dodged.connect(func(_p: Node) -> void: sfx(&"dodge"))
-	EventBus.skill_cast.connect(func(_p: Node, id: StringName) -> void: sfx(SoundBank.skill_cue(GameContent.skill(id))))
-	EventBus.basic_attack_used.connect(func(_p: Node, kind: StringName) -> void: sfx(SoundBank.ATTACK_CUES.get(kind, &"swing")))
+	EventBus.player_dodged.connect(_on_dodged)
+	EventBus.skill_cast.connect(func(_p: Node, id: StringName) -> void: sfx(AttackSounds.skill(GameContent.skill(id))))
+	EventBus.basic_attack_used.connect(_on_basic_attack)
 	EventBus.enemy_winding_up.connect(_on_enemy_winding_up)
 	EventBus.enemy_attacked.connect(_on_enemy_attacked)
 	EventBus.prop_sounded.connect(func(cue: StringName, at: Vector2) -> void: sfx(cue, at))
@@ -303,8 +309,26 @@ func _on_enemy_winding_up(e: Node) -> void:
 
 
 func _on_enemy_attacked(e: Node) -> void:
-	if e is Node2D:
-		sfx(&"enemy_shot" if e is Spitter else &"enemy_swing", (e as Node2D).global_position)
+	var enemy := e as EnemyBase
+	if enemy == null or enemy.definition == null:
+		return
+	if enemy is Boss:
+		sfx(AttackSounds.BOSS_MOVES.get((enemy as Boss).move_id(), &""), enemy.global_position)
+		return
+	var grunt := enemy as Grunt
+	var style := grunt.style() if grunt else enemy.definition.style()
+	for cue in AttackSounds.mob(enemy.definition, style, grunt.attack_beat() if grunt else 0):
+		sfx(cue, enemy.global_position)
+
+
+## A swing sounds like the weapon and the hand behind it (its look); the last blow of a combo lands lower.
+func _on_basic_attack(_p: Node, kind: StringName, skill_id: StringName, last: bool) -> void:
+	var def := GameContent.skill(skill_id)
+	sfx(AttackSounds.swing(def) if kind == &"swing" else AttackSounds.skill(def), null, LAST_BLOW_PITCH if last else 1.0)
+
+
+func _on_dodged(p: Node) -> void:
+	sfx(AttackSounds.skill((p as PlayerCharacter).dodge_def()) if p is PlayerCharacter else &"dodge")
 
 
 func _on_boss_sealed(boss: Node) -> void:

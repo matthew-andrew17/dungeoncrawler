@@ -30,6 +30,8 @@ const SHOUTS := {
 	&"the_great_file": {&"slam": "SEE ATTACHED!", &"line": "PLEASE FIND ENCLOSED!", &"barrage": "LOOSE LEAVES!", &"signature": "RECALL ALL COPIES!"},
 	&"clerk_of_records": {&"slam": "APPROVED!", &"line": "DENIED!", &"signature": "STAND IN THE BOX PROVIDED!"},
 	&"warden_ashby": {&"charge": "STAND WHERE YOU ARE!", &"cleave": "BOARD PROPERTY!", &"barrage": "LOOSE!", &"signature": "FETCH THEM!"},
+	&"threshing_engine": {&"charge": "CHUGGA-CHUGGA!", &"cleave": "WHUMP!", &"barrage": "BALES OUT!", &"line": "CLATTER!", &"signature": "BRINGING IN THE SHEAVES!"},
+	&"mr_penstock": {&"slam": "MIND THE PIPES!", &"cleave": "RIGHTY-TIGHTY!", &"barrage": "VENTING!", &"signature": "PRESSURE'S UP!"},
 }
 
 const SLAM_RADIUS := 52.0
@@ -158,6 +160,11 @@ func _chase(delta: float) -> Vector2:
 			_set_ai(AI.TELEGRAPH)
 			return Vector2.ZERO
 	return _steer_to(target.global_position, delta)
+
+
+## The move it is on (MOVE_IDS).
+func move_id() -> StringName:
+	return MOVE_IDS[_move]
 
 
 func knows(move: Move) -> bool:

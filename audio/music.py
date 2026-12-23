@@ -24,7 +24,8 @@ from synth import *  # noqa: E402,F401
 
 OUT_DIR = os.path.join(HERE, "..", "game", "assets", "audio", "music")
 
-MODES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "dorian": [0, 2, 3, 5, 7, 9, 10]}
+MODES = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "dorian": [0, 2, 3, 5, 7, 9, 10],
+         "mixolydian": [0, 2, 4, 5, 7, 9, 10]}
 QUAL = {"M": [0, 4, 7], "m": [0, 3, 7], "7": [0, 4, 7, 10], "m7": [0, 3, 7, 10], "M7": [0, 4, 7, 11],
         "dim": [0, 3, 6], "sus": [0, 5, 7], "5": [0, 7, 12]}
 
@@ -915,6 +916,53 @@ spec("wychwood", bpm=100, tonic=40, mode="dorian", swing=0.5, seed=101, range=(6
                 bass=dict(inst="tri", style="gallop", gain=.3),
                 stab=dict(inst="fiddle", gain=.07, pat=[(0, .9), (1.5, .4), (2, .9)], lo=60)))
 
+spec("lowfield", bpm=108, tonic=43, mode="mixolydian", swing=0.56, seed=151, range=(62, 86), density="mid",
+     prog=[(0, "M", 2), (10, "M", 1), (5, "M", 1), (0, "M", 1), (10, "M", 1), (5, "M", 1), (0, "M", 1)],
+     bass=dict(inst="upright", style="rootfifth", gain=.42, lo=30),
+     comp=dict(inst="pluck", pat="pickup", gain=.1, lo=55),
+     pad=dict(inst="strings", gain=.03, lo=55),
+     lead=["fiddle", "recorder"], lead_gain=.23, double=("recorder", 12, .04),
+     perc={"tom_mid": [(0, .28), (2, .2)], "tick": [(1, .07), (3, .07)], "shaker": eighths(.05, .03)},
+     tex=[dict(snd="chirp", gain=.05, every=2, n=(0, 1), grid=.5, pan=-.5)],
+     fight=dict(drums=[{"tom_lo": [(0, .8), (1, .4), (2, .8), (3.5, .5)], "tom_mid": [(1.5, .4), (3, .4)], "hat": eighths(.07, .05), "clap": [(1, .28), (3, .28)]}],
+                fill=True, crash_every=8,
+                arp=dict(inst="pizz", gain=.09, step=.5, lo=60, pat="updown"),
+                bass=dict(inst="tri", style="gallop", gain=.3),
+                stab=dict(inst="fiddle", gain=.075, pat=[(0, .9), (1.5, .5), (2.5, .7)], lo=62)))
+
+# The camp by the gatehouse: a fire, a guitar, people who made it this far. Warm, but nobody is celebrating.
+spec("camp", bpm=88, tonic=38, mode="dorian", swing=0.56, seed=153, range=(62, 81), density="mid",
+     prog=[(0, "m", 1), (5, "M", 1), (10, "M", 1), (0, "m", 1), (3, "M", 1), (10, "M", 1), (5, "M", 1), (0, "m", 1)],
+     bass=dict(inst="upright", style="rootfifth", gain=.34, lo=38),
+     comp=dict(inst="gtr", pat="arp", gain=.17, lo=50),
+     pad=dict(inst="strings", gain=.03, lo=57),
+     lead=["clar", "fiddle"], lead_gain=.2, double=("recorder", 12, .035),
+     perc={"tom_mid": [(0, .16), (2.5, .1)], "brush": [(1, .12), (3, .12)], "shaker": eighths(.035, .055), "rim": [(3.5, .06)]},
+     tex=[dict(snd="cricket", gain=.05, every=2, n=(1, 1), grid=.5, pan=-.5), dict(snd="clink", gain=.05, every=4, offset=2, n=(1, 1), grid=.5, pan=.45),
+          dict(snd="owl", gain=.05, every=8, offset=6, beats=[2.0], pan=.5)],
+     fight=dict(drums=[{"tom_lo": [(0, .7), (1.5, .4), (2, .6)], "tom_mid": [(3, .4), (3.5, .3)], "clap": [(1, .25), (3, .28)], "hat": eighths(.06, .04)}],
+                fill=True, crash_every=8, crash_gain=.25,
+                arp=dict(inst="pluck", gain=.08, step=.5, lo=62, pat="updown"),
+                bass=dict(inst="tri", style="bounce", gain=.28, lo=38),
+                stab=dict(inst="fiddle", gain=.07, pat=[(0, .9), (2, .9)], lo=60)))
+
+# Doctor Vask's rooms: curious, tidy, a bit unwell. Valves and glass ticking over in the dark.
+spec("vask_lab", bpm=104, tonic=39, mode="minor", swing=0.5, seed=167, range=(63, 84), density="mid",
+     prog=[(0, "m7", 2), (8, "M7", 1), (2, "dim", 1), (0, "m7", 1), (5, "m7", 1), (8, "M7", 1), (7, "7", 1)],
+     bass=dict(inst="tri", style="bossa", gain=.32, lo=36),
+     comp=dict(inst="rhodes", pat="arp", gain=.13, lo=53),
+     pad=dict(inst="choir", gain=.022, lo=58),
+     lead=["vibes", "clar"], lead_gain=.22, double=("bellarp", 12, .05),
+     perc={"tick": [(k / 2, .08 if k % 2 == 0 else .05) for k in range(8)], "tock": [(1.5, .08), (3.5, .08)], "kick_soft": [(0, .24), (2.5, .16)],
+           "rim": [(1, .1), (3, .12)], "shaker": eighths(.03, .045)},
+     tex=[dict(snd="drip", gain=.07, every=1, n=(0, 1), grid=.5, pan=.45), dict(snd="ratchet", gain=.08, every=4, offset=3, beats=[2.0], pan=-.45),
+          dict(snd="clink", gain=.05, every=2, offset=1, n=(1, 1), grid=.5, pan=-.3)],
+     fight=dict(drums=[{"kick": [(0, .8), (1.5, .5), (2.5, .7)], "snare": [(1, .4), (3, .48)], "hat": sixteenths(.07, .04)}],
+                fill=True, crash_every=8, crash_gain=.3,
+                arp=dict(inst="arp", gain=.07, step=.25, lo=63),
+                bass=dict(inst="sawbass", style="pulse8", gain=.15, drive=1.9, lo=36),
+                stab=dict(inst="muted", gain=.08, pat=[(0, .4), (1.5, .3), (2.5, .4)], lo=58)))
+
 spec("lot", bpm=96, tonic=36, mode="major", swing=0.6, seed=111, range=(64, 84), density="mid",
      prog=[(0, "M7", 1), (9, "m7", 1), (2, "m7", 1), (7, "7", 1), (0, "M7", 1), (5, "M7", 1), (2, "m7", 1), (7, "7", 1)],
      bass=dict(inst="upright", style="walk", gain=.55, lo=33),
@@ -976,7 +1024,7 @@ spec("boss_bureau", bpm=132, tonic=43, mode="minor", swing=0.5, seed=141, range=
                 counter=dict(inst="muted", off=-12, gain=.1, delay=0)))
 
 ORDER = ["sewers", "cubicle_farm", "loading_docks", "showroom", "hollowmere_manor", "grounds", "kitchens", "ossuary_set",
-         "archive", "condemned_wing", "wychwood", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
+         "archive", "condemned_wing", "wychwood", "lowfield", "camp", "vask_lab", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
 
 
 def render(tid):

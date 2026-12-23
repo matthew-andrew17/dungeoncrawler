@@ -13,10 +13,28 @@ const TAG := Color(1.0, 0.9, 0.6)
 const OUTFITS := {
 	"intern": {"skin": Color("e2b896"), "hair": Color("2e2420"), "jacket": Color("2b2630"), "shirt": Color("e8e4da"),
 		"shoes": Color("1c1a1e"), "accent": Color("b08a3a")},
+	"gatekeeper": {"skin": Color("d8a888"), "hair": Color("8c8c8e"), "jacket": Color("c8c832"), "shirt": Color("e0e4ec"),
+		"shoes": Color("2a2420"), "accent": Color("9a2a2a"), "body": "stripes"},
+	"scientist": {"skin": Color("e0b294"), "hair": Color("4a4444"), "jacket": Color("e8e6dc"), "shirt": Color("343a4c"),
+		"shoes": Color("2a2628"), "accent": Color("b8903c"), "body_type": "female"},
+	"charcoal": {"skin": Color("b88a6c"), "hair": Color("5a2e1e"), "jacket": Color("4a4038"), "shirt": Color("8c7a5a"),
+		"shoes": Color("241e1a"), "accent": Color("c86a2a"), "body_type": "female"},
+	"drains": {"skin": Color("8a5a3e"), "hair": Color("1e1a1c"), "jacket": Color("d86a24"), "shirt": Color("3e5262"),
+		"shoes": Color("2c4a34"), "accent": Color("e8d24a"), "body_type": "female", "head": Color("e8d24a"), "head_shape": "brim", "body": "stripes"},
+	"farmer": {"skin": Color("d8a07c"), "hair": Color("c8c4b8"), "jacket": Color("5e6a3a"), "shirt": Color("c8b48a"),
+		"shoes": Color("3a4a30"), "accent": Color("8a3a2a"), "body_type": "female", "head": Color("d8b860"), "head_shape": "brim"},
+	"villager": {"skin": Color("c89878"), "hair": Color("6a4a2a"), "jacket": Color("6e4a5a"), "shirt": Color("d8cdb0"),
+		"shoes": Color("3a2c22"), "accent": Color("a08040")},
+	"miller": {"skin": Color("e4c0a4"), "hair": Color("d8d4cc"), "jacket": Color("d0c8b4"), "shirt": Color("ece6d4"),
+		"shoes": Color("5a4a3a"), "accent": Color("7a94a8")},
 }
+
+static var _props_sheet: Texture2D
 
 var label := ""
 var outfit := "intern"
+## Drawn as a set-dressing sprite instead of on the rig (Duchess is a cow).
+var prop := &""
 ## [{speaker, text}], played when talked to.
 var lines: Array[Dictionary] = []
 ## What they say after a quest step is done: step id -> [{speaker, text}] (the latest done step wins).
@@ -37,6 +55,7 @@ func setup(p_position: Vector2, npc: Dictionary) -> StoryNpc:
 	position = p_position
 	label = str(npc.get("label", ""))
 	outfit = str(npc.get("outfit", "intern"))
+	prop = StringName(str(npc.get("sprite", "")))
 	for l: Variant in npc.get("lines", []):
 		if l is Dictionary:
 			lines.append(l)
@@ -57,13 +76,19 @@ static func look_for(p_outfit: String) -> ContestantLook:
 	look.shirt = dress.shirt
 	look.shoes = dress.shoes
 	look.accent = dress.accent
+	look.body_type = StringName(str(dress.get("body_type", "male")))
+	look.head = dress.get("head", Color(0, 0, 0, 0))
+	look.head_shape = StringName(str(dress.get("head_shape", "")))
+	if dress.has("body"):
+		look.body = dress.jacket
+		look.body_shape = StringName(str(dress.body))
 	return look
 
 
 func _ready() -> void:
 	add_to_group("story_npcs")
 	var look := look_for(outfit)
-	_sprite = ActorSprite.create(look.sheet())
+	_sprite = ActorSprite.create(look.sheet()) if prop == &"" else null
 	if _sprite:
 		_sprite.set_look(look)
 		_sprite.scale = Vector2(look.width, look.height)
@@ -176,6 +201,12 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 7.0, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
+	if prop != &"":
+		var art: Dictionary = SpriteMeta.PROPS[prop]
+		var rect: Rect2i = art.rect
+		if _props_sheet == null:
+			_props_sheet = load(SpriteMeta.PROPS_PATH) as Texture2D
+		draw_texture_rect_region(_props_sheet, Rect2(-Vector2(art.anchor as Vector2i), rect.size), rect)
 	if talked and not _news:
 		return
 	# A speech mark over the head until someone talks to them (and again when a quest step wants a word).
