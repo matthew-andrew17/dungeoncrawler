@@ -1330,7 +1330,7 @@ Done. See the detailed plan above. Original scope:
     damage per depth before and after.
 - ✅ 2026-12-23 **Bosses, second pass** (Matt: "do another run at all level designs, attack styles and animations, boss designs"): the
   signatures were unique but everything between them was not: all bosses shared the same five attacks, one wind-up and one
-  square room, and five of them looked like their own mobs. Now each of the 13 has **3-4 ordinary attacks of its own** (`BossMoves`), with a
+  square room, and five of them looked like their own mobs. Now each of the 13 has **3-4 ordinary attacks of its own** (`BossMoves`), some with a
   harder version in the second phase; **a pose per kind of attack and a second look from half health** (`art/boss_art.py`; Gordon's
   truck, the Topiary Dragon, the Gravy, the Great File and the Dock Master redrawn); and **its own floor** in the middle of the arena
   (`art/arena_art.py`). Bots read every attack (`DodgeSense`); the `bosses` scenario checks each one hits someone standing still and
