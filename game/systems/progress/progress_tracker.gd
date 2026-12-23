@@ -150,6 +150,8 @@ func _on_prop_broken(kind: StringName, _position: Vector2) -> void:
 	elif kind == Breakable.CRATE:
 		_count(&"crates")
 		_discover("crate")
+	elif kind == Breakable.BARREL:
+		_discover("barrels")
 	else:
 		_discover("office_furniture")
 

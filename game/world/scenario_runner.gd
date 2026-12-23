@@ -97,6 +97,8 @@ func _scenario() -> void:
 			await _bosses()
 		"attacks":
 			await _attacks()
+		"props":
+			await _props()
 		"campaign":
 			await _campaign()
 		"film":
@@ -1120,6 +1122,20 @@ func _attacks(film: bool = false) -> void:
 	var checks := AttackChecks.new()
 	add_child(checks)
 	await checks.run(self, pc, map, at)
+
+
+## Furniture is solid and tough, barrels go off (PropChecks), in an empty boss arena.
+func _props() -> void:
+	var pc := _player()
+	var map := game.get("map") as ArenaMap
+	var arena := get_tree().get_first_node_in_group(BossArena.GROUP) as BossArena
+	if pc == null or arena == null:
+		_fail("no player or boss arena")
+		return
+	arena.set_physics_process(false)
+	var checks := PropChecks.new()
+	add_child(checks)
+	await checks.run(self, pc, map, game.get("world") as Node2D, map.layout.nearest_walkable(arena.rect.get_center()))
 
 
 # --- bosses ---

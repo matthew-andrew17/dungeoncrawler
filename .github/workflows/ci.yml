@@ -25,7 +25,7 @@ jobs:
         include:
           - name: Unit tests
             command: test
-          - name: Scenarios (menus, show, title, lot, dev, bosses, attacks, campaign)
+          - name: Scenarios (menus, show, title, lot, dev, bosses, attacks, props, campaign)
             command: scenario
           - name: Smoke (floor, floors3, coop, arena)
             command: smoke floor floors3 coop arena

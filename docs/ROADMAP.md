@@ -1358,6 +1358,10 @@ Done. See the detailed plan above. Original scope:
   28% to 9% of a Cubicle Farm floor), an `arena` line in every set that furnishes its boss arena, the Pumping Station rebuilt round its
   river and wheels, Floor 31's own tiles, blue ponds, and a `blocker` for light puzzles (two chapters and Floor 31), plus a third
   barrel in the Cold Store. Checked by `test_dressing`, `test_quest`, `test_campaign_map` and bots. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Furniture and barrels** (Matt's playtest): contestants never collided with props at all; now they do (`PropBody`).
+  Toughness and barrels are `PropRules`, a barrel going off is `BarrelBurst`, arranged rooms are themes with `groups`
+  (`FloorGenerator._arrange_room`: the four Gravemark sets). Checked by `test_props`, `dev.gd -- scenario props` and bots. Not
+  playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

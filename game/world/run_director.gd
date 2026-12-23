@@ -341,6 +341,8 @@ func _describe(source: Node) -> String:
 		return "the set (a %s)" % (source as SpikeTrap).display_name()
 	if source is MovingHazard:
 		return "the set (a %s)" % (source as MovingHazard).display_name()
+	if source is BarrelBurst:
+		return "the set (a %s)" % (source as BarrelBurst).display_name()
 	return "the set (a falling rig)"
 
 

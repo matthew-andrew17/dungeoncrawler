@@ -88,6 +88,43 @@ def m_armchair():
     return s.done()
 
 
+def m_armchair_back():
+    """The armchair from behind: whoever sits in it has their back to us."""
+    s = Prop()
+    s.box(1.5, 4.5, 9, MA["burg_hi"], MA["burg"], MA["burg_lo"], ox=-5)
+    s.box(4, 4, 6, MA["burg_hi"], MA["burg_lo"], MA["burg_lo"], oy=-0.5)
+    s.box(1.5, 4.5, 9, MA["burg_hi"], MA["burg"], MA["burg_lo"], ox=5)
+    p = s.box(5.5, 1.5, 15, MA["burg_hi"], MA["burg"], MA["burg_lo"], oy=4)
+    s.line([p(-5.5, 1.5, 15), p(5.5, 1.5, 15)], MA["gold"])
+    s.line([p(-5.5, 1.5, 2), p(5.5, 1.5, 2)], MA["wood_lo"])
+    return s.done()
+
+
+def _dining_chair(back_oy):
+    """A gilt-topped dining chair; back_oy says which side its back is on."""
+    s = Prop()
+
+    def back():
+        p = s.box(4, 0.8, 18, MA["gold"], MA["wood_hi"], MA["wood_lo"], oy=back_oy)
+        s.poly([p(-2.5, 0.8, 10), p(2.5, 0.8, 10), p(2.5, 0.8, 16), p(-2.5, 0.8, 16)], MA["burg"])
+    if back_oy < 0:
+        back()
+    for ox, oy in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
+        s.box(0.7, 0.7, 6, MA["wood"], MA["wood"], MA["wood_lo"], ox=ox, oy=oy)
+    s.box(4, 4, 2.5, MA["burg_hi"], MA["wood"], MA["wood_lo"], z0=6)
+    if back_oy > 0:
+        back()
+    return s.done()
+
+
+def m_chair():
+    return _dining_chair(-3.5)
+
+
+def m_chair_back():
+    return _dining_chair(3.5)
+
+
 def m_piano():
     """An upright piano, lid up, two keys missing."""
     s = Prop()
@@ -254,6 +291,15 @@ def o_pew():
     s.box(8, 1, 14, OS["earth"], OS["earth_lo"], OS["socket"], oy=-3)
     p = s.box(8, 3, 6, OS["earth"], OS["earth_lo"], OS["socket"], oy=1)
     s.line([p(-8, 3, 6), p(8, 3, 6)], OS["stone"])
+    return s.done()
+
+
+def o_pew_back():
+    s = Prop()
+    s.box(8, 3, 6, OS["earth"], OS["earth_lo"], OS["socket"], oy=-1)
+    p = s.box(8, 1, 14, OS["earth"], OS["earth_lo"], OS["socket"], oy=3)
+    s.line([p(-8, 1, 14), p(8, 1, 14)], OS["stone"])
+    s.line([p(-7, 1, 5), p(7, 1, 5)], OS["socket"])
     return s.done()
 
 
@@ -1064,7 +1110,8 @@ DRESSING = {f.__name__: f for f in (
     l_vat, l_console, l_bench, l_turbine,
     f_haystack, f_cart, f_rail_x, f_rail_y, f_trough, f_stake, f_theodolite, f_well, f_cabbages, f_sign, f_cow,
     p_pump, p_gauges, p_locker,
-    t_tent, t_fire, t_sign, t_bed)}
+    t_tent, t_fire, t_sign, t_bed,
+    m_armchair_back, m_chair, m_chair_back, o_pew_back)}
 
 
 if __name__ == "__main__":
