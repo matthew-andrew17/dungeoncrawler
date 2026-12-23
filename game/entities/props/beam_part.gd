@@ -112,18 +112,30 @@ func turn(by: Node) -> bool:
 		return false
 	_turned = TURN_TIME
 	puzzle.turn(index)
-	var hit := false
-	for p in _pieces():
-		hit = p.retrace()
-	if hit:
-		puzzle.finish()
-		return tracker.complete(step_id, by)
+	if refresh(get_tree(), step_id, by):
+		return true
 	EventBus.prop_sounded.emit(&"puzzle_step", global_position)
 	return false
 
 
-## Where a bot goes next (QuestTracker.guides): the first mirror that isn't right.
+## Follows a step's light again after a mirror turned or its blocker moved. True when that solved it.
+static func refresh(tree: SceneTree, id: String, by: Node) -> bool:
+	var lamp: BeamPart = null
+	for n in tree.get_nodes_in_group("beam_parts"):
+		if (n as BeamPart).step_id == id and (n as BeamPart).index == LAMP:
+			lamp = n
+	if lamp == null or not lamp.retrace() or lamp.is_done():
+		return false
+	lamp.puzzle.finish()
+	return lamp.tracker.complete(id, by)
+
+
+## Where a bot goes next (QuestTracker.guides): whatever stands in the light, then the first mirror that isn't right.
 func bot_goal(from: Vector2) -> Dictionary:
+	if puzzle.blocker and not puzzle.blocker.solved():
+		for n in get_tree().get_nodes_in_group("push_crates"):
+			if (n as PushCrate).step_id == step_id:
+				return (n as PushCrate).bot_goal(from)
 	var i := puzzle.next_mirror()
 	return {"position": map.cell_to_world(puzzle.mirrors[i]) if i >= 0 else from, "interact": i >= 0}
 

@@ -118,6 +118,8 @@ hazards_per_floor = 1
 display_name = "The Condemned Wing"
 layout_style = "open_plan"
 themes = Array[Dictionary]([{"id": "masonry", "wall": [&"c_bricks", &"c_scaffold"], "centre": [&"c_mixer"], "run": 1}, {"id": "joinery", "wall": [&"c_drum", &"c_scaffold"], "centre": [&"c_trestle"], "run": 1}])
+scenes = Array[Dictionary]([{"id": "tea_break", "rows": [".1.", "1.2", "..1"], "dressing": {"1": &"c_bricks", "2": &"c_drum"}}, {"id": "gave_up_on_the_wall", "rows": ["11111", "....1", "2..3."], "dressing": {"1": &"c_bricks", "2": &"c_mixer", "3": &"c_trestle"}}, {"id": "nobody_signed_this", "rows": ["1.1.1", "1.1..", "...2."], "dressing": {"1": &"c_scaffold", "2": &"c_trestle"}}, {"id": "cable_run", "rows": ["1..1", "....", "2.1."], "dressing": {"1": &"c_drum", "2": &"c_trestle"}}, {"id": "mixing", "rows": ["1..2", ".22.", "1..."], "dressing": {"1": &"c_mixer", "2": &"c_bricks"}}])
+arena = Array[StringName]([&"c_scaffold", &"a_cabinet", &"a_papers"])
 tile_art = &"condemned_wing"
 prop_skins = {
 &"copier": &"c_drum",

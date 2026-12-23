@@ -273,8 +273,12 @@ static func add_board(plan: FloorPlan, st: Dictionary, tracker: QuestTracker, ma
 			world.add_child(PushCrate.new().setup_crate(st, i, crates, map))
 		return
 	var beam := BeamPuzzle.create(plan.quest_cells["%s@lamp" % id], parts, plan.quest_cells["%s@eye" % id], hash("%s:%d:%d" % [id, plan.floor_seed, plan.depth]))
+	if plan.quest_cells.has("%s@blocker" % id):
+		beam.blocker = CratePuzzle.create_blocker(plan.quest_cells["%s@blocker" % id], plan.quest_areas[id], BeamPuzzle.path_cells(beam.lamp, parts, beam.eye))
 	if tracker.log.is_done(id):
 		beam.finish()
+	if beam.blocker:
+		world.add_child(PushCrate.new().setup_crate(st, 0, beam.blocker, map))
 	world.add_child(BeamPart.new().setup_part(st, BeamPart.LAMP, beam, map))
 	world.add_child(BeamPart.new().setup_part(st, BeamPart.EYE, beam, map))
 	for i in parts.size():

@@ -3,6 +3,7 @@ extends QuestObject
 ## Something heavy that belongs on a floor plate (a `push` quest step, CratePuzzle): lean on it and it slides
 ## one cell away from you along the floor grid. Solid for everyone but shots go over it, so it also makes a
 ## barricade. All the crates of a step share one CratePuzzle; the step is done when each is on its own plate.
+## A `beam` step's blocker is one as well: it has no plate, and coming to rest only moves the light.
 
 ## How long you lean before it gives.
 const LEAN_TIME := 0.16
@@ -19,6 +20,9 @@ const BOT_ORBIT := 18.0
 
 var index := 0
 var part_name := ""
+var look := &""
+## True for the thing standing in a `beam` step's light.
+var in_light := false
 var puzzle: CratePuzzle
 var map: ArenaMap
 var _lean := 0.0
@@ -34,8 +38,9 @@ func setup_crate(p_step: Dictionary, p_index: int, p_puzzle: CratePuzzle, p_map:
 	puzzle = p_puzzle
 	map = p_map
 	setup_step(map.cell_to_world(puzzle.crates[index]), p_step)
-	var names: Array = step.get("parts", [])
-	part_name = str(names[index])
+	in_light = str(step.get("kind", "")) == "beam"
+	part_name = str(step.blocker.name) if in_light else str((step.get("parts", []) as Array)[index])
+	look = StringName(str((step.blocker if in_light else step).get("look", "archive_box")))
 	name = "Push_%s_%d" % [step_id, index]
 	return self
 
@@ -55,7 +60,7 @@ func _ready() -> void:
 	body.add_child(shape)
 	add_child(body)
 	map.set_cell_blocked(puzzle.crates[index], true)
-	if index == 0 and tracker:
+	if index == 0 and tracker and not in_light:
 		tracker.guides[step_id] = bot_goal
 
 
@@ -137,6 +142,10 @@ func shove(dir: Vector2i, _by: Node = null) -> bool:
 
 ## It came to rest: a clunk if that's its plate, and the step if that was the last one.
 func _settle() -> void:
+	if in_light:
+		EventBus.prop_sounded.emit(&"puzzle_step", global_position)
+		BeamPart.refresh(get_tree(), step_id, _player_near(LABEL_RADIUS))
+		return
 	if not puzzle.is_home(index):
 		return
 	EventBus.prop_sounded.emit(&"puzzle_step", global_position)
@@ -191,8 +200,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 11.0, Color(0, 0, 0, 0.35))
 	if is_available() and not puzzle.is_home(index):
-		FastDraw.ring(self, Vector2.ZERO, 14.0, Color(PushPlate.COLORS[index % 3], 0.5 + 0.3 * sin(_t * 2.5)), 1.0)
+		FastDraw.ring(self, Vector2.ZERO, 14.0, Color(BeamPart.LIGHT if in_light else PushPlate.COLORS[index % 3], 0.5 + 0.3 * sin(_t * 2.5)), 1.0)
 	draw_set_transform(Vector2.ZERO)
-	PropSprite.draw(self, StringName(str(step.get("look", "archive_box"))), Vector2.ZERO)
+	PropSprite.draw(self, look, Vector2.ZERO)
+	if in_light:
+		return
 	# A tag with its plate's pips.
 	PushPlate.draw_pips(self, Vector2(0, -4), index, PushPlate.COLORS[index % 3])

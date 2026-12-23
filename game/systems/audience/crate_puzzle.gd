@@ -5,6 +5,9 @@ extends RefCounted
 ##
 ## Crates only move inside `area`: cells whose eight neighbours are all open floor. So a crate can always be
 ## walked round and pushed back the way it came, never seals a doorway, and the puzzle can't be spoiled.
+##
+## The thing standing in a `beam` step's light (BeamPuzzle.blocker) is one too, with no plate: anywhere off the
+## light will do, and it can always be shoved back in.
 
 const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const SOLVE_LIMIT := 60
@@ -12,6 +15,8 @@ const SOLVE_LIMIT := 60
 var crates: Array[Vector2i] = []
 var pads: Array[Vector2i] = []
 var area := {}
+## Cells a crate only has to be clear of, when it has no plate of its own; its pad is just the nearest such spot.
+var off := {}
 
 
 static func create(p_crates: Array[Vector2i], p_pads: Array[Vector2i], p_area: Dictionary) -> CratePuzzle:
@@ -19,6 +24,22 @@ static func create(p_crates: Array[Vector2i], p_pads: Array[Vector2i], p_area: D
 	p.crates = p_crates.duplicate()
 	p.pads = p_pads.duplicate()
 	p.area = p_area
+	return p
+
+
+## One crate at `cell` that has to be shoved clear of `p_off` (the cells some light crosses).
+static func create_blocker(cell: Vector2i, p_area: Dictionary, p_off: Array[Vector2i]) -> CratePuzzle:
+	var p := create([cell] as Array[Vector2i], [cell] as Array[Vector2i], p_area)
+	for c in p_off:
+		p.off[c] = true
+	var fewest := SOLVE_LIMIT
+	for c: Vector2i in p_area:
+		if p.off.has(c):
+			continue
+		var way := p.plan(0, c)
+		if not way.is_empty() and way.size() < fewest:
+			fewest = way.size()
+			p.pads[0] = c
 	return p
 
 
@@ -37,6 +58,13 @@ static func area_in(rect: Rect2i, is_open: Callable) -> Dictionary:
 	return out
 
 
+## The ground a blocker at `cell` may be shoved about on: two cells each way, never up against the `pieces` (lamp,
+## mirrors, target), so there's always room to stand at a mirror.
+static func blocker_area(cell: Vector2i, pieces: Array, is_open: Callable) -> Dictionary:
+	return area_in(Rect2i(cell, Vector2i.ONE).grow(2), func(c: Vector2i) -> bool:
+		return bool(is_open.call(c)) and (c == cell or not pieces.has(c)))
+
+
 ## The smallest rectangle round some cells, `margin` cells wider on every side.
 static func rect_round(cells: Array[Vector2i], margin: int) -> Rect2i:
 	var rect := Rect2i(cells[0], Vector2i.ONE)
@@ -46,7 +74,7 @@ static func rect_round(cells: Array[Vector2i], margin: int) -> Rect2i:
 
 
 func is_home(i: int) -> bool:
-	return crates[i] == pads[i]
+	return crates[i] == pads[i] if off.is_empty() else not off.has(crates[i])
 
 
 func home_count() -> int:
@@ -71,7 +99,7 @@ func can_push(i: int, dir: Vector2i) -> bool:
 
 
 func push(i: int, dir: Vector2i) -> bool:
-	if solved() or not can_push(i, dir):
+	if (solved() and off.is_empty()) or not can_push(i, dir):
 		return false
 	crates[i] += dir
 	return true
@@ -104,6 +132,7 @@ func plan(i: int, goal: Vector2i) -> Array[Vector2i]:
 ## Does following next_push from here solve it? Crates already home can wall another one off.
 func solvable() -> bool:
 	var p := create(crates, pads, area)
+	p.off = off
 	for n in SOLVE_LIMIT:
 		if p.solved():
 			return true

@@ -3,6 +3,7 @@ extends Resource
 ## Everything the floor generator needs to know about one biome: rooms, encounters, size, props.
 ## Pure data; numbers here are what designers tune (see GAME_DESIGN §7 and §9).
 
+const SCENE_MAX := 6
 const LAYOUT_STYLES: Array[String] = ["dungeon", "caverns", "open_plan", "manor", "wilds"]
 const EXIT_STYLES: Array[String] = ["stairs", "ladder", "door"]
 ## What the exits are made of and called (Stairs.THEMES): an office stairwell, a sewer manhole,
@@ -79,6 +80,13 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## runs against the back walls], centre: [sprites out on the floor], run: how many centre pieces join up}
 ## (SpriteMeta.PROPS sprites, art/dressing_art.py). One theme per room (FloorGenerator._dress_rooms).
 @export var themes: Array[Dictionary] = []
+## Little scenes for the wide bare stretches between rooms (open plans, lawns, clearings): {id, rows, dressing}, drawn like a
+## RoomPrefab ('.' floor, digits for the pieces in `dressing`), at most SCENE_MAX cells a side. Somebody was here: a card
+## table, a leaving party, a half-built wall (FloorGenerator._fill_bare_ground).
+@export var scenes: Array[Dictionary] = []
+## What stands along the back walls of the boss's arena, from the middle outwards, in matching pairs (SpriteMeta.PROPS
+## sprites): whose room it is, before the boss says so (FloorGenerator._dress_arena).
+@export var arena: Array[StringName] = []
 ## Outdoor sets (`wilds`): small roofed buildings per floor (FloorPlan.buildings). The roof hides the
 ## inside until a player walks in through the door.
 @export_range(0, 4) var buildings: int = 0
@@ -206,6 +214,13 @@ func validate() -> PackedStringArray:
 		for skin: Variant in (t.get("wall", []) as Array) + (t.get("centre", []) as Array):
 			if not SpriteMeta.PROPS.has(StringName(skin)):
 				errors.append("%s: theme %s: '%s' is not a SpriteMeta.PROPS sprite" % [id, t.get("id", ""), skin])
+	for sc in scenes:
+		errors.append_array(_scene_errors(sc))
+	if arena.is_empty():
+		errors.append("%s: no arena pieces for the boss's room" % id)
+	for skin in arena:
+		if not SpriteMeta.PROPS.has(skin):
+			errors.append("%s: arena: '%s' is not a SpriteMeta.PROPS sprite" % [id, skin])
 	if lamp_style != &"work_light" and not SpriteMeta.PROPS.has(lamp_style):
 		errors.append("%s: lamp_style '%s' is not work_light or a SpriteMeta.PROPS sprite" % [id, lamp_style])
 	if not LAYOUT_STYLES.has(layout_style):
@@ -231,6 +246,31 @@ func validate() -> PackedStringArray:
 		errors.append_array(boss.validate())
 		if boss.behavior != &"boss":
 			errors.append("%s: boss %s must use the 'boss' behavior" % [id, boss.id])
+	return errors
+
+
+func _scene_errors(sc: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	var where := "%s: scene %s" % [id, sc.get("id", "?")]
+	var rows: Array = sc.get("rows", [])
+	var pieces: Dictionary = sc.get("dressing", {})
+	if str(sc.get("id", "")) == "" or rows.is_empty() or pieces.is_empty():
+		errors.append("%s needs an id, rows and dressing" % where)
+		return errors
+	var used := {}
+	for row: String in rows:
+		if row.length() != str(rows[0]).length() or row.length() > SCENE_MAX or rows.size() > SCENE_MAX:
+			errors.append("%s: rows must be even and at most %d a side" % [where, SCENE_MAX])
+		for ch in row:
+			if ch != ".":
+				used[ch] = true
+				if not pieces.has(ch):
+					errors.append("%s: '%s' has no entry in dressing" % [where, ch])
+	for ch: String in pieces:
+		if not used.has(ch):
+			errors.append("%s: dressing '%s' isn't in the rows" % [where, ch])
+		if not SpriteMeta.PROPS.has(StringName(pieces[ch])):
+			errors.append("%s: '%s' is not a SpriteMeta.PROPS sprite" % [where, pieces[ch]])
 	return errors
 
 

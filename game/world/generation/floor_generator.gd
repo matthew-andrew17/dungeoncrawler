@@ -54,6 +54,14 @@ const SAFE_ROOM_FURNITURE_CELLS := 9
 const SAFE_ROOM_FURNITURE_MAX := 10
 ## Manor: rooms this far apart (the shared wall) are joined by a doorway instead of a corridor.
 const MANOR_WALL_MAX := 3
+## Boss arenas (_dress_arena): cells from one piece to the next.
+const ARENA_GAP := 2
+## Cells round the middle that stay bare, for the fight.
+const ARENA_CLEAR := 4.0
+const ARENA_PIECES_MIN := 4
+## Scenes on bare ground (_fill_bare_ground): the smallest empty square worth filling, and the most per floor.
+const SCENE_SQUARE := 8
+const SCENES_PER_FLOOR := 8
 ## Set dressing (_dress_rooms): most wall pieces in a room, and floor cells per group of centre pieces.
 const WALL_DRESSING_MAX := 9
 const CENTRE_DRESSING_AREA := 55
@@ -1853,6 +1861,8 @@ func _place_board(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Dic
 			var used: Array[Vector2i] = []
 			used.assign(cells.values())
 			_plan.quest_areas[id] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 1), is_open)
+		elif cells.has("%s@blocker" % id):
+			_plan.quest_areas[id] = CratePuzzle.blocker_area(cells["%s@blocker" % id], cells.values(), is_open)
 		for key: String in cells:
 			_plan.quest_cells[key] = cells[key]
 			taken[cells[key]] = true
@@ -1955,8 +1965,25 @@ func _beam_cells(st: Dictionary, rect: Rect2i, is_open: Callable) -> Dictionary:
 					var out := {"%s@lamp" % id: stops[0], "%s@eye" % id: stops[-1]}
 					for i in range(1, stops.size() - 1):
 						out[id if i == 1 else "%s#%d" % [id, i - 1]] = stops[i]
+					if st.get("blocker", null) is Dictionary:
+						var spot := _blocker_spot(stops, is_open, salt)
+						if spot == NO_CELL:
+							continue
+						out["%s@blocker" % id] = spot
 					return out
 	return {}
+
+
+## A cell the light crosses, well clear of the lamp, mirrors and target, that a crate there can be shoved out of.
+func _blocker_spot(stops: Array[Vector2i], is_open: Callable, salt: String) -> Vector2i:
+	var path := BeamPuzzle.path_cells(stops[0], stops.slice(1, -1), stops[-1])
+	var spots := path.filter(func(c: Vector2i) -> bool: return not _near_any(c, stops, 1))
+	spots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return hash("%s:block:%s" % [salt, a]) < hash("%s:block:%s" % [salt, b]))
+	for c: Vector2i in spots:
+		var area := CratePuzzle.blocker_area(c, stops, is_open)
+		if area.has(c) and CratePuzzle.create_blocker(c, area, path).solvable():
+			return c
+	return NO_CELL
 
 
 ## Extends the light by one leg and then the rest (depth first); true when all of them fit.
@@ -2402,6 +2429,8 @@ func _dress_rooms() -> void:
 		# The manor stamps a small room in the middle of a big one, which leaves the rest of it bare.
 		if room.role == "combat" and (plain or (room.rect as Rect2i).get_area() >= BARE_ROOM_AREA):
 			_dress_centre(room.rect, theme.centre, int(theme.run), keep, rng)
+	_dress_arena(keep)
+	_fill_bare_ground(keep, rng)
 
 
 ## Cells dressing stays off: the way in and out, story and quest spots, footprints and hazard tracks.
@@ -2495,6 +2524,94 @@ func _dress_centre(rect: Rect2i, kinds: Array, run: int, keep: Dictionary, rng: 
 		for c: Vector2i in spots.duplicate():
 			if maxi(absi(c.x - from.x), absi(c.y - from.y)) <= run + 2:
 				spots.erase(c)
+
+
+## The boss's room: the set's `arena` pieces in matching pairs along the two back walls, from the middle out. One cell
+## deep, so the fight keeps its floor.
+func _dress_arena(keep: Dictionary) -> void:
+	var rect := _plan.boss_arena
+	if rect.size == Vector2i.ZERO or biome.arena.is_empty():
+		return
+	var clear := keep.duplicate()
+	if _plan.boss.has("cell"):
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				clear[(_plan.boss.cell as Vector2i) + Vector2i(dx, dy)] = true
+	var pieces := 0
+	for wall: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
+		# The two back walls, where nothing hides behind the pieces. Open plans often have a gate there: then all four.
+		if wall == Vector2i.DOWN and pieces >= ARENA_PIECES_MIN:
+			return
+		var along := Vector2i(absi(wall.y), absi(wall.x))
+		var length := rect.size.x if along.x == 1 else rect.size.y
+		var depth := rect.size.y if along.x == 1 else rect.size.x
+		for i in range(1, length / 2, ARENA_GAP):
+			var skin := biome.arena[(i / ARENA_GAP) % biome.arena.size()]
+			for side: int in [-1, 1]:
+				var c := rect.position + along * (length / 2 + side * i) + wall.maxi(0) * (depth - 1)
+				# Rough outlines: the first floor cell in from the wall.
+				for k in depth / 3:
+					if _cell_at(c) == FLOOR:
+						break
+					c -= wall
+				if _cell_at(c + wall) == WALL and _cell_distance(c, rect.get_center()) >= ARENA_CLEAR and _dressing_fits(c, clear):
+					_add_dressing(skin, c)
+					pieces += 1
+
+
+## Open plans and outdoor sets leave wide bare ground between their rooms: the biggest empty squares each get one of the
+## set's `scenes`, all of it or nothing.
+func _fill_bare_ground(keep: Dictionary, rng: RandomNumberGenerator) -> void:
+	if biome.scenes.is_empty():
+		return
+	# squares[c]: the side of the biggest empty square whose bottom right corner is c.
+	var squares := PackedInt32Array()
+	squares.resize(_w * _h)
+	var found: Array[Vector3i] = []
+	for y in range(1, _h):
+		for x in range(1, _w):
+			var c := Vector2i(x, y)
+			if _cell_at(c) != FLOOR or _occupied.has(c) or _plan.boss_arena.has_point(c):
+				continue
+			var i := y * _w + x
+			squares[i] = 1 + mini(squares[i - 1], mini(squares[i - _w], squares[i - _w - 1]))
+			if squares[i] >= SCENE_SQUARE:
+				found.append(Vector3i(x, y, squares[i]))
+	found.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:
+		return a.z > b.z or (a.z == b.z and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var turn := rng.randi_range(0, biome.scenes.size() - 1)
+	var used: Array[Rect2i] = []
+	for f in found:
+		if used.size() >= SCENES_PER_FLOOR:
+			return
+		var square := Rect2i(f.x - f.z + 1, f.y - f.z + 1, f.z, f.z)
+		if used.any(func(r: Rect2i) -> bool: return r.intersects(square.grow(-1))):
+			continue
+		var at := _place_scene(biome.scenes[turn % biome.scenes.size()], square, keep, rng)
+		if at.size != Vector2i.ZERO:
+			used.append(at)
+			turn += 1
+
+
+## Stands a scene in the middle of an empty square, turned any way round; returns the cells it takes (empty: no room).
+func _place_scene(scene: Dictionary, square: Rect2i, keep: Dictionary, rng: RandomNumberGenerator) -> Rect2i:
+	var room := RoomPrefab.new()
+	room.rows = PackedStringArray(scene.rows)
+	var rows := room.transformed_rows(rng.randi() % 2 == 0, rng.randi() % 2 == 0, rng.randi() % 2 == 0)
+	var rect := Rect2i(square.position, Vector2i(rows[0].length(), rows.size()))
+	rect.position += (square.size - rect.size) / 2
+	var pieces := {}
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] != ".":
+				var c := rect.position + Vector2i(x, y)
+				if keep.has(c) or _occupied.has(c) or _cell_at(c) != FLOOR or _plan.room_at(c) in [_plan.green_room, _plan.guild_room] and _plan.room_at(c) >= 0:
+					return Rect2i()
+				pieces[c] = StringName(scene.dressing[rows[y][x]])
+	for c: Vector2i in pieces:
+		if _dressing_fits(c, keep):
+			_add_dressing(pieces[c], c)
+	return rect
 
 
 ## Free floor off the keep-clear cells where a solid piece can't cut anything off: the open cells round it

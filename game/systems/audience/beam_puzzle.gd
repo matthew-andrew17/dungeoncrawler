@@ -14,6 +14,8 @@ var lamp := Vector2i.ZERO
 var eye := Vector2i.ZERO
 var mirrors: Array[Vector2i] = []
 var turns: Array[int] = []
+## Something heavy standing in the light, to be shoved out of it first (null = nothing is).
+var blocker: CratePuzzle
 ## The turns that solve it ([] if the pieces don't line up).
 var answer: Array[int] = []
 
@@ -83,6 +85,8 @@ func turn(i: int) -> void:
 
 func finish() -> void:
 	turns = answer.duplicate()
+	if blocker and not blocker.solved():
+		blocker.finish()
 
 
 ## Follows the light: {points: the cells it turns or stops at, lamp first; hit: whether that ends at the eye}.
@@ -94,7 +98,7 @@ func trace(is_clear: Callable) -> Dictionary:
 	var at := lamp
 	var going := heading(lamp, mirrors[0])
 	for step in MAX_STEPS:
-		if going == Vector2i.ZERO or not bool(is_clear.call(at + going)):
+		if going == Vector2i.ZERO or not bool(is_clear.call(at + going)) or (blocker and blocker.crates.has(at + going)):
 			break
 		at += going
 		if at == eye:

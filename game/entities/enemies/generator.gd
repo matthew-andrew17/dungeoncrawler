@@ -91,6 +91,7 @@ func _physics_process(delta: float) -> void:
 	var corpse := _pick_corpse()
 	if corpse:
 		_raising = corpse
+		corpse.raiser = self
 		_raise_left = RAISE_TIME
 
 
@@ -109,13 +110,18 @@ func _pick_corpse() -> Corpse:
 	var best_d := RAISE_RADIUS
 	for node in get_tree().get_nodes_in_group("corpses"):
 		var c := node as Corpse
-		if c == null or c.is_queued_for_deletion() or is_ghoul_id(c.enemy_id):
+		if c == null or c.is_queued_for_deletion() or is_ghoul_id(c.enemy_id) or _is_taken(c):
 			continue
 		var d := global_position.distance_to(c.global_position)
 		if d <= best_d and map.has_line_of_sight(global_position, c.global_position, 0.0, Layers.WORLD):
 			best = c
 			best_d = d
 	return best
+
+
+## Is another generator, still standing, already raising this one?
+func _is_taken(corpse: Corpse) -> bool:
+	return is_instance_valid(corpse.raiser) and corpse.raiser != self and (corpse.raiser as EnemyBase).is_alive()
 
 
 func _raise(corpse: Corpse) -> void:
