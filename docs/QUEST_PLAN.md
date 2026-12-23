@@ -114,14 +114,16 @@ Fetch quests get dull, so steps can be puzzles. `sequence` and `timed` came firs
   ground that is clear all round, so none can be jammed in a corner or block a door: no reset button is needed.
 - **`beam`:** a lamp, one to three mirrors and a target. Interact turns a mirror a quarter; the light is drawn at once, so
   a turn shows what it did. Walls stop light, people and furniture don't.
+- **A `blocker`** (2026-12-23, since turning mirrors alone was over too soon): something heavy stands in a beam's light and has to be
+  shoved out of it. It has no plate, anywhere off the light will do, and it can be shoved back in.
 
 | Show | Chapter | Puzzle |
 |---|---|---|
 | Velocorp S2 | 3 *Inventory* | push Gordon's pallets onto the weighbridge |
-| Velocorp S2 | 6 *Follow the Arrows* | aim the display spotlight at the price desk |
+| Velocorp S2 | 6 *Follow the Arrows* | aim the display spotlight at the price desk, past a flat-pack box |
 | Gravemark S1 | 4 *The Family Crypt* | light the lock on Lady Hollowmere's tomb |
-| Gravemark S2 | 5 *The Back Stairs* | bring noon to the Curator's sundial |
-| Gravemark S2 | 7 *The Cold Store* | push Cook's barrels onto the counterweight |
+| Gravemark S2 | 5 *The Back Stairs* | bring noon to the Curator's sundial, past an occupied dust sheet |
+| Gravemark S2 | 7 *The Cold Store* | push Cook's three barrels onto the counterweight |
 | Bureau S1 | 4 *Not On Any Map* | push the Foreman's bricks onto their marks |
 
 ## 8. Campaign maps

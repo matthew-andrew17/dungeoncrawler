@@ -1340,6 +1340,10 @@ Done. See the detailed plan above. Original scope:
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide
   enemies jammed on a crate dead ahead, and moving hazards ran through furniture. Checked by `test_dressing`; look with
   `--overview`. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Level design, second pass** (Matt): small `scenes` on the wide bare ground of open sets (empty 8x8 squares went from
+  28% to 9% of a Cubicle Farm floor), an `arena` line in every set that furnishes its boss arena, the Pumping Station rebuilt round its
+  river and wheels, Floor 31's own tiles, blue ponds, and a `blocker` for light puzzles (two chapters and Floor 31), plus a third
+  barrel in the Cold Store. Checked by `test_dressing`, `test_quest`, `test_campaign_map` and bots. Not playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):
