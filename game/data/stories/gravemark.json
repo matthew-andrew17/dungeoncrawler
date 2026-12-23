@@ -1424,9 +1424,13 @@
 								"Item 212: Mirror",
 								"Item 213: Mirror, sulking"
 							],
+							"blocker": {
+								"name": "Item 214: Dust Sheet, Occupied",
+								"look": "dust_sheet"
+							},
 							"target": "Sundial (Indoor)",
 							"at": "far",
-							"clue": "A little brass label: 'Noon. Twelve sharp. Turn mirrors until it arrives. Do not hurry it.'",
+							"clue": "A little brass label: 'Noon. Twelve sharp. Turn mirrors until it arrives. If something stands in its light, push it aside. It will not mind.'",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
@@ -1741,7 +1745,7 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "Cook hung the ice-house door on a counterweight. Put her two barrels back on their plates and it lifts. Percival moved them. For the leg room.",
+								"text": "Cook hung the ice-house door on a counterweight. Put her three barrels back on their plates and it lifts. Percival moved them. For the leg room.",
 								"look": "intern"
 							},
 							{
@@ -1774,14 +1778,15 @@
 							"look": "k_barrel",
 							"parts": [
 								"Barrel: Flour",
-								"Barrel: Not Flour"
+								"Barrel: Not Flour",
+								"Barrel: Do Not Ask"
 							],
 							"at": "far",
-							"clue": "Chalked on the wall in Cook's hand: 'BOTH barrels, EACH on its own plate. If you can lift one, put it down, you are a ghost.'",
+							"clue": "Chalked on the wall in Cook's hand: 'THREE barrels, EACH on its own plate. If you can lift one, put it down, you are a ghost.'",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Two barrels, two plates, and a clunk behind the hams. The bolt has not moved since 1806."
+									"text": "Three barrels, three plates, and a clunk behind the hams. The bolt has not moved since 1806."
 								},
 								{
 									"speaker": "The System AI",

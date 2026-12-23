@@ -95,7 +95,7 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 @export var steps: Array = []
 ## Capital letters on the map -> what of a step stands there (QuestLog.cell_keys): "P" -> "sluice" (the step's
 ## thing, or a puzzle's first part), "Q" -> "sluice#1" (its second), "R" -> "crates@0" (a push puzzle's first plate),
-## "L" -> "light@lamp" and "light@eye" (a beam puzzle's lamp and target). A `use` step with `lock` marks the cells of
+## "L" -> "light@lamp", "light@eye" and "light@blocker" (a beam puzzle's lamp, target and what stands in its light). A `use` step with `lock` marks the cells of
 ## the doorway it opens. A talk step needs no mark.
 @export var step_marks: Dictionary = {}
 ## What runs along the map's `<` `>` tracks (QuestLog.HAZARD_LOOKS).
@@ -411,7 +411,7 @@ func _finish_steps(plan: FloorPlan) -> void:
 		var kind := str(s.get("kind", ""))
 		if kind == "talk" and plan.npc_cell.x >= 0 and not plan.quest_cells.has(str(s.id)):
 			plan.quest_cells[str(s.id)] = plan.npc_cell
-		if kind != "push":
+		if kind != "push" and not plan.quest_cells.has("%s@blocker" % s.id):
 			continue
 		var used: Array[Vector2i] = []
 		for key in QuestLog.cell_keys(s):
@@ -421,9 +421,13 @@ func _finish_steps(plan: FloorPlan) -> void:
 			var mine := {}
 			for c in used:
 				mine[c] = true
-			plan.quest_areas[str(s.id)] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 2), func(c: Vector2i) -> bool:
+			var is_open := func(c: Vector2i) -> bool:
 				return lay.is_walkable(c) and not lay.is_door(c) and not solid.has(c) and c != plan.start_cell and c != plan.stairs_cell \
-					and c != plan.npc_cell and c != plan.terminal_cell and (mine.has(c) or not plan.quest_cells.values().has(c)))
+					and c != plan.npc_cell and c != plan.terminal_cell and (mine.has(c) or not plan.quest_cells.values().has(c))
+			if kind == "push":
+				plan.quest_areas[str(s.id)] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 2), is_open)
+			else:
+				plan.quest_areas[str(s.id)] = CratePuzzle.blocker_area(plan.quest_cells["%s@blocker" % s.id], used, is_open)
 
 
 ## The quest's steps are sound, every thing they need is marked once, and the puzzles can be solved as laid out.
@@ -474,6 +478,11 @@ func _validate_steps(counts: Dictionary) -> PackedStringArray:
 			var lamp: Vector2i = plan.quest_cells["%s@lamp" % s.id]
 			var eye: Vector2i = plan.quest_cells["%s@eye" % s.id]
 			var beam := BeamPuzzle.create(lamp, parts, eye)
+			if plan.quest_cells.has("%s@blocker" % s.id):
+				var path := BeamPuzzle.path_cells(lamp, parts, eye)
+				beam.blocker = CratePuzzle.create_blocker(plan.quest_cells["%s@blocker" % s.id], plan.quest_areas[str(s.id)], path)
+				if not path.has(beam.blocker.crates[0]) or not beam.blocker.area.has(beam.blocker.crates[0]) or not beam.blocker.solvable():
+					errors.append("%s step %s: the blocker has to stand in the light, with clear floor to shove it off to" % [id, s.id])
 			beam.finish()
 			if beam.answer.is_empty() or not beam.trace(func(c: Vector2i) -> bool: return lay.is_walkable(c) or lay.is_pit(c)).hit:
 				errors.append("%s step %s: lamp, mirrors and target must line up corner by corner with no wall between" % [id, s.id])

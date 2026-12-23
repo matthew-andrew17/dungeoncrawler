@@ -945,9 +945,13 @@
 								"Mirror: 'Bekv\u00e4m'",
 								"Mirror: 'Mysig'"
 							],
+							"blocker": {
+								"name": "Flat-Pack: 'Klump'",
+								"look": "archive_box"
+							},
 							"target": "Price Desk",
 							"at": "combat",
-							"clue": "A card on the lamp: 'Lamp not included. Mirrors turn. If the light misses the price desk, you have assembled it wrong.'",
+							"clue": "A card on the lamp: 'Lamp not included. Mirrors turn. Boxes push. If the light misses the price desk, you have assembled it wrong.'",
 							"dialogue": [
 								{
 									"speaker": "Temp #212",
@@ -955,7 +959,7 @@
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Two mirrors, one lamp, no missing screws. Please report to the front desk. This has never happened before."
+									"text": "Two mirrors, one lamp, one box in the way, no missing screws. Please report to the front desk. This has never happened before."
 								}
 							]
 						},

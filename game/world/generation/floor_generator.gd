@@ -58,6 +58,7 @@ const MANOR_WALL_MAX := 3
 const ARENA_GAP := 2
 ## Cells round the middle that stay bare, for the fight.
 const ARENA_CLEAR := 4.0
+const ARENA_PIECES_MIN := 4
 ## Scenes on bare ground (_fill_bare_ground): the smallest empty square worth filling, and the most per floor.
 const SCENE_SQUARE := 8
 const SCENES_PER_FLOOR := 8
@@ -1860,6 +1861,8 @@ func _place_board(st: Dictionary, first: Vector2i, reach: Dictionary, taken: Dic
 			var used: Array[Vector2i] = []
 			used.assign(cells.values())
 			_plan.quest_areas[id] = CratePuzzle.area_in(CratePuzzle.rect_round(used, 1), is_open)
+		elif cells.has("%s@blocker" % id):
+			_plan.quest_areas[id] = CratePuzzle.blocker_area(cells["%s@blocker" % id], cells.values(), is_open)
 		for key: String in cells:
 			_plan.quest_cells[key] = cells[key]
 			taken[cells[key]] = true
@@ -1962,8 +1965,25 @@ func _beam_cells(st: Dictionary, rect: Rect2i, is_open: Callable) -> Dictionary:
 					var out := {"%s@lamp" % id: stops[0], "%s@eye" % id: stops[-1]}
 					for i in range(1, stops.size() - 1):
 						out[id if i == 1 else "%s#%d" % [id, i - 1]] = stops[i]
+					if st.get("blocker", null) is Dictionary:
+						var spot := _blocker_spot(stops, is_open, salt)
+						if spot == NO_CELL:
+							continue
+						out["%s@blocker" % id] = spot
 					return out
 	return {}
+
+
+## A cell the light crosses, well clear of the lamp, mirrors and target, that a crate there can be shoved out of.
+func _blocker_spot(stops: Array[Vector2i], is_open: Callable, salt: String) -> Vector2i:
+	var path := BeamPuzzle.path_cells(stops[0], stops.slice(1, -1), stops[-1])
+	var spots := path.filter(func(c: Vector2i) -> bool: return not _near_any(c, stops, 1))
+	spots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return hash("%s:block:%s" % [salt, a]) < hash("%s:block:%s" % [salt, b]))
+	for c: Vector2i in spots:
+		var area := CratePuzzle.blocker_area(c, stops, is_open)
+		if area.has(c) and CratePuzzle.create_blocker(c, area, path).solvable():
+			return c
+	return NO_CELL
 
 
 ## Extends the light by one leg and then the rest (depth first); true when all of them fit.
@@ -2517,14 +2537,18 @@ func _dress_arena(keep: Dictionary) -> void:
 		for dy in range(-2, 3):
 			for dx in range(-2, 3):
 				clear[(_plan.boss.cell as Vector2i) + Vector2i(dx, dy)] = true
-	for wall: Vector2i in [Vector2i.UP, Vector2i.LEFT]:
+	var pieces := 0
+	for wall: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
+		# The two back walls, where nothing hides behind the pieces. Open plans often have a gate there: then all four.
+		if wall == Vector2i.DOWN and pieces >= ARENA_PIECES_MIN:
+			return
 		var along := Vector2i(absi(wall.y), absi(wall.x))
 		var length := rect.size.x if along.x == 1 else rect.size.y
 		var depth := rect.size.y if along.x == 1 else rect.size.x
 		for i in range(1, length / 2, ARENA_GAP):
 			var skin := biome.arena[(i / ARENA_GAP) % biome.arena.size()]
 			for side: int in [-1, 1]:
-				var c := rect.position + along * (length / 2 + side * i)
+				var c := rect.position + along * (length / 2 + side * i) + wall.maxi(0) * (depth - 1)
 				# Rough outlines: the first floor cell in from the wall.
 				for k in depth / 3:
 					if _cell_at(c) == FLOOR:
@@ -2532,6 +2556,7 @@ func _dress_arena(keep: Dictionary) -> void:
 					c -= wall
 				if _cell_at(c + wall) == WALL and _cell_distance(c, rect.get_center()) >= ARENA_CLEAR and _dressing_fits(c, clear):
 					_add_dressing(skin, c)
+					pieces += 1
 
 
 ## Open plans and outdoor sets leave wide bare ground between their rooms: the biggest empty squares each get one of the

@@ -72,7 +72,7 @@ func is_done(id: String) -> bool:
 
 
 ## Every key a step uses in FloorPlan.quest_cells: its own id, a puzzle's further parts ("<id>#1"...), a push
-## puzzle's plates ("<id>@0"...) and a beam puzzle's lamp and target ("<id>@lamp", "<id>@eye").
+## puzzle's plates ("<id>@0"...) and a beam puzzle's lamp, target and blocker ("<id>@lamp", "<id>@eye", "<id>@blocker").
 static func cell_keys(s: Dictionary) -> Array[String]:
 	var id := str(s.get("id", ""))
 	var kind := str(s.get("kind", ""))
@@ -87,6 +87,8 @@ static func cell_keys(s: Dictionary) -> Array[String]:
 		elif kind == "beam":
 			out.append("%s@lamp" % id)
 			out.append("%s@eye" % id)
+			if s.get("blocker", null) is Dictionary:
+				out.append("%s@blocker" % id)
 	return out
 
 
@@ -235,6 +237,12 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 				var most := 3 if kind in ["push", "beam"] else 4
 				if not (parts is Array) or (parts as Array).size() < fewest or (parts as Array).size() > most:
 					errors.append("%s: a %s puzzle has %d-%d parts" % [where, kind, fewest, most])
+				var blocker: Variant = s.get("blocker", null)
+				if blocker != null:
+					if kind != "beam":
+						errors.append("%s: only a beam puzzle has a blocker" % where)
+					elif not blocker is Dictionary or str(blocker.get("name", "")) == "" or not SpriteMeta.PROPS.has(StringName(str(blocker.get("look", "")))):
+						errors.append("%s: a blocker needs a name and a look (a SpriteMeta.PROPS sprite)" % where)
 				if kind == "sequence" and str(s.get("clue", "")) == "":
 					errors.append("%s: a sequence needs a clue (the order, hinted)" % where)
 				if kind == "timed" and (float(s.get("time", 0)) < 4.0 or float(s.get("time", 0)) > 30.0):
