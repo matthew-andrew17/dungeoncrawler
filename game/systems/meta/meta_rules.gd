@@ -13,7 +13,7 @@ const FACILITIES := {
 	&"accounts_payable": {"name": "Accounts Payable", "blurb": "Sells unlocks for Residuals. Unstaffed, a temp kiosk sells only species and classes; staff open the rest of the catalogue, and more stars open the pricier lines."},
 	&"merch_store": {"name": "Merch Store", "blurb": "Pre-order replicas of retired contestants' signature gear, and prop arrows for your next season."},
 	&"craft_services": {"name": "Craft Services", "blurb": "The catering shuttle: health and mana potions for your next season's starting kit."},
-	&"tavern": {"name": "Holding Pen", "blurb": "The Tavern: the deck's bar, where retirees with no job wait for one. A hired barman serves one dish a season: a buff that lasts your next contestant's whole season."},
+	&"tavern": {"name": "Tavern", "blurb": "The Holding Pen: the deck's bar, where retirees with no job wait for one. A hired barman serves one dish a season: a buff that lasts your next contestant's whole season."},
 }
 ## Lot facilities staffed by retired contestants hired at their Help Wanted signs, in the order the guide
 ## suggests filling them (Accounts Payable first). The Merch Store and Craft Services stay closed until

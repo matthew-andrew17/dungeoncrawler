@@ -80,6 +80,10 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## runs against the back walls], centre: [sprites out on the floor], run: how many centre pieces join up}
 ## (SpriteMeta.PROPS sprites, art/dressing_art.py). One theme per room (FloorGenerator._dress_rooms).
 @export var themes: Array[Dictionary] = []
+## A theme can be arranged instead (Gravemark's houses, where somebody chose where things go): {id, dressing, walls,
+## groups}. `walls` are symmetrical patterns ("2.1.2"), the longest that fits is centred on each stretch of back wall;
+## `groups` are drawn like scenes and stand in the middle of the room, on its rug. `dressing` can say which way a
+## piece looks ("m_armchair:s", RoomPrefab.look_of), so chairs face the table (FloorGenerator._arrange_room).
 ## Little scenes for the wide bare stretches between rooms (open plans, lawns, clearings): {id, rows, dressing}, drawn like a
 ## RoomPrefab ('.' floor, digits for the pieces in `dressing`), at most SCENE_MAX cells a side. Somebody was here: a card
 ## table, a leaving party, a half-built wall (FloorGenerator._fill_bare_ground).
@@ -119,6 +123,9 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 
 @export_group("Props")
 @export_range(0.0, 1.0) var crate_marker_chance: float = 0.4
+## A barrel (PropRules.BARRELS) that stands in for some of this set's crates, and how many.
+@export var barrel: StringName = &""
+@export_range(0.0, 1.0) var barrel_chance: float = 0.4
 @export_range(0.0, 1.0) var trap_marker_chance: float = 0.8
 ## The set's floor trap (TrapStyles.STYLES): waiver plates in offices, steam grates in the Sewers, a
 ## mantrap on the Grounds.
@@ -211,6 +218,9 @@ func validate() -> PackedStringArray:
 		if not SpriteMeta.PROPS.has(StringName(prop_skins[kind])):
 			errors.append("%s: prop_skins sprite '%s' is not in SpriteMeta.PROPS" % [id, prop_skins[kind]])
 	for t in themes:
+		if t.has("groups"):
+			errors.append_array(_arranged_errors(t))
+			continue
 		if str(t.get("id", "")) == "" or (t.get("wall", []) as Array).is_empty() or (t.get("centre", []) as Array).is_empty() \
 				or int(t.get("run", 0)) < 1:
 			errors.append("%s: a theme needs an id, wall and centre pieces and a run: %s" % [id, t])
@@ -219,6 +229,8 @@ func validate() -> PackedStringArray:
 				errors.append("%s: theme %s: '%s' is not a SpriteMeta.PROPS sprite" % [id, t.get("id", ""), skin])
 	for sc in scenes:
 		errors.append_array(_scene_errors(sc))
+	if barrel != &"" and not (PropRules.is_barrel(barrel) and SpriteMeta.PROPS.has(barrel)):
+		errors.append("%s: '%s' is not a barrel" % [id, barrel])
 	if arena.is_empty():
 		errors.append("%s: no arena pieces for the boss's room" % id)
 	for skin in arena:
@@ -272,9 +284,70 @@ func _scene_errors(sc: Dictionary) -> PackedStringArray:
 	for ch: String in pieces:
 		if not used.has(ch):
 			errors.append("%s: dressing '%s' isn't in the rows" % [where, ch])
-		if not SpriteMeta.PROPS.has(StringName(pieces[ch])):
-			errors.append("%s: '%s' is not a SpriteMeta.PROPS sprite" % [where, pieces[ch]])
+		var wrong := RoomPrefab.entry_error(str(pieces[ch]))
+		if wrong != "":
+			errors.append("%s: %s" % [where, wrong])
 	return errors
+
+
+## An arranged theme: `walls` patterns must read the same from both ends, `groups` must fit a room and leave no
+## bare cell shut in between their pieces.
+func _arranged_errors(t: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	var where := "%s: theme %s" % [id, t.get("id", "?")]
+	var pieces: Dictionary = t.get("dressing", {})
+	var used := {}
+	if str(t.get("id", "")) == "" or (t.groups as Array).is_empty() or not t.has("walls"):
+		errors.append("%s needs an id, walls and groups" % where)
+		return errors
+	for pattern: String in t.walls:
+		if pattern != pattern.reverse():
+			errors.append("%s: wall pattern '%s' isn't symmetrical" % [where, pattern])
+		for ch in pattern:
+			used[ch] = true
+	for rows: Array in t.groups:
+		var gaps := 0
+		for row: String in rows:
+			if row.length() != str(rows[0]).length() or row.length() > SCENE_MAX or rows.size() > SCENE_MAX:
+				errors.append("%s: group rows must be even and at most %d a side" % [where, SCENE_MAX])
+				return errors
+			gaps += row.count(".")
+			for ch in row:
+				used[ch] = true
+		if _open_gaps(rows) != gaps:
+			errors.append("%s: group %s shuts a bare cell in" % [where, "/".join(rows)])
+	used.erase(".")
+	for ch: String in used:
+		if not pieces.has(ch):
+			errors.append("%s: '%s' has no entry in dressing" % [where, ch])
+	for ch: String in pieces:
+		if not used.has(ch):
+			errors.append("%s: dressing '%s' isn't used" % [where, ch])
+		var wrong := RoomPrefab.entry_error(str(pieces[ch]))
+		if wrong != "":
+			errors.append("%s: %s" % [where, wrong])
+	return errors
+
+
+## How many of a group's bare cells can be walked to from outside it.
+static func _open_gaps(rows: Array) -> int:
+	var size := Vector2i(str(rows[0]).length(), rows.size())
+	var seen := {Vector2i(-1, -1): true}
+	var frontier: Array[Vector2i] = [Vector2i(-1, -1)]
+	var found := 0
+	while not frontier.is_empty():
+		var c: Vector2i = frontier.pop_back()
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var n := c + d
+			if seen.has(n) or n.x < -1 or n.y < -1 or n.x > size.x or n.y > size.y:
+				continue
+			var inside := Rect2i(Vector2i.ZERO, size).has_point(n)
+			if inside and str(rows[n.y])[n.x] != ".":
+				continue
+			seen[n] = true
+			found += 1 if inside else 0
+			frontier.append(n)
+	return found
 
 
 ## How dark this set's floors are (LightMap): its own ambient light, or the show's darkness.

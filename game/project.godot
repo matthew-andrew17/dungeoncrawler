@@ -48,6 +48,7 @@ window/stretch/scale_mode="integer"
 2d_physics/layer_10="Doors"
 2d_physics/layer_11="Sight"
 2d_physics/layer_12="Cover"
+2d_physics/layer_13="PropFootprint"
 
 [physics]
 

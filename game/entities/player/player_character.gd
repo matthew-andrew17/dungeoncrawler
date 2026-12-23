@@ -251,7 +251,7 @@ func _ready() -> void:
 		build.body_type = ContestantLook.body_or_default(RunState.chosen_body)
 	_setup_actor(definition.to_stats(), Faction.PLAYER, 7.0, Vector2(0, -9))
 	collision_layer = Layers.PLAYERS
-	collision_mask = Layers.WORLD | Layers.PITS
+	collision_mask = BODY_MASK
 	health.grace_period = HIT_GRACE
 	health.player = true
 	input.name = "Input"
@@ -1454,6 +1454,9 @@ func _start_dash(def: SkillDefinition, p: Dictionary) -> void:
 	melee_hitbox.set_radius(float(p.radius))
 	if not bool(p.get("leap", false)):
 		melee_hitbox.activate(_dash_spec)
+	else:
+		# Over the furniture, not through it (_end_dash).
+		collision_mask = BODY_MASK & ~Layers.PROP_FOOTPRINT
 	_set_state(State.DASH)
 	DashFx.make(self, StringName(str(p.wake)), def.color, float(p.distance) / float(p.get("speed", 400.0)))
 
@@ -1476,7 +1479,7 @@ func _step_behind(def: SkillDefinition, p: Dictionary) -> bool:
 	var dir := (best.global_position - global_position).normalized()
 	var spot := best.global_position + dir * (best.body_radius + body_radius + 5.0)
 	var query := PhysicsRayQueryParameters2D.create(global_position, spot + dir * body_radius, Layers.WORLD | Layers.PITS)
-	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty() or _in_furniture(spot):
 		return false
 	var from := global_position
 	global_position = spot
@@ -1659,12 +1662,35 @@ func _leave_behind(p: Dictionary) -> void:
 				foe.lose_track(float(p.blind_time))
 
 
-## Teleports up to `distance` along the dodge direction, stopping at walls and pits.
+## What stops a contestant walking: walls, pits and the furniture.
+const BODY_MASK := Layers.WORLD | Layers.PITS | Layers.PROP_FOOTPRINT
+
+
+## True when a contestant standing at `spot` would be inside a piece of furniture.
+func _in_furniture(spot: Vector2) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = body_radius
+	query.shape = circle
+	query.transform = Transform2D(0.0, spot)
+	query.collision_mask = Layers.PROP_FOOTPRINT
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Teleports up to `distance` along the dodge direction, stopping at walls and pits. Furniture is no
+## obstacle on the way, only a bad place to arrive: then it's the last clear spot before it.
 func _blink(distance: float) -> void:
 	var from := global_position
 	var motion := Tuning.iso(_dodge_dir * distance)
+	collision_mask = BODY_MASK & ~Layers.PROP_FOOTPRINT
 	var hit := move_and_collide(motion, true)
-	global_position += hit.get_travel() if hit else motion
+	collision_mask = BODY_MASK
+	var travel := hit.get_travel() if hit else motion
+	for step in range(10, -1, -1):
+		var spot := from + travel * step / 10.0
+		if step == 0 or not _in_furniture(spot):
+			global_position = spot
+			break
 	reset_physics_interpolation()
 	DashFx.jump(self, StringName(str(_dodge_params.wake)), _dodge_def.color, from)
 	if _dodge_params.has("arrival_blast") and world:
@@ -1806,6 +1832,9 @@ func _set_state(new_state: State) -> void:
 	if (state == State.DASH or state == State.DODGE) and new_state != State.IDLE:
 		melee_hitbox.deactivate()
 		health.invulnerable = false
+	if state == State.DASH:
+		# A leap is over: whoever comes down on a table is shoved off it.
+		collision_mask = BODY_MASK
 	if new_state != State.ATTACK:
 		_stop_evading()
 		_parry_left = 0.0

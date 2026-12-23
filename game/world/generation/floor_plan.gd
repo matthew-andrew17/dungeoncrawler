@@ -64,6 +64,8 @@ var packs: Array[Dictionary] = []
 ## [{kind: StringName, cell: Vector2i}] with kind in crate / chest / trap / office furniture / dressing (set
 ## dressing: also `skin`, its SpriteMeta.PROPS sprite, and `flip`, mirrored to face down-right).
 var props: Array[Dictionary] = []
+## Furniture arranged as a group in the middle of a room (FloorGenerator._arrange_room): the floor under it. Rugs lie here.
+var arrangements: Array[Rect2i] = []
 ## Safe-room furniture (Green Room, Guild Hall): [{kind: StringName (a SpriteMeta.PROPS sprite), cell}].
 ## Solid and unbreakable; blocks pathing like a crate.
 var furniture: Array[Dictionary] = []
