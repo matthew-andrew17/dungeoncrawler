@@ -679,6 +679,10 @@ func _on_died() -> void:
 	super()
 
 
+## A boss's share of the ordinary wind-up glow.
+const GLOW := 0.6
+
+
 ## The routine is one long attack: the sprite holds its wind-up pose instead of one slow-motion swing.
 func _update_sprite(delta: float) -> void:
 	if ai == AI.ATTACK and _move == SIGNATURE:
@@ -689,13 +693,15 @@ func _update_sprite(delta: float) -> void:
 		sprite.show_status(self)
 		return
 	super(delta)
-	if ai == AI.TELEGRAPH:
-		sprite.play(_pose(&"windup"))
-		# The floor says where; the boss only blushes, so its pose still reads.
-		if Settings.show_telegraphs() and int(_state_time * 14.0) % 2 == 0:
-			sprite.set_tint(Color(1.0, 0.35, 0.25), 0.22)
-		else:
-			sprite.show_status(self)
+	# The floor says where; the boss only glows softly as it winds up, so its pose still reads.
+	var heat := _heat()
+	if heat > 0:
+		sprite.set_tint(HEAT_TINTS[heat], HEAT_AMOUNTS[heat] * GLOW)
+
+
+func _show_windup(delta: float) -> void:
+	sprite.play(_pose(&"windup"))
+	sprite.advance(delta)
 
 
 ## The sheet's own pose for this move (`windup_slam`, `attack_throw`...), or the plain one.

@@ -43,9 +43,12 @@ const STRIKES := {
 	&"ember": &"mob_ember", &"spirit": &"mob_spirit",
 }
 ## Melee styles that are heard for how they move rather than for what lands (the hit itself has its own sound).
-const MOVES := {&"charge": &"mob_run", &"skid": &"mob_slide", &"rebound": &"mob_run", &"spin": &"mob_whirl", &"vortex": &"mob_whirl", &"whistle": &"mob_whistle"}
+const MOVES := {&"charge": &"mob_run", &"skid": &"mob_slide", &"rebound": &"mob_run", &"spin": &"mob_whirl", &"vortex": &"mob_whirl", &"whistle": &"mob_whistle",
+	&"swoop": &"mob_flap", &"scuttle": &"mob_scuttle"}
 ## Styles whose first blow meets the floor.
-const SLAMS: Array[StringName] = [&"slam", &"quake", &"shatter", &"fissure"]
+const SLAMS: Array[StringName] = [&"slam", &"quake", &"shatter", &"fissure", &"stakes", &"roots"]
+## Styles that start by leaving the floor.
+const LEAPS: Array[StringName] = [&"pounce", &"hops", &"drop"]
 ## EnemyDefinition.shot -> the throw.
 const SHOTS := {
 	&"letter": &"shot_paper", &"form": &"shot_paper", &"script": &"shot_paper", &"rag": &"shot_cloth", &"leaf": &"shot_wood",
@@ -56,7 +59,7 @@ const SHOTS := {
 ## Ranged styles that throw nothing from the table above.
 const SHOT_STYLES := {
 	&"ricochet": &"shot_spark", &"boomerang": &"shot_plate", &"seeker": &"shot_wisp", &"firewall": &"shot_coal", &"spiral": &"shot_shred",
-	&"toll": &"shot_bell", &"weave": &"shot_moth", &"stitch": &"shot_nails",
+	&"toll": &"shot_bell", &"weave": &"shot_moth", &"stitch": &"shot_nails", &"sinkhole": &"shot_sinkhole",
 }
 ## How a boss's move sounds (BossMoves `sound`). A signature brings its own (BossSignature.sound).
 const BOSS_MOVES := {&"slam": &"boss_slam", &"charge": &"boss_charge", &"swing": &"boss_swing", &"throw": &"boss_throw"}
@@ -107,11 +110,13 @@ static func mob(def: EnemyDefinition, style: StringName, beat: int = 0) -> Array
 	if beat == 0:
 		if SLAMS.has(style):
 			return [&"mob_slam", blow]
-		if style == &"pounce":
+		if style in LEAPS:
 			return [&"enemy_swing"]  # up it goes; the landing is the blow
+		if style == &"burrow":
+			return [&"mob_dig"]
 		if style == &"reel":
 			return [&"mob_chain"]
-	return [blow]
+	return [&"mob_slam", blow] if style in [&"burrow", &"drop"] else [blow]
 
 
 static func _look(def: SkillDefinition, key: String) -> StringName:

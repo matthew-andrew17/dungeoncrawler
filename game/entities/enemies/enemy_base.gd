@@ -461,28 +461,83 @@ func _wants_redraw() -> bool:
 	return sprite == null or ai == AI.TELEGRAPH or ai == AI.ATTACK
 
 
-## Sprite animation from the AI state: wind-up while telegraphing (flickering red, like the
-## code-drawn look), attack, run when moving, idle otherwise.
+## Sprite animation from the AI state: the wind-up coils over the telegraph and heats up until the blow, the
+## attack is timed by the attack, the recovery is spent looking beaten; run when moving, idle otherwise.
 func _update_sprite(delta: float) -> void:
 	sprite.set_facing(facing)
-	var red := false
 	match ai:
 		AI.TELEGRAPH:
-			sprite.play(&"windup")
-			red = int(_state_time * 20.0) % 2 == 0 and Settings.show_telegraphs()
+			_show_windup(delta)
 		AI.ATTACK:
 			_show_attack(delta)
 		_:
-			sprite.play(&"run" if velocity.length() > 8.0 else &"idle")
-	if ai != AI.ATTACK:
-		sprite.advance(delta)
+			var moving := velocity.length_squared() > 64.0
+			sprite.play(&"run" if moving else (_spent if ai == AI.RECOVER and sprite.has_anim(_spent) else &"idle"))
+			sprite.advance(delta)
 	if _flash > 0.0 and ai in [AI.IDLE, AI.CHASE, AI.RECOVER]:
 		sprite.show_progress(&"hurt", 0.0)
-	sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
-	if red:
-		sprite.set_tint(Color(1.0, 0.25, 0.2), 0.55)
+	_place_body(_body_offset())
+	# White for a frame or two, then thin enough to see what hit it (HitFx draws the mark on the body).
+	sprite.set_flash(0.0 if _flash <= 0.0 else (1.0 if _flash > FLASH_TIME - FLASH_WHITE else FLASH_THIN))
+	var heat := _heat()
+	if heat > 0:
+		sprite.set_tint(HEAT_TINTS[heat], HEAT_AMOUNTS[heat])
 	else:
 		sprite.show_status(self)
+
+
+## The wind-up's glow, in a few steps (each change is a shader write): warm, red, and white-hot just before the blow.
+const HEAT_STEPS: Array[float] = [0.3, 0.55, 0.75]
+const HEAT_LAST := 0.09
+const HEAT_TINTS: Array[Color] = [Color.WHITE, Color(1.0, 0.5, 0.2), Color(1.0, 0.32, 0.18), Color(1.0, 0.22, 0.15), Color(1.0, 0.93, 0.75)]
+const HEAT_AMOUNTS: Array[float] = [0.0, 0.18, 0.32, 0.45, 0.5]
+## This attack's animations: the main ones, or the alt_style's own (set as the wind-up starts).
+var _coil := &"windup"
+var _swing := &"attack"
+var _spent := &"recover"
+
+
+## How hot the wind-up runs: 0 (not at all) to 4 (now).
+func _heat() -> int:
+	if ai != AI.TELEGRAPH or not Settings.show_telegraphs():
+		return 0
+	if _wind_up - _state_time <= HEAT_LAST:
+		return 4
+	var k := telegraph_progress()
+	return 3 if k >= HEAT_STEPS[2] else (2 if k >= HEAT_STEPS[1] else (1 if k >= HEAT_STEPS[0] else 0))
+
+
+func _show_windup(delta: float) -> void:
+	if sprite.has_anim(_spent):
+		# Quick into the coil, then held: the last frame is the one that says "now".
+		sprite.show_progress(_coil, sqrt(telegraph_progress()))
+	else:
+		sprite.play(_coil)
+		sprite.advance(delta)
+
+
+## True while the attack about to start (or going on) is the definition's alt_style.
+func _uses_alt() -> bool:
+	return false
+
+
+## Where the body is, relative to the feet: drawn back over the wind-up, shivering at the end of it.
+func _body_offset() -> Vector2:
+	if ai != AI.TELEGRAPH:
+		return Vector2.ZERO
+	var k := telegraph_progress()
+	var back := -facing * COIL_BACK * k * k
+	return back + Vector2(0.6 if int(_state_time * 40.0) % 2 == 0 else -0.6, 0.0) if k > 0.7 else back
+
+
+const COIL_BACK := 3.0
+
+
+func _place_body(at: Vector2, turn: float = 0.0) -> void:
+	if sprite.position != at:
+		sprite.position = at
+	if sprite.rotation != turn:
+		sprite.rotation = turn
 
 
 ## Drops the target and searches the last known spot while unable to notice anyone for `blind` seconds
@@ -632,6 +687,10 @@ func _set_ai(new_state: AI) -> void:
 			if definition and definition.opener_telegraph >= 0.0 and not _opener_used and _aware_for <= OPENER_WINDOW:
 				_wind_up = minf(_wind_up, definition.opener_telegraph)
 			_opener_used = true
+			var alt := _uses_alt() and sprite != null and sprite.has_anim(&"windup_alt")
+			_coil = &"windup_alt" if alt else &"windup"
+			_swing = &"attack_alt" if alt else &"attack"
+			_spent = &"recover_alt" if alt else &"recover"
 			_begin_telegraph()
 			EventBus.enemy_winding_up.emit(self)
 		AI.ATTACK:
@@ -798,7 +857,7 @@ func _recover_update(_delta: float) -> Vector2:
 
 ## The swing's animation while attacking.
 func _show_attack(_delta: float) -> void:
-	sprite.show_progress(&"attack", _state_time / maxf(0.01, _attack_duration()))
+	sprite.show_progress(_swing, _state_time / maxf(0.01, _attack_duration()))
 
 
 ## A straight shot of this enemy's own (spitters, and slams that shed splinters).

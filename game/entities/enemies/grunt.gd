@@ -16,7 +16,12 @@ extends EnemyBase
 ##  - overrun: a full wind-up that comes to nothing, another, then a double lunge (The 1712 Foreman).
 ##  - whistle: hurries the pack (Hobgoblin Foreman, Huntsman; an alt_style, only with a pack to hurry).
 ##  - rebound: a long ride along a marked line that bounces off walls (Access Control Officer).
-##  - backswing, snip, chops, lash, quake, shatter, fissure, reel: planted routines of one or more beats
+##  - swoop: a curved pass through you and out the other side (Crow Flock, Crypt Bat).
+##  - scuttle: a zigzag that bites at every corner (Giant Cockroach).
+##  - hops: three short leaps, each at where you are by then (Lake Toad).
+##  - burrow: dives, a mound runs after you, stops, and erupts (Giant Mole).
+##  - drop: leaps out of sight, its shadow follows you, stops, and down it comes (Bookend Gargoyle).
+##  - backswing, snip, chops, lash, quake, shatter, fissure, reel, reap, stakes, roots: planted routines of one or more beats
 ##    (MeleePattern says what hurts, where and when).
 ## A definition with an alt_style uses it every alt_every'th attack.
 ## A buried grunt (definition.buried) lies in the floor as a mound until it notices someone.
@@ -57,6 +62,32 @@ const REBOUND_LENGTH := 270.0
 const REBOUND_BOUNCES := 2
 ## Having done the whole route and hit nobody else's shins: turning the thing round takes a moment.
 const REBOUND_DIZZY := 0.6
+## Styles that follow a route worked out before they start (_route): how fast, and what each corner deals.
+const ROUTES := {&"rebound": {"speed": REBOUND_SPEED, "share": 1.0}, &"swoop": {"speed": 235.0, "share": 1.0}, &"scuttle": {"speed": 215.0, "share": 0.7}}
+const SWOOP_REACH := 92.0
+## How far past you a swoop carries, how wide it curves, and in how many pieces the curve is cut.
+const SWOOP_PAST := 48.0
+const SWOOP_WIDE := 24.0
+const SWOOP_PIECES := 10
+const SCUTTLE_REACH := 66.0
+const SCUTTLE_WIDE := 20.0
+const HOPS := 3
+const HOP_REACH := 70.0
+const HOP_RANGE := 58.0
+const HOP_RADIUS := 15.0
+const HOP_AIR := 0.28
+## On the ground between hops, with the next landing already marked.
+const HOP_REST := 0.3
+const HOP_DAMAGE := 0.7
+## Styles that go out of sight and come back where you are: how long and how fast they follow, how long they
+## then stand still over (or under) the spot, and how wide the blow is.
+const HUNTS := {
+	&"burrow": {"reach": 100.0, "time": 0.65, "speed": 165.0, "lock": 0.38, "r": 23.0},
+	&"drop": {"reach": 86.0, "time": 0.55, "speed": 160.0, "lock": 0.34, "r": 23.0},
+}
+const DROP_RISE := 0.16
+const DROP_FALL := 0.1
+const DROP_HEIGHT := 150.0
 const LATCH_TIME := 1.7
 const LATCH_TICK := 0.5
 const LATCH_DAMAGE := 0.4
@@ -117,7 +148,11 @@ func style() -> StringName:
 func attack_beat() -> int:
 	if not _beats.is_empty():
 		return maxi(_beats.filter(func(b: Dictionary) -> bool: return float(b.landed) >= 0.0).size() - 1, 0)
-	return 1 if _landed else _half
+	return _half + 1 if _landed else _half
+
+
+func _uses_alt() -> bool:
+	return definition != null and style() == definition.alt_style
 
 
 func _ready() -> void:
@@ -135,6 +170,10 @@ func _reach() -> float:
 		&"charge": return CHARGE_REACH
 		&"skid": return SKID_REACH
 		&"rebound": return REBOUND_REACH
+		&"swoop": return SWOOP_REACH
+		&"scuttle": return SCUTTLE_REACH
+		&"hops": return HOP_REACH
+		&"burrow", &"drop": return float(HUNTS[style()].reach)
 		&"whistle": return WHISTLE_REACH
 	return float(MeleePattern.REACH.get(style(), reach))
 
@@ -184,6 +223,11 @@ func _telegraph_duration() -> float:
 
 ## Overrunning work: the first deadline comes and goes, and it all starts again.
 func telegraph_progress() -> float:
+	if ai == AI.ATTACK and HUNTS.has(style()):
+		var hunt: Dictionary = HUNTS[style()]
+		return clampf((_state_time - float(hunt.time)) / float(hunt.lock), 0.0, 1.0)
+	if ai == AI.ATTACK and style() == &"hops":
+		return clampf(fmod(_state_time - HOP_AIR + _hop_time(), _hop_time()) / _hop_time(), 0.0, 1.0)
 	if ai == AI.ATTACK and MeleePattern.has(style()):
 		var next := _next_beat()
 		return clampf(1.0 - (float(MeleePattern.beats(style())[next].at) - _state_time) / 0.5, 0.0, 1.0) if next >= 0 else 0.0
@@ -193,6 +237,8 @@ func telegraph_progress() -> float:
 
 ## A routine is still a threat between its beats.
 func is_telegraphing() -> bool:
+	if ai == AI.ATTACK and (HUNTS.has(style()) and not _landed and _state_time >= float(HUNTS[style()].time) or style() == &"hops" and _half < HOPS):
+		return true
 	return super() or (ai == AI.ATTACK and MeleePattern.has(style()) and _next_beat() >= 0)
 
 
@@ -223,7 +269,9 @@ func _attack_duration() -> float:
 		&"spin", &"vortex": return SPIN_TIME
 		&"charge": return CHARGE_TIME
 		&"skid": return SKID_TIME
-		&"rebound": return REBOUND_LENGTH / REBOUND_SPEED + 0.1
+		&"rebound", &"swoop", &"scuttle": return _route_length() / float(ROUTES[style()].speed) + 0.1
+		&"hops": return _hop_time() * HOPS - HOP_REST + POUNCE_LAND
+		&"burrow", &"drop": return _hunt_strike() + POUNCE_LAND
 		&"latch": return LATCH_TIME if _latched != null else definition.attack_time
 		&"whistle": return 0.3
 	if MeleePattern.has(style()):
@@ -241,7 +289,9 @@ func _begin_telegraph() -> void:
 			_landing = global_position + (target.global_position - global_position).limit_length(POUNCE_RANGE)
 			if not map.layout.is_walkable(map.world_to_cell(_landing)):
 				_landing = target.global_position
-		elif style() == &"rebound":
+		elif style() == &"hops":
+			_aim_hop()
+		elif ROUTES.has(style()):
 			_plan_route()
 	if MeleePattern.has(style()):
 		for b: Dictionary in MeleePattern.beats(style()):
@@ -271,7 +321,12 @@ func _begin_attack() -> void:
 			attack_hitbox.set_radius(CLEAVE_RADIUS)
 			spec.shake = 2.0
 			MobFx.sweep(self, definition.strike, _lunge_dir, CLEAVE_REACH + CLEAVE_RADIUS * 0.7, 1.3, definition.color)
-		&"pounce":
+		&"pounce", &"hops":
+			return
+		&"burrow", &"drop":
+			# Nobody can hit what isn't there. The mound is another matter: go ahead.
+			health.invulnerable = style() == &"drop"
+			_dust(body_radius + 6.0)
 			return
 		&"whistle":
 			_whistle()
@@ -282,9 +337,11 @@ func _begin_attack() -> void:
 			attack_hitbox.position = _lunge_dir * 6.0 + Vector2(0, -5)
 			attack_hitbox.set_radius(body_radius + 5.0)
 			_show_jab()
-		&"rebound":
+		&"rebound", &"swoop", &"scuttle":
 			_leg = 0
-			spec.shake = 2.5
+			spec.amount *= float(ROUTES[style()].share)
+			if style() == &"rebound":
+				spec.shake = 2.5
 			_ride_hitbox()
 		&"spin", &"vortex":
 			attack_hitbox.position = Vector2(0, -3)
@@ -309,7 +366,13 @@ func _attack_update(delta: float) -> Vector2:
 			return _charge_update()
 		&"rebound":
 			_kick_up(delta)
-			return _rebound_update()
+			return _ride_update()
+		&"swoop", &"scuttle":
+			return _ride_update()
+		&"hops":
+			return _hops_update()
+		&"burrow", &"drop":
+			return _hunt_update(delta)
 		&"latch":
 			return _latch_update(delta)
 		&"skid":
@@ -351,14 +414,23 @@ func _end_attack() -> void:
 	_attacks += 1
 	if definition.pool_slow > 0.0 and EnemyDefinition.SLICK_STYLES.has(was):
 		_leave_slick(was)
+	_surface()
+
+
+## Back where it can be seen and hit.
+func _surface() -> void:
+	if definition.style() == &"drop" or definition.alt_style == &"drop":
+		health.invulnerable = false
 	if sprite:
-		sprite.position.y = 0.0
+		sprite.visible = not is_buried()
+		_place_body(Vector2.ZERO)
 
 
 func _on_stunned() -> void:
 	super()
 	_beats.clear()
 	_latched = null
+	_surface()
 
 
 # --- planted routines (MeleePattern) ---
@@ -442,6 +514,8 @@ func _show_beat(index: int, beat: Dictionary, mark: Dictionary) -> void:
 		&"reel":
 			if beat.kind != &"lane":
 				MobFx.sweep(self, definition.strike, aim, 34.0, 1.4, definition.color, -1.0)
+		&"reap":
+			MobFx.sweep(self, definition.strike, (mark.aim as Vector2).rotated(float(beat.angles[0])), float(beat.r), float(beat.half), definition.color, 1.0 if index % 2 == 0 else -1.0)
 		&"quake", &"shatter":
 			if beat.kind == &"disc":
 				MobFx.slam(world, definition.strike, mark.from, float(beat.r), definition.color)
@@ -468,6 +542,9 @@ func _charge_update() -> Vector2:
 ## Works out the whole ride before it starts, so the marker is exactly what happens: straight at the target,
 ## then off whatever it meets.
 func _plan_route() -> void:
+	if style() != &"rebound":
+		_lay_route(_swoop_points() if style() == &"swoop" else _scuttle_points())
+		return
 	_leg = 0
 	_route = PackedVector2Array([global_position])
 	var space := get_world_2d().direct_space_state
@@ -500,30 +577,92 @@ func _plan_route() -> void:
 		at += (wall.normal as Vector2) * 0.6
 
 
+## Out to one side, through you, and away on the other: an S laid over the straight line.
+func _swoop_points() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var gap := maxf(global_position.distance_to(target.global_position), 30.0)
+	var side := _lunge_dir.orthogonal() * SWOOP_WIDE * _route_side()
+	for i in range(1, SWOOP_PIECES + 1):
+		var along := (gap + SWOOP_PAST) * i / SWOOP_PIECES
+		out.append(global_position + _lunge_dir * along + side * (sin(PI * along / gap) if along < gap else -0.6 * sin(PI * (along - gap) / SWOOP_PAST)))
+	return out
+
+
+## Wide, across you, wide again.
+func _scuttle_points() -> PackedVector2Array:
+	var gap := target.global_position - global_position
+	var side := _lunge_dir.orthogonal() * SCUTTLE_WIDE * _route_side()
+	return PackedVector2Array([global_position + gap * 0.5 + side, target.global_position + _lunge_dir * 5.0 - side * 0.25,
+		target.global_position + _lunge_dir * 26.0 - side * 1.4])
+
+
+## Every other pass goes round the other way.
+func _route_side() -> float:
+	return 1.0 if (_attacks + absi(hash(spawn_key))) % 2 == 0 else -1.0
+
+
+## A route through the given points, cut short at the first thing in the way.
+func _lay_route(points: PackedVector2Array) -> void:
+	_leg = 0
+	_route = PackedVector2Array([global_position])
+	var circle := CircleShape2D.new()
+	circle.radius = body_radius * 0.8
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.collision_mask = Layers.WORLD | Layers.PITS | Layers.PROPS | Layers.DOORS
+	var space := get_world_2d().direct_space_state
+	for p in points:
+		var from := _route[-1]
+		query.transform = Transform2D(0.0, from)
+		query.motion = p - from
+		var clear: float = space.cast_motion(query)[0]
+		_route.append(from.lerp(p, clear))
+		if clear < 1.0:
+			break
+
+
+func _route_length() -> float:
+	var total := 0.0
+	for i in _route.size() - 1:
+		total += _route[i].distance_to(_route[i + 1])
+	return total
+
+
 func _ride_hitbox() -> void:
 	attack_hitbox.position = _lunge_dir * 5.0 + Vector2(0, -5)
 	attack_hitbox.set_radius(body_radius + 4.0)
 
 
-## Along the route, corner to corner; every wall re-arms it.
-func _rebound_update() -> Vector2:
+## Along the route, corner to corner; every wall (rebound) or turn (scuttle) re-arms it.
+func _ride_update() -> Vector2:
 	if _leg + 1 >= _route.size():
 		return Vector2.ZERO
-	var step := REBOUND_SPEED * get_physics_process_delta_time()
+	var rebound := style() == &"rebound"
+	var speed: float = ROUTES[style()].speed
+	var step := speed * get_physics_process_delta_time()
 	if global_position.distance_to(_route[_leg + 1]) <= step:
 		_leg += 1
 		if _leg + 1 >= _route.size():
 			_state_time = _attack_duration()
-			apply_status({"stun_time": REBOUND_DIZZY}, self)
+			if rebound:
+				apply_status({"stun_time": REBOUND_DIZZY}, self)
 			return Vector2.ZERO
 		_lunge_dir = (_route[_leg + 1] - _route[_leg]).normalized()
 		facing = _lunge_dir
 		_ride_hitbox()
-		var spec := _make_spec()
-		spec.shake = 2.5
-		attack_hitbox.activate(spec)
-		_dust(body_radius + 3.0)
-	var v := (_route[_leg + 1] - global_position).normalized() * REBOUND_SPEED
+		if style() != &"swoop":
+			var spec := _make_spec()
+			spec.amount *= float(ROUTES[style()].share)
+			if rebound:
+				spec.shake = 2.5
+			attack_hitbox.activate(spec)
+			if rebound:
+				_dust(body_radius + 3.0)
+			else:
+				_show_jab()
+				_half = _leg
+				EventBus.enemy_attacked.emit(self)
+	var v := (_route[_leg + 1] - global_position).normalized() * speed
 	return Vector2(v.x, v.y / Tuning.vertical_speed_factor)
 
 
@@ -603,7 +742,7 @@ func _whistle() -> void:
 
 ## What it leaves on the floor where it landed: no damage, but slow going.
 func _leave_slick(was: StringName) -> void:
-	var radius := SLAM_RADIUS * 0.8 if was == &"slam" else 15.0
+	var radius := SLAM_RADIUS * 0.8 if was != &"skid" else 15.0
 	var spec := DamageSpec.new(0.0, 0.0)
 	spec.source = self
 	spec.status = {"slow": definition.pool_slow, "slow_time": 0.5}
@@ -617,23 +756,122 @@ func _leave_slick(was: StringName) -> void:
 func _pounce_update() -> Vector2:
 	var air := definition.attack_time
 	if _state_time < air:
-		var k := _state_time / air
-		if sprite:
-			sprite.position.y = -sin(k * PI) * POUNCE_HEIGHT
 		var v := (_landing - _jump_from) / air
 		return Vector2(v.x, v.y / Tuning.vertical_speed_factor)
 	if not _landed:
 		_landed = true
-		if sprite:
-			sprite.position.y = 0.0
-		var spec := _make_spec()
-		spec.shake = 3.0
-		attack_hitbox.position = Vector2(0, -3)
-		attack_hitbox.set_radius(POUNCE_RADIUS)
-		attack_hitbox.activate(spec)
-		_dust(POUNCE_RADIUS)
-		EventBus.enemy_attacked.emit(self)
+		_land(POUNCE_RADIUS)
 	return Vector2.ZERO
+
+
+## Down it comes: a hit all round the spot.
+func _land(radius: float, share: float = 1.0) -> void:
+	var spec := _make_spec()
+	spec.amount *= share
+	spec.shake = 3.0 * share
+	attack_hitbox.position = Vector2(0, -3)
+	attack_hitbox.set_radius(radius)
+	attack_hitbox.activate(spec)
+	_dust(radius)
+	EventBus.enemy_attacked.emit(self)
+
+
+func _hop_time() -> float:
+	return HOP_AIR + HOP_REST
+
+
+func _aim_hop() -> void:
+	_jump_from = global_position
+	if not is_instance_valid(target):
+		return
+	var to := target.global_position - global_position
+	_lunge_dir = to.normalized()
+	facing = _lunge_dir
+	_landing = global_position + to.limit_length(HOP_RANGE)
+
+
+## Hop, land, look where you went, hop again. `_half` counts the landings.
+func _hops_update() -> Vector2:
+	var local := _state_time - _hop_time() * _half
+	if local < 0.0 or _half >= HOPS:
+		return Vector2.ZERO
+	if local < HOP_AIR:
+		var v := (_landing - _jump_from) / HOP_AIR
+		return Vector2(v.x, v.y / Tuning.vertical_speed_factor)
+	_landed = true
+	_land(HOP_RADIUS, HOP_DAMAGE)
+	_half += 1
+	_aim_hop()
+	return Vector2.ZERO
+
+
+func _hunt_strike() -> float:
+	return float(HUNTS[style()].time) + float(HUNTS[style()].lock)
+
+
+## Out of sight: after you, then still, then there.
+func _hunt_update(delta: float) -> Vector2:
+	var hunt: Dictionary = HUNTS[style()]
+	if _state_time < float(hunt.time):
+		if style() == &"burrow":
+			_kick_up(delta)
+		if not is_instance_valid(target):
+			return Vector2.ZERO
+		var to := target.global_position - global_position
+		_lunge_dir = to.normalized()
+		facing = _lunge_dir
+		return _lunge_dir * minf(float(hunt.speed), to.length() * 12.0)
+	if _state_time >= _hunt_strike() and not _landed:
+		_landed = true
+		health.invulnerable = false
+		_land(float(hunt.r))
+	return Vector2.ZERO
+
+
+## The body off the ground, rattling, leaping: whatever the attack does to it between the painted frames.
+func _body_offset() -> Vector2:
+	if ai == AI.TELEGRAPH and style() in HEAVES:
+		# Up on its toes for the last of the wind-up; the blow brings it down.
+		var k := telegraph_progress()
+		return super() * 0.5 + Vector2(0, -HEAVE * sin(clampf((k - 0.6) / 0.4, 0.0, 1.0) * PI * 0.6))
+	if ai != AI.ATTACK:
+		return super()
+	match style():
+		&"pounce":
+			return Vector2(0, -sin(minf(_state_time / definition.attack_time, 1.0) * PI) * POUNCE_HEIGHT)
+		&"hops":
+			var local := _state_time - _hop_time() * _half
+			return Vector2(0, -sin(clampf(local / HOP_AIR, 0.0, 1.0) * PI) * POUNCE_HEIGHT * 0.8)
+		&"swoop":
+			return Vector2(0, -4.0 + 4.0 * cos(_state_time * 14.0))
+		&"charge", &"rebound":
+			return Vector2(0, -absf(sin(_state_time * 26.0)) * 1.6)
+		&"latch":
+			if _latched != null:
+				return Vector2(sin(_state_time * 34.0) * 1.6, 0)
+		&"burrow":
+			var up := _state_time - _hunt_strike()
+			sprite.visible = up >= 0.0
+			return Vector2(0, -12.0 * sin(clampf(up / POUNCE_LAND, 0.0, 1.0) * PI))
+		&"drop":
+			var fall := clampf((_hunt_strike() - _state_time) / DROP_FALL, 0.0, 1.0)
+			var rise := clampf(_state_time / DROP_RISE, 0.0, 1.0)
+			sprite.visible = rise < 1.0 or fall < 1.0
+			return Vector2(0, -DROP_HEIGHT * (rise * rise if rise < 1.0 else fall))
+	return Vector2.ZERO
+
+
+## Styles whose blow is their own weight coming down.
+const HEAVES: Array[StringName] = [&"slam", &"shatter", &"quake", &"roots"]
+const HEAVE := 6.0
+## Leapers go up nose first and come down the same way.
+const LEAP_TURN := 0.4
+
+
+func _place_body(at: Vector2, turn: float = 0.0) -> void:
+	if ai == AI.ATTACK and not _landed and style() == &"pounce":
+		turn = lerpf(-LEAP_TURN, LEAP_TURN, _state_time / maxf(definition.attack_time, 0.01)) * (-1.0 if sprite.flip_h else 1.0)
+	super(at, turn)
 
 
 ## A slow, travelling whirl that re-arms its hitbox every SPIN_TICK.
@@ -671,8 +909,13 @@ func danger_zone() -> Dictionary:
 		&"charge", &"skid":
 			var half := _run_length() * 0.5
 			return {"position": global_position + _lunge_dir * half, "radius": half + 6.0, "dir": _lunge_dir}
-		&"rebound":
+		&"rebound", &"swoop", &"scuttle":
 			return _ride_danger()
+		&"hops":
+			return {"position": _landing, "radius": HOP_RADIUS + 4.0}
+		&"burrow", &"drop":
+			var at := global_position if ai == AI.ATTACK or not is_instance_valid(target) else target.global_position
+			return {"position": at, "radius": float(HUNTS[style()].r) + 4.0}
 		&"vortex":
 			return {"position": global_position, "radius": VORTEX_RADIUS * 0.7}
 		&"slam":
@@ -713,7 +956,7 @@ func _run_length() -> float:
 ## What a slam does to the floor, in its own material (look only).
 func _dust(radius: float) -> void:
 	if world:
-		MobFx.slam(world, definition.strike, global_position, radius, definition.color)
+		MobFx.slam(world, &"stone" if style() == &"burrow" else definition.strike, global_position, radius, definition.color)
 
 
 ## A thrust, a bite, a knock: what this one does up close.
@@ -727,7 +970,7 @@ func _kick_up(delta: float) -> void:
 	if _kick_left > 0.0 or world == null:
 		return
 	_kick_left = 0.05
-	world.add_child(Puff.new().setup(global_position - _lunge_dir * body_radius, Color(0.72, 0.66, 0.56) if style() == &"charge" else Color(0.7, 0.88, 1.0)))
+	world.add_child(Puff.new().setup(global_position - _lunge_dir * body_radius, Color(0.72, 0.66, 0.56) if style() in [&"charge", &"burrow"] else Color(0.7, 0.88, 1.0)))
 
 
 var _kick_left := 0.0
@@ -761,8 +1004,11 @@ func _update_burial(delta: float) -> void:
 		MobFx.slam(world, &"stone", global_position, body_radius + 6.0, definition.color)
 	_rise = maxf(0.0, _rise - delta)
 	if sprite:
-		sprite.visible = _risen
-		sprite.position.y = 10.0 * _rise / RISE_TIME
+		if not _risen:
+			sprite.visible = false
+		elif _rise > 0.0:
+			sprite.visible = true
+			sprite.position.y += 10.0 * _rise / RISE_TIME
 
 
 func _wander(delta: float) -> Vector2:
@@ -772,7 +1018,22 @@ func _wander(delta: float) -> Vector2:
 ## Each beat of a routine is its own swing: wind up again, then strike.
 func _show_attack(delta: float) -> void:
 	if style() == &"latch" and _latched != null:
-		sprite.show_progress(&"attack", 0.35 + 0.3 * absf(sin(_latch_tick / LATCH_TICK * PI)))
+		sprite.show_progress(_swing, 0.35 + 0.3 * absf(sin(_latch_tick / LATCH_TICK * PI)))
+		return
+	if style() == &"hops":
+		# Resting between hops is the coil for the next.
+		var local := _state_time - _hop_time() * _half
+		if _half > 0 and _half < HOPS and local < 0.0:
+			sprite.show_progress(_coil, 1.0 + local / HOP_REST)
+		else:
+			sprite.show_progress(_swing, local / (HOP_AIR + 0.12))
+		return
+	if HUNTS.has(style()):
+		sprite.show_progress(_swing, (_state_time - _hunt_strike()) / POUNCE_LAND)
+		return
+	if style() in WHIRLS:
+		# Round and round, for as long as it lasts.
+		sprite.show_progress(_swing, fmod(_state_time * 7.0, 1.0))
 		return
 	if not MeleePattern.has(style()):
 		super(delta)
@@ -781,13 +1042,19 @@ func _show_attack(delta: float) -> void:
 	for b in _beats:
 		last = maxf(last, float(b.landed))
 	if last < 0.0 or (_state_time - last > MeleePattern.FOLLOW_THROUGH and _next_beat() >= 0):
-		sprite.play(&"windup")
-		sprite.advance(delta)
+		sprite.show_progress(_coil, sqrt(telegraph_progress()))
 	else:
-		sprite.show_progress(&"attack", (_state_time - last) / MeleePattern.FOLLOW_THROUGH)
+		sprite.show_progress(_swing, (_state_time - last) / MeleePattern.FOLLOW_THROUGH)
+
+
+## Styles that keep going round (or galloping) while they last.
+const WHIRLS: Array[StringName] = [&"spin", &"vortex", &"charge", &"swoop", &"scuttle"]
 
 
 func _draw() -> void:
+	if ai == AI.ATTACK and HUNTS.has(style()) and not _landed:
+		_draw_hunt()
+		return
 	if MeleePattern.has(style()) and not _beats.is_empty():
 		_draw_pattern()
 	if ai == AI.TELEGRAPH and Settings.show_telegraphs():
@@ -799,6 +1066,10 @@ func _draw() -> void:
 			&"vortex": _draw_vortex(telegraph_progress())
 			&"charge", &"skid": _draw_run_marker(telegraph_progress())
 			&"rebound": _draw_route_marker(telegraph_progress())
+			&"swoop", &"scuttle": _draw_path_marker(telegraph_progress())
+			&"hops": _draw_ring_marker(_landing - global_position, HOP_RADIUS, telegraph_progress())
+			&"burrow", &"drop":
+				FastDraw.ring(self, Vector2.ZERO, body_radius + 10.0 * (1.0 - telegraph_progress()), Color(1.0, 0.5, 0.3, 0.8), 1.0)
 			&"whistle": FastDraw.ring(self, Vector2.ZERO, 8.0 + 14.0 * telegraph_progress(), Color(1.0, 0.85, 0.4, 0.7), 1.0)
 			&"double", &"flurry", &"overrun":
 				_draw_lunge_marker(telegraph_progress())
@@ -808,6 +1079,10 @@ func _draw() -> void:
 					_draw_lunge_marker(telegraph_progress())
 	elif ai == AI.ATTACK and style() == &"rebound" and Settings.show_telegraphs():
 		_draw_route_marker(1.0)
+	elif ai == AI.ATTACK and style() in [&"swoop", &"scuttle"] and Settings.show_telegraphs():
+		_draw_path_marker(1.0)
+	elif ai == AI.ATTACK and style() == &"hops" and _half < HOPS:
+		_draw_ring_marker(_landing - global_position, HOP_RADIUS, clampf((_state_time - _hop_time() * _half) / HOP_AIR, 0.0, 1.0) if _half == 0 else telegraph_progress())
 	elif ai == AI.ATTACK and style() == &"pounce" and not _landed:
 		_draw_ring_marker(_landing - global_position, POUNCE_RADIUS, 1.0)
 	elif ai == AI.ATTACK and style() == &"vortex":
@@ -845,6 +1120,51 @@ func _draw() -> void:
 	draw_rect(Rect2(-2, -6, 4, 3), Color.WHITE)
 
 
+## Something under the floor, or over it: a mound with the boards jumping, a shadow growing. The ring closes once it
+## has stopped, and then it's a matter of not being there.
+func _draw_hunt() -> void:
+	var hunt: Dictionary = HUNTS[style()]
+	var locked := _state_time >= float(hunt.time)
+	if Settings.show_telegraphs():
+		if locked:
+			_draw_ring_marker(Vector2.ZERO, float(hunt.r), telegraph_progress())
+		else:
+			FastDraw.ring(self, Vector2.ZERO, float(hunt.r), Color(1.0, 0.45, 0.3, 0.45), 1.0)
+	if style() == &"drop":
+		var k := clampf(_state_time / _hunt_strike(), 0.0, 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+		FastDraw.disc(self, Vector2.ZERO, body_radius * (0.7 + 0.9 * k), Color(0.0, 0.0, 0.0, 0.25 + 0.4 * k))
+		draw_set_transform(Vector2.ZERO)
+		return
+	var dirt := Color(0.36, 0.27, 0.19)
+	var shake := 1.0 if int(_state_time * 30.0) % 2 == 0 else -1.0
+	draw_set_transform(Vector2(shake * (0.8 if locked else 0.3), 0.0), 0.0, Vector2(1.0, 0.62))
+	FastDraw.disc(self, Vector2.ZERO, body_radius + 3.0, dirt.darkened(0.25))
+	FastDraw.disc(self, Vector2(-1, -4), body_radius, dirt)
+	FastDraw.disc(self, Vector2(-2, -7), body_radius * 0.5, dirt.lightened(0.2))
+	draw_set_transform(Vector2.ZERO)
+	for i in 5:
+		# Clods, jumping off it.
+		var k := fmod(_state_time * 3.0 + i * 0.37, 1.0)
+		var d := Vector2.from_angle(i * 2.4) * (4.0 + 9.0 * k)
+		PixelBrush.dot(self, d * Vector2(1, 0.6) + Vector2(0, -4 - 10.0 * sin(k * PI)), dirt.lightened(0.15 * (i % 3)), 2)
+
+
+## A curved or crooked run: the whole path as a band, filling along its middle.
+func _draw_path_marker(progress: float) -> void:
+	if _route.size() < 2:
+		return
+	var pts := PackedVector2Array()
+	for p in _route:
+		pts.append(p - global_position)
+	draw_polyline(pts, Color(1.0, 0.15, 0.1, 0.12 + 0.2 * progress), (body_radius + 3.0) * 2.0)
+	var lit := clampi(ceili(progress * (pts.size() - 1)), 1, pts.size() - 1)
+	draw_polyline(pts.slice(0, lit + 1), Color(1.0, 0.6, 0.3, 0.9), 1.0)
+	var tip := pts[-1]
+	var way := (tip - pts[-2]).normalized()
+	draw_polyline(PackedVector2Array([tip - way * 6.0 + way.orthogonal() * 5.0, tip, tip - way * 6.0 - way.orthogonal() * 5.0]), Color(1.0, 0.6, 0.3, 0.9), 1.0)
+
+
 func _draw_lunge_marker(progress: float) -> void:
 	var length := lunge_length()
 	var half_width := 7.0
@@ -880,10 +1200,11 @@ func _draw_pattern() -> void:
 		var p := clampf(1.0 - (float(beat.at) - now) / maxf(lead, 0.01), 0.0, 1.0)
 		var dim := 1.0 if i == next or float(beat.at) - float(list[next].at) < 0.4 else 0.5
 		if beat.kind == &"disc" or beat.kind == &"ring":
-			var at: Vector2 = from + (mark.aim as Vector2) * float(beat.get("out", 0.0))
 			if beat.kind == &"disc":
-				_draw_ring_marker(at, float(beat.r), p, dim)
+				for angle: float in beat.angles:
+					_draw_ring_marker(from + (mark.aim as Vector2).rotated(angle) * float(beat.out), float(beat.r), p, dim)
 			else:
+				var at := from
 				var mid := (float(beat.r0) + float(beat.r)) * 0.5
 				draw_arc(at, mid, 0.0, TAU, 40, Color(1.0, 0.15, 0.1, (0.12 + 0.3 * p) * dim), float(beat.r) - float(beat.r0))
 				FastDraw.ring(self, at, float(beat.r), Color(1.0, 0.3, 0.2, 0.9 * dim), 1.0)
@@ -936,6 +1257,29 @@ func _draw_strike(beat: Dictionary, from: Vector2, aim: Vector2, k: float) -> vo
 				var tip := from + aim * float(beat.r) * (1.0 - k * 0.8) + Vector2(0, -6)
 				PixelBrush.line(self, from + Vector2(0, -8), tip, Color(0.3, 0.22, 0.14), 1)
 				PixelBrush.line(self, tip, tip + aim.rotated(2.3) * 6.0, Color(0.85, 0.87, 0.92), 2)
+		&"stakes":
+			if beat.kind == &"lane":
+				# The string between the pegs, humming.
+				for angle: float in beat.angles:
+					var d := aim.rotated(angle)
+					var tip := from + d * float(beat.r)
+					PixelBrush.line(self, from, tip + d.orthogonal() * sin(k * 20.0) * 2.0 * a, Color(1.0, 0.92, 0.55, a), 1)
+					PixelBrush.line(self, tip + Vector2(0, 3), tip + Vector2(0, -9.0 * a), Color(0.86, 0.3, 0.2, a), 2)
+			else:
+				# And the plot between them, turned over.
+				for i in 16:
+					var d := aim.rotated((float(i % 4) - 1.5) / 2.0 * float(beat.half))
+					var at := from + d * float(beat.r) * (0.25 + 0.2 * (i / 4))
+					PixelBrush.disc(self, at + Vector2(0, -12.0 * sin(k * PI)), 3.0 * a + 0.5, 2.0 * a + 0.5, Color(0.5, 0.38, 0.26, a))
+		&"roots":
+			# Thorns up through the floor, and back down.
+			for angle: float in beat.angles:
+				var at := from + aim.rotated(angle) * float(beat.out)
+				for i in 3:
+					var foot := at + Vector2((i - 1) * 6.0, (i % 2) * 4.0 - 2.0)
+					var up := Vector2((i - 1) * 3.0, -(13.0 + 4.0 * (i % 2)) * sin(minf(k * 1.6 + 0.3, 1.0) * PI))
+					PixelBrush.line(self, foot, foot + up, Color(0.16, 0.1, 0.14, a), 3)
+					PixelBrush.line(self, foot, foot + up, Color(0.5, 0.3, 0.45, a), 1)
 		&"quake", &"shatter":
 			var r := float(beat.r)
 			for i in 14:

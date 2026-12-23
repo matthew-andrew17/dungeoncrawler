@@ -6,13 +6,14 @@ contestant frame and rendered at the enemy's own size, k = body_radius / 6, so a
 8) is painted natively at 43 px and a boss (radius 14) at 75 px, never scaled up in game. Bosses get
 finer detail by drawing at fractions of a unit.
 
-Each sheet has the animations EnemyBase plays: idle, run, windup, attack, hurt, death; front and back
+Each sheet has the animations EnemyBase plays: idle, run, windup, attack, recover (and the _alt ones), hurt, death; front and back
 views facing right (the game mirrors them).
 """
 from __future__ import annotations
 
 import math
 import os
+import re
 
 from PIL import Image, ImageDraw
 
@@ -410,7 +411,158 @@ ATTACK = {
 BOSS_POSES = {"slam": "overhead", "charge": "lunge", "sweep": "cleave", "throw": "throw"}
 
 
-def frames(spec: dict, view: str) -> dict[str, list]:
+# --- Mob motions (attack review, second pass, 2026-12-23) ------------------------------------------
+# What the body does for each attack style (EnemyDefinition.MELEE_STYLES / RANGED_STYLES): `windup` runs from rest
+# to fully coiled over the telegraph, `attack` over the blow (or once per blow), `recover` is where it leaves them:
+# the opening, so it has to look like one. A mob gets the motions of its data's attack_style and alt_style, so
+# changing how one fights and repainting changes how it moves. Bosses keep WINDUP / ATTACK above.
+
+def _p(hand, back, aim=(1.0, 0.0), legs=(2, 0, -2, 0), mood="angry", **more) -> dict:
+    return dict(hand=hand, back_hand=back, aim=aim, legs=legs, mood=mood, **more)
+
+
+SPENT = [_p((22, 22), (12, 22), (0.6, 1.0), (1, 0, -1, 0), "", lean=1, bob=1, bow=1),
+         _p((22, 23), (12, 23), (0.6, 1.0), (1, 0, -1, 0), "", lean=1, bob=2, bow=1)]
+STUCK = [_p((25, 22), (21, 22), (0.7, 1.0), (2, 0, -2, 0), "", lean=2, bob=2), _p((25, 22), (21, 22), (0.7, 1.0), (2, 0, -2, 0), "", lean=3, bob=3)]
+
+MOTIONS = {
+    # One dash: coil, then everything forward.
+    "lunge": dict(windup=[_p((20, 18), (8, 17), lean=-1, bob=1), _p((17, 18), (7, 16), lean=-2, bob=2), _p((15, 18), (5, 15), lean=-3, bob=2)],
+                  attack=[_p((26, 16), (14, 17), legs=(3, 0, -3, 1), lean=3), _p((27, 16), (13, 18), legs=(4, 0, -4, 1), lean=3, bob=1)], recover=SPENT),
+    # Two in a row, sideways on: out, back, out lower.
+    "double": dict(windup=[_p((22, 15), (8, 12), (1.0, -0.2), lean=-1), _p((20, 14), (6, 9), (1.0, -0.2), lean=-2, bob=1), _p((19, 14), (5, 8), (1.0, -0.2), lean=-3, bob=1)],
+                   attack=[_p((28, 14), (8, 13), (1.0, -0.1), (4, 0, -3, 0), lean=3), _p((20, 15), (7, 10), (1.0, -0.2), (1, 0, -1, 1), lean=0, bob=1),
+                           _p((28, 17), (9, 14), (1.0, 0.1), (5, 0, -4, 1), lean=4, bob=2), _p((27, 17), (9, 15), (1.0, 0.1), (5, 0, -4, 1), lean=4, bob=2)], recover=SPENT),
+    # Down on its haunches, stretched out in the air, down on all fours.
+    "pounce": dict(windup=[_p((21, 21), (10, 21), lean=-1, bob=2), _p((20, 20), (9, 20), legs=(2, 0, -3, 0), lean=-2, bob=4), _p((19, 19), (8, 19), legs=(2, 0, -3, 0), lean=-3, bob=4)],
+                   attack=[_p((26, 9), (21, 8), (1.0, -0.4), (-2, 3, -4, 2), lean=2, bob=-2), _p((28, 12), (24, 12), (1.0, 0.0), (-2, 4, -5, 4), lean=3, bob=-1),
+                           _p((27, 19), (22, 20), (1.0, 0.6), (3, 0, -2, 0), lean=3, bob=4)],
+                   recover=[_p((25, 19), (20, 20), (1.0, 0.6), (3, 0, -2, 0), "", lean=2, bob=4), _p((23, 21), (13, 21), (1.0, 0.6), (2, 0, -2, 0), "", lean=1, bob=3)]),
+    # Claws in, head down, gone; then up through the floor with both of them.
+    "burrow": dict(windup=[_p((23, 21), (20, 22), (1.0, 0.8), lean=1, bow=1), _p((24, 23), (19, 21), (1.0, 0.9), lean=2, bow=3, bob=1), _p((22, 22), (21, 24), (1.0, 1.0), lean=3, bow=4, bob=3)],
+                   attack=[_p((24, 13), (20, 12), (0.6, -1.0), (0, 0, 0, 0), bob=-3), _p((25, 15), (21, 14), (1.0, -0.4), bob=-1, lean=1)], recover=SPENT),
+    # Wings (or a great many of them) up, then down and through.
+    "swoop": dict(windup=[_p((22, 12), (9, 12), (0.6, -1.0)), _p((21, 9), (8, 9), (0.4, -1.0), lean=-1, bob=-1), _p((19, 8), (6, 8), (0.2, -1.0), lean=-2, bob=-2)],
+                  attack=[_p((26, 12), (13, 11), (1.0, -0.4), (-2, 3, -4, 3), lean=3, bob=-2), _p((26, 19), (12, 20), (1.0, 0.4), (-2, 3, -4, 3), lean=3, bob=-1)], recover=SPENT),
+    # Fists (or whatever they have) up, then left, right, left.
+    "flurry": dict(windup=[_p((21, 15), (17, 15), (0.6, -1.0), (1, 0, -1, 0)), _p((20, 13), (17, 14), (0.4, -1.0), lean=-1, bob=1), _p((19, 13), (18, 13), (0.4, -1.0), lean=-2, bob=1)],
+                   attack=[_p((28, 14), (16, 14), legs=(3, 0, -2, 0), lean=2), _p((18, 14), (28, 14), (0.4, -1.0), (1, 0, -3, 1), lean=2, bob=1),
+                           _p((29, 16), (14, 15), (1.0, 0.1), (4, 0, -3, 0), lean=3, bob=1)], recover=SPENT),
+    # Head down, pawing the floor; then it doesn't come up for a while.
+    "charge": dict(windup=[_p((14, 19), (9, 18), (-1.0, 0.2), lean=0, bow=2), _p((12, 18), (7, 16), (-1.0, 0.0), (3, 3, -2, 0), lean=-1, bow=3),
+                           _p((11, 18), (6, 15), (-1.0, 0.0), (-1, 0, -3, 0), lean=-2, bow=3, bob=1)],
+                   attack=[_p((11, 17), (5, 14), (-1.0, -0.1), (4, 0, -4, 2), lean=2, bow=4), _p((12, 17), (6, 14), (-1.0, -0.1), (1, 3, 0, 0), lean=2, bow=4, bob=-1),
+                           _p((11, 17), (5, 14), (-1.0, -0.1), (-4, 2, 4, 0), lean=2, bow=4), _p((12, 17), (6, 14), (-1.0, -0.1), (0, 0, 1, 3), lean=2, bow=4, bob=-1)], recover=SPENT),
+    # Wound up like a spring, then arms out all the way round.
+    "spin": dict(windup=[_p((12, 16), (15, 15), (-1.0, 0.1), lean=-1), _p((8, 15), (16, 14), (-1.0, 0.0), lean=-2, bob=1), _p((5, 14), (17, 14), (-1.0, -0.1), lean=-3, bob=2)],
+                 attack=[_p((29, 14), (3, 16), (1.0, -0.1), (1, 0, -1, 2)), _p((29, 17), (3, 13), (1.0, 0.15), (-1, 2, 1, 0), bob=1)],
+                 recover=[_p((25, 17), (6, 18), (1.0, 0.6), (3, 0, -3, 0), "hurt", lean=2, head_dx=-1), _p((23, 19), (5, 16), (0.6, 1.0), (3, 0, -3, 0), "hurt", lean=-2, bob=1, head_dx=1)]),
+    # Both arms over the head, on its toes; then down, and stuck there.
+    "slam": dict(windup=[_p((21, 8), (14, 8), (0.3, -1.0), (1, 0, -1, 0)), _p((19, 2), (13, 4), (0.2, -1.0), (1, 0, -1, 0), bob=0, lean=-1), _p((17, 0), (11, 2), (-0.2, -1.0), (1, 0, -1, 0), bob=-1, lean=-2)],
+                 attack=[_p((25, 9), (21, 9), (1.0, -0.5), lean=2, bob=-1), _p((26, 22), (22, 22), (0.9, 0.7), (3, 0, -3, 0), lean=3, bob=3), _p((26, 22), (22, 22), (0.9, 0.7), (3, 0, -3, 0), lean=3, bob=3)], recover=STUCK),
+    # One foot up, higher, and then the floor finds out.
+    "stomp": dict(windup=[_p((24, 14), (7, 14), (0.4, -1.0), (2, 2, -1, 0), lean=-1), _p((25, 10), (5, 10), (0.4, -1.0), (4, 5, -1, 0), lean=-2, bob=-1), _p((25, 8), (5, 8), (0.3, -1.0), (4, 7, -1, 0), lean=-3, bob=-1)],
+                  attack=[_p((26, 18), (5, 18), (1.0, 0.3), (4, 0, -3, 0), lean=2, bob=3), _p((25, 19), (6, 19), (1.0, 0.4), (4, 0, -3, 0), lean=1, bob=2)], recover=SPENT),
+    # Point down, both hands, all the way in; then it leans on it.
+    "plant": dict(windup=[_p((22, 12), (18, 11), (0.3, 1.0), (1, 0, -1, 0)), _p((21, 7), (17, 5), (0.2, 1.0), (1, 0, -1, 0), lean=-1), _p((20, 4), (16, 2), (0.1, 1.0), (1, 0, -1, 0), lean=-2, bob=-1)],
+                  attack=[_p((25, 13), (22, 11), (0.3, 1.0), (3, 0, -2, 0), lean=2), _p((26, 18), (23, 16), (0.2, 1.0), (3, 0, -3, 0), lean=3, bob=3)],
+                  recover=[_p((25, 17), (22, 15), (0.1, 1.0), (2, 0, -2, 0), "", lean=3, bob=2), _p((25, 17), (22, 15), (0.1, 1.0), (2, 0, -2, 0), "", lean=3, bob=3)]),
+    # From the hip, in both hands, straight out.
+    "ram": dict(windup=[_p((18, 17), (15, 16), (1.0, -0.1), lean=-1), _p((15, 16), (12, 15), (1.0, -0.1), lean=-2, bob=1), _p((13, 16), (10, 15), (1.0, -0.15), lean=-3, bob=1)],
+                attack=[_p((28, 15), (24, 16), (1.0, 0.0), (4, 0, -3, 0), lean=3), _p((28, 16), (24, 17), (1.0, 0.0), (4, 0, -4, 1), lean=4, bob=1)], recover=SPENT),
+    # A cleaver: one arm, straight up, straight down.
+    "chop": dict(windup=[_p((19, 7), (24, 16), (0.1, -1.0)), _p((15, 3), (25, 14), (-0.4, -1.0), lean=-1), _p((13, 2), (25, 13), (-0.8, -0.8), lean=-2, bob=-1)],
+                 attack=[_p((26, 11), (10, 17), (1.0, -0.3), (3, 0, -2, 0), lean=2), _p((26, 21), (8, 14), (0.8, 0.8), (4, 0, -3, 0), lean=3, bob=2), _p((26, 21), (8, 14), (0.8, 0.8), (4, 0, -3, 0), lean=3, bob=2)], recover=STUCK),
+    # Drawn back over the rear shoulder, right through, and round behind the knee.
+    "cleave": dict(windup=[_p((15, 11), (12, 16), (-0.1, -1.0), lean=0), _p((8, 9), (11, 17), (-0.6, -1.0), lean=-1), _p((5, 9), (10, 17), (-0.9, -0.7), lean=-3, bob=1)],
+                   attack=[_p((24, 11), (10, 18), (1.0, -0.6), lean=1), _p((28, 16), (9, 17), (1.0, 0.1), (3, 0, -2, 0), lean=3), _p((19, 22), (8, 15), (0.0, 1.0), (3, 0, -2, 0), lean=2, bob=2)],
+                   recover=[_p((15, 22), (9, 17), (-0.7, 0.8), (3, 0, -2, 0), "", lean=2, bob=2), _p((16, 22), (10, 19), (-0.5, 1.0), (2, 0, -2, 0), "", lean=1, bob=2)]),
+    # Wrapped up tight, then everything flung out.
+    "fling": dict(windup=[_p((14, 16), (18, 17), (-1.0, 0.2), (1, 0, -1, 0)), _p((11, 15), (20, 16), (-1.0, 0.0), (0, 0, 0, 0), bob=2, bow=1), _p((10, 14), (21, 15), (-1.0, -0.2), (0, 0, 0, 0), bob=3, bow=2)],
+                  attack=[_p((30, 11), (2, 11), (1.0, -0.3), (3, 0, -3, 0), bob=-1), _p((30, 15), (2, 15), (1.0, 0.1), (3, 0, -3, 0), bob=1)], recover=SPENT),
+    # Swung round the head and let go; then hauled back in, hand over hand.
+    "reel": dict(windup=[_p((22, 6), (10, 16), (1.0, -0.5)), _p((18, 2), (10, 15), (-0.8, -0.6), lean=-1), _p((23, 2), (9, 14), (0.9, -0.6), lean=-2)],
+                 attack=[_p((29, 13), (12, 16), (1.0, 0.0), (4, 0, -3, 0), lean=3), _p((20, 15), (24, 15), (1.0, 0.0), (3, 0, -3, 0), lean=0, bob=1), _p((11, 15), (17, 16), (1.0, -0.1), (3, 0, -4, 0), lean=-4, bob=2)], recover=SPENT),
+    # Mouth first.
+    "bite": dict(windup=[_p((20, 19), (9, 18), lean=-1, bob=1, head_dx=-1), _p((18, 19), (7, 18), lean=-2, bob=3, head_dx=-2), _p((17, 19), (6, 18), lean=-3, bob=3, head_dx=-2, head_dy=-1)],
+                 attack=[_p((25, 18), (21, 19), legs=(4, 0, -4, 2), lean=3, head_dx=3), _p((25, 19), (22, 20), legs=(4, 0, -4, 1), lean=3, bob=2, head_dx=4, head_dy=2)], recover=SPENT),
+    # A sliding tackle.
+    "slide": dict(windup=[_p((20, 16), (9, 15), legs=(1, 0, -2, 0), lean=1, bob=1), _p((14, 16), (7, 14), legs=(-1, 0, -3, 0), lean=2, bob=2), _p((12, 15), (5, 12), legs=(-2, 0, -4, 0), lean=3, bob=2)],
+                  attack=[_p((18, 10), (4, 13), (0.0, -1.0), (6, 1, 4, 0), lean=-4, bob=3), _p((17, 9), (3, 15), (0.0, -1.0), (7, 0, 5, 0), lean=-5, bob=4)],
+                  recover=[_p((22, 21), (6, 22), legs=(5, 0, 3, 0), mood="", lean=-3, bob=4), _p((22, 22), (7, 22), legs=(3, 0, 0, 0), mood="", lean=-1, bob=3)]),
+    # Arms up, drawing the air in.
+    "gather": dict(windup=[_p((25, 14), (6, 14), (0.4, -1.0)), _p((25, 9), (6, 9), (0.2, -1.0), bob=-1), _p((22, 5), (10, 5), (0.0, -1.0), bob=-1)],
+                   attack=[_p((27, 8), (5, 12), (0.6, -1.0), (1, 0, -1, 1), lean=1), _p((25, 12), (4, 8), (0.6, -1.0), (-1, 1, 1, 0), lean=-1)], recover=SPENT),
+    # Two fingers in the mouth, and a look round for the others.
+    "whistle": dict(windup=[_p((22, 12), (9, 18), (0.3, -1.0), (1, 0, -1, 0)), _p((21, 9), (9, 17), (0.2, -1.0), (1, 0, -1, 0), bob=-1, head_dy=-1), _p((21, 9), (9, 16), (0.2, -1.0), (1, 0, -1, 0), bob=-1, lean=-1, head_dy=-1)],
+                    attack=[_p((21, 9), (3, 9), (0.2, -1.0), lean=1, bob=-1), _p((21, 9), (3, 7), (0.2, -1.0), lean=1)], recover=[_p((22, 14), (5, 12), (0.4, -1.0), mood="")]),
+    # Over the arm.
+    "throw": dict(windup=[_p((14, 13), (22, 16), (0.0, -1.0), lean=0), _p((8, 9), (23, 15), (0.0, -1.0), lean=-1), _p((5, 7), (24, 13), (0.0, -1.0), (3, 2, -2, 0), lean=-3)],
+                  attack=[_p((26, 10), (10, 18), (1.0, -0.2), (3, 0, -2, 0), lean=2, thrown=True), _p((27, 18), (8, 16), (1.0, 0.4), (4, 0, -3, 2), lean=3, bob=1, thrown=True)],
+                  recover=[_p((23, 21), (10, 20), (0.6, 1.0), (3, 0, -2, 1), "", lean=2, bob=1, thrown=True)]),
+    # A dealer's flick, flat and wide.
+    "deal": dict(windup=[_p((14, 17), (22, 15), (-1.0, 0.1), lean=-1), _p((9, 16), (23, 14), (-1.0, 0.0), lean=-2, bob=1), _p((6, 15), (24, 14), (-1.0, -0.1), lean=-3, bob=1)],
+                 attack=[_p((28, 14), (9, 17), (1.0, 0.0), (3, 0, -2, 0), lean=2, thrown=True), _p((25, 7), (7, 15), (0.8, -0.8), (3, 0, -3, 1), lean=1, thrown=True)],
+                 recover=[_p((23, 16), (9, 19), (0.8, -0.4), mood="", thrown=True)]),
+    # Drawn up to full height, one arm out: you.
+    "point": dict(windup=[_p((20, 14), (10, 18), (0.6, -0.6), (0, 0, 0, 0)), _p((18, 9), (11, 16), (0.2, -1.0), (0, 0, 0, 0), bob=-1, head_dy=-1), _p((18, 7), (11, 15), (0.0, -1.0), (0, 0, 0, 0), bob=-1, lean=-1, head_dy=-1)],
+                  attack=[_p((29, 13), (8, 17), (1.0, 0.0), (2, 0, -1, 0), lean=2, thrown=True), _p((27, 11), (8, 15), (1.0, -0.3), (1, 0, -2, 0), lean=-1, thrown=True)],
+                  recover=[_p((24, 16), (10, 18), (0.8, 0.4), (0, 0, 0, 0), "", thrown=True)]),
+    # A light held high, then swept along the floor.
+    "sweep": dict(windup=[_p((22, 11), (10, 18), (0.2, -1.0), (0, 0, 0, 0)), _p((20, 4), (11, 14), (0.0, -1.0), (0, 0, 0, 0), bob=-1), _p((18, 2), (13, 10), (0.0, -1.0), (0, 0, 0, 0), bob=-1, lean=-1)],
+                  attack=[_p((28, 15), (12, 14), (1.0, -0.6), lean=2), _p((25, 21), (8, 15), (0.8, -0.6), lean=3, bob=2), _p((15, 21), (7, 16), (0.4, -1.0), lean=2, bob=2)],
+                  recover=[_p((18, 20), (9, 19), (0.3, -1.0), (0, 0, 0, 0), "", bob=1)]),
+    # Both arms, over the head, and out.
+    "heave": dict(windup=[_p((20, 13), (14, 13), (0.0, -1.0), bob=1), _p((17, 4), (12, 5), (0.0, -1.0), lean=-1), _p((14, 1), (9, 3), (0.0, -1.0), lean=-3, bob=-1)],
+                  attack=[_p((26, 7), (23, 8), (1.0, -0.4), (3, 0, -2, 0), lean=2, bob=-1, thrown=True), _p((27, 17), (24, 18), (1.0, 0.6), (3, 0, -3, 1), lean=3, bob=2, thrown=True)], recover=SPENT),
+    # Swells, holds it, and is knocked back by what comes out.
+    "spit": dict(windup=[dict(lean=-1, head_dy=-1, hand=(20, 18), back_hand=(9, 18), mood=""), dict(lean=-1, head_dx=-1, head_dy=-1, hand=(19, 17), back_hand=(8, 17), mood="swell"),
+                         dict(lean=-2, head_dx=-2, head_dy=-1, bob=-1, hand=(18, 16), back_hand=(7, 16), mood="swell")],
+                 attack=[dict(lean=3, head_dx=2, bob=1, hand=(22, 19), back_hand=(10, 19), mood="spit"), dict(lean=-2, head_dx=-1, bob=1, hand=(21, 19), back_hand=(8, 19), mood="spit"),
+                         dict(lean=-1, bob=1, hand=(22, 19), back_hand=(9, 19), mood="spit")],
+                 recover=[dict(bob=2, hand=(22, 20), back_hand=(9, 20), mood=""), dict(bob=1, hand=(22, 20), back_hand=(9, 20), mood="")]),
+}
+# A footman bows first. An officer never lets go of the handlebar.
+MOTIONS["bow"] = dict(MOTIONS["double"], windup=[dict(bow=1, legs=(1, 0, -1, 0), hand=(15, 20), back_hand=(10, 20), aim=(-1.0, 0.3), mood="calm")] + WINDUP["bow"])
+MOTIONS["ride"] = dict(windup=[dict(bob=0, lean=-1, hand=(22, 13), back_hand=(9, 16), mood="angry")] + WINDUP["ride"], attack=ATTACK["ride"],
+                       recover=[dict(lean=1, bob=1, hand=(21, 13), back_hand=(8, 16), mood=""), dict(lean=2, bob=2, hand=(21, 13), back_hand=(8, 18), mood="")])
+
+STYLE_MOTION = {
+    "lunge": "lunge", "double": "double", "overrun": "double",
+    "swoop": "swoop", "scuttle": "flurry", "pounce": "pounce", "hops": "pounce", "drop": "pounce", "burrow": "burrow",
+    "flurry": "flurry", "charge": "charge", "spin": "spin", "vortex": "gather", "slam": "slam", "shatter": "slam", "quake": "stomp",
+    "fissure": "plant", "stakes": "plant", "roots": "stomp", "snip": "ram", "chops": "chop", "cleave": "cleave", "backswing": "cleave", "reap": "cleave",
+    "lash": "fling", "reel": "reel", "latch": "bite", "skid": "slide", "whistle": "whistle", "rebound": "ride",
+    "lob": "throw", "puddle": "throw", "cluster": "throw", "fan": "deal", "boomerang": "deal", "bolt": "point", "seeker": "point",
+    "firewall": "sweep", "volley": "heave",
+}
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "game", "data", "enemies")
+
+
+def style_of(name: str, key: str) -> str:
+    """The mob's attack_style (or alt_style) in the game's data, "" when it has none."""
+    path = os.path.join(DATA, name + ".tres")
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        found = re.search(r'^%s = &"(\w+)"' % key, f.read(), re.M)
+    return found.group(1) if found else ""
+
+
+def motions(spec: dict, name: str) -> dict[str, dict]:
+    """Animation suffix -> motion: "" for the main attack, "_alt" for the other one. A spec's own `motion` wins (the
+    footman's bow); what has no arms to swing ("spit") swells and lets go whatever it fires. Bosses and NPCs: none."""
+    if spec.get("boss") or spec["k"] >= 14 / 6 or not os.path.exists(os.path.join(DATA, name + ".tres")):
+        return {}
+    main = spec.get("motion") or ("spit" if spec["attack"] == "spit" else STYLE_MOTION.get(style_of(name, "attack_style"), spec["attack"]))
+    out = {"": MOTIONS[main if main in MOTIONS else "slam"]}
+    alt = style_of(name, "alt_style")
+    if alt:
+        out["_alt"] = MOTIONS[STYLE_MOTION[alt]]
+    return out
+
+
+def frames(spec: dict, view: str, name: str = "") -> dict[str, list]:
     style = spec["attack"]
     rest = spec.get("rest", {})
     anims: dict[str, list] = {}
@@ -421,8 +573,14 @@ def frames(spec: dict, view: str) -> dict[str, list]:
         run.append(figure(spec, view, dict(rest, bob=bob, legs=(fdx, fl, bdx, bl), hem=-fdx // 2,
                                            hand=(rh[0] - fdx, rh[1]), back_hand=(rb[0] - bdx, rb[1]))))
     anims["run"] = run
-    anims["windup"] = [figure(spec, view, dict(p, hem=0)) for p in WINDUP[style]]
-    anims["attack"] = [figure(spec, view, dict(p, hem=1)) for p in ATTACK[style]]
+    moves = motions(spec, name)
+    for suffix, motion in moves.items():
+        anims["windup" + suffix] = [figure(spec, view, dict(p, hem=0)) for p in motion["windup"]]
+        anims["attack" + suffix] = [figure(spec, view, dict(p, hem=1)) for p in motion["attack"]]
+        anims["recover" + suffix] = [figure(spec, view, dict(p, hem=0)) for p in motion["recover"]]
+    if not moves:
+        anims["windup"] = [figure(spec, view, dict(p, hem=0)) for p in WINDUP[style]]
+        anims["attack"] = [figure(spec, view, dict(p, hem=1)) for p in ATTACK[style]]
     if spec.get("boss"):
         for act, rig in BOSS_POSES.items():
             rig = spec.get("poses", {}).get(act, rig)
@@ -701,7 +859,7 @@ def access_control_officer():
         c.dot(24 + lean, 17, amber if b.mood == "angry" else hexc("f4f2ec"))  # the lamp goes amber for a pursuit
 
     return dict(k=7 / 6, side=3, sleeve=navy, skin=skin, legs=("rider", pants), shoes=hexc("14161e"),
-                torso=torso, head=head, prop=scooter, attack="ride", rest=dict(hand=(22, 13), back_hand=(10, 18)))
+                torso=torso, head=head, prop=scooter, attack="ride", motion="ride", rest=dict(hand=(22, 13), back_hand=(10, 18)))
 
 
 def vp_of_synergy():
@@ -915,7 +1073,7 @@ def period_footman():
 
     rest = dict(aim=(0.7, 1.0))
     spec = dict(k=1.0, sleeve=livery, skin=skin, legs=("trousers", stock), shoes=hexc("1a1a22"),
-                shoe_glint=GOLD, torso=torso, head=head, prop=prop, attack="bow", rest=rest)
+                shoe_glint=GOLD, torso=torso, head=head, prop=prop, attack="bow", motion="bow", rest=rest)
     return spec
 
 
@@ -3905,7 +4063,7 @@ def build_enemy_sheet(name: str, spec: dict, out_dir: str) -> dict:
     height = math.ceil((UNIT + top) * k - 1e-6)
     origin = origin_of(k, top, side)
     views = ["front", "back"]
-    per_view = {v: frames(spec, v) for v in views}
+    per_view = {v: frames(spec, v, name) for v in views}
     names = list(per_view["front"].keys())
     cols = max(len(f) for f in per_view["front"].values())
     sheet = Image.new("RGBA", (cols * size, len(views) * len(names) * height), (0, 0, 0, 0))

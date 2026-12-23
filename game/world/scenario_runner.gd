@@ -17,6 +17,7 @@ extends Node
 ##   bosses  every boss's signature attack in a locked arena: a contestant who stands still is caught,
 ##           one who follows the way out (BossSignature.escape) isn't, a stun breaks it off, nothing is left behind
 ##   attacks every class and subclass uses every attack it has on stand-ins, then each attack's own trick (AttackChecks)
+##   film    not a check: film strips of attacks as they play, for looking at animation (AttackFilm; windowed)
 ##   lot     The Lot (M5): every booth's rows, buying an unlock / perk / drill / loadout, Stage Door ->
 ##           a season with the outfit applied -> a won season pays Residuals -> Retire -> back in The
 ##           Lot with the retiree standing there
@@ -98,6 +99,8 @@ func _scenario() -> void:
 			await _attacks()
 		"campaign":
 			await _campaign()
+		"film":
+			await _attacks(true)
 		_:
 			_fail("unknown scenario '%s'" % scenario)
 
@@ -1097,7 +1100,7 @@ func _pack_whistle(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
 
 # --- attacks ---
 
-func _attacks() -> void:
+func _attacks(film: bool = false) -> void:
 	var pc := _player()
 	var map := game.get("map") as ArenaMap
 	var arena := get_tree().get_first_node_in_group(BossArena.GROUP) as BossArena
@@ -1105,9 +1108,18 @@ func _attacks() -> void:
 		_fail("no player or boss arena")
 		return
 	arena.set_physics_process(false)
+	var at := map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center()))
+	if film:
+		var options: Dictionary = game.get("_options")
+		var reel := AttackFilm.new()
+		reel.folder = str(options.get("film", "user://film"))
+		reel.only = str(options.get("film-of", "")).split(",", false)
+		add_child(reel)
+		await reel.shoot(self, pc, map, at)
+		return
 	var checks := AttackChecks.new()
 	add_child(checks)
-	await checks.run(self, pc, map, map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center())))
+	await checks.run(self, pc, map, at)
 
 
 # --- bosses ---

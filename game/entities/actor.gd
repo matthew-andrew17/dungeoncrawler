@@ -5,6 +5,9 @@ extends CharacterBody2D
 
 const KNOCKBACK_FRICTION := 900.0
 const FLASH_TIME := 0.1
+## A hit shows as solid white for this long, and at FLASH_THIN for the rest, so its mark (HitFx) can be seen.
+const FLASH_WHITE := 0.034
+const FLASH_THIN := 0.35
 
 var stats: StatBlock
 var health: HealthComponent
