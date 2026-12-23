@@ -75,7 +75,7 @@ func _step(_delta: float) -> void:
 				th.visible = false
 			continue
 		if list.is_empty():
-			thump(_center, 1.5)
+			thump(_center, &"sig_thorns", 1.5)
 		# The ring gains clumps as it widens; each clump keeps its number, so they fan out evenly.
 		var n := int(TAU * r / TOOTH)
 		while list.size() < n:

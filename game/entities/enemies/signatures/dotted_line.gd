@@ -27,6 +27,8 @@ var _ink_at: PackedFloat32Array = []
 ## Where a line starts anew, so the two hands aren't joined up.
 var _hand: PackedInt32Array = []
 var _burst := false
+## How many hands have been heard starting to write.
+var _heard := 0
 
 
 func _begin() -> void:
@@ -76,6 +78,9 @@ func push_from(p: Vector2) -> Vector2:
 
 func _step(delta: float) -> void:
 	var players := PlayerRegistry.get_alive_players()
+	if _heard < _at.size() and _writes(_heard, t):
+		sound(&"sig_pen", _at[_heard])
+		_heard += 1
 	for i in _at.size():
 		if _writes(i, t) and not players.is_empty():
 			# Two pens on one contestant come at them from two sides.
@@ -93,7 +98,7 @@ func _step(delta: float) -> void:
 		_pens[i].lift = absf(sin(t * 14.0)) * 3.0 if _writes(i, t) else 14.0 * clampf(1.0 - t / LEAD, 0.0, 1.0) + (22.0 * clampf(t - LEAD - SECOND * i - HAND, 0.0, 1.0) if t > LEAD else 0.0)
 	if not _burst and t >= _witness_at():
 		_burst = true
-		thump(boss.global_position, 3.5)
+		thump(boss.global_position, &"sig_witness", 3.5)
 
 
 func _last(hand: int) -> Vector2:

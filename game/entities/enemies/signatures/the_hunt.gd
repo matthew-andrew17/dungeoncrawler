@@ -89,6 +89,12 @@ func _step(delta: float) -> void:
 		if t >= run.at and run.body == null:
 			run.body = Node2D.new()
 			run.hound = ActorSprite.create(&"board_hound")
+			# The pack goes abreast: heard once, from the middle.
+			var i := _runs.find(run)
+			if i < _singles:
+				sound(&"sig_hound", run.a.lerp(run.b, 0.3))
+			elif i == _singles + PACK / 2:
+				sound(&"sig_pack", run.a.lerp(run.b, 0.3))
 			run.body.add_child(run.hound)
 			run.hound.set_facing(run.b - run.a)
 			run.hound.play(&"run")

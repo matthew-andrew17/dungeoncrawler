@@ -17,6 +17,8 @@ var _way := 1.0
 var _forward := 3.6
 var _back := 0.0
 var _struck := false
+## Which stretches have been heard ticking: forward, back.
+var _heard := 0
 
 
 func _begin() -> void:
@@ -59,9 +61,15 @@ func push_from(p: Vector2) -> Vector2:
 
 
 func _step(_delta: float) -> void:
+	if _heard == 0 and t >= LEAD:
+		_heard = 1
+		sound(&"sig_clockwork", _center)
+	elif _heard == 1 and _back > 0.0 and t >= LEAD + _forward + PAUSE:
+		_heard = 2
+		sound(&"sig_clockwork", _center, 1.15)
 	if not _struck and _back > 0.0 and t >= LEAD + _forward:
 		_struck = true
-		thump(_center, 4.0)
+		thump(_center, &"sig_strike", 4.0)
 
 
 func _paint(ci: Node2D) -> void:

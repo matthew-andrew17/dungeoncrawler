@@ -101,6 +101,14 @@ func style() -> StringName:
 	return definition.style()
 
 
+## Which blow of the attack this is (EventBus.enemy_attacked comes once for each): a double's second lunge, a
+## pounce's landing, a routine's later beats.
+func attack_beat() -> int:
+	if not _beats.is_empty():
+		return maxi(_beats.filter(func(b: Dictionary) -> bool: return float(b.landed) >= 0.0).size() - 1, 0)
+	return 1 if _landed else _half
+
+
 func _ready() -> void:
 	super()
 	attack_hitbox.hit_landed.connect(_on_attack_landed)
@@ -308,6 +316,7 @@ func _attack_update(delta: float) -> Vector2:
 					spec.amount *= FLURRY_DAMAGE
 				attack_hitbox.activate(spec)
 				_show_jab()
+				EventBus.enemy_attacked.emit(self)
 	return _lunge_dir * _lunge_speed()
 
 
@@ -462,6 +471,7 @@ func _latch_update(delta: float) -> Vector2:
 		spec.status = {"slow": LATCH_SLOW, "slow_time": LATCH_TICK + 0.1}
 		attack_hitbox.position = Vector2(0, -5)
 		attack_hitbox.activate(spec)
+		EventBus.enemy_attacked.emit(self)
 	var gap := to.length() - (body_radius + 5.0)
 	return to.normalized() * clampf(gap * 14.0, -60.0, 130.0)
 
@@ -538,6 +548,7 @@ func _pounce_update() -> Vector2:
 		attack_hitbox.set_radius(POUNCE_RADIUS)
 		attack_hitbox.activate(spec)
 		_dust(POUNCE_RADIUS)
+		EventBus.enemy_attacked.emit(self)
 	return Vector2.ZERO
 
 
