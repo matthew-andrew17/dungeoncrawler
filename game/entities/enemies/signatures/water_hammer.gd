@@ -22,6 +22,7 @@ var _longest := 0.0
 
 func _begin() -> void:
 	look_ahead = 1.3
+	sound(&"sig_valves", boss.global_position)
 	var c := Vector2(map.world_to_cell(boss.global_position))
 	# One main to everyone in the room, by way of an elbow, and on to the wall.
 	for p in PlayerRegistry.get_alive_players():
@@ -126,7 +127,7 @@ func _step(_delta: float) -> void:
 			tw.tween_interval(BURST - 0.1)
 			tw.tween_property(jet, "grown", 0.0, 0.2)
 			if int(j.blown) == 1 or fmod(float(j.from), 4.0) < 0.1:
-				thump(j.at, 1.2)
+				thump(j.at, &"sig_joint", 1.2)
 
 
 func _paint(ci: Node2D) -> void:

@@ -99,7 +99,7 @@ func _step(_delta: float) -> void:
 			live = i
 	if live >= 0 and live != _lap:
 		_lap = live
-		thump(boss.global_position, 1.5)
+		thump(boss.global_position, &"sig_reap", 1.5)
 	for i in REELS:
 		if live < 0:
 			_reels[i].visible = false

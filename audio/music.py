@@ -916,6 +916,20 @@ spec("wychwood", bpm=100, tonic=40, mode="dorian", swing=0.5, seed=101, range=(6
                 bass=dict(inst="tri", style="gallop", gain=.3),
                 stab=dict(inst="fiddle", gain=.07, pat=[(0, .9), (1.5, .4), (2, .9)], lo=60)))
 
+spec("lowfield", bpm=108, tonic=43, mode="mixolydian", swing=0.56, seed=151, range=(62, 86), density="mid",
+     prog=[(0, "M", 2), (10, "M", 1), (5, "M", 1), (0, "M", 1), (10, "M", 1), (5, "M", 1), (0, "M", 1)],
+     bass=dict(inst="upright", style="rootfifth", gain=.42, lo=30),
+     comp=dict(inst="pluck", pat="pickup", gain=.1, lo=55),
+     pad=dict(inst="strings", gain=.03, lo=55),
+     lead=["fiddle", "recorder"], lead_gain=.23, double=("recorder", 12, .04),
+     perc={"tom_mid": [(0, .28), (2, .2)], "tick": [(1, .07), (3, .07)], "shaker": eighths(.05, .03)},
+     tex=[dict(snd="chirp", gain=.05, every=2, n=(0, 1), grid=.5, pan=-.5)],
+     fight=dict(drums=[{"tom_lo": [(0, .8), (1, .4), (2, .8), (3.5, .5)], "tom_mid": [(1.5, .4), (3, .4)], "hat": eighths(.07, .05), "clap": [(1, .28), (3, .28)]}],
+                fill=True, crash_every=8,
+                arp=dict(inst="pizz", gain=.09, step=.5, lo=60, pat="updown"),
+                bass=dict(inst="tri", style="gallop", gain=.3),
+                stab=dict(inst="fiddle", gain=.075, pat=[(0, .9), (1.5, .5), (2.5, .7)], lo=62)))
+
 # The camp by the gatehouse: a fire, a guitar, people who made it this far. Warm, but nobody is celebrating.
 spec("camp", bpm=88, tonic=38, mode="dorian", swing=0.56, seed=153, range=(62, 81), density="mid",
      prog=[(0, "m", 1), (5, "M", 1), (10, "M", 1), (0, "m", 1), (3, "M", 1), (10, "M", 1), (5, "M", 1), (0, "m", 1)],
@@ -948,20 +962,6 @@ spec("vask_lab", bpm=104, tonic=39, mode="minor", swing=0.5, seed=167, range=(63
                 arp=dict(inst="arp", gain=.07, step=.25, lo=63),
                 bass=dict(inst="sawbass", style="pulse8", gain=.15, drive=1.9, lo=36),
                 stab=dict(inst="muted", gain=.08, pat=[(0, .4), (1.5, .3), (2.5, .4)], lo=58)))
-
-spec("lowfield", bpm=108, tonic=43, mode="mixolydian", swing=0.56, seed=151, range=(62, 86), density="mid",
-     prog=[(0, "M", 2), (10, "M", 1), (5, "M", 1), (0, "M", 1), (10, "M", 1), (5, "M", 1), (0, "M", 1)],
-     bass=dict(inst="upright", style="rootfifth", gain=.42, lo=30),
-     comp=dict(inst="pluck", pat="pickup", gain=.1, lo=55),
-     pad=dict(inst="strings", gain=.03, lo=55),
-     lead=["fiddle", "recorder"], lead_gain=.23, double=("recorder", 12, .04),
-     perc={"tom_mid": [(0, .28), (2, .2)], "tick": [(1, .07), (3, .07)], "shaker": eighths(.05, .03)},
-     tex=[dict(snd="chirp", gain=.05, every=2, n=(0, 1), grid=.5, pan=-.5)],
-     fight=dict(drums=[{"tom_lo": [(0, .8), (1, .4), (2, .8), (3.5, .5)], "tom_mid": [(1.5, .4), (3, .4)], "hat": eighths(.07, .05), "clap": [(1, .28), (3, .28)]}],
-                fill=True, crash_every=8,
-                arp=dict(inst="pizz", gain=.09, step=.5, lo=60, pat="updown"),
-                bass=dict(inst="tri", style="gallop", gain=.3),
-                stab=dict(inst="fiddle", gain=.075, pat=[(0, .9), (1.5, .5), (2.5, .7)], lo=62)))
 
 spec("lot", bpm=96, tonic=36, mode="major", swing=0.6, seed=111, range=(64, 84), density="mid",
      prog=[(0, "M7", 1), (9, "m7", 1), (2, "m7", 1), (7, "7", 1), (0, "M7", 1), (5, "M7", 1), (2, "m7", 1), (7, "7", 1)],
@@ -1024,7 +1024,7 @@ spec("boss_bureau", bpm=132, tonic=43, mode="minor", swing=0.5, seed=141, range=
                 counter=dict(inst="muted", off=-12, gain=.1, delay=0)))
 
 ORDER = ["sewers", "cubicle_farm", "loading_docks", "showroom", "hollowmere_manor", "grounds", "kitchens", "ossuary_set",
-         "archive", "condemned_wing", "wychwood", "camp", "vask_lab", "lowfield", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
+         "archive", "condemned_wing", "wychwood", "lowfield", "camp", "vask_lab", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
 
 
 def render(tid):

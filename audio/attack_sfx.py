@@ -1100,17 +1100,55 @@ def sig_memos(v=0):
     return room(drive(out, 1.6), .3, .2)
 
 
+# The Threshing Engine's reels.
+def sig_reap(v=0):
+    """Both reels going round a swath, 1.7 s: bats through straw, over an engine that needs a service."""
+    sec = 1.7
+    out = grind(sec, 90, 420, 4300 + 10 * v, 18, .4) * .5
+    at(out, rustle(1.6, 60, 900, 4600, 4310 + 70 * v, .4), .02, .8)
+    for i in range(14):
+        t0 = i * .115
+        at(out, burst(.07, 350, 2200, 48, 4400 + i + 20 * v), t0, .55 + .25 * (i % 2))  # a bat goes by
+        if i % 3 == 0:
+            at(out, thump(66 + 5 * v, .16, 26), t0, .7)
+            at(out, struck(410, .1, 42, PLATE, 4440 + i), t0 + .03, .3)
+    return room(drive(out, 1.8), .3, .2)
+
+
+# Head Keeper Penstock's pipework.
+def sig_valves(v=0):
+    """Every wheel in the building, a quarter turn, and the pipes notice."""
+    sec = 1.2
+    out = buf(sec)
+    for i, t0 in enumerate((0, .17, .36)):
+        at(out, grind(.26, 700 + 160 * i, 2400, 4500 + 3 * i, 60, .6), t0, .5)
+        at(out, struck(240 + 35 * i, .3, 18, PLATE, 4510 + i), t0 + .22, .6)
+    at(out, thump(52, .5, 9), .62, 1.0)
+    at(out, rattle(.5, 9, 300, METAL, 26, 4520), .64, .5)
+    return room(drive(out, 1.8), .6, .28, 2000)
+
+
+def sig_joint(v=0):
+    """The knock gets to a joint and the joint gives."""
+    out = buf(.7)
+    at(out, struck(165 + 12 * v, .4, 13, METAL, 4540 + v), 0, .9)
+    at(out, thump(70 + 5 * v, .25, 17), 0, .9)
+    at(out, burst(.55, 1600, 6500, 7, 4550 + v), .03, .6)                      # steam
+    at(out, splat(.3, 4560 + 20 * v, 250, 1500), .05, .4)
+    return room(drive(out, 1.7), .4, .24, 2200)
+
+
 # ------------------------------------------------------------------ the list
 _ONE = [aura_roar, aura_scope, aura_blood, aura_stone, aura_ward, aura_breath, aura_lamp, aura_smoke, aura_wind, aura_venom,
         aura_song, cast_coins, set_trap, scry, call_beasts, mob_chain, mob_whistle, shot_shred, shot_nails, shot_bell, boss_charge,
-        sig_slide, sig_freight, sig_pen, sig_witness, sig_clockwork, sig_strike, sig_drain, sig_denied, sig_pack]
+        sig_slide, sig_freight, sig_pen, sig_witness, sig_clockwork, sig_strike, sig_drain, sig_denied, sig_pack, sig_valves]
 _TWO = [swing_cleave, swing_finale, swing_backstab, cast_stone, cast_chi, cast_page, cast_blood, throw, throw_knife,
         dodge_wind, dodge_leaves, dodge_shade, dodge_arcane, dodge_fire, dodge_stone, dodge_coins, dodge_notes, dodge_paper,
         dodge_steel, dodge_slosh, dodge_heavy, mob_sting, mob_stab, mob_slash, mob_blunt, mob_stone, mob_wood, mob_leaves,
         mob_paper, mob_ooze, mob_ember, mob_spirit, mob_slam, mob_run, mob_whirl, mob_slide, mob_dig, mob_flap, mob_scuttle, shot_sinkhole, shot_paper, shot_cloth, shot_wet,
         shot_web, shot_wood, shot_crate, shot_plate, shot_coal, shot_sting, shot_spark, shot_wisp, shot_moth, boss_swing,
         boss_slam, boss_throw, sig_slide_hit, sig_truck, sig_flat_pack, sig_thorns, sig_spout, sig_stamp, sig_pages_out,
-        sig_pages_back, sig_memos]
+        sig_pages_back, sig_memos, sig_reap, sig_joint]
 _THREE = [swing_chair, swing_fist, swing_hammer, swing_broad, swing_reave, swing_flourish, swing_lance, swing_fang, swing_shade,
           swing_filch, swing_kick, swing_palm, swing_flurry, swing_iron, swing_slosh, swing_needle, swing_lute, swing_drum,
           cast_arcane, cast_grave, cast_note, mob_bite, mob_claw, sig_hound]
