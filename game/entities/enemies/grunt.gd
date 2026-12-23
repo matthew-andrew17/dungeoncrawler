@@ -956,7 +956,7 @@ func _run_length() -> float:
 ## What a slam does to the floor, in its own material (look only).
 func _dust(radius: float) -> void:
 	if world:
-		MobFx.slam(world, definition.strike, global_position, radius, definition.color)
+		MobFx.slam(world, &"stone" if style() == &"burrow" else definition.strike, global_position, radius, definition.color)
 
 
 ## A thrust, a bite, a knock: what this one does up close.
@@ -970,7 +970,7 @@ func _kick_up(delta: float) -> void:
 	if _kick_left > 0.0 or world == null:
 		return
 	_kick_left = 0.05
-	world.add_child(Puff.new().setup(global_position - _lunge_dir * body_radius, Color(0.72, 0.66, 0.56) if style() == &"charge" else Color(0.7, 0.88, 1.0)))
+	world.add_child(Puff.new().setup(global_position - _lunge_dir * body_radius, Color(0.72, 0.66, 0.56) if style() in [&"charge", &"burrow"] else Color(0.7, 0.88, 1.0)))
 
 
 var _kick_left := 0.0
