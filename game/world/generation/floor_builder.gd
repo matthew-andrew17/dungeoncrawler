@@ -58,6 +58,10 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		decals.add_child(SoftCover.new().setup(plan.cover, map, grass))
 	for r: Dictionary in plan.rivers:
 		decals.add_child(River.new().setup(r, map, biome.pit_colors))
+	if biome.sunken_channels:
+		decals.add_child(ChannelRim.new().setup(plan, map))
+		for r: Dictionary in plan.rivers:
+			Outfall.add_to(r, map, world)
 	for b: Dictionary in plan.bridges:
 		decals.add_child(Bridge.new().setup(b, map))
 	for b: Dictionary in plan.buildings:
@@ -189,8 +193,13 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 static func add_hazard(h: Dictionary, depth: int, map: ArenaMap, world: Node2D, decals: Node2D) -> void:
 	var ha := map.cell_to_world(h.a)
 	var hb := map.cell_to_world(h.b)
-	decals.add_child(HazardTrack.new().setup(ha, hb))
 	var cells := float(((h.b as Vector2i) - (h.a as Vector2i)).length())
+	decals.add_child(HazardTrack.new().setup(ha, hb, str(h.look), roundi(cells)))
+	if HazardTrack.RAILS.has(str(h.look)):
+		var inset := (hb - ha) / maxf(cells, 1.0) * HazardTrack.RAIL_INSET
+		ha += inset
+		hb -= inset
+		cells -= HazardTrack.RAIL_INSET * 2.0
 	world.add_child(MovingHazard.new().setup(ha, hb, cells, str(h.look), float(h.phase), 8.0 + 2.0 * depth))
 
 
