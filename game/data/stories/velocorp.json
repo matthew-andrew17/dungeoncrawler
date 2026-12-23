@@ -627,12 +627,12 @@
 				{
 					"title": "Episode 3: Inventory",
 					"set": "loading_docks",
-					"objective": "Search the Docks' crate aisles and find Gordon's inventory.",
-					"intro": "Down the freight lift! Gordon wrote down every single thing he took. Find the list, champ. Then we know what to take back.",
+					"objective": "Load the Docks' weighbridge with Gordon's pallets so his cage opens, then find his inventory.",
+					"intro": "Down the freight lift! Gordon wrote down every single thing he took, and he keeps the list behind his weighbridge. Load it up, champ. Then we know what to take back.",
 					"dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "Gordon wrote down everything he took. Of course he did. Find his inventory, champ, then we know what to take back."
+							"text": "Gordon wrote down everything he took. Of course he did. It's behind his weighbridge, champ. Put his pallets on it and we'll know what to take back."
 						},
 						{
 							"speaker": "Gordon from Facilities",
@@ -667,7 +667,42 @@
 							"text": "Champ. The last column says SALE PRICE. Gordon isn't keeping the furniture. He's SELLING it."
 						}
 					],
-					"cliffhanger": "Gordon isn't keeping the furniture. He's selling it, and one pallet is marked FRAGILE: CHAD'S."
+					"cliffhanger": "Gordon isn't keeping the furniture. He's selling it, and one pallet is marked FRAGILE: CHAD'S.",
+					"steps": [
+						{
+							"id": "scale",
+							"kind": "push",
+							"label": "Push Gordon's pallets onto the weighbridge",
+							"look": "pallet_stack",
+							"parts": [
+								"Pallet: Swivel Chairs",
+								"Pallet: More Swivel Chairs"
+							],
+							"at": "combat",
+							"hazards": 1,
+							"hazard_look": "forklift",
+							"clue": "A laminated sign on the weighbridge: 'Each pallet has its own plate. Do not lift. Facilities is not insured for lifting.'",
+							"dialogue": [
+								{
+									"speaker": "Temp #212",
+									"text": "It balances! He keeps the cage locked until the chairs weigh the same as they did yesterday. It's how he says goodnight."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Weight confirmed: two pallets, forty chairs, one contestant leaning. I have billed you for the leaning."
+								}
+							]
+						},
+						{
+							"id": "inventory",
+							"kind": "read",
+							"label": "Read Gordon's inventory",
+							"at": "near:scale",
+							"requires": [
+								"scale"
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 4: Goods Out",
@@ -859,7 +894,7 @@
 				{
 					"title": "Episode 6: Follow the Arrows",
 					"set": "showroom",
-					"objective": "Follow the arrows through the Showroom's model rooms and find the liquidation sale's price list.",
+					"objective": "Swing the Showroom's spotlight onto the price desk to switch it on, then read the liquidation sale's price list.",
 					"intro": "The Showroom! Follow the arrows, champ. Everything in here is for sale, and some of it is ours.",
 					"dialogue": [
 						{
@@ -868,7 +903,7 @@
 						},
 						{
 							"speaker": "Temp #212",
-							"text": "The arrows only go one way. I tried to go back once. I'm still here."
+							"text": "The arrows only go one way. I tried to go back once. The price desk only prints when the spotlight's on it, by the way. It likes the attention."
 						},
 						{
 							"speaker": "Gordon from Facilities",
@@ -899,7 +934,41 @@
 							"text": "And Lot One's been withdrawn! The Big Chair! Because Gordon is SITTING in it! I haven't even sat in it!"
 						}
 					],
-					"cliffhanger": "The boardroom table is still in its box, and Gordon is putting it together."
+					"cliffhanger": "The boardroom table is still in its box, and Gordon is putting it together.",
+					"steps": [
+						{
+							"id": "spotlight",
+							"kind": "beam",
+							"label": "Aim the display spotlight at the price desk",
+							"look": "projector",
+							"parts": [
+								"Mirror: 'Bekv\u00e4m'",
+								"Mirror: 'Mysig'"
+							],
+							"target": "Price Desk",
+							"at": "combat",
+							"clue": "A card on the lamp: 'Lamp not included. Mirrors turn. If the light misses the price desk, you have assembled it wrong.'",
+							"dialogue": [
+								{
+									"speaker": "Temp #212",
+									"text": "The price desk's awake! It's printing. It always prints two copies, one for the customer and one for the grudge."
+								},
+								{
+									"speaker": "The System AI",
+									"text": "Two mirrors, one lamp, no missing screws. Please report to the front desk. This has never happened before."
+								}
+							]
+						},
+						{
+							"id": "prices",
+							"kind": "read",
+							"label": "Read the price list",
+							"at": "near:spotlight",
+							"requires": [
+								"spotlight"
+							]
+						}
+					]
 				},
 				{
 					"title": "Episode 7: Some Assembly Required",

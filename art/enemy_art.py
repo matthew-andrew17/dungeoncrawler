@@ -309,6 +309,12 @@ def legs(c: Cv, spec: dict, b: Body):
             c.rect(x, 28 - lift, x + 3, 28 - lift, scale(shoe, shade))
             if spec.get("shoe_glint"):
                 c.dot(x + 2, 28 - lift, spec["shoe_glint"])
+    elif kind == "rider":  # both feet planted on something that does the moving
+        col, shoe = spec["legs"][1], spec["shoes"]
+        for (x, shade) in ((12, 0.75), (17, 1.0)):
+            c.rect(x, b.hip, x + 2, 24, scale(col, shade))
+            c.rect(x, b.hip, x, 24, scale(col, shade * 0.8))
+            c.rect(x, 25, x + 3, 25, scale(shoe, shade))
     elif kind == "greatcoat":  # boots under a long coat, split up the front and swinging as it walks
         col, boot = spec["legs"][1], spec["shoes"]
         for (lx, dx, lift, shade) in ((12, bdx, blift, 0.75), (17, fdx, flift, 1.0)):
@@ -352,6 +358,9 @@ WINDUP = {
     # Lunge: crouched and coiled.
     "lunge": [dict(bob=2, lean=-2, legs=(2, 0, -2, 0), hand=(17, 18), back_hand=(7, 16), aim=(1.0, 0.1), mood="angry"),
               dict(bob=2, lean=-3, legs=(2, 0, -2, 0), hand=(16, 18), back_hand=(6, 16), aim=(1.0, 0.1), mood="angry")],
+    # Ride: leaning back on the handlebar, then flat out over it.
+    "ride": [dict(bob=1, lean=-2, hand=(23, 13), back_hand=(8, 14), mood="angry"),
+             dict(bob=1, lean=-3, hand=(24, 13), back_hand=(7, 12), mood="angry")],
     # Cleave: drawn back over the rear shoulder.
     "cleave": [dict(lean=-1, legs=(2, 0, -2, 0), hand=(7, 9), back_hand=(10, 17), aim=(-0.6, -1.0), mood="angry"),
                dict(lean=-2, bob=1, legs=(2, 0, -2, 0), hand=(6, 8), back_hand=(10, 17), aim=(-0.7, -1.0), mood="angry")],
@@ -369,6 +378,8 @@ WINDUP = {
               dict(lean=-2, bob=1, legs=(2, 0, -2, 0), hand=(13, 11), back_hand=(5, 7), aim=(-1.0, -0.6), mood="angry")],
 }
 ATTACK = {
+    "ride": [dict(lean=3, hand=(20, 13), back_hand=(5, 11), mood="angry"),
+             dict(lean=3, bob=1, hand=(20, 13), back_hand=(4, 13), mood="angry")],
     "overhead": [dict(lean=1, legs=(2, 0, -2, 0), hand=(24, 10), back_hand=(20, 11), aim=(1.0, -0.4), mood="angry"),
                  dict(lean=2, bob=1, legs=(2, 0, -2, 1), hand=(25, 20), back_hand=(21, 20), aim=(1.0, 0.6), mood="angry")],
     "lunge": [dict(lean=3, legs=(3, 0, -3, 1), hand=(26, 16), back_hand=(14, 17), aim=(1.0, 0.0), mood="angry"),
@@ -617,6 +628,63 @@ def seasonal_temp():
 
     return dict(k=1.0, sleeve=sweater, skin=skin, legs=("trousers", pants), shoes=hexc("3a3028"),
                 torso=torso, head=head, attack="lunge")
+
+
+def access_control_officer():
+    """Office security on a two-wheeled scooter: a navy jumper with epaulettes, a peaked cap, mirrored
+    glasses, a visitor badge on a lanyard, and one hand that never leaves the handlebar."""
+    skin, moustache = hexc("d8a486"), hexc("5a3c28")
+    navy, navy_hi, pants = hexc("2c3a5e"), hexc("43558a"), hexc("20263a")
+    deck, tyre, hub, post = hexc("d8dce2"), hexc("22242a"), hexc("8a909c"), hexc("6a707c")
+    amber = hexc("f0a020")
+
+    def torso(c, b, f):
+        coat(c, b, navy)
+        c.rect(b.x0, b.y0, b.x0 + 2, b.y0 + 1, amber)                 # epaulettes
+        c.rect(b.x1 - 2, b.y0, b.x1, b.y0 + 1, amber)
+        c.rect(b.x0, b.y1 - 1, b.x1, b.y1, hexc("14161e"))            # belt, with a radio nobody answers
+        c.rect(b.x0 + 1, b.y1 - 3, b.x0 + 2, b.y1, hexc("3a3e4a"))
+        if f:
+            c.rect(b.x1 - 3, b.y0 + 2, b.x1 - 1, b.y1 - 2, navy_hi)
+            c.line((b.x0 + 4, b.y0), (b.x0 + 5, b.y0 + 4), hexc("c03a3a"), 0.8)
+            c.rect(b.x0 + 4, b.y0 + 4, b.x0 + 6, b.y0 + 6, WHITE)
+            c.dot(b.x0 + 5, b.y0 + 5, hexc("2f5fbf"))
+        else:
+            c.rect(b.x0 + 2, b.y0 + 3, b.x1 - 2, b.y0 + 5, WHITE)     # SECURITY
+            for x in range(int(b.x0) + 3, int(b.x1) - 2, 2):
+                c.dot(x, b.y0 + 4, navy)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, front=f)
+        if f:
+            c.rect(cx - 2, cy - 1, cx + 4, cy, hexc("1c2230"))        # mirrored glasses
+            if b.mood != "dead":
+                c.dot(cx - 1, cy - 1, hexc("9ad0f0"))
+                c.dot(cx + 3, cy - 1, hexc("9ad0f0"))
+            c.rect(cx, cy + 2, cx + 4, cy + 2, moustache)
+        else:
+            c.disc(cx, cy + 1, 4.0, moustache)
+        c.poly([(cx - 5, cy - 3), (cx + 5, cy - 3), (cx + 5, cy - 6), (cx - 1, cy - 7), (cx - 6, cy - 5)], navy)
+        c.rect(cx - 5, cy - 3, cx + 5, cy - 3, hexc("14161e"))
+        if f:
+            c.rect(cx + 1, cy - 2, cx + 6, cy - 2, hexc("14161e"))    # the peak
+            c.dot(cx + 1, cy - 5, amber)
+
+    def scooter(c, b, f):
+        """The deck and wheels stay on the floor whatever the rider does; the post leans with them."""
+        lean = b.lean
+        c.rect(8, 26, 23, 27, deck)
+        c.rect(8, 27, 23, 27, lo(deck))
+        for x in (9, 22):
+            c.disc(x, 27.5, 3.0, tyre)
+            c.disc(x, 27.5, 1.3, hub)
+        c.line((21, 25), (23 + lean, 15), post, 1.2)
+        c.rect(21 + lean, 14, 25 + lean, 15, tyre)
+        c.dot(24 + lean, 17, amber if b.mood == "angry" else hexc("f4f2ec"))  # the lamp goes amber for a pursuit
+
+    return dict(k=7 / 6, side=3, sleeve=navy, skin=skin, legs=("rider", pants), shoes=hexc("14161e"),
+                torso=torso, head=head, prop=scooter, attack="ride", rest=dict(hand=(22, 13), back_hand=(10, 18)))
 
 
 def vp_of_synergy():
@@ -3930,6 +3998,7 @@ ENEMIES = {
     "sewer_spitter": sewer_spitter, "rehired_intern": rehired_intern, "crispy_rehire": crispy_rehire,
     "shift_supervisor": shift_supervisor, "regional_manager": regional_manager,
     "middle_manager": middle_manager, "reply_all_slinger": reply_all_slinger, "seasonal_temp": seasonal_temp,
+    "access_control_officer": access_control_officer,
     "vp_of_synergy": vp_of_synergy, "hr_rep": hr_rep,
     "brooding_heir": brooding_heir, "grieving_governess": grieving_governess, "period_footman": period_footman,
     "ossuary_curator": ossuary_curator, "script_doctor": script_doctor,

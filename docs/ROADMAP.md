@@ -1320,8 +1320,9 @@ Done. See the detailed plan above. Original scope:
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.
   - *De-clone the rest* (the Method Actor's charge and the Candle Acolyte's fire line are built): the Script Doctor buffs nearby mobs
     (rewrites: faster, tougher) instead of raising ghouls like the HR Rep; the HR Rep's raiser stays unique.
-  - *Fill the Cubicle Farm:* one ranged area-denial mob (a printer that jams the floor with paper) and one
-    fast, fragile melee mob, so the set doesn't lean on Sewers reskins.
+  - ✅ 2026-12-22 **Fifth Cubicle Farm mob:** the Access Control Officer, on a scooter with no brakes. New style `rebound`: a long ride
+    that comes back off the walls twice, along a route marked in full before it starts. Still open for the set: a ranged
+    area-denial mob (a printer that jams the floor with paper).
   - *Per-show tuning:* the Pipe Rat's fast opener applies on every show; a per-org override (Gravemark's
     stealth showing it off, Velocorp's not) needs `OrgDefinition` enemy overrides.
   - *Caveats:* bots dodge from `telegraph_progress()` / `danger_zone()`, so near-instant attacks land on them
@@ -1331,6 +1332,9 @@ Done. See the detailed plan above. Original scope:
   `entities/enemies/signatures/`, one per boss, with their own second-stage name on the boss bar, System AI line, shouts and
   painted pieces (`art/boss_fx_art.py`). The exit reads "DEFEAT <boss>" instead of "the management". Checked by
   `test_boss_signatures` and the `bosses` scenario. Each signature has its own sounds since the "Attack sounds" pass.
+- ✅ 2026-12-22 **Crate and light puzzles** (Matt: "Start all 3"): quest kinds `push` and `beam`, used in six chapters across all three
+  shows, and campaign maps can run quest steps (QUEST_PLAN §7-8). Checked by `test_quest` (every set, solved from the generated
+  layout) and the `crates` and `mirrors` smoke suites. Act 2 of the campaign uses them too.
 - ✅ 2026-12-22 **Level design review** (Matt): 54 painted pieces of set dressing (`art/dressing_art.py`), about 95 season rooms redesigned
   so they look like their names, themes for plain rooms, at most two of the same fight room per floor, paths outdoors and
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide

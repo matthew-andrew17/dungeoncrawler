@@ -33,7 +33,8 @@ const FAMILIES := {
 ## slam (ring around itself), pounce (leaps onto a marked landing spot), spin (a travelling whirl),
 ## flurry (three quick, re-aimed jabs), charge (a long run; hitting a wall dazes it), latch (a lunge that holds on
 ## and chews), skid (a long slide that leaves a wet patch), vortex (a whirl that sucks you in), overrun (the
-## wind-up ends, nothing happens, it starts again, then two lunges), whistle (hurries its pack), and the planted
+## wind-up ends, nothing happens, it starts again, then two lunges), whistle (hurries its pack), rebound (a long
+## ride that comes back off the walls, twice), and the planted
 ## routines in MeleePattern: backswing, snip, chops, lash, quake, shatter, fissure, reel.
 ## Spitters and generators: lob (arcing glob), fan (three straight shots), bolt (one fast straight
 ## shot), puddle (a lob that leaves a lingering pool), burst (a ring of slow shots in every direction), ricochet
@@ -43,7 +44,7 @@ const FAMILIES := {
 ## stitch (a row of shots swept across you).
 const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam", &"pounce", &"spin", &"flurry",
 	&"charge", &"latch", &"skid", &"vortex", &"overrun", &"whistle", &"backswing", &"snip", &"chops", &"lash", &"quake", &"shatter",
-	&"fissure", &"reel"]
+	&"fissure", &"reel", &"rebound"]
 const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"ricochet", &"boomerang", &"seeker",
 	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch"]
 ## Ranged styles that throw an object (EnemyDefinition.shot); the others draw their own.
@@ -99,6 +100,7 @@ const STYLE_TEXT := {
 	&"shatter": "Slams the ground, and splinters fly out in a ring.",
 	&"fissure": "Splits the floor in a line in front of it. Step to the side.",
 	&"reel": "Hooks you from across the room, drags you in and swings. Sidestep the hook, or roll out of the swing.",
+	&"rebound": "Rides a long way in a straight line and comes back off the wall, twice. The marked line shows every turn.",
 	&"ricochet": "Fires one fast shot that bounces off walls. Mind the one behind you.",
 	&"boomerang": "Throws three at once, and they come back.",
 	&"seeker": "Sends out a slow light that follows you. Lead it into a wall.",

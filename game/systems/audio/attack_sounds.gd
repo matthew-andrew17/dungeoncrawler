@@ -43,7 +43,7 @@ const STRIKES := {
 	&"ember": &"mob_ember", &"spirit": &"mob_spirit",
 }
 ## Melee styles that are heard for how they move rather than for what lands (the hit itself has its own sound).
-const MOVES := {&"charge": &"mob_run", &"skid": &"mob_slide", &"spin": &"mob_whirl", &"vortex": &"mob_whirl", &"whistle": &"mob_whistle"}
+const MOVES := {&"charge": &"mob_run", &"skid": &"mob_slide", &"rebound": &"mob_run", &"spin": &"mob_whirl", &"vortex": &"mob_whirl", &"whistle": &"mob_whistle"}
 ## Styles whose first blow meets the floor.
 const SLAMS: Array[StringName] = [&"slam", &"quake", &"shatter", &"fissure"]
 ## EnemyDefinition.shot -> the throw.
