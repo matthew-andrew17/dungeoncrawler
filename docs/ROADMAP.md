@@ -1354,6 +1354,9 @@ Done. See the detailed plan above. Original scope:
   Showroom arrows that lead to the exit, and every campaign map dressed (Vask's back room and lab rebuilt). Also fixed: wide
   enemies jammed on a crate dead ahead, and moving hazards ran through furniture. Checked by `test_dressing`; look with
   `--overview`. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Gear and skill screens** (playtest, Matt): Inventory and Character are one page with Gear, Skills and Stats tabs.
+  Gear has item pictures, a card per item and your main numbers with the change before you wear it. Skills shows the real
+  buttons; pick a skill up and press the button, choose a slot, or drag. Open: skill pictures are still one per kind of skill.
 - ✅ 2026-12-23 **Level design, second pass** (Matt): small `scenes` on the wide bare ground of open sets (empty 8x8 squares went from
   28% to 9% of a Cubicle Farm floor), an `arena` line in every set that furnishes its boss arena, the Pumping Station rebuilt round its
   river and wheels, Floor 31's own tiles, blue ponds, and a `blocker` for light puzzles (two chapters and Floor 31), plus a third

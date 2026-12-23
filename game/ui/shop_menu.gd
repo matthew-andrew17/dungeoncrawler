@@ -333,8 +333,8 @@ func _show_gear_detail() -> void:
 
 func _build_sell() -> void:
 	var panel := InventoryPanel.new().setup(player, 1.0, true)
-	panel.side_width = WIDTH - InventoryPanel.SLOT_WIDTH - InventoryPanel.CELL.x * 3 - 6.0 - 16.0 - 4.0
-	panel.side_height = _body_h()
+	panel.side_size = Vector2(WIDTH, _body_h())
+	panel.owner_input = player.input if player else null
 	panel.changed.connect(_refresh_gold)
 	panel.status.connect(func(text: String) -> void: _status.text = text)
 	_body.add_child(panel)
@@ -519,6 +519,10 @@ func close() -> void:
 
 
 func _focus_first() -> void:
+	# The Sell tab starts on the bag, not on what you wear.
+	if _tab == "sell" and _body.get_child_count() > 0 and _body.get_child(0) is LoadoutPanel:
+		(_body.get_child(0) as LoadoutPanel).focus_first()
+		return
 	for b in _body.find_children("*", "Button", true, false):
 		var button := b as Button
 		if button.focus_mode != Control.FOCUS_NONE and not button.disabled:

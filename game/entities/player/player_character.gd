@@ -1015,6 +1015,23 @@ func basic_attack_report() -> Dictionary:
 		"type": String(def.damage_type_in(p)), "mana": def.mana_cost, "combo": def.delivery == &"melee_combo"}
 
 
+## The Gear tab's main numbers {dps, armor, health, mana}, as you are or as you'd be wearing `item`.
+func gear_numbers(item: Item = null) -> Dictionary:
+	var worn: Item = build.equipped(item.slot) if item else null
+	if item:
+		build.equipment[item.slot] = item
+		build.apply_to(stats, experience.level)
+	var out := {"dps": float(basic_attack_report().dps), "armor": stats.get_value(StatBlock.ARMOR),
+		"health": stats.get_value(StatBlock.MAX_HEALTH), "mana": stats.get_value(StatBlock.MAX_MANA)}
+	if item:
+		if worn:
+			build.equipment[item.slot] = worn
+		else:
+			build.equipment.erase(item.slot)
+		build.apply_to(stats, experience.level)
+	return out
+
+
 ## basic_attack_report as if `item` were the worn weapon (null = bare fists): the bag, shop and
 ## Sell tab show it, so comparing weapons doesn't mean wearing each one and opening the Character page.
 func weapon_report(item: Item) -> Dictionary:
