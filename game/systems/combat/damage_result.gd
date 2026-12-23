@@ -11,6 +11,8 @@ var unaware: bool = false
 var damage_type: StringName = &"physical"
 ## Damage.TYPE_CHART multiplier that applied (1.5 super effective, 0.5 resisted).
 var effectiveness: float = 1.0
+## Dealt by a contestant's ally (a pet, a summon), not by their own hand.
+var by_ally: bool = false
 var knockback: Vector2 = Vector2.ZERO
 var killed: bool = false
 var position: Vector2 = Vector2.ZERO

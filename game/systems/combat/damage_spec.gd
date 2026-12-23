@@ -17,6 +17,8 @@ var status: Dictionary = {}
 var riders: Dictionary = {}
 ## Attacker credited for the hit (may be freed later; check with is_instance_valid).
 var source: Node = null
+## An ally's hit: credited to its owner, but sponsors can tell (ShowTracker ally_kill).
+var by_ally: bool = false
 
 
 func _init(p_amount: float = 0.0, p_knockback: float = 0.0) -> void:
@@ -35,6 +37,7 @@ func copy() -> DamageSpec:
 	c.ambush_multiplier = ambush_multiplier
 	c.status = status.duplicate()
 	c.riders = riders.duplicate()
+	c.by_ally = by_ally
 	# The attacker may have died (and been freed) while its shot was in the air.
 	c.source = source if is_instance_valid(source) else null
 	return c

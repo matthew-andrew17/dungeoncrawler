@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"lady_decibel"
+display_name = "Lady Decibel"
+title = "Rock Star, Posthumous Farewell Tour"
+suits = "killing crowds at once"
+description = "Died on stage in the second verse and finished the song. Wants them dropping in rows: two at once is a rhythm, five is a chorus. Has no patience for quiet kills, or for anyone who stops for a drink in the middle."
+color = Color(1, 0.35, 0.6, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 5,
+&"ghoul_kill": 1,
+&"kill_blast": 1,
+&"multi_kill": 2
+}
+dislikes = {
+&"ambush": 1,
+&"potion": 3
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("attack_speed +0.05", "mana_on_kill +1", "damage +9%")
+tier_power_text = PackedStringArray("Double Time: +5% attack speed.", "Crowd Energy: +1 mana per kill.", "Turned Up: +9% damage.")
+like_lines = PackedStringArray("Lady Decibel: \"THREE of them! In TIME!\"", "Lady Decibel: \"The front row's down! Do the BACK row!\"", "Lady Decibel: \"I felt that one in my ribs! They're on the outside!\"", "Lady Decibel: \"One of them landed on the snare! KEEP him!\"")
+dislike_lines = PackedStringArray("Lady Decibel: \"What was that, a LULLABY?\"", "Lady Decibel: \"No water breaks! I haven't had one since I DIED!\"", "Lady Decibel: \"I couldn't hear him scream. Do another. Closer.\"")
+signed_line = "Lady Decibel: \"SIGNED! What? I can't hear you! It's been forty years!\""
+finisher_kind = &"encore"
+finisher_name = "The Encore"
+finisher_tier = 0
+finisher_billing = "LADY DECIBEL IS BACK FOR"
+finisher_damage_type = &"blast"
+finisher_stun = 1.0
+finisher_text = "Full hype plays The Encore: two speaker stacks drop either side of you, and every beat rolls out through the whole room. Then the bass comes in. Blast damage, which nothing resists, and it hits everything in reach on every beat, however many there are. Enemies in reach are slowed for a second. Each sponsorship tier adds beats."
+finisher_line = "Lady Decibel: \"Full hype and we play the LOUD one!\""

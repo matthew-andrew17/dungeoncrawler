@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"thud_and_daughters"
+display_name = "Thud & Daughters"
+title = "House Clearance, Any House, Any Time"
+suits = "smashing the furniture"
+description = "Four generations of taking the piano out through the wall. Pays by the splinter: crates, barrels, desks, and any wall with a crack in it. Hates clutter, and hates to see you buying more of it."
+color = Color(0.95, 0.68, 0.38, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 4,
+&"kill_blunt": 1,
+&"leader_kill": 2,
+&"secret": 5,
+&"smash": 1
+}
+dislikes = {
+&"item_bought": 2,
+&"sneak_kill": 1
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("gold_find +0.1", "might +3", "armor +5")
+tier_power_text = PackedStringArray("Down the Back of the Sofa: +10% gold find.", "Lift With the Knees: +3 Might.", "Steel Toecaps: +5 armor.")
+like_lines = PackedStringArray("Thud: \"That's come apart lovely, that has.\"", "Thud: \"Was it an antique? It's a set now.\"", "Thud: \"Mind the wall! No, the other, never mind, it's gone.\"", "Thud: \"Our Maureen's crying. That's joinery, that is.\"")
+dislike_lines = PackedStringArray("Thud: \"More stuff? We've only just got rid of the last stuff.\"", "Thud: \"You want to put your back into it, not creep round it.\"", "Thud: \"Where's that going to go, eh? Have you measured?\"")
+signed_line = "Thud: \"Right. Where do you want it? Doesn't matter, it's all coming out.\""
+finisher_kind = &"wrecker"
+finisher_name = "Full Clearance"
+finisher_tier = 0
+finisher_billing = "THUD & DAUGHTERS WILL NOW BEGIN"
+finisher_damage_type = &"blunt"
+finisher_stun = 1.0
+finisher_text = "Full hype plays Full Clearance: a wrecking ball comes through on its chain, one way and then back the other, and what's left of the ceiling follows it down. Then somebody drops the ball. Blunt damage, hardest along the swing. Enemies in reach are slowed for a second. Each sponsorship tier adds masonry; tier 2 has the ball bounce."
+finisher_line = "Thud: \"Full hype, we bring the ball. Stand in the middle. The MIDDLE.\""

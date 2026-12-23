@@ -14,7 +14,7 @@ enemies, lamps, fewer and tougher monsters, and stealth that pays: alarms, ambus
 unseen kills and a Critics' Choice box for quiet floors). Each set has its own floor plan (sewer tunnels, an
 open-plan office, eroded caves, a manor of packed rooms), and each show runs a floor quest (Velocorp: Express
 Delivery; Gravemark: Critics' Choice), tracked on the pause menu's **The Show** page. Stylish play fills a **Hype** meter that unlocks a **finisher**; achievements, bosses, finishers and
-sponsors award **loot boxes** opened in the Green Room; sign a **patron** (eight sponsors, each paying for a different play style) for favour
+sponsors award **loot boxes** opened in the Green Room; sign a **patron** (fourteen sponsors, each paying for a different play style) for favour
 powers. Show-runners heckle you in an ON AIR banner (barks are data, with a Commentary setting). Packs have leaders
 with auras and break and flee, the Inhuman Resources Rep raises corpses as ghouls, and the Hunter can summon a Trash Panda.
 Since M3: pick a **species** on the title screen (Human, Hill Dwarf, Goblin) and a **class** at the

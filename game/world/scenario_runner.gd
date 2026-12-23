@@ -729,6 +729,7 @@ func _show() -> void:
 		_expect(not contents.is_empty(), "box tier %d opens" % tier)
 		if contents.is_empty():
 			break
+	_sponsor_moments(pc, director)
 	await _story_npc()
 	await _stealth(pc, director)
 	await _ghouls(pc)
@@ -740,6 +741,43 @@ func _show() -> void:
 	await _coop_revive(pc)
 	await _coop_shop(pc, director)
 	await _death_restart(director)
+
+
+## The moments the second batch of sponsors pays for reach their favour from the game's own events.
+func _sponsor_moments(pc: PlayerCharacter, director: RunDirector) -> void:
+	var enemy: EnemyBase = null
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e and e.is_alive() and e.definition.behavior != &"boss" and not e.is_leader:
+			enemy = e
+			break
+	_expect(enemy != null, "somebody is left to fight for the sponsors")
+	if enemy == null:
+		return
+	enemy.global_position = pc.global_position + Vector2(20, 0)
+	var kill := func(ally: bool, effectiveness: float) -> void:
+		var result := DamageResult.new()
+		result.killed = true
+		result.by_ally = ally
+		result.effectiveness = effectiveness
+		EventBus.damage_dealt.emit(enemy, result, pc)
+	var moments := {
+		&"madame_pawlova": [&"ally_kill", func() -> void: kill.call(true, 1.0)],
+		&"doctor_ampersand": [&"weak_kill", func() -> void: kill.call(false, 1.5)],
+		&"lady_decibel": [&"multi_kill", func() -> void:
+			kill.call(false, 1.0)
+			kill.call(false, 1.0)],
+		&"contessa_volante": [&"close_dodge", func() -> void:
+			enemy.target = pc
+			EventBus.player_dodged.emit(pc)],
+		&"thud_and_daughters": [&"smash", func() -> void: EventBus.prop_broken.emit(&"crate", pc.global_position)],
+		&"miss_margin": [&"story", func() -> void: EventBus.quest_step.emit(director.run.depth, "scenario", "")],
+	}
+	for id: StringName in moments:
+		_expect(director.sign_patron(pc, id) == "", "signing %s" % id)
+		var tag: StringName = moments[id][0]
+		(moments[id][1] as Callable).call()
+		_expect(pc.favour >= pc.patron_def().points_for(tag) and pc.favour > 0, "%s pays for %s (favour %d)" % [id, tag, pc.favour])
 
 
 ## Steam Deck playtest: the death screen restarts the run on the same show (pad Y, R or its button).

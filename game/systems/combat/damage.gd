@@ -62,6 +62,7 @@ static func resolve(spec: DamageSpec, armor: float, crit_roll: float, ambush: bo
 		resistance: float = 0.0) -> DamageResult:
 	var result := DamageResult.new()
 	result.damage_type = spec.damage_type
+	result.by_ally = spec.by_ally
 	result.effectiveness = effectiveness(spec.damage_type, creature_type)
 	if spec.amount <= 0.0:
 		return result
