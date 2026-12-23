@@ -1358,6 +1358,10 @@ Done. See the detailed plan above. Original scope:
   28% to 9% of a Cubicle Farm floor), an `arena` line in every set that furnishes its boss arena, the Pumping Station rebuilt round its
   river and wheels, Floor 31's own tiles, blue ponds, and a `blocker` for light puzzles (two chapters and Floor 31), plus a third
   barrel in the Cold Store. Checked by `test_dressing`, `test_quest`, `test_campaign_map` and bots. Not playtested by Matt yet.
+- ✅ 2026-12-23 **Sewer river and traps** (Matt's playtest): banks are two cells wide and kept clear, a room's own sludge no
+  longer breaks into the river (it left notches that looked like a way over), bridges don't sit on a bend, and walls beside a
+  one-cell path stay square on every set (`PassageCheck`, `test_passages`). Channels got a kerb and brick sides, rivers an
+  outfall, and the rolling barrel became a sludge skip on rails (`art/hazard_art.py`). Not playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

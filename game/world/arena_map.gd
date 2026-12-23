@@ -310,10 +310,27 @@ func _is_pinned(cell: Vector2i) -> bool:
 		return false
 	if layout.is_door(cell) or layout.is_secret(cell) or building_walls.has(cell):
 		return true
-	if _square:
+	if _square or _squeezes_a_way_through(cell):
 		return layout.is_wall(cell)
 	return layout.is_wall(cell) and _tileset.has_source(ArenaTiles.INNER_WALL) and not layout.is_front_edge(cell) \
 		and ArenaTiles.is_inner_wall(cell, _is_open)
+
+
+## A wall beside a way through that is one cell wide (a pit or another wall right across it). Rounding its
+## corners would bulge into that cell, and what looks like a path would be too thin to walk (PassageCheck).
+func _squeezes_a_way_through(cell: Vector2i) -> bool:
+	if not layout.is_wall(cell):
+		return false
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var d := Vector2i(dx, dy)
+			if d != Vector2i.ZERO and layout.is_walkable(cell + d) and _is_shut(cell + d * 2):
+				return true
+	return false
+
+
+func _is_shut(cell: Vector2i) -> bool:
+	return layout.is_wall(cell) or layout.is_pit(cell)
 
 
 ## A full-height wall clutter can pile against (not a cracked wall or a front-edge low wall).
