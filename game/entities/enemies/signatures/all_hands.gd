@@ -22,5 +22,6 @@ func _begin() -> void:
 
 func _step(_delta: float) -> void:
 	if _ring < tier and t >= 0.1 + GAP * _ring:
+		sound(&"sig_memos", boss.global_position)
 		boss.volley(COUNTS[_ring], _near + FARTHER * _ring)
 		_ring += 1

@@ -33,6 +33,8 @@ const HIT_GAP := 0.7
 const DAMAGE := 0.75
 ## The arena assumed when a boss fights without gates (campaign woods, tests): cells a side.
 const OPEN_ARENA := 13
+## Cues that run as long as the stage they belong to.
+const LONG_SOUNDS: Array[StringName] = [&"sig_freight", &"sig_pen", &"sig_clockwork"]
 const WARN := Color(1.0, 0.16, 0.1)
 const SAFE := Color(0.35, 0.95, 0.55)
 ## Bots: the steps they try to get out.
@@ -63,6 +65,7 @@ var _rehit := {}
 var _pieces: Array[Node2D] = []
 var _escape_at := -1.0
 var _escape := {}
+var _sounding := {}
 
 
 static func create(p_boss: Boss, p_tier: int) -> BossSignature:
@@ -159,6 +162,8 @@ func cancel() -> void:
 
 
 func _exit_tree() -> void:
+	for cue: StringName in _sounding:
+		AudioDirector.stop_sfx(cue)
 	for p in _pieces:
 		if is_instance_valid(p):
 			p.queue_free()
@@ -178,10 +183,17 @@ func keep(node: Node2D) -> void:
 	_pieces.append(node)
 
 
-## A thump: a cue where it lands and a shake.
-func thump(at: Vector2, shake: float = 2.5) -> void:
-	AudioDirector.sfx(&"hit_heavy", at)
+## Something landing: the routine's own cue where it lands, and a shake.
+func thump(at: Vector2, cue: StringName, shake: float = 2.5) -> void:
+	sound(cue, at)
 	GameFeel.shake(shake)
+
+
+## One of the routine's own cues (sig_* in SoundBank). A long one is cut when the routine ends.
+func sound(cue: StringName, at: Vector2, pitch: float = 1.0) -> void:
+	AudioDirector.sfx(cue, at, pitch)
+	if cue in LONG_SOUNDS:
+		_sounding[cue] = true
 
 
 ## The bots' way out: {} when standing still is fine for now, else {"move": direction, "urgent": bool}.

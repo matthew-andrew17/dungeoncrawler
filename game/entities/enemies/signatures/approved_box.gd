@@ -80,11 +80,11 @@ func _step(_delta: float) -> void:
 		s.lift = maxf(0.0, s.lift - 9.0) if s.shadow > 0.0 else s.lift + 6.0
 		if s.lift <= 0.0 and s.shadow > 0.0:
 			s.shadow = 0.0
-			AudioDirector.sfx(&"hit_heavy", s.global_position)
+			sound(&"sig_stamp", s.global_position)
 		s.visible = s.lift < 90.0
 	if _landed < _rounds and t >= _hits[_landed]:
 		_landed += 1
-		thump(boss.global_position, 4.0)
+		thump(boss.global_position, &"sig_denied", 4.0)
 	if _boxes.size() < _rounds and t >= _hits[_boxes.size() - 1] + BITE:
 		_deal()
 

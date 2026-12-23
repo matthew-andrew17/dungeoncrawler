@@ -101,6 +101,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
 @export var river_water: bool = false
+## The map's own music (SoundBank.music_path); empty = its set's track.
+@export var music: StringName = &""
 
 
 ## The set as this map uses it: its own boss and light where it names them.
@@ -263,6 +265,8 @@ func validate() -> PackedStringArray:
 		errors.append("campaign map has no id")
 	if biome == &"":
 		errors.append("%s: no biome" % id)
+	if music != &"" and not SoundBank.has_music(music):
+		errors.append("%s: no music called %s (audio/music.py)" % [id, music])
 	if level_min < 1 or level_max < level_min:
 		errors.append("%s: bad level band %d-%d" % [id, level_min, level_max])
 	var src := source_rows()

@@ -7,6 +7,7 @@ script = ExtResource("1_cmap")
 id = &"camp"
 display_name = "The Gatehouse Camp"
 biome = &"grounds"
+music = &"camp"
 rows_file = "res://data/campaign/maps/camp.txt"
 dressing = {"E": &"g_bench", "F": &"t_fire", "H": &"g_statue", "I": &"k_barrel", "L": &"y_logs", "R": &"g_planter", "T": &"t_tent", "W": &"t_bed", "Y": &"t_sign", "Z": &"g_grave"}
 depth = 2

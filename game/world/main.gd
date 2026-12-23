@@ -233,11 +233,12 @@ func _ready() -> void:
 				map.building_walls[c] = true
 		map.build(world, Array(plan.rows), biome)
 	LootDropper.biome = biome.id if biome else &""
-	# Every set has its own music; The Lot has the hub track.
+	# Every set has its own music, and so may a campaign map; The Lot has the hub track.
 	if _is_lot():
 		AudioDirector.play_music(SoundBank.LOT)
 	elif biome:
-		AudioDirector.play_floor(biome.music, org.boss_music if org else &"")
+		var own := _cmap.music if _cmap else &""
+		AudioDirector.play_floor(own if own != &"" else biome.music, org.boss_music if org else &"")
 	else:
 		AudioDirector.play_floor(&"sewers", org.boss_music if org else &"")
 	effects_root = Node2D.new()

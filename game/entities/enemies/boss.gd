@@ -162,6 +162,11 @@ func _chase(delta: float) -> Vector2:
 	return _steer_to(target.global_position, delta)
 
 
+## The move it is on (MOVE_IDS).
+func move_id() -> StringName:
+	return MOVE_IDS[_move]
+
+
 func knows(move: Move) -> bool:
 	if move == Move.SIGNATURE:
 		return definition != null and definition.signature != &""

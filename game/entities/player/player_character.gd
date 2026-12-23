@@ -918,7 +918,7 @@ func _try_basic_attack() -> bool:
 				SkillCaster.apply_ammo(self, def, shot, spec)
 				_imbue(shot, spec)
 				SkillCaster.fire_projectiles(self, def, shot, spec, facing)
-				EventBus.basic_attack_used.emit(self, &"bow")
+				EventBus.basic_attack_used.emit(self, &"bow", def.id, false)
 				_loosed = LOOSE_TIME
 				_loosed_power = 0.3
 				if def.noise > 0.0:
@@ -927,7 +927,7 @@ func _try_basic_attack() -> bool:
 				SkillCaster.cast(self, def, build.rank(def.id), Vector2.ZERO)
 				show_cast(def, p)
 				_cast_kick = CAST_KICK_TIME
-				EventBus.basic_attack_used.emit(self, &"spell")
+				EventBus.basic_attack_used.emit(self, &"spell", def.id, false)
 			mana.spend(def.mana_cost)
 			_shot_timer = float(p.interval) / _attack_speed_stat()
 			return false
@@ -1073,7 +1073,7 @@ func _loose_arrow() -> void:
 	SkillCaster.apply_ammo(self, def, shot, spec)
 	_imbue(shot, spec)
 	SkillCaster.fire_projectiles(self, def, shot, spec, facing)
-	EventBus.basic_attack_used.emit(self, &"bow")
+	EventBus.basic_attack_used.emit(self, &"bow", def.id, false)
 	_shot_timer = float(p.interval) / _attack_speed_stat()
 	if def.noise > 0.0:
 		EventBus.noise_emitted.emit(global_position, def.noise, self)
@@ -1171,7 +1171,7 @@ func _activate_melee(step: Dictionary) -> void:
 	_show_swing(step)
 	if p.has("echo"):
 		_echo(p.echo, spec, global_position + _swing_dir * float(step.reach))
-	EventBus.basic_attack_used.emit(self, &"swing")
+	EventBus.basic_attack_used.emit(self, &"swing", _attack_def.id, _attack_chains and _combo.size() > 1 and _combo_index == _combo.size() - 1)
 
 
 ## What the blow leaves in the air, out to where it hurts.

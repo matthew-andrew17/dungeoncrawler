@@ -23,6 +23,7 @@ func _begin() -> void:
 	_center = boss.global_position
 	_turn = rng.randf() * TAU
 	duration = _hit_time(_slides - 1) + 0.35
+	sound(&"sig_slide", _center)
 
 
 func _hit_time(slide: int) -> float:
@@ -40,7 +41,9 @@ func hits_at(p: Vector2, time: float) -> bool:
 func _step(_delta: float) -> void:
 	if _landed < _slides and t >= _hit_time(_landed):
 		_landed += 1
-		thump(_center)
+		thump(_center, &"sig_slide_hit")
+		if _landed < _slides:
+			sound(&"sig_slide", _center)
 
 
 func _paint(ci: Node2D) -> void:

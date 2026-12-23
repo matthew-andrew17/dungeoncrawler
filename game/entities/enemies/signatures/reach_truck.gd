@@ -18,6 +18,8 @@ var _leaves: Array[float] = []
 var _arrives: Array[float] = []
 var _legs := 2
 var _dropped := 0
+## The leg he was last heard setting off on.
+var _heard := 0
 var _packs: Array[BossPiece] = []
 
 
@@ -90,12 +92,15 @@ func boss_velocity(delta: float) -> Vector2:
 func _step(_delta: float) -> void:
 	# He's under way on a leg: the one after next goes up on the floor.
 	var leg := _leg_at(t)
+	if leg > _heard:
+		_heard = leg
+		sound(&"sig_truck", boss.global_position)
 	if leg > 0 and _points.size() <= _legs and leg >= _points.size() - 2:
 		_add_leg()
 	for i in range(1, _points.size()):
 		if i > _dropped and t >= _arrives[i]:
 			_dropped = i
-			thump(_points[i], 3.0)
+			thump(_points[i], &"sig_flat_pack", 3.0)
 			_packs.append(piece(&"flat_pack", _points[i] + Vector2(0, -6)))
 
 
