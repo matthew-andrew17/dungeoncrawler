@@ -544,11 +544,15 @@ def intern_frames(view: str):
         run.append(intern(view, {"bob": bob, "legs": (k, min(fl, 1), -k, min(bl, 1)),
                                  "hand": (19 - k, 23), "back_hand": (12 + k, 23)}))
     anims["run"] = run
-    anims["windup"] = [intern(view, {"bob": 1, "angry": True, "head_dx": s, "legs": (1, 0, -1, 0),
-                                     "hand": (21, 14), "back_hand": (11, 15)}) for s in (0, -1)]
-    anims["attack"] = [intern(view, {"lean": 2, "angry": True, "legs": (2, 0, -2, 1),
-                                     "hand": (24, 20 + i), "back_hand": (22, 21 + i), "mug": i == 0})
+    # The mug is loaded behind the shoulder, thrown empty, and then there is nothing left in it.
+    anims["windup"] = [intern(view, {"bob": b, "angry": True, "head_dx": -i, "lean": -i, "legs": (1, 0, -1 - i, 0),
+                                     "hand": hand, "back_hand": (11 + i, 16)})
+                       for i, (b, hand) in enumerate([(0, (21, 17)), (1, (20, 13)), (1, (18, 11))])]
+    anims["attack"] = [intern(view, {"lean": 2 + i, "bob": i, "angry": True, "legs": (2 + i, 0, -2, 1),
+                                     "hand": (24, 17 + 3 * i), "back_hand": (22 - 6 * i, 21), "mug": i == 0})
                        for i in (0, 1)]
+    anims["recover"] = [intern(view, {"lean": 1, "bob": 1 + i, "legs": (2, 0, -1, 0), "hand": (21, 23), "back_hand": (13, 23),
+                                      "mug": False}) for i in (0, 1)]
     anims["hurt"] = [intern(view, {"head_dx": -1, "lean": -1, "hand": (21, 18), "back_hand": (9, 18)})]
     anims["death"] = death_frames(lambda pose: intern(view, dict(pose, mug=False))[0], 2)
     return anims
@@ -557,7 +561,7 @@ def intern_frames(view: str):
 # --- Sheets --------------------------------------------------------------------------------------
 
 ANIM_FPS = {"idle": 5.0, "run": 12.0, "attack": 12.0, "cast": 6.0, "hurt": 1.0, "roll": 14.0,
-            "death": 10.0, "windup": 10.0}
+            "death": 10.0, "windup": 10.0, "recover": 3.0}
 ANIM_LOOP = {"idle": True, "run": True, "roll": True, "windup": True, "cast": True}
 
 

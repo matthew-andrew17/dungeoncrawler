@@ -1315,6 +1315,13 @@ Done. See the detailed plan above. Original scope:
     particles are typed objects, `PixelBrush.disc` draws from one baked sheet, mob blows and floor fire redraw at 30 Hz, and a line
     of fire keeps fewer flames. Re-measured sets are back to the speed before the attack work. `--crowd=N` now spawns every mob of
     the set. Measured without a graphics card: check on a real one with `--crowd=40 --perf=20 --god`.
+  - ✅ 2026-12-23 **Attacks and animations, second pass** (Matt: "do another run at all level designs, attack styles and
+    animations"): all 76 mobs shared 8 body motions; each attack style now has its own painted coil, blow and opening (27
+    motions, `MOTIONS` in `art/enemy_art.py`), pack leaders move differently for their other attack, and bodies leap, heave,
+    rattle and recoil. The red strobe on wind-ups is a glow that heats up to white just before the blow. Nine new attacks for
+    mobs that repeated another set's: `burrow`, `drop`, `hops`, `swoop`, `scuttle`, `reap`, `stakes`, `roots`, `sinkhole`.
+    Casters and bards put their body behind their main shot, and a hit flashes white for two frames so its mark shows. Bots
+    take about the same damage as before; frame cost unchanged. `--scenario=film` films any attack frame by frame.
   - *Secondary quick attacks* (pack leaders have an `alt_style` since 2026-12-22; a point-blank shove is still open): an optional `quick_attack` on `EnemyDefinition` (a light, near-instant move
     used at point-blank range, like the bosses' swipe): Shift Supervisor shove (knockback, no damage),
     Period Footman jab, Method Actor slap; the Fatberg's burst as a 3-shot volley.

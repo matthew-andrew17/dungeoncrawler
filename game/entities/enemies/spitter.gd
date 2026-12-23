@@ -17,6 +17,7 @@ extends EnemyBase
 ##  - toll: two rings of sound rolling outward (Chapel Bell; ShockRing).
 ##  - weave: two shots that cross and re-cross (Display Moth).
 ##  - stitch: a row of shots swept from one side to the other (Loose Nail Gun).
+##  - sinkhole: opens a hole under you that drags you in and then caves in (Sinkhole Ooze; Sinkhole).
 
 const PREFERRED_MIN := 80.0
 const PREFERRED_MAX := 140.0
@@ -67,7 +68,7 @@ func style() -> StringName:
 func _begin_telegraph() -> void:
 	if target:
 		_shot_dir = (target.global_position - global_position).normalized()
-		_wall_at = target.global_position - _shot_dir * 12.0
+		_wall_at = target.global_position - _shot_dir * (0.0 if style() == &"sinkhole" else 12.0)
 
 
 func _attack_duration() -> float:
@@ -197,6 +198,8 @@ func _begin_attack() -> void:
 				var spec := _make_spec()
 				spec.amount *= 0.8
 				_shoot(_shot_dir, spec, {"speed": 125.0, "weave": 26.0 * side, "style": "orb", "radius": 3.0})
+		&"sinkhole":
+			SkillZone.ground_layer(world).add_child(Sinkhole.new().setup(_wall_at, _make_spec(), definition.color))
 		&"cluster":
 			var glob := _lob_to(target.global_position, _make_spec(), GLOB_RADIUS * 0.9)
 			glob.cluster = 3
@@ -248,12 +251,33 @@ func danger_zone() -> Dictionary:
 	match style():
 		&"firewall":
 			return {"position": _wall_at, "radius": FIREWALL_STEP * 2.0}
+		&"sinkhole":
+			return {"position": _wall_at, "radius": Sinkhole.RADIUS}
 		&"toll":
 			return {"position": global_position, "radius": definition.attack_range}
 		&"fan", &"bolt", &"burst", &"ricochet", &"boomerang", &"seeker", &"weave", &"spiral", &"stitch":
 			var half := shot_range() * 0.5
 			return {"position": global_position + _shot_dir * half, "radius": half, "dir": _shot_dir}
 	return {}
+
+
+## Kicked back by its own shot.
+func _body_offset() -> Vector2:
+	if ai == AI.RECOVER and _state_time < RECOIL_TIME:
+		return -_shot_dir * RECOIL * (1.0 - _state_time / RECOIL_TIME)
+	return super()
+
+
+const RECOIL := 4.0
+const RECOIL_TIME := 0.16
+
+
+## Series fire on; each shot is its own jolt.
+func _show_attack(delta: float) -> void:
+	if SERIES.has(style()):
+		sprite.show_progress(_swing, fmod(_state_time / float(SERIES[style()][1]) * (0.25 if style() in [&"spiral", &"stitch"] else 1.0), 1.0))
+		return
+	super(delta)
 
 
 func _draw() -> void:
@@ -305,6 +329,10 @@ func _draw() -> void:
 					var at := _wall_at + o - global_position
 					FastDraw.disc(self, at, FIREWALL_RADIUS, Color(1.0, 0.3, 0.1, 0.1 + 0.3 * k))
 					FastDraw.ring(self, at, FIREWALL_RADIUS * (0.4 + 0.6 * k), Color(1.0, 0.45, 0.2, 0.8), 1.0)
+			&"sinkhole":
+				var k := telegraph_progress()
+				FastDraw.ring(self, _wall_at - global_position, Sinkhole.RADIUS, Color(1.0, 0.4, 0.25, 0.3 + 0.5 * k), 1.0)
+				FastDraw.ring(self, _wall_at - global_position, Sinkhole.RADIUS * (1.0 - 0.7 * k), Color(1.0, 0.6, 0.3, 0.7), 1.0)
 			&"seeker":
 				var k := telegraph_progress()
 				for i in 5:
