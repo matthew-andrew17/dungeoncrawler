@@ -55,21 +55,12 @@ static func _lines(def: ClassDefinition, good: bool) -> PackedStringArray:
 	return out
 
 
-## Picker cards for a build: one per subclass, then "Stay <base>". Card i < subclasses.size() promotes.
+## Picker cards for a build (Casting cards): one per subclass, then "Stay <base>". Card i < subclasses.size() promotes.
 static func cards(build: CharacterBuild) -> Array:
 	var out: Array = []
-	var subs := subclasses_of(build.klass)
-	for def in subs:
-		var skill_names := PackedStringArray()
-		for id in def.skill_pool:
-			var s := GameContent.skill(id)
-			skill_names.append(s.display_name if s else String(id))
-		out.append({"title": def.display_name, "color": def.accent, "icon": String(def.promotes_from),
-			"text": "%s\nBonus: %s\nNew: %s" % [def.fantasy_text, ", ".join(bonus_lines(def)), ", ".join(skill_names)],
-			"warn": "Fine print: %s. %s" % [", ".join(downside_lines(def)), def.downside_text]})
-	var base := build.class_def()
-	out.append({"title": "Stay %s" % base.display_name, "color": base.accent.darkened(0.3), "icon": String(base.id),
-		"text": "Decline the paperwork.\nNo bonus, no downside, no second chances."})
+	for def in subclasses_of(build.klass):
+		out.append(Casting.subclass_card(def))
+	out.append(Casting.stay_card(build.class_def()))
 	return out
 
 

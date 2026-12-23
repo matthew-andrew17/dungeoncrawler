@@ -103,6 +103,9 @@ const EXIT_THEMES: Array[String] = ["office", "sewer", "manor", "crypt"]
 ## with a walkway on each bank and bridges where the old routes crossed it (FloorGenerator._run_rivers).
 ## Not for the `wilds` or `open_plan` layouts.
 @export_range(0, 2) var rivers: int = 0
+## Pits are channels cut into the paving (the Sewers): a kerb along every edge and a brick side down to the
+## sludge, drawn by ChannelRim, and an Outfall where a river comes out of a wall.
+@export var sunken_channels: bool = false
 
 @export_group("Encounters")
 ## Enemy kind -> EnemyDefinition (its budget_cost is what packs spend).

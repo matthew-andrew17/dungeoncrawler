@@ -8,7 +8,7 @@ extends Node
 ##
 ## Scenarios:
 ##   menus   Concierge (every tab and button, incl. opening every box tier), every pause page, level-up cards
-##   show    hype to VIRAL + finisher, both patrons to their top tier, every box opened, ghouls raised
+##   show    hype to VIRAL + finisher, every patron to their top tier, every box opened, ghouls raised
 ##           by an HR rep up to its cap, then one fired and replaced (the prune drops a dead ghoul)
 ##   title   title screen: race / org pickers, every Options tab and button, then New Season ->
 ##           the Casting Call class pick -> in play
@@ -151,53 +151,52 @@ func _menus() -> void:
 			var boxes := _buttons(inv[0]).filter(func(b: Button) -> bool: return b.has_meta(&"sel") and b.get_meta(&"sel").kind == "equip")
 			_expect(dolls.size() == 1 and boxes.size() == Item.SLOTS.size(), "the paper doll has a box per slot")
 			for box: Button in boxes:
-				_expect(box.get_parent() == dolls[0] and box.find_children("*", "ItemIcon", false, false).size() == 1, "slot boxes sit on the doll with a picture")
+				_expect(box.get_parent() == dolls[0] and (box as LoadoutTile).picture.is_valid(), "slot boxes sit on the doll with a picture")
 			var cells := _buttons(inv[0]).filter(func(b: Button) -> bool: return b.has_meta(&"sel") and b.get_meta(&"sel").kind == "bag")
 			(cells[0] as Button).grab_focus()
-			(cells[0] as Button).pressed.emit()
-			await _frames(2)
-			var sells := _buttons(inv[0]).filter(func(b: Button) -> bool: return b.text.begins_with("Sell"))
+			await _frames(1)
 			var before := pc.build.bag.size()
-			if not sells.is_empty():
-				(sells[0] as Button).pressed.emit()
+			_pad_press(JOY_BUTTON_X)
+			await _frames(2)
+			_expect(pc.build.bag.size() == before, "the first X only asks whether to sell")
+			_pad_press(JOY_BUTTON_X)
+			await _frames(3)
+			var focus := get_viewport().gui_get_focus_owner()
+			_expect(pc.build.bag.size() == before - 1, "the second X sells")
+			_expect(focus != null and focus.has_meta(&"sel") and focus.get_meta(&"sel").kind == "bag", "after a sale focus moves to the next bag item")
+			# The shop body scrolls to follow focus with no visible bar: if the Sell panel overflows it, the
+			# d-pad makes the doll and bag jump up and down (Steam Deck playtest).
+			var sell_inv: Control = null
+			for c in panel.find_children("*", "VBoxContainer", true, false):
+				if c is InventoryPanel:
+					sell_inv = c
+			var body_scroll: ScrollContainer = null
+			var up: Node = sell_inv.get_parent() if sell_inv else null
+			while up and body_scroll == null:
+				body_scroll = up as ScrollContainer
+				up = up.get_parent()
+			_expect(body_scroll != null and sell_inv.get_combined_minimum_size().y <= body_scroll.size.y,
+				"the Sell panel fits the shop body (%s in %s)" % [sell_inv.get_combined_minimum_size().y if sell_inv else -1.0, body_scroll.size.y if body_scroll else -1.0])
+			for btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP]:
+				_pad_press(btn)
 				await _frames(3)
-				var focus := get_viewport().gui_get_focus_owner()
-				_expect(pc.build.bag.size() == before - 1, "Sell sells")
-				_expect(focus != null and focus.has_meta(&"sel") and focus.get_meta(&"sel").kind == "bag", "after a sale focus moves to the next bag item")
-				# The shop body scrolls to follow focus with no visible bar: if the Sell panel overflows it, the
-				# d-pad makes the doll and bag jump up and down (Steam Deck playtest).
-				var sell_inv: Control = null
-				for c in panel.find_children("*", "VBoxContainer", true, false):
-					if c is InventoryPanel:
-						sell_inv = c
-				var body_scroll: ScrollContainer = null
-				var up: Node = sell_inv.get_parent() if sell_inv else null
-				while up and body_scroll == null:
-					body_scroll = up as ScrollContainer
-					up = up.get_parent()
-				_expect(body_scroll != null and sell_inv.get_combined_minimum_size().y <= body_scroll.size.y,
-					"the Sell panel fits the shop body (%s in %s)" % [sell_inv.get_combined_minimum_size().y if sell_inv else -1.0, body_scroll.size.y if body_scroll else -1.0])
-				for btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP]:
-					_pad_press(btn)
-					await _frames(3)
-					_expect(body_scroll == null or body_scroll.scroll_vertical == 0, "the d-pad doesn't scroll the Sell panel (pressed %d)" % btn)
-				# Moving the mouse off an item onto its description swaps in the empty-state text; that
-				# mustn't widen the window (playtest 2026-12-10).
-				if sell_inv:
-					var cell_btn: Button = null
-					for c in sell_inv.find_children("*", "Button", true, false):
-						if c.has_meta(&"sel") and c.get_meta(&"sel").kind == "bag":
-							cell_btn = c
-					if cell_btn:
-						cell_btn.mouse_entered.emit()
-						await _frames(2)
-						var wide := sell_inv.get_combined_minimum_size().x
-						cell_btn.mouse_exited.emit()
-						sell_inv.set("_selected", {})
-						sell_inv.call("_show_detail")
-						await _frames(2)
-						_expect(sell_inv.get_combined_minimum_size().x <= wide + 0.5,
-							"the Sell panel keeps its width off an item (%.0f -> %.0f)" % [wide, sell_inv.get_combined_minimum_size().x])
+				_expect(body_scroll == null or body_scroll.scroll_vertical == 0, "the d-pad doesn't scroll the Sell panel (pressed %d)" % btn)
+			# Moving the mouse off an item onto its description swaps in the empty-state text; that
+			# mustn't widen the window (playtest 2026-12-10).
+			if sell_inv:
+				var cell_btn: Button = null
+				for c in sell_inv.find_children("*", "Button", true, false):
+					if c.has_meta(&"sel") and c.get_meta(&"sel").kind == "bag":
+						cell_btn = c
+				if cell_btn:
+					cell_btn.mouse_entered.emit()
+					await _frames(2)
+					var wide := sell_inv.get_combined_minimum_size().x
+					cell_btn.mouse_exited.emit()
+					sell_inv.call("_refresh")
+					await _frames(2)
+					_expect(sell_inv.get_combined_minimum_size().x <= wide + 0.5,
+						"the Sell panel keeps its width off an item (%.0f -> %.0f)" % [wide, sell_inv.get_combined_minimum_size().x])
 		else:
 			_expect(false, "the Sell tab has an inventory with at least two bag items (bag %d)" % pc.build.bag.size())
 		# A box press either opens the next box or skips the running reveal: keep pressing the real
@@ -224,7 +223,8 @@ func _menus() -> void:
 	var pause := hud.get("_pause_menu") as PauseMenu if hud else null
 	_expect(pause != null, "the pause menu exists")
 	if pause:
-		for page: String in ["inventory", "character", "show", "guide", "notebook", "controls", "settings"]:
+		await _loadout(pause, pc)
+		for page: String in ["inventory", "skills", "stats", "show", "guide", "notebook", "controls", "settings"]:
 			hud.open_pause_page(page)
 			await _frames(2)
 			if page == "inventory":
@@ -330,6 +330,191 @@ func _orientation() -> void:
 	TipTracker.enabled = false
 	TipTracker.persist = false
 	await _frames(2)
+
+
+## The Character page the way it's played: gear and skills with a pad, then the keyboard, then the mouse.
+func _loadout(pause: PauseMenu, pc: PlayerCharacter) -> void:
+	var b := pc.build
+	for id in GameContent.generic_skills():
+		if b.skills.size() < 6:
+			b.learn(id)
+	_expect(b.free_slot() < 0 and b.unslotted_skills().size() >= 2, "six skills: four on buttons, two in the book")
+	b.bag.clear()
+	for base: StringName in [&"hard_hat", &"mood_ring"]:
+		if GameContent.item_bases().has(base):
+			b.bag.append(LootRoller.make_basic(GameContent.item_bases()[base]))
+	for def: ItemBaseDefinition in GameContent.item_bases().values():
+		if b.bag.size() < 3:
+			b.bag.append(LootRoller.make_basic(def))
+	pc.refresh_build()
+
+	# Gear on a pad: the character button lands on the bag, A wears, A takes off, X twice sells.
+	_pad_press(JOY_BUTTON_BACK)
+	await _frames(4)
+	_expect(pause.visible and pause.get("_page") == "character", "the character button opens the Character page")
+	_expect(_sel() == {"kind": "bag", "key": 0}, "the cursor starts on the bag (got %s)" % _sel())
+	var item: Item = b.bag[0]
+	_pad_press(JOY_BUTTON_A)
+	await _frames(3)
+	_expect(b.equipped(item.slot) == item, "A wears the item under the cursor")
+	pause.open_page("inventory")
+	await _frames(2)
+	var gear := pause.get("_loadout") as LoadoutPanel
+	(gear.call("_tile_for", {"kind": "equip", "key": item.slot}) as Button).grab_focus()
+	_pad_press(JOY_BUTTON_A)
+	await _frames(3)
+	_expect(b.equipped(item.slot) == null and b.bag.has(item), "A on a worn item takes it off")
+	pause.call("_focus_page_start")
+	await _frames(2)
+
+	# Skills on a pad: RB changes tab; A lifts a skill; the button you want it on places it.
+	_pad_press(JOY_BUTTON_RIGHT_SHOULDER)
+	await _frames(4)
+	var panel := pause.get("_loadout") as SkillsPanel
+	_expect(panel != null, "RB goes from Gear to Skills")
+	if panel == null:
+		pause.resume()
+		return
+	var spare: StringName = b.unslotted_skills()[0]
+	_expect(_sel().get("kind") == "book" and not b.slots.has(_sel().get("key")), "the cursor starts on a skill that isn't on a button (got %s)" % _sel())
+	panel.focus_sel({"kind": "book", "key": spare})
+	_pad_press(JOY_BUTTON_A)
+	await _frames(2)
+	_expect(panel.held() == spare and _sel().get("kind") == "slot", "A lifts the skill and the cursor goes to the bar")
+	_pad_press(JOY_BUTTON_B)
+	await _frames(2)
+	_expect(panel.held() == &"" and pause.visible and _sel() == {"kind": "book", "key": spare}, "B lets go and stays on the page")
+	_pad_press(JOY_BUTTON_A)
+	await _frames(2)
+	var bumped: StringName = b.slots[2]
+	_pad_press(JOY_BUTTON_LEFT_SHOULDER)
+	await _frames(3)
+	_expect(b.slots[2] == spare and not b.slots.has(bumped), "carrying a skill, LB puts it on LB; the old one goes to the book")
+	_expect(pause.get("_character_tab") == "skills" and _sel() == {"kind": "slot", "key": 2}, "and the tab stays put, cursor on the slot")
+	_pad_press(JOY_BUTTON_A)
+	await _frames(2)
+	var fourth: StringName = b.slots[3]
+	_pad_trigger(JOY_AXIS_TRIGGER_RIGHT)
+	await _frames(3)
+	_expect(b.slots[3] == spare and b.slots[2] == fourth, "RT moves it there and the two swap")
+	_pad_press(JOY_BUTTON_X)
+	await _frames(3)
+	_expect(b.slots[3] == &"" and b.knows(spare), "X takes a skill off its button")
+	_pad_press(JOY_BUTTON_A)
+	await _frames(2)
+	_expect(_sel().get("kind") == "book", "A on an empty slot goes to the book")
+	panel.focus_sel({"kind": "book", "key": spare})
+	_pad_press(JOY_BUTTON_A)
+	await _frames(3)
+	_expect(b.slots[3] == spare, "and A there fills the slot")
+	# Placing from the bar with the d-pad.
+	panel.focus_sel({"kind": "book", "key": bumped})
+	_pad_press(JOY_BUTTON_A)
+	await _frames(2)
+	_pad_press(JOY_BUTTON_DPAD_RIGHT)
+	await _frames(2)
+	_expect(_sel() == {"kind": "slot", "key": 1}, "the d-pad walks the bar while carrying (got %s)" % _sel())
+	_pad_press(JOY_BUTTON_A)
+	await _frames(3)
+	_expect(b.slots[1] == bumped, "A places it on the slot under the cursor")
+
+	# Keyboard: Enter lifts, R (skill 2) places.
+	panel.focus_sel({"kind": "slot", "key": 0})
+	var first: StringName = b.slots[0]
+	_key_press(KEY_ENTER)
+	await _frames(2)
+	_key_press(KEY_R)
+	await _frames(3)
+	_expect(b.slots[1] == first and b.slots[0] == bumped, "Enter then R swaps skill 1 onto R")
+
+	# Mouse: click then click, right-click off, drag on.
+	var loose: StringName = b.unslotted_skills()[0]
+	await _click(_tile_at(panel, {"kind": "book", "key": loose}))
+	_expect(panel.held() == loose, "a click lifts a skill")
+	await _click(_tile_at(panel, {"kind": "slot", "key": 0}))
+	_expect(b.slots[0] == loose, "a click on a slot places it")
+	await _click(_tile_at(panel, {"kind": "slot", "key": 0}), MOUSE_BUTTON_RIGHT)
+	_expect(b.slots[0] == &"", "right-click takes a skill off")
+	await _drag(_tile_at(panel, {"kind": "book", "key": loose}), _tile_at(panel, {"kind": "slot", "key": 0}))
+	_expect(b.slots[0] == loose, "dragging a skill onto a slot places it")
+	_expect(panel.held() == &"", "nothing is left in hand after a drag")
+	pause.open_page("inventory")
+	await _frames(3)
+	gear = pause.get("_loadout") as LoadoutPanel
+	item = b.bag[0]
+	await _click(_tile_at(gear, {"kind": "bag", "key": 0}))
+	_expect(b.bag[0] == item, "a click only picks an item")
+	await _drag(_tile_at(gear, {"kind": "bag", "key": 0}), _tile_at(gear, {"kind": "equip", "key": item.slot}))
+	_expect(b.equipped(item.slot) == item, "dragging an item onto the figure wears it")
+	_pad_press(JOY_BUTTON_BACK)
+	await _frames(3)
+	_expect(not pause.visible, "the character button closes the page again")
+
+
+## What the cursor is on, on a Gear or Skills tab.
+func _sel() -> Dictionary:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus.get_meta(&"sel") if focus != null and focus.has_meta(&"sel") else {}
+
+
+func _tile_at(panel: LoadoutPanel, sel: Dictionary) -> Control:
+	return panel.call("_tile_for", sel) as Control
+
+
+func _key_press(code: Key) -> void:
+	for down in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.pressed = down
+		get_viewport().push_input(ev)
+
+
+func _pad_trigger(axis: JoyAxis) -> void:
+	for value: float in [1.0, 0.0]:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = axis
+		ev.axis_value = value
+		get_viewport().push_input(ev)
+
+
+func _mouse_button(at: Vector2, down: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.position = at
+	ev.global_position = at
+	ev.button_index = button
+	ev.button_mask = (1 << (button - 1)) if down else 0
+	ev.pressed = down
+	get_viewport().push_input(ev, true)
+
+
+func _mouse_move(at: Vector2, by: Vector2 = Vector2.ZERO, held: bool = false) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = at
+	ev.global_position = at
+	ev.relative = by
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	get_viewport().push_input(ev, true)
+
+
+func _click(control: Control, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var at := control.get_global_rect().get_center()
+	_mouse_move(at)
+	_mouse_button(at, true, button)
+	_mouse_button(at, false, button)
+	await _frames(3)
+
+
+func _drag(from: Control, to: Control) -> void:
+	var a := from.get_global_rect().get_center()
+	var z := to.get_global_rect().get_center()
+	_mouse_move(a)
+	_mouse_button(a, true)
+	for i in 5:
+		_mouse_move(a.lerp(z, (i + 1) / 5.0), (z - a) / 5.0, true)
+		await _frames(1)
+	_mouse_button(z, false)
+	await _frames(3)
 
 
 ## Presses every enabled button under root once, re-scanning after each press (presses rebuild lists).
@@ -504,8 +689,7 @@ func _show() -> void:
 			_expect(total >= 0.9, "%s tier %d deals about a full finisher (%.2f)" % [kind, tier, total])
 			counts.append(plan.hits().size())
 			plan.free()
-		if kind in [&"flambe", &"viral"]:
-			_expect(counts[Finisher.MAX_TIER] > counts[0], "%s grows with the sponsorship tier %s" % [kind, counts])
+		_expect(counts[Finisher.MAX_TIER] > counts[0], "%s grows with the sponsorship tier %s" % [kind, counts])
 	# Hit-stop runs on the wall clock, and uncapped headless frames can outrun it: wait on the
 	# finisher itself (up to ten seconds of frames) rather than a fixed frame count.
 	for i in 600:
@@ -1399,7 +1583,12 @@ func _title() -> void:
 	_expect(picker != null, "the Casting Call opens by itself on floor 1")
 	_expect(picker != null and picker.cards.size() == GameContent.selectable_classes().size(), "the Casting Call offers every class")
 	if picker:
-		picker._choose(0)
+		# A permanent choice takes two presses: the first only puts the class on the stage.
+		await _press_key(KEY_2)
+		_expect(not pc.build.has_class() and picker._index == 1, "a number key looks at a class without signing")
+		await _press_key(KEY_1)
+		await _press_key(KEY_1)
+		_expect(pc.build.klass == (GameContent.selectable_classes()[0] as ClassDefinition).id, "the same key again signs")
 		await _frames(2)
 	_expect(pc.build.has_class(), "the Casting Call pick sets a class")
 	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the Casting Call closes after the pick")
@@ -1787,6 +1976,19 @@ func _campaign_act_two(c: CampaignState) -> void:
 	_expect(get_tree().get_nodes_in_group("story_npcs").size() == 4, "Duchess is home")
 
 
+func _press_key(code: Key) -> void:
+	var press := InputEventKey.new()
+	press.keycode = code
+	press.physical_keycode = code
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _frames(2)
+	var release := press.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _frames(2)
+
+
 func _close_pickers() -> void:
 	for n in get_tree().get_nodes_in_group("modal_prompt"):
 		if n is CardPicker:
@@ -1921,7 +2123,11 @@ func _lot() -> void:
 	for hire: Array in [["help_accounts", "Hire Test pyromancer"], ["help_merch", "Hire Test hunter"], ["help_craft", "Hire Test fighter"]]:
 		var help := hub.open_booth(hire[0])
 		await _frames(3)
-		_expect(help != null and help.press_row(hire[1]), "the %s sign hires a retiree" % hire[0])
+		_expect(help != null and help.tab == "staff" and help.press_row(hire[1]) and p.retirees_at(LotGuide.VENDORS.keys().filter(
+			func(id: StringName) -> bool: return MetaRules.STAFFED.has(id) and String(id).begins_with(hire[0].trim_prefix("help_")))[0]).is_empty(),
+			"the %s sign opens the Staff page and asks before hiring for life" % hire[0])
+		await _frames(2)
+		_expect(help != null and help.press_row(hire[1]), "the %s sign hires a retiree on the second press" % hire[0])
 		await _frames(2)
 		if help:
 			help.close()
@@ -1955,6 +2161,8 @@ func _lot() -> void:
 		await _frames(2)
 	var bar_help := hub.open_booth("help_tavern")
 	await _frames(3)
+	_expect(bar_help != null and bar_help.press_row("Hire Test barman") and p.facility_tier(&"tavern") == 0, "hiring a barman asks first")
+	await _frames(2)
 	_expect(bar_help != null and bar_help.press_row("Hire Test barman") and p.facility_tier(&"tavern") == 2, "the Tavern's sign hires a barman")
 	if bar_help:
 		bar_help.close()
@@ -2026,7 +2234,20 @@ func _lot() -> void:
 		_expect(menu != null and menu.row_texts().size() > 0, "the %s booth lists rows" % booth)
 		if menu == null:
 			continue
+		if booth in ["accounts", "merch", "craft"]:
+			# Every page of the window lists something, and the shoulder buttons / Q and E turn them.
+			var first := menu.tab
+			for i in menu.tabs.size():
+				_expect(menu.row_texts().size() > 0, "%s: the %s page lists rows" % [booth, menu.tab])
+				_pad_press(JOY_BUTTON_RIGHT_SHOULDER)
+				await _frames(2)
+			_expect(menu.tab == first, "%s: RB turns through every page and back" % booth)
 		match booth:
+			"tour":
+				_expect(menu.press_row("Craft Services") and hub.beacon.target == hub.booths[&"craft_services"],
+					"the Studio Tour's directory points the arrow at the vendor you pick")
+				hub._waypoint = &""
+				hub._refresh_banner()
 			"accounts":
 				_expect(menu.press_row("Species: Goblin") and p.is_available(&"race", &"goblin"), "Accounts Payable sells the goblin unlock")
 				await _frames(2)
@@ -2207,8 +2428,11 @@ func _lot() -> void:
 	_expect(get_tree().get_nodes_in_group("lot_kiosks").size() >= 10, "the buildings are up (tour, stage, accounts, fame, two facilities and their Help Wanted signs, the prop plot, the Network Door)")
 	_expect(get_tree().get_nodes_in_group("lot_props").size() >= 20, "the deck is furnished")
 	_expect(get_tree().get_nodes_in_group("lot_signposts").size() == LotLayout.DISTRICTS.size() + 1, "every district has a signpost (and the back room its STAFF ONLY sign)")
+	for vendor in LotGuide.DIRECTORY:
+		var kiosk := hub.booths.get(vendor) as LotKiosk
+		_expect(kiosk != null and kiosk.sign != null and kiosk.sign.purpose != "", "the %s says what it's for" % vendor)
 	var lot_map := get_tree().get_first_node_in_group("minimap") as Minimap
-	_expect(lot_map != null and lot_map.markers.size() >= 10, "The Lot's minimap marks every building")
+	_expect(lot_map != null and lot_map.markers.size() >= LotGuide.DIRECTORY.size() + 1, "The Lot's minimap marks every building")
 
 
 # --- helpers ---

@@ -333,8 +333,8 @@ func _show_gear_detail() -> void:
 
 func _build_sell() -> void:
 	var panel := InventoryPanel.new().setup(player, 1.0, true)
-	panel.side_width = WIDTH - InventoryPanel.SLOT_WIDTH - InventoryPanel.CELL.x * 3 - 6.0 - 16.0 - 4.0
-	panel.side_height = _body_h()
+	panel.side_size = Vector2(WIDTH, _body_h())
+	panel.owner_input = player.input if player else null
 	panel.changed.connect(_refresh_gold)
 	panel.status.connect(func(text: String) -> void: _status.text = text)
 	_body.add_child(panel)
@@ -409,10 +409,9 @@ func _open_box(tier: int) -> void:
 func _build_sponsors() -> void:
 	for def: PatronDefinition in GameContent.patron_list():
 		var signed := player.patron == def.id
-		var text := "%s, %s" % [def.display_name, def.title]
+		var text := "%s: %s" % [def.display_name, def.suits]
 		if signed:
-			text = "SIGNED: %s   favour %d, tier %d   finisher %s" % [def.display_name, player.favour, def.tier_for(player.favour),
-				("LIVE, tier %d look" % player.patron_tier()) if player.finisher_contract() else "at tier %d" % def.finisher_tier]
+			text = "SIGNED: %s, tier %d, favour %d" % [def.display_name, def.tier_for(player.favour), player.favour]
 		var b := _button(text, def.color if signed else def.color.darkened(0.15), Vector2(ROW_WIDTH, 13))
 		b.pressed.connect(func() -> void:
 			if player.patron != &"" and player.patron != def.id and _switch_pending != def.id:
@@ -426,30 +425,24 @@ func _build_sponsors() -> void:
 		b.mouse_entered.connect(_show_patron.bind(def))
 		b.focus_entered.connect(_show_patron.bind(def))
 		_rows.add_child(b)
-	_set_detail_text("One sponsor per contestant. They watch, they judge, they pay: favour tiers grant perks and a loot box each, and their finisher contract is the only way to get a finisher at all, and each sponsor has their own.")
+	_set_detail_text("One sponsor per contestant. Pick the one who likes how you already fight: every kill they enjoy is favour, and favour tiers grant perks and a loot box each. Signing also gets you their finisher, and there is no other way to have one.")
 
 
 func _show_patron(def: PatronDefinition) -> void:
 	if _detail == null:
 		return
 	UiUtil.clear(_detail)
+	_detail.add_child(InventoryPanel.detail_label(def.title, 8, def.color, DETAIL_WIDTH))
 	_detail.add_child(InventoryPanel.detail_label(def.description, 7, Color(0.85, 0.85, 0.9), DETAIL_WIDTH))
-	_detail.add_child(InventoryPanel.detail_label("Likes: %s" % _tag_list(def.likes), 7, Color(0.6, 1.0, 0.6), DETAIL_WIDTH))
-	_detail.add_child(InventoryPanel.detail_label("Hates: %s" % _tag_list(def.dislikes), 7, Color(1.0, 0.55, 0.5), DETAIL_WIDTH))
+	_detail.add_child(InventoryPanel.detail_label("Likes: %s" % PatronDefinition.describe_tags(def.likes, "+"), 7, Color(0.6, 1.0, 0.6), DETAIL_WIDTH))
+	_detail.add_child(InventoryPanel.detail_label("Hates: %s" % PatronDefinition.describe_tags(def.dislikes, "-"), 7, Color(1.0, 0.55, 0.5), DETAIL_WIDTH))
 	var have := def.tier_for(player.favour) if player.patron == def.id else 0
 	for i in def.tier_thresholds.size():
 		_detail.add_child(InventoryPanel.detail_label("%s Tier %d (%d favour): %s" % ["*" if i < have else "-", i + 1,
 			def.tier_thresholds[i], def.tier_power_text[i]], 7, def.color if i < have else DIM, DETAIL_WIDTH))
 	var live := player.patron == def.id and player.finisher_contract() != null
-	_detail.add_child(InventoryPanel.detail_label(("LIVE. " if live else "") + def.finisher_text, 7,
+	_detail.add_child(InventoryPanel.detail_label(("FINISHER, LIVE: " if live else "FINISHER: ") + def.finisher_text, 7,
 		Color(1.0, 0.85, 0.35) if live else Color(0.95, 0.8, 0.55), DETAIL_WIDTH))
-
-
-static func _tag_list(table: Dictionary) -> String:
-	var parts: Array[String] = []
-	for tag: Variant in table:
-		parts.append("%s (%d)" % [String(tag).replace("_", " "), int(table[tag])])
-	return ", ".join(parts)
 
 
 # --- Input and widgets ---
@@ -519,6 +512,10 @@ func close() -> void:
 
 
 func _focus_first() -> void:
+	# The Sell tab starts on the bag, not on what you wear.
+	if _tab == "sell" and _body.get_child_count() > 0 and _body.get_child(0) is LoadoutPanel:
+		(_body.get_child(0) as LoadoutPanel).focus_first()
+		return
 	for b in _body.find_children("*", "Button", true, false):
 		var button := b as Button
 		if button.focus_mode != Control.FOCUS_NONE and not button.disabled:

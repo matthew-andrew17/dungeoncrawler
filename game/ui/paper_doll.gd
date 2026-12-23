@@ -7,15 +7,15 @@ extends Control
 ## WeaponArt at its rest pose, like in play. The boxes are buttons the InventoryPanel
 ## makes and wires; this control only places them and draws the figure.
 
-const DOLL_SIZE := Vector2(150, 134)
-const BOX := Vector2(24, 24)
+const DOLL_SIZE := Vector2(150, 142)
+const BOX := Vector2(34, 34)
 const SCALE := 3.0
-const FEET := Vector2(75, 126)
+const FEET := Vector2(70, 134)
 const LINE := Color(0.5, 0.96, 1.0, 0.35)
 ## Box positions (top-left) by slot.
 const BOXES := {
-	&"head": Vector2(2, 4), &"body": Vector2(2, 38), &"hands": Vector2(2, 72), &"feet": Vector2(2, 106),
-	&"amulet": Vector2(124, 4), &"ring": Vector2(124, 54), &"weapon": Vector2(124, 88),
+	&"head": Vector2(0, 0), &"body": Vector2(0, 36), &"hands": Vector2(0, 72), &"feet": Vector2(0, 108),
+	&"amulet": Vector2(116, 0), &"ring": Vector2(116, 54), &"weapon": Vector2(116, 90),
 }
 ## The body part each slot points at, in sprite pixels from the feet (front view, facing right).
 const PARTS := {

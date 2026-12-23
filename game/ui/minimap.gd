@@ -53,8 +53,8 @@ var _w := 0
 var _h := 0
 var _origin_px := Vector2.ZERO
 var _origin_world := Vector2.ZERO
-## Fixed landmarks always shown (The Lot's buildings): {"pos": world position, "color", "label"};
-## labelled on the big view.
+## Fixed landmarks always shown (The Lot's buildings): {"pos": world position, "color", "label"} and, for
+## the Lot's vendors, "icon" (LotIconMeta), "detail" (what it's for) and "label_left"; labelled on the big view.
 var markers: Array = []
 ## Cells kept off the map until revealed (The Lot's locked STAFF ONLY wing).
 var hidden_rect := Rect2i()
@@ -272,6 +272,7 @@ func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
 
 func _draw_view() -> void:
 	var view := _view.get_viewport_rect().size
+	var vendors := markers.any(func(m: Dictionary) -> bool: return m.has("icon"))
 	var zoom := SMALL_SCALE
 	if big:
 		zoom = maxf(SMALL_SCALE, floorf(minf(view.x * 0.9 / _w, view.y * 0.8 / _h) * 4.0) / 4.0)
@@ -284,7 +285,9 @@ func _draw_view() -> void:
 		region = Rect2(pos.round(), size_px)
 	var size := region.size * zoom
 	var origin := ((view - size) * 0.5).round() if big else view - size - Vector2(MARGIN, MARGIN)
-	_view.draw_rect(Rect2(origin - Vector2(2, 2), size + Vector2(4, 4)), Color(0.03, 0.02, 0.06, 0.75 if big else 0.55))
+	# The vendor legend needs a strip of its own under the deck.
+	var strip := 20.0 if big and vendors else 0.0
+	_view.draw_rect(Rect2(origin - Vector2(2, 2), size + Vector2(4, 4 + strip)), Color(0.03, 0.02, 0.06, (0.93 if vendors else 0.75) if big else 0.55))
 	_view.draw_texture_rect_region(_texture, Rect2(origin, size), region)
 	var screen := Rect2(origin, size)
 	var to_view := func(world_pos: Vector2) -> Vector2:
@@ -313,7 +316,9 @@ func _draw_view() -> void:
 		var r := dot * 1.2
 		_view.draw_rect(Rect2(m - Vector2(r, r) - Vector2.ONE, Vector2(r, r) * 2.0 + Vector2(2, 2)), Color(0.03, 0.02, 0.06, 0.9))
 		_view.draw_rect(Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), col)
-		if big:
+		if big and marker.has("icon"):
+			_draw_vendor(marker, m)
+		elif big:
 			var font := ThemeDB.fallback_font
 			var at := m + Vector2(r + 2.0, 3.0)
 			_view.draw_string_outline(font, at, str(marker.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
@@ -351,10 +356,41 @@ func _draw_view() -> void:
 		var pc := p as PlayerCharacter
 		if pc:
 			_view.draw_circle(to_view.call(pc.global_position), 1.2 * dot, pc.color)
+	if big and vendors:
+		_draw_legend(origin + Vector2(6.0, size.y + strip - 4.0))
 	if big:
 		var font := ThemeDB.fallback_font
-		_view.draw_string(font, origin + Vector2(0, size.y + 12), "MAP (%s to close)" % Keybinds.short_label(&"map"),
+		_view.draw_string(font, origin + Vector2(0, size.y + strip + 12), "MAP (%s to close)" % Keybinds.short_label(&"map"),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
+
+
+## A Lot vendor on the big map: its emblem and name (what it's for is in the legend).
+func _draw_vendor(marker: Dictionary, at: Vector2) -> void:
+	var box := Rect2(at - Vector2(9, 9), Vector2(18, 18)).abs()
+	_view.draw_rect(box, Color(0.03, 0.02, 0.06, 0.95))
+	_view.draw_rect(box, marker.color, false, 1.0)
+	LotIcon.paint(_view, box.grow(-1.0), StringName(marker.icon))
+	var font := Term.font()
+	var fs := Term.size(8)
+	var text := str(marker.label)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var spot := Vector2(box.position.x - w - 3.0 if bool(marker.get("label_left", false)) else box.end.x + 3.0, at.y + 4.0)
+	_view.draw_string_outline(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color.BLACK)
+	_view.draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, marker.color)
+
+
+## Who does what, bottom left of the Lot's big map (the deck never reaches that corner).
+func _draw_legend(corner: Vector2) -> void:
+	var font := Term.font()
+	var fs := Term.size(8)
+	var vendors := markers.filter(func(m: Dictionary) -> bool: return m.has("icon"))
+	var step := 14.0
+	var y := corner.y - vendors.size() * step
+	for marker: Dictionary in vendors:
+		LotIcon.paint(_view, Rect2(corner.x, y, 12, 12), StringName(marker.icon))
+		_view.draw_string(font, Vector2(corner.x + 16.0, y + 10.0), str(marker.label), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, marker.color)
+		_view.draw_string(font, Vector2(corner.x + 100.0, y + 10.0), str(marker.get("detail", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Term.TEXT)
+		y += step
 
 
 func _party_center() -> Vector2:

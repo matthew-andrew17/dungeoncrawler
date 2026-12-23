@@ -258,7 +258,7 @@ func unlock_blocker(def: UnlockDefinition) -> String:
 	if fame() < def.fame:
 		return "Needs %d Fame (%s)." % [def.fame, MetaRules.fame_title(def.fame)]
 	if facility_tier(&"accounts_payable") < def.staff_tier:
-		return "The temp kiosk doesn't sell this. Hire a retiree at Accounts Payable's Help Wanted sign." \
+		return "The temp kiosk doesn't sell this. Hire a retiree on the Staff page." \
 			if facility_tier(&"accounts_payable") == 0 else "Needs Accounts Payable at tier %d (staff stars)." % def.staff_tier
 	if residuals < def.cost:
 		return "Needs R%d." % def.cost
@@ -550,7 +550,7 @@ func buy_starting_skill(skill: StringName) -> bool:
 func preorder_blocker(index: int) -> String:
 	var tier := facility_tier(&"merch_store")
 	if tier <= 0:
-		return "The Merch Store isn't open. Hire a retiree at its Help Wanted sign."
+		return "The Merch Store isn't open. Hire a retiree on its Staff page."
 	if index < 0 or index >= retirees.size() or (retirees[index].get("item", {}) as Dictionary).is_empty():
 		return "Nothing to copy."
 	if not preorder.is_empty():
@@ -577,7 +577,7 @@ func loadout_blocker(id: StringName) -> String:
 	var facility := StringName(entry.get("facility", &"merch_store"))
 	if facility_tier(facility) < int(entry.tier):
 		return "Needs %s at tier %d." % [MetaRules.facility_name(facility), int(entry.tier)] if facility_tier(facility) > 0 \
-			else "%s isn't open. Hire a retiree at its Help Wanted sign." % MetaRules.facility_name(facility)
+			else "%s isn't open. Hire a retiree on its Staff page." % MetaRules.facility_name(facility)
 	if int(loadout.get(String(id), 0)) >= int(entry.max):
 		return "Limit %d per season." % int(entry.max)
 	if residuals < int(entry.cost):
@@ -601,7 +601,7 @@ func tavern_blocker(id: StringName) -> String:
 	var tier := facility_tier(&"tavern")
 	if tier < int(dish.tier):
 		return "Needs the %s at tier %d." % [MetaRules.facility_name(&"tavern"), int(dish.tier)] if tier > 0 \
-			else "The %s has no barman. Hire a retiree at its Help Wanted sign." % MetaRules.facility_name(&"tavern")
+			else "The %s has no barman. Hire a retiree on its Staff page." % MetaRules.facility_name(&"tavern")
 	if tavern_order == String(id):
 		return "On order for your next season."
 	if tavern_order != "":
@@ -866,7 +866,7 @@ func vat_door_open() -> bool:
 ## Why the barman has nothing new to say about the back room ("" = a talk is ready).
 func vat_talk_blocker() -> String:
 	if facility_tier(&"tavern") <= 0:
-		return "Nobody behind the bar to talk to. Hire a barman at the Help Wanted sign."
+		return "Nobody behind the bar to talk to. Hire a barman on the Staff page."
 	if vat_talks >= VAT_TALKS:
 		return "They've told you everything. Twice. The back door is open."
 	if vat_parts < vat_talks:

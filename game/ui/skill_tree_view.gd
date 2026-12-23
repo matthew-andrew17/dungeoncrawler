@@ -85,7 +85,12 @@ func _draw() -> void:
 	for tier in _tiers:
 		if tier % 2 == 1:
 			draw_rect(Rect2(2, TOP + tier * TIER_H - 7.0, size.x - 4, TIER_H), Color(1, 1, 1, 0.018))
-	draw_string(font, Vector2(8, 11), str(group.get("title", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 8, accent)
+	var logo := StringName(str(group.get("id", "")))
+	var title_x := 8.0
+	if ClassLogo.has(logo):
+		ClassLogo.draw_on(self, logo, Rect2(4, 2, 12, 12))
+		title_x = 19.0
+	draw_string(font, Vector2(title_x, 11), str(group.get("title", "")), HORIZONTAL_ALIGNMENT_LEFT, size.x - title_x - 8.0, 8, accent)
 	for tier in _tiers:
 		var y := TOP + tier * TIER_H + ICON * 0.5
 		var label := "KIT" if tier == 0 and _has_kit() else _roman(tier + (0 if _has_kit() else 1))

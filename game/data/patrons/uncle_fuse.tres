@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"uncle_fuse"
+display_name = "Uncle Fuse"
+title = "Discount Fireworks, Mostly Legal"
+suits = "explosions, traps"
+description = "Runs a fireworks barn next to a different, older crater. Everything is half price because everything is slightly damp. Loves explosions, traps and any wall with something behind it. Hates quiet."
+color = Color(1, 0.72, 0.2, 1)
+likes = {
+&"boss_kill": 6,
+&"finisher": 4,
+&"kill_blast": 2,
+&"kill_fire": 1,
+&"secret": 4,
+&"trap_kill": 3
+}
+dislikes = {
+&"ambush": 1,
+&"kill_magic": 1,
+&"sneak_kill": 2
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("cooldown_rate +0.05", "damage +6%", "cooldown_rate +0.08")
+tier_power_text = PackedStringArray("Short Fuse: +5% cooldown recovery.", "Bulk Powder: +6% damage.", "Even Shorter Fuse: +8% more cooldown recovery.")
+like_lines = PackedStringArray("Uncle Fuse: \"HA! Felt that one in my good ear!\"", "Uncle Fuse: \"That's the ninety-nine cent model! Imagine the dollar one!\"", "Uncle Fuse: \"Light it and leg it! That's the family motto!\"", "Uncle Fuse: \"Nobody needs eyebrows! I've checked!\"")
+dislike_lines = PackedStringArray("Uncle Fuse: \"WHAT? Speak up! Kill louder!\"", "Uncle Fuse: \"That was quiet. I don't trust quiet.\"", "Uncle Fuse: \"No bang? You want your money back? You can't have it.\"")
+signed_line = "Uncle Fuse: \"Sign here! No, that's a scorch mark. Sign THERE.\""
+finisher_kind = &"fireworks"
+finisher_name = "Everything Must Go"
+finisher_tier = 0
+finisher_billing = "UNCLE FUSE'S FIRE SALE"
+finisher_damage_type = &"blast"
+finisher_stun = 1.0
+finisher_text = "Full hype plays Everything Must Go: a crate of old stock drops beside you, already lit. A ring of flame, then rockets for the nearest enemies. Blast damage, which nothing resists. Enemies in reach are slowed for a second. Each sponsorship tier adds rockets he found at the back."
+finisher_line = "Uncle Fuse: \"Full hype and I light the WHOLE BARN!\""

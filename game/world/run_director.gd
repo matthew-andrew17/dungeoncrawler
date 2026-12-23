@@ -203,24 +203,18 @@ func _open_casting_call(pc: PlayerCharacter) -> void:
 	_casting_opened = true
 	# Only classes the career has unlocked (Fighter always; the rest from Accounts Payable or challenges).
 	var classes := Profile.active.available_classes() if Profile.active else GameContent.selectable_classes()
-	var cards: Array = []
-	for c: ClassDefinition in classes:
-		var start := GameContent.skill(c.starting_skill)
-		var basic := GameContent.skill(c.starting_attack(GameContent.item_bases()))
-		var dodge := GameContent.skill(c.dodge_skill)
-		if FieldNotes.active:
-			for s: SkillDefinition in [start, basic, dodge]:
-				if s:
-					FieldNotes.active.record_skill(s.id)
-		cards.append({"title": c.display_name.to_upper(), "color": c.accent, "icon": String(c.id),
-			"text": "%s\n\nAttack: %s\nFirst skill (next level): %s\nDodge: %s\nMain: %s" % [c.role_text, basic.display_name, start.display_name,
-				dodge.display_name if dodge else "Dodge Roll",
-				ModifierText.LABELS.get(c.main_attribute(), String(c.main_attribute()))]})
+	var cards := Casting.cards(classes)
+	if FieldNotes.active:
+		for card: Dictionary in cards:
+			for row: Dictionary in card.kit:
+				FieldNotes.active.record_skill(row.skill)
 	var choose := func(i: int) -> bool:
 		pick_class(pc, (classes[i] as ClassDefinition).id)
 		return true
-	var subtitle := "CASTING CALL, P%d. Pick a class. This is permanent, like most decisions made down here. Your folding chair will be recycled." % (pc.player_index + 1)
-	game.add_child(CardPicker.new().setup(pc, "CASTING CALL", subtitle, cards, choose, false))
+	var subtitle := "Pick a class. This is permanent, like most decisions made down here. Your folding chair will be recycled."
+	var stage := CastingStage.new()
+	stage.locked = GameContent.selectable_classes().filter(func(c: ClassDefinition) -> bool: return not classes.has(c))
+	game.add_child(stage.setup(pc, "CASTING CALL", subtitle, cards, choose, false))
 	EventBus.tip_moment.emit("casting_call")
 
 
@@ -464,11 +458,13 @@ func _promotion_due(pc: PlayerCharacter) -> bool:
 func open_promotion_picker(pc: PlayerCharacter) -> CardPicker:
 	var choose := func(i: int) -> bool:
 		return promote(pc, i)
-	var subtitle := "PROMOTION, P%d. Floor %d of %d: HR has found a form for you. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final for this season." % [
-		pc.player_index + 1, run.depth, run.season_floors]
+	var subtitle := "Floor %d of %d: HR has found a form for you. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final for this season." % [
+		run.depth, run.season_floors]
 	if campaign:
-		subtitle = "PROMOTION, P%d. You have outlived your job description. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final, and so are you." % (pc.player_index + 1)
-	var picker := CardPicker.new().setup(pc, "PROMOTION", subtitle, Promotion.cards(pc.build), choose, false)
+		subtitle = "You have outlived your job description. Pick a subclass (a bonus, a downside, new skills) or stay as you are. Either way it is final, and so are you."
+	var stage := CastingStage.new()
+	stage.weapon = pc.weapon_look()
+	var picker := stage.setup(pc, "PROMOTION", subtitle, Promotion.cards(pc.build), choose, false)
 	game.add_child(picker)
 	return picker
 
@@ -702,6 +698,7 @@ func buy_gear(player: PlayerCharacter, item: Item) -> String:
 	player.gold -= cost
 	_stock.erase(item)
 	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, String(item.base))
 	return ""
 
 
@@ -716,6 +713,7 @@ func buy_license(player: PlayerCharacter, skill: StringName) -> String:
 	player.gold -= cost
 	player.refresh_build()
 	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, String(skill))
 	return ""
 
 
@@ -739,6 +737,7 @@ func buy_ammo(player: PlayerCharacter, id: StringName) -> String:
 		FieldNotes.active.record_item(id)
 	run.add_stat("items_bought")
 	EventBus.build_changed.emit(player)
+	EventBus.item_bought.emit(player, String(id))
 	return ""
 
 

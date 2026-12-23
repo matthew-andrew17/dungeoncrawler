@@ -1,11 +1,11 @@
 class_name CardArt
 extends RefCounted
-## The little painted glyphs on the picker cards: one emblem per skill delivery and per class kit,
+## The little painted glyphs on the picker cards: one emblem per skill delivery and item family,
 ## drawn in code (the project draws its placeholder art; these read like 16px icons).
 ## Everything is a static draw call onto a Control's _draw or an Image; no scene state.
 
 ## delivery / family key -> emblem. Keys are lower-case strings of SkillDefinition.delivery,
-## ItemBaseDefinition.family or ClassDefinition id.
+## ItemBaseDefinition.family. Classes have painted logos instead (ClassLogo).
 const EMBLEMS := {
 	"magic": "rune",
 	"projectile": "arrow", "lob": "lob", "nova": "nova", "zone": "zone", "trap": "trap", "fissure": "nova",
@@ -13,8 +13,7 @@ const EMBLEMS := {
 	"remote_view": "eye", "remote_charge": "charge", "dodge": "boot", "summon": "summon",
 	"movement": "boot", "attack": "slash",
 	"staff": "staff", "sword": "sword", "blunt": "mace", "bow": "bow", "jewelry": "ring",
-	"fighter": "sword", "hunter": "bow", "pyromancer": "flame", "mage": "flame",
-	"bard": "note", "rogue": "dagger", "monk": "fist", "lute": "note", "dagger": "dagger", "fists": "fist",
+	"lute": "note", "dagger": "dagger", "fists": "fist",
 }
 
 ## Colours used by the emblems (shared so cards and icons stay consistent).

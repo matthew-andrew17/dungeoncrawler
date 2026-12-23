@@ -139,7 +139,7 @@ func _ready() -> void:
 		var pc := p as PlayerCharacter
 		if pc == null or pc.input.source == PlayerInput.Source.BOT or result == "full":
 			return
-		var where := "Equipped." if result == "equipped" else "In your bag. %s: Inventory, to compare and wear it." % \
+		var where := "Equipped." if result == "equipped" else "In your bag. %s: Character, to compare and wear it." % \
 			Keybinds.short_label(&"character")
 		show_toast("%s: %s" % [item.rarity_name().to_upper(), item.name], where, item.color(), item.rarity == Item.Rarity.COMMON))
 

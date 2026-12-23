@@ -59,6 +59,16 @@ static func top_of(p_art: StringName) -> float:
 	return 62.0
 
 
+## Where the painting itself ends above its feet, in pixels (a vendor's sign sits right on top of it).
+static func painted_top(p_art: StringName) -> float:
+	var info: Dictionary = LotArtMeta.SPRITES.get(p_art, {})
+	if _texture == null:
+		_texture = load(LotArtMeta.PATH) as Texture2D
+	if info.is_empty() or _texture == null:
+		return top_of(p_art)
+	return float(LotArtMeta.ANCHOR.y - _texture.get_image().get_region(info.rect).get_used_rect().position.y)
+
+
 func _ready() -> void:
 	add_to_group("lot_props")
 	var info: Dictionary = LotArtMeta.SPRITES.get(art, {})
