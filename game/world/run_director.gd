@@ -700,6 +700,7 @@ func buy_gear(player: PlayerCharacter, item: Item) -> String:
 	player.gold -= cost
 	_stock.erase(item)
 	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, String(item.base))
 	return ""
 
 
@@ -714,6 +715,7 @@ func buy_license(player: PlayerCharacter, skill: StringName) -> String:
 	player.gold -= cost
 	player.refresh_build()
 	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, String(skill))
 	return ""
 
 
@@ -737,6 +739,7 @@ func buy_ammo(player: PlayerCharacter, id: StringName) -> String:
 		FieldNotes.active.record_item(id)
 	run.add_stat("items_bought")
 	EventBus.build_changed.emit(player)
+	EventBus.item_bought.emit(player, String(id))
 	return ""
 
 

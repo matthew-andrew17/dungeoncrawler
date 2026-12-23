@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"evermore_mutual"
+display_name = "Evermore Mutual"
+title = "Life, Limb & Contents Insurance"
+suits = "staying healthy, traps, co-op"
+description = "Has insured the Dungeon's dead since before they died. Approves of tidy accidents, withdrawn complaints and looking after your colleagues. Dislikes claims: potions, bailouts and fighting at death's door all go on your file."
+color = Color(0.55, 0.68, 1, 1)
+likes = {
+&"assist": 1,
+&"boss_kill": 7,
+&"finisher": 4,
+&"flee_kill": 2,
+&"leader_kill": 3,
+&"rescue": 3,
+&"secret": 3,
+&"trap_kill": 3
+}
+dislikes = {
+&"bailout": 8,
+&"low_hp_kill": 2,
+&"potion": 3
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("max_health +12", "armor +6", "max_health +12%")
+tier_power_text = PackedStringArray("Basic Cover: +12 max health.", "Comprehensive: +6 armor.", "No-Claims Bonus: +12% max health.")
+like_lines = PackedStringArray("Evermore: \"An accident. How sad. How inexpensive.\"", "Evermore: \"The claimant has withdrawn, at a run.\"", "Evermore: \"Your premium remains merely upsetting.\"", "Evermore: \"We find no fault. We rarely look.\"")
+dislike_lines = PackedStringArray("Evermore: \"Medical expense noted. And remembered.\"", "Evermore: \"You appear to be bleeding on the policy.\"", "Evermore: \"Please stop nearly dying. It confuses the actuaries.\"")
+signed_line = "Evermore: \"You are covered for everything except the following four hundred pages.\""
+finisher_kind = &"stamp"
+finisher_name = "Claim Denied"
+finisher_tier = 0
+finisher_billing = "EVERMORE MUTUAL REGRETS TO INFORM YOU"
+finisher_damage_type = &"blunt"
+finisher_stun = 1.4
+finisher_text = "Full hype plays Claim Denied: a rubber stamp the size of a wardrobe works its way through the nearest enemies, one decision each, then processes the whole room. Blunt damage, and a longer slow than most while they read the letter. Each sponsorship tier adds claims; tier 2 has the big one countersigned."
+finisher_line = "Evermore: \"At full hype, all outstanding claims will be reviewed at once.\""

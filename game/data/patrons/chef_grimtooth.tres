@@ -7,6 +7,7 @@ script = ExtResource("1_def")
 id = &"chef_grimtooth"
 display_name = "Chef Grimtooth"
 title = "Celebrity Chef, Three Michelin Skulls"
+suits = "fire, explosions, traps"
 description = "Host of 'Hell's Scullery'. Believes every monster is an ingredient and every contestant is a garnish. Loves things cooked: fire and explosions. Hates convenience food, which includes your potions."
 color = Color(1, 0.55, 0.25, 1)
 likes = {
@@ -17,14 +18,14 @@ likes = {
 &"trap_kill": 2
 }
 dislikes = {
-&"kill_frost": 1,
+&"kill_acid": 1,
 &"potion": 4
 }
 tier_thresholds = PackedInt32Array(20, 50, 100)
 tier_powers = PackedStringArray("damage +6%", "max_health +15", "damage +10%")
 tier_power_text = PackedStringArray("Seasoned: +6% damage.", "Hearty: +15 max health.", "Signature Dish: +10% more damage.")
 like_lines = PackedStringArray("Grimtooth: \"Now THAT is a sear.\"", "Grimtooth: \"Crispy on the outside. Screaming on the inside. Perfection.\"", "Grimtooth: \"Plate it. PLATE IT.\"", "Grimtooth: \"That's going on the menu.\"")
-dislike_lines = PackedStringArray("Grimtooth: \"A potion? Did you also bring a microwave?\"", "Grimtooth: \"Frozen. Like a supermarket dinner. Disgraceful.\"", "Grimtooth: \"My nan drinks potions. My nan is dead.\"")
+dislike_lines = PackedStringArray("Grimtooth: \"A potion? Did you also bring a microwave?\"", "Grimtooth: \"Acid? That's a DRESSING, not a method. Disgraceful.\"", "Grimtooth: \"My nan drinks potions. My nan is dead.\"")
 signed_line = "Grimtooth: \"Welcome to my kitchen. Cook something or BE something cooked.\""
 finisher_kind = &"flambe"
 finisher_name = "Flambe Service"
@@ -35,5 +36,5 @@ finisher_status = {
 "burn_dps": 8.0,
 "burn_time": 3.0
 }
-finisher_text = "Finisher contract (on signing): full hype plays Flambe Service. A skillet the size of a car door swings down out of the rigging, you hurl the brandy, and every plate within reach gets a fireball. Fire damage; everything it touches keeps burning, and everything within reach is stunned for a second. Each sponsorship tier adds dishes; tier 2 adds a second flare, tier 3 the copper pan."
+finisher_text = "Full hype plays Flambe Service. A skillet the size of a car door swings down out of the rigging, you hurl the brandy, and every plate within reach gets a fireball. Fire damage; everything it touches keeps burning, and everything within reach is slowed for a second. Each sponsorship tier adds dishes; tier 2 adds a second flare, tier 3 the copper pan."
 finisher_line = "Grimtooth: \"You've earned a signature dish. Full hype, and we FLAMBÉ.\""

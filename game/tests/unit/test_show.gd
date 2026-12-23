@@ -99,7 +99,7 @@ func test_loot_boxes_upgrade_with_hype_and_roll_their_table() -> void:
 
 func test_shipped_patrons_are_valid_and_tier_up() -> void:
 	var patrons := GameContent.patron_list()
-	assert_true(patrons.size() >= 2, "found patrons")
+	assert_true(patrons.size() >= 8, "found patrons")
 	for def: PatronDefinition in patrons:
 		assert_eq(def.validate(), PackedStringArray(), String(def.id))
 		assert_eq(def.tier_for(0), 0)
@@ -115,6 +115,36 @@ func test_shipped_patrons_are_valid_and_tier_up() -> void:
 		assert_true(EnemyDefinition.DAMAGE_TYPE_NAMES.has(def.finisher_type()), "%s finisher type" % def.id)
 
 
+func test_every_patron_has_their_own_finisher_and_taste() -> void:
+	var kinds := {}
+	var tastes := {}
+	var perks := {}
+	for def: PatronDefinition in GameContent.patron_list():
+		assert_false(kinds.has(def.finisher_kind), "%s shares a finisher with %s" % [def.id, kinds.get(def.finisher_kind)])
+		kinds[def.finisher_kind] = def.id
+		var taste := PatronDefinition.describe_tags(def.likes, "+")
+		assert_false(tastes.has(taste), "%s likes exactly what %s likes" % [def.id, tastes.get(taste)])
+		tastes[taste] = def.id
+		var powers := ", ".join(def.tier_powers)
+		assert_false(perks.has(powers), "%s pays exactly what %s pays" % [def.id, perks.get(powers)])
+		perks[powers] = def.id
+	for kind: StringName in PatronDefinition.FINISHER_KINDS:
+		assert_true(kinds.has(kind), "somebody owns the '%s' finisher" % kind)
+
+
+func test_every_way_to_kill_pleases_a_patron() -> void:
+	# ShowTracker tags a kill "kill_<damage type>": a type with no tag can't be liked or hated, and a
+	# tag with no type never happens (frost and poison sat there unused until 2026-12-23).
+	for tag: StringName in PatronDefinition.TAGS:
+		assert_true(PatronDefinition.TAG_LABELS.has(tag), "'%s' has a plain name" % tag)
+		if String(tag).begins_with("kill_"):
+			assert_true(EnemyDefinition.DAMAGE_TYPE_NAMES.has(StringName(String(tag).trim_prefix("kill_"))), "'%s' can happen" % tag)
+	for type: StringName in EnemyDefinition.DAMAGE_TYPE_NAMES:
+		var tag := StringName("kill_%s" % type)
+		var fans := GameContent.patron_list().filter(func(def: PatronDefinition) -> bool: return def.points_for(tag) > 0)
+		assert_true(not fans.is_empty(), "some patron likes %s kills" % type)
+
+
 func test_patron_validator_reports_problems() -> void:
 	var def := PatronDefinition.new()
 	def.likes = {&"tax_evasion": 3}
@@ -122,7 +152,7 @@ func test_patron_validator_reports_problems() -> void:
 	def.tier_powers = PackedStringArray(["luck +9000"])
 	def.finisher_stun = 9.0
 	var text := " | ".join(def.validate())
-	for expected: String in ["description are required", "unknown tag", "one like and one dislike", "one power",
+	for expected: String in ["description are required", "unknown tag", "one like and one dislike", "one power", "suits is required",
 			"must rise", "not valid ModifierText", "signed_line", "finisher contract needs", "finisher_stun"]:
 		assert_true(text.contains(expected), "expected '%s' in: %s" % [expected, text])
 

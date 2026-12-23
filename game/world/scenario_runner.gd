@@ -8,7 +8,7 @@ extends Node
 ##
 ## Scenarios:
 ##   menus   Concierge (every tab and button, incl. opening every box tier), every pause page, level-up cards
-##   show    hype to VIRAL + finisher, both patrons to their top tier, every box opened, ghouls raised
+##   show    hype to VIRAL + finisher, every patron to their top tier, every box opened, ghouls raised
 ##           by an HR rep up to its cap, then one fired and replaced (the prune drops a dead ghoul)
 ##   title   title screen: race / org pickers, every Options tab and button, then New Season ->
 ##           the Casting Call class pick -> in play
@@ -502,8 +502,7 @@ func _show() -> void:
 			_expect(total >= 0.9, "%s tier %d deals about a full finisher (%.2f)" % [kind, tier, total])
 			counts.append(plan.hits().size())
 			plan.free()
-		if kind in [&"flambe", &"viral"]:
-			_expect(counts[Finisher.MAX_TIER] > counts[0], "%s grows with the sponsorship tier %s" % [kind, counts])
+		_expect(counts[Finisher.MAX_TIER] > counts[0], "%s grows with the sponsorship tier %s" % [kind, counts])
 	# Hit-stop runs on the wall clock, and uncapped headless frames can outrun it: wait on the
 	# finisher itself (up to ten seconds of frames) rather than a fixed frame count.
 	for i in 600:

@@ -11,30 +11,38 @@ extends Node2D
 ##   viral     (The Algorithm) a scanline sweeps the floor and reticles lock on with view counters, data
 ##             spikes come down out of the sky on each mark, then a pixel share-wave rolls out.
 ##             The Algorithm's camera lowers out of the rigging on a cable and projects the scan.
-##   slam      leap, crash down: a big shockwave, cracks; the landing shakes a stage light out of the
-##             rigging and it comes down as the aftershock.
-##   arrow_rain a volley shot skyward lands on the nearest enemies, then the rest of the ring; a straw
+##   slam      (Dolores Krunk) leap, crash down: a big shockwave, cracks; the landing shakes a stage light out of the
+##             rigging and it comes down as the aftershock. Folding chairs follow from tier 1.
+##   arrow_rain (Quill & Quarry) a volley shot skyward lands on the nearest enemies, then the rest of the ring; a straw
 ##             archery butt drops in behind the contestant and takes a few strays.
-##   fireworks a spiral of flame, a ring of fire, then fireworks over the crowd, launched from a pyro
+##   fireworks (Uncle Fuse) a spiral of flame, a ring of fire, then fireworks over the crowd, launched from a pyro
 ##             rack dropped beside the contestant.
-##   confetti  the classic nova in a burst of confetti, fired from a brass cannon swung in on a rope.
+##   confetti  (Auntie Jackpot) a nova in a burst of confetti, fired from a brass cannon swung in on a
+##             rope, then gift-wrapped prizes dropped from a height on the nearest enemies.
+##   stamp     (Evermore Mutual) a giant rubber stamp hops across the nearest enemies, leaving DENIED on
+##             the floor, then comes down on the whole room.
+##   bath      (Mother Brine) a clawfoot tub lands behind the contestant and overflows, tentacles come up
+##             through the floor under the nearest enemies, then the plug is pulled: a whirlpool.
 ## Every style has one real object in it (the skillet, the camera, the light, the target, the rack, the
 ## cannon), painted like the prop sprites (outlined, shaded, lit from the upper left; playtest
 ## 2026-12-10: "something unusual appearing", not cartoony).
 ## The move grows with the sponsorship tier the contestant has reached (tier, 0..MAX_TIER; playtest
 ## 2026-12-07): flambe throws more dishes from a bigger pan, a second grease flare from tier 2 and the
 ## copper pan with fire pillars at tier 3; viral locks more marks, counts ten times the views per tier,
-## sends a second share-wave from tier 2 and lifts its star higher at tier 3. Every style's letterbox
+## sends a second share-wave from tier 2 and lifts its star higher at tier 3; the others add chairs,
+## arrows, rockets, prizes, claims or tentacles (a second big hit from tier 2 for stamp and bath). Every style's letterbox
 ## and title grow with it.
 
 const KINDS := PatronDefinition.FINISHER_KINDS
-const DURATION := {&"confetti": 0.7, &"slam": 1.0, &"arrow_rain": 1.15, &"fireworks": 1.2, &"flambe": 1.45, &"viral": 1.5}
+const DURATION := {&"confetti": 1.3, &"slam": 1.25, &"arrow_rain": 1.15, &"fireworks": 1.2, &"flambe": 1.45, &"viral": 1.5,
+	&"stamp": 1.8, &"bath": 1.6}
 ## Invulnerable this long after the move ends (guard_of).
 const GUARD_TAIL := 0.25
 ## Extra gawp (slow) seconds per sponsorship tier (stun_of).
 const TIER_STUN := 0.2
 ## Seconds the contestant holds the pose: free to move, but no attacks or skills.
-const LOCK := {&"confetti": 0.25, &"slam": 0.6, &"arrow_rain": 0.45, &"fireworks": 0.5, &"flambe": 0.55, &"viral": 0.6}
+const LOCK := {&"confetti": 0.5, &"slam": 0.6, &"arrow_rain": 0.45, &"fireworks": 0.5, &"flambe": 0.55, &"viral": 0.6,
+	&"stamp": 0.55, &"bath": 0.6}
 ## Flambe: when the brandy goes up, and when each flaming dish lands.
 const FLAMBE_IGNITE := 0.42
 const FLAMBE_DISHES: Array[int] = [5, 6, 8, 10]
@@ -47,6 +55,42 @@ const VIRAL_SPIKE := 0.55
 const VIRAL_WAVE := 1.15
 ## Spikes land between VIRAL_SPIKE and this, however many marks there are.
 const VIRAL_LAST_SPIKE := 1.05
+## Slam: folding chairs thrown in on the nearest enemies, by tier.
+const SLAM_CHAIRS: Array[int] = [0, 3, 5, 7]
+const CHAIR_FIRST := 0.55
+const CHAIR_LAST := 0.95
+## Arrow rain: arrows in the volley, by tier, landing between these moments.
+const ARROWS: Array[int] = [14, 17, 20, 24]
+const ARROW_FIRST := 0.4
+const ARROW_LAST := 0.985
+## Fireworks: rockets by tier, bursting between these moments.
+const ROCKETS: Array[int] = [6, 8, 10, 12]
+const ROCKET_FIRST := 0.55
+const ROCKET_LAST := 0.95
+## Confetti: gift-wrapped prizes by tier, landing between these moments.
+const PRIZES: Array[int] = [4, 6, 8, 10]
+const PRIZE_FIRST := 0.6
+const PRIZE_LAST := 1.05
+## Stamp: claims by tier, stamped one at a time, then the big one (countersigned from tier 2).
+const STAMPS: Array[int] = [4, 5, 6, 7]
+const STAMP_FIRST := 0.34
+const STAMP_LAST := 0.86
+const STAMP_BIG := 1.16
+const STAMP_ECHO := 0.16
+const INK := Color(0.86, 0.12, 0.16)
+## Bath: the tub overflows, the tentacles come up and slap down, then somebody pulls the plug.
+const TENTACLES: Array[int] = [5, 6, 8, 10]
+const BATH_LAND := 0.22
+const BATH_FLOOD := 0.42
+const TENTACLE_FIRST := 0.68
+const TENTACLE_LAST := 1.02
+const TENTACLE_RISE := 0.24
+const BATH_PLUG := 1.22
+const BATH_ECHO := 0.16
+const TUB_SPOT := Vector2(-44, -16)
+const BRINE := Color(0.2, 0.72, 0.68)
+const BRINE_DEEP := Color(0.06, 0.26, 0.34)
+const TENTACLE := Color(0.5, 0.3, 0.62)
 const VIRAL_CYAN := Color(0.3, 0.95, 1.0)
 const VIRAL_PINK := Color(1.0, 0.3, 0.75)
 ## Height of the letterbox bars (base pixels); the move's name runs in the bottom bar, the billing in the top.
@@ -165,8 +209,12 @@ func _plan(targets: Array[Vector2]) -> void:
 		&"slam":
 			_hit(0.42, Vector2.ZERO, radius, 1.0, Color(1.0, 0.75, 0.35))
 			_hit(0.7, Vector2.ZERO, radius * 0.65, 0.3, Color(1.0, 0.6, 0.3))
+			for i in SLAM_CHAIRS[tier]:
+				var p := _target_or_scatter(targets, i, SLAM_CHAIRS[tier], 0.35, 0.9)
+				_marks.append(p)
+				_hit(_mark_at(i), p, 28.0, 0.1, Color(0.8, 0.82, 0.9))
 		&"arrow_rain":
-			var count := 14
+			var count := ARROWS[tier]
 			for i in count:
 				var p: Vector2
 				if i < targets.size() * 2:
@@ -177,22 +225,41 @@ func _plan(targets: Array[Vector2]) -> void:
 					p = Vector2.from_angle(a) * radius * sqrt(_rng.randf_range(0.05, 1.0))
 				p = p.limit_length(radius)
 				_marks.append(p)
-				_hit(0.4 + 0.045 * i, p, 30.0, 0.45, Color(0.95, 0.9, 0.7))
+				_hit(_mark_at(i), p, 30.0, 0.45, Color(0.95, 0.9, 0.7))
 		&"fireworks":
 			_hit(0.3, Vector2.ZERO, radius * 0.9, 0.7, Color(1.0, 0.45, 0.1))
-			for i in 6:
+			for i in ROCKETS[tier]:
 				var p: Vector2
 				if i < targets.size():
 					p = targets[i] - position
 				else:
-					p = Vector2.from_angle(TAU * float(i) / 6.0 + _rng.randf() * 0.5) * radius * _rng.randf_range(0.45, 0.85)
+					p = Vector2.from_angle(TAU * float(i) / ROCKETS[tier] + _rng.randf() * 0.5) * radius * _rng.randf_range(0.45, 0.85)
 				p = p.limit_length(radius)
 				_marks.append(p)
-				_hit(0.55 + 0.08 * i, p, 40.0, 0.3, SHOW_COLORS[i % SHOW_COLORS.size()])
+				_hit(_mark_at(i), p, 40.0, 0.3, SHOW_COLORS[i % SHOW_COLORS.size()])
+		&"stamp":
+			for i in STAMPS[tier]:
+				var p := _target_or_scatter(targets, i, STAMPS[tier], 0.35, 0.85)
+				_marks.append(p)
+				_hit(_mark_at(i), p, 34.0, 0.3, INK)
+			_hit(STAMP_BIG, Vector2.ZERO, radius, 0.7, INK)
+			if tier >= 2:
+				_hit(STAMP_BIG + STAMP_ECHO, Vector2.ZERO, radius, 0.1, INK.lightened(0.3))
+		&"bath":
+			_hit(BATH_FLOOD, Vector2.ZERO, radius, 0.25, BRINE)
+			for i in TENTACLES[tier]:
+				var p := _target_or_scatter(targets, i, TENTACLES[tier], 0.4, 0.9)
+				_marks.append(p)
+				_hit(_mark_at(i), p, 32.0, 0.25, TENTACLE.lightened(0.2))
+			_hit(BATH_PLUG, Vector2.ZERO, radius, 0.5, BRINE)
+			if tier >= 2:
+				_hit(BATH_PLUG + BATH_ECHO, Vector2.ZERO, radius, 0.1, BRINE.lightened(0.3))
 		_:
-			_hit(0.0, Vector2.ZERO, radius, 1.0, Color(1.0, 0.4, 0.85))
-			for i in 24:
-				_marks.append(Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(20.0, radius))
+			_hit(CANNON_FIRE, Vector2.ZERO, radius, 0.85, Color(1.0, 0.4, 0.85))
+			for i in PRIZES[tier]:
+				var p := _target_or_scatter(targets, i, PRIZES[tier], 0.35, 0.9)
+				_marks.append(p)
+				_hit(_mark_at(i), p, 32.0, 0.15, SHOW_COLORS[i % SHOW_COLORS.size()])
 
 
 ## The i-th enemy in reach (nearest first), else a point scattered around the ring.
@@ -201,12 +268,36 @@ func _target_or_scatter(targets: Array[Vector2], i: int, count: int, near: float
 	if i < targets.size():
 		p = targets[i] - position
 	else:
-		p = Vector2.from_angle(TAU * float(i) / count + _rng.randf() * 0.4) * radius * _rng.randf_range(near, far)
+		# Squashed like the floor, so strays stay inside the ring that's drawn.
+		p = Vector2.from_angle(TAU * float(i) / count + _rng.randf() * 0.4) * Vector2(1.0, 0.6) * radius * _rng.randf_range(near, far)
 	return p.limit_length(radius)
 
 
 static func _dish_land(i: int) -> float:
 	return 0.62 + 0.07 * i
+
+
+## When the i-th mark's blow lands: spread evenly between the style's first and last, however many
+## marks its tier has.
+func _mark_at(i: int) -> float:
+	var span := Vector2(PRIZE_FIRST, PRIZE_LAST)
+	match kind:
+		&"slam": span = Vector2(CHAIR_FIRST, CHAIR_LAST)
+		&"arrow_rain": span = Vector2(ARROW_FIRST, ARROW_LAST)
+		&"fireworks": span = Vector2(ROCKET_FIRST, ROCKET_LAST)
+		&"stamp": span = Vector2(STAMP_FIRST, STAMP_LAST)
+		&"bath": span = Vector2(TENTACLE_FIRST, TENTACLE_LAST)
+	return lerpf(span.x, span.y, float(i) / float(maxi(1, _marks_planned() - 1)))
+
+
+func _marks_planned() -> int:
+	match kind:
+		&"slam": return SLAM_CHAIRS[tier]
+		&"arrow_rain": return ARROWS[tier]
+		&"fireworks": return ROCKETS[tier]
+		&"stamp": return STAMPS[tier]
+		&"bath": return TENTACLES[tier]
+	return PRIZES[tier]
 
 
 func _spike_at(i: int) -> float:
@@ -301,9 +392,16 @@ func _spawn_fx() -> void:
 				for i in 12:
 					var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.55)
 					_dust.emit(at + out * radius * 0.3, out * radius * 0.9, 0.6, 5.0, 11.0, FxParticles.DUST, {"z": 1.0, "drag": 3.0})
+			for i in _marks.size():
+				if _due("chair%d" % i, _mark_at(i)):
+					_chips(at + _marks[i], 7, [Color(0.85, 0.87, 0.95), Color(0.5, 0.52, 0.6)])
+		&"stamp":
+			_stamp_fx(at)
+		&"bath":
+			_bath_fx(at)
 		&"arrow_rain":
 			for i in _marks.size():
-				if _due("arrow%d" % i, 0.4 + 0.045 * i):
+				if _due("arrow%d" % i, _mark_at(i)):
 					var p := at + _marks[i]
 					for j in 4:
 						var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.55)
@@ -324,7 +422,7 @@ func _spawn_fx() -> void:
 					_glow.emit(p, Vector2.from_angle(a + PI * 0.5) * 30.0, 0.35, 5.0, 2.0, FxParticles.FIRE,
 						{"z": 4.0, "vz": 30.0, "gravity": -60.0, "drag": 2.0, "delay": f * 0.3})
 			for i in _marks.size():
-				var burst := 0.55 + 0.08 * i
+				var burst := _mark_at(i)
 				if _due("rocket%d" % i, burst - 0.25):
 					# The rocket's spark trail on the way up.
 					var p := at + _marks[i]
@@ -342,7 +440,7 @@ func _spawn_fx() -> void:
 							{"z": 60.0, "vz": -dir.y * spd, "gravity": 70.0, "drag": 1.6, "shape": FxParticles.Shape.STREAK})
 					_glow.emit(p, Vector2.ZERO, 0.15, 6.0, 12.0, FxParticles.FLASH, {"z": 60.0})
 		_:
-			if _due("confetti", 0.0):
+			if _due("confetti", CANNON_FIRE):
 				for i in 70:
 					var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.6)
 					var c := SHOW_COLORS[i % SHOW_COLORS.size()]
@@ -350,6 +448,77 @@ func _spawn_fx() -> void:
 					_dust.emit(at + out * 4.0, out * _rng.randf_range(30.0, radius * 1.3), _rng.randf_range(1.0, 1.5), 3.2, 3.0,
 						paper, {"z": 8.0, "vz": _rng.randf_range(80.0, 170.0), "gravity": 160.0, "drag": 2.4,
 						"shape": FxParticles.Shape.FLAKE, "spin": _rng.randf_range(-14.0, 14.0), "shadow": true})
+			for i in _marks.size():
+				if _due("prize%d" % i, _mark_at(i)):
+					# The box bursts: wrapping, ribbon and a puff.
+					_chips(at + _marks[i], 12, [SHOW_COLORS[i % SHOW_COLORS.size()], Color(1.0, 0.95, 0.8)])
+					_dust.emit(at + _marks[i], Vector2.ZERO, 0.45, 5.0, 12.0, FxParticles.DUST, {"z": 4.0, "vz": 12.0})
+
+
+## Square chips thrown up from a point and falling back, in the given colours.
+func _chips(at: Vector2, count: int, colors: Array[Color]) -> void:
+	for j in count:
+		var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.55)
+		var c := colors[j % colors.size()]
+		var ramp: Array[Color] = [c, c, Color(c, 0.0)]
+		_dust.emit(at, out * _rng.randf_range(35.0, 95.0), _rng.randf_range(0.45, 0.75), 2.4, 1.6, ramp,
+			{"z": 3.0, "vz": _rng.randf_range(60.0, 140.0), "gravity": 360.0, "shape": FxParticles.Shape.SQUARE,
+			"spin": _rng.randf_range(-14.0, 14.0), "shadow": true})
+
+
+func _stamp_fx(at: Vector2) -> void:
+	for i in _marks.size():
+		if _due("claim%d" % i, _mark_at(i)):
+			_chips(at + _marks[i], 8, [INK, INK.darkened(0.35)])
+	for blow in (2 if tier >= 2 else 1):
+		if _due("big%d" % blow, STAMP_BIG + STAMP_ECHO * blow):
+			# Ink squeezed out from under the pad, and the paperwork it blew off the desk.
+			for i in 30:
+				var out := Vector2.from_angle(TAU * float(i) / 30.0 + _rng.randf() * 0.2) * Vector2(1.0, 0.55)
+				var ink: Array[Color] = [INK, INK.darkened(0.2), Color(INK.darkened(0.4), 0.0)]
+				_dust.emit(at + out * 40.0, out * _rng.randf_range(90.0, 190.0), _rng.randf_range(0.4, 0.7), 3.0, 1.5, ink,
+					{"z": 2.0, "vz": _rng.randf_range(20.0, 80.0), "gravity": 260.0, "drag": 1.6, "shape": FxParticles.Shape.SQUARE})
+			for i in 22:
+				var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.6)
+				var paper: Array[Color] = [Color(0.96, 0.95, 0.9), Color(0.88, 0.86, 0.8), Color(0.88, 0.86, 0.8, 0.0)]
+				_dust.emit(at + out * 20.0, out * _rng.randf_range(40.0, 130.0), _rng.randf_range(0.9, 1.4), 4.5, 4.0, paper,
+					{"z": 6.0, "vz": _rng.randf_range(80.0, 160.0), "gravity": 150.0, "drag": 2.2,
+					"shape": FxParticles.Shape.FLAKE, "spin": _rng.randf_range(-10.0, 10.0), "shadow": true})
+
+
+## Droplets thrown up from a splash.
+func _splash(at: Vector2, count: int, speed: float) -> void:
+	var drop: Array[Color] = [Color(0.85, 1.0, 0.98), BRINE, Color(BRINE_DEEP, 0.0)]
+	for j in count:
+		var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.55)
+		_dust.emit(at + out * 4.0, out * speed * _rng.randf_range(0.4, 1.0), _rng.randf_range(0.4, 0.75), 2.6, 1.2, drop,
+			{"z": 3.0, "vz": speed * _rng.randf_range(0.8, 1.6), "gravity": 380.0})
+
+
+func _bath_fx(at: Vector2) -> void:
+	var tub := at + TUB_SPOT
+	if _due("tub", BATH_LAND):
+		_splash(tub + Vector2(0, -6), 14, 60.0)
+		for i in 10:
+			var out := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.55)
+			_dust.emit(tub + out * 12.0, out * 45.0, 0.5, 4.0, 9.0, FxParticles.DUST, {"z": 1.0, "vz": 8.0, "drag": 3.0})
+	if _t > BATH_LAND and _t < BATH_PLUG and _due("bubble%d" % int(_t * 18.0), 0.0):
+		var soap: Array[Color] = [Color(1, 1, 1, 0.9), Color(0.75, 0.95, 1.0, 0.8), Color(1, 1, 1, 0.0)]
+		_dust.emit(tub + Vector2(_rng.randf_range(-16.0, 16.0), -10.0), Vector2(_rng.randf_range(-8.0, 8.0), 0.0), 0.9,
+			_rng.randf_range(1.5, 3.0), 3.0, soap, {"z": 8.0, "vz": _rng.randf_range(18.0, 34.0), "gravity": -6.0})
+	if _due("flood", BATH_FLOOD):
+		for i in 36:
+			var out := Vector2.from_angle(TAU * float(i) / 36.0) * Vector2(1.0, 0.55)
+			var foam: Array[Color] = [Color(1, 1, 1, 0.9), BRINE.lightened(0.4), Color(BRINE, 0.0)]
+			_dust.emit(at + out * 14.0, out * radius * 1.9, 0.6, 3.5, 2.0, foam, {"z": 2.0, "vz": 14.0, "drag": 2.6})
+	for i in _marks.size():
+		if _due("breach%d" % i, _mark_at(i) - TENTACLE_RISE):
+			_splash(at + _marks[i], 8, 55.0)
+		if _due("slap%d" % i, _mark_at(i)):
+			_splash(at + _marks[i], 12, 85.0)
+	for pull in (2 if tier >= 2 else 1):
+		if _due("plug%d" % pull, BATH_PLUG + BATH_ECHO * pull):
+			_splash(at, 26, 130.0)
 
 
 func _flambe_fx(at: Vector2) -> void:
@@ -457,8 +626,6 @@ func _fire_due() -> void:
 		spec.shake = _spec_base.shake * float(h.mult)
 		spec.source = _spec_base.source
 		spec.status = _spec_base.status
-		if kind == &"fireworks" and spec.damage_type == &"blast":
-			spec.damage_type = &"fire"
 		var parent := get_parent()
 		if parent:
 			var blast := Explosion.new().setup(Faction.PLAYER, global_position + Vector2(h.pos), float(h.radius), spec, h.color, 0.0)
@@ -650,6 +817,10 @@ func _draw() -> void:
 			_draw_arrows()
 		&"fireworks":
 			_draw_fireworks()
+		&"stamp":
+			_draw_stamp_move()
+		&"bath":
+			_draw_bath()
 		_:
 			_draw_confetti()
 
@@ -910,6 +1081,7 @@ static func _views(n: int) -> String:
 
 func _draw_slam() -> void:
 	_draw_spotlight()
+	_draw_chairs()
 	if _t < 0.42:
 		# Wind-up: a target ring closing in on the landing spot.
 		var k := _t / 0.42
@@ -1010,6 +1182,280 @@ func _draw_spotlight() -> void:
 		PixelBrush.dot(self, p, Color(0.85, 0.95, 1.0, fade) if i % 2 == 0 else Color(1.0, 0.95, 0.75, fade))
 
 
+## Slam: folding chairs flung in from off-screen onto the nearest enemies, turning over as they come,
+## left lying where they hit until the move ends.
+func _draw_chairs() -> void:
+	for i in _marks.size():
+		var land := _mark_at(i)
+		var start := land - 0.3
+		if _t < start:
+			continue
+		var m := _marks[i].round()
+		var side := -1.0 if m.x < 0.0 else 1.0
+		if _t < land:
+			var k := (_t - start) / 0.3
+			_ring(m, 10.0 - 4.0 * k, Color(1.0, 0.8, 0.4, 0.7 * k), 1.0)
+			PixelBrush.disc(self, m, 7.0 * k, 3.5 * k, Color(0, 0, 0, 0.3 * k))
+			_draw_chair(m + Vector2(side * 130.0 * (1.0 - k), -6.0 - 90.0 * (1.0 - k * k)), side * (1.0 - k) * 9.0, 1.0)
+		else:
+			var hop := absf(sin(clampf((_t - land) / 0.15, 0.0, 1.0) * PI)) * 5.0
+			PixelBrush.disc(self, m + Vector2(0, 1), 10.0, 4.0, Color(0, 0, 0, 0.3))
+			_draw_chair(m + Vector2(0, -4.0 - hop), side * 1.35, 1.0 - clampf((_t - 1.1) / 0.15, 0.0, 1.0))
+
+
+## A steel folding chair (back rest, seat, two pairs of legs) turned by angle, stroke by stroke on the grid.
+func _draw_chair(p: Vector2, angle: float, alpha: float) -> void:
+	var outline := Color(0.06, 0.04, 0.05, alpha)
+	var steel := Color(0.82, 0.85, 0.93, alpha)
+	var plate := Color(0.42, 0.47, 0.6, alpha)
+	var strokes := [[Vector2(-6, -4), Vector2(-9, 9), steel.darkened(0.3), 1], [Vector2(6, -4), Vector2(9, 9), steel.darkened(0.3), 1],
+		[Vector2(-6, -21), Vector2(-6, 9), steel, 1], [Vector2(6, -21), Vector2(6, 9), steel, 1],
+		[Vector2(-6, -18), Vector2(6, -18), plate, 5], [Vector2(-7, -5), Vector2(7, -5), plate.lightened(0.2), 4]]
+	for s: Array in strokes:
+		PixelBrush.line(self, p + Vector2(s[0]).rotated(angle), p + Vector2(s[1]).rotated(angle), outline, int(s[3]) + 2)
+	for s: Array in strokes:
+		PixelBrush.line(self, p + Vector2(s[0]).rotated(angle), p + Vector2(s[1]).rotated(angle), s[2], int(s[3]))
+
+
+# --- Stamp (Evermore Mutual) ---
+
+## Where the stamp's pad is (x, y on the floor; z up): it drops onto the first claim, hops from one to
+## the next, then rises over the contestant for the big one.
+func _stamp_pos() -> Vector3:
+	var stops: Array[Vector3] = [Vector3(0, 0, 210)]
+	var times: Array[float] = [0.0]
+	for i in _marks.size():
+		stops.append(Vector3(_marks[i].x, _marks[i].y, 0))
+		times.append(_mark_at(i))
+	stops.append(Vector3(0, 0, 0))
+	times.append(STAMP_BIG)
+	for i in range(1, stops.size()):
+		if _t < times[i]:
+			var k := clampf((_t - times[i - 1]) / (times[i] - times[i - 1]), 0.0, 1.0)
+			# A beat on the paper, then up, across and down hard.
+			var kk := clampf((k - 0.2) / 0.8, 0.0, 1.0) if i > 1 else k
+			var flat := Vector2(stops[i - 1].x, stops[i - 1].y).lerp(Vector2(stops[i].x, stops[i].y), smoothstep(0.0, 0.8, kk))
+			var up := lerpf(stops[i - 1].z, 0.0, kk * kk) if i == 1 else sin(pow(kk, 1.4) * PI) * (120.0 if i == stops.size() - 1 else 34.0)
+			return Vector3(flat.x, flat.y, up)
+	var after := _t - STAMP_BIG
+	if tier >= 2 and after < STAMP_ECHO:
+		return Vector3(0, 0, sin(after / STAMP_ECHO * PI) * 26.0)
+	if tier >= 2:
+		after -= STAMP_ECHO
+	return Vector3(0, 0, 420.0 * pow(maxf(0.0, after - 0.06), 1.5) * 4.0)
+
+
+## The stamp's size: it swells on the way up to the big one.
+func _stamp_scale() -> float:
+	return lerpf(1.0, 2.6 + 0.2 * tier, smoothstep(STAMP_LAST + 0.05, STAMP_BIG - 0.08, _t))
+
+
+func _draw_stamp_move() -> void:
+	for i in _marks.size():
+		var hit := _mark_at(i)
+		if _t >= hit:
+			_draw_verdict(_marks[i].round(), 1.0, 1.0 - clampf((_t - 1.62) / 0.18, 0.0, 1.0))
+		elif _t > hit - 0.2:
+			_ring(_marks[i], 24.0 - 60.0 * (hit - _t), Color(INK.lightened(0.2), 0.7), 1.0)
+	if _t > STAMP_LAST and _t < STAMP_BIG:
+		var k := (_t - STAMP_LAST) / (STAMP_BIG - STAMP_LAST)
+		_ring(Vector2.ZERO, radius * (1.0 - 0.3 * k), Color(INK.lightened(0.2), 0.3 + 0.5 * k), 1.0 + roundf(k))
+	if _t >= STAMP_BIG:
+		_draw_verdict(Vector2(0, 2), 2.6, 1.0 - clampf((_t - 1.62) / 0.18, 0.0, 1.0))
+	var at := _stamp_pos()
+	var s := _stamp_scale()
+	var near := clampf(1.0 - at.z / 160.0, 0.15, 1.0)
+	var ground := Vector2(at.x, at.y).round()
+	PixelBrush.disc(self, ground, 17.0 * s * near, 8.5 * s * near, Color(0, 0, 0, 0.3 * near))
+	# The big one stands over the contestant: see-through while it's down, so they stay in view.
+	_draw_stamp(ground - Vector2(0, roundf(at.z)), s, 0.55 if _t >= STAMP_BIG - 0.04 and at.z < 60.0 else 1.0)
+
+
+## The claim form it stamped, left on the floor: cream paper (thin enough to see through on the big one),
+## a double-ruled box and DENIED in red ink.
+func _draw_verdict(c: Vector2, s: float, alpha: float) -> void:
+	if alpha <= 0.0:
+		return
+	var w := roundf(19.0 * s)
+	var h := roundf(7.0 * s)
+	var ink := Color(INK.darkened(0.1), alpha)
+	draw_rect(Rect2(c - Vector2(w, h), Vector2(w, h) * 2.0), Color(0.95, 0.92, 0.84, (0.8 if s < 2.0 else 0.5) * alpha))
+	for inset: float in [0.0, 2.0]:
+		var a := c - Vector2(w - inset, h - inset)
+		var size := Vector2(w - inset, h - inset) * 2.0
+		var c2 := ink if inset == 0.0 else Color(ink, ink.a * 0.55)
+		draw_rect(Rect2(a, Vector2(size.x, 1)), c2)
+		draw_rect(Rect2(a + Vector2(0, size.y - 1), Vector2(size.x, 1)), c2)
+		draw_rect(Rect2(a, Vector2(1, size.y)), c2)
+		draw_rect(Rect2(a + Vector2(size.x - 1, 0), Vector2(1, size.y)), c2)
+	var font_size := roundi(8.0 * s)
+	draw_string(ThemeDB.fallback_font, c + Vector2(-w, roundf(font_size * 0.36)), "DENIED", HORIZONTAL_ALIGNMENT_CENTER, w * 2.0, font_size, ink)
+
+
+## The rubber stamp, painted like a prop: an inked pad under a wooden block, a brass collar and a turned
+## handle with a round knob, lit from the upper left. foot is the middle of its pad.
+func _draw_stamp(foot: Vector2, s: float, alpha: float) -> void:
+	var outline := Color(0.06, 0.04, 0.05, alpha)
+	var wood := Color(0.62, 0.36, 0.18, alpha)
+	var brass := Color(0.86, 0.68, 0.3, alpha)
+	var rx := roundf(17.0 * s)
+	var ry := roundf(8.0 * s)
+	var pad := roundf(3.0 * s)
+	var block := roundf(7.0 * s)
+	_drum(foot, rx, ry, pad, Color(INK.darkened(0.25), alpha), outline)
+	_drum(foot - Vector2(0, pad), rx, ry, block, wood, outline)
+	var top := foot - Vector2(0, pad + block)
+	PixelBrush.disc(self, top, rx - 2.0, ry - 1.0, wood.lightened(0.22))
+	PixelBrush.disc(self, top - Vector2(rx * 0.35, ry * 0.3), rx * 0.35, ry * 0.3, wood.lightened(0.38))
+	_drum(top, roundf(7.0 * s), roundf(3.5 * s), roundf(3.0 * s), brass, outline)
+	var neck := top - Vector2(0, roundf(3.0 * s))
+	_drum(neck, roundf(4.0 * s), roundf(2.0 * s), roundf(12.0 * s), wood.darkened(0.1), outline)
+	var knob := neck - Vector2(0, roundf(16.0 * s))
+	PixelBrush.disc(self, knob, 8.0 * s + 1.0, 7.0 * s + 1.0, outline)
+	PixelBrush.disc(self, knob, 8.0 * s, 7.0 * s, wood.darkened(0.25))
+	PixelBrush.disc(self, knob - Vector2(1.0, 1.0) * s, 6.6 * s, 5.6 * s, wood)
+	PixelBrush.disc(self, knob - Vector2(3.0, 3.0) * s, 2.2 * s, 1.8 * s, wood.lightened(0.5))
+
+
+## An upright cylinder standing on foot: outlined, its side shaded towards the right, a lighter top.
+func _drum(foot: Vector2, rx: float, ry: float, h: float, base: Color, outline: Color) -> void:
+	var f := foot.round()
+	PixelBrush.disc(self, f, rx + 1.0, ry + 1.0, outline)
+	PixelBrush.disc(self, f - Vector2(0, h), rx + 1.0, ry + 1.0, outline)
+	draw_rect(Rect2(f + Vector2(-rx - 1.0, -h), Vector2(rx * 2.0 + 2.0, h)), outline)
+	PixelBrush.disc(self, f, rx, ry, base.darkened(0.15))
+	draw_rect(Rect2(f + Vector2(-rx, -h), Vector2(rx * 2.0, h)), base.darkened(0.15))
+	draw_rect(Rect2(f + Vector2(-roundf(rx * 0.75), -h), Vector2(roundf(rx * 0.4), h + roundf(ry * 0.6))), base.lightened(0.15))
+	draw_rect(Rect2(f + Vector2(roundf(rx * 0.5), -h), Vector2(rx - roundf(rx * 0.5), h)), base.darkened(0.4))
+	PixelBrush.disc(self, f - Vector2(0, h), rx, ry, base.lightened(0.1))
+
+
+# --- Bath (Mother Brine) ---
+
+func _draw_bath() -> void:
+	var drain := clampf((_t - BATH_PLUG) / 0.3, 0.0, 1.0)
+	if _t >= BATH_FLOOD:
+		# The flood: a dark sheet of water rolling out over the floor, sucked back in by the plug.
+		var spread := 1.0 - pow(1.0 - clampf((_t - BATH_FLOOD) / 0.25, 0.0, 1.0), 2.0)
+		var r := radius * spread * (1.0 - drain)
+		if r > 2.0:
+			PixelBrush.disc(self, Vector2.ZERO, r, r * PixelBrush.ISO, Color(BRINE_DEEP, 0.36))
+			PixelBrush.disc(self, Vector2(0, -1), r * 0.8, r * 0.8 * PixelBrush.ISO, Color(BRINE, 0.16))
+			_ring(Vector2.ZERO, r, Color(0.85, 1.0, 0.98, 0.8), 2.0)
+			for j in 3:
+				_ring(Vector2.ZERO, r * fmod(0.3 * j + _t * (0.5 if drain <= 0.0 else -1.6) + 2.0, 1.0), Color(BRINE.lightened(0.35), 0.4), 1.0)
+	for pull in (2 if tier >= 2 else 1):
+		var start := BATH_PLUG + BATH_ECHO * pull - 0.12
+		if _t >= start and _t < start + 0.32:
+			_draw_whirlpool((_t - start) / 0.32)
+	for front in 2:
+		for i in _marks.size():
+			if (_marks[i].y >= 0.0) == (front == 1):
+				_draw_tentacle(i)
+		if front == 0:
+			_draw_tub()
+
+
+## The plug: spiral arms of foam winding in to a black hole under the contestant.
+func _draw_whirlpool(k: float) -> void:
+	PixelBrush.disc(self, Vector2.ZERO, 16.0 * sin(k * PI), 8.0 * sin(k * PI), Color(0.02, 0.06, 0.1, 0.85))
+	for arm in 4:
+		for j in 22:
+			var f := float(j) / 22.0
+			var a := TAU * float(arm) / 4.0 + f * 3.4 - k * 5.0
+			var r := lerpf(12.0, radius, f) * (1.0 - 0.55 * k)
+			PixelBrush.dot(self, Vector2(cos(a) * r, sin(a) * r * PixelBrush.ISO), Color(0.8, 1.0, 0.97, (1.0 - k) * (1.0 - f * 0.5)), 2 if j % 3 else 3)
+
+
+## One tentacle: a dark hole in the water, then a tapering arm that rears up, curls over and slaps the
+## floor at _mark_at(i), and slides back under when the plug is pulled.
+func _draw_tentacle(i: int) -> void:
+	var hit := _mark_at(i)
+	var rise := clampf((_t - (hit - TENTACLE_RISE)) / (TENTACLE_RISE * 0.6), 0.0, 1.0)
+	if rise <= 0.0:
+		return
+	var sink := clampf((_t - maxf(hit + 0.12, BATH_PLUG - 0.12)) / 0.2, 0.0, 1.0)
+	if sink >= 1.0:
+		return
+	var slap := clampf((_t - (hit - TENTACLE_RISE * 0.3)) / (TENTACLE_RISE * 0.3), 0.0, 1.0)
+	var side := -1.0 if _marks[i].x > 0.0 else 1.0
+	var root := (_marks[i] + Vector2(-side * 20.0, 0.0)).round()
+	var tall := (46.0 + 5.0 * tier) * rise * (1.0 - sink)
+	PixelBrush.disc(self, root, 9.0, 4.5, Color(0.02, 0.08, 0.12, 0.8))
+	_ring(root, 10.0 + 2.0 * sin(_t * 20.0 + i), Color(0.8, 1.0, 0.97, 0.7 * (1.0 - sink)), 1.0)
+	var points: Array[Vector2] = []
+	var segments := 15
+	for j in segments + 1:
+		var f := float(j) / segments
+		# Reared up it's an S with the tip curled back; slapped down it arcs over onto the mark.
+		var reared := Vector2(sin(f * 4.0 + _t * 9.0 + i) * 5.0 * f - side * 9.0 * f * f, -f * tall)
+		var down := Vector2(side * 26.0 * f, -sin(f * PI) * tall * 0.42)
+		points.append((root + reared.lerp(down, slap * slap)).round())
+	for body in 2:
+		for j in points.size():
+			var f := float(j) / segments
+			var w := lerpf(5.5, 1.5, f)
+			if body == 0:
+				PixelBrush.disc(self, points[j], w + 1.0, w + 1.0, Color(0.08, 0.03, 0.1))
+			else:
+				PixelBrush.disc(self, points[j], w, w, TENTACLE.darkened(0.2))
+				PixelBrush.disc(self, points[j] - Vector2(1, 1), w * 0.65, w * 0.65, TENTACLE.lightened(0.1))
+	for j in range(1, points.size() - 2, 2):
+		# Suckers down the inside of the curl.
+		PixelBrush.dot(self, points[j] + Vector2(side * lerpf(3.0, 0.0, float(j) / segments), 1), Color(0.95, 0.75, 0.85), 2 if j < 8 else 1)
+
+
+## The tub: a white enamel clawfoot bath on brass feet with its taps running, brimming with something
+## that glows. It drops in, bounces, and goes down its own plughole at the end.
+func _draw_tub() -> void:
+	var drop := clampf(_t / BATH_LAND, 0.0, 1.0)
+	var bounce := absf(sin(clampf((_t - BATH_LAND) / 0.14, 0.0, 1.0) * PI)) * 4.0
+	var fade := 1.0 - clampf((_t - 1.42) / 0.16, 0.0, 1.0)
+	var c := (TUB_SPOT + Vector2(0, -190.0 * (1.0 - drop * drop) - bounce)).round()
+	var outline := Color(0.06, 0.04, 0.05, fade)
+	var enamel := Color(0.9, 0.91, 0.93, fade)
+	var brass := Color(0.86, 0.68, 0.3, fade)
+	PixelBrush.disc(self, TUB_SPOT + Vector2(0, 3), 25.0 * drop, 9.0 * drop, Color(0, 0, 0, 0.32 * drop * fade))
+	for x: float in [-17.0, 14.0]:
+		draw_rect(Rect2(c + Vector2(x - 1, -3), Vector2(6, 7)), outline)
+		draw_rect(Rect2(c + Vector2(x, -3), Vector2(4, 5)), brass)
+		PixelBrush.dot(self, c + Vector2(x, -2), brass.lightened(0.5), 2)
+	# The body: a deep bowl, narrowing to its base, shaded to the right with a reflected edge.
+	for y in 17:
+		var f := float(y) / 16.0
+		var half := roundf(lerpf(25.0, 16.0, f * f))
+		var row := c + Vector2(-half, -18.0 + y)
+		draw_rect(Rect2(row - Vector2(1, 0), Vector2(half * 2.0 + 2.0, 1)), outline)
+		draw_rect(Rect2(row, Vector2(half * 2.0, 1)), enamel.darkened(0.1 + 0.18 * f))
+		draw_rect(Rect2(row + Vector2(4, 0), Vector2(5, 1)), enamel)
+		draw_rect(Rect2(row + Vector2(roundf(half * 1.45), 0), Vector2(half * 2.0 - roundf(half * 1.45), 1)), enamel.darkened(0.34 + 0.12 * f))
+	draw_rect(Rect2(c + Vector2(-16, -1), Vector2(32, 1)), outline)
+	# The rolled rim and what's in it.
+	PixelBrush.disc(self, c + Vector2(0, -19), 28.0, 9.0, outline)
+	PixelBrush.disc(self, c + Vector2(0, -19), 27.0, 8.0, enamel)
+	PixelBrush.disc(self, c + Vector2(0, -18), 24.0, 6.0, outline)
+	PixelBrush.disc(self, c + Vector2(0, -18), 23.0, 5.0, Color(BRINE, fade))
+	PixelBrush.disc(self, c + Vector2(-5, -19), 12.0, 2.0, Color(BRINE.lightened(0.45), fade))
+	for j in 6:
+		var p := c + Vector2(-17.0 + j * 7.0, -21.0 - roundf(sin(_t * 14.0 + j * 1.8)))
+		PixelBrush.blob(self, p, 2.5 + float(j % 2), Color(0.96, 0.99, 1.0, fade), false)
+	# The taps at the head end, running.
+	PixelBrush.line(self, c + Vector2(20, -20), c + Vector2(20, -34), outline, 4)
+	PixelBrush.line(self, c + Vector2(20, -34), c + Vector2(12, -34), outline, 4)
+	PixelBrush.line(self, c + Vector2(20, -20), c + Vector2(20, -34), brass, 2)
+	PixelBrush.line(self, c + Vector2(20, -34), c + Vector2(12, -34), brass.lightened(0.25), 2)
+	PixelBrush.blob(self, c + Vector2(23, -36), 2.5, brass)
+	if drop >= 1.0:
+		PixelBrush.line(self, c + Vector2(12, -32), c + Vector2(12, -19), Color(BRINE.lightened(0.5), fade), 2)
+	if _t > BATH_FLOOD - 0.08 and _t < BATH_PLUG:
+		# Overflowing: runnels down the enamel.
+		for j in 5:
+			var x := -20.0 + j * 9.0
+			var fall := fmod(_t * 5.0 + j * 0.37, 1.0)
+			PixelBrush.line(self, c + Vector2(x, -13), c + Vector2(x * 0.9, -2), Color(BRINE, 0.75 * fade), 2)
+			PixelBrush.dot(self, c + Vector2(x * (1.0 - 0.1 * fall), -13.0 + 12.0 * fall), Color(0.9, 1.0, 1.0, fade), 2)
+
+
 func _draw_arrows() -> void:
 	_draw_target()
 	if _t < 0.35:
@@ -1019,7 +1465,7 @@ func _draw_arrows() -> void:
 			var h := (_t / 0.35) * 170.0 + i * 7.0
 			PixelBrush.arrow(self, Vector2(x * 0.4, -20.0 - h), Vector2(x * 0.03, -1.0), 10.0)
 	for i in _marks.size():
-		var land := 0.4 + 0.045 * i
+		var land := _mark_at(i)
 		var p := _marks[i]
 		# Each comes down at a slant, the way it was loosed.
 		var lean := Vector2(0.25 + 0.05 * float(i % 3), 1.0)
@@ -1086,7 +1532,7 @@ func _draw_fireworks() -> void:
 	# The spiral, bursts and sparks are particles; drawn here: the pyro rack and each rocket climbing on its stick.
 	_draw_pyro_rack()
 	for i in _marks.size():
-		var burst := 0.55 + 0.08 * i
+		var burst := _mark_at(i)
 		if _t < burst - 0.25 or _t >= burst:
 			continue
 		var k := (_t - (burst - 0.25)) / 0.25
@@ -1131,7 +1577,7 @@ func _draw_pyro_rack() -> void:
 		PixelBrush.dot(self, spark + Vector2(roundf(sin(_t * 80.0)), -1), PixelBrush.FLAME[3], 2)
 		PixelBrush.dot(self, spark + Vector2(-1, -2), PixelBrush.FLAME[2])
 	for i in _marks.size():
-		var launch := 0.55 + 0.08 * i - 0.25
+		var launch := _mark_at(i) - 0.25
 		if _t < launch:
 			continue
 		# The tube's cough of smoke, rising and thinning.
@@ -1146,20 +1592,51 @@ func _draw_pyro_rack() -> void:
 
 func _draw_confetti() -> void:
 	# The confetti is particles (pixel flakes); a quick ring marks the reach.
-	var k := clampf(_t / 0.3, 0.0, 1.0)
-	if k < 1.0:
+	var k := clampf((_t - CANNON_FIRE) / 0.3, 0.0, 1.0)
+	if k > 0.0 and k < 1.0:
 		_ring(Vector2.ZERO, radius * k, Color(1.0, 0.6, 0.9, 0.7 * (1.0 - k)), 2.0)
+	for i in _marks.size():
+		var land := _mark_at(i)
+		var fall := (_t - (land - 0.32)) / 0.32
+		if fall <= 0.0 or fall >= 1.0:
+			continue
+		# A prize coming down, tumbling a little, its shadow and a landing ring under it.
+		var m := _marks[i].round()
+		_ring(m, 12.0 - 5.0 * fall, Color(SHOW_COLORS[i % SHOW_COLORS.size()], 0.7 * fall), 1.0)
+		PixelBrush.disc(self, m, 7.0 * fall, 3.5 * fall, Color(0, 0, 0, 0.3 * fall))
+		_draw_gift(m + Vector2(roundf(sin(_t * 9.0 + i) * 2.0), -150.0 * (1.0 - fall * fall)), SHOW_COLORS[i % SHOW_COLORS.size()], 6 + i % 3)
 	_draw_confetti_cannon()
 
 
-## Confetti: a brass confetti cannon hangs on a rope over the contestant's shoulder, fires down into
-## the floor (the nova, at once), kicks back and swings away.
-const CANNON_FIRE := 0.0
+## A gift box standing on p, half its width w: wrapped in color, a cream ribbon and a bow on the lid.
+func _draw_gift(p: Vector2, color: Color, w: int) -> void:
+	var c := p.round()
+	var outline := Color(0.06, 0.04, 0.05)
+	var ribbon := Color(1.0, 0.95, 0.8)
+	var wrap := color.darkened(0.12)
+	var h := roundi(w * 1.4)
+	draw_rect(Rect2(c + Vector2(-w - 1, -h - 1), Vector2(w * 2 + 2, h + 2)), outline)
+	draw_rect(Rect2(c + Vector2(-w, -h), Vector2(w * 2, h)), wrap)
+	draw_rect(Rect2(c + Vector2(w - 3, -h), Vector2(3, h)), wrap.darkened(0.3))
+	draw_rect(Rect2(c + Vector2(-w - 2, -h - 4), Vector2(w * 2 + 4, 5)), outline)
+	draw_rect(Rect2(c + Vector2(-w - 1, -h - 3), Vector2(w * 2 + 2, 3)), wrap.lightened(0.3))
+	draw_rect(Rect2(c + Vector2(-1, -h - 3), Vector2(3, h + 3)), ribbon)
+	draw_rect(Rect2(c + Vector2(1, -h), Vector2(1, h)), ribbon.darkened(0.25))
+	for side in [-1.0, 1.0]:
+		PixelBrush.disc(self, c + Vector2(side * 3.0, -h - 6.0), 3.0, 2.5, outline)
+		PixelBrush.disc(self, c + Vector2(side * 3.0, -h - 6.0), 2.0, 1.5, ribbon)
+	PixelBrush.dot(self, c + Vector2(-1, -h - 7), ribbon.darkened(0.2), 2)
+
+
+## Confetti: a brass confetti cannon swings in on a rope over the contestant's shoulder, fires down into
+## the floor (the nova), kicks back and swings away.
+const CANNON_FIRE := 0.3
 
 
 func _draw_confetti_cannon() -> void:
-	var away := clampf((_t - 0.4) / 0.3, 0.0, 1.0)
-	var c := Vector2(-40, -60).lerp(Vector2(-90, -230), away * away)
+	var away := clampf((_t - CANNON_FIRE - 0.4) / 0.3, 0.0, 1.0)
+	var here := 1.0 - pow(1.0 - clampf(_t / 0.2, 0.0, 1.0), 3.0)
+	var c := Vector2(-120, -190).lerp(Vector2(-40, -60), here).lerp(Vector2(-90, -230), away * away)
 	var dir := (Vector2(0, -6) - c).normalized()
 	var kick := maxf(0.0, 1.0 - absf(_t - CANNON_FIRE - 0.04) / 0.1)
 	c = (c - dir * 6.0 * kick).round()

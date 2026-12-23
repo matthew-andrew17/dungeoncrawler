@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PatronDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/patron_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"quill_and_quarry"
+display_name = "Quill & Quarry"
+title = "Outfitters to the Idle Rich"
+suits = "critical hits, chasing runners"
+description = "Four centuries of tweed, wax jackets and things running away. Admires a clean shot and a good chase. Considers traps and explosives unsporting, and will say so in a letter."
+color = Color(0.62, 0.8, 0.42, 1)
+likes = {
+&"boss_kill": 6,
+&"crit_kill": 2,
+&"finisher": 4,
+&"flee_kill": 3,
+&"kill_physical": 1,
+&"leader_kill": 3
+}
+dislikes = {
+&"kill_blast": 2,
+&"kill_fire": 1,
+&"trap_kill": 3
+}
+tier_thresholds = PackedInt32Array(20, 50, 100)
+tier_powers = PackedStringArray("move_speed +4%", "crit_multiplier +0.15", "attack_speed +0.08")
+tier_power_text = PackedStringArray("Sensible Boots: +4% move speed.", "Good Glass: +15% crit damage.", "Second Barrel: +8% attack speed.")
+like_lines = PackedStringArray("Quill & Quarry: \"Oh, well struck. Fetch the good sherry.\"", "Quill & Quarry: \"It ran beautifully. They so rarely do.\"", "Quill & Quarry: \"That one goes over the fireplace.\"", "Quill & Quarry: \"Clean through the lapel. Superb.\"")
+dislike_lines = PackedStringArray("Quill & Quarry: \"An explosive? One might as well use a spoon.\"", "Quill & Quarry: \"A trap does the work and you take the credit. How very modern.\"", "Quill & Quarry: \"Singed. You can't mount singed.\"")
+signed_line = "Quill & Quarry: \"Your account is open. Do wipe your boots, and then the floor.\""
+finisher_kind = &"arrow_rain"
+finisher_name = "Open Season"
+finisher_tier = 0
+finisher_billing = "QUILL & QUARRY DECLARE"
+finisher_damage_type = &"physical"
+finisher_stun = 1.0
+finisher_text = "Full hype plays Open Season: one volley goes up, and the sky returns it with interest. Physical damage, two arrows for everyone in reach before the strays start landing. Enemies in reach are slowed for a second. Each sponsorship tier adds arrows to the volley."
+finisher_line = "Quill & Quarry: \"Full hype, and the season opens. There is no bag limit.\""

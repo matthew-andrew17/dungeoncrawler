@@ -782,12 +782,11 @@ func _finisher_block(pc: PlayerCharacter) -> void:
 	if contract == null:
 		var offers := PackedStringArray()
 		for def: PatronDefinition in GameContent.patron_list():
-			offers.append(("%s's %s (on signing)" % [def.display_name, def.finisher_name]) if def.finisher_tier <= 0
-				else "%s's %s (tier %d)" % [def.display_name, def.finisher_name, def.finisher_tier])
+			offers.append("%s (%s)" % [def.finisher_name, def.display_name])
 		var signed := GameContent.patron(pc.patron) if pc.patron != &"" else null
 		_page_box.add_child(_text("None. Finishers belong to sponsors.", 8, Color(0.7, 0.7, 0.78)))
 		_page_box.add_child(_wrapped(("Signed with %s: reach favour tier %d and full hype plays %s." % [signed.display_name, signed.finisher_tier, signed.finisher_name])
-			if signed else "Sign a sponsor in the Concierge's Sponsors tab and reach their contract tier: %s." % ", ".join(offers), 7, Color(0.8, 0.8, 0.85)))
+			if signed else "Sign a sponsor in the Concierge's Sponsors tab to get theirs: %s." % ", ".join(offers), 7, Color(0.8, 0.8, 0.85)))
 		return
 	var accent := contract.color
 	var move_name := contract.finisher_name
