@@ -106,6 +106,30 @@ func test_routines_hurt_where_they_are_drawn() -> void:
 	assert_true(MeleePattern.hits(_beat(&"quake", 1), aim, Vector2(0, 45)), "when further out isn't")
 
 
+func test_the_farm_routines() -> void:
+	var aim := Vector2.RIGHT
+	for i in 3:
+		assert_true(MeleePattern.hits(_beat(&"reap", i), aim, Vector2(30, 0)), "every swing covers the middle")
+		assert_false(MeleePattern.hits(_beat(&"reap", i), aim, Vector2(-25, 0)), "never behind")
+	assert_false(MeleePattern.hits(_beat(&"stakes", 0), aim, Vector2(70, 0)), "between the lines is fine, at first")
+	assert_true(MeleePattern.hits(_beat(&"stakes", 1), aim, Vector2(70, 0)), "then it's the whole plot")
+	assert_false(MeleePattern.hits(_beat(&"stakes", 1), aim, Vector2.from_angle(0.7) * 70.0), "outside it isn't")
+	assert_true(MeleePattern.hits(_beat(&"roots", 2), aim, Vector2.from_angle(0.6) * 66.0), "roots go three ways")
+	assert_false(MeleePattern.hits(_beat(&"roots", 2), aim, Vector2.from_angle(0.3) * 66.0), "with room between the rows")
+
+
+## Every mob moves the way it attacks: its sheet has a coil, a blow and an opening for each style it uses.
+func test_every_mob_has_the_motions_of_its_attacks() -> void:
+	for file in DirAccess.get_files_at("res://data/enemies"):
+		var def := load("res://data/enemies/" + file.trim_suffix(".remap")) as EnemyDefinition
+		if def == null or def.behavior == &"boss":
+			continue
+		var anims: Dictionary = SpriteMeta.SHEETS[def.sprite].anims
+		for anim: String in ["windup", "attack", "recover"]:
+			assert_true(anims.has(anim), "%s: no %s" % [def.id, anim])
+			assert_true(def.alt_style == &"" or anims.has(anim + "_alt"), "%s: no %s for its %s" % [def.id, anim, def.alt_style])
+
+
 func test_routines_leave_time_to_move() -> void:
 	for style: StringName in MeleePattern.BEATS:
 		var last := -1.0
@@ -114,7 +138,7 @@ func test_routines_leave_time_to_move() -> void:
 		for b: Dictionary in MeleePattern.beats(style):
 			assert_true(float(b.at) > last, "%s: beats in order" % style)
 			# A beat that hits somewhere the one before didn't needs time to read; a crack running outward doesn't.
-			assert_true(last < 0.0 or style == &"fissure" or float(b.at) - last >= 0.4, "%s: time to react" % style)
+			assert_true(last < 0.0 or style in [&"fissure", &"roots"] or float(b.at) - last >= 0.4, "%s: time to react" % style)
 			last = float(b.at)
 			var toward := Vector2(10, 4)
 			assert_true(float(MeleePattern.zone(b, Vector2.RIGHT, toward).radius) > 0.0, "%s tells the bots" % style)

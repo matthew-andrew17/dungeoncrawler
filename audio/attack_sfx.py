@@ -664,6 +664,40 @@ def mob_whirl(v=0):
     return out
 
 
+def mob_dig(v=0):
+    """Claws into the floor, and then something heavy going along under it."""
+    out = buf(.95)
+    for i in range(4):
+        at(out, burst(.09, 260, 1900, 34, 3300 + i + 9 * v), i * .07, .75 - .08 * i)
+    at(out, grind(.78, 60, 420, 3310 + v, 30, .35), .16, .95)
+    at(out, debris(.6, 9, 300, 1500, 60, 3320 + 11 * v, chip), .2, .35)
+    return out
+
+
+def mob_flap(v=0):
+    """Several pairs of wings, close to the ear."""
+    out = buf(.62)
+    for i in range(6):
+        at(out, air(.13, 240, 1500 + 90 * (i % 3), 3330 + i + 11 * v, .35), i * .075 + (.02 if i % 2 else 0), .95 - .08 * i)
+    at(out, rustle(.5, 9, 900, 3600, 3350 + 7 * v), .03, .25)
+    return out
+
+
+def mob_scuttle(v=0):
+    """Too many feet."""
+    return rattle(.42, 17 + 2 * v, 640, WOOD, 70, 3360 + 13 * v, 1.0)
+
+
+def shot_sinkhole(v=0):
+    """The floor giving way, slowly, then all at once."""
+    out = buf(1.7)
+    at(out, grind(1.3, 50, 380, 3370 + v, 18, .85), 0, .8)
+    at(out, debris(1.2, 14, 250, 1300, 50, 3380 + 9 * v, chip), .1, .4)
+    at(out, thump(52, .4, 9), 1.25, 1.0)
+    at(out, splat(.35, 3390 + v, 120, 900), 1.27, .6)
+    return out
+
+
 def mob_slide(v=0):
     out = buf(.62)
     at(out, band(.56, 500, 2600, 2750 + v) * np.exp(-T(.56) * 4.5), 0, .6)
@@ -1073,7 +1107,7 @@ _ONE = [aura_roar, aura_scope, aura_blood, aura_stone, aura_ward, aura_breath, a
 _TWO = [swing_cleave, swing_finale, swing_backstab, cast_stone, cast_chi, cast_page, cast_blood, throw, throw_knife,
         dodge_wind, dodge_leaves, dodge_shade, dodge_arcane, dodge_fire, dodge_stone, dodge_coins, dodge_notes, dodge_paper,
         dodge_steel, dodge_slosh, dodge_heavy, mob_sting, mob_stab, mob_slash, mob_blunt, mob_stone, mob_wood, mob_leaves,
-        mob_paper, mob_ooze, mob_ember, mob_spirit, mob_slam, mob_run, mob_whirl, mob_slide, shot_paper, shot_cloth, shot_wet,
+        mob_paper, mob_ooze, mob_ember, mob_spirit, mob_slam, mob_run, mob_whirl, mob_slide, mob_dig, mob_flap, mob_scuttle, shot_sinkhole, shot_paper, shot_cloth, shot_wet,
         shot_web, shot_wood, shot_crate, shot_plate, shot_coal, shot_sting, shot_spark, shot_wisp, shot_moth, boss_swing,
         boss_slam, boss_throw, sig_slide_hit, sig_truck, sig_flat_pack, sig_thorns, sig_spout, sig_stamp, sig_pages_out,
         sig_pages_back, sig_memos]

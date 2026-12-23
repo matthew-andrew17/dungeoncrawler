@@ -44,13 +44,13 @@ const FAMILIES := {
 ## stitch (a row of shots swept across you).
 const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam", &"pounce", &"spin", &"flurry",
 	&"charge", &"latch", &"skid", &"vortex", &"overrun", &"whistle", &"backswing", &"snip", &"chops", &"lash", &"quake", &"shatter",
-	&"fissure", &"reel", &"rebound"]
+	&"fissure", &"reel", &"rebound", &"swoop", &"scuttle", &"hops", &"burrow", &"drop", &"reap", &"stakes", &"roots"]
 const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"ricochet", &"boomerang", &"seeker",
-	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch"]
+	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch", &"sinkhole"]
 ## Ranged styles that throw an object (EnemyDefinition.shot); the others draw their own.
 const THROWN_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"volley", &"cluster"]
 ## Styles with no pool of their own that take `pool_slow`: where they land stays slippery (no damage).
-const SLICK_STYLES: Array[StringName] = [&"slam", &"skid"]
+const SLICK_STYLES: Array[StringName] = [&"slam", &"skid", &"roots"]
 ## Boss moves: slam (ring), charge (lane), cleave (arc), barrage (a scatter of lobs), line (a marching
 ## row of blasts towards you).
 const BOSS_MOVES: Array[StringName] = [&"slam", &"charge", &"cleave", &"barrage", &"line"]
@@ -101,6 +101,15 @@ const STYLE_TEXT := {
 	&"fissure": "Splits the floor in a line in front of it. Step to the side.",
 	&"reel": "Hooks you from across the room, drags you in and swings. Sidestep the hook, or roll out of the swing.",
 	&"rebound": "Rides a long way in a straight line and comes back off the wall, twice. The marked line shows every turn.",
+	&"swoop": "Swoops through you on a curve and out the other side. Step inside the curve.",
+	&"scuttle": "Scuttles in zigzags and bites at every corner. Stand between the corners.",
+	&"hops": "Three short hops, each at where you are by then. Keep moving; it gets tired first.",
+	&"burrow": "Dives, and the mound comes after you. When the mound stops, don't.",
+	&"drop": "Goes straight up. Watch the shadow, not the ceiling, and leave when it stops.",
+	&"reap": "Three swings from alternate sides, a step between each. Behind it is always free.",
+	&"stakes": "Pegs out two boundary lines, then turns over everything between them. Don't be property.",
+	&"roots": "Sends roots out in three directions, near to far. Stand between the rows.",
+	&"sinkhole": "Opens a hole under you that drags you in, then caves in. Walk out early.",
 	&"ricochet": "Fires one fast shot that bounces off walls. Mind the one behind you.",
 	&"boomerang": "Throws three at once, and they come back.",
 	&"seeker": "Sends out a slow light that follows you. Lead it into a wall.",
@@ -273,7 +282,7 @@ func validate() -> PackedStringArray:
 	if not DAMAGE_TYPE_NAMES.has(damage_type):
 		errors.append("%s: unknown damage_type '%s'" % [who, damage_type])
 	if pool_slow > 0.0 and ((style() != &"puddle" and not SLICK_STYLES.has(style()) and not boss_moves.has(&"slam")) or pool_slow > 0.6):
-		errors.append("%s: pool_slow is for puddle spitters, slams and skids, at most 0.6" % who)
+		errors.append("%s: pool_slow is for puddle spitters, slams, skids and roots, at most 0.6" % who)
 	if buried and behavior != &"grunt":
 		errors.append("%s: only grunts can be buried" % who)
 	if damage < 0.0 or armor < 0.0 or attack_cooldown < 0.0:

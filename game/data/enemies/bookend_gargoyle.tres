@@ -30,5 +30,5 @@ budget_cost = 2
 behavior = &"grunt"
 family = &"paperwork"
 creature_type = &"construct"
-attack_style = &"pounce"
+attack_style = &"drop"
 strike = &"stone"
