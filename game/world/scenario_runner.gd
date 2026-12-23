@@ -1905,7 +1905,11 @@ func _lot() -> void:
 	for hire: Array in [["help_accounts", "Hire Test pyromancer"], ["help_merch", "Hire Test hunter"], ["help_craft", "Hire Test fighter"]]:
 		var help := hub.open_booth(hire[0])
 		await _frames(3)
-		_expect(help != null and help.press_row(hire[1]), "the %s sign hires a retiree" % hire[0])
+		_expect(help != null and help.tab == "staff" and help.press_row(hire[1]) and p.retirees_at(LotGuide.VENDORS.keys().filter(
+			func(id: StringName) -> bool: return MetaRules.STAFFED.has(id) and String(id).begins_with(hire[0].trim_prefix("help_")))[0]).is_empty(),
+			"the %s sign opens the Staff page and asks before hiring for life" % hire[0])
+		await _frames(2)
+		_expect(help != null and help.press_row(hire[1]), "the %s sign hires a retiree on the second press" % hire[0])
 		await _frames(2)
 		if help:
 			help.close()
@@ -1939,6 +1943,8 @@ func _lot() -> void:
 		await _frames(2)
 	var bar_help := hub.open_booth("help_tavern")
 	await _frames(3)
+	_expect(bar_help != null and bar_help.press_row("Hire Test barman") and p.facility_tier(&"tavern") == 0, "hiring a barman asks first")
+	await _frames(2)
 	_expect(bar_help != null and bar_help.press_row("Hire Test barman") and p.facility_tier(&"tavern") == 2, "the Tavern's sign hires a barman")
 	if bar_help:
 		bar_help.close()
@@ -2010,7 +2016,20 @@ func _lot() -> void:
 		_expect(menu != null and menu.row_texts().size() > 0, "the %s booth lists rows" % booth)
 		if menu == null:
 			continue
+		if booth in ["accounts", "merch", "craft"]:
+			# Every page of the window lists something, and the shoulder buttons / Q and E turn them.
+			var first := menu.tab
+			for i in menu.tabs.size():
+				_expect(menu.row_texts().size() > 0, "%s: the %s page lists rows" % [booth, menu.tab])
+				_pad_press(JOY_BUTTON_RIGHT_SHOULDER)
+				await _frames(2)
+			_expect(menu.tab == first, "%s: RB turns through every page and back" % booth)
 		match booth:
+			"tour":
+				_expect(menu.press_row("Craft Services") and hub.beacon.target == hub.booths[&"craft_services"],
+					"the Studio Tour's directory points the arrow at the vendor you pick")
+				hub._waypoint = &""
+				hub._refresh_banner()
 			"accounts":
 				_expect(menu.press_row("Species: Goblin") and p.is_available(&"race", &"goblin"), "Accounts Payable sells the goblin unlock")
 				await _frames(2)
@@ -2191,8 +2210,11 @@ func _lot() -> void:
 	_expect(get_tree().get_nodes_in_group("lot_kiosks").size() >= 10, "the buildings are up (tour, stage, accounts, fame, two facilities and their Help Wanted signs, the prop plot, the Network Door)")
 	_expect(get_tree().get_nodes_in_group("lot_props").size() >= 20, "the deck is furnished")
 	_expect(get_tree().get_nodes_in_group("lot_signposts").size() == LotLayout.DISTRICTS.size() + 1, "every district has a signpost (and the back room its STAFF ONLY sign)")
+	for vendor in LotGuide.DIRECTORY:
+		var kiosk := hub.booths.get(vendor) as LotKiosk
+		_expect(kiosk != null and kiosk.sign != null and kiosk.sign.purpose != "", "the %s says what it's for" % vendor)
 	var lot_map := get_tree().get_first_node_in_group("minimap") as Minimap
-	_expect(lot_map != null and lot_map.markers.size() >= 10, "The Lot's minimap marks every building")
+	_expect(lot_map != null and lot_map.markers.size() >= LotGuide.DIRECTORY.size() + 1, "The Lot's minimap marks every building")
 
 
 # --- helpers ---

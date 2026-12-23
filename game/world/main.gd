@@ -47,7 +47,8 @@ extends Node2D
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
 ##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
 ##                     or, in The Lot, "lot_stage" / "lot_tour" / "lot_accounts" / "lot_fame" / "lot_merch" / "lot_craft" / "lot_tavern" /
-##                     "lot_help_merch" / "lot_help_craft" / "lot_help_tavern" / "lot_prop" (or its construction plot) / "lot_network" / "lot_vat" (the Vat: found the first time) / "tavern_room" (stand in the Tavern) / "back_room" (by the Vat)
+##                     "lot_help_merch" / "lot_help_craft" / "lot_help_tavern" / "lot_prop" (or its construction plot) / "lot_network" / "lot_vat" (the Vat: found the first time) / "tavern_room" (stand in the Tavern) / "back_room" (by the Vat) /
+##                     "lot_at" (stand at a vendor: --lot-at=<LotGuide id>) / "lot_map" (the big map); --lot-tab=ID turns a vendor's window to a page
 ##   --scenario=NAME   scripted in-game checks (ScenarioRunner: menus, show, title, lot, dev); exit 0 on pass
 ##   --story-season=N  play season N of the show's storyline (default: automated runs 1, players their career's next)
 ##   --rerun=N         air that season as rerun N (harder, pays more; default: automated runs 0, players their career's)
@@ -710,9 +711,22 @@ func _on_frame() -> void:
 					pc.global_position = map.cell_to_world(LotLayout.VAT + Vector2i(1, 3))
 					camera.global_position = map.cell_to_world(LotLayout.BACK_LAB.get_center())
 			"lot_stage", "lot_tour", "lot_accounts", "lot_fame", "lot_merch", "lot_craft", "lot_tavern", "lot_help_merch", "lot_help_craft", "lot_help_tavern", "lot_prop", "lot_network", "lot_vat":
+				# A vendor's window; --lot-tab=ID turns to one of its pages (staff, perk, kit, how...).
 				var hub := get_tree().get_first_node_in_group("lot_hub") as LotHub
-				if hub:
-					hub.open_booth(str(_options.open).trim_prefix("lot_"))
+				var window := hub.open_booth(str(_options.open).trim_prefix("lot_")) if hub else null
+				if window and _options.has("lot-tab"):
+					window.open_tab(str(_options["lot-tab"]))
+			"lot_at":
+				# The Lot with player 1 at a vendor's front step (--lot-at=merch_store; LotGuide ids).
+				var deck := get_tree().get_first_node_in_group("lot_hub") as LotHub
+				var booth := deck.booths.get(StringName(str(_options.get("lot-at", "merch_store")))) as LotKiosk if deck else null
+				if pc and booth:
+					pc.global_position = booth.global_position + Vector2(6, 22)
+					camera.global_position = pc.global_position
+			"lot_map":
+				var plan_view := get_tree().get_first_node_in_group("minimap") as Minimap
+				if plan_view:
+					plan_view.big = true
 			"finisher":
 				# The first sponsor's finisher at their top tier, mid-floor 2 (--open-lead picks the moment).
 				if pc and director and RunState.current:

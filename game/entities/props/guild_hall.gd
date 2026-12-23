@@ -68,7 +68,8 @@ func open_for(pc: PlayerCharacter) -> LotMenu:
 	var klass := class_for(pc)
 	var profile := Profile.active
 	var tier := profile.guild_tier(klass.id) if klass and profile else 0
-	var title := ("%s  (tier %d)" % [klass.guild_name.to_upper(), tier]) if klass else "GUILD HALL"
+	var title := klass.guild_name.to_upper() if klass else "GUILD HALL"
+	var coach_look: Dictionary = {"look": "system_ai"}
 	var said := ""
 	if klass == null:
 		said = "The System AI: \"Members only. You aren't a member of anything yet. The Casting Call fixes that.\""
@@ -77,9 +78,13 @@ func open_for(pc: PlayerCharacter) -> LotMenu:
 			klass.guild_name, klass.display_name]
 	else:
 		var who := str(profile.guild_coach(klass.id).get("name", "The coach"))
+		coach_look = {"retiree": profile.guild_coach(klass.id)}
 		said = "%s: \"%s\"" % [who, klass.guild_line]
-	var menu := LotMenu.new().setup(title, said, ACCENT, rows_for.bind(pc), func() -> String:
-		return "P%d gold $%d   Ranks bought here this floor: %d of %d" % [pc.player_index + 1, pc.gold, bought(pc), tier])
+	var menu := LotMenu.new().setup(title, said, ACCENT, rows_for.bind(pc), func() -> Array:
+		return [["%d / %d" % [bought(pc), tier], "RANKS THIS FLOOR"], ["$%d" % pc.gold, "P%d GOLD" % (pc.player_index + 1)]])
+	menu.with_info(func() -> Dictionary: return {"purpose": "Gold buys skill ranks", "speaker": coach_look, "blurb": said,
+		"icon": {"emblem": String(klass.id), "color": klass.accent} if klass else &"lock",
+		"badge": "Tier %d of %d" % [tier, MetaRules.MAX_TIER] if tier > 0 else "Closed", "badge_color": Term.GREEN if tier > 0 else Term.AMBER})
 	menu.saves_profile = false
 	menu.owner_input = pc.input
 	get_tree().current_scene.add_child(menu)
@@ -92,7 +97,7 @@ func rows_for(pc: PlayerCharacter) -> Array:
 	var tier := Profile.active.guild_tier(klass.id) if klass and Profile.active else 0
 	var rows: Array = []
 	if klass == null or tier <= 0:
-		rows.append({"text": "Closed", "color": Color(0.6, 0.6, 0.68),
+		rows.append({"text": "Closed", "icon": &"lock", "color": Color(0.6, 0.6, 0.68),
 			"detail": "Retire a contestant of this class (win a season, then Retire on the summary) to open its Guild Hall for every future season."})
 		return rows
 	for id: StringName in MetaRules.guild_skills(pc.build):
@@ -104,8 +109,10 @@ func rows_for(pc: PlayerCharacter) -> Array:
 			blocker = "Tier %d: %d rank%s per floor. Retire more %ss to raise it." % [tier, tier, "" if tier == 1 else "s", klass.display_name]
 		elif pc.gold < cost:
 			blocker = "Needs $%d." % cost
-		rows.append({"text": "%s: rank %d -> %d  -  $%d" % [def.display_name, rank, rank + 1, cost], "color": def.color,
-			"detail": def.description, "blocker": blocker,
+		rows.append({"text": "%s: rank %d -> %d" % [def.display_name, rank, rank + 1], "title": def.display_name, "color": def.color,
+			"icon": {"emblem": String(def.delivery), "color": def.color}, "price": cost, "currency": "$", "short": pc.gold < cost,
+			"kicker": "Rank %d of %d" % [rank, def.max_rank], "gives": "Rank %d for this season." % (rank + 1),
+			"detail": def.description, "blocker": blocker, "verb": "Train",
 			"action": func() -> String: return buy(pc, id)})
 	if rows.is_empty():
 		rows.append({"text": "Nothing left to teach", "detail": "Every skill you know is at its max rank. The coach is impressed, then suspicious."})

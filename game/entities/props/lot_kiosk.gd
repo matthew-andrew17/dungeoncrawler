@@ -22,6 +22,17 @@ var idle_text := ""
 ## How near (pixels) a player must be to see the idle text (The Lot hides far buildings' names, which
 ## would otherwise float over the walls of other districts).
 var idle_range := INF
+## The Lot's buildings say who they are on a LotSign instead of the plain prompt (set by LotHub).
+var sign: LotSign
+## Nothing to do here just now (a Help Wanted sign with nobody to hire): hidden, and can't be used.
+var active := true:
+	set(value):
+		active = value
+		visible = value
+## The vendor this one stands beside (a Help Wanted sign): while someone is at that counter, this keeps quiet.
+var yields_to: LotKiosk
+## Within this many pixels a LotSign also says what the vendor is for.
+const PURPOSE_RANGE := 60.0
 var _prompt: WorldPrompt
 var _prop: LotProp
 var _t := 0.0
@@ -54,6 +65,9 @@ func _ready() -> void:
 	_prompt = WorldPrompt.new()
 	_prompt.position = Vector2(0, -32) if art == &"" else Vector2(0, -LotProp.top_of(art) - 10.0)
 	add_child(_prompt)
+	if sign:
+		sign.position = Vector2(0, -LotProp.painted_top(art) - 3.0)
+		add_child(sign)
 
 
 ## Dims or lights the building (a staffed facility opening or closing).
@@ -69,18 +83,29 @@ func is_near(pc: PlayerCharacter) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if not active:
+		return
+	var nearest := INF
 	var near := false
 	var in_range := idle_range == INF
 	for p in PlayerRegistry.get_alive_players():
 		var pc := p as PlayerCharacter
+		if pc:
+			nearest = minf(nearest, pc.global_position.distance_to(global_position))
 		if pc and not in_range and pc.global_position.distance_to(global_position) <= idle_range:
 			in_range = true
-		if pc and is_near(pc):
+		if pc and is_near(pc) and not (yields_to and yields_to.is_near(pc)):
 			near = true
 			if pc.input.interact_pressed and open.is_valid() and get_tree().get_first_node_in_group("modal_prompt") == null:
 				var menu: Variant = open.call(pc)
 				if menu is LotMenu:
 					(menu as LotMenu).owner_input = pc.input
+	if sign:
+		# A Help Wanted sign's own paint speaks until you're at it.
+		sign.visible = near or yields_to == null
+		sign.show_at(LotSign.Reach.USE if near else LotSign.Reach.PURPOSE if nearest <= PURPOSE_RANGE \
+			else LotSign.Reach.NAME if in_range else LotSign.Reach.FAR)
+		return
 	_prompt.text = "[%s] %s" % [Keybinds.short_label(&"interact"), label.to_upper()] if near else (idle_text if in_range else "")
 	_prompt.color = color if near else Color(color, 0.6)
 	if art == &"":

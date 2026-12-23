@@ -18,6 +18,7 @@ import os
 
 from PIL import Image, ImageDraw
 
+import lot_icons
 import make_slice as ms
 from biome_art import A, Decal, P, WEDGES, block, diamond, hx, save_sheet, wedge
 from make_slice import LOW_H, TH, TW, WALL_H, blank, disc, h32, mix, put, scale
@@ -301,7 +302,7 @@ def accounts_payable():
     b.light(x, y, "holo")
     b.poly([p(7, 8, 9), p(10, 8, 9), p(10, 8, 11), p(7, 8, 11)], SP["haz_k"])  # cash slot
     sx, sy = P(b.ax, b.ay, 0, 0, 32)
-    b.sign("PAYABLE", sx, int(sy) - 6, SP["haz_k"], SP["holo"], SP["holo_lo"])
+    b.sign("UNLOCKS", sx, int(sy) - 6, SP["haz_k"], SP["holo"], SP["holo_lo"])
     return b.done()
 
 
@@ -447,7 +448,7 @@ def tavern():
 
 
 def tavern_sign():
-    """A timber post by the Tavern's door with a painted board on chains: a foaming mug, HOLDING PEN,
+    """A timber post by the Tavern's door with a painted board on chains: a foaming mug, TAVERN,
     and a lantern. The only wood on the deck that isn't a crate."""
     b = Building()
     b.box(1, 1, 34, SP["oak_hi"], SP["oak"], SP["oak_lo"])
@@ -465,9 +466,9 @@ def tavern_sign():
     b.rect(mx - 3, my + 2, mx + 2, my + 7, SP["amber"])
     b.rect(mx - 3, my, mx + 2, my + 2, SP["cream"])
     b.rect(mx + 3, my + 3, mx + 4, my + 6, SP["amber"])
-    w = text_width("HOLDING PEN")
+    w = text_width("TAVERN")
     x = int((x0 + x1) / 2 - w / 2) + 1
-    for ch in "HOLDING PEN":
+    for ch in "TAVERN":
         for gy, row in enumerate(FONT[ch]):
             for gx, px in enumerate(row):
                 if px == "#":
@@ -707,7 +708,7 @@ def network_door():
     disc(b.img, x, y, 1.8, SP["red"])
     b.light(x, y, "red")
     sx, sy = P(b.ax, b.ay, 0, 0, 42)
-    b.sign("STAFF ONLY", sx, int(sy) - 6, SP["white"], SP["red_lo"], SP["wall_dk"])
+    b.sign("NETWORK", sx, int(sy) - 6, SP["white"], SP["red_lo"], SP["wall_dk"])
     return b.done()
 
 
@@ -908,4 +909,5 @@ def build(tiles_dir: str, sprites_dir: str) -> dict:
     sheet.save(os.path.join(sprites_dir, "lot_art.png"))
     with open(os.path.join(sprites_dir, "lot_art_meta.gd"), "w", newline="\n") as f:
         f.write("\n".join(lines))
+    lot_icons.write(sprites_dir)
     return {"space_lot": regions}
