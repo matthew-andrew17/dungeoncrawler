@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"mill_hill"
+display_name = "Mill Hill"
+biome = &"lowfield"
+rows_file = "res://data/campaign/maps/mill_hill.txt"
+dressing = {"A": &"f_cart", "D": &"f_trough", "E": &"t_tent", "F": &"t_fire", "H": &"f_haystack", "L": &"f_rail_x", "N": &"f_sign", "P": &"f_stake", "Q": &"f_theodolite"}
+depth = 6
+level_min = 10
+level_max = 12
+huts = Array[Rect2i]([Rect2i(55, 60, 6, 3)])
+next_map = &"lowfield"
+unlocks = Array[StringName]([&"floor_31"])
+hazard_look = "bale"
+landmark = &"windmill"
+boss = &"threshing_engine"
+intro = [{"speaker": "The System AI", "text": "Mill Hill, the highest ground in the parish. The Board's survey camp is on it, because from here you can see everything they intend to own."}, {"speaker": "The System AI", "text": "The parish threshing engine is up there too. The Board borrowed it. It has been cutting boundary stakes and it has developed a taste. The miller is by the windmill. He is not coming down."}]
+npc = {"label": "Pell, the miller", "outfit": "miller", "lines": [{"speaker": "Pell", "look": "miller", "text": "They ran a belt off my mill to drive that engine. So as long as there's wind there's an engine. And there's always wind. It's a hill."}]}
+journal = "The Board has a survey camp on Mill Hill and the parish threshing engine at the top of it. Every stake on the plan points here. Pell the miller is still at the windmill."
+journal_done = "The Threshing Engine is scrap, and the hill has opened under it. That is the big circle on the plan: a hole down to Floor 31, where the parish has been going. Bring a rope. Bring a bell."
+steps = [{"id": "pell", "kind": "talk", "label": "Ask Pell at the windmill how to stop the Threshing Engine", "dialogue": [{"speaker": "Pell", "look": "miller", "text": "Stop it? It's running off my mill! They put a belt on the shaft in March and never asked. While the sails turn, so does that thing."}, {"speaker": "Pell", "look": "miller", "text": "There's a clutch, down behind the tents, where the belt comes out. Throw it. It'll still come at you. But it'll come at you slower than it would've, and I'll feel better."}]}, {"id": "clutch", "kind": "use", "requires": ["pell"], "label": "Throw the clutch in the survey camp to take the mill's belt off the Engine", "look": "lever", "verb": "THROW THE CLUTCH", "dialogue": [{"speaker": "The System AI", "text": "Belt disengaged. The Threshing Engine is now running on what it has already eaten: eleven miles of stakes, a gate and a surveyor's hat."}, {"speaker": "Pell", "look": "miller", "text": "Ha! Go on, then! Up the top! Mind the front end! Mind the back end!"}]}]
+step_marks = {"U": "clutch"}

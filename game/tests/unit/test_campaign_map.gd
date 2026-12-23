@@ -171,39 +171,71 @@ func test_a_map_intro_plays_once_per_campaign() -> void:
 	assert_true(c.first_visit(&"service_shaft"))
 
 
-func test_every_gate_map_returns_to_the_camp_and_can_be_opened() -> void:
-	var hub := CampaignState.map(CampaignState.HUB)
-	assert_eq(hub.gate_cells().size(), hub.gates.size(), "one G per gate")
-	assert_eq(hub.to_plan().stairs_cell, hub.gate_cells()[0], "the first gate stands in for the exit")
-	for g in hub.gates:
-		var m := CampaignState.map(g)
-		assert_true(m != null, "%s exists" % g)
-		if m == null:
-			continue
-		assert_eq(m.next_map, CampaignState.HUB, "%s's exit leads home" % m.id)
-		assert_eq(m.validate(), PackedStringArray())
-	# Every gate can be opened: walk the unlocks from the gates that start open.
-	var open: Array[StringName] = []
-	for g in hub.gates:
-		if CampaignState.opener_of(g) == &"":
-			open.append(g)
-	assert_eq(open, [&"test_grounds"] as Array[StringName], "one gate starts open")
-	var i := 0
-	while i < open.size():
-		for g in CampaignState.map(open[i]).unlocks:
-			if not open.has(g):
-				open.append(g)
-		i += 1
-	assert_eq(open.size(), hub.gates.size(), "clearing maps opens every gate")
+func test_every_gate_map_returns_to_its_hub_and_can_be_opened() -> void:
+	for hub_id in CampaignState.HUBS:
+		var hub := CampaignState.map(hub_id)
+		assert_eq(hub.gate_cells().size(), hub.gates.size(), "%s: one G per gate" % hub_id)
+		assert_eq(hub.to_plan().stairs_cell, hub.gate_cells()[0], "the first gate stands in for the exit")
+		assert_eq(hub.validate(), PackedStringArray())
+		for g in hub.gates:
+			var m := CampaignState.map(g)
+			assert_true(m != null, "%s exists" % g)
+			if m == null or CampaignState.is_hub(g):
+				continue
+			assert_eq(m.next_map, hub_id, "%s's exit leads home" % m.id)
+			assert_eq(m.validate(), PackedStringArray())
+	# Every gate can be opened: clear the maps in the order the story meets them.
+	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
+	assert_eq(c.open_gates, ["test_grounds"] as Array[String], "one gate starts open")
+	for id in CampaignState.story_order():
+		for hub_id in CampaignState.HUBS:
+			if id != CampaignState.HUB and CampaignState.hub_gates(hub_id).has(id):
+				assert_true(c.is_gate_open(id), "%s is open by the time the story gets there" % id)
+		c.first_visit(id)
+		c.travel(id)
+		c.clear_map(id)
 
 
-func test_act_one_runs_grounds_edge_heart_lab() -> void:
+func test_acts_one_and_two_run_in_order() -> void:
 	var route: Array[StringName] = [&"test_grounds"]
 	while not CampaignState.map(route[-1]).unlocks.is_empty():
 		route.append(CampaignState.map(route[-1]).unlocks[0])
-	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"vask_lab"] as Array[StringName])
+	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"vask_lab", &"lowfield"] as Array[StringName])
+	assert_eq(CampaignState.story_order().slice(-5), [&"lowfield", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"] as Array[StringName])
 	var heart := CampaignState.map(&"deep_wychwood").to_plan()
 	assert_false(heart.boss.is_empty(), "Warden Ashby waits in the Heart of Wychwood")
 	assert_true(heart.pods.size() >= 1, "with a Pod on the way")
 	var lab := CampaignState.map(&"vask_lab")
 	assert_eq(str(lab.npc.get("giver", "")), "vask", "Vask is in her lab and hands out a ticket")
+
+
+func test_a_map_can_have_its_own_boss_and_light() -> void:
+	var station := CampaignState.map(&"pumping_station")
+	var sewers := load("res://data/biomes/sewers.tres") as BiomeDefinition
+	var here := station.set_for(sewers)
+	assert_eq(here.boss.id, &"mr_penstock", "Penstock, not the Sewers' own boss")
+	assert_true(sewers.boss.id != &"mr_penstock", "and only here: the set itself is untouched")
+	assert_eq(CampaignState.map(&"wychwood_edge").set_for(sewers), sewers, "a map with nothing to change uses the set as it is")
+	var fields := load("res://data/biomes/lowfield.tres") as BiomeDefinition
+	assert_eq(fields.darkness_for(null), 0.0, "daylight up top")
+	assert_true(CampaignState.map(&"floor_31").set_for(fields).darkness_for(null) > 0.3, "none on Floor 31")
+
+
+func test_lowfield_has_houses_people_and_a_windmill() -> void:
+	var village := CampaignState.map(&"lowfield")
+	var plan := village.to_plan()
+	assert_eq(plan.enemy_count(), 0, "nothing hunts you in the village")
+	assert_true(plan.buildings.size() >= 4)
+	for b: Dictionary in plan.buildings:
+		assert_true((b.door as Array).is_empty() or not (b.walls as Array).is_empty())
+	assert_eq(village.cells_of("f").size(), village.folk.size())
+	var hill := CampaignState.map(&"mill_hill")
+	var at := hill.cells_of("o")[0]
+	assert_false(hill.to_plan().layout().is_walkable(at), "nobody walks through the mill")
+
+
+func test_a_person_needs_something_to_say() -> void:
+	var m := CampaignState.map(&"lowfield").duplicate() as CampaignMap
+	m.folk = m.folk.duplicate(true)
+	m.folk[0].erase("lines")
+	assert_true(" ".join(m.validate()).contains("needs a label and lines"))

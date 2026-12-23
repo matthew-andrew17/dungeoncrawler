@@ -92,6 +92,8 @@ signal story_dialogue(lines: Array, heading: String, goal: String)
 signal premiere_closed()
 ## A contestant picked up the floor's story prop (StoryProp).
 signal story_found(player: Node, org_id: StringName, depth: int)
+## A document of a campaign map's own was picked up (a `read` step's `prop`): {kind, title, text}.
+signal document_read(document: Dictionary)
 ## A story choice was made in the dialogue box (a line's `choice`; StoryDialogue): the option's key.
 signal story_choice(key: String)
 ## A quest step on this floor was done (QuestTracker; StoryBook chapter steps, QuestLog).

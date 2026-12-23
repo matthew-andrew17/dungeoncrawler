@@ -18,7 +18,7 @@ func current_lines() -> Array[Dictionary]:
 	var c := CampaignState.current
 	var id := CampaignQuests.offer_for(c, giver) if c else ""
 	if id == "":
-		return lines
+		return super.current_lines()
 	var key := {"": "offer", "active": "waiting", "ready": "done"}.get(CampaignQuests.state(c, id), "offer") as String
 	var out: Array[Dictionary] = []
 	for l: Variant in CampaignQuests.def(id).get(key, []):
@@ -28,7 +28,11 @@ func current_lines() -> Array[Dictionary]:
 
 
 ## Talked to: say the ticket's lines, then accept it or turn it in (RunDirector pays and saves).
+## The map's own talk step (CampaignMap.steps) comes before any ticket.
 func talk() -> void:
+	if not _talk_step(QuestTracker.of(get_tree())).is_empty():
+		super.talk()
+		return
 	var said := current_lines()
 	var c := CampaignState.current
 	var id := CampaignQuests.offer_for(c, giver) if c else ""

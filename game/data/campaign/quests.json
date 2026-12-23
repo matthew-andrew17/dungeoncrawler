@@ -5,18 +5,43 @@
 			"giver": "warden",
 			"title": "Ticket 0001: Hedge Cull",
 			"text": "Prune 6 Topiary Hounds on the Grounds.",
-			"goal": {"kill": "topiary_hound", "count": 6, "map": "test_grounds"},
-			"reward": {"gold": 120, "xp": 150},
+			"goal": {
+				"kill": "topiary_hound",
+				"count": 6,
+				"map": "test_grounds"
+			},
+			"reward": {
+				"gold": 120,
+				"xp": 150
+			},
 			"offer": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "The hedges out past the gate have started hunting the deer. Then the deer stopped coming. Now they hunt whoever's left."},
-				{"speaker": "The System AI", "text": "Ticket 0001 raised: cut back six Topiary Hounds. Gardening, with extra steps and teeth."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "The hedges out past the gate have started hunting the deer. Then the deer stopped coming. Now they hunt whoever's left."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0001 raised: cut back six Topiary Hounds. Gardening, with extra steps and teeth."
+				}
 			],
 			"waiting": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Still barking out there. I can hear them from here. Shears are sharper than they look."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "Still barking out there. I can hear them from here. Shears are sharper than they look."
+				}
 			],
 			"done": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Quiet. First quiet night in a month. Here, it's not much, but it's the estate's money and the estate isn't using it."},
-				{"speaker": "The System AI", "text": "Ticket 0001 closed. Payment issued. Satisfaction not measured."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "Quiet. First quiet night in a month. Here, it's not much, but it's the estate's money and the estate isn't using it."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0001 closed. Payment issued. Satisfaction not measured."
+				}
 			]
 		},
 		{
@@ -25,18 +50,43 @@
 			"requires": "hedge_cull",
 			"title": "Ticket 0002: Noise Complaint",
 			"text": "Silence 2 Chapel Bells on the Grounds.",
-			"goal": {"kill": "chapel_bell", "count": 2, "map": "test_grounds"},
-			"reward": {"gold": 180, "xp": 220},
+			"goal": {
+				"kill": "chapel_bell",
+				"count": 2,
+				"map": "test_grounds"
+			},
+			"reward": {
+				"gold": 180,
+				"xp": 220
+			},
 			"offer": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "The chapel bells ring every time something new crawls out of the Dungeon. They've been ringing all week."},
-				{"speaker": "The System AI", "text": "Ticket 0002 raised: two bells, permanently on mute. I'd do it myself, but I'm a voice."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "The chapel bells ring every time something new crawls out of the Dungeon. They've been ringing all week."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0002 raised: two bells, permanently on mute. I'd do it myself, but I'm a voice."
+				}
 			],
 			"waiting": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "Still ringing. Each one wakes the whole lawn. Mind the echo."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "Still ringing. Each one wakes the whole lawn. Mind the echo."
+				}
 			],
 			"done": [
-				{"speaker": "The Gatekeeper", "look": "facilities", "text": "There. Now I can hear myself worry. Take this; you've earned a decent pair of boots, at least."},
-				{"speaker": "The System AI", "text": "Ticket 0002 closed. The Dungeon noticed. It's going to keep growing anyway."}
+				{
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "There. Now I can hear myself worry. Take this; you've earned a decent pair of boots, at least."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0002 closed. The Dungeon noticed. It's going to keep growing anyway."
+				}
 			]
 		},
 		{
@@ -44,19 +94,48 @@
 			"giver": "tamsin",
 			"title": "Ticket 0003: Call Off the Dogs",
 			"text": "Put down 6 Board Hounds at the edge of Wychwood.",
-			"goal": {"kill": "board_hound", "count": 6, "map": "wychwood_edge"},
-			"reward": {"gold": 200, "xp": 260},
+			"goal": {
+				"kill": "board_hound",
+				"count": 6,
+				"map": "wychwood_edge"
+			},
+			"reward": {
+				"gold": 200,
+				"xp": 260
+			},
 			"offer": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "A man in a grey coat came through last week with a warrant and a pack of hounds. Asked after a lady doctor. We told him nothing. He let the dogs ask instead."},
-				{"speaker": "Tamsin", "look": "facilities", "text": "She bought charcoal off us all winter. Paid in coin and odd advice. Went north, past the stones. The dogs haven't found her. Yet."},
-				{"speaker": "The System AI", "text": "Ticket 0003 raised: six Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "A man in a grey coat came through last week with a warrant and a pack of hounds. Asked after a lady doctor. We told him nothing. He let the dogs ask instead."
+				},
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "She bought charcoal off us all winter. Paid in coin and odd advice. Went north, past the stones. The dogs haven't found her. Yet."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0003 raised: six Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."
+				}
 			],
 			"waiting": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "Still hear them at night, quartering the clearings. They're looking for her trail. Don't give them yours."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "Still hear them at night, quartering the clearings. They're looking for her trail. Don't give them yours."
+				}
 			],
 			"done": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "Quiet woods. Ashby will send for more, but they'll have to walk. Take this, and tell the doctor the Coalers still owe her for the cough mixture."},
-				{"speaker": "The System AI", "text": "Ticket 0003 closed. Warden Ashby has been informed of the loss of Board property. He has filed a form. I have filed it under fire."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "Quiet woods. Ashby will send for more, but they'll have to walk. Take this, and tell the doctor the Coalers still owe her for the cough mixture."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0003 closed. Warden Ashby has been informed of the loss of Board property. He has filed a form. I have filed it under fire."
+				}
 			]
 		},
 		{
@@ -65,18 +144,43 @@
 			"requires": "call_off_the_dogs",
 			"title": "Ticket 0004: Serve the Warden",
 			"text": "Stop Warden Ashby in the Heart of Wychwood.",
-			"goal": {"kill":  "warden_ashby", "count":  1, "map":  "deep_wychwood"},
-			"reward": {"gold":  320, "xp":  420},
+			"goal": {
+				"kill": "warden_ashby",
+				"count": 1,
+				"map": "deep_wychwood"
+			},
+			"reward": {
+				"gold": 320,
+				"xp": 420
+			},
 			"offer": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "Ashby's made camp past the stones. Burned two of our kilns to keep warm, and says the warrant covers it. It doesn't cover us."},
-				{"speaker": "The System AI", "text": "Ticket 0004 raised: Warden Ashby. He outranks you, outnumbers you and outspends you. He has never been dead. You have. Use the experience."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "Ashby's made camp past the stones. Burned two of our kilns to keep warm, and says the warrant covers it. It doesn't cover us."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0004 raised: Warden Ashby. He outranks you, outnumbers you and outspends you. He has never been dead. You have. Use the experience."
+				}
 			],
 			"waiting": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "Smoke's still rising from his camp. Go north past the stones. Take the ford, not the bridge. There is no bridge."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "Smoke's still rising from his camp. Go north past the stones. Take the ford, not the bridge. There is no bridge."
+				}
 			],
 			"done": [
-				{"speaker": "Tamsin", "look": "facilities", "text": "He's gone? Then the doctor can stop sleeping in a hole. Take this. It's the kiln money. We'll make more charcoal."},
-				{"speaker": "The System AI", "text": "Ticket 0004 closed. The Board will send another warden. It always has another warden. It has fewer of them than it did."}
+				{
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "He's gone? Then the doctor can stop sleeping in a hole. Take this. It's the kiln money. We'll make more charcoal."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0004 closed. The Board will send another warden. It always has another warden. It has fewer of them than it did."
+				}
 			]
 		},
 		{
@@ -84,20 +188,256 @@
 			"giver": "vask",
 			"title": "Ticket 0005: Asset Recovery",
 			"text": "Send 3 Middle Managers out of Vask's lab.",
-			"goal": {"kill":  "middle_manager", "count":  3, "map":  "vask_lab"},
-			"reward": {"gold":  360, "xp":  480},
+			"goal": {
+				"kill": "middle_manager",
+				"count": 3,
+				"map": "vask_lab"
+			},
+			"reward": {
+				"gold": 360,
+				"xp": 480
+			},
 			"offer": [
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "You're the one from my Vat. Good. You're upright, which is more than the last three managed. The Board's sent people to tag my equipment for disposal."},
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "Three managers with clipboards. Every machine they tag is a machine I don't have when Ashgate needs it. Remove them. Politely, if they let you."},
-				{"speaker": "The System AI", "text": "Ticket 0005 raised: three Middle Managers. They are carrying out a lawful inventory. I have reviewed the law. It is badly written."}
+				{
+					"speaker": "Dr. Vask",
+					"look": "scientist",
+					"text": "You're the one from my Vat. Good. You're upright, which is more than the last three managed. The Board's sent people to tag my equipment for disposal."
+				},
+				{
+					"speaker": "Dr. Vask",
+					"look": "scientist",
+					"text": "Three managers with clipboards. Every machine they tag is a machine I don't have when Ashgate needs it. Remove them. Politely, if they let you."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0005 raised: three Middle Managers. They are carrying out a lawful inventory. I have reviewed the law. It is badly written."
+				}
 			],
 			"waiting": [
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "I can hear the label gun from here. Every click is a piece of the Engine going on a list."}
+				{
+					"speaker": "Dr. Vask",
+					"look": "scientist",
+					"text": "I can hear the label gun from here. Every click is a piece of the Engine going on a list."
+				}
 			],
 			"done": [
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "Quiet. Thank you. The Engine will keep printing you as long as this lab has power, and that's the trouble. It runs off the River Marrow."},
-				{"speaker": "Dr. Vask", "look": "scientist", "text": "The river's dropping. Every foot it loses, the Dungeon gains, and it's growing towards Ashgate. That's a city. Rest at the camp. Then we follow the water."},
-				{"speaker": "The System AI", "text": "Ticket 0005 closed. Equipment register amended: one Continuity Engine, status 'missing, presumed somebody else's problem'."}
+				{
+					"speaker": "Dr. Vask",
+					"look": "scientist",
+					"text": "Quiet. Thank you. The Engine will keep printing you as long as this lab has power, and that's the trouble. It runs off the River Marrow."
+				},
+				{
+					"speaker": "Dr. Vask",
+					"look": "scientist",
+					"text": "The river's dropping. Every foot it loses, the Dungeon gains, and it's growing towards Ashgate. That's a city. Rest at the camp. Then we follow the water."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0005 closed. Equipment register amended: one Continuity Engine, status 'missing, presumed somebody else's problem'."
+				}
+			]
+		},
+		{
+			"id": "mole_control",
+			"giver": "mabel",
+			"title": "Ticket 0006: Mole Control",
+			"text": "Clear 6 Giant Moles off Thresh's farm.",
+			"goal": {
+				"kill": "giant_mole",
+				"count": 6,
+				"map": "thresh_farm"
+			},
+			"reward": {
+				"gold": 400,
+				"xp": 560
+			},
+			"offer": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "Moles. I've had moles forty years. A mole is this big. What's in my top field has shoulders."
+				},
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "They come up wherever the ground's gone soft, and they've got a taste for boots. Six would be a start."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0006 raised: six Giant Moles. They were ordinary moles until they dug into me. I accept no liability. I have it in writing, from me."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "There's still a hill in my hall. I had it for a rug till it moved."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "Well. I walked to the gate and back and only one of my legs went down a hole. That's the best this field's been since spring."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0006 closed. The survivors have dug a new mole hill. It has a reception desk."
+				}
+			]
+		},
+		{
+			"id": "boundary_dispute",
+			"giver": "mabel",
+			"requires": "mole_control",
+			"title": "Ticket 0007: Boundary Dispute",
+			"text": "See 2 Land Surveyors off Mill Hill.",
+			"goal": {
+				"kill": "land_surveyor",
+				"count": 2,
+				"map": "mill_hill"
+			},
+			"reward": {
+				"gold": 440,
+				"xp": 620
+			},
+			"offer": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "Now the waistcoats are up at the mill, banging sticks into Pell's yard. Every stick's a hole by the weekend. I want them off the hill."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0007 raised: two Land Surveyors. They measure things that belong to other people until they don't. When one strikes the ground, do not be on the line."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "I can see them from my kitchen. Still pointing at things. One of them pointed at me."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "Gone, are they? Good. I went up and pulled the sticks out for kindling. Burned lovely."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0007 closed. The Board's records now show Mill Hill as 'pending'. It has never had to write that before."
+				}
+			]
+		},
+		{
+			"id": "water_sample",
+			"giver": "nell",
+			"title": "Ticket 0008: Water Sample",
+			"text": "Collect samples from 3 Sinkhole Oozes on Floor 31.",
+			"goal": {
+				"kill": "sinkhole_ooze",
+				"count": 3,
+				"map": "floor_31"
+			},
+			"reward": {
+				"gold": 480,
+				"xp": 700
+			},
+			"offer": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "There's river water where there shouldn't be, all down that hole. It's got into the soil and the soil's got up. I need samples. Three should do."
+				},
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "How do I want them? In any number of pieces. I brought jars."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0008 raised: three Sinkhole Oozes. County drains will test for lead, silt and me."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Anything that spits at you is a sample. Keep it off your sleeves."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Right. This is Marrow water, top to bottom. Clean as you like. It's not leaking in. Somebody's pumping it."
+				},
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "There's one place in the county could do that. My gran worked there. It's been shut since I was a girl. It says so on the door."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0008 closed. Sample three has asked to be put back."
+				}
+			]
+		},
+		{
+			"id": "retire_the_keeper",
+			"giver": "nell",
+			"requires": "water_sample",
+			"title": "Ticket 0009: Retire the Keeper",
+			"text": "Relieve Head Keeper Penstock of the Pumping Station.",
+			"goal": {
+				"kill": "mr_penstock",
+				"count": 1,
+				"map": "pumping_station"
+			},
+			"reward": {
+				"gold": 600,
+				"xp": 900
+			},
+			"offer": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "It's Penstock. It has to be. He's the only one with a key. Forty years he's sent the county a card at Christmas with a picture of the pumps on."
+				},
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "I'll go in ahead and find the sluices. You find him. He's got a spanner as long as you are. Be polite, and then don't be."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0009 raised: one Head Keeper. The Board pays him by the gallon. He bought a boat. There is nowhere left to sail it."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Shut the wheels first, or he'll only open them again. My gran's rhyme. Middle, left, right."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "He never even turned round when I came in. 'Mind the floor, it's wet,' he says. Forty years. Well, it's dry now."
+				},
+				{
+					"speaker": "The System AI",
+					"text": "Ticket 0009 closed. The River Marrow has been returned to its owner, which is nobody. I find I respect it."
+				},
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "There's a horn been going in Ashgate since dawn. I don't like it. Rest your feet. It's a long road, and I think we're walking it."
+				}
 			]
 		}
 	]

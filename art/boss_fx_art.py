@@ -144,6 +144,50 @@ def spout(seed: int):
     return outline(img)
 
 
+def reel(turn: int):
+    """The Threshing Engine's flail reel: red bats round a steel hub, running along the ground."""
+    img, d = blank()
+    cy = FEET - 12
+    for k in range(6):
+        a = math.tau * (k + turn / 2) / 6
+        x, y = CX + math.cos(a) * 13, cy + math.sin(a) * 11
+        d.line([(CX, cy), (x, y)], fill=(150, 156, 164, 255), width=2)
+        px, py = -math.sin(a) * 4, math.cos(a) * 4
+        d.line([(x - px, y - py), (x + px, y + py)], fill=(206, 70, 46, 255) if k % 2 else (232, 122, 74, 255), width=3)
+    d.ellipse([CX - 3, cy - 3, CX + 3, cy + 3], fill=(212, 216, 222, 255))
+    d.point((CX - 1, cy - 1), fill=(255, 255, 255, 255))
+    img = outline(img)
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(turn)
+    for _ in range(12):                                                                # chaff
+        x, y = CX + rnd.randint(-14, 14), FEET - rnd.randint(0, 9)
+        d.line([(x, y), (x + rnd.choice((-2, 2)), y - 2)], fill=(236, 204, 112, 255))
+    return img
+
+
+def joint(seed: int):
+    """A pipe joint letting go: a broken flange and a column of water and steam."""
+    img, d = blank()
+    rnd = random.Random(seed)
+    for k in range(26):                                                                # steam
+        h = rnd.randint(4, 33)
+        x = CX + rnd.randint(-3, 3) + int(math.sin(h * 0.3 + seed) * h * 0.18)
+        r = 2 + h // 9
+        c = 190 + rnd.randint(0, 40)
+        d.ellipse([x - r, FEET - h - r, x + r, FEET - h + r], fill=(c - 24, c, min(255, c + 12), 150 + rnd.randint(0, 60)))
+    d.polygon([(CX - 3, FEET - 4), (CX + 3, FEET - 4), (CX + 1, FEET - 30), (CX - 2, FEET - 28)], fill=(216, 240, 248, 255))
+    for side in (-1, 1):                                                               # drops
+        for k in range(4):
+            x = CX + side * (5 + k * 3 - rnd.randint(0, 1))
+            y = FEET - 24 + k * k * 2
+            d.rectangle([x, y, x + 1, y + 2], fill=(150, 206, 226, 255))
+    d.polygon([(CX - 9, FEET - 3), (CX, FEET - 7), (CX + 9, FEET - 3), (CX, FEET + 1)], fill=(96, 104, 112, 255), outline=INK)
+    d.polygon([(CX - 4, FEET - 3), (CX, FEET - 5), (CX + 4, FEET - 3), (CX, FEET - 1)], fill=(26, 40, 52, 255))
+    for x, y in ((CX - 6, FEET - 3), (CX + 6, FEET - 3), (CX, FEET)):
+        d.point((x, y), fill=(206, 212, 218, 255))
+    return img
+
+
 FRAMES = [
     ("crate", lambda: box((178, 132, 78, 255), (140, 96, 54, 255), (104, 68, 38, 255), (78, 50, 28, 255))),
     ("flat_pack", lambda: box((206, 176, 128, 255), (176, 144, 98, 255), (138, 108, 70, 255), None, 10, (62, 92, 150, 255))),
@@ -156,6 +200,10 @@ FRAMES = [
     ("stamp", stamp),
     ("spout_a", lambda: spout(2)),
     ("spout_b", lambda: spout(9)),
+    ("reel_a", lambda: reel(0)),
+    ("reel_b", lambda: reel(1)),
+    ("joint_a", lambda: joint(3)),
+    ("joint_b", lambda: joint(8)),
 ]
 
 if __name__ == "__main__":

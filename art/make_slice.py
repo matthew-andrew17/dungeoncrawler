@@ -996,6 +996,9 @@ def main() -> None:
     import roof_art
     roof_art.build(TILES)
 
+    import landmark_art
+    landmark_art.build()
+
     import title_art  # last: it reads the sheets and tiles written above
     title_art.build()
     if "--preview" in sys.argv:

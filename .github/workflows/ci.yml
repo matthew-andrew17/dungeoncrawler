@@ -33,6 +33,8 @@ jobs:
             command: smoke season
           - name: Smoke (classes, classes2, gravemark, bureau, campaign, prologue)
             command: smoke classes classes2 gravemark bureau campaign prologue
+          - name: Smoke (campaign Act 2 - lowfield, station)
+            command: smoke lowfield station
     steps:
       - uses: actions/checkout@v4
 

@@ -8,7 +8,7 @@ Never hand-edit the outputs: change a spec or cue function and re-run, like the 
 | `synth.py` | The tiny numpy synth (oscillators, envelopes, filters, reverb, drums, textures). Shared by the others. |
 | `music.py` | `game/assets/audio/music/<id>_calm.ogg` + `<id>_fight.ogg` for 18 tracks (36 files). |
 | `sfx.py` | `game/assets/audio/sfx/<cue>.wav` for the 47 general cues, several takes (`<cue>_2.wav`...) of the ones you hear most (mono, 16-bit, 44.1 kHz). |
-| `attack_sfx.py` | The attacks' effects (class swings, spells, buffs, dodges, mob blows and shots, boss routines): 114 cues, rendered by `sfx.py` like the rest. |
+| `attack_sfx.py` | The attacks' effects (class swings, spells, buffs, dodges, mob blows and shots, boss routines): 117 cues, rendered by `sfx.py` like the rest. |
 | `foley.py` | Building blocks for effects: struck bodies, air, grit, weight, a room. Shared by `sfx.py` and `attack_sfx.py`. |
 | `cold_open.py` | The title cold open's sound bed (`cold_open.wav`, timed to `ui/cold_open.gd`) and the music sting (`title_sting.wav`, two bars that land on the title track's first beat: same tempo and key, so change both together). |
 
@@ -32,7 +32,7 @@ Each track is two stems of identical length that loop seamlessly (notes and reve
 - 16 bars of 4/4 (the 3/4 `hollowmere_manor` is 24 bars of 3). Ogg Vorbis q2, 44.1 kHz stereo.
 
 Tracks: sewers, cubicle_farm, loading_docks, showroom (Velocorp); hollowmere_manor, grounds, kitchens, ossuary_set
-(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood, camp, vask_lab (campaign); lot (hub); title;
+(Gravemark); archive, condemned_wing (Bureau of Spectacle); wychwood, lowfield, camp, vask_lab (campaign); lot (hub); title;
 boss_velocorp, boss_gravemark, boss_bureau.
 
 `sewers` and `boss_velocorp` are faithful ports of the 2026-12-08 trial songs (v3), trimmed to 16 bars. The rest come from

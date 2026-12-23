@@ -131,6 +131,7 @@ func _draw() -> void:
 		&"chip_pan": _draw_chip_pan(r, flash, fired, spent)
 		&"guillotine": _draw_guillotine(r, flash, fired, spent)
 		&"falling_hod": _draw_falling_hod(r, flash, fired, spent)
+		&"garden_rake": _draw_garden_rake(r, flash, fired, spent)
 		&"deadfall": _draw_deadfall(r, flash, fired, spent)
 		_: _draw_spike_plate(r, flash, fired, spent, Color("5a5f66"), Color("d8dde3"), Color(0.95, 0.8, 0.2, 0.8))
 	if phase == Phase.TELEGRAPH:
@@ -251,6 +252,22 @@ func _draw_mantrap(r: float, flash: bool, fired: bool, spent: bool) -> void:
 			var p := jaw[i]
 			draw_line(p, p + Vector2(0, -side * 2.0), steel, 1.0)
 	draw_line(Vector2(-r - 2, 0), Vector2(r + 2, 0), Color("2a2b30"), 1.0)
+
+
+## Lowfield: a rake, left teeth up. The handle comes up to meet whoever steps on it.
+func _draw_garden_rake(r: float, flash: bool, fired: bool, spent: bool) -> void:
+	var wood := _tint(Color("a4763c"), flash, spent)
+	var steel := _tint(Color("8b9096"), flash, spent)
+	var head := Vector2(-r * 0.4, r * 0.2)
+	var tip := head + (Vector2(2, -26) if fired else Vector2(r * 1.7, -r * 0.8))
+	draw_line(head, tip, Color("33220f"), 3.0)
+	draw_line(head, tip, wood, 1.0)
+	var across := Vector2(r * 0.45, r * 0.32)
+	draw_line(head - across, head + across, Color("2a2b30"), 3.0)
+	draw_line(head - across, head + across, steel, 1.0)
+	for i in 5:
+		var p := head + across * lerpf(-1.0, 1.0, i / 4.0)
+		draw_line(p, p + Vector2(0, -3), steel, 1.0)
 
 
 ## The Kitchens: a chip pan left on a floor burner; it flares up in a sheet of flame.
