@@ -41,13 +41,18 @@ func _init(p_map: ArenaMap, props: Array[Vector2i] = [], prop_radius := 0.0) -> 
 
 
 ## Pairs of side-by-side walkable cells [a, b] that a body can't get between, going no further round than the
-## cells touching them.
-func blocked_pairs() -> Array[Array]:
+## cells touching them. With `among`, only pairs with one of those cells in them.
+func blocked_pairs(among: Array[Vector2i] = []) -> Array[Array]:
+	var wanted := {}
+	for c in among:
+		wanted[c] = true
 	var out: Array[Array] = []
 	for cell in map.layout.walkable_cells():
 		if _props.has(cell):
 			continue
 		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+			if not wanted.is_empty() and not wanted.has(cell) and not wanted.has(cell + d):
+				continue
 			if map.layout.is_walkable(cell + d) and not _props.has(cell + d) and not can_pass(cell, cell + d):
 				out.append([cell, cell + d])
 	return out
