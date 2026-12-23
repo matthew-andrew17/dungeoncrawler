@@ -100,7 +100,7 @@ fun"): quest steps `sequence` (levers, gas taps, rubber stamps, flat-pack panels
 polisher, pendulum blade) that sweep the puzzle room on a fixed rhythm. Five chapters swap their key hunt for a puzzle:
 Gravemark S2 ep 1 and 6, the Bureau S1 ep 2, Velocorp S2 ep 1 and 7. **Hazards outside quests built 2026-12-20:** every set
 has its own sweeper on ordinary floors (Manor blade, Ossuary censer, Kitchens cleaver, Grounds mower, Wychwood log,
-Sewers barrel, Cubicle Farm and Showroom polisher, Loading Docks forklift, Archive cart, Condemned Wing wrecking ball):
+Sewers sludge skip, Cubicle Farm and Showroom polisher, Loading Docks forklift, Archive cart, Condemned Wing wrecking ball):
 one from floor 2, two from floor 4, never in the start or stairs room. They hurt hunting enemies as well, so luring a
 pack through one pays. Not built yet: pushable crates, light puzzles.
 

@@ -12,9 +12,11 @@ const KNOCKBACK := 140.0
 ## Seconds per full swing there and back, per cell of path.
 const SECONDS_PER_CELL := 0.45
 const HIT_COOLDOWN := 0.8
+## Pixels the sludge skip rolls between pictures.
+const SKIP_STEP := 4.0
 ## Look -> its name in a death notice (one per QuestLog.HAZARD_LOOKS; the campaign scenario checks).
 const NAMES := {"blade": "swinging blade", "cart": "runaway cart", "polisher": "floor polisher", "cleaver": "swinging cleaver",
-	"mower": "lawnmower", "forklift": "forklift", "barrel": "rolling barrel", "wrecking": "wrecking ball",
+	"mower": "lawnmower", "forklift": "forklift", "skip": "runaway sludge skip", "wrecking": "wrecking ball",
 	"censer": "swinging censer", "log": "swinging log", "bale": "rolling bale"}
 
 var a := Vector2.ZERO
@@ -148,14 +150,10 @@ func _draw() -> void:
 			draw_rect(Rect2(6, -4, 8, 2), steel)
 			FastDraw.disc(self, Vector2(-6, -2), 2.5, dark)
 			FastDraw.disc(self, Vector2(3, -2), 2.5, dark)
-		"barrel":
-			var roll := _t * 6.0
-			draw_rect(Rect2(-7, -16, 14, 15), dark)
-			draw_rect(Rect2(-6, -15, 12, 13), Color("5d6b3a"))
-			for k in 2:
-				var y := -15.0 + fposmod(roll * 3.0 + k * 6.5, 13.0)
-				draw_rect(Rect2(-6, y, 12, 1), Color("3a4224"))
-			draw_rect(Rect2(-6, -16, 12, 2), Color("8fb03a"))
+		"skip":
+			# The wheels turn, the load slops and the lamps blink with the ground it covers.
+			var along_x := (b.x - a.x) * (b.y - a.y) > 0.0
+			SewerWorks.draw(self, SewerWorks.SKIP_X if along_x else SewerWorks.SKIP_Y, posmod(floori(position.distance_to(a) / SKIP_STEP), SewerWorks.SKIP_FRAMES))
 		"wrecking", "censer", "log":
 			var swing2 := sin(TAU * (_t / period + phase))
 			var top := Vector2(swing2 * 3.0, -90)
