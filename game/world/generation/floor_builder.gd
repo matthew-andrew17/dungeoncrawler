@@ -164,6 +164,8 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 				leader = enemy
 		for enemy in spawned:
 			enemy.leader = leader
+	if not plan.boss.is_empty() and biome.boss:
+		ArenaFloor.lay(world, map, biome.boss.id, plan.boss_arena.get_center() if plan.boss_arena.has_area() else plan.boss.cell)
 	if not plan.boss.is_empty() and biome.boss and not dead.has("boss"):
 		var boss := EnemyFactory.create(biome.boss, world, map, map.cell_to_world(plan.boss.cell)) as Boss
 		boss.spawn_key = "boss"

@@ -91,3 +91,28 @@ func test_volleys_land_where_they_say() -> void:
 	for p in BossMoves.second_wave(cross, Vector2.ZERO, to, first):
 		for q in first:
 			assert_true(p.distance_to(q) > 20.0, "the second wave falls between the first")
+
+## Nobody should have to read the boss bar to know which boss this is, or which half of the fight.
+func test_every_boss_has_a_pose_per_attack_and_a_second_look() -> void:
+	for def in _bosses():
+		var worn := StringName("%s_2" % def.sprite)
+		assert_true(SpriteMeta.SHEETS.has(worn), "%s has a half-health look" % def.id)
+		var sheets: Array[StringName] = [def.sprite, worn]
+		for sheet in sheets:
+			if not SpriteMeta.SHEETS.has(sheet):
+				continue
+			var anims: Dictionary = SpriteMeta.SHEETS[sheet].anims
+			for m in def.boss_moves:
+				for part: String in ["windup", "attack"]:
+					assert_true(anims.has("%s_%s" % [part, BossMoves.of(m).pose]), "%s: %s pose for %s" % [sheet, part, m])
+		if SpriteMeta.SHEETS.has(worn):
+			assert_eq(SpriteMeta.SHEETS[worn].frame, SpriteMeta.SHEETS[def.sprite].frame, "%s: both looks stand on the same spot" % def.id)
+			assert_eq(SpriteMeta.SHEETS[worn].origin, SpriteMeta.SHEETS[def.sprite].origin, "%s: both looks stand on the same spot" % def.id)
+
+
+func test_every_boss_has_a_floor() -> void:
+	var sheet := load("res://assets/sprites/arena_floors.png") as Texture2D
+	var source := FileAccess.get_file_as_string("res://entities/props/arena_floor.gd")
+	for def in _bosses():
+		assert_true(source.contains('&"%s"' % def.id), "%s has an arena floor" % def.id)
+	assert_eq(Vector2i(sheet.get_size()), Vector2i(224, 112 * _bosses().size()))

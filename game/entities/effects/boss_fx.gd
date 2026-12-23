@@ -135,6 +135,8 @@ func _draw() -> void:
 			&"desk", &"stamp_foot":
 				_shock(at, r, k, Color(1.0, 0.93, 0.8, a))
 				_cracks(at, r * 0.8, a)
+				if kind == &"desk":
+					_broken_desk(at + Vector2(0, 8), k, a)
 			&"memos":
 				# Sheets coming down all round, flat on the floor by the time they've hurt.
 				for i in 26:
@@ -280,7 +282,21 @@ func _draw() -> void:
 func _shock(at: Vector2, r: float, k: float, c: Color) -> void:
 	var edge := r * ease_out(k * 1.8)
 	if edge > 2.0:
-		FastDraw.ring(self, at, edge, c, maxf(1.0, 5.0 * (1.0 - k)))
+		FastDraw.ring(self, at, edge, c, maxf(1.0, 3.0 * (1.0 - k)))
+
+
+## The desk, in the two halves it is now in, sliding apart.
+func _broken_desk(at: Vector2, k: float, a: float) -> void:
+	var slide := 6.0 + 12.0 * ease_out(k)
+	for side: float in [-1.0, 1.0]:
+		var o := (at + Vector2(side * slide, 2.0 * k)).floor()
+		var inner := o - Vector2(side * 2.0, 4.0)
+		var top := PackedVector2Array([inner + Vector2(0, -6), o + Vector2(side * 22.0, -13), o + Vector2(side * 25.0, -5), inner + Vector2(side * 4.0, 3)])
+		var front := PackedVector2Array([inner + Vector2(side * 4.0, 3), o + Vector2(side * 25.0, -5), o + Vector2(side * 25.0, 3), inner + Vector2(side * 5.0, 10)])
+		draw_colored_polygon(front, Color(WOOD.darkened(0.45), a))
+		draw_colored_polygon(top, Color(WOOD, a))
+		draw_line(top[0], top[1], Color(WOOD.lightened(0.3), a), 1.0)
+		draw_polyline(PackedVector2Array([top[3], top[0], top[1], top[2], front[2], front[3], top[3]]), Color(INK, a), 1.0)
 
 
 func _cracks(at: Vector2, r: float, a: float) -> void:

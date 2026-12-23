@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"warden_ashby"
 display_name = "Warden Ashby"
-description = "The Board's retrieval agent, in a greatcoat with more brass than the Board pays for. He sweeps with an iron-shod staff, runs you down the ride, and has his men loose bolts where you are about to stand. His hounds cross the ride one at a time; at half health, the whole pack abreast. He has a warrant for Doctor Vask, her machine and, as of this paragraph, you."
+description = "The Board's retrieval agent, in a greatcoat with more brass than the Board pays for. He swings an iron-shod staff there and back and follows it with the point, runs you down the ride, and has his men loose bolts where you are about to stand. His hounds cross the ride one at a time; at half health, the whole pack abreast. He has a warrant for Doctor Vask, her machine and, as of this paragraph, you."
 color = Color(0.24, 0.26, 0.3, 1)
 sprite = &"warden_ashby"
 body_radius = 14.0

@@ -90,6 +90,8 @@ var _again := false
 var _last_move: StringName = &""
 ## Half health has just struck: its first routine starts from a longer, louder wind-up.
 var _changing := false
+## Held from the start, so half health doesn't stop to load it.
+var _worn_texture: Texture2D
 var _signature: BossSignature = null
 var _signature_timer := SIGNATURE_FIRST
 var _rooted := false
@@ -101,6 +103,8 @@ var _minions: Array[EnemyBase] = []
 func _ready() -> void:
 	super()
 	add_to_group("bosses")
+	if sprite and SpriteMeta.SHEETS.has(worn_sheet()):
+		_worn_texture = load(str(SpriteMeta.SHEETS[worn_sheet()].path))
 
 
 func apply_knockback(impulse: Vector2) -> void:
@@ -132,7 +136,21 @@ func _enter_phase_two() -> void:
 	stats.add_modifier(Modifier.new(StatBlock.MOVE_SPEED, Modifier.Kind.MORE, PHASE_TWO_SPEED, &"phase"))
 	if world:
 		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -40), definition.phase_title + "!", Color(1.0, 0.4, 0.3), 12, 1.6))
+	_wear_phase()
 	EventBus.boss_phase_changed.emit(self, phase)
+
+
+## Its look from half health on (art/boss_art.py).
+func worn_sheet() -> StringName:
+	return StringName("%s_2" % definition.sprite)
+
+
+## Puts the second-phase sheet on: the coat's off, the wire shows, the boiler's alight.
+func _wear_phase() -> void:
+	if _worn_texture == null:
+		return
+	sprite.setup(worn_sheet())
+	sprite.set_facing(facing)
 
 
 func _chase(delta: float) -> Vector2:
@@ -979,8 +997,6 @@ func _draw() -> void:
 		return
 	_draw_shadow(body_radius + 2.0)
 	if sprite:
-		if phase == 2:
-			_draw_steam(-body_radius * 4.6)
 		return
 	var suit := definition.color
 	if ai == AI.TELEGRAPH and int(_state_time * 16.0) % 2 == 0 and Settings.show_telegraphs():

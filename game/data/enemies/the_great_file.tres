@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"the_great_file"
 display_name = "The Great File"
-description = "The Clerk's guardian: a paper golem folded from an entire filing room, every form the Archive ever passed. Slams the floor, scatters loose leaves and sends a marching line of pages at you. Throws whole rings of itself across the room and then recalls every copy; at half health, in triplicate."
+description = "The Clerk's guardian: a paper golem folded from an entire filing room, every form the Archive ever passed. Shoots its drawers out on every side, scatters loose leaves and sends a marching line of enclosures at you. Throws whole rings of itself across the room and then recalls every copy; at half health, in triplicate."
 color = Color(0.86, 0.8, 0.6, 1)
 sprite = &"the_great_file"
 body_radius = 13.0
