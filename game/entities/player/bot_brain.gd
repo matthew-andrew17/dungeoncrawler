@@ -153,7 +153,7 @@ func _downed_mate(player: PlayerCharacter) -> PlayerCharacter:
 ## use it, so the exit opens. False when there's nothing to do (or no quest).
 func _follow_quest(player: PlayerCharacter, delta: float, out: Dictionary) -> bool:
 	var quest := QuestTracker.of(player.get_tree())
-	if quest == null or quest.log.main_done():
+	if quest == null or quest.exit_open():
 		return false
 	var goal := quest.bot_goal(player.global_position)
 	if goal.is_empty():

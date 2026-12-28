@@ -1,0 +1,749 @@
+"""Act 1, The Doctor in the Woods: the estate grounds, three parts of Wychwood, and the lab under the hill."""
+from compose import Map, V, ai, say
+
+
+def keeper(t):
+    return say("The Gatekeeper", t, "facilities")
+
+
+def tamsin(t):
+    return say("Tamsin", t, "facilities")
+
+
+def vask(t):
+    return say("Dr. Vask", t, "scientist")
+
+
+def ashby(t):
+    return say("Warden Ashby", t, "warden")
+
+
+def perrin(t):
+    return say("Old Perrin", t, "cousin")
+
+
+def wick(t):
+    return say("Wick", t, "cousin")
+
+
+def test_grounds():
+    """Parkland, not a maze: a drive, a lake, a chapel and long lawns, with the hedges kept to the gardens."""
+    m = Map("test_grounds", 156, 146, 2)
+    m.box(9, 9, 138, 128)
+    for cx, cy, rx, ry in [(9, 9, 18, 10), (147, 9, 16, 14), (9, 137, 14, 14), (147, 137, 18, 12), (9, 76, 6, 20), (147, 72, 6, 16),
+                           (76, 137, 0.1, 0.1), (42, 9, 14, 5), (116, 8, 16, 5), (40, 138, 14, 5), (118, 138, 14, 5)]:
+        m.blob(cx, cy, rx, ry, "#", 0.5, 2)
+    # The black lake, and an island nobody has asked about.
+    m.blob(40, 62, 21, 14, "~", 0.3)
+    m.blob(36, 60, 4, 3, "#", 0.3)
+    # The drive: gatehouse to the turning circle, then the ways round the park.
+    m.road([(78, 132), (78, 112), (78, 96)], 2.6, 4)
+    m.road([(78, 96), (90, 86), (92, 66), (82, 50), (78, 34), (78, 14)], 2.2, 3)
+    m.road([(78, 96), (62, 90), (46, 84), (28, 86), (20, 96)], 1.5)
+    m.road([(78, 96), (98, 100), (118, 98), (130, 104)], 1.5)
+    m.road([(92, 66), (108, 62), (124, 54)], 1.5)
+    m.road([(82, 50), (66, 44), (46, 38), (30, 30)], 1.5)
+    m.ground(70, 90, 17, 13, "o")
+    m.dress("g_statue", 74, 92)
+    m.dress("g_planter", (72, 100), (84, 100), (84, 92))
+    # The lime avenue up the drive, and the statue walk to the chapel.
+    m.rows_of("^", 72, 104, 1, 26, 1, 5)
+    m.rows_of("^", 84, 104, 1, 26, 1, 5)
+    for x in range(98, 124, 6):
+        m.dress("g_statue", (x, 95), (x, 104))
+    # The potting shed and kitchen garden, where Perrin is hiding.
+    m.hut(98, 114, 6, 4, ("n", 2))
+    m.ground(108, 110, 18, 12, "k")
+    m.ground(108, 124, 18, 6, "p")
+    m.fence(107, 109, 127, 109, [112, 123])
+    m.dress("g_planter", (99, 117), (103, 117), (96, 111), (105, 111))
+    m.dress("g_bench", 101, 110)
+    # The chapel ruin and its graves, east.
+    m.hut(122, 44, 8, 11, ("w", 5), roof=False, wide=3)
+    m.dress("o_pew", (124, 46), (124, 48), (124, 52), (127, 46), (127, 48), (127, 52))
+    m.dress("g_grave", (110, 42), (113, 42), (116, 42), (110, 46), (113, 46), (110, 50), (113, 50), (112, 68), (115, 68), (118, 68), (121, 68), (124, 68),
+            (112, 72), (118, 72), (121, 72))
+    m.patch(116, 46, 10, 9, "g")
+    # The rose garden: the one place the hedges still have rooms.
+    m.hedge([(100, 74), (128, 74), (128, 90), (100, 90), (100, 74)], [(100, 82), (114, 90), (128, 82), (114, 74)])
+    m.hedge([(106, 79), (122, 79)], [(114, 79)])
+    m.hedge([(106, 85), (122, 85)], [(114, 85)])
+    m.ground(101, 75, 27, 15, "m")
+    m.dress("g_planter", (104, 77), (124, 77), (104, 87), (124, 87), (110, 82), (118, 82))
+    m.dress("g_statue", 114, 82)
+    # The boathouse on the lake's far shore, locked.
+    m.hut(20, 38, 7, 5, ("e", 1))
+    m.lock("boathouse", (27, 39), (27, 40))
+    m.dress("w_barrel", (20, 38), (20, 42))
+    m.dress("w_junk", (26, 42))
+    m.dress("g_bench", (32, 45), (50, 81))
+    # A small maze in the north-east corner. It was fashionable.
+    m.hedge([(104, 14), (136, 14), (136, 36), (104, 36), (104, 14)], [(104, 25), (120, 36)])
+    m.hedge([(109, 19), (131, 19), (131, 31), (109, 31), (109, 19)], [(120, 19), (131, 25)])
+    m.hedge([(114, 24), (126, 24)], [(116, 24)])
+    m.chest((120, 27))
+    m.dress("g_statue", (120, 22))
+    # The orchard, west of the drive.
+    m.patch(36, 112, 20, 13, "m", 0.3)
+    m.rows_of("&", 20, 102, 34, 26, 6, 6)
+    # The north lawn: four lamps round it, and the gate to the woods road.
+    m.clear(62, 14, 33, 22)
+    m.ground(75, 12, 7, 5, "o")
+    m.step("lamps", 92, 24)
+    m.step("lamps#1", 80, 33)
+    m.step("lamps#2", 65, 24)
+    m.step("lamps#3", 74, 15)
+    m.step("winch", 83, 14)
+    m.put(78, 12, "X")
+    m.dress("g_planter", (74, 11), (82, 11))
+    # People and things.
+    m.clear(75, 127, 7, 8)
+    m.put(78, 131, "S")
+    m.put(101, 115, "n")
+    m.step("key", 128, 49)
+    m.step("handle", 22, 40)
+    m.dress("t_sign", (75, 125), (86, 106))
+    # Trees standing about in the park, each with room to be looked at.
+    m.scatter("^", 0.08, (12, 12, 132, 122), 7, where=lambda x, y: m.cover[y][x] in " g")
+    for a in [(60, 118, 12, 8), (52, 26, 10, 7), (96, 40, 8, 6), (136, 118, 8, 8), (62, 66, 9, 7), (18, 20, 9, 7)]:
+        m.patch(*a, "m")
+    for a in [(58, 104, 5, 3), (70, 74, 5, 4), (100, 62, 4, 3), (134, 94, 4, 4), (52, 96, 4, 3), (56, 22, 5, 3)]:
+        m.grass(*a)
+    m.chest((14, 126), (138, 128), (16, 76), (140, 60))
+    m.scatter("c", 0.003, None, 8)
+    m.spread((54, 100, 46, 32), 3, ["gg", "gg", "zg"], 10)
+    m.spread((16, 98, 40, 34), 4, ["zz", "gg", "zgg", "zz"], 10)
+    m.spread((14, 40, 52, 52), 7, ["aa", "aaa", "gg", "ss", "aag", "ggs"], 10)
+    m.spread((86, 94, 58, 40), 5, ["ggg", "vg", "zz", "gg", "vgg"], 10)
+    m.spread((96, 40, 46, 34), 4, ["ss", "ssg", "vg"], 9)
+    m.pack(118, 60, "h")
+    m.pack(134, 48, "h")
+    m.spread((101, 75, 27, 15), 2, ["ggg", "zz"], 9)
+    m.spread((102, 14, 36, 24), 3, ["gg", "ss", "gg"], 9)
+    m.spread((16, 14, 46, 30), 5, ["gg", "vgg", "zz", "ss", "ggg"], 10)
+    m.pack(68, 28, "gg")
+    m.pack(88, 19, "vg")
+    m.pack(70, 19, "h")
+    m.spread((60, 38, 40, 48), 5, ["gg", "ggs", "gg", "zgg", "ss"], 10)
+    m.place("The Lime Drive", 70, 102, 18, 32)
+    m.place("Perrin's Garden", 95, 107, 34, 26)
+    m.place("The Rose Garden", 100, 74, 29, 17)
+    m.place("The Ruined Chapel", 106, 40, 28, 34)
+    m.place("The Black Lake", 16, 46, 48, 32)
+    m.place("The Boathouse", 17, 34, 18, 14)
+    m.place("The Old Orchard", 14, 98, 44, 34)
+    m.place("The Maze", 104, 14, 33, 23)
+    m.place("The North Lawn", 62, 12, 34, 24)
+    m.save(
+        display_name="The Hollowmere Grounds", biome="grounds", depth=2, level_min=2, level_max=4,
+        goal="Cross the estate and open the old gate to the Wychwood road.",
+        next_map="camp", unlocks=["wychwood_edge"], trees=["lime", "lime", "yew", "cypress"], orchard=["apple"],
+        intro=[
+            ai("The Hollowmere Grounds: lawns, a black lake and a great many hedges, some of which were elsewhere yesterday. The family is dead. The topiary has not been told."),
+            keeper("Doctor Vask went out by the far gate, onto the woods road. It's been shut since. The winch handle's gone, and there's only one man left who'd know where."),
+            keeper("Old Perrin, the groundsman. Off the drive to the east, if the hedges haven't got him. He won't come in. He says somebody has to water things."),
+        ],
+        npc={"label": "Old Perrin, groundsman", "outfit": "villager", "lines": [
+            perrin("Mind the borders. No, not for the flowers. Mind the borders.")],
+            "after": {
+                "key": [perrin("That's the one. Boathouse is round the far side of the lake. The handle'll be hung up inside, if the damp's left any of it.")],
+                "handle": [perrin("Now light the four lamps before you touch that winch. Follow the sun round the lawn, and leave the north one till last. That's how her ladyship had it.")]}},
+        journal="The estate grounds lie between the camp and the woods. Vask left by the far gate and it has been shut since. Old Perrin, the groundsman, knows how to open it. The hedges would rather nobody did.",
+        journal_done="You lit the lawn, wound the old gate open and crossed the Grounds. The Wychwood road is open. The topiary has been told about you.",
+        steps=[
+            {"id": "perrin", "kind": "talk", "stage": "The groundsman", "label": "Find Old Perrin at the potting shed, east of the drive", "dialogue": [
+                perrin("The woods gate? The lady doctor went through it in the spring, with a handcart. Wound it shut behind her and told me to lose the handle. So I did."),
+                perrin("It's in the boathouse. And the boathouse key's in the chapel, because nobody goes in the chapel. I'm not daft."),
+                ai("He has hidden a handle behind a door, and the door's key behind a haunting. I would employ him.")]},
+            {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "look": "key", "item": "the boathouse key", "dialogue": [
+                ai("One key, iron, on a ribbon. The tag reads BOATHOUSE. PLEASE DO NOT FEED THE LAKE.")]},
+            {"id": "boathouse", "kind": "use", "lock": True, "at": "vault", "requires": ["key"], "stage": "The winch handle", "label": "Unlock the boathouse on the far shore of the Black Lake", "look": "lock"},
+            {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "look": "key", "item": "the winch handle", "dialogue": [
+                ai("The winch handle. Also a rowing boat, half eaten. Something in the lake has very strong views on visitors.")]},
+            {"id": "lamps", "kind": "sequence", "stage": "The woods gate", "label": "Light the four lamps on the North Lawn, in the order the family did", "look": "brazier", "verb": "Light",
+                "parts": ["EAST LAMP", "SOUTH LAMP", "WEST LAMP", "NORTH LAMP"], "clue": "Follow the sun round the lawn, and leave the north till last.",
+                "fail": "The lamps gutter out. Every hedge on the lawn is slightly closer than it was.", "dialogue": [
+                    ai("Four lamps lit. The hedges have stopped where they are. One of them is pretending to be a peacock.")]},
+            {"id": "winch", "kind": "use", "requires": ["lamps"], "stage": "The woods gate", "label": "Fit the handle and wind the woods gate open", "look": "lever", "verb": "WIND THE GATE", "dialogue": [
+                keeper("I heard that from here! First time it's moved since the doctor went. Come back to the fire, and then it's the woods."),
+                ai("The Wychwood road is open. It goes in. The estate has no record of it coming out.")]},
+        ])
+
+
+def wychwood_edge():
+    """Open oak wood: glades, a stream to ford and the coalers' clearing. You can always see the next thing."""
+    m = Map("wychwood_edge", 156, 146, 5)
+    m.box(9, 9, 138, 128)
+    for cx, cy, rx, ry in [(9, 9, 20, 14), (147, 9, 18, 16), (9, 137, 20, 16), (147, 137, 20, 14), (9, 70, 7, 22), (147, 66, 8, 20),
+                           (54, 8, 16, 6), (108, 8, 12, 6), (48, 138, 18, 6), (112, 138, 14, 6)]:
+        m.blob(cx, cy, rx, ry, "#", 0.55, 2)
+    # The stream, east to west across the middle, with three fords.
+    m.road([(76, 132), (72, 114), (60, 104)], 1.6, 3)
+    m.road([(60, 104), (66, 88), (80, 74), (88, 56), (80, 36), (78, 14)], 1.6, 3)
+    m.road([(60, 104), (40, 100), (26, 88)], 1.1, 2.4)
+    m.road([(80, 74), (104, 82), (124, 78)], 1.1, 2.4)
+    m.road([(88, 56), (112, 44), (126, 32)], 1.1, 2.4)
+    m.road([(124, 78), (128, 60), (112, 44)], 1.0, 2.2)
+    m.road([(26, 88), (30, 60), (50, 42), (80, 36)], 1.0, 2.2)
+    m.water([(4, 70), (24, 72), (44, 66), (62, 70), (84, 66), (104, 62), (122, 68), (152, 60)], 2.0)
+    # The coalers' clearing: tents round a fire, and their kilns gone cold.
+    m.clear(46, 92, 28, 24)
+    m.patch(60, 103, 14, 10, "a", 0.3)
+    m.dress("t_tent", (52, 96), (50, 102), (54, 110))
+    m.dress("t_fire", 58, 106)
+    m.dress("y_logs", (56, 95), (70, 100), (69, 108), (48, 107))
+    m.dress("y_stump", (61, 108), (56, 108))
+    m.dress("t_bed", 51, 105)
+    m.put(58, 101, "n")
+    m.step("kilns", 64, 96)
+    m.step("kilns#1", 70, 104)
+    m.step("kilns#2", 64, 112)
+    m.dress("y_kiln", (66, 95), (72, 103), (66, 113))
+    # The stream bend, where Tamsin dropped her tinderbox.
+    m.step("tinder", 27, 78)
+    m.dress("y_stone", (24, 80), (30, 79))
+    m.dress("y_logs", (22, 84))
+    # The broken cart on Vask's trail, east.
+    m.clear(119, 27, 12, 10)
+    m.dress("f_cart", 126, 30)
+    m.dress("k_sacks", (128, 32), (123, 29))
+    m.step("docket", 124, 32)
+    m.dress("k_barrel", 121, 35)
+    # A warden's snare camp with the wheel propping up a kennel.
+    m.clear(118, 72, 14, 12)
+    m.dress("y_kennel", (121, 74), (125, 74), (129, 76))
+    m.dress("t_tent", 121, 81)
+    m.dress("t_fire", 125, 80)
+    m.step("wheel", 128, 80)
+    # A shrine older than the paperwork, west.
+    m.hut(22, 46, 7, 6, ("e", 2), roof=False)
+    m.dress("y_stone", (18, 44), (32, 44), (18, 55), (32, 55))
+    m.chest((25, 48))
+    # The standing stones on the north road.
+    m.clear(66, 18, 26, 22)
+    m.dress("y_stone", (70, 24), (74, 20), (82, 20), (87, 25), (88, 32), (69, 31), (74, 36), (84, 36))
+    m.step("stones", 72, 28)
+    m.step("stones#1", 79, 22)
+    m.step("stones#2", 85, 29)
+    m.put(78, 13, "X")
+    m.clear(73, 126, 8, 8)
+    m.put(76, 130, "S")
+    m.dress("t_sign", (79, 124), (76, 78))
+    m.thickets(17, 3, 6)
+    m.scatter("^", 0.5, None, 4)
+    for i in range(26):
+        x, y = m.rng.randrange(14, 142), m.rng.randrange(14, 132)
+        m.patch(x, y, m.rng.randrange(5, 11), m.rng.randrange(4, 9), m.rng.choice("llgm"))
+    m.scatter("y_stump", 0.02, None, 14)
+    for a in [(90, 100, 5, 4), (40, 50, 5, 3), (104, 26, 5, 4), (128, 104, 5, 4), (52, 24, 4, 3), (96, 74, 4, 3)]:
+        m.grass(*a)
+    m.scatter("c", 0.003, None, 9)
+    m.chest((14, 120), (138, 124), (134, 18), (22, 20))
+    m.spread((80, 88, 60, 44), 7, ["gg", "aa", "ggg", "ss", "a", "ggs", "zz"], 11)
+    m.spread((12, 74, 30, 56), 5, ["ggg", "ss", "aa", "gg", "zs"], 10)
+    m.pack(112, 114, "h")
+    m.pack(36, 118, "h")
+    m.spread((92, 62, 50, 26), 4, ["vgg", "ggg", "ss", "gg"], 10)
+    m.spread((92, 14, 48, 46), 6, ["vgg", "aa", "zz", "ggs", "a", "vg"], 10)
+    m.spread((14, 14, 50, 54), 7, ["ss", "ggg", "zz", "aa", "vgg", "ssg", "gg"], 10)
+    m.pack(44, 32, "h")
+    m.spread((60, 38, 34, 50), 4, ["gg", "sss", "aa", "vgg"], 10)
+    m.pack(76, 30, "vgg")
+    m.place("The Coalers' Clearing", 44, 90, 32, 28)
+    m.place("The Stream Bend", 14, 70, 26, 20)
+    m.place("The Snare Camp", 116, 70, 18, 16)
+    m.place("The Broken Cart", 114, 24, 20, 16)
+    m.place("The Old Shrine", 14, 40, 24, 20)
+    m.place("The Ringing Stones", 64, 14, 30, 26)
+    m.save(
+        display_name="The Edge of Wychwood", biome="wychwood", depth=3, level_min=3, level_max=5,
+        goal="Find the charcoal-burners, and pick up Doctor Vask's trail.",
+        next_map="camp", unlocks=["deep_wychwood"], trees=["oak", "oak_wide", "oak", "oak_autumn", "pine"],
+        intro=[
+            ai("Wychwood. Old oaks, a stream, ruins older than the paperwork and, somewhere in the middle, Doctor Vask. Mind the undergrowth; the undergrowth minds you."),
+            keeper("There's charcoal-burners camp just inside, or there were. Ask for Tamsin. If the doctor bought so much as a loaf in there, Tamsin'll know."),
+            ai("Those are not the estate's dogs. The brass tags read PROPERTY OF THE BOARD. Warden Ashby is in these woods, and he is looking for the same woman you are."),
+        ],
+        npc={"label": "Tamsin, charcoal-burner", "outfit": "charcoal", "giver": "tamsin", "lines": [
+            tamsin("Smoke's the only thing that keeps the wasps off. Stand downwind and you'll live. Stand upwind and you'll smell like me.")],
+            "after": {
+                "tinder": [tamsin("That's it! Light the north kiln first. The wind's off the hill, so each one draws from the one before.")],
+                "kilns": [tamsin("Her cart went over somewhere north-east, past the ford. I heard it go. She was very polite about it.")],
+                "docket": [tamsin("North, then. Past the stones. They ring if you tread near them, and the road opens while they're ringing. Don't dawdle.")]}},
+        journal="The edge of Wychwood. The charcoal-burners knew Vask, and the Board's hounds are here ahead of you. Win Tamsin's trust, find out which way the doctor went, and follow.",
+        journal_done="The Coalers are burning again, and Vask's docket says she went north past the stones with a load for a hill. Warden Ashby is camped across her trail.",
+        steps=[
+            {"id": "tamsin", "kind": "talk", "who": "Tamsin, charcoal-burner", "stage": "The Coalers' camp", "label": "Find Tamsin at the charcoal-burners' clearing, up the track", "dialogue": [
+                tamsin("I might know a lady doctor. I might know a man in a grey coat who asked the same thing and set his dogs on us for not knowing."),
+                tamsin("Do us a turn and I'll think about it. Our kilns are out and the wasps are coming in. I dropped the tinderbox at the stream bend, west of here, running.")]},
+            {"id": "tinder", "kind": "find", "requires": ["tamsin"], "stage": "The Coalers' camp", "label": "Find Tamsin's tinderbox at the stream bend, west of the camp", "look": "key", "item": "a tinderbox", "dialogue": [
+                ai("One tinderbox, dry, which is more than can be said for the dog lying next to it.")]},
+            {"id": "kilns", "kind": "sequence", "requires": ["tinder"], "stage": "The Coalers' camp", "label": "Light the Coalers' three kilns, starting upwind", "look": "brazier", "verb": "Light",
+                "parts": ["NORTH KILN", "MIDDLE KILN", "SOUTH KILN"], "clue": "The wind is off the hill, from the north. Each kiln draws from the one before it.",
+                "fail": "The kiln chokes on its own smoke, and takes the others with it.", "dialogue": [
+                    tamsin("There. That's a proper smell. All right: she came through in the spring. Bought charcoal, paid in coin and odd advice, and broke a wheel off her cart."),
+                    tamsin("The cart's still out there, north-east. Ashby's lot took the wheel. They're using it to prop up a dog.")]},
+            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp, across the stream to the east", "look": "key", "item": "a cart wheel", "dialogue": [
+                ai("One cart wheel. The kennel it was holding up has been filed under 'subsided'.")]},
+            {"id": "docket", "kind": "read", "requires": ["wheel"], "stage": "The doctor's trail", "label": "Put the wheel on Vask's broken cart, north-east, and read what's left aboard",
+                "prop": {"kind": "ledger", "title": "DELIVERY DOCKET, O. VASK", "text": "To the hill, by hand: 2 fuses, ceramic. 1 spool. 1 bottle cough mixture (for Tamsin's boy, do NOT forget again). 6 sacks charcoal. If found: please push. Past the ringing stones, keep on north until it stops being a wood."},
+                "dialogue": [ai("'The hill.' There is one hill in Wychwood. According to the Board's map it is solid all the way through. According to the Board."),
+                    ai("Past the ringing stones, then. Warden Ashby can read as well. I should walk quickly.")]},
+            {"id": "stones", "kind": "timed", "stage": "The north road", "label": "Tread on all three ringing stones before the note dies", "look": "plate", "parts": ["LOW STONE", "TALL STONE", "SPLIT STONE"], "time": 9, "dialogue": [
+                ai("The stones are ringing and the brambles have moved off the road. The stones predate me. They have not offered me a job."),
+                tamsin("I can hear them from here! Come and find me at the camp by the gate. I'm bringing the little ones out till that man's gone.")]},
+        ])
+
+
+def deep_wychwood():
+    """Older, darker wood. Ashby's outposts lie round the road to his camp; each one gives you something to use on him."""
+    m = Map("deep_wychwood", 150, 146, 4)
+    m.box(9, 9, 132, 128)
+    for cx, cy, rx, ry in [(9, 9, 22, 18), (141, 9, 22, 14), (9, 137, 18, 18), (141, 137, 18, 16), (9, 74, 8, 24), (141, 78, 8, 20),
+                           (44, 138, 16, 7), (104, 138, 18, 6)]:
+        m.blob(cx, cy, rx, ry, "#", 0.55, 2)
+    # Ashby's camp: a palisade across the road north, with the way on behind it.
+    m.box(48, 6, 54, 34, "#")
+    m.ring(60, 17, 30, 19, [("s", 13), ("n", 13)], 2)
+    m.box(68, 8, 14, 6)
+    m.put(75, 10, "X")
+    m.put(75, 23, "B")
+    m.dress("t_tent", (62, 19), (66, 18), (84, 18), (87, 20))
+    m.dress("y_kennel", (61, 28), (61, 31), (88, 28), (88, 31))
+    m.dress("t_fire", (70, 19), (80, 19))
+    m.dress("y_logs", (64, 34), (86, 34))
+    m.step("map", 72, 10)
+    # Roads.
+    m.road([(74, 132), (72, 116), (80, 100), (76, 80), (74, 58), (74, 42)], 1.8, 3.4)
+    m.road([(80, 100), (102, 96), (120, 102)], 1.1, 2.4)
+    m.road([(76, 80), (52, 82), (30, 90)], 1.1, 2.4)
+    m.road([(74, 58), (98, 60), (122, 54)], 1.1, 2.4)
+    m.road([(74, 58), (48, 54), (26, 46)], 1.1, 2.4)
+    m.road([(120, 102), (128, 78), (122, 54)], 0.9, 2.2)
+    m.road([(30, 90), (22, 68), (26, 46)], 0.9, 2.2)
+    m.water([(4, 118), (28, 112), (50, 106), (66, 108), (84, 112), (106, 118), (124, 122), (148, 120)], 2.0)
+    m.blob(46, 68, 8, 5, "~", 0.4)
+    # The lock-up, where Wick is.
+    m.clear(112, 96, 18, 13)
+    m.hut(118, 98, 6, 4, ("s", 2))
+    m.put(120, 99, "n")
+    m.dress("y_kennel", (113, 98), (113, 102))
+    m.dress("t_fire", 115, 106)
+    m.dress("y_logs", (127, 104), (128, 100))
+    # The smokehouse and the look-out.
+    m.clear(22, 84, 16, 13)
+    m.hut(26, 86, 6, 5, ("s", 2))
+    m.step("ham", 28, 87)
+    m.dress("k_barrel", (31, 90), (26, 90))
+    m.dress("t_fire", 24, 94)
+    m.dress("y_logs", 35, 88)
+    m.clear(17, 38, 18, 14)
+    m.dress("t_tent", (21, 41), (26, 40))
+    m.dress("y_stump", (24, 45), (28, 44))
+    m.step("horn", 22, 45)
+    m.dress("y_stone", (18, 48), (32, 41))
+    # The kennels, east of his gate.
+    m.clear(113, 46, 19, 15)
+    m.dress("y_kennel", (116, 48), (120, 47), (124, 47), (128, 48), (129, 52), (129, 56))
+    m.step("kennels", 121, 52)
+    m.dress("t_sign", (78, 45), (70, 124))
+    m.clear(70, 126, 9, 8)
+    m.put(74, 130, "S")
+    m.thickets(20, 3, 6.5)
+    m.scatter("^", 0.7, None, 4)
+    for i in range(28):
+        x, y = m.rng.randrange(14, 136), m.rng.randrange(40, 132)
+        m.patch(x, y, m.rng.randrange(5, 11), m.rng.randrange(4, 9), m.rng.choice("lllg"))
+    m.scatter("y_stump", 0.02, None, 15)
+    for a in [(94, 82, 5, 4), (56, 94, 5, 3), (104, 74, 4, 4), (40, 126, 5, 4), (96, 50, 4, 3)]:
+        m.grass(*a)
+    m.scatter("c", 0.003, None, 9)
+    m.chest((16, 124), (134, 126), (132, 24), (16, 26), (110, 30))
+    m.pack(114, 104, "vgg")
+    m.pack(24, 92, "gg")
+    m.pack(30, 48, "vgg")
+    m.pack(117, 57, "vggg")
+    m.spread((84, 104, 52, 28), 5, ["zz", "aa", "ss", "ggg", "a"], 10)
+    m.spread((14, 100, 50, 32), 5, ["zz", "sss", "aa", "gg", "zs"], 10)
+    m.spread((40, 62, 34, 38), 4, ["ggg", "zz", "aa", "ss"], 10)
+    m.spread((82, 62, 46, 34), 5, ["ss", "vgg", "zzs", "aa", "ggg"], 10)
+    m.spread((14, 18, 32, 60), 4, ["aa", "ggg", "ss", "zz"], 10)
+    m.spread((104, 16, 32, 30), 4, ["sss", "zz", "vgg", "aa"], 9)
+    m.pack(60, 48, "ggg")
+    m.pack(88, 48, "vgg")
+    m.pack(100, 88, "h")
+    m.pack(44, 44, "h")
+    m.place("The Lock-Up", 110, 94, 22, 17)
+    m.place("The Smokehouse", 20, 82, 20, 17)
+    m.place("The Look-Out", 15, 36, 22, 18)
+    m.place("The Kennels", 111, 44, 23, 19)
+    m.place("Warden Ashby's Camp", 60, 17, 30, 19)
+    m.place("Behind the Camp", 68, 8, 14, 6)
+    m.save(
+        display_name="The Heart of Wychwood", biome="wychwood", depth=4, level_min=5, level_max=7,
+        goal="Get Warden Ashby off Doctor Vask's trail.", darkness=0.26,
+        next_map="camp", unlocks=["hollow_hill"], trees=["oak_wide", "pine", "pine_tall", "oak", "dead"],
+        intro=[
+            ai("North of the stones the woods stop pretending to be a park. The oaks here are older than the estate, and the estate was old when the Board bought it."),
+            ashby("I have a warrant for Ottoline Vask and her machine. My camp is on the only road north, my gate is shut, and I can wait. The Board pays by the day."),
+            ai("He has three outposts, two dozen hounds and one of Tamsin's people locked in a shed. Start with the shed. It is the only one with something to say."),
+        ],
+        npc={"label": "Wick, a charcoal-burner", "outfit": "charcoal", "lines": [
+            wick("I'm not going out there till it's quiet. I've had a week in a shed. I've got quite good at it.")],
+            "after": {"kennels": [wick("I heard them go! Every dog in the wood, off home for its dinner. Get him now, while he's shouting for them.")]}},
+        journal="Warden Ashby has a warrant for Vask and her machine, and his camp is across her trail. Free Tamsin's man Wick, turn Ashby's hounds against him, and then go through his gate.",
+        journal_done="Ashby is off the case. His search map had one place he hadn't looked, ringed in red: the Hollow Hill, north of his camp.",
+        steps=[
+            {"id": "wick", "kind": "talk", "stage": "The man in the shed", "label": "Find Tamsin's man Wick in the Board's lock-up, east of the road", "dialogue": [
+                wick("You're not one of his. You knocked. Did Tamsin send you? I never told him anything. I never knew anything. It was very frustrating for both of us."),
+                wick("You won't get in by the gate, not with that pack loose behind it. But they're only hungry. He feeds them on whistles."),
+                wick("There's a ham in his smokehouse, out west, and a horn at the look-out past the pool. Blow one, wave the other. My gran had dogs.")]},
+            {"id": "ham", "kind": "find", "stage": "Call off the pack", "label": "Take the ham from the smokehouse, west of the road", "look": "key", "item": "a cured ham", "dialogue": [
+                ai("One cured ham, labelled WARDEN'S OWN. It is no longer accurate.")]},
+            {"id": "horn", "kind": "find", "stage": "Call off the pack", "label": "Take the hunting horn from the look-out, north-west past the pool", "look": "key", "item": "a hunting horn", "dialogue": [
+                ai("One hunting horn. Three notes are engraved on it: COME, STAY and DINNER.")]},
+            {"id": "kennels", "kind": "use", "requires": ["ham", "horn"], "stage": "Call off the pack", "label": "Blow DINNER at the kennels, north-east, and leave the ham there", "look": "lever", "verb": "BLOW THE HORN", "dialogue": [
+                ashby("Who blew that? That is Board property! That is a Board horn! Heel! HEEL!"),
+                ai("The pack has resigned. The gate to his camp has been left open in the confusion. He is still behind it, and he is very cross.")]},
+            {"id": "ashby", "kind": "boss", "stage": "Serve the Warden", "label": "Stop Warden Ashby in his camp on the north road", "dialogue": [
+                ashby("You've no idea what she's built. You've no idea what they'll send. I was... the polite one."),
+                ai("Warden Ashby is relieved of his duties. His search map is on the table behind the camp. He has crossed out nearly all of the wood.")]},
+            {"id": "map", "kind": "read", "stage": "What Ashby knew", "label": "Read Ashby's search map, behind his camp",
+                "prop": {"kind": "report", "title": "SEARCH OF WYCHWOOD, SHEET 9", "text": "Stream: nothing. Shrine: nothing. Coalers: rude. HOLLOW HILL: not searched. Men report humming, warm grass, and a door 'that was not there when we looked at it'. Dogs refuse. Will go up myself on Friday. If Vask is anywhere, she is under that."},
+                "dialogue": [ai("The Hollow Hill. Six sacks of charcoal, two fuses and one missing doctor, all delivered to a solid hill."),
+                    ai("He was going up on Friday. It is Thursday. Rest at the camp, and then we shall be early.")]},
+        ])
+
+
+def hollow_hill():
+    """The way from the woods to the lab: a bare hill that hums, and a doctor who won't open the door until you've been useful."""
+    m = Map("hollow_hill", 140, 136, 6)
+    m.box(9, 9, 122, 118)
+    for cx, cy, rx, ry in [(9, 9, 16, 16), (131, 9, 16, 16), (9, 127, 20, 16), (131, 127, 20, 16), (9, 66, 7, 18), (131, 70, 7, 18),
+                           (40, 128, 14, 6), (100, 128, 14, 6)]:
+        m.blob(cx, cy, rx, ry, "#", 0.55, 2)
+    # The hill itself: a great round bank, with the door in its south face.
+    m.blob(70, 28, 26, 12, "#", 0.18)
+    for y in range(14, 44):
+        for x in range(40, 100):
+            if m.at(x, y) == "#":
+                m.hold.add((x, y))
+    m.clear(58, 41, 25, 14)
+    m.box(68, 36, 5, 6)
+    for y in range(34, 42):
+        for x in (66, 67, 73, 74):
+            m.g[y][x] = "#"
+            m.hold.add((x, y))
+    m.box(66, 34, 9, 2, "#")
+    m.ground(68, 36, 5, 6, "o")
+    m.lock("door", (68, 40), (69, 40), (70, 40), (71, 40), (72, 40))
+    m.put(70, 37, "X")
+    # Roads.
+    m.road([(70, 122), (68, 106), (74, 90), (70, 70), (70, 48)], 1.6, 3.2)
+    m.road([(74, 90), (96, 92), (112, 84)], 1.0, 2.4)
+    m.road([(70, 70), (46, 74), (26, 84)], 1.0, 2.4)
+    m.road([(70, 58), (96, 54), (114, 42)], 1.0, 2.4)
+    m.road([(70, 58), (44, 52), (24, 40)], 1.0, 2.4)
+    m.patch(70, 48, 26, 12, "g", 0.4)
+    m.patch(70, 44, 30, 18, "m", 0.4)
+    # The handcart, abandoned with one of the fuses still in it.
+    m.clear(106, 79, 13, 11)
+    m.dress("f_cart", (113, 82))
+    m.dress("k_sacks", (115, 84), (110, 81))
+    m.step("cart", 111, 85)
+    m.step("mixture", 115, 87)
+    # A fallen watch-post, and a dig where somebody found a cable.
+    m.clear(20, 79, 14, 12)
+    m.dress("y_logs", (23, 81), (30, 88))
+    m.dress("c_trestle", (22, 86))
+    m.dress("w_pipe", (26, 82), (28, 82))
+    m.step("fuse", 27, 86)
+    m.clear(17, 34, 15, 13)
+    m.dress("w_pipe", (20, 37), (22, 37), (24, 37))
+    m.dress("c_drum", (28, 38))
+    m.step("fuse2", 23, 41)
+    # The junction posts along the buried cable.
+    m.clear(106, 36, 18, 14)
+    m.dress("w_pipe", (109, 46), (113, 46), (117, 46))
+    m.step("posts", 109, 40)
+    m.step("posts#1", 115, 38)
+    m.step("posts#2", 120, 43)
+    m.dress("l_turbine", 121, 38)
+    # Her signal lamp and the mirrors, on the lawn in front of the door.
+    m.step("signal@lamp", 60, 53)
+    m.step("signal", 60, 44)
+    m.step("signal#1", 80, 44)
+    m.step("signal@eye", 80, 52)
+    m.put(75, 43, "n")
+    m.clear(66, 116, 9, 9)
+    m.put(70, 121, "S")
+    m.dress("t_sign", 74, 114)
+    m.thickets(15, 3, 6, (12, 56, 116, 68))
+    m.scatter("^", 0.5, (10, 56, 120, 70), 4)
+    m.scatter("^", 0.1, (10, 10, 120, 46), 7)
+    for i in range(22):
+        m.patch(m.rng.randrange(14, 126), m.rng.randrange(58, 122), m.rng.randrange(5, 10), m.rng.randrange(4, 8), m.rng.choice("llgm"))
+    m.scatter("y_stone", 0.01, (12, 30, 116, 50), 13)
+    m.scatter("y_stump", 0.02, (12, 80, 116, 44), 14)
+    for a in [(92, 74, 5, 3), (48, 88, 5, 4), (96, 108, 5, 4), (40, 62, 4, 3)]:
+        m.grass(*a)
+    m.scatter("c", 0.003, None, 9)
+    m.chest((18, 116), (122, 118), (122, 20), (18, 20), (70, 12))
+    m.pack(107, 88, "ggg")
+    m.pack(31, 82, "zz")
+    m.pack(28, 44, "aa")
+    m.pack(118, 48, "vgg")
+    m.spread((80, 92, 46, 30), 5, ["aa", "ss", "ggg", "zz", "vg"], 10)
+    m.spread((14, 92, 48, 30), 5, ["ss", "zz", "ggg", "aa", "zs"], 10)
+    m.spread((78, 58, 46, 32), 4, ["zz", "sss", "aa", "vgg"], 10)
+    m.spread((14, 52, 48, 34), 4, ["sss", "ggg", "aa", "zz"], 10)
+    m.spread((96, 12, 28, 24), 3, ["ggg", "ss", "vgg"], 9)
+    m.spread((14, 12, 28, 22), 3, ["zz", "vgg", "ss"], 9)
+    m.pack(96, 70, "h")
+    m.pack(42, 40, "h")
+    m.place("The Handcart", 104, 77, 17, 15)
+    m.place("The Old Dig", 15, 32, 19, 17)
+    m.place("The Fallen Watch-Post", 18, 77, 18, 16)
+    m.place("The Junction Posts", 104, 34, 22, 18)
+    m.place("The Door in the Hill", 56, 36, 29, 20)
+    m.save(
+        display_name="The Hollow Hill", biome="wychwood", depth=4, level_min=6, level_max=7,
+        goal="Finish the doctor's delivery, and get her to open the door in the hill.",
+        next_map="vask_lab", unlocks=["vask_lab"], trees=["pine", "pine_tall", "oak", "oak_autumn"], darkness=0.12,
+        intro=[
+            ai("The Hollow Hill. The grass is warm, the ground is humming and there is not a dog in sight. On the Board's map this is a hill. On my electricity bill it is a customer."),
+            tamsin("Her handcart's down the bank, east of the track. She never got the last load in. If you want that door open, I'd turn up with her shopping."),
+        ],
+        npc={"label": "A brass speaking tube", "sprite": "p_gauges", "lines": [
+            say("The tube", "Not today, thank you."), ai("It is a speaking tube, set in a hill. It goes a very long way down.")]},
+        journal="The Hollow Hill hums, and there is a door in it. Vask's last delivery never got inside. Finish it, put the lights on for her, and she may answer.",
+        journal_done="Vask let you in. Under the Hollow Hill is a Board research annexe, closed on paper, with the doctor in the back of it and the Board's people already through the front.",
+        steps=[
+            {"id": "cart", "kind": "read", "stage": "The last delivery", "label": "Find Vask's handcart, east of the track",
+                "prop": {"kind": "letter", "title": "NOTE PINNED TO A HANDCART", "text": "Whoever finds this: I had to run for it. The hill has lost its power and I cannot open the door from inside. TWO FUSES, ceramic: one fell off by the watch-post, one is at the dig where the cable comes up. The posts wake in the order the current runs. Knock with a light, not a fist. O.V."},
+                "dialogue": [ai("She is under there in the dark, behind a door that needs electricity to open. She designed it herself. I have questions about that door.")]},
+            {"id": "mixture", "kind": "find", "stage": "The last delivery", "label": "Pick up the bottle rolling about under the cart", "look": "solvent", "item": "a bottle of cough mixture", "dialogue": [
+                ai("One bottle of cough mixture, for Tamsin's boy. The doctor forgot it twice and wrote it down three times.")]},
+            {"id": "fuse", "kind": "find", "stage": "Power to the hill", "label": "Find a ceramic fuse at the fallen watch-post, west", "look": "key", "item": "a ceramic fuse", "dialogue": [
+                ai("One fuse, ceramic. Somebody has been sharpening a tooth on it.")]},
+            {"id": "fuse2", "kind": "find", "stage": "Power to the hill", "label": "Find the other fuse at the old dig, north-west", "look": "key", "item": "the second fuse", "dialogue": [
+                ai("The second fuse. The Board's men dug down to the cable, looked at it, and wrote 'root'.")]},
+            {"id": "posts", "kind": "sequence", "requires": ["fuse", "fuse2"], "stage": "Power to the hill", "label": "Fit the fuses and wake the junction posts, north-east, in the order the current runs", "look": "lever", "verb": "Throw",
+                "parts": ["GENERATOR POST", "CABLE POST", "DOOR POST"], "clue": "The current runs from the generator, along the cable, to the door.",
+                "fail": "A bang, a smell, and every post goes dark again.", "dialogue": [
+                    ai("The hill has power. Somewhere below, a kettle has just switched itself on.")]},
+            {"id": "signal", "kind": "beam", "stage": "Knock with a light", "label": "Turn the mirrors to shine the doctor's lamp on the eye beside the door", "look": "projector", "parts": ["mirror", "mirror"], "target": "DOOR EYE", "dialogue": [
+                vask("All right, all right! I can see you. Stop waving that about, they'll see it from the road. Come to the tube, and speak up.")]},
+            {"id": "tube", "kind": "talk", "who": "A brass speaking tube", "stage": "Knock with a light", "requires": ["signal"], "label": "Answer Doctor Vask at the speaking tube", "dialogue": [
+                vask("You're the one from my Vat. You're walking about! That's marvellous. The last one was mostly elbows. Is that the cough mixture? Oh, well done."),
+                vask("Listen: the Board found my front door an hour ago. Not this one, the real one. They're inside, with labels. I've shut myself in the back."),
+                vask("I'll let you in this way. Come and find me, and bring anything of mine that isn't nailed down.")]},
+            {"id": "door", "kind": "use", "lock": True, "at": "vault", "requires": ["tube"], "stage": "Knock with a light", "label": "Go in by the door in the hill", "look": "lock"},
+        ])
+
+
+def vask_lab():
+    """A Board annexe the size it always should have been: offices, stores, the river, the vat hall and her back room."""
+    m = Map("vask_lab", 122, 112, 3)
+    def room(x, y, w, h):
+        m.box(x, y, w, h)
+    # Front: reception, the open office and the stores, with a corridor below them.
+    room(6, 6, 18, 14)
+    room(28, 6, 40, 20)
+    room(72, 6, 42, 20)
+    room(6, 30, 108, 5)
+    for x, y, w, h in [(24, 12, 4, 3), (68, 14, 4, 3), (12, 20, 3, 10), (46, 26, 3, 4), (92, 26, 3, 4)]:
+        room(x, y, w, h)
+    # The river gallery, right across the annexe.
+    room(6, 39, 108, 19)
+    m.box(6, 45, 108, 6, "~")
+    for x in (18, 58, 98):
+        m.box(x, 45, 3, 6, "=")
+        room(x, 35, 3, 4)
+    # Behind it: breakers, the vat hall, the library, and the doctor.
+    room(6, 62, 26, 18)
+    room(36, 62, 48, 26)
+    room(88, 62, 26, 18)
+    room(6, 86, 26, 20)
+    room(88, 86, 26, 20)
+    room(36, 94, 48, 12)
+    for x, y, w, h in [(18, 58, 3, 4), (58, 58, 3, 4), (100, 58, 3, 4), (32, 70, 4, 3), (84, 70, 4, 3), (18, 80, 3, 6), (32, 98, 4, 3), (58, 88, 3, 6), (100, 80, 3, 6)]:
+        room(x, y, w, h)
+    m.lock("backroom", (100, 82), (101, 82), (102, 82))
+    m.lock("stores", (68, 14), (68, 15), (68, 16))
+    # Reception.
+    m.put(9, 9, "S")
+    for c in [(15, 8), (15, 10), (20, 17)]:
+        m.put(*c, "d")
+    for c in [(6, 6), (23, 6), (6, 19)]:
+        m.put(*c, "p")
+    m.dress("a_cabinet", (10, 6), (11, 6), (12, 6))
+    m.put(22, 6, "w")
+    # The open office.
+    for y in (10, 16, 21):
+        for x in (33, 34, 41, 42, 49, 50, 57, 58):
+            m.put(x, y, "d")
+    m.dress("a_cabinet", *[(x, 6) for x in range(30, 66, 2)])
+    m.put(67, 6, "x")
+    m.put(28, 25, "p")
+    m.put(67, 25, "p")
+    m.step("card", 53, 13)
+    # The stores: racks in rows.
+    for y in (10, 14, 19, 23):
+        m.dress("b_server", *[(x, y) for x in list(range(76, 84, 2)) + list(range(88, 98, 2)) + list(range(102, 111, 2))])
+    m.dress("s_trolley", (73, 8), (99, 12))
+    m.step("spool", 111, 8)
+    m.scatter("c", 0.5, (72, 6, 42, 20), 6)
+    # The gallery's pipes and pumps.
+    m.dress("w_pipe", *[(x, 39) for x in range(8, 112, 5) if x not in (18, 58, 98)])
+    m.dress("l_turbine", *[(x, y) for x in (12, 28, 40, 70, 82, 108) for y in (42, 54)])
+    # Breakers.
+    m.dress("l_console", (8, 62), (12, 62), (28, 62), (24, 62))
+    m.dress("b_server", (6, 66), (6, 70), (6, 74), (31, 66), (31, 76))
+    m.step("breakers", 10, 72)
+    m.step("breakers#1", 18, 66)
+    m.step("breakers#2", 26, 72)
+    # The vat hall.
+    for y in (65, 71, 77, 84):
+        m.dress("l_vat", *[(x, y) for x in (40, 45, 50, 66, 71, 76)])
+    m.dress("l_console", (56, 63), (62, 63))
+    m.step("flask", 81, 85)
+    # Papers and books.
+    m.dress("m_bookcase", *[(x, 86) for x in range(7, 31, 2) if x not in (17, 19)])
+    m.dress("m_bookcase", *[(x, 94) for x in (8, 10, 12, 14, 22, 24, 26, 28)])
+    m.dress("a_papers", (9, 99), (27, 103), (13, 104))
+    m.dress("l_bench", (17, 100), (20, 100))
+    m.step("coil", 8, 103)
+    m.dress("t_bed", (38, 95), (42, 95), (46, 95), (72, 95), (76, 95), (80, 95))
+    m.dress("a_cabinet", (52, 94), (54, 94), (64, 94), (66, 94))
+    # The way to her door, and her back room.
+    m.dress("l_bench", (90, 63), (94, 63), (108, 63), (112, 63))
+    m.dress("b_server", (89, 72), (113, 72), (89, 77), (113, 77))
+    m.dress("m_bookcase", *[(x, 86) for x in (89, 91, 93, 95, 97)])
+    m.dress("l_vat", (110, 88), (112, 92))
+    m.dress("l_bench", (92, 92), (95, 92))
+    m.dress("a_papers", (90, 97), (105, 104))
+    m.dress("t_bed", 89, 104)
+    m.dress("l_console", (106, 87), (109, 87))
+    m.put(97, 97, "n")
+    m.put(110, 103, "X")
+    m.chest((112, 24), (30, 104), (82, 104), (7, 64))
+    # Whoever came with the labels.
+    m.spread((29, 7, 38, 18), 4, ["ggg", "gsg", "vgg", "gg"], 8)
+    m.spread((73, 7, 40, 18), 4, ["gga", "vgg", "gs", "ggh"], 8)
+    m.spread((16, 30, 96, 5), 3, ["gg", "gsg", "agg"], 14)
+    m.spread((8, 40, 104, 5), 3, ["vgg", "ggg", "gss"], 11)
+    m.spread((8, 51, 104, 6), 4, ["gag", "ggh", "vgg", "ggs"], 11)
+    m.pack(24, 76, "agg")
+    m.spread((37, 63, 46, 24), 5, ["ggg", "vgg", "ggs", "hgg", "aag"], 8)
+    m.spread((7, 88, 24, 17), 2, ["vgs", "ggg"], 8)
+    m.spread((38, 96, 44, 9), 3, ["ggg", "gsa", "vgg"], 9)
+    m.spread((90, 64, 22, 14), 2, ["vag", "ggs"], 8)
+    m.place("Reception", 6, 6, 18, 14)
+    m.place("The Open Office", 28, 6, 40, 20)
+    m.place("The Stores", 72, 6, 42, 20)
+    m.place("The River Gallery", 6, 39, 108, 19)
+    m.place("The Breaker Room", 6, 62, 26, 18)
+    m.place("The Vat Hall", 36, 62, 48, 26)
+    m.place("The Reading Room", 6, 86, 26, 20)
+    m.place("The Night Ward", 36, 94, 48, 12)
+    m.place("Vask's Back Room", 88, 86, 26, 20)
+    m.save(
+        display_name="Vask's Hidden Lab", biome="cubicle_farm", music="vask_lab", depth=5, level_min=6, level_max=8,
+        goal="Get through the Board's inventory and reach Doctor Vask in the back room.",
+        next_map="camp", unlocks=["lowfield"], river_flow=V((1, 0)), river_water=True,
+        intro=[
+            ai("Under the Hollow Hill: a Board research annexe, decommissioned on paper, still drawing power. You came in by the back stairs. The Board came in by the front."),
+            vask("Can you hear me? I'm on the intercom. I'm behind the bulkhead at the far end, and I can't open it until the breakers are back on. They keep switching things off to label them."),
+            ai("Those are Board temps and middle managers, listing her equipment for disposal. So far they have disposed of two chairs and a temp."),
+        ],
+        npc={"label": "Dr. Ottoline Vask", "outfit": "scientist", "giver": "vask", "lines": [
+            vask("The Engine works. It always worked. It simply costs more than the Board likes to spend on people. Go on, get back to the camp. I'll keep the lights on.")]},
+        journal="A Board annexe under the Hollow Hill. The Board's people are labelling everything in it. Save the parts of the Continuity Engine they haven't boxed, get the power on, and reach Vask in the back.",
+        journal_done="You reached Vask and saved what the Engine needs. Its power comes off the River Marrow, the river is dropping, and what the river loses the Dungeon gains. It is growing towards Ashgate. Next: follow the water to Lowfield.",
+        steps=[
+            {"id": "card", "kind": "find", "stage": "Staff only", "label": "Find a Board keycard in the open office", "look": "key", "item": "a Board keycard", "dialogue": [
+                ai("One keycard, in the name of K. Pell, Disposals. K. Pell has been disposed of.")]},
+            {"id": "stores", "kind": "use", "lock": True, "at": "vault", "requires": ["card"], "stage": "Staff only", "label": "Open the stores with the keycard", "look": "lock"},
+            {"id": "spool", "kind": "find", "requires": ["stores"], "stage": "Save the Engine", "label": "Save the memory spool from the stores", "look": "key", "item": "a memory spool", "dialogue": [
+                vask("The spool! That's you, that is. Well. That's how you're spelled. Do keep it dry.")]},
+            {"id": "flask", "kind": "find", "stage": "Save the Engine", "label": "Save the gel flask from the vat hall, across the river gallery", "look": "solvent", "item": "a flask of gel", "dialogue": [
+                vask("That's the last of the good gel. Don't sniff it. I know everyone says that. I'm saying it because of Gerald.")]},
+            {"id": "coil", "kind": "find", "stage": "Save the Engine", "label": "Save the continuity coil from the reading room", "look": "key", "item": "the continuity coil", "dialogue": [
+                ai("The continuity coil. They had labelled it 'bedspring (1)'.")]},
+            {"id": "breakers", "kind": "sequence", "stage": "The back room", "label": "Put the power back on in the breaker room, west", "look": "lever", "verb": "Throw", "parts": ["RIVER BREAKER", "HALL BREAKER", "DOOR BREAKER"],
+                "clue": "The power comes off the river, goes through the hall and ends at her door.", "fail": "Every light in the annexe goes out, then thinks better of it.", "dialogue": [
+                    vask("That's it! I've got lights! I've got a kettle! Come round to the east side. The bulkhead's free.")]},
+            {"id": "backroom", "kind": "use", "lock": True, "at": "vault", "requires": ["breakers"], "stage": "The back room", "label": "Open the bulkhead to Vask's back room, east", "look": "lock"},
+            {"id": "vask", "kind": "talk", "who": "Dr. Ottoline Vask", "requires": ["backroom"], "stage": "The back room", "label": "Give Doctor Vask the Engine's parts", "dialogue": [
+                vask("Spool, flask, coil. You've saved the Engine. As long as this lab has power it'll go on printing you, and that's the trouble. The power comes off the River Marrow."),
+                vask("And the river's dropping. Every foot it loses, the Dungeon gains, and it's growing towards Ashgate. That's a city. It has people in it, and a library."),
+                vask("Somebody is sending the water down. Follow it upstream, to Lowfield, and find out who. I'll mind the lights."),
+                ai("For the record, I did not ask to be fed. I assumed it was a compliment.")]},
+        ])
+
+
+def service_shaft():
+    """Out of the lab and up through the sewers: a shaft with side rooms, longer than it was and no kinder."""
+    m = Map("service_shaft", 104, 84, 2)
+    def room(x, y, w, h):
+        m.box(x, y, w, h)
+    room(5, 5, 16, 12)
+    room(21, 9, 9, 3)
+    room(30, 5, 24, 16)
+    m.box(38, 10, 8, 5, "~")
+    room(54, 11, 10, 3)
+    room(64, 5, 24, 14)
+    room(74, 19, 3, 9)
+    room(62, 28, 34, 16)
+    m.box(70, 33, 14, 5, "~")
+    room(52, 34, 10, 3)
+    room(28, 27, 24, 18)
+    room(38, 21, 3, 6)
+    room(18, 34, 10, 3)
+    room(5, 28, 13, 16)
+    room(10, 44, 3, 8)
+    room(5, 52, 28, 18)
+    m.box(14, 58, 9, 5, "~")
+    room(33, 59, 11, 3)
+    room(44, 52, 22, 18)
+    room(66, 60, 10, 3)
+    room(76, 52, 22, 24)
+    m.put(8, 9, "S")
+    m.put(92, 70, "X")
+    m.dress("w_pipe", (7, 5), (14, 5), (32, 5), (48, 5), (66, 5), (80, 5), (64, 28), (78, 28), (90, 28), (30, 27), (48, 27), (6, 28), (46, 52), (60, 52), (78, 52), (92, 52))
+    m.dress("w_barrel", (19, 15), (52, 19), (86, 7), (86, 17), (94, 42), (29, 43), (6, 42), (31, 68), (64, 68), (96, 74), (77, 74))
+    m.dress("w_junk", (31, 19), (65, 17), (50, 43), (16, 30), (7, 68), (46, 67), (96, 54))
+    m.dress("w_mushroom", (17, 7), (63, 42), (40, 29), (15, 42), (30, 53), (45, 54), (80, 74))
+    m.scatter("c", 0.05, None, 7)
+    m.chest((86, 6), (6, 43), (64, 53))
+    m.pack(33, 17, "gg")
+    m.pack(50, 8, "rr")
+    m.pack(70, 9, "gsg")
+    m.pack(82, 14, "rrr")
+    m.pack(66, 40, "gg")
+    m.pack(90, 34, "sg")
+    m.pack(36, 34, "rrr")
+    m.pack(46, 38, "gsg")
+    m.pack(10, 35, "gg")
+    m.pack(9, 64, "rrg")
+    m.pack(26, 65, "gs")
+    m.pack(52, 58, "ggg")
+    m.pack(60, 65, "rr")
+    m.pack(84, 58, "gsg")
+    m.pack(86, 67, "gg")
+    m.place("The Tavern's Drains", 30, 5, 24, 16)
+    m.place("The Rat Run", 62, 28, 34, 16)
+    m.place("The Mushroom Cellar", 28, 27, 24, 18)
+    m.place("The Settling Tank", 5, 52, 28, 18)
+    m.place("The Foot of the Ladder", 76, 52, 22, 24)
+    m.save(
+        display_name="The Service Shaft", biome="sewers", depth=1, level_min=1, level_max=2, next_map="overflow_drain",
+        goal="Climb out through the drains.",
+        intro=[ai("The service shaft. It used to drain the Tavern. Now it drains the Tavern into the Dungeon, which is worse for everyone."),
+            ai("Things live down here. They were here first and have no paperwork either. The shaft meets the overflow drain, and the drain comes up at the old Hollowmere estate. Climb.")],
+        journal="The shaft runs up towards the overflow drain. The residents are not on the plans. Neither are you. Climb.",
+        journal_done="You climbed the service shaft. Everything in it now has a grievance.")
+
+
+MAPS = [service_shaft, test_grounds, wychwood_edge, deep_wychwood, hollow_hill, vask_lab]

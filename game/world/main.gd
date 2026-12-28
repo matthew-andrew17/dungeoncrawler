@@ -211,6 +211,7 @@ func _ready() -> void:
 		biome = _cmap.set_for(load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition)
 		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
 		plan = _cmap.to_plan(run_seed, wake_at)
+		map.calm_floor = _cmap.ground_file != ""
 		for b: Dictionary in plan.buildings:
 			for c: Vector2i in b.walls:
 				map.building_walls[c] = true
@@ -300,6 +301,13 @@ func _ready() -> void:
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)
+		if _cmap and CampaignState.current:
+			# A boss whose step is done stays dead when the party comes back for something else.
+			for s: Dictionary in _cmap.steps:
+				if str(s.kind) == "boss" and (CampaignState.current.map_quest(_cmap.id).get("quest", []) as Array).has(str(s.id)):
+					(run.checkpoint.dead as Array).append("boss")
+		if _cmap and _cmap.ground_file != "":
+			decals.add_child(GroundCover.new().setup(_cmap.ground_rows(), map))
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
 		for c: Vector2i in plan.pods:
@@ -316,6 +324,7 @@ func _ready() -> void:
 			var done: Dictionary = CampaignState.current.map_quest(_cmap.id) if CampaignState.current else {}
 			var quest := QuestTracker.new().setup_steps(_cmap.steps, _cmap.display_name, done)
 			quest.depth = depth
+			quest.ticket_map = _cmap.id
 			world.add_child(quest)
 			built.quest = quest
 			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals)
@@ -367,6 +376,8 @@ func _ready() -> void:
 		director = RunDirector.new()
 		director.setup(self, run, org, plan, map, world, effects_root, fog, built)
 		add_child(director)
+	if _cmap:
+		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan
 	add_child(overlay)
 
@@ -964,7 +975,7 @@ func _play_campaign_intro() -> void:
 	var lines := StoryBook._lines(said)
 	get_tree().create_timer(0.6).timeout.connect(func() -> void:
 		if StoryDialogue.enabled:
-			EventBus.story_dialogue.emit(lines, _cmap.display_name, "")
+			EventBus.story_dialogue.emit(lines, _cmap.display_name, _cmap.goal)
 		else:
 			EventBus.story_line.emit(str(lines[0].get("text", "")), _cmap.display_name, StoryBook.read_time(str(lines[0].get("text", "")))))
 

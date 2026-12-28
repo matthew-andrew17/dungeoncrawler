@@ -36,6 +36,10 @@ const ROUND_WILDS := 2.6
 ## (WALL_C: the Grounds' stone wall) and kept square, so a hut reads as masonry, not hedge.
 var building_walls := {}
 
+## Wide open ground: far fewer of the set's worn floor tiles, which read as a chequerboard over a whole field.
+var calm_floor := false
+const CALM_KEEP := 7
+
 var layout: ArenaLayout
 var floor_layer: TileMapLayer
 var wall_layer: TileMapLayer
@@ -93,7 +97,10 @@ func build(y_sort_root: Node2D, rows: Array = LAYOUT, biome: BiomeDefinition = n
 				floor_layer.set_cell(cell, ArenaTiles.PIT, Vector2i.ZERO)
 				_add_diamond(pit_body, cell)
 				continue
-			floor_layer.set_cell(cell, ArenaTiles.floor_source(cell), Vector2i.ZERO)
+			var ground := ArenaTiles.floor_source(cell)
+			if calm_floor and absi(hash(cell * 3)) % CALM_KEEP != 0:
+				ground = ArenaTiles.FLOOR_A
+			floor_layer.set_cell(cell, ground, Vector2i.ZERO)
 			if not layout.is_wall(cell) and not layout.door_cells.has(cell):
 				var decor := ArenaTiles.decor_source(cell, _is_plain_wall, tileset)
 				if decor >= 0:

@@ -1,0 +1,490 @@
+"""A small kit for laying out the campaign's hand-built maps (maps/build_maps.py runs every map).
+
+A map is drawn the way you'd describe it: grow the open ground, dig the pond, lay the road, stand the barn, plough the
+field, put four moles in it. `Map.save` then tidies (nothing sealed off, no gap too thin to walk) and writes
+game/data/campaign/<id>.tres, maps/<id>.txt and maps/<id>_ground.txt. The legend is at the top of
+game/data/definitions/campaign_map.gd. Coordinates are map cells: x runs down-right on the screen, y down-left.
+"""
+import math
+import os
+import random
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "game", "data", "campaign")
+# Letters free for set dressing and quest marks (the rest of A-Z means something in the legend).
+LETTERS = "ADEFHIJKLMNPQRTUVWYZ" + "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ"
+OPEN = "."
+SOLID_MARKS = "cCdpwx^&*$"
+ENEMIES = "gsvhrbuekaz"
+SIDES = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+ROUND = SIDES + [(1, 1), (-1, -1), (1, -1), (-1, 1)]
+
+
+class V(tuple):
+    """A Vector2i in a .tres."""
+
+
+class R(tuple):
+    """A Rect2i in a .tres: x, y, w, h."""
+
+
+class N(str):
+    """A StringName in a .tres."""
+
+
+def gd(v):
+    """A Python value as Godot resource text."""
+    if isinstance(v, N):
+        return '&"%s"' % v
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return '"%s"' % v.replace("\\", "\\\\").replace('"', '\\"')
+    if isinstance(v, V):
+        return "Vector2i(%d, %d)" % v
+    if isinstance(v, R):
+        return "Rect2i(%d, %d, %d, %d)" % v
+    if isinstance(v, dict):
+        return "{%s}" % ", ".join("%s: %s" % (gd(k), gd(x)) for k, x in v.items())
+    if isinstance(v, (list, tuple)):
+        return "[%s]" % ", ".join(gd(x) for x in v)
+    return repr(v)
+
+
+def say(speaker, text, look=None):
+    assert len(text) <= 200, (len(text), text)
+    out = {"speaker": speaker}
+    if look:
+        out["look"] = look
+    out["text"] = text
+    return out
+
+
+def ai(text):
+    return say("The System AI", text)
+
+
+class Map:
+    def __init__(self, id, w, h, seed=1):
+        self.id, self.w, self.h = id, w, h
+        self.g = [["#"] * w for _ in range(h)]
+        self.cover = [[" "] * w for _ in range(h)]
+        self.rng = random.Random("%s:%d" % (id, seed))
+        self.noise = {}
+        self.dressing, self.step_marks = {}, {}
+        self.roads, self.places, self.huts = [], [], []
+        self.fields = {}
+        self.keep = set()  # cells nothing is scattered on: roads, doors, puzzle floors
+        self.hold = set()  # wall cells the tidy-up must not touch: huts, arena rings
+
+    # --- Cells ---
+
+    def inside(self, x, y, edge=0):
+        return edge <= x < self.w - edge and edge <= y < self.h - edge
+
+    def at(self, x, y):
+        return self.g[y][x] if self.inside(x, y) else " "
+
+    def put(self, x, y, ch, strict=True):
+        assert self.inside(x, y), (self.id, x, y, ch)
+        if strict and ch not in "#.~+" and self.g[y][x] != OPEN:
+            raise AssertionError("%s: %r at %d,%d lands on %r" % (self.id, ch, x, y, self.g[y][x]))
+        self.g[y][x] = ch
+
+    def _noise(self, x, y, size):
+        def corner(i, j):
+            key = (size, i, j)
+            if key not in self.noise:
+                self.noise[key] = random.Random("%s:%s" % (self.id, key)).random()
+            return self.noise[key]
+        gx, gy = x / size, y / size
+        i, j = math.floor(gx), math.floor(gy)
+        u, v = gx - i, gy - j
+        u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+        a = corner(i, j) * (1 - u) + corner(i + 1, j) * u
+        b = corner(i, j + 1) * (1 - u) + corner(i + 1, j + 1) * u
+        return a * (1 - v) + b * v
+
+    def _cells_blob(self, cx, cy, rx, ry, rough):
+        for y in range(int(cy - ry * 1.6), int(cy + ry * 1.6) + 1):
+            for x in range(int(cx - rx * 1.6), int(cx + rx * 1.6) + 1):
+                d = math.hypot((x - cx) / rx, (y - cy) / ry)
+                n = self._noise(x, y, 9) * 0.65 + self._noise(x, y, 4) * 0.35
+                if d <= 1.0 + (n - 0.5) * 2 * rough:
+                    yield x, y
+
+    # --- Land ---
+
+    def blob(self, cx, cy, rx, ry, ch=OPEN, rough=0.35, edge=5):
+        """A patch with a ragged edge: open ground, a thicket ('#') or a pond ('~')."""
+        for x, y in self._cells_blob(cx, cy, rx, ry, rough):
+            if self.inside(x, y, edge) and (x, y) not in self.hold and (ch == OPEN or (x, y) not in self.keep):
+                self.g[y][x] = ch
+
+    def box(self, x, y, w, h, ch=OPEN):
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                self.g[j][i] = ch
+
+    def line(self, points, width=1.0):
+        """Cells within `width` of a line through the points."""
+        out = []
+        r = width
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            for y in range(int(min(ay, by) - r) - 1, int(max(ay, by) + r) + 2):
+                for x in range(int(min(ax, bx) - r) - 1, int(max(ax, bx) + r) + 2):
+                    l2 = (bx - ax) ** 2 + (by - ay) ** 2
+                    t = 0 if l2 == 0 else max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2))
+                    if math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) <= r and self.inside(x, y):
+                        out.append((x, y))
+        return out
+
+    def road(self, points, width=1.6, clear=2.6):
+        """A track: opens the ground it crosses (a ford, if that's water) and keeps it clear."""
+        for x, y in self.line(points, clear):
+            if self.inside(x, y, 4) and (x, y) not in self.hold and self.g[y][x] in "#~^&\"":
+                self.g[y][x] = OPEN
+            self.keep.add((x, y))
+        self.roads.append({"points": [V(p) for p in points], "width": width})
+
+    def water(self, points, width=1.6):
+        for x, y in self.line(points, width):
+            if (x, y) not in self.keep and (x, y) not in self.hold and self.inside(x, y, 1):
+                self.g[y][x] = "~"
+
+    def hedge(self, points, gaps=()):
+        """A one-cell hedge along straight runs, with openings [(x, y), ...] three cells wide."""
+        for x, y in self.line(points, 0.5):
+            if any(abs(x - a) <= 1 and abs(y - b) <= 1 for a, b in gaps) or (x, y) in self.keep:
+                self.keep.add((x, y))
+            elif (x, y) not in self.hold:
+                self.g[y][x] = "#"
+
+    def fence(self, x0, y0, x1, y1, gaps=()):
+        """Post-and-rail along one axis: solid, see-through, smashable. Gaps are positions along it, 3 wide."""
+        along_x = y0 == y1
+        name = "f_rail_x" if along_x else "f_rail_y"
+        for i in range((x1 - x0 if along_x else y1 - y0) + 1):
+            x, y = (x0 + i, y0) if along_x else (x0, y0 + i)
+            pos = x if along_x else y
+            if self.at(x, y) == OPEN and (x, y) not in self.keep and not any(abs(pos - g) <= 1 for g in gaps):
+                self.dress(name, x, y)
+            else:
+                self.keep.add((x, y))
+
+    # --- What the ground is made of (CampaignMap.GROUND) ---
+
+    def ground(self, x, y, w, h, kind):
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                if self.inside(i, j):
+                    self.cover[j][i] = kind
+
+    def patch(self, cx, cy, rx, ry, kind, rough=0.5):
+        for x, y in self._cells_blob(cx, cy, rx, ry, rough):
+            if self.inside(x, y) and self.cover[y][x] == " ":
+                self.cover[y][x] = kind
+
+    # --- Things ---
+
+    def mark(self, table, value):
+        for k, v in table.items():
+            if v == value and table is self.dressing:
+                return k
+        for ch in LETTERS:
+            if ch not in self.dressing and ch not in self.step_marks:
+                table[ch] = value
+                return ch
+        raise AssertionError("%s: out of letters" % self.id)
+
+    def dress(self, sprite, *cells):
+        """dress("f_cart", x, y) or dress("f_cart", (x, y), (x, y)...)."""
+        if isinstance(cells[0], int):
+            cells = [cells]
+        for x, y in cells:
+            self.put(x, y, self.mark(self.dressing, N(sprite)))
+
+    def step(self, key, x, y):
+        """Where a quest step's thing stands (QuestLog.cell_keys)."""
+        self.put(x, y, self.mark(self.step_marks, key))
+        for dx, dy in ROUND:
+            self.keep.add((x + dx, y + dy))
+
+    def lock(self, key, *cells):
+        """A step's locked doorway."""
+        ch = self.mark(self.step_marks, key)
+        for x, y in cells:
+            self.g[y][x] = ch
+            self.hold.add((x, y))
+
+    def pack(self, x, y, members):
+        """A pack round (x, y): one letter each (g grunt, s spitter, v supervisor...)."""
+        spots = [(0, 0), (2, 0), (0, 2), (-1, 1), (1, -1), (2, 2), (1, 1), (-2, 0), (0, -2), (-1, -1)]
+        left = list(members)
+        for dx, dy in spots:
+            if left and self.at(x + dx, y + dy) == OPEN:
+                self.g[y + dy][x + dx] = left.pop(0)
+        assert not left, (self.id, "no room for a pack at", x, y)
+
+    def spread(self, area, n, kinds, apart=9):
+        """n packs, taken in turn from `kinds`, on clear ground in an area and well away from each other."""
+        x0, y0, w, h = area
+        cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w)]
+        self.rng.shuffle(cells)
+        taken = [(x, y) for y in range(self.h) for x in range(self.w) if self.g[y][x] in ENEMIES]
+        steps = [(x, y) for y in range(self.h) for x in range(self.w) if self.g[y][x] in self.step_marks or self.g[y][x] in "nf"]
+        start = [(x, y) for y in range(self.h) for x in range(self.w) if self.g[y][x] == "S"]
+        far = lambda c, others, d: all(max(abs(c[0] - a), abs(c[1] - b)) >= d for a, b in others)
+        done = 0
+        for c in cells:
+            if done == n:
+                break
+            if c in self.hold or not far(c, taken, apart) or not far(c, steps, 4) or not far(c, start, 15):
+                continue
+            if any(self.at(c[0] + i, c[1] + j) != OPEN for i in range(-1, 3) for j in range(-1, 3)):
+                continue
+            before = {(x, y) for x, y in taken}
+            self.pack(c[0], c[1], kinds[done % len(kinds)])
+            for j in range(c[1] - 2, c[1] + 3):
+                for i in range(c[0] - 2, c[0] + 3):
+                    if self.at(i, j) in ENEMIES and (i, j) not in before:
+                        taken.append((i, j))
+            done += 1
+        assert done == n, (self.id, "only room for", done, "of", n, "packs in", area)
+
+    def place(self, name, x, y, w, h):
+        self.places.append({"name": name, "rect": R((x, y, w, h))})
+
+    def hut(self, x, y, w, h, door=None, roof=True, wide=2):
+        """A building whose inside is the w x h cells at (x, y). `door`: ("n"|"s"|"e"|"w", offset), or None for shut."""
+        self.box(x - 2, y - 2, w + 4, h + 4)
+        for j in range(y - 1, y + h + 1):
+            for i in range(x - 1, x + w + 1):
+                if not (x <= i < x + w and y <= j < y + h) or door is None:
+                    self.g[j][i] = "#"
+                self.hold.add((i, j))
+        for j in range(y - 2, y + h + 2):
+            for i in range(x - 2, x + w + 2):
+                self.keep.add((i, j))
+        if door:
+            side, off = door
+            for k in range(wide):
+                i, j = {"n": (x + off + k, y - 1), "s": (x + off + k, y + h), "w": (x - 1, y + off + k), "e": (x + w, y + off + k)}[side]
+                self.g[j][i] = OPEN
+        if roof:
+            self.huts.append(R((x, y, w, h)))
+
+    def ring(self, x, y, w, h, gates, thick=2):
+        """The boss's arena: open cells x, y, w, h inside a wall, with gates [("n"|"s"|"e"|"w", offset)] three wide."""
+        for j in range(y - thick, y + h + thick):
+            for i in range(x - thick, x + w + thick):
+                inner = x <= i < x + w and y <= j < y + h
+                self.g[j][i] = OPEN if inner else "#"
+                self.hold.add((i, j))
+                self.cover[j][i] = " "
+                if inner:
+                    self.keep.add((i, j))
+        for side, off in gates:
+            for k in range(3):
+                for t in range(1, thick + 3):
+                    i, j = {"n": (x + off + k, y - t), "s": (x + off + k, y + h - 1 + t),
+                            "w": (x - t, y + off + k), "e": (x + w - 1 + t, y + off + k)}[side]
+                    self.g[j][i] = "|" if t == 1 else OPEN
+                    self.hold.add((i, j))
+                    self.keep.add((i, j))
+        self.fields["arena"] = R((x, y, w, h))
+
+    # --- Scattering ---
+
+    def scatter(self, ch, chance, area=None, spacing=3, near_wall=None, where=None):
+        """Loose things (trees, grass, stumps) on open ground, at least `spacing` apart. ch may be a sprite name."""
+        x0, y0, w, h = area or (0, 0, self.w, self.h)
+        mark = ch if len(ch) == 1 else self.mark(self.dressing, N(ch))
+        placed = []
+        cells = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w)]
+        self.rng.shuffle(cells)
+        for x, y in cells:
+            if self.at(x, y) != OPEN or (x, y) in self.keep or self.rng.random() > chance:
+                continue
+            if any(self.at(x + dx, y + dy) not in OPEN + '"' for dx, dy in ROUND) and mark != '"':
+                continue
+            if where and not where(x, y):
+                continue
+            if any(max(abs(x - a), abs(y - b)) < spacing for a, b in placed):
+                continue
+            self.g[y][x] = mark
+            placed.append((x, y))
+        return placed
+
+    def grass(self, cx, cy, rx, ry):
+        """A clump of tall grass: cover you can hide in, so only a little of it."""
+        for x, y in self._cells_blob(cx, cy, rx, ry, 0.5):
+            if self.at(x, y) == OPEN and (x, y) not in self.keep:
+                self.g[y][x] = '"'
+
+    def thickets(self, n, small=3, big=7, area=None, apart=13):
+        """Clumps of undergrowth with trees on top, to walk round: they break up a wood without boxing it in."""
+        x0, y0, w, h = area or (10, 10, self.w - 20, self.h - 20)
+        placed = []
+        for _ in range(4000):
+            if len(placed) == n:
+                return
+            x, y = self.rng.randrange(x0, x0 + w), self.rng.randrange(y0, y0 + h)
+            r = self.rng.uniform(small, big)
+            if any(math.hypot(x - a, y - b) < apart for a, b in placed):
+                continue
+            if any((x + i, y + j) in self.keep or (x + i, y + j) in self.hold or self.at(x + i, y + j) not in ".#"
+                   for i in range(-int(r) - 2, int(r) + 3) for j in range(-int(r) - 2, int(r) + 3)):
+                continue
+            self.blob(x, y, r, r * self.rng.uniform(0.6, 1.1), "#", 0.45)
+            placed.append((x, y))
+
+    def chest(self, *spots):
+        """A chest near each spot, tucked against whatever is there."""
+        for x, y in spots:
+            near = [(i, j) for j in range(y - 9, y + 10) for i in range(x - 9, x + 10) if self.at(i, j) == OPEN and (i, j) not in self.keep]
+            c = min(near, key=lambda q: abs(q[0] - x) + abs(q[1] - y) - 3 * any(self.at(q[0] + a, q[1] + b) == "#" for a, b in SIDES))
+            self.put(c[0], c[1], "C")
+
+    def clear(self, x, y, w, h):
+        """Bare floor kept bare: a puzzle's."""
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                self.keep.add((i, j))
+                if (i, j) not in self.hold:
+                    self.g[j][i] = OPEN
+
+    def pond(self, cx, cy, rx, ry, rough=0.35):
+        """Still water, on a set whose pits are dry."""
+        self.blob(cx, cy, rx, ry, "~", rough)
+        self.fields.setdefault("ponds", []).append(R((int(cx - rx * 1.7), int(cy - ry * 1.7), int(rx * 3.4), int(ry * 3.4))))
+
+    def trees_in(self, area, chance=0.2, spacing=3, ch="^"):
+        return self.scatter(ch, chance, area, spacing)
+
+    def rows_of(self, ch, x, y, w, h, dx=4, dy=4):
+        """An orchard or an avenue: planted in lines."""
+        for j in range(y, y + h, dy):
+            for i in range(x, x + w, dx):
+                if self.at(i, j) == OPEN and (i, j) not in self.keep:
+                    self.g[j][i] = ch
+
+    # --- Tidying ---
+
+    def _walkable(self, x, y):
+        return self.at(x, y) not in "#~O% "
+
+    def _blocked(self, x, y):
+        ch = self.at(x, y)
+        return ch in SOLID_MARKS or ch in self.dressing
+
+    def _open_from(self, start):
+        seen, todo = {start}, [start]
+        while todo:
+            x, y = todo.pop()
+            for dx, dy in SIDES:
+                n = (x + dx, y + dy)
+                if n not in seen and self._walkable(*n) and not self._blocked(*n):
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+
+    def tidy(self):
+        start = next((x, y) for y in range(self.h) for x in range(self.w) if self.g[y][x] == "S")
+        # One-cell slots between walls (or water) are too thin once the walls are rounded: open them up.
+        for _ in range(4):
+            changed = False
+            for y in range(4, self.h - 4):
+                for x in range(4, self.w - 4):
+                    if not self._walkable(x, y) or (x, y) in self.hold:
+                        continue
+                    for dx, dy in [(1, 0), (0, 1), (1, 1), (1, -1)]:
+                        a, b = (x + dx, y + dy), (x - dx, y - dy)
+                        if self.at(*a) in "#~" and self.at(*b) in "#~":
+                            soft = [c for c in (a, b) if c not in self.hold and self.at(*c) in "#~"]
+                            for c in soft[:1]:
+                                self.g[c[1]][c[0]] = OPEN
+                                changed = True
+            if not changed:
+                break
+        # Specks of wall and water left over from ragged edges.
+        for y in range(2, self.h - 2):
+            for x in range(2, self.w - 2):
+                if self.g[y][x] in "#~" and (x, y) not in self.hold and (self.g[y][x] == "#" or not self.fields.get("river_flow")):
+                    if sum(self.at(x + dx, y + dy) == self.g[y][x] for dx, dy in ROUND) <= 1:
+                        self.g[y][x] = OPEN
+        # Pockets nobody can reach: a tree or a crate in the way goes; what's still shut off is filled in.
+        for _ in range(6):
+            seen = self._open_from(start)
+            shut = [(x, y) for y in range(self.h) for x in range(self.w)
+                    if self._walkable(x, y) and not self._blocked(x, y) and (x, y) not in seen]
+            if not shut:
+                break
+            for x, y in shut:
+                for dx, dy in SIDES:
+                    if self.at(x + dx, y + dy) in ("^", "&") or self.at(x + dx, y + dy) in self.dressing and self.rng.random() < 0.4:
+                        self.g[y + dy][x + dx] = OPEN
+        seen = self._open_from(start)
+        for y in range(self.h):
+            for x in range(self.w):
+                if self._walkable(x, y) and (x, y) not in seen:
+                    if self._blocked(x, y) and any((x + dx, y + dy) in seen for dx, dy in SIDES):
+                        continue
+                    ch = self.g[y][x]
+                    assert ch in OPEN + '"' or self._blocked(x, y), (self.id, ch, "is walled in at", x, y)
+                    self.g[y][x] = "#"
+        # Only a rim of wall round the open ground: past that is nothing at all.
+        rim = 6
+        near = [[False] * self.w for _ in range(self.h)]
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] != "#":
+                    for j in range(max(0, y - rim), min(self.h, y + rim + 1)):
+                        for i in range(max(0, x - rim), min(self.w, x + rim + 1)):
+                            near[j][i] = True
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] == "#" and not near[y][x]:
+                    self.g[y][x] = " "
+
+    # --- Writing ---
+
+    def count(self, chars):
+        return sum(ch in chars for row in self.g for ch in row)
+
+    def save(self, **fields):
+        self.tidy()
+        marks = {ch for row in self.g for ch in row}
+        self.dressing = {k: v for k, v in self.dressing.items() if k in marks}
+        f = {"id": N(self.id), "rows_file": "res://data/campaign/maps/%s.txt" % self.id}
+        f.update(self.fields)
+        f.update(fields)
+        f["dressing"] = self.dressing
+        if self.step_marks:
+            f["step_marks"] = self.step_marks
+        if any(ch != " " for row in self.cover for ch in row):
+            f["ground_file"] = "res://data/campaign/maps/%s_ground.txt" % self.id
+            self._write("maps/%s_ground.txt" % self.id, "\n".join("".join(r) for r in self.cover) + "\n")
+        self._write("maps/%s.txt" % self.id, "\n".join("".join(r) for r in self.g) + "\n")
+        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "places": ("Dictionary", self.places)}
+        for key, kind in [("gates", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
+                          ("folk", "Dictionary"), ("recordings", "Dictionary")]:
+            if key in f:
+                names = [N(x) if kind == "StringName" else x for x in f.pop(key)]
+                typed[key] = (kind, names)
+        for key in ["biome", "next_map", "boss", "music", "landmark", "tile_art"]:
+            if key in f:
+                f[key] = N(f[key])
+        lines = ['[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]', "",
+                 '[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]', "",
+                 "[resource]", 'script = ExtResource("1_cmap")']
+        lines += ["%s = %s" % (k, gd(v)) for k, v in f.items()]
+        lines += ["%s = Array[%s](%s)" % (k, kind, gd(v)) for k, (kind, v) in typed.items() if v]
+        self._write("%s.tres" % self.id, "\n".join(lines) + "\n")
+        print("%-16s %dx%d  %d enemies  %d open cells  %d trees" % (self.id, self.w, self.h, self.count(ENEMIES),
+              sum(self._walkable(x, y) for y in range(self.h) for x in range(self.w)), self.count("^&")))
+
+    @staticmethod
+    def _write(name, text):
+        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)

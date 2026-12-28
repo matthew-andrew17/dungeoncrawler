@@ -19,9 +19,12 @@ extends RefCounted
 ## CratePuzzle) and `beam` (1-3 `parts`, mirrors you turn until the lamp's light reaches the target; `look` is
 ## one of BEAM_LOOKS; BeamPuzzle) take the same `clue` and `hazards`.
 ## On a campaign map (CampaignMap.steps) a `read` step carries its own document as `prop` {kind, title, text},
-## and a `talk` step may name `who` it wants (an npc's label).
+## and a `talk` step may name `who` it wants (an npc's label). `boss` is done when the map's boss falls; steps in
+## a later stage than it happen after the fight.
+## `stage` (a short title) groups a longer quest: a step only opens once every main step of the stages before its
+## own is done, and the HUD shows one stage at a time.
 
-const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed", "push", "beam"]
+const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed", "push", "beam", "boss"]
 const PUZZLE_KINDS: Array[String] = ["sequence", "timed", "push", "beam"]
 ## How a beam puzzle is dressed: a lantern, brass mirrors and a sun seal; or a projector and a photocell.
 const BEAM_LOOKS: Array[String] = ["mirror", "projector"]
@@ -35,6 +38,8 @@ const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift",
 	"lever", "brazier", "stamp", "valve", "plate", "reader"]
 const MAX_STEPS := 6
+## A campaign map is a longer stay than a floor: more steps, in stages.
+const MAX_MAP_STEPS := 14
 
 var steps: Array[Dictionary] = []
 var done := {}
@@ -107,9 +112,60 @@ static func is_main(s: Dictionary) -> bool:
 	return bool(s.get("main", true))
 
 
+## The stage titles, in order ([] when the quest has none).
+func stages() -> Array[String]:
+	var out: Array[String] = []
+	for s in steps:
+		var title := str(s.get("stage", ""))
+		if title != "" and not out.has(title):
+			out.append(title)
+	return out
+
+
+## The stage being worked on: the first with a main step still to do ("" with none left, or no stages).
+func stage() -> String:
+	for s in steps:
+		if is_main(s) and not is_done(str(s.id)):
+			return str(s.get("stage", ""))
+	return ""
+
+
+## Every main step of the stages before this step's own is done.
+func _stage_open(s: Dictionary) -> bool:
+	var title := str(s.get("stage", ""))
+	if title == "":
+		return true
+	for other in steps:
+		if str(other.get("stage", "")) == title:
+			return true
+		if is_main(other) and not is_done(str(other.id)):
+			return false
+	return true
+
+
+## Everything that has to be done before the boss is: its gates may open.
+func ready_for_boss() -> bool:
+	for s in steps:
+		if str(s.get("kind", "")) == "boss":
+			return is_done(str(s.id)) or is_available(str(s.id))
+	return main_done()
+
+
+## Steps that only open once the boss has fallen (their things may stand beyond its gates).
+static func after_boss(raw: Array) -> Array[String]:
+	var out: Array[String] = []
+	var fell := false
+	for s: Variant in raw:
+		if fell and s is Dictionary:
+			out.append(str(s.get("id", "")))
+		elif s is Dictionary and str(s.get("kind", "")) == "boss":
+			fell = true
+	return out
+
+
 ## Not done yet, and everything it needs is.
 func is_available(id: String) -> bool:
-	if not has(id) or is_done(id):
+	if not has(id) or is_done(id) or not _stage_open(step(id)):
 		return false
 	for r: Variant in step(id).get("requires", []):
 		if not is_done(str(r)):
@@ -146,13 +202,13 @@ func next_main() -> Dictionary:
 	return {}
 
 
-## The checklist: [{id, label, state: &"done" / &"open" / &"locked", main}], in order.
+## The checklist: [{id, label, state: &"done" / &"open" / &"locked", main, stage}], in order.
 func rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in steps:
 		var id := str(s.id)
 		var state := &"done" if is_done(id) else (&"open" if is_available(id) else &"locked")
-		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s)})
+		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s), "stage": str(s.get("stage", ""))})
 	return out
 
 
@@ -174,8 +230,11 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 		errors.append("%s: steps must be a list" % at)
 		return errors
 	var list: Array = raw
-	if list.size() > MAX_STEPS:
-		errors.append("%s: %d steps; keep a floor's quest to %d" % [at, list.size(), MAX_STEPS])
+	var limit := MAX_MAP_STEPS if own_props else MAX_STEPS
+	if list.size() > limit:
+		errors.append("%s: %d steps; keep it to %d" % [at, list.size(), limit])
+	var staged: Array[String] = []
+	var boss_step := ""
 	var seen := {}
 	var reads := 0
 	var mains := 0
@@ -192,6 +251,15 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 			errors.append("%s: kind must be one of %s" % [where, KINDS])
 		if str(s.get("label", "")) == "":
 			errors.append("%s: missing label (the checklist line)" % where)
+		var stage_title := str(s.get("stage", ""))
+		if (stage_title == "") != staged.is_empty() and seen.size() > 0:
+			errors.append("%s: give every step a stage, or none" % where)
+		if stage_title != "" and (staged.is_empty() or staged.back() != stage_title):
+			if staged.has(stage_title):
+				errors.append("%s: keep the steps of '%s' together" % [where, stage_title])
+			staged.append(stage_title)
+		if boss_step != "" and stage_title == boss_step:
+			errors.append("%s: what comes after the boss needs a stage of its own" % where)
 		for r: Variant in s.get("requires", []):
 			if not seen.has(str(r)):
 				errors.append("%s: requires %s, which isn't an earlier step" % [where, r])
@@ -221,6 +289,10 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 					errors.append("%s: a use step needs something first (requires)" % where)
 				if bool(s.get("lock", false)) and place != "vault":
 					errors.append("%s: only the vault's doorways can be locked (at: vault)" % where)
+			"boss":
+				if boss_step != "" or not own_props or not is_main(s) or stage_title == "":
+					errors.append("%s: one boss step, on a campaign map, main and in a stage" % where)
+				boss_step = stage_title
 			"talk":
 				if not has_npc:
 					errors.append("%s: a talk step needs the chapter's npc" % where)

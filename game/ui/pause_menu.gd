@@ -913,15 +913,21 @@ func _build_journal(c: CampaignState) -> void:
 	var tickets := CampaignQuests.rows(c)
 	_page_box.add_child(_section_head("TICKETS", "%d open" % tickets.size()))
 	for t in tickets:
-		var ready: bool = t.state == "ready"
-		_page_box.add_child(_objective_card({"title": t.title, "status": "REPORT BACK" if ready else str(t.progress),
-			"state": &"done" if ready else &"on_track", "text": t.text}))
+		_page_box.add_child(_objective_card({"title": t.title, "status": str(t.progress), "state": &"on_track",
+			"text": "%s\nThe way out of there waits for it." % t.text}))
 	if tickets.is_empty():
-		_page_box.add_child(_wrapped("None. Somebody at the camp or on the road usually wants something dead.", 7, DIM))
+		_page_box.add_child(_wrapped("None. Each road has its own, and they close themselves when the work is done.", 7, DIM))
 	var quest := QuestTracker.of(get_tree())
 	if quest and not quest.log.is_empty():
-		_page_box.add_child(_section_head("ON THIS MAP", "EXIT OPEN" if quest.log.main_done() else ""))
+		_page_box.add_child(_section_head("ON THIS MAP", "EXIT OPEN" if quest.exit_open() else ""))
+		var stage := ""
 		for row in quest.log.rows():
+			if row.stage != stage:
+				stage = row.stage
+				if row.state == &"locked":
+					_page_box.add_child(_text("Then: %s" % stage, 8, DIM))
+					break
+				_page_box.add_child(_text(stage.to_upper(), 8, GOLD))
 			_page_box.add_child(_text("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"], 8,
 				DIM if row.state == &"done" else Color.WHITE))
 		for s in quest.log.steps:
@@ -930,7 +936,13 @@ func _build_journal(c: CampaignState) -> void:
 	var story := c.journal()
 	_page_box.add_child(_section_head("THE STORY SO FAR", "%d place%s" % [story.size(), "" if story.size() == 1 else "s"]))
 	story.reverse()
+	var act := ""
 	for row in story:
+		if row.act != act:
+			act = row.act
+			for a in CampaignState.ACTS:
+				if a.title == act:
+					_page_box.add_child(_text(("%s: %s" % [a.title, a.name]).to_upper(), 8, GOLD))
 		_page_box.add_child(_objective_card({"title": row.title, "status": "YOU ARE HERE" if row.here else ("DONE" if row.cleared else ""),
 			"state": &"on_track" if row.here else (&"done" if row.cleared else &"info"), "text": row.text}))
 

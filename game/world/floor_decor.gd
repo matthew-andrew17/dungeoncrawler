@@ -59,6 +59,10 @@ static func place(plan: FloorPlan, kind: StringName) -> Array[Dictionary]:
 				out.append({"type": "mat", "rect": group.grow(1)})
 		out.append_array(_route_arrows(route(plan, plan.stairs_cell)))
 		return out
+	if PATHS.has(kind) and not plan.roads.is_empty():
+		for road in plan.roads:
+			out.append({"type": "path", "cells": road.points, "look": kind, "width": float(road.width)})
+		return out
 	if PATHS.has(kind):
 		for to: Vector2i in [plan.stairs_cell] + plan.waypoints:
 			var cells := route(plan, to)
@@ -255,15 +259,32 @@ func _draw_paths() -> void:
 				line.append(_p(c.x, c.y))
 			for k in 2:
 				line = _smoothed(line)
+			# A drawn road has far-apart points and a width of its own.
+			var wide := float(item.get("width", 0.0))
+			if wide > 0.0:
+				line = _spaced(line, 9.0)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 			for i in line.size():
 				var at := Vector2(line[i].x, line[i].y * 2.0)
 				var h := absi(hash("path:%d:%d" % [int(at.x), int(at.y)]))
 				if layer < 2:
-					FastDraw.disc(self, at, (15.0 if layer == 0 else 12.0) + float(h % 4), colors[layer])
+					FastDraw.disc(self, at, (15.0 if layer == 0 else 12.0) * (maxf(wide, 0.6) if wide > 0.0 else 1.0) + float(h % 4), colors[layer])
 				elif h % 2 == 0:
-					FastDraw.disc(self, at + Vector2(h / 7 % 19 - 9, h / 131 % 19 - 9), 1.5, colors[2])
+					FastDraw.disc(self, at + Vector2(h / 7 % 19 - 9, h / 131 % 19 - 9) * maxf(1.0, wide), 1.5, colors[2])
 			draw_set_transform(Vector2.ZERO)
+
+
+## Points every `step` pixels along a line.
+static func _spaced(line: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var left := 0.0
+	for i in line.size() - 1:
+		var length := line[i].distance_to(line[i + 1])
+		while left < length:
+			out.append(line[i].lerp(line[i + 1], left / length))
+			left += step
+		left -= length
+	return out
 
 
 ## One round of corner cutting (Chaikin), ends kept.

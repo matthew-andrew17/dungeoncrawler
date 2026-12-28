@@ -1,7 +1,7 @@
 class_name CampaignNpc
 extends StoryNpc
-## A campaign town's quest-giver (CampaignMap.npc): talking issues their next ticket (CampaignQuests),
-## nags while it's open, and pays out when it's ready. Out of work, they say their plain `lines`.
+## A campaign town's quest-giver (CampaignMap.npc): talking raises their next ticket (CampaignQuests),
+## nags while it's open, and has a word to say once it's closed. Out of work, they say their plain `lines`.
 
 ## Their id in data/campaign/quests.json ("giver").
 var giver := ""
@@ -19,7 +19,7 @@ func current_lines() -> Array[Dictionary]:
 	var id := CampaignQuests.offer_for(c, giver) if c else ""
 	if id == "":
 		return super.current_lines()
-	var key := {"": "offer", "active": "waiting", "ready": "done"}.get(CampaignQuests.state(c, id), "offer") as String
+	var key := {"": "offer", "active": "waiting", "done": "done"}.get(CampaignQuests.state(c, id), "offer") as String
 	var out: Array[Dictionary] = []
 	for l: Variant in CampaignQuests.def(id).get(key, []):
 		if l is Dictionary:
@@ -27,7 +27,7 @@ func current_lines() -> Array[Dictionary]:
 	return out if not out.is_empty() else lines
 
 
-## Talked to: say the ticket's lines, then accept it or turn it in (RunDirector pays and saves).
+## Talked to: say the ticket's lines, then raise it, or note that they have heard it is done.
 ## The map's own talk step (CampaignMap.steps) comes before any ticket.
 func talk() -> void:
 	if not _talk_step(QuestTracker.of(get_tree())).is_empty():
@@ -42,9 +42,8 @@ func talk() -> void:
 				CampaignQuests.accept(c, id)
 				EventBus.campaign_quest_changed.emit(id)
 				EventBus.announcer_line.emit("New ticket: %s" % str(CampaignQuests.def(id).get("title", id)))
-			"ready":
-				var reward := CampaignQuests.turn_in(c, id)
-				EventBus.campaign_quest_turned_in.emit(id, reward)
+			"done":
+				CampaignQuests.tell(c, id)
 	talked = true
 	queue_redraw()
 	if said.is_empty():

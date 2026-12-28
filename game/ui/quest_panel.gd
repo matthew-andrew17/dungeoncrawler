@@ -2,7 +2,8 @@ class_name QuestPanel
 extends VBoxContainer
 ## The floor's quest as a checklist on the HUD (top right, under a second player's panel): the chapter's
 ## steps (QuestTracker), ticked as they're done, with the step to do next lit. Hidden on floors without a
-## quest. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
+## quest. A quest told in stages shows the one you're on, not everything to come. In a campaign hub, where the
+## story goes next. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
 ## live progress.
 
 const WIDTH := 150.0
@@ -42,21 +43,28 @@ func refresh() -> void:
 	var quest := QuestTracker.of(get_tree()) if is_inside_tree() else null
 	var has_quest := quest != null and not quest.log.is_empty()
 	var tickets := CampaignQuests.rows(CampaignState.current) if CampaignState.current else ([] as Array[Dictionary])
-	visible = has_quest or not Contracts.current.is_empty() or not tickets.is_empty()
+	var onward := _onward()
+	visible = has_quest or not Contracts.current.is_empty() or not tickets.is_empty() or onward != ""
 	if not visible:
 		return
 	_add_form()
+	if onward != "":
+		add_child(_line("NEXT", 8, GOLD))
+		add_child(_line(onward, 7, OPEN))
 	if not tickets.is_empty():
 		add_child(_line("TICKETS", 8, GOLD))
 		for t in tickets:
-			var ready := str(t.state) == "ready"
-			add_child(_line("%s %s (%s)" % ["[x]" if ready else "[ ]", t.text, "REPORT BACK" if ready else t.progress], 7,
-				GOLD if ready else OPEN))
+			add_child(_line("[ ] %s (%s)" % [t.text, t.progress], 7, OPEN))
 	if not has_quest:
 		return
 	var next := str(quest.log.next_main().get("id", ""))
-	add_child(_line("QUEST" if not quest.log.main_done() else "QUEST  -  EXIT OPEN", 8, GOLD))
+	var stages := quest.log.stages()
+	var stage := quest.log.stage()
+	var head := "QUEST" if stage == "" else "%s  (%d OF %d)" % [stage.to_upper(), stages.find(stage) + 1, stages.size()]
+	add_child(_line("QUEST  -  EXIT OPEN" if quest.exit_open() else head, 8, GOLD))
 	for row in quest.log.rows():
+		if stage != "" and row.stage != stage:
+			continue
 		var state: StringName = row.state
 		var mark := "[x]" if state == &"done" else "[ ]"
 		var text := "%s %s%s" % [mark, row.label, "" if row.main else " (optional)"]
@@ -65,6 +73,17 @@ func refresh() -> void:
 		if str(row.id) == next:
 			label.add_theme_color_override("font_color", GOLD)
 		add_child(label)
+
+
+## In a campaign hub: which way the story goes, or that this is as far as it goes for now.
+func _onward() -> String:
+	var c := CampaignState.current
+	if c == null or not CampaignState.is_hub(c.map_id):
+		return ""
+	var to := CampaignState.map(c.gate_towards(c.map_id))
+	if to:
+		return "Take the gate to %s" % to.display_name
+	return "The road ends here for now. Act 3, Ashgate, isn't built yet." if c.next_place() == &"" else ""
 
 
 func _add_form() -> void:

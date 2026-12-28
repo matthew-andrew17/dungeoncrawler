@@ -101,7 +101,7 @@ func _try_use(alive: Array[Node2D]) -> void:
 		return
 	# A story-led floor's quest (QuestTracker): the exit opens once its main steps are done.
 	var quest := QuestTracker.of(get_tree())
-	if quest and not quest.log.main_done():
+	if quest and not quest.exit_open():
 		if _t - _last_nag >= NAG_COOLDOWN:
 			_last_nag = _t
 			EventBus.announcer_line.emit(quest.blocker_text())

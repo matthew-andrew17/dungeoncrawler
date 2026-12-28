@@ -5,14 +5,16 @@
 [resource]
 script = ExtResource("1_cmap")
 id = &"service_shaft"
+rows_file = "res://data/campaign/maps/service_shaft.txt"
 display_name = "The Service Shaft"
 biome = &"sewers"
-rows_file = "res://data/campaign/maps/service_shaft.txt"
-dressing = {"D": &"w_barrel", "J": &"w_junk", "P": &"w_pipe", "Q": &"w_mushroom"}
 depth = 1
 level_min = 1
 level_max = 2
 next_map = &"overflow_drain"
+goal = "Climb out through the drains."
 intro = [{"speaker": "The System AI", "text": "The service shaft. It used to drain the Tavern. Now it drains the Tavern into the Dungeon, which is worse for everyone."}, {"speaker": "The System AI", "text": "Things live down here. They were here first and have no paperwork either. The shaft meets the overflow drain, and the drain comes up at the old Hollowmere estate. Climb."}]
 journal = "The shaft runs up towards the overflow drain. The residents are not on the plans. Neither are you. Climb."
 journal_done = "You climbed the service shaft. Everything in it now has a grievance."
+dressing = {"A": &"w_pipe", "D": &"w_barrel", "E": &"w_junk", "F": &"w_mushroom"}
+places = Array[Dictionary]([{"name": "The Tavern's Drains", "rect": Rect2i(30, 5, 24, 16)}, {"name": "The Rat Run", "rect": Rect2i(62, 28, 34, 16)}, {"name": "The Mushroom Cellar", "rect": Rect2i(28, 27, 24, 18)}, {"name": "The Settling Tank", "rect": Rect2i(5, 52, 28, 18)}, {"name": "The Foot of the Ladder", "rect": Rect2i(76, 52, 22, 24)}])

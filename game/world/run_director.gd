@@ -144,6 +144,7 @@ func _ready() -> void:
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Achievement: %s" % title))
 	if campaign:
 		_restore_corpses.call_deferred()
+		_file_tickets.call_deferred()
 	if run.checkpoint.spawn == "start":
 		_save("stairs")
 
@@ -289,9 +290,12 @@ func _on_entity_died(entity: Node, killer: Node) -> void:
 		(run.checkpoint.dead as Array).append(enemy.spawn_key)
 	if campaign and enemy.definition:
 		for id in CampaignQuests.record_kill(campaign, campaign.map_id, enemy.definition.id):
-			EventBus.announcer_line.emit("%s: done. Report back to file it. I don't accept verbal updates." % str(CampaignQuests.def(id).get("title", id)))
+			EventBus.campaign_quest_turned_in.emit(id, CampaignQuests.reward_of(id))
 		EventBus.campaign_quest_changed.emit("")
 	if enemy is Boss:
+		var quest := QuestTracker.of(get_tree())
+		if quest:
+			quest.boss_fell(killer)
 		run.add_stat("bosses")
 		EventBus.announcer_line.emit("%s has been let go. Effective immediately. The exit is unsealed." % enemy.definition.display_name)
 
@@ -483,7 +487,17 @@ func promote(pc: PlayerCharacter, index: int) -> bool:
 
 # --- Saves ---
 
-## Campaign: a ticket handed in pays every living contestant its gold and the party its XP, then saves.
+## Campaign, on arrival: this map's tickets are raised whether or not anyone stopped to ask, and any an older save
+## left open on a map already finished are closed and paid.
+func _file_tickets() -> void:
+	for id in CampaignQuests.settle(campaign):
+		EventBus.campaign_quest_turned_in.emit(id, CampaignQuests.reward_of(id))
+	var raised := CampaignQuests.raise_for(campaign, campaign.map_id)
+	if not raised.is_empty():
+		EventBus.campaign_quest_changed.emit(raised[0])
+
+
+## Campaign: a closed ticket pays every living contestant its gold and the party its XP, then saves.
 func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
 	if campaign == null:
 		return
@@ -491,8 +505,11 @@ func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
 		(node as PlayerCharacter).gold += int(reward.get("gold", 0))
 	_grant_party_xp(int(reward.get("xp", 0)))
 	EventBus.campaign_quest_changed.emit(id)
-	EventBus.announcer_line.emit("Ticket closed: $%d and %d XP each. Filed under 'competent, apparently'." % [int(reward.get("gold", 0)), int(reward.get("xp", 0))])
+	EventBus.announcer_line.emit("%s: closed. $%d and %d XP each. Filed under 'competent, apparently'." % [str(CampaignQuests.def(id).get("title", id)), int(reward.get("gold", 0)), int(reward.get("xp", 0))])
 	write_players()
+	var quest := QuestTracker.of(get_tree())
+	if quest:
+		quest.announce_exit()
 	if campaign.persist:
 		campaign.save()
 
@@ -605,7 +622,11 @@ func _restore_corpses() -> void:
 		var held := CorpseRules.held_from_dict(rec.get("held", {}) if rec.get("held", {}) is Dictionary else {})
 		if CorpseRules.is_empty(held):
 			continue
-		pc.corpse = PlayerCorpse.new().setup(pc, held, Vector2(float(rec.get("x", 0.0)), float(rec.get("y", 0.0))), pc.look())
+		# A corpse from before the map was rebuilt may lie inside a wall now: it's laid out by the way in instead.
+		var at := Vector2(float(rec.get("x", 0.0)), float(rec.get("y", 0.0)))
+		if not map.layout.is_walkable(map.world_to_cell(at)):
+			at = map.spawn_position(1)
+		pc.corpse = PlayerCorpse.new().setup(pc, held, at, pc.look())
 		world.add_child(pc.corpse)
 
 

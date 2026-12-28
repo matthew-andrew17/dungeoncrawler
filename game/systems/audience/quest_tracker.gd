@@ -17,6 +17,8 @@ var checkpoint: Dictionary = {}
 var side_box := -1
 ## Where each step's object stands (world position), for bots and the "go here" hints.
 var positions := {}
+## The campaign map whose tickets (CampaignQuests) hold the exit and the boss's gates too ("" = none).
+var ticket_map: StringName = &""
 ## Puzzles whose next move changes as you go: step id -> Callable(from: Vector2) -> {position, interact, push?
 ## (walk this way: lean on a crate)}.
 var guides := {}
@@ -29,7 +31,24 @@ static func of(tree: SceneTree) -> QuestTracker:
 ## True when a floor has a quest whose main steps still hold the exit shut.
 static func blocks_exit(tree: SceneTree) -> bool:
 	var q := of(tree)
-	return q != null and not q.log.main_done()
+	return q != null and not q.exit_open()
+
+
+## Nothing left to do here: every main step, and every ticket raised for this map.
+func exit_open() -> bool:
+	return log.main_done() and tickets_left().is_empty()
+
+
+## Everything that comes before the boss is done, tickets included (a ticket for the boss itself doesn't count).
+func boss_open() -> bool:
+	return log.ready_for_boss() and tickets_left(true).is_empty()
+
+
+## This map's tickets still open (ids). `before_boss` leaves out the one the boss closes.
+func tickets_left(before_boss: bool = false) -> Array[String]:
+	if ticket_map == &"" or CampaignState.current == null:
+		return []
+	return CampaignQuests.open_on(CampaignState.current, ticket_map, before_boss)
 
 
 func setup(p_story: StoryBook, p_depth: int, p_checkpoint: Dictionary, p_side_box: int = -1) -> QuestTracker:
@@ -84,14 +103,28 @@ func complete(id: String, by: Node = null) -> bool:
 		for p in PlayerRegistry.get_players():
 			if p is PlayerCharacter:
 				ShowTracker.award_box(p as PlayerCharacter, side_box, "finding a side lead")
-	if log.main_done():
-		EventBus.announcer_line.emit("Exit unlocked. Paperwork complete. Leave before you find more of it.")
+	announce_exit()
 	return true
+
+
+## The boss fell: its step is done.
+func boss_fell(by: Node = null) -> void:
+	for s in log.steps:
+		if str(s.get("kind", "")) == "boss":
+			complete(str(s.id), by)
+
+
+## Says so when the last thing holding the exit has just been done.
+func announce_exit() -> void:
+	if exit_open():
+		EventBus.announcer_line.emit("Exit unlocked. Paperwork complete. Leave before you find more of it.")
 
 
 ## What the stairs say while the exit is shut.
 func blocker_text() -> String:
 	var next := log.next_main()
+	if next.is_empty() and not tickets_left().is_empty():
+		return "Exit locked. Open ticket: %s" % str(CampaignQuests.def(tickets_left()[0]).get("text", ""))
 	if next.is_empty():
 		return "Exit locked. Something on this floor still wants doing. I'm not saying what. I'm not paid to."
 	return "Exit locked until you %s." % _lower_first(str(next.get("label", "finish up here")))
@@ -100,7 +133,9 @@ func blocker_text() -> String:
 ## What a boss gate says while the floor's quest holds it shut (BossArena).
 func gate_text() -> String:
 	var next := log.next_main()
-	if next.is_empty():
+	if next.is_empty() or str(next.get("kind", "")) == "boss":
+		if not tickets_left(true).is_empty():
+			return "SEALED UNTIL YOU: %s" % str(CampaignQuests.def(tickets_left(true)[0]).get("text", "")).to_upper()
 		return "SEALED. FINISH THE FLOOR'S BUSINESS FIRST"
 	return "SEALED UNTIL YOU: %s" % str(next.get("label", "finish up here")).to_upper()
 
@@ -109,6 +144,8 @@ func gate_text() -> String:
 ## Interact there (talking, using a lock or a prop) rather than walk over it.
 func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
 	var next := log.next_main()
+	if (next.is_empty() and not exit_open()) or (str(next.get("kind", "")) == "boss" and not boss_open()):
+		return _ticket_goal(from)
 	if not next.is_empty() and guides.has(str(next.id)):
 		var guided: Dictionary = (guides[str(next.id)] as Callable).call(from)
 		if not guided.is_empty():
@@ -120,6 +157,24 @@ func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
 		return {}
 	var kind := str(next.get("kind", ""))
 	return {"position": positions[str(next.id)], "interact": kind == "talk" or kind == "use" or kind == "sequence", "id": str(next.id)}
+
+
+## The nearest enemy an open ticket asks for.
+func _ticket_goal(from: Vector2) -> Dictionary:
+	var left := tickets_left()
+	if left.is_empty():
+		return {}
+	var wanted := str((CampaignQuests.def(left[0]).get("goal", {}) as Dictionary).get("kill", ""))
+	var best := {}
+	var best_d := INF
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e and e.definition and String(e.definition.id) == wanted and e.health.is_alive():
+			var d := from.distance_squared_to(e.global_position)
+			if d < best_d:
+				best_d = d
+				best = {"position": e.global_position, "interact": false, "id": left[0]}
+	return best
 
 
 static func _lower_first(text: String) -> String:

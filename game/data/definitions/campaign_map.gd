@@ -14,6 +14,8 @@ extends Resource
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
 ##   f more people (`folk`, in reading order)   o the middle of a `landmark`'s 3x3 '#' footprint
+##   ^ a tree from `trees`          & a tree from `orchard` (MapTrees: a slim solid trunk you can see past)
+##   | the boss arena's gates (`arena`): shut until everything before the boss is done
 ##   A-Z not used above: set dressing, `dressing` says which piece each letter is
 ##   d desk   p plant   w water cooler   x copier (solid furniture, dressed by the set's `prop_skins`)
 ##   1-9 a recording (`recordings`, in order: Interact to play it)
@@ -21,11 +23,14 @@ extends Resource
 ##   A-Z in `step_marks`: a quest step's thing (`steps`)
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
-##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow); letters within PACK_REACH cells of each other form one pack.
+##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow, the Grounds and Wychwood a: the odd one out, a
+##   toad or a boar, z: a scarecrow or a shambler); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
 const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
 	"r": &"rat", "b": &"fatberg", "u": &"unblocker", "e": &"reaper", "k": &"crow"}
+## Letters that mean different creatures on different sets: the first of these the set has.
+const PACK_EITHER := {"a": [&"toad", &"boar", &"security"], "z": [&"scarecrow", &"shambler"]}
 const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap",
 	"d": &"desk", "p": &"plant", "w": &"cooler", "x": &"copier"}
 const RECORDING_MARKS := "123456789"
@@ -37,8 +42,15 @@ const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 ## Landmark.KINDS, kept here so this stays free of scene scripts.
 const LANDMARKS: Array[StringName] = [&"windmill"]
+## The trees MapTrees draws, in the order of its sheet (TREES in art/tree_art.py), and what GroundCover paints: letter
+## in a ground file -> column of its sheet (KINDS in art/ground_art.py; the small letter's rows run along the map's x).
+## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash.
+const TREE_KINDS: Array[StringName] = [&"oak", &"oak_wide", &"oak_autumn", &"pine", &"pine_tall", &"dead", &"ash", &"ash_wide",
+	&"apple", &"poplar", &"lime", &"yew", &"cypress"]
+const GROUND := {"p": 0, "P": 1, "c": 2, "C": 3, "k": 4, "K": 5, "s": 6, "S": 7, "y": 8, "o": 9, "m": 10, "l": 11,
+	"h": 12, "g": 13, "u": 14, "a": 15}
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
+const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -100,6 +112,25 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=" + RECORDING_MARKS
 @export var step_marks: Dictionary = {}
 ## What runs along the map's `<` `>` tracks (QuestLog.HAZARD_LOOKS).
 @export var hazard_look: String = ""
+## What to do here, in one line: under the arrival title and over the intro.
+@export var goal: String = ""
+## Tree kinds (TREE_KINDS) for '^' and '&'. An outdoor map with `trees` also grows them along the tops of its
+## border walls, so its edge is the start of a wood, not a hedge.
+@export var trees: Array[StringName] = []
+@export var orchard: Array[StringName] = []
+## Text file of what the ground is made of, cell by cell, the same size as `rows_file` (GROUND: ploughed
+## earth, crops, stubble, a yard...). Looks only.
+@export_file("*.txt") var ground_file: String = ""
+## Roads and tracks: [{points: [Vector2i...], width (1 = a footpath, 3 = a cart road)}]. They replace the trodden
+## path an outdoor set would draw from the start to the exit.
+@export var roads: Array[Dictionary] = []
+## Named places: [{name, rect}]. The name comes up the first time someone walks in (PlaceTitle), and stays on the big
+## map after that.
+@export var places: Array[Dictionary] = []
+## The boss's arena: its cells, inside walls whose only ways in are '|' gates. Beyond it lies the exit.
+@export var arena: Rect2i = Rect2i()
+## Still water: '~' cells in these rects are ponds even where the set's pits are holes in the ground (Lowfield).
+@export var ponds: Array[Rect2i] = []
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
@@ -188,6 +219,12 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 						src_has_exit = true
 				"$":
 					plan.terminal_cell = cell
+				"^", "&":
+					var kinds := trees if ch == "^" else orchard
+					plan.props.append({"kind": &"tree", "cell": cell,
+						"skin": kinds[absi(hash(cell)) % kinds.size()] if not kinds.is_empty() else &"oak"})
+				"|":
+					_mark_gate(plan, cell)
 				"=":
 					decks[cell] = true
 				"<":
@@ -205,6 +242,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 						plan.props.append({"kind": PROP_LEGEND[ch], "cell": cell})
 					elif PACK_LEGEND.has(ch):
 						fighters[cell] = PACK_LEGEND[ch]
+					elif PACK_EITHER.has(ch):
+						fighters[cell] = either(ch)
 					elif RECORDING_MARKS.contains(ch):
 						pass  # plain floor; recording_cells() finds it
 					elif PASS_THROUGH.contains(ch):
@@ -226,8 +265,15 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 			out += ArenaLayout.FLOOR
 		rows.append(out)
 	plan.rows = rows
+	plan.boss_arena = arena
+	plan.trees = trees
+	plan.roads = roads
+	plan.after_boss = QuestLog.after_boss(steps)
+	for s: Variant in steps:
+		if s is Dictionary and str(s.get("kind", "")) == "boss" and not plan.boss.is_empty():
+			plan.quest_cells[str(s.id)] = plan.boss.cell
 	for p in plan.props:
-		if p.has("skin"):
+		if p.kind == &"dressing":
 			var c: Vector2i = p.cell
 			p["flip"] = c.x > 0 and c.y > 0 and rows[c.y][c.x - 1] == ArenaLayout.WALL and rows[c.y - 1][c.x] != ArenaLayout.WALL
 	_finish_steps(plan)
@@ -238,15 +284,45 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	plan.waypoints.append_array(cells_of("f"))
 	for hut in huts:
 		plan.buildings.append(_building(hut, rows))
+	for pond in ponds:
+		var wet: Array[Vector2i] = water.filter(func(c: Vector2i) -> bool: return pond.has_point(c))
+		water = water.filter(func(c: Vector2i) -> bool: return not pond.has_point(c))
+		plan.rivers.append({"cells": wet, "flow": Vector2i.ZERO, "water": true})
 	if river_flow != Vector2i.ZERO:
 		if not water.is_empty():
 			_group_water(plan, water)
 		_group_bridges(plan, decks)
-	if spawn_at.x >= 0:
+	if plan.pods.has(spawn_at):
 		_move_start(plan, spawn_at)
 	_chunk_rooms(plan)
 	_group_packs(plan, fighters)
 	return plan
+
+
+## The enemy kind a PACK_EITHER letter means here.
+func either(mark: String) -> StringName:
+	var set_here := load("res://data/biomes/%s.tres" % biome) as BiomeDefinition
+	for kind: StringName in PACK_EITHER[mark]:
+		if set_here and set_here.enemies.has(kind):
+			return kind
+	return &"grunt"
+
+
+## One more cell of a boss gate; cells side by side are one gate.
+func _mark_gate(plan: FloorPlan, cell: Vector2i) -> void:
+	for run: Array in plan.boss_gates:
+		if run.has(cell + Vector2i.LEFT) or run.has(cell + Vector2i.UP):
+			run.append(cell)
+			return
+	var fresh: Array[Vector2i] = [cell]
+	plan.boss_gates.append(fresh)
+
+
+## The ground cover's rows ([] = the set's plain floor).
+func ground_rows() -> PackedStringArray:
+	if ground_file == "" or not FileAccess.file_exists(ground_file):
+		return PackedStringArray()
+	return FileAccess.get_file_as_string(ground_file).replace("\r", "").split("\n")
 
 
 static func _building(inside: Rect2i, rows: PackedStringArray) -> Dictionary:
@@ -280,10 +356,11 @@ func validate() -> PackedStringArray:
 	if src.is_empty():
 		errors.append("%s: no rows (%s)" % [id, rows_file])
 		return errors
+	errors.append_array(_validate_land(src))
 	var counts := {}
 	for row in src:
 		for ch in row:
-			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch) or dressing.has(ch) or step_marks.has(ch)):
+			if not (PASS_THROUGH.contains(ch) or MARKS.contains(ch) or PACK_LEGEND.has(ch) or PACK_EITHER.has(ch) or dressing.has(ch) or step_marks.has(ch)):
 				errors.append("%s: unknown map char '%s'" % [id, ch])
 				return errors
 			counts[ch] = int(counts.get(ch, 0)) + 1
@@ -322,6 +399,10 @@ func validate() -> PackedStringArray:
 			errors.append("%s: homecoming from '%s', which isn't one of its gates" % [id, from])
 	if int(counts.get("=", 0)) > 0 and river_flow == Vector2i.ZERO:
 		errors.append("%s: bridges need a river_flow" % id)
+	if (int(counts.get("|", 0)) > 0) != arena.has_area() or (arena.has_area() and int(counts.get("B", 0)) != 1):
+		errors.append("%s: an arena needs its rect, a '|' gate and a 'B'" % id)
+	if int(counts.get("^", 0)) > 0 and trees.is_empty() or int(counts.get("&", 0)) > 0 and orchard.is_empty():
+		errors.append("%s: '^' needs `trees`, '&' needs `orchard`" % id)
 	for i in RECORDING_MARKS.length():
 		var want := 1 if i < recordings.size() else 0
 		if int(counts.get(RECORDING_MARKS[i], 0)) != want:
@@ -339,6 +420,31 @@ func validate() -> PackedStringArray:
 	errors.append_array(_validate_tracks(plan, int(counts.get("<", 0)), int(counts.get(">", 0))))
 	for e in plan.validate():
 		errors.append("%s: %s" % [id, e])
+	if arena.has_area() and FloorPlan._reachable(plan.layout(), plan.start_cell, plan.arena_cells()).has(plan.stairs_cell):
+		errors.append("%s: the exit can be reached without going through the boss" % id)
+	return errors
+
+
+## The scenery's own rules: known trees and ground, roads and places inside the map.
+func _validate_land(src: PackedStringArray) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for kind in trees + orchard:
+		if not TREE_KINDS.has(kind):
+			errors.append("%s: unknown tree '%s'" % [id, kind])
+	var ground := ground_rows()
+	if ground_file != "" and ground.size() < src.size():
+		errors.append("%s: the ground file needs a row for every map row" % id)
+	for row in ground:
+		for ch in row:
+			if ch != " " and not GROUND.has(ch):
+				errors.append("%s: unknown ground '%s'" % [id, ch])
+				return errors
+	for road in roads:
+		if not road.get("points") is Array or (road.points as Array).size() < 2 or float(road.get("width", 0.0)) <= 0.0:
+			errors.append("%s: a road needs two or more points and a width" % id)
+	for place in places:
+		if str(place.get("name", "")) == "" or not place.get("rect") is Rect2i:
+			errors.append("%s: a place needs a name and a rect" % id)
 	return errors
 
 
@@ -409,6 +515,9 @@ func _finish_steps(plan: FloorPlan) -> void:
 		if not s is Dictionary:
 			continue
 		var kind := str(s.get("kind", ""))
+		var asked := folk.find_custom(func(f: Dictionary) -> bool: return str(f.get("label", "")) == str(s.get("who", "")))
+		if kind == "talk" and asked >= 0:
+			plan.quest_cells[str(s.id)] = cells_of("f")[asked]
 		if kind == "talk" and plan.npc_cell.x >= 0 and not plan.quest_cells.has(str(s.id)):
 			plan.quest_cells[str(s.id)] = plan.npc_cell
 		if kind != "push" and not plan.quest_cells.has("%s@blocker" % s.id):
