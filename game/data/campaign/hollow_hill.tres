@@ -8,6 +8,7 @@ id = &"hollow_hill"
 rows_file = "res://data/campaign/maps/hollow_hill.txt"
 display_name = "The Hollow Hill"
 biome = &"wychwood"
+gate_style = &"hill"
 depth = 4
 level_min = 6
 level_max = 7

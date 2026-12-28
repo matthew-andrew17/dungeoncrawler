@@ -431,6 +431,8 @@ class Map:
                     if self._blocked(x, y) and any((x + dx, y + dy) in seen for dx, dy in SIDES):
                         continue
                     ch = self.g[y][x]
+                    if ch == "o":  # A landmark stands in its own walls.
+                        continue
                     assert ch in OPEN + '"' or self._blocked(x, y), (self.id, ch, "is walled in at", x, y)
                     self.g[y][x] = "#"
         # Only a rim of wall round the open ground: past that is nothing at all.
@@ -472,7 +474,7 @@ class Map:
             if key in f:
                 names = [N(x) if kind == "StringName" else x for x in f.pop(key)]
                 typed[key] = (kind, names)
-        for key in ["biome", "next_map", "boss", "music", "landmark", "tile_art"]:
+        for key in ["biome", "next_map", "boss", "music", "landmark", "tile_art", "gate_style"]:
             if key in f:
                 f[key] = N(f[key])
         lines = ['[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]', "",

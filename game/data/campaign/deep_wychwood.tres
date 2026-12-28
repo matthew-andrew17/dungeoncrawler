@@ -9,6 +9,7 @@ rows_file = "res://data/campaign/maps/deep_wychwood.txt"
 arena = Rect2i(60, 17, 30, 19)
 display_name = "The Heart of Wychwood"
 biome = &"wychwood"
+gate_style = &"deep_wood"
 depth = 4
 level_min = 5
 level_max = 7

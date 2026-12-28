@@ -6,6 +6,9 @@ extends CanvasLayer
 ## stay as red dots in the fog, idle ones only while visible. The map toggle (Tab / M by default)
 ## switches between the corner radar and a big centred view.
 ##
+## A campaign hub's gates (CampaignGate) are always marked, seen or not: teal is open, gold is new, grey is shut. On the
+## corner radar the ones outside its window sit on its edge, on the side they lie.
+##
 ## Rendered as real pixel diamonds at 1/4 world scale (each cell 8x4) and drawn at half size, so
 ## the radar follows the party smoothly instead of jumping cell by cell. Only cells whose fog state
 ## changed are repainted.
@@ -34,6 +37,7 @@ const SAFE_ROOMS := [
 	["guild_room", "guild", Color(1.0, 0.68, 0.32), "GUILD HALL"],
 ]
 const UNDRAWN := 255
+const EDGE_INSET := 5.0
 const QUEST_MAIN := Color(1.0, 0.82, 0.3)
 const QUEST_SIDE := Color(0.75, 0.85, 1.0)
 
@@ -58,6 +62,10 @@ var _origin_world := Vector2.ZERO
 var markers: Array = []
 ## Cells kept off the map until revealed (The Lot's locked STAFF ONLY wing).
 var hidden_rect := Rect2i()
+## Cells to look at on the next refresh (FogOfWar.cells_changed, refresh_cell); `_all_stale` looks at every one.
+var _stale := {}
+var _all_stale := true
+var _last_mode := -1
 ## Safe rooms found so far: plan room index -> true (checked against the fog each refresh until seen).
 var _rooms_seen := {}
 
@@ -84,6 +92,9 @@ func _ready() -> void:
 	_origin_px = Vector2(_cell_center(Vector2i.ZERO))
 	_origin_world = map.cell_to_world(Vector2i.ZERO)
 	_precompute()
+	fog.cells_changed.connect(func(cells: PackedInt32Array) -> void:
+		for i in cells:
+			_stale[i] = true)
 	_refresh_image()
 
 
@@ -108,6 +119,7 @@ func refresh_cell(cell: Vector2i) -> void:
 	var i := cell.y * map.layout.width + cell.x
 	_terrain[i] = _terrain_color(cell)
 	_drawn[i] = UNDRAWN
+	_stale[i] = true
 
 
 ## Image-space centre of a cell's diamond (the corner shared by its four middle pixels).
@@ -124,7 +136,16 @@ func _refresh_image() -> void:
 	var grid := fog.grid
 	var all := grid.mode == VisionGrid.Mode.OFF
 	var changed := false
-	for i in _terrain.size():
+	if grid.mode != _last_mode:
+		_last_mode = grid.mode
+		_all_stale = true
+	if not _all_stale and _stale.is_empty():
+		return
+	# Big outdoor maps have 30,000 cells: only the ones whose state changed are worth a look.
+	var cells: Variant = _terrain.size() if _all_stale else _stale.keys()
+	_all_stale = false
+	_stale = {}
+	for i: int in cells:
 		var c := _terrain[i]
 		if c.a == 0.0:
 			continue
@@ -270,12 +291,48 @@ func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
 			_view.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 
 
+## Where a mark at `at` goes on a view `screen`: itself, or the nearest spot just inside the edge.
+static func pinned(at: Vector2, screen: Rect2) -> Vector2:
+	var inner := screen.grow(-EDGE_INSET)
+	return at if inner.has_point(at) else at.clamp(inner.position, inner.end)
+
+
+## A hub's gates: a little arch each, named on the big map.
+func _draw_gates(to_view: Callable, screen: Rect2) -> void:
+	for node in get_tree().get_nodes_in_group("campaign_gates"):
+		var gate := node as CampaignGate
+		if gate == null:
+			continue
+		var m := pinned(to_view.call(gate.global_position), screen).round()
+		var col := gate.sign_color()
+		if gate.fresh:
+			col = col.lerp(Color.WHITE, 0.4 + 0.4 * sin(Time.get_ticks_msec() / 200.0))
+		var k := 1.5 if big else 1.0
+		_view.draw_rect(Rect2(m + Vector2(-4, -5) * k, Vector2(8, 9) * k), Color(0.03, 0.02, 0.06, 0.95))
+		_view.draw_rect(Rect2(m + Vector2(-3, -4) * k, Vector2(6, 7) * k), col)
+		_view.draw_rect(Rect2(m + Vector2(-1, -2) * k, Vector2(2, 5) * k), Color(0.03, 0.02, 0.06))
+		if big:
+			var font := ThemeDB.fallback_font
+			var rows := [[gate.target.display_name, col], [gate.state_text(), Color(col, 0.75)]]
+			for i in rows.size():
+				var text := str(rows[i][0])
+				var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+				# Names run outward, where the ground isn't, unless that takes them off the screen.
+				var leftward := m.x < screen.get_center().x
+				if (leftward and m.x - 9.0 - w < 4.0) or (not leftward and m.x + 9.0 + w > _view.get_viewport_rect().size.x - 4.0):
+					leftward = not leftward
+				var at := m + Vector2(-9.0 - w if leftward else 9.0, i * 9.0)
+				_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
+				_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, rows[i][1])
+
+
 func _draw_view() -> void:
 	var view := _view.get_viewport_rect().size
 	var vendors := markers.any(func(m: Dictionary) -> bool: return m.has("icon"))
 	var zoom := SMALL_SCALE
 	if big:
-		zoom = maxf(SMALL_SCALE, floorf(minf(view.x * 0.9 / _w, view.y * 0.8 / _h) * 4.0) / 4.0)
+		var fit := minf(view.x * 0.9 / _w, view.y * 0.8 / _h)
+		zoom = maxf(SMALL_SCALE, floorf(fit * 4.0) / 4.0) if fit >= SMALL_SCALE else fit
 	# Corner view is a radar: a window of the map around the party. The big view shows everything.
 	var region := Rect2(Vector2.ZERO, Vector2(_w, _h))
 	if not big:
@@ -293,7 +350,7 @@ func _draw_view() -> void:
 	var to_view := func(world_pos: Vector2) -> Vector2:
 		return origin + (world_to_map(world_pos) - region.position) * zoom
 	var dot := 2.0 if not big else maxf(2.0, zoom * 3.0)
-	if plan and fog.grid.is_explored(plan.stairs_cell):
+	if plan and plan.gates.is_empty() and fog.grid.is_explored(plan.stairs_cell):
 		var s: Vector2 = to_view.call(map.cell_to_world(plan.stairs_cell))
 		if screen.has_point(s):
 			var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)
@@ -308,6 +365,7 @@ func _draw_view() -> void:
 				if screen.has_point(m):
 					_draw_room_marker(row, m, dot)
 	_draw_quest_marks(to_view, screen, dot)
+	_draw_gates(to_view, screen)
 	for marker: Dictionary in markers:
 		var m: Vector2 = to_view.call(marker.pos)
 		if not screen.has_point(m):

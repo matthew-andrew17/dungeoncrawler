@@ -10,7 +10,7 @@ extends Resource
 ## ' ' void, '+' door, '%' cracked wall):
 ##   S start                         X map exit (to next_map)   B the set's boss
 ##   G a gate (hub maps: each G, in reading order, leads to the map named in `gates`; a hub needs no X)
-##   * Continuity Pod (checkpoint: Interact to save; you wake at the last one used)
+##   * Continuity Pod (hubs only: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
 ##   ? story prop                   n the map's `npc` (a quest-giver)   $ a shop terminal (town vendor)
 ##   f more people (`folk`, in reading order)   o the middle of a `landmark`'s 3x3 '#' footprint
@@ -49,6 +49,9 @@ const TREE_KINDS: Array[StringName] = [&"oak", &"oak_wide", &"oak_autumn", &"pin
 	&"apple", &"poplar", &"lime", &"yew", &"cypress"]
 const GROUND := {"p": 0, "P": 1, "c": 2, "C": 3, "k": 4, "K": 5, "s": 6, "S": 7, "y": 8, "o": 9, "m": 10, "l": 11,
 	"h": 12, "g": 13, "u": 14, "a": 15}
+## The columns of the gate sheet, in order (art/gate_art.py STYLES), and which one a set gets by default.
+const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road"]
+const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice"}
 const PASS_THROUGH := "#O~. +%"
 const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 
@@ -67,6 +70,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 ## A hub (the Gatehouse Camp): the maps its gates lead to, one per 'G' in reading order. Each is locked
 ## until a cleared map opens it (`unlocks`); the first is open from the start (CampaignState.open_gates).
 @export var gates: Array[StringName] = []
+## What the hub's gate to this map looks like (GATE_STYLES, art/gate_art.py); empty = one that suits its set.
+@export var gate_style: StringName = &""
 ## Gate maps this one opens when its exit is reached (CampaignState.clear_map).
 @export var unlocks: Array[StringName] = []
 ## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
@@ -151,6 +156,15 @@ func set_for(base: BiomeDefinition) -> BiomeDefinition:
 	if tile_art != &"":
 		out.tile_art = tile_art
 	return out
+
+
+## A place to come home to: it has gates, and the only Continuity Pods.
+func is_hub() -> bool:
+	return not gates.is_empty()
+
+
+func gate_look() -> StringName:
+	return gate_style if gate_style != &"" else StringName(SET_GATES.get(biome, &"drawer"))
 
 
 ## The map's rows as authored (trailing spaces kept; blank trailing lines dropped).
@@ -277,7 +291,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 			var c: Vector2i = p.cell
 			p["flip"] = c.x > 0 and c.y > 0 and rows[c.y][c.x - 1] == ArenaLayout.WALL and rows[c.y - 1][c.x] != ArenaLayout.WALL
 	_finish_steps(plan)
-	plan.waypoints.assign(gate_cells())
+	plan.gates = gate_cells()
+	plan.waypoints.assign(plan.gates)
 	for c in [plan.npc_cell, plan.terminal_cell] + plan.pods:
 		if c.x >= 0:
 			plan.waypoints.append(c)
@@ -292,6 +307,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 		if not water.is_empty():
 			_group_water(plan, water)
 		_group_bridges(plan, decks)
+	# A save can name a Pod this build has moved or taken away: then it's the map's own start.
 	if plan.pods.has(spawn_at):
 		_move_start(plan, spawn_at)
 	_chunk_rooms(plan)
@@ -377,6 +393,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: needs exactly one 'X' (has %d)" % [id, exits])
 	if int(counts.get("G", 0)) != gates.size():
 		errors.append("%s: %d gate marks 'G' for %d gates" % [id, int(counts.get("G", 0)), gates.size()])
+	if int(counts.get("*", 0)) > 0 and gates.is_empty():
+		errors.append("%s: Continuity Pods ('*') are for hubs (a map with gates)" % id)
+	if gate_style != &"" and not GATE_STYLES.has(gate_style):
+		errors.append("%s: gate_style must be one of %s" % [id, GATE_STYLES])
 	for mark: String in ["B", "?", "n"]:
 		if int(counts.get(mark, 0)) > 1:
 			errors.append("%s: at most one '%s'" % [id, mark])

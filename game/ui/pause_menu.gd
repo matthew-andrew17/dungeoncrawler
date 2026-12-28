@@ -110,7 +110,7 @@ func _ready() -> void:
 		_sections.append({"id": "new_season", "label": "New Season", "confirm": "Abandon this run and start over?"})
 	# On a floor, The Lot is one step back (the season waits at its last save, resumed from the stage).
 	if in_campaign:
-		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The campaign waits at your last Continuity Pod; the Vat takes you back."})
+		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The campaign is saved as it stands; the Vat takes you back."})
 	elif not LotHub.pending:
 		_sections.append({"id": "lot", "label": "Back to The Lot", "confirm": "Back to The Lot? The season waits at its last save; resume it from the stage."})
 	_sections.append_array([
@@ -353,6 +353,9 @@ func _on_section(id: String) -> void:
 		"exit":
 			if FieldNotes.active:
 				FieldNotes.active.save()
+			var director := get_tree().get_first_node_in_group("run_director") as RunDirector
+			if director:
+				director.autosave()
 			get_tree().quit()
 
 
@@ -378,7 +381,7 @@ func _refresh_info() -> void:
 		level = maxi(level, (p as PlayerCharacter).experience.level)
 	if CampaignState.current:
 		var here := CampaignState.map(CampaignState.current.map_id)
-		_info.text = "%s   |   Level %d   |   %s played   |   Progress saves at Pods and exits" % [
+		_info.text = "%s   |   Level %d   |   %s played   |   Progress saves at the Pod, at exits, on quest steps and when you quit" % [
 			here.display_name if here else "Campaign", level, StrikeClock.format(run.elapsed)]
 		return
 	_info.text = "Floor %d/%d   |   Level %d   |   %s on the clock   |   Progress saves at each floor start and Green Room" % [

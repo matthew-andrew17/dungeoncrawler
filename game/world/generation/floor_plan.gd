@@ -88,6 +88,8 @@ var rivers: Array[Dictionary] = []
 var pods: Array[Vector2i] = []
 ## Places a path should lead to besides the exit (campaign maps: gates, the npc, the shop, Pods); FloorDecor.
 var waypoints: Array[Vector2i] = []
+## A campaign hub's gates (CampaignGate): lit on dark sets.
+var gates: Array[Vector2i] = []
 var budget: int = 0
 var budget_spent: int = 0
 

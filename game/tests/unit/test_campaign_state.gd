@@ -174,3 +174,21 @@ func test_journal_tells_the_story_in_order() -> void:
 	assert_eq(rows.size(), 2)
 	assert_true(rows[0].cleared and rows[0].text != before, "a cleared map says how it went")
 	assert_true(rows[1].here and not rows[0].here)
+
+
+func test_a_map_stays_explored() -> void:
+	var c := _campaign()
+	var camp := CampaignState.map(CampaignState.HUB)
+	assert_true(c.explored_on(camp).is_empty(), "a new place is dark")
+	var mask := PackedByteArray()
+	mask.resize(2000)
+	mask[7] = 1
+	c.remember_explored(camp, mask)
+	c.travel(&"test_grounds")
+	assert_true(c.save(PATH))
+	var back := CampaignState.load_from(PATH)
+	assert_eq(back.explored_on(camp), mask, "what was seen is still on the map after a trip and a quit")
+	assert_true(back.explored_on(CampaignState.map(&"test_grounds")).is_empty())
+	back.explored["camp"]["rows"] = 1
+	assert_true(back.explored_on(camp).is_empty(), "a map that has been redrawn since starts over")
+	CampaignState.delete_save(PATH)

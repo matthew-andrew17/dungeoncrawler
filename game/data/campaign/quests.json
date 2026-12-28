@@ -4,10 +4,10 @@
 			"id": "hedge_cull",
 			"giver": "warden",
 			"title": "Ticket 0001: Hedge Cull",
-			"text": "Prune 6 Topiary Hounds on the Grounds.",
+			"text": "Prune 12 Topiary Hounds on the Grounds.",
 			"goal": {
 				"kill": "topiary_hound",
-				"count": 6,
+				"count": 12,
 				"map": "test_grounds"
 			},
 			"reward": {
@@ -22,7 +22,7 @@
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0001 raised: cut back six Topiary Hounds. Gardening, with extra steps and teeth."
+					"text": "Ticket 0001 raised: cut back twelve Topiary Hounds. Gardening, with extra steps and teeth."
 				}
 			],
 			"waiting": [
@@ -47,12 +47,11 @@
 		{
 			"id": "bell_silence",
 			"giver": "warden",
-			"requires": "hedge_cull",
 			"title": "Ticket 0002: Noise Complaint",
-			"text": "Silence 2 Chapel Bells on the Grounds.",
+			"text": "Silence 3 Chapel Bells on the Grounds.",
 			"goal": {
 				"kill": "chapel_bell",
-				"count": 2,
+				"count": 3,
 				"map": "test_grounds"
 			},
 			"reward": {
@@ -67,7 +66,7 @@
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0002 raised: two bells, permanently on mute. I'd do it myself, but I'm a voice."
+					"text": "Ticket 0002 raised: three bells, permanently on mute. I'd do it myself, but I'm a voice."
 				}
 			],
 			"waiting": [
@@ -93,10 +92,10 @@
 			"id": "call_off_the_dogs",
 			"giver": "tamsin",
 			"title": "Ticket 0003: Call Off the Dogs",
-			"text": "Put down 6 Board Hounds at the edge of Wychwood.",
+			"text": "Put down 12 Board Hounds at the edge of Wychwood.",
 			"goal": {
 				"kill": "board_hound",
-				"count": 6,
+				"count": 12,
 				"map": "wychwood_edge"
 			},
 			"reward": {
@@ -116,14 +115,14 @@
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0003 raised: six Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."
+					"text": "Ticket 0003 raised: twelve Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Still hear them at night, quartering the clearings. They're looking for her trail. Don't give them yours."
+					"text": "Still hear them at night, quartering the glades. They're looking for her trail. Don't give them yours."
 				}
 			],
 			"done": [
@@ -141,7 +140,6 @@
 		{
 			"id": "ashby_warrant",
 			"giver": "tamsin",
-			"requires": "call_off_the_dogs",
 			"title": "Ticket 0004: Serve the Warden",
 			"text": "Stop Warden Ashby in the Heart of Wychwood.",
 			"goal": {
@@ -168,7 +166,7 @@
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Smoke's still rising from his camp. Go north past the stones. Take the ford, not the bridge. There is no bridge."
+					"text": "Smoke's still rising from his camp. Wick'll know how to get in, if he's still got his tongue."
 				}
 			],
 			"done": [
@@ -187,10 +185,10 @@
 			"id": "asset_recovery",
 			"giver": "vask",
 			"title": "Ticket 0005: Asset Recovery",
-			"text": "Send 3 Middle Managers out of Vask's lab.",
+			"text": "Send 4 Middle Managers out of Vask's lab.",
 			"goal": {
 				"kill": "middle_manager",
-				"count": 3,
+				"count": 4,
 				"map": "vask_lab"
 			},
 			"reward": {
@@ -206,11 +204,11 @@
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "Three managers with clipboards. Every machine they tag is a machine I don't have when Ashgate needs it. Remove them. Politely, if they let you."
+					"text": "Four managers with clipboards. Every machine they tag is a machine I don't have when Ashgate needs it. Remove them. Politely, if they let you."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0005 raised: three Middle Managers. They are carrying out a lawful inventory. I have reviewed the law. It is badly written."
+					"text": "Ticket 0005 raised: four Middle Managers. They are carrying out a lawful inventory. I have reviewed the law. It is badly written."
 				}
 			],
 			"waiting": [
@@ -224,12 +222,7 @@
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "Quiet. Thank you. The Engine will keep printing you as long as this lab has power, and that's the trouble. It runs off the River Marrow."
-				},
-				{
-					"speaker": "Dr. Vask",
-					"look": "scientist",
-					"text": "The river's dropping. Every foot it loses, the Dungeon gains, and it's growing towards Ashgate. That's a city. Rest at the camp. Then we follow the water."
+					"text": "No more clicking! Thank you. They'd got as far as labelling the kettle. I'd have had to fight them myself, and I've only the one good shoe."
 				},
 				{
 					"speaker": "The System AI",
@@ -241,10 +234,10 @@
 			"id": "mole_control",
 			"giver": "mabel",
 			"title": "Ticket 0006: Mole Control",
-			"text": "Clear 6 Giant Moles off Thresh's farm.",
+			"text": "Clear 12 Giant Moles off Thresh's farm.",
 			"goal": {
 				"kill": "giant_mole",
-				"count": 6,
+				"count": 12,
 				"map": "thresh_farm"
 			},
 			"reward": {
@@ -260,11 +253,11 @@
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "They come up wherever the ground's gone soft, and they've got a taste for boots. Six would be a start."
+					"text": "They come up wherever the ground's gone soft, and they've got a taste for boots. A dozen would be a start."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0006 raised: six Giant Moles. They were ordinary moles until they dug into me. I accept no liability. I have it in writing, from me."
+					"text": "Ticket 0006 raised: twelve Giant Moles. They were ordinary moles until they dug into me. I accept no liability. I have it in writing, from me."
 				}
 			],
 			"waiting": [
@@ -289,12 +282,11 @@
 		{
 			"id": "boundary_dispute",
 			"giver": "mabel",
-			"requires": "mole_control",
 			"title": "Ticket 0007: Boundary Dispute",
-			"text": "See 2 Land Surveyors off Mill Hill.",
+			"text": "See 4 Land Surveyors off Mill Hill.",
 			"goal": {
 				"kill": "land_surveyor",
-				"count": 2,
+				"count": 4,
 				"map": "mill_hill"
 			},
 			"reward": {
@@ -309,7 +301,7 @@
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0007 raised: two Land Surveyors. They measure things that belong to other people until they don't. When one strikes the ground, do not be on the line."
+					"text": "Ticket 0007 raised: four Land Surveyors. They measure things that belong to other people until they don't. When one strikes the ground, do not be on the line."
 				}
 			],
 			"waiting": [
@@ -335,10 +327,10 @@
 			"id": "water_sample",
 			"giver": "nell",
 			"title": "Ticket 0008: Water Sample",
-			"text": "Collect samples from 3 Sinkhole Oozes on Floor 31.",
+			"text": "Collect samples from 6 Sinkhole Oozes on Floor 31.",
 			"goal": {
 				"kill": "sinkhole_ooze",
-				"count": 3,
+				"count": 6,
 				"map": "floor_31"
 			},
 			"reward": {
@@ -349,7 +341,7 @@
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "There's river water where there shouldn't be, all down that hole. It's got into the soil and the soil's got up. I need samples. Three should do."
+					"text": "There's river water where there shouldn't be, all down that hole. It's got into the soil and the soil's got up. I need samples. Six should do."
 				},
 				{
 					"speaker": "Nell Cray",
@@ -358,7 +350,7 @@
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0008 raised: three Sinkhole Oozes. County drains will test for lead, silt and me."
+					"text": "Ticket 0008 raised: six Sinkhole Oozes. County drains will test for lead, silt and me."
 				}
 			],
 			"waiting": [
@@ -388,7 +380,6 @@
 		{
 			"id": "retire_the_keeper",
 			"giver": "nell",
-			"requires": "water_sample",
 			"title": "Ticket 0009: Retire the Keeper",
 			"text": "Relieve Head Keeper Penstock of the Pumping Station.",
 			"goal": {

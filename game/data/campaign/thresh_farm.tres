@@ -8,6 +8,7 @@ id = &"thresh_farm"
 rows_file = "res://data/campaign/maps/thresh_farm.txt"
 display_name = "Thresh's Farm"
 biome = &"lowfield"
+gate_style = &"farm"
 depth = 6
 level_min = 9
 level_max = 11

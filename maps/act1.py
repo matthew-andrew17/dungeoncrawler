@@ -380,7 +380,7 @@ def deep_wychwood():
     m.place("Warden Ashby's Camp", 60, 17, 30, 19)
     m.place("Behind the Camp", 68, 8, 14, 6)
     m.save(
-        display_name="The Heart of Wychwood", biome="wychwood", depth=4, level_min=5, level_max=7,
+        display_name="The Heart of Wychwood", biome="wychwood", gate_style="deep_wood", depth=4, level_min=5, level_max=7,
         goal="Get Warden Ashby off Doctor Vask's trail.", darkness=0.26,
         next_map="camp", unlocks=["hollow_hill"], trees=["oak_wide", "pine", "pine_tall", "oak", "dead"],
         intro=[
@@ -507,7 +507,7 @@ def hollow_hill():
     m.place("The Junction Posts", 104, 34, 22, 18)
     m.place("The Door in the Hill", 56, 36, 29, 20)
     m.save(
-        display_name="The Hollow Hill", biome="wychwood", depth=4, level_min=6, level_max=7,
+        display_name="The Hollow Hill", biome="wychwood", gate_style="hill", depth=4, level_min=6, level_max=7,
         goal="Finish the doctor's delivery, and get her to open the door in the hill.",
         next_map="vask_lab", unlocks=["vask_lab"], trees=["pine", "pine_tall", "oak", "oak_autumn"], darkness=0.12,
         intro=[
