@@ -63,7 +63,7 @@ static func _all_candidates(build: CharacterBuild) -> Array[Dictionary]:
 	rankable.append_array(build.skills.keys())
 	for s in rankable:
 		var def := GameContent.skill(s)
-		if def and build.rank(s) < def.max_rank:
+		if def and build.rank(s) < def.max_rank and SkillGate.allows_rank(build, s, build.rank(s) + 1):
 			var w: float = WEIGHTS.basic_rank if def.basic else (WEIGHTS.dodge_rank if def.is_movement() else WEIGHTS.rank)
 			out.append({"type": "rank", "id": String(s), "weight": w})
 	for p in Perks.ALL:

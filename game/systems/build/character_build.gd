@@ -8,6 +8,8 @@ extends RefCounted
 
 const SLOT_COUNT := 4
 const BAG_SIZE := 12
+## Bag slots each satchel from the campaign workshop adds (ShopCatalog.WORKSHOP).
+const SATCHEL_SLOTS := 3
 ## Diablo 2 style: every level banks one skill pick (cards) and this many attribute points.
 const STAT_POINTS_PER_LEVEL := 2
 ## Extra "increased" damage for a weapon of one of the class's families.
@@ -50,6 +52,9 @@ var rerolls_left: int = 0
 ## slot -> Item.
 var equipment: Dictionary = {}
 var bag: Array[Item] = []
+## Bought at a campaign hub's workshop, for good: bigger bags, and room for more potions of each kind.
+var satchels: int = 0
+var belts: int = 0
 ## Special ammo: id -> rounds left. Plain arrows (&"") are free and never run out.
 var ammo: Dictionary = {}
 ## The ammo the next bow shot uses (&"" = plain).
@@ -204,7 +209,7 @@ func _grant_weapon(base_id: StringName) -> void:
 	var old := equipped(&"weapon")
 	if old == null:
 		equipment[&"weapon"] = weapon
-	elif bag.size() < BAG_SIZE:
+	elif bag.size() < bag_size():
 		equipment[&"weapon"] = weapon
 		bag.append(old)
 
@@ -222,7 +227,12 @@ func learnable_skills() -> Array[StringName]:
 	return out
 
 
+## The tree's own requirement, plus the campaign's level and attribute gates (SkillGate).
 func requirement_met(skill: StringName) -> bool:
+	return tree_met(skill) and SkillGate.allows(self, skill)
+
+
+func tree_met(skill: StringName) -> bool:
 	var def := GameContent.skill(skill)
 	return def != null and (def.requires == &"" or rank(def.requires) >= def.requires_rank)
 
@@ -300,6 +310,25 @@ func rank_up(skill: StringName) -> bool:
 	return true
 
 
+## An attribute before gear, perks and food: species, class, growth and the points spent on it. What the
+## campaign's skill gates look at, so a borrowed ring opens nothing.
+func base_attribute(stat: StringName) -> int:
+	var b := base_def()
+	var c := class_def()
+	var bonus := b.attribute_bonus(stat) + (c.attribute_bonus(stat) if c != b else 0)
+	return roundi(race_def().attribute(stat) + bonus + floorf(c.growth(stat) * maxi(0, levels_banked - 1))) + int(trained.get(stat, 0))
+
+
+## Hands every spent attribute point back. Returns how many.
+func untrain() -> int:
+	var back := 0
+	for stat: StringName in trained:
+		back += int(trained[stat])
+	trained.clear()
+	stat_points += back
+	return back
+
+
 func train(attribute: StringName, amount: int) -> void:
 	trained[attribute] = int(trained.get(attribute, 0)) + amount
 
@@ -336,7 +365,9 @@ func on_level(level: int) -> int:
 	var gained := maxi(0, level - levels_banked)
 	# The class's first skill is earned, not handed out at the Casting Call (playtest 2026-12-19): it
 	# arrives with the first level-up after picking the class, on top of that level's pick.
-	if gained > 0 and not is_promoted() and class_def() and class_def().selectable:
+	# In the campaign it waits for its level (SkillGate).
+	var ready := not SkillGate.active() or level >= SkillGate.level_for(self, class_def().starting_skill)
+	if gained > 0 and ready and not is_promoted() and class_def() and class_def().selectable:
 		_grant_kit(class_def())
 	picks += gained
 	stat_points += gained * STAT_POINTS_PER_LEVEL
@@ -407,7 +438,7 @@ func take(item: Item) -> String:
 	if equipped(item.slot) == null:
 		equipment[item.slot] = item
 		return "equipped"
-	if bag.size() < BAG_SIZE:
+	if bag.size() < bag_size():
 		bag.append(item)
 		return "bagged"
 	return "full"
@@ -429,7 +460,7 @@ func equip_from_bag(index: int) -> bool:
 
 func unequip(slot: StringName) -> bool:
 	var item := equipped(slot)
-	if item == null or bag.size() >= BAG_SIZE:
+	if item == null or bag.size() >= bag_size():
 		return false
 	equipment.erase(slot)
 	bag.append(item)
@@ -490,6 +521,11 @@ func select_ammo(id: StringName) -> bool:
 		return false
 	ammo_selected = id
 	return true
+
+
+## How many items the bag holds.
+func bag_size() -> int:
+	return BAG_SIZE + SATCHEL_SLOTS * satchels
 
 
 func weapon_affinity() -> bool:
@@ -570,7 +606,7 @@ func to_dict() -> Dictionary:
 		"offer": offer.duplicate(true), "equipment": eq, "bag": bag_out, "ammo": ammo_out,
 		"ammo_selected": String(ammo_selected), "banished": Array(banished), "banishes_left": banishes_left,
 		"rerolls_left": rerolls_left, "boons": Array(boons), "promoted_from": String(promoted_from),
-		"promotion_declined": promotion_declined}
+		"promotion_declined": promotion_declined, "satchels": satchels, "belts": belts}
 
 
 static func from_dict(d: Dictionary) -> CharacterBuild:
@@ -592,6 +628,8 @@ static func from_dict(d: Dictionary) -> CharacterBuild:
 		build.promoted_from = build.class_def().promotes_from
 	else:
 		build.promoted_from = &""
+	build.satchels = maxi(0, int(d.get("satchels", 0)))
+	build.belts = maxi(0, int(d.get("belts", 0)))
 	build.basic_rank = maxi(1, int(d.get("basic_rank", 1)))
 	build.dodge_rank = maxi(1, int(d.get("dodge_rank", 1)))
 	build.stat_points = maxi(0, int(d.get("stat_points", 0)))

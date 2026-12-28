@@ -177,7 +177,10 @@ Others for later seasons: Riverside docks, the Moor, a quarry, an orchard, a rai
 ## 5. Continuity: the campaign format
 ### Persistent character
 - A campaign character has its own save (`CampaignState`, next to `RunState`). It levels more slowly, keeps its
-  gear and is never retired by death. GAME_DESIGN §4 "Progression by series format" already sketches slower
+  gear and is never retired by death. **Built 2026-12-28:** XP fades at the top of a map's level band
+  (`CampaignPace`), skills, ranks and promotions wait for a level and an attribute (`SkillGate`), and hub shops
+  have a Workshop, a showcase and shelves that follow the party's progress (`ShopCatalog.WORKSHOP`,
+  `CampaignState.shelf`). So `level_min` / `level_max` set how far a map levels you, however big it is. GAME_DESIGN §4 "Progression by series format" already sketches slower
   ranks.
 - Decided: a retired roguelike contestant can be brought back to start a campaign.
 

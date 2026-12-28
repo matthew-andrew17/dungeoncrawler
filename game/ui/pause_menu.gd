@@ -1113,8 +1113,10 @@ func _skill_entry(pc: PlayerCharacter, def: SkillDefinition, known: bool) -> voi
 	head += "   -   " + def.category_name()
 	if where != "":
 		head += "   -   " + where
-	elif not known and not b.requirement_met(def.id):
+	elif not known and not b.tree_met(def.id):
 		head += "   -   " + def.requirement_text()
+	elif not known and not b.requirement_met(def.id):
+		head += "   -   needs " + " and ".join(SkillGate.missing(b, def.id))
 	# A card: the skill's icon on a plate, its text beside it.
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -1301,6 +1303,8 @@ func _tree_status(pc: PlayerCharacter, def: SkillDefinition, relevant: bool) -> 
 		return ["", DIM]
 	if b.learnable_skills().has(def.id):
 		return ["Available now on level-up cards" + (" and as a license" if def.generic else ""), Color(0.55, 1.0, 0.6)]
+	if SkillGate.active() and not SkillGate.missing(b, def.id).is_empty():
+		return ["Locked: needs " + " and ".join(SkillGate.missing(b, def.id)), Color(0.75, 0.5, 0.45)]
 	return ["Locked", Color(0.75, 0.5, 0.45)]
 
 

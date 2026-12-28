@@ -1864,6 +1864,7 @@ func _campaign() -> void:
 		await _frames(2)
 		_expect(CampaignQuests.state(c, "hedge_cull") == "done" and pc.gold > gold, "handing it in pays out")
 		_expect(CampaignQuests.offer_for(c, "warden") == "bell_silence", "the next ticket opens")
+	await _campaign_workshop(director, pc, c)
 	# Nothing lives in the camp, so arriving isn't clearing a floor (it used to pay XP on every visit).
 	_expect(not bool(c.run.checkpoint.get("cleared", false)), "a map with no enemies is never 'cleared'")
 	for look in QuestLog.HAZARD_LOOKS:
@@ -1930,6 +1931,8 @@ func _campaign() -> void:
 	if pc:
 		if not pc.build.has_class():
 			(game.get("director") as RunDirector).pick_class(pc, &"fighter")
+		# Promotions wait for their level (SkillGate).
+		pc.gain_xp(pc.experience.curve.total_for(SkillGate.PROMOTION_LEVEL) - pc.experience.total, CampaignPace.NO_BAND)
 		_close_pickers()
 		await _frames(2)
 		var wood := get_tree().current_scene
@@ -1963,6 +1966,57 @@ func _campaign() -> void:
 			"the corpse stays in Wychwood for a corpse run")
 	await _campaign_act_two(c)
 	CampaignState.current = null
+
+
+## The hub's shop: a Workshop tab, a refit and an upgrade that cost gold and stick, and a shelf that refills.
+func _campaign_workshop(director: RunDirector, pc: PlayerCharacter, c: CampaignState) -> void:
+	pc.gold += 5000
+	# Straight to the menu: the ticket's thanks may still be on screen, and open_shop waits for it.
+	var shop := ShopMenu.new().setup(pc, director)
+	game.add_child(shop)
+	await _frames(2)
+	_expect(ShopMenu.tabs().has("workshop"), "the camp's shop has a Workshop")
+	shop.show_tab("workshop")
+	await _frames(3)
+	var weapon := pc.build.equipped(&"weapon")
+	var row := _button_with(shop, "->  +1")
+	_expect(row != null, "the Workshop offers a refit")
+	var gold := pc.gold
+	if row and weapon:
+		row.pressed.emit()
+		await _frames(3)
+		_expect(weapon.refit == 1 and pc.gold < gold, "a refit costs gold and stays on the item")
+	gold = pc.gold
+	row = _button_with(shop, "Bandolier")
+	if row:
+		row.pressed.emit()
+		await _frames(3)
+	_expect(pc.build.belts == 1 and pc.gold < gold, "the Bandolier is bought for good")
+	shop.show_tab("gear")
+	await _frames(3)
+	var stock := director.shop_stock()
+	_expect(stock.any(func(i: Item) -> bool: return director.is_showcase(i)), "the shelf has a showcase")
+	var count := stock.size()
+	var pick: Item = stock[0]
+	pc.build.bag.clear()
+	_expect(director.buy_gear(pc, pick) == "" and director.shop_stock().size() == count - 1, "buying takes it off the shelf")
+	_expect((c.shelf().sold as Array).size() == 1, "and the campaign remembers")
+	_expect(director.restock(pc) == "" and director.shop_stock().size() == count, "a paid restock fills the shelf again")
+	shop.close()
+	await _frames(2)
+
+
+func _button_with(root: Node, text: String) -> Button:
+	for n in root.find_children("*", "Button", true, false):
+		var b := n as Button
+		if b.is_queued_for_deletion():
+			continue
+		if b.text.contains(text):
+			return b
+		for l in b.find_children("*", "Label", true, false):
+			if (l as Label).text.contains(text):
+				return b
+	return null
 
 
 ## Act 2: the lab's exit opens the road to Lowfield, a hub of its own; its maps come home to it, and so do the dead.

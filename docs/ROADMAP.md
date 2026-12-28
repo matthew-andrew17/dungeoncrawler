@@ -1264,6 +1264,9 @@ Done. See the detailed plan above. Original scope:
   ordinary floors of every set (`BiomeDefinition.hazard_look` / `hazards_per_floor`, from floor 2, one more from
   floor 4); they hit enemies that chase you through them too. ✅ 2026-12-21 (Matt's pick): two more Prologue maps
   before the camp (The Continuity Department, The Overflow Drain; [CAMPAIGN.md](CAMPAIGN.md) C5).
+- ✅ **Harder, slower, richer, 2026-12-28 (Matt's playtest):** enemies up two notches in every mode; campaign XP fades
+  at the top of each map's level band, campaign skills need a level and an attribute, and hub shops have a Workshop,
+  a showcase and stock that follows your progress (GAME_DESIGN §12). Not playtested by a person yet.
 - ✅ **Script and systems review, 2026-12-21 (Matt: "a complete review ... including storytelling and script"):**
   - *Seasons:* plot holes closed in all five seasons (the Regional Manager resigns when you beat him, not before; the
     Big Chair is Chad's chair and he finally sits in it; Hollowmere's curse is one she can't die under, and her will

@@ -67,13 +67,13 @@ static func restore(build: CharacterBuild, held: Dictionary) -> Dictionary:
 	for slot: StringName in worn:
 		var found := build.equipped(slot)
 		if found:
-			if build.bag.size() >= CharacterBuild.BAG_SIZE:
+			if build.bag.size() >= build.bag_size():
 				left.equipment[slot] = worn[slot]
 				continue
 			build.bag.append(found)
 		build.equipment[slot] = worn[slot]
 	for item: Item in held.get("bag", []):
-		if build.bag.size() < CharacterBuild.BAG_SIZE:
+		if build.bag.size() < build.bag_size():
 			build.bag.append(item)
 		else:
 			left.bag.append(item)

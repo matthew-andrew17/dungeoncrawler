@@ -47,6 +47,10 @@ var just_opened: Array[String] = []
 ## Quest steps done on each map (CampaignMap.steps): map id -> {"quest": [step ids]}. They outlast dying and
 ## trips to the hub; taking the map's exit clears them (clear_map), so a replay starts over.
 var map_quests: Dictionary = {}
+## Times the party has come back to a hub: each trip refills the hub shops' shelves.
+var trips := 0
+## The shelf as the party left it: {"key" (hub and trip), "restocks", "sold" (places on the shelf)}.
+var shop: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -98,6 +102,8 @@ func activate_pod(p_map: StringName, cell: Vector2i) -> void:
 ## Going through a gate starts the map at its start: a Pod on another map stops being where you wake (the
 ## hub's own Pod stays, so a trip home wakes there).
 func travel(to_map: StringName) -> void:
+	if is_hub(to_map) and not is_hub(map_id):
+		trips += 1
 	if not pod.is_empty() and StringName(str(pod.map)) != to_map and not is_hub(StringName(str(pod.map))):
 		pod = {}
 	map_id = to_map
@@ -262,8 +268,25 @@ func journal() -> Array[Dictionary]:
 	return out
 
 
+## How deep the party has got: the deepest map cleared, for what a hub's shop stocks and charges.
+func progress_depth() -> int:
+	var best := _depth_of(map_id)
+	for flag: String in flags:
+		if flag.begins_with("cleared:"):
+			best = maxi(best, _depth_of(StringName(flag.trim_prefix("cleared:"))))
+	return best
+
+
+## This trip's shelf record for the hub the party stands in (`shop`), fresh after every trip.
+func shelf() -> Dictionary:
+	var key := "%s:%d" % [map_id, trips]
+	if str(shop.get("key", "")) != key or not shop.get("sold") is Array:
+		shop = {"key": key, "restocks": 0, "sold": []}
+	return shop
+
+
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "trips": trips, "shop": shop,
 		"run": run.to_dict()}
 
 
@@ -297,6 +320,8 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
+	c.trips = maxi(0, int(d.get("trips", 0)))
+	c.shop = d.get("shop", {}) if d.get("shop", {}) is Dictionary else {}
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.map_quests = d.get("map_quests", {}) if d.get("map_quests", {}) is Dictionary else {}
 	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}

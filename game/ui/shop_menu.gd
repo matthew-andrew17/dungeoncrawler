@@ -25,8 +25,9 @@ const DETAIL_WIDTH := DETAIL_PANE - 12.0
 const GOLD := Term.AMBER
 const DIM := Term.DIM
 const ACCENT := Color(0.5, 1.0, 0.65)
-const TABS := ["services", "gear", "sell", "boxes", "sponsors"]
-const TAB_LABELS := {"services": "Services", "gear": "Gear", "sell": "Sell", "boxes": "Loot Boxes", "sponsors": "Sponsors"}
+## Workshop: campaign hubs only (refits and upgrades for good).
+const TABS := ["services", "gear", "workshop", "sell", "boxes", "sponsors"]
+const TAB_LABELS := {"services": "Services", "gear": "Gear", "workshop": "Workshop", "sell": "Sell", "boxes": "Loot Boxes", "sponsors": "Sponsors"}
 const BOX_LIST_HEIGHT := 62.0
 ## Few sponsors: a short list leaves room for the contract (likes, hates, every tier).
 const SPONSOR_LIST_HEIGHT := 48.0
@@ -59,7 +60,8 @@ var _switch_pending: StringName = &""
 
 ## The tabs on show (Sponsors only while Features.SPONSORS is on).
 static func tabs() -> Array:
-	return TABS.filter(func(t: String) -> bool: return t != "sponsors" or Features.SPONSORS)
+	return TABS.filter(func(t: String) -> bool:
+		return (t != "sponsors" or Features.SPONSORS) and (t != "workshop" or CampaignState.current != null))
 
 
 func setup(p_player: PlayerCharacter, p_director: RunDirector) -> ShopMenu:
@@ -139,6 +141,7 @@ func _show_tab(id: String, focus_first := true) -> void:
 	match id:
 		"services": _build_services()
 		"gear": _build_gear()
+		"workshop": _build_workshop()
 		"sell": _build_sell()
 		"boxes": _build_boxes()
 		"sponsors": _build_sponsors()
@@ -152,12 +155,12 @@ func _refresh_gold() -> void:
 		return
 	var tiles: HBoxContainer = ShopChrome.wallet_tiles([
 		["$%d" % player.gold, "gold"],
-		["%d/%d" % [player.potions, int(ShopCatalog.find("potion").max)], "potions"],
-		["%d/%d" % [player.mana_potions, int(ShopCatalog.find("mana_potion").max)], "mana"],
+		["%d/%d" % [player.potions, ShopCatalog.limit(ShopCatalog.find("potion"), player.build)], "potions"],
+		["%d/%d" % [player.mana_potions, ShopCatalog.limit(ShopCatalog.find("mana_potion"), player.build)], "mana"],
 		["%d" % maxi(0, player.bailouts), "bailouts"],
 		["%d" % player.build.rerolls_left, "rerolls"],
 		["%d" % player.build.banishes_left, "banishes"],
-		["%d/%d" % [player.build.bag.size(), CharacterBuild.BAG_SIZE], "bag"],
+		["%d/%d" % [player.build.bag.size(), player.build.bag_size()], "bag"],
 		["%d" % player.boxes.size(), "boxes"],
 	])
 	UiUtil.clear(_gold)
@@ -234,7 +237,8 @@ func _build_services() -> void:
 	for skill in licenses:
 		if FieldNotes.active:
 			FieldNotes.active.record_skill(skill.id)
-		var b := _row("License: %s" % skill.display_name, director.license_price(player), skill.color)
+		var needs := PackedStringArray() if SkillGate.allows(player.build, skill.id) else SkillGate.missing(player.build, skill.id)
+		var b := _row("License: %s%s" % [skill.display_name, "  (needs %s)" % " and ".join(needs) if not needs.is_empty() else ""], director.license_price(player), skill.color)
 		b.pressed.connect(func() -> void:
 			var error := director.buy_license(player, skill.id)
 			_status.text = error if error != "" else "Licensed: %s. Check your skill bar, or the skill book if the bar's full. Try not to hurt yourself." % skill.display_name
@@ -263,7 +267,22 @@ func _build_gear() -> void:
 		_rows.add_child(_label("Sold out. You bought the lot. I'm almost impressed.", 8, DIM))
 	if _gear_pick and not stock.has(_gear_pick):
 		_gear_pick = null
+	if CampaignState.current:
+		var fresh := _row("Clear the shelf, bring new stock", director.restock_price(player), ACCENT)
+		fresh.pressed.connect(func() -> void:
+			var error := director.restock(player)
+			_status.text = error if error != "" else "New stock. The old stock has been told it was never wanted."
+			_gear_pick = null
+			_rebuild_keep_focus(fresh))
+		fresh.focus_entered.connect(func() -> void:
+			_gear_pick = null
+			_show_gear_detail())
+		_rows.add_child(fresh)
+	var showing := false
 	for item in stock:
+		if director.is_showcase(item) and not showing:
+			showing = true
+			_rows.add_child(_label("SHOWCASE  (rare or better, priced to match)", 8, GOLD))
 		var b := _row("%s  (%s)" % [item.name, Item.SLOT_LABELS[item.slot]],
 			director.gear_price(item, player), item.color())
 		b.set_meta(&"item", item)
@@ -287,12 +306,12 @@ func _show_gear_detail() -> void:
 	_buy_button = null
 	var item := _gear_pick
 	if item == null:
-		_detail.add_child(InventoryPanel.detail_label("Pick an item to compare it with what you wear. Restocked every floor; " +
+		_detail.add_child(InventoryPanel.detail_label("Pick an item to compare it with what you wear. Restocked %s; " % ("every time you come back from a trip" if CampaignState.current else "every floor") +
 			"everything is final sale.", 7, DIM, DETAIL_WIDTH))
 		_detail.add_child(_label("CURRENTLY WORN", 7, GOLD))
 		for slot: StringName in Item.SLOTS:
 			var worn := player.build.equipped(slot)
-			_detail.add_child(InventoryPanel.detail_label("%s: %s" % [Item.SLOT_LABELS[slot], worn.name if worn else "-"],
+			_detail.add_child(InventoryPanel.detail_label("%s: %s" % [Item.SLOT_LABELS[slot], worn.title() if worn else "-"],
 				6, worn.color() if worn else DIM, DETAIL_WIDTH))
 		return
 	_detail.add_child(InventoryPanel.detail_label(", ".join(item.describe_lines()), 7, Color.WHITE, DETAIL_WIDTH))
@@ -327,6 +346,59 @@ func _show_gear_detail() -> void:
 	_buy_row.add_child(name_label)
 	if not long_name:
 		_buy_row.add_child(_label("(B: back to the list)", 7, DIM))
+
+
+# --- Workshop (campaign hubs) ---
+
+func _build_workshop() -> void:
+	var cap := director.refit_cap()
+	_rows.add_child(_label("REFIT WHAT YOU WEAR  (up to +%d here)" % cap, 8, GOLD))
+	for slot: StringName in Item.SLOTS:
+		var item := player.build.equipped(slot)
+		if item == null:
+			continue
+		if item.refit >= cap:
+			var done := _button("%s  (as far as it goes%s)" % [item.title(), "" if cap >= Item.REFIT_MAX else " here"], item.color().darkened(0.3), Vector2(ROW_WIDTH, 14))
+			done.focus_entered.connect(_show_refit.bind(item, false))
+			done.mouse_entered.connect(_show_refit.bind(item, false))
+			_rows.add_child(done)
+			continue
+		var b := _row("%s  ->  +%d" % [item.title(), item.refit + 1], director.refit_price(item, player), item.color())
+		b.pressed.connect(func() -> void:
+			var error := director.refit(player, item)
+			_status.text = error if error != "" else "Refitted: %s. I hit it with a hammer until it apologised." % item.title()
+			_rebuild_keep_focus(b))
+		b.focus_entered.connect(_show_refit.bind(item, true))
+		b.mouse_entered.connect(_show_refit.bind(item, true))
+		_rows.add_child(b)
+	_rows.add_child(_label("UPGRADES  (yours for good)", 8, GOLD))
+	for row: Dictionary in ShopCatalog.WORKSHOP:
+		var price := director.workshop_price(str(row.id), player)
+		if price <= 0:
+			var gone := _button("%s  (%s)" % [row.name, "no points spent yet" if row.id == "retrain" else "you have them all"], DIM, Vector2(ROW_WIDTH, 14))
+			_hover_text(gone, str(row.text))
+			_rows.add_child(gone)
+			continue
+		var b := _row(str(row.name), price, Color.WHITE)
+		b.pressed.connect(func() -> void:
+			var error := director.buy_workshop(player, str(row.id))
+			_status.text = error if error != "" else "Done: %s. No refunds." % row.name
+			_rebuild_keep_focus(b))
+		_hover_text(b, str(row.text))
+		_rows.add_child(b)
+	_set_detail_text("Gold in, improvements out. A refit adds a tenth to everything good about an item, makes a weapon hit harder, and stays with it.")
+
+
+func _show_refit(item: Item, can: bool) -> void:
+	if _detail == null:
+		return
+	UiUtil.clear(_detail)
+	_detail.add_child(InventoryPanel.detail_label(item.title(), 8, item.color(), DETAIL_WIDTH))
+	_detail.add_child(InventoryPanel.detail_label("NOW: " + ", ".join(item.describe_lines()), 7, Color(0.8, 0.8, 0.85), DETAIL_WIDTH))
+	if can:
+		var after := Item.from_dict(item.to_dict())
+		after.refit += 1
+		_detail.add_child(InventoryPanel.detail_label("AFTER: " + ", ".join(after.describe_lines()), 7, Color(0.6, 1.0, 0.6), DETAIL_WIDTH))
 
 
 # --- Sell ---

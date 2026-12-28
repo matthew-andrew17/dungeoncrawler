@@ -170,10 +170,10 @@ func open_level_up(player: PlayerCharacter) -> void:
 		return i < Attributes.ALL.size() and player.spend_stat_point(Attributes.ALL[i])
 	var subtitle := func() -> String:
 		if b.picks > 0:
-			return "P%d, pick one (%d banked). I curated these personally, which should worry you." % [
-				player.player_index + 1, b.picks]
-		return "P%d, spend your attribute points: %d left. Choose wisely. Or don't; I get paid either way." % [
-			player.player_index + 1, b.stat_points]
+			return "P%d, pick one (%d banked). I curated these personally, which should worry you.%s" % [
+				player.player_index + 1, b.picks, "\n" + SkillGate.next_text(b) if SkillGate.next_text(b) != "" else ""]
+		return "P%d, spend your attribute points: %d left. Choose wisely. Or don't; I get paid either way.%s" % [
+			player.player_index + 1, b.stat_points, "\n" + SkillGate.next_text(b) if SkillGate.next_text(b) != "" else ""]
 	var picker := CardPicker.new().setup(player, "LEVEL UP", subtitle.call(), cards.call(), choose, true, cards)
 	picker.subtitle_fn = subtitle
 	picker.slow_time = true

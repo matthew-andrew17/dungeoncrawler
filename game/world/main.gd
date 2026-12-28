@@ -42,7 +42,7 @@ extends Node2D
 ##   --title           go to the title screen (with --screenshot=PATH: shoots it after 60 frames)
 ##   --cold-open       play the title's opening scene (ColdOpen) even where it's normally skipped
 ##   --open=WHAT       with --screenshot: 30 frames before the shot open "inventory", "skills", "stats", "character",
-##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
+##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_workshop" (with --campaign) / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
 ##                     "guild" (teleports P1 to the floor's Guild Hall coach and opens it; needs depth >= 2),
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
 ##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
@@ -186,6 +186,7 @@ func _ready() -> void:
 	LootDropper.org_id = org.id
 	LootDropper.item_mult = org.item_drop_mult if run else 1.0
 	LootDropper.depth = depth
+	CampaignPace.band = CampaignPace.NO_BAND
 	StealthRules.configure(org if run else null)
 	ShowObjectives.configure(org if run else null)
 	Contracts.current = []
@@ -211,6 +212,7 @@ func _ready() -> void:
 		biome = _cmap.set_for(load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition)
 		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
 		plan = _cmap.to_plan(run_seed, wake_at)
+		CampaignPace.band = CampaignPace.band_of(_cmap)
 		for b: Dictionary in plan.buildings:
 			for c: Vector2i in b.walls:
 				map.building_walls[c] = true
@@ -453,7 +455,7 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 		if player.build.promote(StringName(str(_options.promote))):
 			player.refresh_build()
 	if _options.has("level"):
-		player.gain_xp(player.experience.curve.total_for(int(_options.level)) - player.experience.total)
+		player.gain_xp(player.experience.curve.total_for(int(_options.level)) - player.experience.total, CampaignPace.NO_BAND)
 	if _options.has("ranks"):
 		DevTools.grant_ranks(player, int(_options.ranks))
 	if _options.has("unique"):
@@ -658,7 +660,7 @@ func _on_frame() -> void:
 				var hud := get_tree().get_first_node_in_group("hud") as Hud
 				if hud:
 					hud.open_pause_page(str(_options.open))
-			"shop", "shop_gear", "shop_sell", "shop_boxes", "shop_sponsors", "shop_unbox":
+			"shop", "shop_gear", "shop_workshop", "shop_sell", "shop_boxes", "shop_sponsors", "shop_unbox":
 				if pc and director:
 					pc.gold += 400
 					pc.boxes.append_array([LootBox.Tier.BRONZE, LootBox.Tier.GOLD, LootBox.Tier.GOLD])
@@ -762,7 +764,7 @@ func _on_frame() -> void:
 			"level_up":
 				if pc:
 					while pc.build.picks == 0:
-						pc.gain_xp(50)
+						pc.gain_xp(50, CampaignPace.NO_BAND)
 					EventBus.level_up_requested.emit(pc)
 	var burst := int(_options.get("screenshot-burst", 1))
 	var step := maxi(1, int(_options.get("screenshot-step", 2)))
