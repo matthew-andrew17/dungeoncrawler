@@ -36,7 +36,7 @@ var _text: Label
 var _hint: Label
 var _root: Control
 ## The story item held up while the lines about it play (a line's "item"), and which one it is.
-var _doc: StoryDocument
+var _doc: PanelContainer
 var _doc_key := ""
 
 
@@ -133,7 +133,7 @@ func current_speaker() -> Dictionary:
 	return story.speaker(str(current().get("speaker", ""))) if story else {}
 
 
-## The document a found-item exchange is about, above the speech row (Steam Deck playtest: the item
+## The document or quest item (QuestItemCard; it has no text to read) an exchange is about, above the speech row (Steam Deck playtest: the item
 ## card used to sit in the HUD behind the dialogue's dimmer).
 func _show_item(item: Variant) -> void:
 	var key := ""
@@ -147,9 +147,17 @@ func _show_item(item: Variant) -> void:
 	_doc = null
 	if key == "" or _root == null:
 		return
-	_doc = StoryDocument.new().setup(str(item.get("kind", "memo")), str(item.title), str(item.get("text", "")),
-		str(item.get("chapter", "")), "FOUND")
-	_doc.stays = true
+	if not item.has("text"):
+		var card := QuestItemCard.new().setup(item)
+		card.stays = true
+		card.position = Vector2(320.0 - QuestItemCard.WIDTH * 0.5, 34.0)
+		card.add_to_group("story_dialogue_items")
+		_doc = card
+		_root.add_child(card)
+		return
+	var doc := StoryDocument.new().setup(item, str(item.get("chapter", "")), "FOUND")
+	doc.stays = true
+	_doc = doc
 	_doc.remove_from_group("story_documents")
 	_doc.add_to_group("story_dialogue_items")
 	_doc.position = Vector2(320.0 - StoryDocument.WIDTH * 0.5, 34.0)

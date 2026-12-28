@@ -150,12 +150,12 @@ def thresh_farm():
             {"id": "hob", "kind": "talk", "who": "Hob, farmhand", "stage": "A day's work", "label": "Find Hob, the farmhand, in the yard up the lane", "dialogue": [
                 say("Hob", "Mrs Thresh sent you? Thank goodness. I've been one man against forty moles and I don't think the moles know it's a contest.", "cousin"),
                 say("Hob", "First things first. The yard pump's dry and its handle's gone. One of them had it for a chew. Try the cowshed.", "cousin")]},
-            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the cowshed, across the yard", "look": "key", "item": "an iron pump handle", "dialogue": [
+            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the cowshed, across the yard", "item": "Pump Handle", "icon": "pump_handle", "dialogue": [
                 ai("One pump handle, iron, lightly chewed. The cowshed is otherwise empty. The cow is downstairs.")]},
             {"id": "pump", "kind": "use", "requires": ["handle"], "stage": "A day's work", "label": "Fit the handle and work the yard pump", "look": "valve", "verb": "WORK THE PUMP", "dialogue": [
                 say("Hob", "Nothing. Not a cupful. That well's fed off the river, and it's never been dry. Not in my gran's time.", "cousin"),
                 ai("The River Marrow is down four feet and falling. I would know. I can feel it arriving.")]},
-            {"id": "ledger", "kind": "find", "requires": ["pump"], "stage": "A day's work", "label": "Fetch Mabel's seed ledger from the big barn", "look": "note", "item": "Mabel's seed ledger", "dialogue": [
+            {"id": "ledger", "kind": "find", "requires": ["pump"], "stage": "A day's work", "label": "Fetch Mabel's seed ledger from the big barn", "item": "Seed Ledger", "icon": "seed_ledger", "dialogue": [
                 mabel("Read it out, then. 'Third: top field gone. Man in yellow waistcoat, day before. Eleventh: orchard. Same man. Same waistcoat.'"),
                 mabel("I thought he was selling something.")]},
             {"id": "stake1", "kind": "read", "stage": "The holes in the fields", "label": "Look for a surveyor's stake at the hole in the top field",
@@ -166,7 +166,7 @@ def thresh_farm():
                 "dialogue": [say("Hob", "They ate the apples? They dug a hole in the orchard and they ate the apples.", "cousin"),
                     ai("The rest is at their picket, by the big hole. Site 3 used to be called Barn 7.")]},
             {"id": "plan", "kind": "read", "stage": "The surveyors' picket", "label": "Take the survey plan from the picket where Barn 7 was, north of the yard",
-                "prop": {"kind": "deed", "title": "PLAN OF PROPOSED SUBSIDENCE, PARISH OF LOWFIELD", "text": "Hole 1: top field, 3rd inst. Hole 2: orchard, 11th inst. Hole 3: Barn 7 (vacant, one cow), 19th inst. Hole 4: Mill Hill, on completion of the works. NOTE: stakes to be placed the day before. Dungeon follows the water. Water follows the stakes. Kindly do not discuss with the farmer."},
+                "prop": {"kind": "deed", "icon": "survey_plan", "title": "PLAN OF PROPOSED SUBSIDENCE, PARISH OF LOWFIELD", "text": "Hole 1: top field, 3rd inst. Hole 2: orchard, 11th inst. Hole 3: Barn 7 (vacant, one cow), 19th inst. Hole 4: Mill Hill, on completion of the works. NOTE: stakes to be placed the day before. Dungeon follows the water. Water follows the stakes. Kindly do not discuss with the farmer."},
                 "dialogue": [mabel("'One cow.' She had a name. She had a ribbon from the county show."),
                     ai("The holes run in a line to Mill Hill. So somebody has been telling me where to grow, and I have been doing it. I was not copied in.")]},
             {"id": "soft", "kind": "push", "stage": "The road to Mill Hill", "label": "Shove two haystacks onto the soft ground so the hill lane holds", "look": "f_haystack", "parts": ["haystack", "other haystack"], "dialogue": [
@@ -420,11 +420,11 @@ def mill_hill():
             {"id": "pell", "kind": "talk", "stage": "Stop the mill", "label": "Find Pell the miller at the windmill, halfway up", "dialogue": [
                 pell("Stop the engine? It's running off my mill! They put a belt on the shaft in March and never asked. While the sails turn, so does that thing."),
                 pell("I'd stop the sails if I could. The pins shook out of the brake in the big wind. One went in the stubble at the bottom, east. One's in my ploughed bit, west.")]},
-            {"id": "pin", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find a sail pin in the stubble, bottom of the hill, east", "look": "key", "item": "a sail pin", "dialogue": [
+            {"id": "pin", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find a sail pin in the stubble, bottom of the hill, east", "item": "Sail Pin", "icon": "sail_pin", "dialogue": [
                 ai("One sail pin, oak, as long as your arm. It has been used as a perch and, briefly, as a crow.")]},
-            {"id": "pin2", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find the other sail pin in Pell's ploughed field, west", "look": "key", "item": "the other sail pin", "dialogue": [
+            {"id": "pin2", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find the other sail pin in Pell's ploughed field, west", "item": "Sail Pin", "icon": "sail_pin", "dialogue": [
                 ai("The second pin. The moles had stood it upright and were gathered round it. I did not ask.")]},
-            {"id": "lever", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Fetch the brake handle from Pell's cottage, west of the mill", "look": "key", "item": "the miller's brake handle", "dialogue": [
+            {"id": "lever", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Fetch the brake handle from Pell's cottage, west of the mill", "item": "Miller's Brake", "icon": "millers_brake", "dialogue": [
                 pell("On the table, was it? I looked there. I looked there for a week.")]},
             {"id": "brake", "kind": "use", "requires": ["pin", "pin2", "lever"], "stage": "Stop the mill", "label": "Pin the brake and stop the sails", "look": "lever", "verb": "THROW THE BRAKE", "dialogue": [
                 pell("She's stopping! Sixty years and I've never once made her stop on purpose!"),
@@ -541,11 +541,11 @@ def floor_31():
         journal="The swallowed fields, filed underground. Light the lamps, find Mabel's cow in Barn 7, and then find the intake at the far end, where the River Marrow is being let in.",
         journal_done="Duchess is out, and she was standing on the answer: a brass plate, PUMPING STATION No. 1, PROPERTY OF THE BOARD. The Dungeon isn't drinking the river. It is being fed.",
         steps=[
-            {"id": "oil", "kind": "find", "stage": "Let there be lamps", "label": "Find lamp oil in the moles' office, the barn to the east", "look": "solvent", "item": "a can of lamp oil", "dialogue": [
+            {"id": "oil", "kind": "find", "stage": "Let there be lamps", "label": "Find lamp oil in the moles' office, the barn to the east", "item": "Lamp Oil", "icon": "lamp_oil", "dialogue": [
                 ai("One can of lamp oil. The moles had it filed under 'soup'.")]},
             {"id": "lamps", "kind": "timed", "requires": ["oil"], "stage": "Let there be lamps", "label": "Light the three lamp posts at the crossroads before the first burns down", "look": "plate", "parts": ["SOUTH POST", "WEST POST", "EAST POST"], "time": 11, "dialogue": [
                 ai("The crossroads is lit. The residents have asked who authorised it. I have said 'management'. They have gone quiet.")]},
-            {"id": "bell", "kind": "find", "stage": "Mabel's cow", "label": "Find Duchess's bell in the cabbage rows, north", "look": "key", "item": "a cowbell", "dialogue": [
+            {"id": "bell", "kind": "find", "stage": "Mabel's cow", "label": "Find Duchess's bell in the cabbage rows, north", "item": "Duchess's Cowbell", "icon": "cowbell", "dialogue": [
                 ai("One cowbell, brass, engraved DUCHESS. The moles were using it to call meetings.")]},
             {"id": "duchess", "kind": "talk", "requires": ["bell"], "stage": "Mabel's cow", "label": "Take the bell to Duchess in Barn 7, west", "dialogue": [
                 say("Duchess", "Moo.", "duchess"),
@@ -671,9 +671,9 @@ def pumping_station():
             {"id": "nell", "kind": "talk", "stage": "Seized solid", "label": "Ask Nell how to turn the station off", "dialogue": [
                 nell("Three sluice wheels, one at the head of each race. But he's let them seize. They'll want grease, and they'll want the valve key."),
                 nell("Grease'll be in the boiler house, west of here. The key'll be up in his workshop, top right. He never puts it back. My gran used to say so.")]},
-            {"id": "grease", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find a tin of grease in the boiler house, west", "look": "solvent", "item": "a tin of grease", "dialogue": [
+            {"id": "grease", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find a tin of grease in the boiler house, west", "item": "Grease Tin", "icon": "grease_tin", "dialogue": [
                 ai("One tin of grease. The label recommends it for pumps, hinges and Sundays.")]},
-            {"id": "key", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find the valve key in the workshop, north-east", "look": "key", "item": "the valve key", "dialogue": [
+            {"id": "key", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find the valve key in the workshop, north-east", "item": "Valve Key", "icon": "valve_key", "dialogue": [
                 ai("The valve key. It weighs as much as you do. Penstock wears the other one round his neck.")]},
             {"id": "sluices", "kind": "sequence", "stage": "Shut the sluices", "label": "Shut the three sluice wheels at the heads of the races, in the order of Nell's rhyme", "look": "valve", "verb": "Turn",
                 "parts": ["MIDDLE WHEEL", "LEFT WHEEL", "RIGHT WHEEL"], "clue": "Middle to settle her, left to let her down, right to put her back to bed.", "fail": "The pressure throws every wheel open again. Somewhere, a gauge laughs.", "dialogue": [

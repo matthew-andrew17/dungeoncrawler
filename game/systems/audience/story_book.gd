@@ -341,14 +341,14 @@ func found_dialogue(depth: int) -> Array[Dictionary]:
 	return lines
 
 
-## The floor's story prop as the dialogue box shows it: {kind, title, text, chapter}; {} without one.
+## The floor's story prop as the dialogue box shows it: {kind, icon, title, text, chapter}; {} without one.
 func found_item(depth: int) -> Dictionary:
 	if not has_chapter(depth):
 		return {}
 	var prop: Dictionary = chapter(depth).get("prop", {})
 	if str(prop.get("title", "")) == "":
 		return {}
-	return {"kind": str(prop.get("kind", "memo")), "title": str(prop.title), "text": str(prop.get("text", "")),
+	return {"kind": str(prop.get("kind", "memo")), "icon": QuestLog.doc_icon(prop), "title": str(prop.title), "text": str(prop.get("text", "")),
 		"chapter": str(chapter(depth).get("title", ""))}
 
 
@@ -544,6 +544,7 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 			continue
 		if not PROP_KINDS.has(str(prop.get("kind", ""))):
 			errors.append("%s: prop kind must be one of %s" % [at, PROP_KINDS])
+		errors.append_array(QuestLog.validate_doc_icon(prop, at))
 		if str(prop.get("title", "")) == "" or str(prop.get("text", "")) == "":
 			errors.append("%s: prop needs a title and text" % at)
 	return errors

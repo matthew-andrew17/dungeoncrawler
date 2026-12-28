@@ -3,10 +3,13 @@ extends VBoxContainer
 ## The floor's quest as a checklist on the HUD (top right, under a second player's panel): the chapter's
 ## steps (QuestTracker), ticked as they're done, with the step to do next lit. Hidden on floors without a
 ## quest. A quest told in stages shows the one you're on, not everything to come. In a campaign hub, where the
-## story goes next. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
+## story goes next. A step that gives you something shows its picture (what to look for), and what you're carrying sits
+## under the list. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
 ## live progress.
 
 const WIDTH := 150.0
+const ICON := 14.0
+const CARRIED := 20.0
 const GOLD := Color(1.0, 0.86, 0.45)
 const OPEN := Color(1.0, 0.96, 0.85)
 const DONE := Color(0.55, 0.8, 0.55)
@@ -72,7 +75,42 @@ func refresh() -> void:
 		var label := _line(text, 7, color)
 		if str(row.id) == next:
 			label.add_theme_color_override("font_color", GOLD)
-		add_child(label)
+		add_child(_with_icon(label, row.icon, state == &"done"))
+	_add_carried(quest.log)
+
+
+## The step's picture at the end of its line (dimmed once it's done).
+func _with_icon(label: Label, icon: StringName, faded: bool) -> Control:
+	if icon == &"":
+		return label
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 3)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.custom_minimum_size.x = WIDTH - ICON - 3.0
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(label)
+	var picture := QuestIcon.create(icon, ICON)
+	picture.modulate.a = 0.45 if faded else 1.0
+	line.add_child(picture)
+	return line
+
+
+## The quest items in your pocket right now, as a row of pictures.
+func _add_carried(log: QuestLog) -> void:
+	var carried := log.carried()
+	if carried.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := _line("CARRYING", 7, GOLD)
+	label.custom_minimum_size.x = 60.0
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	for c in carried:
+		row.add_child(QuestIcon.create(c.icon, CARRIED))
+	add_child(row)
 
 
 ## In a campaign hub: which way the story goes, or that this is as far as it goes for now.

@@ -218,7 +218,9 @@ func test_every_gate_map_returns_to_its_hub_and_can_be_opened() -> void:
 			assert_true(m != null, "%s exists" % g)
 			if m == null or CampaignState.is_hub(g):
 				continue
-			assert_eq(m.next_map, hub_id, "%s's exit leads home" % m.id)
+			if m.next_map != hub_id:
+				# Or straight on: the door in the Hollow Hill is the lab's own back stairs.
+				assert_true(m.unlocks.has(m.next_map) and hub.gates.has(m.next_map), "%s's exit leads home, or on to the place it opens" % m.id)
 			assert_eq(m.validate(), PackedStringArray())
 	# Every gate can be opened: clear the maps in the order the story meets them.
 	var c := CampaignState.create(7, GameContent.org(&"gravemark"))

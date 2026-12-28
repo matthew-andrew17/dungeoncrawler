@@ -666,12 +666,38 @@ func _physics_process(delta: float) -> void:
 		_finish(1, "timeout")
 
 
+## `--open=quest --quest-step=ID`: the steps ID needs are done and P1 stands by its thing; with `--quest-take` the
+## step is done too (its item card, lines and what you carry). Without a step, the next main one. Give a pause
+## page as `--open` instead to see it with that step in play.
+func _look_at_quest(pc: PlayerCharacter) -> void:
+	var quest := QuestTracker.of(get_tree())
+	if pc == null or quest == null:
+		return
+	var id := str(_options.get("quest-step", quest.log.next_main().get("id", "")))
+	if not quest.log.has(id):
+		return
+	for s in quest.log.steps:
+		if str(s.id) == id:
+			break
+		quest.log.complete(str(s.id))
+	EventBus.campaign_quest_changed.emit("")
+	if quest.positions.has(id):
+		pc.global_position = (quest.positions[id] as Vector2) + (Vector2.ZERO if bool(quest.log.step(id).get("lock", false)) else Vector2(-20, 12))
+		camera.global_position = pc.global_position
+	if _options.has("quest-take"):
+		for box in get_tree().get_nodes_in_group("story_dialogue"):
+			(box as StoryDialogue).close()
+		quest.complete(id, pc)
+
+
 ## SceneTree.process_frame also fires while paused (menus), so screenshots can capture them.
 func _on_frame() -> void:
 	_shot_frames += 1
 	var at := int(_options.get("screenshot-frames", 240))
 	if _shot_frames == at - int(_options.get("open-lead", 30)) and _options.has("open"):
 		var pc := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
+		if _options.has("quest-step") and str(_options.open) != "quest":
+			_look_at_quest(pc)
 		match str(_options.open):
 			"inventory", "skills", "stats", "character", "show", "notebook", "notebook_rules", "notebook_story", "notebook_incidents", "show_quests", "show_cast", "controls", "guide", "guide_skills", "guide_tree", "guide_armory", "guide_bestiary", "dev":
 				if str(_options.open) == "guide_tree" and FieldNotes.active:
@@ -698,6 +724,8 @@ func _on_frame() -> void:
 					pc.global_position = exit.global_position + Vector2(0, 24)
 					camera.global_position = pc.global_position
 					print("[game] exit style=%s" % exit.get("style"))
+			"quest":
+				_look_at_quest(pc)
 			"boss_gate":
 				# A look at the boss arena's way in from just outside it (boss floors only).
 				var gate := get_tree().get_first_node_in_group("boss_gates") as Node2D

@@ -151,7 +151,7 @@ func talk() -> void:
 	if not step.is_empty():
 		var step_lines := StoryBook._lines(step.get("dialogue", []))
 		if not step_lines.is_empty():
-			said = step_lines
+			said = quest.with_item(step, step_lines)
 		_complete_quietly(quest, str(step.id), not step_lines.is_empty())
 	if said.is_empty():
 		return

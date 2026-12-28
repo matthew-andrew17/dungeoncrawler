@@ -155,10 +155,10 @@ def test_grounds():
                 perrin("The woods gate? The lady doctor went through it in the spring, with a handcart. Wound it shut behind her and told me to lose the handle. So I did."),
                 perrin("It's in the boathouse. And the boathouse key's in the chapel, because nobody goes in the chapel. I'm not daft."),
                 ai("He has hidden a handle behind a door, and the door's key behind a haunting. I would employ him.")]},
-            {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "look": "key", "item": "the boathouse key", "dialogue": [
+            {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "item": "Boathouse Key", "icon": "boathouse_key", "dialogue": [
                 ai("One key, iron, on a ribbon. The tag reads BOATHOUSE. PLEASE DO NOT FEED THE LAKE.")]},
             {"id": "boathouse", "kind": "use", "lock": True, "at": "vault", "requires": ["key"], "stage": "The winch handle", "label": "Unlock the boathouse on the far shore of the Black Lake", "look": "lock"},
-            {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "look": "key", "item": "the winch handle", "dialogue": [
+            {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "item": "Winch Handle", "icon": "windlass_handle", "dialogue": [
                 ai("The winch handle. Also a rowing boat, half eaten. Something in the lake has very strong views on visitors.")]},
             {"id": "lamps", "kind": "sequence", "stage": "The woods gate", "label": "Light the four lamps on the North Lawn, in the order the family did", "look": "brazier", "verb": "Light",
                 "parts": ["EAST LAMP", "SOUTH LAMP", "WEST LAMP", "NORTH LAMP"], "clue": "Follow the sun round the lawn, and leave the north till last.",
@@ -276,14 +276,14 @@ def wychwood_edge():
             {"id": "tamsin", "kind": "talk", "who": "Tamsin, charcoal-burner", "stage": "The Coalers' camp", "label": "Find Tamsin at the charcoal-burners' clearing, up the track", "dialogue": [
                 tamsin("I might know a lady doctor. I might know a man in a grey coat who asked the same thing and set his dogs on us for not knowing."),
                 tamsin("Do us a turn and I'll think about it. Our kilns are out and the wasps are coming in. I dropped the tinderbox at the stream bend, west of here, running.")]},
-            {"id": "tinder", "kind": "find", "requires": ["tamsin"], "stage": "The Coalers' camp", "label": "Find Tamsin's tinderbox at the stream bend, west of the camp", "look": "key", "item": "a tinderbox", "dialogue": [
+            {"id": "tinder", "kind": "find", "requires": ["tamsin"], "stage": "The Coalers' camp", "label": "Find Tamsin's tinderbox at the stream bend, west of the camp", "item": "Tinderbox", "icon": "tinderbox", "dialogue": [
                 ai("One tinderbox, dry, which is more than can be said for the dog lying next to it.")]},
             {"id": "kilns", "kind": "sequence", "requires": ["tinder"], "stage": "The Coalers' camp", "label": "Light the Coalers' three kilns, starting upwind", "look": "brazier", "verb": "Light",
                 "parts": ["NORTH KILN", "MIDDLE KILN", "SOUTH KILN"], "clue": "The wind is off the hill, from the north. Each kiln draws from the one before it.",
                 "fail": "The kiln chokes on its own smoke, and takes the others with it.", "dialogue": [
                     tamsin("There. That's a proper smell. All right: she came through in the spring. Bought charcoal, paid in coin and odd advice, and broke a wheel off her cart."),
                     tamsin("The cart's still out there, north-east. Ashby's lot took the wheel. They're using it to prop up a dog.")]},
-            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp, across the stream to the east", "look": "key", "item": "a cart wheel", "dialogue": [
+            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp, across the stream to the east", "item": "Cart Wheel", "icon": "cart_wheel", "dialogue": [
                 ai("One cart wheel. The kennel it was holding up has been filed under 'subsided'.")]},
             {"id": "docket", "kind": "read", "requires": ["wheel"], "stage": "The doctor's trail", "label": "Put the wheel on Vask's broken cart, north-east, and read what's left aboard",
                 "prop": {"kind": "ledger", "title": "DELIVERY DOCKET, O. VASK", "text": "To the hill, by hand: 2 fuses, ceramic. 1 spool. 1 bottle cough mixture (for Tamsin's boy, do NOT forget again). 6 sacks charcoal. If found: please push. Past the ringing stones, keep on north until it stops being a wood."},
@@ -398,9 +398,9 @@ def deep_wychwood():
                 wick("You're not one of his. You knocked. Did Tamsin send you? I never told him anything. I never knew anything. It was very frustrating for both of us."),
                 wick("You won't get in by the gate, not with that pack loose behind it. But they're only hungry. He feeds them on whistles."),
                 wick("There's a ham in his smokehouse, out west, and a horn at the look-out past the pool. Blow one, wave the other. My gran had dogs.")]},
-            {"id": "ham", "kind": "find", "stage": "Call off the pack", "label": "Take the ham from the smokehouse, west of the road", "look": "key", "item": "a cured ham", "dialogue": [
+            {"id": "ham", "kind": "find", "stage": "Call off the pack", "label": "Take the ham from the smokehouse, west of the road", "item": "Cured Ham", "icon": "cured_ham", "dialogue": [
                 ai("One cured ham, labelled WARDEN'S OWN. It is no longer accurate.")]},
-            {"id": "horn", "kind": "find", "stage": "Call off the pack", "label": "Take the hunting horn from the look-out, north-west past the pool", "look": "key", "item": "a hunting horn", "dialogue": [
+            {"id": "horn", "kind": "find", "stage": "Call off the pack", "label": "Take the hunting horn from the look-out, north-west past the pool", "item": "Hunting Horn", "icon": "hunting_horn", "dialogue": [
                 ai("One hunting horn. Three notes are engraved on it: COME, STAY and DINNER.")]},
             {"id": "kennels", "kind": "use", "requires": ["ham", "horn"], "stage": "Call off the pack", "label": "Blow DINNER at the kennels, north-east, and leave the ham there", "look": "lever", "verb": "BLOW THE HORN", "dialogue": [
                 ashby("Who blew that? That is Board property! That is a Board horn! Heel! HEEL!"),
@@ -523,11 +523,11 @@ def hollow_hill():
             {"id": "cart", "kind": "read", "stage": "The last delivery", "label": "Find Vask's handcart, east of the track",
                 "prop": {"kind": "letter", "title": "NOTE PINNED TO A HANDCART", "text": "Whoever finds this: I had to run for it. The hill has lost its power and I cannot open the door from inside. TWO FUSES, ceramic: one fell off by the watch-post, one is at the dig where the cable comes up. The posts wake in the order the current runs. Knock with a light, not a fist. O.V."},
                 "dialogue": [ai("She is under there in the dark, behind a door that needs electricity to open. She designed it herself. I have questions about that door.")]},
-            {"id": "mixture", "kind": "find", "stage": "The last delivery", "label": "Pick up the bottle rolling about under the cart", "look": "solvent", "item": "a bottle of cough mixture", "dialogue": [
+            {"id": "mixture", "kind": "find", "stage": "The last delivery", "label": "Pick up the bottle rolling about under the cart", "item": "Cough Mixture", "icon": "cough_mixture", "dialogue": [
                 ai("One bottle of cough mixture, for Tamsin's boy. The doctor forgot it twice and wrote it down three times.")]},
-            {"id": "fuse", "kind": "find", "stage": "Power to the hill", "label": "Find a ceramic fuse at the fallen watch-post, west", "look": "key", "item": "a ceramic fuse", "dialogue": [
+            {"id": "fuse", "kind": "find", "stage": "Power to the hill", "label": "Find a ceramic fuse at the fallen watch-post, west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "dialogue": [
                 ai("One fuse, ceramic. Somebody has been sharpening a tooth on it.")]},
-            {"id": "fuse2", "kind": "find", "stage": "Power to the hill", "label": "Find the other fuse at the old dig, north-west", "look": "key", "item": "the second fuse", "dialogue": [
+            {"id": "fuse2", "kind": "find", "stage": "Power to the hill", "label": "Find the other fuse at the old dig, north-west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "dialogue": [
                 ai("The second fuse. The Board's men dug down to the cable, looked at it, and wrote 'root'.")]},
             {"id": "posts", "kind": "sequence", "requires": ["fuse", "fuse2"], "stage": "Power to the hill", "label": "Fit the fuses and wake the junction posts, north-east, in the order the current runs", "look": "lever", "verb": "Throw",
                 "parts": ["GENERATOR POST", "CABLE POST", "DOOR POST"], "clue": "The current runs from the generator, along the cable, to the door.",
@@ -663,14 +663,14 @@ def vask_lab():
         journal="A Board annexe under the Hollow Hill. The Board's people are labelling everything in it. Save the parts of the Continuity Engine they haven't boxed, get the power on, and reach Vask in the back.",
         journal_done="You reached Vask and saved what the Engine needs. Its power comes off the River Marrow, the river is dropping, and what the river loses the Dungeon gains. It is growing towards Ashgate. Next: follow the water to Lowfield.",
         steps=[
-            {"id": "card", "kind": "find", "stage": "Staff only", "label": "Find a Board keycard in the open office", "look": "key", "item": "a Board keycard", "dialogue": [
+            {"id": "card", "kind": "find", "stage": "Staff only", "label": "Find a Board keycard in the open office", "item": "Board Keycard", "icon": "board_keycard", "dialogue": [
                 ai("One keycard, in the name of K. Pell, Disposals. K. Pell has been disposed of.")]},
             {"id": "stores", "kind": "use", "lock": True, "at": "vault", "requires": ["card"], "stage": "Staff only", "label": "Open the stores with the keycard", "look": "lock"},
-            {"id": "spool", "kind": "find", "requires": ["stores"], "stage": "Save the Engine", "label": "Save the memory spool from the stores", "look": "key", "item": "a memory spool", "dialogue": [
+            {"id": "spool", "kind": "find", "requires": ["stores"], "stage": "Save the Engine", "label": "Save the memory spool from the stores", "item": "Memory Spool", "icon": "memory_spool", "dialogue": [
                 vask("The spool! That's you, that is. Well. That's how you're spelled. Do keep it dry.")]},
-            {"id": "flask", "kind": "find", "stage": "Save the Engine", "label": "Save the gel flask from the vat hall, across the river gallery", "look": "solvent", "item": "a flask of gel", "dialogue": [
+            {"id": "flask", "kind": "find", "stage": "Save the Engine", "label": "Save the gel flask from the vat hall, across the river gallery", "item": "Gel Flask", "icon": "gel_flask", "dialogue": [
                 vask("That's the last of the good gel. Don't sniff it. I know everyone says that. I'm saying it because of Gerald.")]},
-            {"id": "coil", "kind": "find", "stage": "Save the Engine", "label": "Save the continuity coil from the reading room", "look": "key", "item": "the continuity coil", "dialogue": [
+            {"id": "coil", "kind": "find", "stage": "Save the Engine", "label": "Save the continuity coil from the reading room", "item": "Continuity Coil", "icon": "continuity_coil", "dialogue": [
                 ai("The continuity coil. They had labelled it 'bedspring (1)'.")]},
             {"id": "breakers", "kind": "sequence", "stage": "The back room", "label": "Put the power back on in the breaker room, west", "look": "lever", "verb": "Throw", "parts": ["RIVER BREAKER", "HALL BREAKER", "DOOR BREAKER"],
                 "clue": "The power comes off the river, goes through the hall and ends at her door.", "fail": "Every light in the annexe goes out, then thinks better of it.", "dialogue": [

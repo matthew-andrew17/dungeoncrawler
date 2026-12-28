@@ -119,8 +119,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 	if story and plan.story_cell.x >= 0 and not broken.has(STORY_KEY):
 		if story.has_chapter(plan.depth):
 			var prop: Dictionary = story.chapter(plan.depth).get("prop", {})
-			out.story = StoryProp.new().setup(map.cell_to_world(plan.story_cell), story.org, plan.depth, str(prop.get("kind", "memo")),
-				str(prop.get("title", "")))
+			out.story = StoryProp.new().setup(map.cell_to_world(plan.story_cell), story.org, plan.depth, prop)
 			world.add_child(out.story)
 	if story and plan.npc_cell.x >= 0:
 		var npc := story.floor_npc(plan.depth)

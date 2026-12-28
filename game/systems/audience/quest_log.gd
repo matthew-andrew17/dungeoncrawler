@@ -7,8 +7,9 @@ extends RefCounted
 ## `main` step is done. Unit tested.
 ##
 ## Step: {id, kind (KINDS), label (the checklist line), main (default true), requires: [ids], at (where it
-## is placed: AT_PLACES or a room prefab id or "near:<step id>"), item (find: what you pick up), look (how
-## its object is drawn: LOOKS), verb (use: the prompt), lock (use at the vault: its doorways are locked),
+## is placed: AT_PLACES or a room prefab id or "near:<step id>"), item (what doing the step puts in your
+## hands: what a find step picks up, or what a puzzle or a person hands over), icon (the item's picture, an id
+## in QuestItemArtMeta; every item has its own), look (how a use or puzzle step's object is drawn: LOOKS), verb (use: the prompt), lock (use at the vault: its doorways are locked),
 ## trail (footprints from the start to it), dialogue ([{speaker, text}], played when it's done)}.
 ## `read` is the chapter's story prop (its document); `talk` is the chapter's npc.
 ## Puzzles (Matt, 2026-12-20: "finding and fetching seems dull and samey"): `sequence` (2-4 `parts` in one
@@ -18,7 +19,7 @@ extends RefCounted
 ## `push` (1-3 `parts`, the things you shove, each onto its own plate; `look` is any SpriteMeta.PROPS sprite;
 ## CratePuzzle) and `beam` (1-3 `parts`, mirrors you turn until the lamp's light reaches the target; `look` is
 ## one of BEAM_LOOKS; BeamPuzzle) take the same `clue` and `hazards`.
-## On a campaign map (CampaignMap.steps) a `read` step carries its own document as `prop` {kind, title, text},
+## On a campaign map (CampaignMap.steps) a `read` step carries its own document as `prop` {kind, title, text, icon?},
 ## and a `talk` step may name `who` it wants (an npc's label). `boss` is done when the map's boss falls; steps in
 ## a later stage than it happen after the fight.
 ## `stage` (a short title) groups a longer quest: a step only opens once every main step of the stages before its
@@ -34,15 +35,17 @@ const BEAM_LOOKS: Array[String] = ["mirror", "projector"]
 const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower", "forklift", "skip",
 	"wrecking", "censer", "log", "bale"]
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
-## How quest objects are drawn (QuestItem for find, QuestTarget for use).
-const LOOKS: Array[String] = ["key", "solvent", "note", "portrait", "lock", "tomb", "gate", "lift",
-	"lever", "brazier", "stamp", "valve", "plate", "reader"]
+## How the things you work are drawn (QuestTarget, PuzzlePart). What you pick up has an `icon` instead.
+const LOOKS: Array[String] = ["portrait", "lock", "tomb", "gate", "lift", "counter",
+	"lever", "brazier", "stamp", "valve", "plate", "reader", "panel"]
 const MAX_STEPS := 6
 ## A campaign map is a longer stay than a floor: more steps, in stages.
 const MAX_MAP_STEPS := 14
 
 var steps: Array[Dictionary] = []
 var done := {}
+## The chapter's story prop: what a `read` step without a document of its own reads.
+var prop := {}
 
 
 static func from_steps(raw: Variant, p_done: Array = []) -> QuestLog:
@@ -74,6 +77,54 @@ func step(id: String) -> Dictionary:
 
 func is_done(id: String) -> bool:
 	return done.has(id)
+
+
+## The picture of a document ({kind, icon?}): its own, else its kind's.
+static func doc_icon(document: Dictionary) -> StringName:
+	return StringName(str(document.get("icon", "doc_%s" % document.get("kind", "memo"))))
+
+
+## The picture of what a step gives you: its item's, or the document it reads; &"" when it gives nothing.
+func icon(id: String) -> StringName:
+	var s := step(id)
+	if str(s.get("icon", "")) != "":
+		return StringName(str(s.icon))
+	if str(s.get("kind", "")) == "read":
+		var document: Dictionary = s.get("prop", prop)
+		return doc_icon(document) if not document.is_empty() else &""
+	return &""
+
+
+## The quest items in your pocket, in order: [{id, item, icon}]. An item is spent once every step that asks
+## for it is done; one that nothing asks for is a keepsake and stays.
+func carried() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in steps:
+		var id := str(s.id)
+		if str(s.get("item", "")) == "" or not is_done(id):
+			continue
+		var wanted := _wanted_by(id)
+		if wanted.is_empty() or wanted.any(func(w: Dictionary) -> bool: return not is_done(str(w.id))):
+			out.append({"id": id, "item": str(s.item), "icon": icon(id)})
+	return out
+
+
+## A step's item as QuestItemCard shows it: {title, icon, main, note (what it's for)}; {} if it gives none.
+func card(id: String) -> Dictionary:
+	var s := step(id)
+	if str(s.get("item", "")) == "":
+		return {}
+	var wanted := _wanted_by(id)
+	return {"title": str(s.item), "icon": icon(id), "main": is_main(s),
+		"note": "" if wanted.is_empty() else "For: %s" % str(wanted[0].get("label", ""))}
+
+
+func _wanted_by(id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in steps:
+		if (s.get("requires", []) as Array).has(id):
+			out.append(s)
+	return out
 
 
 ## Every key a step uses in FloorPlan.quest_cells: its own id, a puzzle's further parts ("<id>#1"...), a push
@@ -202,13 +253,13 @@ func next_main() -> Dictionary:
 	return {}
 
 
-## The checklist: [{id, label, state: &"done" / &"open" / &"locked", main, stage}], in order.
+## The checklist: [{id, label, state: &"done" / &"open" / &"locked", main, icon, stage}], in order.
 func rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in steps:
 		var id := str(s.id)
 		var state := &"done" if is_done(id) else (&"open" if is_available(id) else &"locked")
-		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s), "stage": str(s.get("stage", ""))})
+		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s), "icon": icon(id), "stage": str(s.get("stage", ""))})
 	return out
 
 
@@ -280,6 +331,13 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 				errors.append("%s: a push step's look is a SpriteMeta.PROPS sprite" % where)
 		elif look != "" and not looks.has(look):
 			errors.append("%s: look must be one of %s" % [where, looks])
+		var picture := str(s.get("icon", ""))
+		if picture != "" and not QuestItemArtMeta.RECTS.has(StringName(picture)):
+			errors.append("%s: no icon '%s' (paint it in art/quest_item_art.py)" % [where, picture])
+		if str(s.get("item", "")) != "" and picture == "":
+			errors.append("%s: an item needs its icon (art/quest_item_art.py)" % where)
+		if s.get("prop", null) is Dictionary:
+			errors.append_array(validate_doc_icon(s.prop, where))
 		match kind:
 			"find":
 				if str(s.get("item", "")) == "":
@@ -331,3 +389,10 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 	if not list.is_empty() and mains == 0:
 		errors.append("%s: at least one main step (they open the exit)" % at)
 	return errors
+
+
+## A document has a picture: its own icon, or one for its kind.
+static func validate_doc_icon(document: Dictionary, at: String) -> PackedStringArray:
+	if QuestItemArtMeta.RECTS.has(doc_icon(document)):
+		return PackedStringArray()
+	return PackedStringArray(["%s: no icon '%s' for its document (paint it in art/quest_item_art.py)" % [at, doc_icon(document)]])
