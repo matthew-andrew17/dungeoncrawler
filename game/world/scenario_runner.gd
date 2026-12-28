@@ -1846,7 +1846,7 @@ func _campaign() -> void:
 		"the campaign save loads back")
 	CampaignState.delete_save(path)
 	_expect(not RunState.has_save(), "the season save is untouched")
-	# The Gatekeeper's first ticket: accepted by talking, ready once its kills are in, paid out on the next talk.
+	# The Gatekeeper's first ticket: accepted by talking (or by walking onto its map), closed by the last kill.
 	var npc: CampaignNpc = null
 	for n in get_tree().current_scene.find_children("*", "", true, false):
 		if n is CampaignNpc:
@@ -1859,11 +1859,10 @@ func _campaign() -> void:
 		var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
 		for i in int(goal.count):
 			CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
-		var gold := pc.gold
+		_expect(CampaignQuests.state(c, "hedge_cull") == "done", "the last kill closes it")
 		npc.talk()
 		await _frames(2)
-		_expect(CampaignQuests.state(c, "hedge_cull") == "done" and pc.gold > gold, "handing it in pays out")
-		_expect(CampaignQuests.offer_for(c, "warden") == "bell_silence", "the next ticket opens")
+		_expect(CampaignQuests.told(c, "hedge_cull") and CampaignQuests.offer_for(c, "warden") == "bell_silence", "hearing about it, the Gatekeeper has the next")
 	# Nothing lives in the camp, so arriving isn't clearing a floor (it used to pay XP on every visit).
 	_expect(not bool(c.run.checkpoint.get("cleared", false)), "a map with no enemies is never 'cleared'")
 	for look in QuestLog.HAZARD_LOOKS:
@@ -1901,7 +1900,7 @@ func _campaign() -> void:
 	var gates := {}
 	for n in get_tree().get_nodes_in_group("campaign_gates"):
 		gates[(n as CampaignGate).target.id] = n
-	_expect(gates.size() == 5 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
+	_expect(gates.size() == 6 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
 	var open_here := gates.keys().filter(func(g: StringName) -> bool: return c.is_gate_open(g))
 	_expect(open_here == [&"test_grounds"], "only the first gate starts open (%s)" % [open_here])
 	if gates.has(&"wychwood_edge"):
@@ -1920,6 +1919,7 @@ func _campaign() -> void:
 	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
 	_expect(c.is_gate_open(&"wychwood_edge"), "clearing the Grounds opens the Wychwood gate")
@@ -1976,6 +1976,26 @@ func _campaign() -> void:
 	CampaignState.current = null
 
 
+## On the Grounds: the exit waits for the quest and for the tickets that come with the place, and a closed ticket pays.
+func _campaign_quest_holds(c: CampaignState) -> void:
+	var quest := QuestTracker.of(get_tree())
+	_expect(quest != null and not quest.exit_open(), "the Grounds' exit waits for the quest")
+	if quest == null:
+		return
+	_expect(CampaignQuests.state(c, "bell_silence") == "active", "walking onto the Grounds raises its tickets")
+	for s: Dictionary in quest.log.steps:
+		quest.log.complete(str(s.id))
+	_expect(quest.log.main_done() and not quest.exit_open(), "a ticket still open keeps it shut")
+	var gold := _player().gold
+	var goal: Dictionary = CampaignQuests.def("bell_silence").goal
+	for i in int(goal.count):
+		for id in CampaignQuests.record_kill(c, c.map_id, StringName(str(goal.kill))):
+			EventBus.campaign_quest_turned_in.emit(id, CampaignQuests.reward_of(id))
+	await _frames(2)
+	_expect(CampaignQuests.state(c, "bell_silence") == "done" and _player().gold > gold, "the last bell closes the ticket and pays")
+	_expect(quest.exit_open(), "and then the way on is open")
+
+
 ## Act 2: the lab's exit opens the road to Lowfield, a hub of its own; its maps come home to it, and so do the dead.
 func _campaign_act_two(c: CampaignState) -> void:
 	c.clear_map(&"vask_lab")
@@ -2008,6 +2028,8 @@ func _campaign_act_two(c: CampaignState) -> void:
 		if n is Boss:
 			boss = n
 	_expect(boss != null and boss.definition.id == &"threshing_engine", "with the Threshing Engine behind it")
+	var arena := get_tree().current_scene.find_children("*", "BossArena", true, false)
+	_expect(not arena.is_empty() and not QuestTracker.of(get_tree()).boss_open(), "behind gates that wait for Pell's mill")
 	var pc := _player()
 	old = get_tree().current_scene
 	pc.health.invulnerable = false

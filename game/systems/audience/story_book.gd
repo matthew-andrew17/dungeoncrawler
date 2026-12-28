@@ -530,6 +530,8 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 						if not log.has(str(id)):
 							errors.append("%s: npc after names %s, which isn't a step" % [at, id])
 						errors.append_array(_validate_lines(_lines(after[id]), "%s npc after %s" % [at, id]))
+		if not c.get("steps", []) and p_org and is_boss_floor(p_org, i + 1):
+			errors.append("%s: a boss waits on this floor, so it needs a main step to hold its gates" % at)
 		if c.has("steps"):
 			errors.append_array(QuestLog.validate(c.steps, npc is Dictionary, c.get("prop", null) is Dictionary, at))
 			if c.steps is Array:

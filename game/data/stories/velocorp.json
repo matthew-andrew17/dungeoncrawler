@@ -208,7 +208,14 @@
 							"text": "Upstairs, the VP of Synergy just called an emergency board meeting. One item on the agenda. It's you!"
 						}
 					],
-					"cliffhanger": "the Regional Manager resigned and the Sewers are ours. Upstairs, in the Cubicle Farm, the VP of Synergy called an emergency board meeting. He mentioned a 'poison pill'."
+					"cliffhanger": "the Regional Manager resigned and the Sewers are ours. Upstairs, in the Cubicle Farm, the VP of Synergy called an emergency board meeting. He mentioned a 'poison pill'.",
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the Regional Manager's letter to the board"
+						}
+					]
 				},
 				{
 					"title": "Episode 4: The Poison Pill",
@@ -286,7 +293,14 @@
 							"text": "Nobody was supposed to reach that slide. I have never reached that slide."
 						}
 					],
-					"cliffhanger": ""
+					"cliffhanger": "",
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find slide 47"
+						}
+					]
 				}
 			]
 		},
@@ -889,6 +903,13 @@
 							"speaker": "The System AI",
 							"text": "The Dock Master has been signed off. His clipboard has been reassigned to the temp."
 						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the shipping manifest"
+						}
 					]
 				},
 				{
@@ -1150,6 +1171,13 @@
 						{
 							"speaker": "The System AI",
 							"text": "Velocorp's receipt reads 'one dungeon, as seen'. Nobody at Velocorp looked."
+						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find Gordon's receipt"
 						}
 					]
 				}

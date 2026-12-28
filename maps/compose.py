@@ -74,6 +74,7 @@ class Map:
         self.dressing, self.step_marks = {}, {}
         self.roads, self.places, self.huts = [], [], []
         self.fields = {}
+        self.rim = 6
         self.keep = set()  # cells nothing is scattered on: roads, doors, puzzle floors
         self.hold = set()  # wall cells the tidy-up must not touch: huts, arena rings
 
@@ -159,6 +160,7 @@ class Map:
                 self.keep.add((x, y))
             elif (x, y) not in self.hold:
                 self.g[y][x] = "#"
+                self.hold.add((x, y))
 
     def fence(self, x0, y0, x1, y1, gaps=()):
         """Post-and-rail along one axis: solid, see-through, smashable. Gaps are positions along it, 3 wide."""
@@ -316,6 +318,21 @@ class Map:
             placed.append((x, y))
         return placed
 
+    def groves(self, count, radius=(6, 11), area=None, thin=9):
+        """Woodland: trees stand together in groves, with glades between them and the odd one on its own."""
+        x0, y0, w, h = area or (0, 0, self.w, self.h)
+        middles = []
+        for _ in range(count * 30):
+            if len(middles) == count:
+                break
+            x, y, r = self.rng.randrange(x0, x0 + w), self.rng.randrange(y0, y0 + h), self.rng.uniform(*radius)
+            if self.at(x, y) == OPEN and all(math.hypot(x - a, y - b) > (r + s) * 0.8 for a, b, s in middles):
+                middles.append((x, y, r))
+        for x, y, r in middles:
+            self.patch(x, y, r, r, "l", 0.4)
+        self.scatter("^", 0.75, area, 3, where=lambda x, y: any(math.hypot(x - a, y - b) < r for a, b, r in middles))
+        self.scatter("^", 0.25, area, thin, where=lambda x, y: all(math.hypot(x - a, y - b) > r + 3 for a, b, r in middles))
+
     def grass(self, cx, cy, rx, ry):
         """A clump of tall grass: cover you can hide in, so only a little of it."""
         for x, y in self._cells_blob(cx, cy, rx, ry, 0.5):
@@ -408,11 +425,14 @@ class Map:
             if not changed:
                 break
         # Specks of wall and water left over from ragged edges.
+        specks = []
         for y in range(2, self.h - 2):
             for x in range(2, self.w - 2):
                 if self.g[y][x] in "#~" and (x, y) not in self.hold and (self.g[y][x] == "#" or not self.fields.get("river_flow")):
                     if sum(self.at(x + dx, y + dy) == self.g[y][x] for dx, dy in ROUND) <= 1:
-                        self.g[y][x] = OPEN
+                        specks.append((x, y))
+        for x, y in specks:
+            self.g[y][x] = OPEN
         # Pockets nobody can reach: a tree or a crate in the way goes; what's still shut off is filled in.
         for _ in range(6):
             seen = self._open_from(start)
@@ -436,7 +456,7 @@ class Map:
                     assert ch in OPEN + '"' or self._blocked(x, y), (self.id, ch, "is walled in at", x, y)
                     self.g[y][x] = "#"
         # Only a rim of wall round the open ground: past that is nothing at all.
-        rim = 6
+        rim = self.rim
         near = [[False] * self.w for _ in range(self.h)]
         for y in range(self.h):
             for x in range(self.w):

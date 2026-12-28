@@ -236,7 +236,7 @@ func test_acts_one_and_two_run_in_order() -> void:
 	var route: Array[StringName] = [&"test_grounds"]
 	while not CampaignState.map(route[-1]).unlocks.is_empty():
 		route.append(CampaignState.map(route[-1]).unlocks[0])
-	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"vask_lab", &"lowfield"] as Array[StringName])
+	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab", &"lowfield"] as Array[StringName])
 	assert_eq(CampaignState.story_order().slice(-5), [&"lowfield", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"] as Array[StringName])
 	var heart := CampaignState.map(&"deep_wychwood").to_plan()
 	assert_false(heart.boss.is_empty(), "Warden Ashby waits in the Heart of Wychwood")
@@ -295,3 +295,45 @@ func test_a_map_can_have_its_own_tiles() -> void:
 	var copy := m.duplicate() as CampaignMap
 	copy.tile_art = &"no_such_sheet"
 	assert_true("\n".join(copy.validate()).contains("tile_art"), "a map's tiles have to exist")
+
+
+## Matt's playtest (2026-12-28): the levels were tiny. Ten to fifteen minutes each: room to walk, and things to do.
+func test_levels_are_big_and_have_a_quest_in_stages() -> void:
+	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"]:
+		var m := CampaignState.map(id)
+		var plan := m.to_plan()
+		assert_true(plan.width * plan.height >= 13000, "%s is %dx%d" % [id, plan.width, plan.height])
+		assert_true(plan.enemy_count() >= 60, "%s has %d enemies" % [id, plan.enemy_count()])
+		var log := QuestLog.from_steps(m.steps)
+		assert_true(log.stages().size() >= 3, "%s: its quest has stages (%d)" % [id, log.stages().size()])
+		assert_true(m.places.size() >= 5, "%s: its places have names" % id)
+		assert_false(m.goal.is_empty(), "%s: says what you're here for" % id)
+
+
+## A level's boss is the last thing its quest asks for, and its gates know it.
+func test_level_bosses_wait_for_the_quest() -> void:
+	for id in CampaignState.story_order():
+		var m := CampaignState.map(id)
+		var plan := m.to_plan()
+		if plan.boss.is_empty():
+			continue
+		assert_true(m.arena.has_point(plan.boss.cell), "%s: the boss is in its arena" % id)
+		var log := QuestLog.from_steps(m.steps)
+		var fight := ""
+		for s: Dictionary in m.steps:
+			if str(s.kind) == "boss":
+				fight = str(s.id)
+		assert_true(fight != "", "%s: the fight is a step" % id)
+		assert_false(log.ready_for_boss(), "%s: shut on arrival" % id)
+		for s: Dictionary in m.steps:
+			if str(s.id) == fight:
+				break
+			log.complete(str(s.id))
+		assert_true(log.ready_for_boss(), "%s: open once the rest is done" % id)
+		assert_false(log.main_done(), "%s: and the exit waits for the fight" % id)
+
+
+## The painted sheets have a column for every kind of tree and ground the maps can name.
+func test_tree_and_ground_sheets_match_their_lists() -> void:
+	assert_eq((load("res://assets/sprites/trees.png") as Texture2D).get_width(), 72 * CampaignMap.TREE_KINDS.size())
+	assert_eq((load("res://assets/tiles/ground_cover.png") as Texture2D).get_width(), 32 * CampaignMap.GROUND.size())

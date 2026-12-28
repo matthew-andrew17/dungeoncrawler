@@ -769,6 +769,13 @@
 							"speaker": "The System AI",
 							"text": "New head of the Hollowmere family registered. Projected lifespan: indefinite. Projected happiness: none. Congratulations."
 						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the unsigned deed, before Lady Hollowmere offers it to you"
+						}
 					]
 				}
 			]

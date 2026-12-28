@@ -58,25 +58,78 @@ func test_quest_file_is_valid() -> void:
 	assert_eq(CampaignQuests.validate(), PackedStringArray())
 
 
-func test_tickets_accept_advance_and_pay() -> void:
+func test_tickets_close_on_the_last_kill() -> void:
 	var c := _campaign()
+	c.first_visit(CampaignState.HUB)
 	assert_eq(CampaignQuests.offer_for(c, "warden"), "hedge_cull", "the first ticket is on offer")
 	assert_true(CampaignQuests.accept(c, "hedge_cull"))
 	assert_false(CampaignQuests.accept(c, "hedge_cull"), "once")
 	var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
+	var grounds := StringName(str(goal.map))
 	assert_eq(CampaignQuests.record_kill(c, &"camp", StringName(str(goal.kill))).size(), 0, "kills elsewhere don't count")
-	assert_eq(CampaignQuests.record_kill(c, StringName(str(goal.map)), &"chapel_bell").size(), 0, "other kinds don't count")
-	var ready: Array[String] = []
+	assert_eq(CampaignQuests.record_kill(c, grounds, &"chapel_bell").size(), 0, "other kinds don't count")
+	var closed: Array[String] = []
 	for i in int(goal.count):
-		ready = CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
-	assert_eq(ready, ["hedge_cull"] as Array[String])
-	assert_eq(CampaignQuests.rows(c)[0].state, "ready")
-	assert_true(int(CampaignQuests.turn_in(c, "hedge_cull").get("gold", 0)) > 0)
-	assert_true(CampaignQuests.turn_in(c, "hedge_cull").is_empty(), "paid once")
-	assert_eq(CampaignQuests.offer_for(c, "warden"), "bell_silence", "the follow-up opens")
+		assert_eq(CampaignQuests.open_on(c, grounds), ["hedge_cull"] as Array[String], "the exit waits for it")
+		closed = CampaignQuests.record_kill(c, grounds, StringName(str(goal.kill)))
+	assert_eq(closed, ["hedge_cull"] as Array[String], "the last kill closes it: nothing to carry back")
+	assert_eq(CampaignQuests.open_on(c, grounds).size(), 0)
+	assert_true(int(CampaignQuests.reward_of("hedge_cull").get("gold", 0)) > 0)
+	assert_eq(CampaignQuests.offer_for(c, "warden"), "hedge_cull", "the Gatekeeper still wants to hear about it")
+	CampaignQuests.tell(c, "hedge_cull")
+	assert_eq(CampaignQuests.offer_for(c, "warden"), "bell_silence", "then has the next one")
 	assert_true(c.save(PATH))
 	assert_eq(CampaignQuests.state(CampaignState.load_from(PATH), "hedge_cull"), "done", "tickets are saved")
 	CampaignState.delete_save(PATH)
+
+
+## Matt's playtest (2026-12-28): "I had dangling quests from regions I had gone past."
+func test_no_ticket_outlives_its_place() -> void:
+	var c := _campaign()
+	assert_eq(CampaignQuests.raise_for(c, &"wychwood_edge"), ["call_off_the_dogs"] as Array[String], "walking in raises the place's tickets")
+	assert_eq(CampaignQuests.raise_for(c, &"wychwood_edge").size(), 0, "once")
+	assert_eq(CampaignQuests.raise_for(c, &"deep_wychwood"), ["ashby_warrant"] as Array[String])
+	assert_eq(CampaignQuests.open_on(c, &"deep_wychwood", true).size(), 0, "a ticket for the boss can't hold the boss's own gates")
+	# An older save: one ticket never handed in, one left open on a map long since cleared.
+	var old := _campaign()
+	old.quests = {"hedge_cull": {"state": "ready", "count": 6}, "call_off_the_dogs": {"state": "active", "count": 2}, "mole_control": {"state": "active", "count": 1}}
+	old.flags["cleared:wychwood_edge"] = true
+	var settled := CampaignQuests.settle(old)
+	settled.sort()
+	assert_eq(settled, ["call_off_the_dogs", "hedge_cull"] as Array[String], "both close, and are paid")
+	assert_eq(CampaignQuests.state(old, "mole_control"), "active", "the farm is still ahead")
+	assert_eq(CampaignQuests.raise_for(old, &"wychwood_edge").size(), 0, "no new work where you've finished")
+
+
+## Every ticket can be done where it's raised, with some to spare.
+func test_every_ticket_has_enough_to_hunt() -> void:
+	for id: String in CampaignQuests.all():
+		var goal: Dictionary = CampaignQuests.def(id).goal
+		var m := CampaignState.map(StringName(str(goal.map)))
+		var set_def := m.set_for(load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition)
+		var there := 0
+		var plan := m.to_plan()
+		if CampaignQuests.is_boss(id):
+			there = 0 if plan.boss.is_empty() or String(set_def.boss.id) != str(goal.kill) else 1
+		for pack: Dictionary in plan.packs:
+			for e: Dictionary in pack.enemies:
+				if String((set_def.enemies[e.kind] as EnemyDefinition).id) == str(goal.kill):
+					there += 1
+		assert_true(there >= int(goal.count), "%s: %d of %d on %s" % [id, there, int(goal.count), m.id])
+
+
+func test_the_road_is_told_in_acts() -> void:
+	var c := _campaign()
+	assert_eq(CampaignState.part_label(&"camp") != "", true)
+	for id in CampaignState.story_order():
+		assert_false(CampaignState.act_of(id).is_empty(), "%s belongs to an act" % id)
+	c.first_visit(CampaignState.HUB)
+	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab"]:
+		assert_eq(c.next_place(), id, "the camp points to the next place")
+		assert_eq(c.gate_towards(CampaignState.HUB), id)
+		c.first_visit(id)
+		c.clear_map(id)
+	assert_eq(c.gate_towards(CampaignState.HUB), &"lowfield", "then on to Act 2")
 
 
 func test_the_camp_gates_open_one_by_one() -> void:

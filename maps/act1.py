@@ -47,8 +47,8 @@ def test_grounds():
     m.dress("g_statue", 74, 92)
     m.dress("g_planter", (72, 100), (84, 100), (84, 92))
     # The lime avenue up the drive, and the statue walk to the chapel.
-    m.rows_of("^", 72, 104, 1, 26, 1, 5)
-    m.rows_of("^", 84, 104, 1, 26, 1, 5)
+    m.rows_of("^", 73, 102, 1, 28, 1, 4)
+    m.rows_of("^", 83, 102, 1, 28, 1, 4)
     for x in range(98, 124, 6):
         m.dress("g_statue", (x, 95), (x, 104))
     # The potting shed and kitchen garden, where Perrin is hiding.
@@ -229,8 +229,8 @@ def wychwood_edge():
     m.clear(73, 126, 8, 8)
     m.put(76, 130, "S")
     m.dress("t_sign", (79, 124), (76, 78))
-    m.thickets(17, 3, 6)
-    m.scatter("^", 0.5, None, 4)
+    m.thickets(12, 3, 6)
+    m.groves(26, (6, 11))
     for i in range(26):
         x, y = m.rng.randrange(14, 142), m.rng.randrange(14, 132)
         m.patch(x, y, m.rng.randrange(5, 11), m.rng.randrange(4, 9), m.rng.choice("llgm"))
@@ -349,8 +349,8 @@ def deep_wychwood():
     m.dress("t_sign", (78, 45), (70, 124))
     m.clear(70, 126, 9, 8)
     m.put(74, 130, "S")
-    m.thickets(20, 3, 6.5)
-    m.scatter("^", 0.7, None, 4)
+    m.thickets(14, 3, 6.5)
+    m.groves(34, (6, 11), None, 7)
     for i in range(28):
         x, y = m.rng.randrange(14, 136), m.rng.randrange(40, 132)
         m.patch(x, y, m.rng.randrange(5, 11), m.rng.randrange(4, 9), m.rng.choice("lllg"))
@@ -418,6 +418,7 @@ def deep_wychwood():
 def hollow_hill():
     """The way from the woods to the lab: a bare hill that hums, and a doctor who won't open the door until you've been useful."""
     m = Map("hollow_hill", 140, 136, 6)
+    m.rim = 14
     m.box(9, 9, 122, 118)
     for cx, cy, rx, ry in [(9, 9, 16, 16), (131, 9, 16, 16), (9, 127, 20, 16), (131, 127, 20, 16), (9, 66, 7, 18), (131, 70, 7, 18),
                            (40, 128, 14, 6), (100, 128, 14, 6)]:
@@ -479,7 +480,7 @@ def hollow_hill():
     m.put(70, 121, "S")
     m.dress("t_sign", 74, 114)
     m.thickets(15, 3, 6, (12, 56, 116, 68))
-    m.scatter("^", 0.5, (10, 56, 120, 70), 4)
+    m.groves(18, (6, 10), (10, 56, 120, 70))
     m.scatter("^", 0.1, (10, 10, 120, 46), 7)
     for i in range(22):
         m.patch(m.rng.randrange(14, 126), m.rng.randrange(58, 122), m.rng.randrange(5, 10), m.rng.randrange(4, 8), m.rng.choice("llgm"))
