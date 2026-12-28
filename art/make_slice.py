@@ -1004,6 +1004,8 @@ def main() -> None:
 
     import landmark_art
     landmark_art.build()
+    import gate_art
+    gate_art.build()
 
     import title_art  # last: it reads the sheets and tiles written above
     title_art.build()

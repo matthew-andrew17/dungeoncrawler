@@ -185,7 +185,8 @@ Others for later seasons: Riverside docks, the Moor, a quarry, an orchard, a rai
 Diablo II's rules, softened for the relaxed-difficulty pillar:
 1. When you die, your **corpse stays where you fell**, holding your equipped items and your bag. You lose a share
    of your carried gold (the System AI's "reprinting fee").
-2. You wake at the last **Continuity Pod** (the campaign's waypoint and checkpoint) in a paper gown, with your
+2. You wake at the hub's **Continuity Pod** (since 2026-12-28 only hubs have one; before the camp, you wake where the
+   map begins) in a paper gown, with your
    class's plain starter weapon (`CharacterBuild.plain_attack()`) and no armour.
 3. The corpse shows on the minimap and through the fog as an `OwnedMarker`. Walk over it and interact to put
    everything back on.
@@ -212,7 +213,7 @@ a `PlayerCorpse` entity, pure `CorpseRules` (penalties, retrieval price), and an
 - **Difficulty is set by zone** (decided): each map and area has a fixed enemy level band, like Diablo II's
   acts. Going back to an early zone is easy; pushing ahead under-levelled is hard. Nothing scales to you.
 - Each act has a **town** (Wychwood's charcoal-burners' camp, Lowfield village, Ashgate's old quarter) with
-  vendors, retirees as quest-givers and a Continuity Pod. Quests use GAME_DESIGN §8's `QuestDefinition`, issued
+  vendors, retirees as quest-givers and the act's only Continuity Pod. Quests use GAME_DESIGN §8's `QuestDefinition`, issued
   by the System AI as tickets.
 - Risk: vision, fog and A* costs on big open maps (open ground means long sight lines). It needs chunked fog
   updates or splitting maps into zones. Measure with `--perf` on a 4x outdoor map before authoring content.

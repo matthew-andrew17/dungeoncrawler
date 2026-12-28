@@ -2,7 +2,7 @@ class_name CampaignState
 extends RefCounted
 ## The campaign save (docs/CAMPAIGN.md section 5, step C4): a separate mode beside the roguelike seasons,
 ## with its own file (user://campaign.json) that never touches the season save. One persistent character
-## travels hand-built maps (CampaignMap), checkpoints at Continuity Pods and recovers its corpse on death
+## travels hand-built maps (CampaignMap), wakes at its hub's Continuity Pod and recovers its corpse on death
 ## (CorpseRules). Inside it is a RunState that is never persisted on its own: the floor code reads the
 ## character records and the checkpoint from it as it does for a season. Pure: no scene or autoload access.
 
@@ -47,6 +47,9 @@ var just_opened: Array[String] = []
 ## Quest steps done on each map (CampaignMap.steps): map id -> {"quest": [step ids]}. They outlast dying and
 ## trips to the hub; taking the map's exit clears them (clear_map), so a replay starts over.
 var map_quests: Dictionary = {}
+## What has been seen of each map: map id -> {"rows": hash of the map's rows, "fog": RunState.pack_bytes of the fog's
+## explored mask}. Going back to a place you know doesn't black out its map (playtest 2026-12-27).
+var explored: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -153,6 +156,19 @@ func map_quest(p_map: StringName) -> Dictionary:
 	if not map_quests.get(String(p_map), null) is Dictionary:
 		map_quests[String(p_map)] = {}
 	return map_quests[String(p_map)]
+
+
+## Remembers how much of `m` has been explored (VisionGrid.explored_mask).
+func remember_explored(m: CampaignMap, mask: PackedByteArray) -> void:
+	explored[String(m.id)] = {"rows": hash(m.source_rows()), "fog": RunState.pack_bytes(mask)}
+
+
+## What was explored of `m` before; empty if it's new, or has been redrawn since.
+func explored_on(m: CampaignMap) -> PackedByteArray:
+	var seen: Variant = explored.get(String(m.id))
+	if not seen is Dictionary or int(seen.get("rows", 0)) != hash(m.source_rows()) or not seen.get("fog") is Dictionary:
+		return PackedByteArray()
+	return RunState.unpack_bytes(seen.fog)
 
 
 ## Opens the starting gates (those no map's exit opens) of the first hub and of each hub reached, and for an
@@ -263,7 +279,7 @@ func journal() -> Array[Dictionary]:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "explored": explored,
 		"run": run.to_dict()}
 
 
@@ -299,6 +315,7 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.map_quests = d.get("map_quests", {}) if d.get("map_quests", {}) is Dictionary else {}
+	c.explored = d.get("explored", {}) if d.get("explored", {}) is Dictionary else {}
 	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	c.open_gates.assign(Array(d.get("gates", []) if d.get("gates", []) is Array else []).map(func(v: Variant) -> String: return str(v)))

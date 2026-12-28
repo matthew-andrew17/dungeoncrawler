@@ -9,6 +9,8 @@ const Z := 20
 var text := ""
 var color := Color.WHITE
 var font_size := 7
+## The spot that has to be in sight for the text to show, from here (a sign high over a wall: its foot).
+var seen_at := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -24,7 +26,7 @@ func _draw() -> void:
 	if text == "":
 		return
 	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
-	if fog and not fog.is_world_position_visible(global_position):
+	if fog and not fog.is_world_position_visible(global_position + seen_at):
 		return
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

@@ -7,6 +7,7 @@ script = ExtResource("1_cmap")
 id = &"floor_31"
 display_name = "Floor 31, Feature: Rustic"
 biome = &"lowfield"
+gate_style = &"drawer"
 rows_file = "res://data/campaign/maps/floor_31.txt"
 dressing = {"A": &"f_cart", "E": &"t_tent", "F": &"t_fire", "H": &"f_haystack", "I": &"t_bed", "K": &"f_cabbages", "L": &"f_rail_x", "N": &"f_sign", "T": &"f_trough", "U": &"f_well", "V": &"f_theodolite"}
 depth = 7

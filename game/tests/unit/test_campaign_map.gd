@@ -135,14 +135,50 @@ func _write(path: String, rows: PackedStringArray) -> void:
 
 
 func test_pods_are_checkpoints_and_move_the_start() -> void:
-	var m := _map()
+	var m := CampaignState.map(CampaignState.HUB)
 	var plan := m.to_plan()
-	assert_true(plan.pods.size() >= 2, "the test map has Pods")
-	var pod: Vector2i = plan.pods[1]
+	assert_eq(plan.pods.size(), 1, "the camp has its Pod")
+	var pod: Vector2i = plan.pods[0]
 	var woke := m.to_plan(0, pod)
 	assert_true(woke.start_cell.distance_to(pod) <= 3.0, "waking at a Pod starts beside it (%s vs %s)" % [woke.start_cell, pod])
 	assert_eq(woke.layout().spawn_cells.size(), 1, "still one spawn")
 	assert_eq(woke.validate(), PackedStringArray())
+	assert_eq(m.to_plan(0, pod + Vector2i(1, 0)).start_cell, plan.start_cell, "an old save's Pod that isn't there any more: the map's own start")
+
+
+func test_only_hubs_have_pods() -> void:
+	for id in CampaignState.story_order():
+		var m := CampaignState.map(id)
+		assert_eq(m.to_plan().pods.size(), 1 if CampaignState.is_hub(id) else 0, "%s: Pods are for coming home to" % id)
+	var stray := _map().duplicate() as CampaignMap
+	var rows := stray.source_rows()
+	var at := rows[_map().to_plan().start_cell.y].find("S")
+	rows[_map().to_plan().start_cell.y][at + 1] = "*"
+	var path := "user://test_campaign_pod.txt"
+	_write(path, rows)
+	stray.rows_file = path
+	assert_true("\n".join(stray.validate()).contains("are for hubs"), "a Pod in a level is refused")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_gates_have_room_and_their_own_look() -> void:
+	for hub_id in CampaignState.HUBS:
+		var hub := CampaignState.map(hub_id)
+		var cells := hub.gate_cells()
+		for i in cells.size():
+			for j in i:
+				var apart := cells[i] - cells[j]
+				assert_true(maxi(absi(apart.x), absi(apart.y)) >= 6, "%s: gates %s and %s don't overlap" % [hub_id, hub.gates[i], hub.gates[j]])
+		assert_eq(hub.to_plan().gates, cells)
+	var looks := {}
+	for g in CampaignState.hub_gates():
+		var look := CampaignState.map(g).gate_look()
+		assert_true(CampaignMap.GATE_STYLES.has(look), "%s: a gate somebody painted (%s)" % [g, look])
+		assert_false(looks.has(look), "no two of the camp's gates look alike (%s)" % look)
+		looks[look] = true
+	# art/gate_art.py: a column a style; open, shut and both mirrored.
+	var sheet := load("res://assets/sprites/gates.png") as Texture2D
+	assert_eq(Vector2i(sheet.get_size()), Vector2i(96 * CampaignMap.GATE_STYLES.size(), 144 * 4))
 
 
 func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
@@ -161,7 +197,7 @@ func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 	assert_eq(route, [&"vat_room", &"old_lab", &"service_shaft", &"overflow_drain", &"camp"] as Array[StringName])
 	var vat := (load("res://data/campaign/vat_room.tres") as CampaignMap).to_plan()
 	assert_eq(vat.enemy_count(), 0, "you wake somewhere quiet")
-	assert_true(vat.pods.size() >= 1, "the Vat is a Pod")
+	assert_true(vat.pods.is_empty(), "with no Pod: the first one is at the camp")
 
 
 func test_a_map_intro_plays_once_per_campaign() -> void:
@@ -204,7 +240,6 @@ func test_acts_one_and_two_run_in_order() -> void:
 	assert_eq(CampaignState.story_order().slice(-5), [&"lowfield", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"] as Array[StringName])
 	var heart := CampaignState.map(&"deep_wychwood").to_plan()
 	assert_false(heart.boss.is_empty(), "Warden Ashby waits in the Heart of Wychwood")
-	assert_true(heart.pods.size() >= 1, "with a Pod on the way")
 	var lab := CampaignState.map(&"vask_lab")
 	assert_eq(str(lab.npc.get("giver", "")), "vask", "Vask is in her lab and hands out a ticket")
 

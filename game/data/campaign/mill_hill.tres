@@ -7,6 +7,7 @@ script = ExtResource("1_cmap")
 id = &"mill_hill"
 display_name = "Mill Hill"
 biome = &"lowfield"
+gate_style = &"mill"
 rows_file = "res://data/campaign/maps/mill_hill.txt"
 dressing = {"A": &"f_cart", "D": &"f_trough", "E": &"t_tent", "F": &"t_fire", "H": &"f_haystack", "L": &"f_rail_x", "N": &"f_sign", "P": &"f_stake", "Q": &"f_theodolite"}
 depth = 6

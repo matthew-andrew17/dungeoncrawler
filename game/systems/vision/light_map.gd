@@ -40,6 +40,8 @@ var map: Node = null
 const BOSS_GATE_LAMP_RADIUS := 3.0
 ## Light round dressing that burns (a campfire): no lamp stand, the piece is its own light.
 const FIRE_RADIUS := 6.0
+## Light round a hub's Pod, shop and quest-giver.
+const HUB_SPOT_RADIUS := 4.5
 
 
 static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
@@ -48,8 +50,9 @@ static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 	lm.height = plan.height
 	lm.darkness = clampf(p_darkness, 0.0, 0.9)
 	lm.add_lamp(plan.start_cell, 6.0)
-	lm.add_lamp(plan.stairs_cell, 5.0)
-	for i in plan.rooms.size():
+	if plan.gates.is_empty():
+		lm.add_lamp(plan.stairs_cell, 5.0)
+	for i in plan.rooms.size() if plan.gates.is_empty() else 0:
 		var room: Dictionary = plan.rooms[i]
 		var rect: Rect2i = room.rect
 		if room.get("hidden", false):
@@ -65,6 +68,13 @@ static func from_plan(plan: FloorPlan, p_darkness: float) -> LightMap:
 	for p: Dictionary in plan.props:
 		if p.has("skin") and not (SpriteMeta.PROPS.get(p.skin, {}).get("flames", []) as Array).is_empty():
 			lm.glows.append({"cell": p.cell, "radius": FIRE_RADIUS})
+	# A campaign hub is lit by what people come for, not by a candelabra on every lawn.
+	for c in plan.gates:
+		lm.glows.append({"cell": c, "radius": FIRE_RADIUS})
+	if not plan.gates.is_empty():
+		for c: Vector2i in plan.pods + [plan.terminal_cell, plan.npc_cell]:
+			if c.x >= 0:
+				lm.glows.append({"cell": c, "radius": HUB_SPOT_RADIUS})
 	# A light puzzle's lamp and target can be made out before anyone gets there.
 	for key: String in plan.quest_cells:
 		if key.ends_with("@lamp") or key.ends_with("@eye"):
