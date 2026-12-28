@@ -116,7 +116,7 @@ func _build_doll() -> PaperDoll:
 	for slot: StringName in Item.SLOTS:
 		var item := player.build.equipped(slot)
 		var tile := _tile({"kind": "equip", "key": slot}, PaperDoll.BOX, item, slot)
-		tile.tooltip_text = "%s: %s" % [Item.SLOT_LABELS[slot], item.name if item else "empty"]
+		tile.tooltip_text = "%s: %s" % [Item.SLOT_LABELS[slot], item.title() if item else "empty"]
 		doll.add_box(slot, tile)
 	return doll
 
@@ -128,7 +128,7 @@ func _build_bag(columns: int) -> VBoxContainer:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	box.add_child(head)
-	head.add_child(_text("BAG %d/%d" % [bag.size(), CharacterBuild.BAG_SIZE], 8, Term.AMBER))
+	head.add_child(_text("BAG %d/%d" % [bag.size(), player.build.bag_size()], 8, Term.AMBER))
 	if columns == BAG_COLUMNS:
 		head.add_child(_text("Green arrow: likely better", 6, Term.DIM))
 	var grid := GridContainer.new()
@@ -136,11 +136,11 @@ func _build_bag(columns: int) -> VBoxContainer:
 	grid.add_theme_constant_override("h_separation", GAP)
 	grid.add_theme_constant_override("v_separation", GAP)
 	box.add_child(grid)
-	for i in CharacterBuild.BAG_SIZE:
+	for i in player.build.bag_size():
 		var item: Item = bag[i] if i < bag.size() else null
 		var tile := _tile({"kind": "bag", "key": i}, CELL, item)
 		if item:
-			tile.tooltip_text = "%s (%s %s)" % [item.name, item.rarity_name(), Item.SLOT_LABELS[item.slot]]
+			tile.tooltip_text = "%s (%s %s)" % [item.title(), item.rarity_name(), Item.SLOT_LABELS[item.slot]]
 			tile.upgrade = _is_upgrade(item)
 		else:
 			tile.disabled = true
@@ -425,7 +425,7 @@ func _show_item(sel: Dictionary, item: Item) -> void:
 	var width := _detail_width()
 	var worn := player.build.equipped(item.slot)
 	var kind := "%s %s" % [item.rarity_name(), String(Item.SLOT_LABELS[item.slot]).to_lower()]
-	_detail.add_child(_heading(_item_picture.bind(item, item.slot), item.color(), item.name,
+	_detail.add_child(_heading(_item_picture.bind(item, item.slot), item.color(), item.title(),
 		[kind, "Level %d%s" % [item.item_level, ", worn" if sel.kind == "equip" else ""]] as Array[String], width))
 	for line in item.describe_lines():
 		_detail.add_child(detail_label(line, 7, Color.WHITE, width))
@@ -437,7 +437,7 @@ func _show_item(sel: Dictionary, item: Item) -> void:
 			_detail.add_child(detail_label("Class weapon: +10% damage", 7, Term.TEXT, width))
 	if sel.kind == "bag":
 		_detail.add_child(_rule(width))
-		_detail.add_child(detail_label("Instead of %s:" % worn.name if worn else "In your empty %s slot:" % String(Item.SLOT_LABELS[item.slot]).to_lower(),
+		_detail.add_child(detail_label("Instead of %s:" % worn.title() if worn else "In your empty %s slot:" % String(Item.SLOT_LABELS[item.slot]).to_lower(),
 			6, Term.DIM, width))
 		var diff := item.compare_to(worn)
 		if diff.is_empty():
@@ -524,7 +524,7 @@ static func weapon_line(who: PlayerCharacter, item: Item, width: float) -> Contr
 static func compare_row(item: Item, worn: Item) -> Control:
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 6)
-	row.add_child(_text("vs %s:" % (worn.name if worn else "empty slot"), 6, DIM))
+	row.add_child(_text("vs %s:" % (worn.title() if worn else "empty slot"), 6, DIM))
 	var diff := item.compare_to(worn)
 	if diff.is_empty():
 		row.add_child(_text("no change", 6, DIM))

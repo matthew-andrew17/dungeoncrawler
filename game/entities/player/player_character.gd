@@ -118,6 +118,8 @@ var corpse: Node2D = null
 var color: Color = COLORS[0]
 var state: State = State.IDLE
 var gold: int = 0
+## The fraction of an XP point CampaignPace left over.
+var _xp_carry := 0.0
 var experience := Experience.new(LEVEL_CURVE)
 var potions: int = 0
 var mana_potions: int = 0
@@ -469,8 +471,14 @@ func take_item(item: Item) -> String:
 	return result
 
 
-func gain_xp(amount: int) -> void:
+## `band`: the level band the XP was earned in (CampaignPace; the map's own unless a ticket says otherwise).
+func gain_xp(amount: int, band: Vector2i = CampaignPace.band) -> void:
 	if amount <= 0 or not is_alive():
+		return
+	var worth := CampaignPace.worth(experience, amount, band) + _xp_carry
+	amount = floori(worth + 0.0001)
+	_xp_carry = maxf(0.0, worth - amount)
+	if amount <= 0:
 		return
 	var levels := experience.add(amount)
 	EventBus.xp_gained.emit(self, amount)

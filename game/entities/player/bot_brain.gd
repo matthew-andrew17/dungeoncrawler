@@ -262,9 +262,9 @@ func _shop_for_potions(player: PlayerCharacter, delta: float, out: Dictionary) -
 	var want := ""
 	var potion := ShopCatalog.find("potion")
 	var mana_potion := ShopCatalog.find("mana_potion")
-	if player.potions < int(potion.max) and player.gold >= director.price(potion, player):
+	if player.potions < ShopCatalog.limit(potion, player.build) and player.gold >= director.price(potion, player):
 		want = "potion"
-	elif _uses_mana(player) and player.mana_potions < int(mana_potion.max) and player.gold >= director.price(mana_potion, player):
+	elif _uses_mana(player) and player.mana_potions < ShopCatalog.limit(mana_potion, player.build) and player.gold >= director.price(mana_potion, player):
 		want = "mana_potion"
 	if want == "":
 		return false
@@ -305,7 +305,7 @@ func _move_toward(player: PlayerCharacter, goal: Vector2, delta: float) -> Vecto
 
 ## Item pickups worth walking to: close by, and room in the bag.
 func _nearest_item(player: PlayerCharacter) -> Pickup:
-	if player.build.bag.size() >= CharacterBuild.BAG_SIZE:
+	if player.build.bag.size() >= player.build.bag_size():
 		return null
 	if is_instance_valid(_fetching) and not _fetching.is_queued_for_deletion():
 		return _fetching

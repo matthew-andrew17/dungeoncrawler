@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## The campaign has no season to be halfway through: from maps of this depth on (the Edge of Wychwood),
-## the exit makes the offer.
+## the exit makes the offer to anyone of SkillGate.PROMOTION_LEVEL.
 const CAMPAIGN_DEPTH := 3
 
 
@@ -33,7 +33,8 @@ static func due(build: CharacterBuild, depth: int, season_floors: int) -> bool:
 
 ## The same for a campaign map's exit (`depth`: CampaignMap.depth).
 static func due_in_campaign(build: CharacterBuild, depth: int) -> bool:
-	if not build.has_class() or build.is_promoted() or build.promotion_declined or depth < CAMPAIGN_DEPTH:
+	if not build.has_class() or build.is_promoted() or build.promotion_declined or depth < CAMPAIGN_DEPTH \
+			or build.levels_banked < SkillGate.PROMOTION_LEVEL:
 		return false
 	return not subclasses_of(build.klass).is_empty()
 

@@ -23,6 +23,29 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "banish", "name": "Standards & Practices Ban", "base": 30, "per_depth": 5, "max": LevelUpOffers.MAX_BANISHES,
 		"text": "+1 banish: strike one level-up card from the rest of the season and draw a replacement. Legal has the paperwork."},
 ]
+## The campaign hubs' workshop: things worth saving up for, bought for good. `prices` runs out when there's
+## nothing left to buy; `per_level` prices by the character's level instead.
+const WORKSHOP: Array[Dictionary] = [
+	{"id": "satchel", "name": "Bigger Satchel", "prices": [220, 520],
+		"text": "+3 bag slots, for good. It's the same bag with less of a grip on reality."},
+	{"id": "belt", "name": "Bandolier", "prices": [180, 450],
+		"text": "Carry 1 more potion of each kind, for good. For contestants who plan ahead, or bleed ahead."},
+	{"id": "retrain", "name": "Amended Paperwork", "per_level": 25,
+		"text": "Every attribute point you've spent comes back, to spend again. Skills you know stay known. I'll say it was a clerical error. It was: you."},
+]
+## Refitting a worn item (Item.refit): its price for the first refit; each later one costs that much more again.
+const REFIT_BASE := 25
+const REFIT_PER_VALUE := 2.0
+## How far the first hub's workshop can take an item, and how much further each later hub can.
+const REFIT_FIRST_HUB := 3
+const REFIT_PER_HUB := 2
+## A campaign hub also shows off a few Rare or better pieces, at SHOWCASE_MARKUP times the shelf price, and
+## fills its shelves again for gold (base + per_depth, doubling until the party's next trip).
+const SHOWCASE := 2
+const SHOWCASE_MARKUP := 2.0
+const SHOWCASE_EPIC_DEPTH := 4
+const RESTOCK_BASE := 40
+const RESTOCK_PER_DEPTH := 10
 const POTION_HEAL := 0.5
 ## Share of max mana a Mana Potion restores.
 const MANA_POTION_RESTORE := 0.6
@@ -52,6 +75,54 @@ static func find(id: String) -> Dictionary:
 		if item.id == id:
 			return item
 	return {}
+
+
+## The most of `item` this build can hold (a Bandolier raises both potions).
+static func limit(item: Dictionary, build: CharacterBuild) -> int:
+	return int(item.max) + (build.belts if build and str(item.id) in ["potion", "mana_potion"] else 0)
+
+
+static func workshop_item(id: String) -> Dictionary:
+	for item in WORKSHOP:
+		if item.id == id:
+			return item
+	return {}
+
+
+## What the workshop charges this build for a WORKSHOP row; 0 = nothing (left) to sell them.
+static func workshop_price(id: String, build: CharacterBuild, mult: float = 1.0) -> int:
+	var item := workshop_item(id)
+	if id == "retrain":
+		return 0 if build.trained.is_empty() else maxi(1, roundi(int(item.per_level) * build.levels_banked * mult))
+	var owned := {"satchel": build.satchels, "belt": build.belts}
+	var prices: Array = item.get("prices", [])
+	var next := int(owned.get(id, 0))
+	return maxi(1, roundi(int(prices[next]) * mult)) if next < prices.size() else 0
+
+
+static func refit_price(item: Item, mult: float = 1.0) -> int:
+	return maxi(1, roundi((REFIT_BASE + item.sell_value() * REFIT_PER_VALUE) * (item.refit + 1) * mult))
+
+
+## The most refits hub number `hub` (0 = the first) can put on an item.
+static func refit_cap(hub: int) -> int:
+	return mini(Item.REFIT_MAX, REFIT_FIRST_HUB + REFIT_PER_HUB * maxi(0, hub))
+
+
+static func restock_price(depth: int, restocks: int, mult: float = 1.0) -> int:
+	return maxi(1, roundi((RESTOCK_BASE + RESTOCK_PER_DEPTH * depth) * pow(2.0, restocks) * mult))
+
+
+## A campaign hub's showcase: SHOWCASE pieces, Rare or better, one of them Epic once the road is deep enough.
+static func roll_showcase(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array,
+		klasses: Array = []) -> Array[Item]:
+	var out: Array[Item] = []
+	for i in SHOWCASE:
+		var floor_rarity := Item.Rarity.EPIC if i == 0 and depth >= SHOWCASE_EPIC_DEPTH else Item.Rarity.RARE
+		var item := LootRoller.roll(rng, depth, _weighted_pool(rng, bases, klasses), affixes, families, 0.0, floor_rarity)
+		if item:
+			out.append(item)
+	return out
 
 
 static func price(item: Dictionary, depth: int, mult: float = 1.0) -> int:
@@ -97,6 +168,9 @@ static func _weighted_pool(rng: RandomNumberGenerator, pool: Array, klasses: Arr
 static func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	var seen := {}
+	for item in WORKSHOP:
+		if str(item.get("name", "")) == "" or str(item.get("text", "")) == "" or not (item.has("prices") or item.has("per_level")):
+			errors.append("workshop item %s: needs a name, text and prices or per_level" % item.get("id", "?"))
 	for item in ITEMS:
 		for key: String in ["id", "name", "text", "base", "per_depth", "max"]:
 			if not item.has(key):

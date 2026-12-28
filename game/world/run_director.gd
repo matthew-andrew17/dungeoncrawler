@@ -61,6 +61,9 @@ var _promotion_queue: Array = []
 ## This floor's gear stock (rolled on first visit; bought items leave the shelf).
 var _stock: Array[Item] = []
 var _stock_rolled := false
+## Campaign hubs: the pieces in _stock sold at the showcase price, and each item's place on the shelf.
+var _showcase: Array[Item] = []
+var _shelf_places := {}
 ## Seconds into a floor before the Casting Call opens (let the floor title land first).
 const CASTING_DELAY := 0.0
 
@@ -254,9 +257,9 @@ func _tick_overtime(delta: float) -> void:
 
 # --- XP and floor flow ---
 
-func _grant_party_xp(amount: int) -> void:
+func _grant_party_xp(amount: int, band: Vector2i = CampaignPace.band) -> void:
 	for p in PlayerRegistry.get_alive_players():
-		(p as PlayerCharacter).gain_xp(amount)
+		(p as PlayerCharacter).gain_xp(amount, band)
 
 
 ## False on a map with nothing to kill (the camp, the Vat room): being let in isn't clearing it.
@@ -504,7 +507,9 @@ func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
 		return
 	for node in PlayerRegistry.get_alive_players():
 		(node as PlayerCharacter).gold += int(reward.get("gold", 0))
-	_grant_party_xp(int(reward.get("xp", 0)))
+	# Wherever it's paid, it was earned on the ticket's map: that map's band decides what the XP counts for.
+	var goal_map := CampaignState.map(StringName(str((CampaignQuests.def(id).get("goal", {}) as Dictionary).get("map", ""))))
+	_grant_party_xp(int(reward.get("xp", 0)), CampaignPace.band_of(goal_map))
 	EventBus.campaign_quest_changed.emit(id)
 	EventBus.announcer_line.emit("%s: closed. $%d and %d XP each. Filed under 'competent, apparently'." % [str(CampaignQuests.def(id).get("title", id)), int(reward.get("gold", 0)), int(reward.get("xp", 0))])
 	write_players()
@@ -694,6 +699,9 @@ func shop_stock() -> Array[Item]:
 		_stock_rolled = true
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([run.run_seed if run else 0, plan.depth, "shop"])
+		if campaign:
+			var shelf := campaign.shelf()
+			rng.seed = hash([run.run_seed, str(shelf.key), int(shelf.restocks), "shop"])
 		var families: Array = []
 		var klasses: Array = []
 		for p in PlayerRegistry.get_players():
@@ -703,9 +711,107 @@ func shop_stock() -> Array[Item]:
 			var k: StringName = (p as PlayerCharacter).build.base_class_id()
 			if not klasses.has(k):
 				klasses.append(k)
-		_stock = ShopCatalog.roll_stock(rng, plan.depth, GameContent.item_bases().values(),
+		_stock = ShopCatalog.roll_stock(rng, shop_depth(), GameContent.item_bases().values(),
 			GameContent.affixes().values(), families, klasses)
+		if campaign:
+			_showcase = ShopCatalog.roll_showcase(rng, shop_depth(), GameContent.item_bases().values(),
+				GameContent.affixes().values(), families, klasses)
+			_stock.append_array(_showcase)
+			_shelf_places.clear()
+			for i in _stock.size():
+				_shelf_places[_stock[i]] = i
+			var sold := (campaign.shelf().sold as Array).map(func(v: Variant) -> int: return int(v))
+			_stock.assign(_stock.filter(func(item: Item) -> bool: return not sold.has(_shelf_places[item])))
 	return _stock
+
+
+## The depth the shop stocks, prices and opens boxes at: the floor's; in the campaign, as deep as the party has
+## got (the camp stands at depth 2 for good, and used to sell nothing better).
+func shop_depth() -> int:
+	return maxi(plan.depth, campaign.progress_depth()) if campaign else plan.depth
+
+
+func is_showcase(item: Item) -> bool:
+	return _showcase.has(item)
+
+
+func restock_price(player: PlayerCharacter = null) -> int:
+	return ShopCatalog.restock_price(shop_depth(), int(campaign.shelf().restocks) if campaign else 0, _price_mult(player))
+
+
+## Campaign: pays for a fresh shelf now instead of after the next trip.
+func restock(player: PlayerCharacter) -> String:
+	if campaign == null:
+		return "The shelf is what it is."
+	var cost := restock_price(player)
+	if player.gold < cost:
+		return "Insufficient funds. Have you considered being richer?"
+	player.gold -= cost
+	var shelf := campaign.shelf()
+	shelf.restocks = int(shelf.restocks) + 1
+	shelf.sold = []
+	_stock_rolled = false
+	_save_purchase()
+	return ""
+
+
+## Campaign: what the workshop charges this contestant for a ShopCatalog.WORKSHOP row (0 = not for sale).
+func workshop_price(id: String, player: PlayerCharacter) -> int:
+	return ShopCatalog.workshop_price(id, player.build, _price_mult(player))
+
+
+func buy_workshop(player: PlayerCharacter, id: String) -> String:
+	var cost := workshop_price(id, player)
+	if campaign == null or cost <= 0:
+		return "Nothing left to do there. You're as upgraded as you get."
+	if player.gold < cost:
+		return "Insufficient funds. Have you considered being richer?"
+	match id:
+		"satchel": player.build.satchels += 1
+		"belt": player.build.belts += 1
+		"retrain": player.build.untrain()
+		_: return "Out of stock. Permanently."
+	player.gold -= cost
+	player.refresh_build()
+	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, id)
+	_save_purchase()
+	return ""
+
+
+func refit_price(item: Item, player: PlayerCharacter = null) -> int:
+	return ShopCatalog.refit_price(item, _price_mult(player))
+
+
+## The most refits this hub's workshop can put on an item.
+func refit_cap() -> int:
+	return ShopCatalog.refit_cap(CampaignState.HUBS.find(campaign.map_id)) if campaign else 0
+
+
+## Campaign: one refit of a worn item.
+func refit(player: PlayerCharacter, item: Item) -> String:
+	if item == null or player.build.equipped(item.slot) != item:
+		return "Wear it first. I don't do bags."
+	if item.refit >= refit_cap():
+		return "That's as far as it goes%s." % ("" if item.refit >= Item.REFIT_MAX else " with the tools here. Try further down the road")
+	var cost := refit_price(item, player)
+	if player.gold < cost:
+		return "Insufficient funds. Have you considered being richer?"
+	player.gold -= cost
+	item.refit += 1
+	player.refresh_build()
+	run.add_stat("items_bought")
+	EventBus.item_bought.emit(player, String(item.base))
+	_save_purchase()
+	return ""
+
+
+## Campaign: gold spent for good is saved at once, so a quit can't undo half of it.
+func _save_purchase() -> void:
+	if campaign:
+		write_players()
+		if campaign.persist:
+			campaign.save()
 
 
 func _price_mult(player: PlayerCharacter) -> float:
@@ -714,11 +820,11 @@ func _price_mult(player: PlayerCharacter) -> float:
 
 
 func gear_price(item: Item, player: PlayerCharacter = null) -> int:
-	return ShopCatalog.gear_price(item, _price_mult(player))
+	return ShopCatalog.gear_price(item, _price_mult(player) * (ShopCatalog.SHOWCASE_MARKUP if is_showcase(item) else 1.0))
 
 
 func license_price(player: PlayerCharacter = null) -> int:
-	return ShopCatalog.license_price(plan.depth, _price_mult(player))
+	return ShopCatalog.license_price(shop_depth(), _price_mult(player))
 
 
 ## Generic skills the contestant could license here (not yet known).
@@ -741,6 +847,9 @@ func buy_gear(player: PlayerCharacter, item: Item) -> String:
 		return "Your bag is full. Sell something first; I'll even pay you. Some."
 	player.gold -= cost
 	_stock.erase(item)
+	if campaign:
+		(campaign.shelf().sold as Array).append(int(_shelf_places.get(item, -1)))
+		_save_purchase()
 	run.add_stat("items_bought")
 	EventBus.item_bought.emit(player, String(item.base))
 	return ""
@@ -749,6 +858,8 @@ func buy_gear(player: PlayerCharacter, item: Item) -> String:
 func buy_license(player: PlayerCharacter, skill: StringName) -> String:
 	if player.build.knows(skill):
 		return "You already hold that license. I don't do refunds or duplicates."
+	if not SkillGate.allows(player.build, skill):
+		return "License denied: needs %s." % " and ".join(SkillGate.missing(player.build, skill))
 	var cost := license_price(player)
 	if player.gold < cost:
 		return "Insufficient funds. Have you considered being richer?"
@@ -762,7 +873,7 @@ func buy_license(player: PlayerCharacter, skill: StringName) -> String:
 
 
 func ammo_price(def: AmmoDefinition, player: PlayerCharacter = null) -> int:
-	return ShopCatalog.price({"base": def.price, "per_depth": def.per_depth}, plan.depth, _price_mult(player))
+	return ShopCatalog.price({"base": def.price, "per_depth": def.per_depth}, shop_depth(), _price_mult(player))
 
 
 ## One bundle of special ammo; it goes in the quiver and is loaded if nothing else is.
@@ -802,19 +913,19 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 	var reason := player.box_reason(at)
 	player.take_box(at)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([run.run_seed if run else 0, plan.depth, "box", run.stats.get("boxes_opened", 0) if run else 0, tier])
+	rng.seed = hash([run.run_seed if run else 0, shop_depth(), "box", run.stats.get("boxes_opened", 0) if run else 0, tier])
 	var families: Array = []
 	for f in player.build.class_def().weapon_families:
 		families.append(f)
-	var contents := LootBox.open(tier, rng, plan.depth, GameContent.item_bases().values(),
+	var contents := LootBox.open(tier, rng, shop_depth(), GameContent.item_bases().values(),
 		GameContent.affixes().values(), families, org.rarity_bonus, [player.build.base_class_id()], LootDropper.biome,
 		LootDropper.unique_pool())
 	for boxed: Item in contents.items:
 		LootDropper.note_unique(boxed)
 	contents.gold = roundi(int(contents.gold) * org.loot_mult)
 	var notes: Array[String] = []
-	var potion_max := int(ShopCatalog.find("potion").max)
-	var mana_max := int(ShopCatalog.find("mana_potion").max)
+	var potion_max := ShopCatalog.limit(ShopCatalog.find("potion"), player.build)
+	var mana_max := ShopCatalog.limit(ShopCatalog.find("mana_potion"), player.build)
 	var spare := maxi(0, player.potions + int(contents.potions) - potion_max) + maxi(0, player.mana_potions + int(contents.mana_potions) - mana_max)
 	player.potions = mini(potion_max, player.potions + int(contents.potions))
 	player.mana_potions = mini(mana_max, player.mana_potions + int(contents.mana_potions))
@@ -858,7 +969,7 @@ func sign_patron(player: PlayerCharacter, id: StringName) -> String:
 
 ## Charisma (and Goblin haggling) shave the price for the buyer.
 func price(item: Dictionary, player: PlayerCharacter = null) -> int:
-	var list := ShopCatalog.price(item, plan.depth, _price_mult(player))
+	var list := ShopCatalog.price(item, shop_depth(), _price_mult(player))
 	if item.get("id") == "retrieval" and player:
 		return CorpseRules.retrieval_price(list, player.gold)
 	return list
@@ -874,12 +985,12 @@ func buy(player: PlayerCharacter, id: String) -> String:
 		return "Insufficient funds. Have you considered being richer?"
 	match id:
 		"potion":
-			if player.potions >= int(item.max):
-				return "Potion limit reached (%d). Drink one first; that's how potions work." % int(item.max)
+			if player.potions >= ShopCatalog.limit(item, player.build):
+				return "Potion limit reached (%d). Drink one first; that's how potions work." % ShopCatalog.limit(item, player.build)
 			player.potions += 1
 		"mana_potion":
-			if player.mana_potions >= int(item.max):
-				return "Mana potion limit reached (%d). You can only hold so much blue." % int(item.max)
+			if player.mana_potions >= ShopCatalog.limit(item, player.build):
+				return "Mana potion limit reached (%d). You can only hold so much blue." % ShopCatalog.limit(item, player.build)
 			player.mana_potions += 1
 		"patch_up":
 			if player.health.current >= player.health.max_health:
