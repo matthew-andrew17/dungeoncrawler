@@ -34,7 +34,9 @@ static func blocks_exit(tree: SceneTree) -> bool:
 
 func setup(p_story: StoryBook, p_depth: int, p_checkpoint: Dictionary, p_side_box: int = -1) -> QuestTracker:
 	depth = p_depth
-	return setup_steps(p_story.steps(depth), p_story.title, p_checkpoint, p_side_box)
+	setup_steps(p_story.steps(depth), p_story.title, p_checkpoint, p_side_box)
+	log.prop = p_story.chapter(depth).get("prop", {})
+	return self
 
 
 ## Any list of steps, wherever it comes from (a campaign map's: CampaignMap.steps). Done ones are read from and
@@ -74,6 +76,9 @@ func complete(id: String, by: Node = null) -> bool:
 		# The document is held up beside the lines about it.
 		for i in lines.size():
 			lines[i] = lines[i].merged({"item": s.prop})
+	else:
+		lines = with_item(s, lines)
+	_pop_item(s, by)
 	if not lines.is_empty():
 		if StoryDialogue.enabled:
 			EventBus.story_dialogue.emit(lines, "", "")
@@ -87,6 +92,36 @@ func complete(id: String, by: Node = null) -> bool:
 	if log.main_done():
 		EventBus.announcer_line.emit("Exit unlocked. Paperwork complete. Leave before you find more of it.")
 	return true
+
+
+## A step's lines with its item held up beside them (QuestItemCard). Someone who hands it over says their
+## first line before it comes out.
+func with_item(s: Dictionary, lines: Array[Dictionary]) -> Array[Dictionary]:
+	var card := log.card(str(s.get("id", "")))
+	if card.is_empty():
+		return lines
+	var out: Array[Dictionary] = []
+	for i in lines.size():
+		var late := str(s.get("kind", "")) == "talk" and i == 0 and lines.size() > 1
+		out.append(lines[i] if late else lines[i].merged({"item": card}))
+	return out
+
+
+## An item from a puzzle or a person, or one just used, shows over the spot (a find step's is on the floor).
+func _pop_item(s: Dictionary, by: Node) -> void:
+	var icon: StringName = &""
+	match str(s.get("kind", "")):
+		"find", "read":
+			return
+		"use":
+			for r: Variant in s.get("requires", []):
+				if str(log.step(str(r)).get("item", "")) != "":
+					icon = log.icon(str(r))
+		_:
+			icon = log.icon(str(s.id))
+	var at: Vector2 = positions.get(str(s.id), (by as Node2D).global_position if by is Node2D else Vector2.INF)
+	if icon != &"" and at != Vector2.INF and get_parent() is Node2D:
+		get_parent().add_child.call_deferred(QuestItemPop.new().setup(at + Vector2(0, -30), icon))
 
 
 ## What the stairs say while the exit is shut.

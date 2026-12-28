@@ -8,11 +8,11 @@ extends RefCounted
 
 ## In the order the barman asks for them. The System AI names them.
 const ALL := [
-	{"id": "gel_regulator", "title": "Bio-Gel Regulator",
+	{"id": "gel_regulator", "title": "Bio-Gel Regulator", "icon": "gel_regulator",
 		"text": "A brass valve with a label: BIO-GEL, DO NOT OVERTIGHTEN. Someone overtightened it. It is also slightly warm, which valves should not be."},
-	{"id": "continuity_coil", "title": "Continuity Coil",
+	{"id": "continuity_coil", "title": "Continuity Coil", "icon": "continuity_coil",
 		"text": "A copper coil wrapped in tape that says PROPERTY OF RESEARCH. It hums at the same note as the door behind the Tavern."},
-	{"id": "memory_spool", "title": "Memory Spool",
+	{"id": "memory_spool", "title": "Memory Spool", "icon": "memory_spool",
 		"text": "A reel of magnetic tape labelled BACKUP - EVERYONE. The System AI would like it noted that it did not authorise this backup."},
 ]
 
@@ -23,6 +23,11 @@ static func count() -> int:
 
 static func title(index: int) -> String:
 	return str(ALL[clampi(index, 0, ALL.size() - 1)].title)
+
+
+## Its picture (QuestIcon).
+static func icon(index: int) -> StringName:
+	return StringName(str(ALL[clampi(index, 0, ALL.size() - 1)].icon))
 
 
 ## The floor of a season (2..season_floors, never the first) that hides its part.

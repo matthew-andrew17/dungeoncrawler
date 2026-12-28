@@ -924,9 +924,11 @@ func _build_journal(c: CampaignState) -> void:
 		for row in quest.log.rows():
 			_page_box.add_child(_text("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"], 8,
 				DIM if row.state == &"done" else Color.WHITE))
+		_add_carried(quest.log)
 		for s in quest.log.steps:
 			if quest.log.is_done(str(s.id)) and s.get("prop", null) is Dictionary:
-				_page_box.add_child(_objective_card({"title": s.prop.title, "status": "FOUND", "state": &"done", "text": s.prop.text}))
+				_page_box.add_child(_objective_card({"title": s.prop.title, "status": "FOUND", "state": &"done", "text": s.prop.text,
+					"icon": QuestLog.doc_icon(s.prop)}))
 	var story := c.journal()
 	_page_box.add_child(_section_head("THE STORY SO FAR", "%d place%s" % [story.size(), "" if story.size() == 1 else "s"]))
 	story.reverse()
@@ -963,7 +965,7 @@ func _build_quests(org: OrgDefinition, run: RunState) -> void:
 		if this_run or before:
 			_page_box.add_child(_objective_card({"title": "%s  /  %s" % [chapter.get("title", ""), prop.get("title", "")],
 				"status": "FOUND" if this_run else "FOUND ON AN EARLIER RUN", "state": &"done" if this_run else &"info",
-				"text": str(prop.get("text", ""))}))
+				"text": str(prop.get("text", "")), "icon": QuestLog.doc_icon(prop)}))
 		elif depth == run.depth:
 			var quest := QuestTracker.of(get_tree())
 			var how := "Somewhere on this floor: one %s, under a spotlight. Walk over it." % prop.get("kind", "document")
@@ -974,6 +976,8 @@ func _build_quests(org: OrgDefinition, run: RunState) -> void:
 				how = "\n".join(steps) + ("\nThe exit opens once the main steps are done." if not quest.log.main_done() else "\nThe exit is open.")
 			_page_box.add_child(_objective_card({"title": "%s" % chapter.get("title", ""), "status": "ON THIS FLOOR", "state": &"on_track",
 				"text": "%s\n%s" % [story.objective(depth), how]}))
+			if quest:
+				_add_carried(quest.log)
 		elif depth < run.depth:
 			_page_box.add_child(_text("   %s - missed. It's still down there, judging you." % chapter.get("title", ""), 7, DIM))
 		else:
@@ -1016,6 +1020,15 @@ func _build_cast(org: OrgDefinition, run: RunState) -> void:
 		_page_box.add_child(card)
 
 
+## What you're carrying for this floor's quest, with names.
+func _add_carried(log: QuestLog) -> void:
+	if log.carried().is_empty():
+		return
+	_page_box.add_child(_text("CARRYING", 8, GOLD))
+	_page_box.add_child(QuestIcon.carried_row(log, 10, Color.WHITE))
+
+
+## `icon` (optional): a document's picture, before the title.
 func _objective_card(row: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
 	var color: Color = STATE_COLORS.get(row.state, Color.WHITE)
@@ -1031,6 +1044,8 @@ func _objective_card(row: Dictionary) -> PanelContainer:
 	card.add_child(box)
 	var head := HBoxContainer.new()
 	box.add_child(head)
+	if row.has("icon"):
+		head.add_child(QuestIcon.create(row.icon, QuestItemArtMeta.SIZE))
 	var title := _text(String(row.title), 9, Color.WHITE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)

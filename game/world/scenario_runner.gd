@@ -979,12 +979,20 @@ func _quest_steps(pc: PlayerCharacter, prop: StoryProp) -> void:
 		return
 	_expect(not lock.use(pc), "the study won't open without the key")
 	var home := pc.global_position
+	pc.global_position = lock.approach_position
+	await _frames(3)
+	_expect(lock._prompt.icon == &"study_key" and lock._prompt.icon_missing, "the locked study shows the key it wants")
+	_expect((get_tree().get_first_node_in_group("fog_of_war") as FogOfWar).is_world_position_visible(lock._prompt.seen_at),
+		"and the prompt isn't lost in the fog behind the door")
 	pc.global_position = item.global_position
 	await _frames(6)
 	pc.global_position = home
 	_expect(quest.log.is_done("key"), "walking over the key picks it up")
+	_expect(not get_tree().get_nodes_in_group("quest_item_cards").is_empty(), "the key's card is held up")
+	_expect(quest.log.carried().size() == 1, "the key is carried")
 	var cell: Vector2i = lock.all_cells()[0]
 	_expect(lock.use(pc) and quest.log.is_done("study"), "the key unlocks the study")
+	_expect(quest.log.carried().is_empty(), "and is spent")
 	var map := game.get("map") as ArenaMap
 	_expect(map.layout.is_walkable(cell), "the study's doorway opens")
 	await _frames(3)

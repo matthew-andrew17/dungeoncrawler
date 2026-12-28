@@ -1382,6 +1382,11 @@ Done. See the detailed plan above. Original scope:
   Wing are arranged too, with office, showroom and reading-room chairs, and scattered prefab rooms are tidied; the Old Lab's ward has two
   rows of beds. Boss gates on the open-plan sets are doorways instead of a whole side. Checked by `test_props`, `test_floor_generator` and
   bots. Not playtested by Matt yet.
+- ✅ 2026-12-28 **Quest items look like items** (Matt's playtest: "Quest items should look like items not generic keys - comprehensive
+  review"): every quest item and document has its own painted icon (`art/quest_item_art.py`), shown on the floor, over the lock that
+  wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
+  over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
+  clutch and ticket desk were drawn as a portrait or a gate.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

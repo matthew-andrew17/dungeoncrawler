@@ -3,10 +3,10 @@ extends TestCase
 
 const STEPS := [
 	{"id": "talk", "kind": "talk", "label": "Ask"},
-	{"id": "key", "kind": "find", "label": "Find the key", "item": "Key", "requires": ["talk"]},
+	{"id": "key", "kind": "find", "label": "Find the key", "item": "Key", "icon": "study_key", "requires": ["talk"]},
 	{"id": "door", "kind": "use", "label": "Unlock", "requires": ["key"], "lock": true, "at": "vault"},
 	{"id": "read", "kind": "read", "label": "Read", "requires": ["door"], "at": "vault"},
-	{"id": "tin", "kind": "find", "label": "Side", "item": "Tin", "main": false},
+	{"id": "tin", "kind": "find", "label": "Side", "item": "Tin", "icon": "wages_tin", "main": false},
 ]
 
 
@@ -342,7 +342,7 @@ func test_a_campaign_map_can_have_a_quest() -> void:
 		{"id": "ask", "kind": "talk", "label": "Ask"},
 		{"id": "crate", "kind": "push", "label": "Push", "look": "k_barrel", "parts": ["Barrel"], "requires": ["ask"]},
 		{"id": "light", "kind": "beam", "label": "Light", "look": "mirror", "parts": ["Mirror"]},
-		{"id": "rope", "kind": "find", "label": "Rope", "item": "Rope", "main": false},
+		{"id": "rope", "kind": "find", "label": "Rope", "item": "Rope", "icon": "soap", "main": false},
 		{"id": "gate", "kind": "use", "label": "Open", "verb": "Open", "lock": true, "at": "vault", "requires": ["crate", "light"]},
 		{"id": "deed", "kind": "read", "label": "Read", "requires": ["gate"], "prop": {"kind": "deed", "title": "Deed", "text": "All of it."}},
 	]
@@ -374,3 +374,55 @@ func test_campaign_steps_last_until_the_exit() -> void:
 	assert_eq(back.map_quest(&"old_lab").quest, ["ask"], "and outlast a trip to the hub")
 	back.clear_map(&"old_lab")
 	assert_true(back.map_quest(&"old_lab").is_empty(), "the exit clears them")
+
+
+## Matt, 2026-12-28: quest items should look like items, not generic keys.
+func test_every_quest_item_has_its_own_picture() -> void:
+	var used := {}
+	var lists := {}
+	for story in StoryBook.all():
+		for depth in range(1, story.chapters.size() + 1):
+			lists["%s %s F%d" % [story.org, story.title, depth]] = story.steps(depth)
+			var prop: Dictionary = story.chapter(depth).get("prop", {})
+			assert_true(QuestLog.validate_doc_icon(prop, "x").is_empty(), "%s floor %d: its document has a picture" % [story.org, depth])
+	for file in DirAccess.get_files_at("res://data/campaign"):
+		if file.ends_with(".tres"):
+			lists[file] = (load("res://data/campaign/" + file) as CampaignMap).steps
+	for where: String in lists:
+		var log := QuestLog.from_steps(lists[where])
+		for s in log.steps:
+			if str(s.get("item", "")) == "":
+				continue
+			var icon := log.icon(str(s.id))
+			assert_true(QuestItemArtMeta.RECTS.has(icon), "%s: %s has a picture" % [where, s.item])
+			assert_eq(str(used.get(icon, s.item)), str(s.item), "%s: no two items share a picture (%s)" % [where, icon])
+			used[icon] = str(s.item)
+	assert_true(used.size() > 20, "found the items (%d)" % used.size())
+
+
+func test_an_item_is_carried_until_it_is_used() -> void:
+	var log := QuestLog.from_steps([
+		{"id": "key", "kind": "find", "label": "Find", "item": "Study Key", "icon": "study_key"},
+		{"id": "mug", "kind": "find", "label": "Mug", "item": "Mug", "icon": "foreman_mug", "main": false},
+		{"id": "door", "kind": "use", "label": "Unlock the study", "requires": ["key"]},
+		{"id": "read", "kind": "read", "label": "Read", "requires": ["door"], "prop": {"kind": "letter", "title": "t", "text": "x"}},
+	])
+	assert_true(log.carried().is_empty(), "nothing yet")
+	assert_eq(str(log.card("key").note), "For: Unlock the study", "the card says what it's for")
+	assert_true(log.card("door").is_empty(), "a door is not an item")
+	log.complete("key")
+	log.complete("mug")
+	assert_eq(log.carried().size(), 2)
+	log.complete("door")
+	assert_eq(log.carried().size(), 1, "the key is spent")
+	assert_eq(str(log.carried()[0].item), "Mug", "a keepsake stays")
+	assert_eq(log.icon("read"), &"doc_letter", "a document is drawn as its kind")
+
+
+func test_an_item_without_a_picture_is_refused() -> void:
+	var step := {"id": "a", "kind": "find", "label": "Find", "item": "Spoon", "at": "far"}
+	assert_false(QuestLog.validate([step], false, false, "t").is_empty(), "an item needs an icon")
+	step["icon"] = "no_such_icon"
+	assert_false(QuestLog.validate([step], false, false, "t").is_empty(), "the icon has to be painted")
+	step["icon"] = "soap"
+	assert_true(QuestLog.validate([step], false, false, "t").is_empty(), "and then it's fine")

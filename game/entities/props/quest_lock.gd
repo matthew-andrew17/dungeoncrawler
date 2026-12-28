@@ -82,13 +82,27 @@ func _physics_process(delta: float) -> void:
 			if pc and pc.global_position.distance_to(map.cell_to_world(c)) <= USE_RADIUS + 8.0:
 				who = pc
 	if who:
+		_show_needed()
+		_prompt.position = _door_near(who.global_position) + Vector2(0, -34)
+		_prompt.seen_at = who.global_position
 		_prompt.text = "[%s] %s" % [Keybinds.short_label(&"interact"), str(step.get("verb", "UNLOCK")).to_upper()] if is_available() \
 			else "LOCKED. NEEDS: %s" % needs_text().to_upper()
 		if who.input.interact_pressed and get_tree().get_first_node_in_group("modal_prompt") == null:
 			use(who)
 	else:
+		_prompt.icon = &""
+		_prompt.seen_at = approach_position
 		_prompt.text = "LOCKED" if _player_near(LABEL_RADIUS) else ""
 	queue_redraw()
+
+
+## The locked cell nearest to someone, from here (a room can have several doorways: the prompt goes to theirs).
+func _door_near(from: Vector2) -> Vector2:
+	var best := map.cell_to_world(all_cells()[0])
+	for c in all_cells():
+		if map.cell_to_world(c).distance_squared_to(from) < best.distance_squared_to(from):
+			best = map.cell_to_world(c)
+	return best - position
 
 
 func use(by: Node) -> bool:

@@ -186,7 +186,7 @@
 							"kind": "find",
 							"label": "Find Harold's visitor's pass",
 							"item": "Visitor's Pass: H. Bligh",
-							"look": "note",
+							"icon": "visitor_pass",
 							"at": "far",
 							"requires": [
 								"mavis"
@@ -234,7 +234,7 @@
 							"kind": "find",
 							"label": "Find Harold's packed lunch",
 							"item": "Packed Lunch (Untouched)",
-							"look": "note",
+							"icon": "packed_lunch",
 							"at": "combat",
 							"main": false,
 							"dialogue": [
@@ -322,6 +322,8 @@
 						{
 							"kind": "sequence",
 							"label": "Stamp the requisition for Stack 9-F",
+							"item": "Index Card: Stack 9-F",
+							"icon": "index_card",
 							"parts": [
 								"RECEIVED",
 								"APPROVED",
@@ -418,6 +420,7 @@
 					],
 					"prop": {
 						"kind": "report",
+						"icon": "personnel_file",
 						"title": "Personnel File: H. Bligh",
 						"text": "Senior Inspector, Office of Dungeon Safety. Service: 31 years. Complaints raised: 1 (last Tuesday). Status: PENDING. Filed: Condemned Wing, Shelf 9."
 					},
@@ -485,7 +488,7 @@
 							"kind": "find",
 							"label": "Take a number",
 							"item": "Ticket No. 1712",
-							"look": "note",
+							"icon": "queue_ticket",
 							"at": "far",
 							"dialogue": [
 								{
@@ -503,7 +506,7 @@
 							"kind": "use",
 							"label": "Hand in your ticket",
 							"verb": "Hand in the ticket",
-							"look": "lift",
+							"look": "counter",
 							"at": "near:ticket",
 							"requires": [
 								"ticket"
@@ -648,7 +651,7 @@
 							"kind": "find",
 							"label": "Find the delivery note",
 							"item": "Delivery Note: Bricks (1713)",
-							"look": "note",
+							"icon": "delivery_note",
 							"at": "far",
 							"requires": [
 								"foreman"
@@ -701,6 +704,7 @@
 							"lock": true,
 							"at": "vault",
 							"requires": [
+								"note",
 								"bricks"
 							],
 							"dialogue": [
@@ -805,7 +809,7 @@
 							"kind": "find",
 							"label": "Find the Foreman's mug",
 							"item": "Mug: 'World's Okayest Foreman'",
-							"look": "note",
+							"icon": "foreman_mug",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -818,6 +822,7 @@
 					],
 					"prop": {
 						"kind": "report",
+						"icon": "clipboard",
 						"title": "Harold's Clipboard",
 						"text": "Form 7B, Condemned Wing. Fire exits: none. Floors: wet. Wiring: live. Foreman: deceased. RESULT: FAIL (every box). Countersign here: ____"
 					},
