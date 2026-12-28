@@ -289,7 +289,7 @@ static func begin_campaign(fresh: bool) -> void:
 
 func _info_campaign() -> void:
 	var saved := CampaignState.load_from() if CampaignState.has_save() else null
-	var body := "One contestant, one long road, no strike clock. Hand-built maps, Continuity Pods to save at, tickets from the locals, and when you die your gear waits where you fell.\n\nYour seasons and their saves are not affected."
+	var body := "One contestant, one long road, no strike clock. Hand-built maps, a camp to come home to, tickets from the locals, and when you die your gear waits where you fell.\n\nYour seasons and their saves are not affected."
 	if saved:
 		var p := saved.run.player(0)
 		body = "Level %d, $%d, last seen at %s.\n\n%s" % [Experience.new(PlayerCharacter.LEVEL_CURVE, int(p.xp)).level, int(p.gold),

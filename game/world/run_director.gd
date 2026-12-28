@@ -95,6 +95,7 @@ func _ready() -> void:
 	name = "RunDirector"
 	EventBus.pod_used.connect(_on_pod_used)
 	EventBus.campaign_gate_used.connect(_on_gate_used)
+	EventBus.quest_step.connect(func(_depth: int, _id: String, _label: String) -> void: autosave.call_deferred())
 	EventBus.player_respawned.connect(_on_player_respawned)
 	EventBus.campaign_quest_turned_in.connect(_on_quest_turned_in)
 	add_to_group("run_director")
@@ -576,6 +577,28 @@ func write_players() -> void:
 	run.achievements = ProgressTracker.run_book.to_dict()
 	if campaign:
 		campaign.corpses = _corpse_records()
+		var here := CampaignState.map(campaign.map_id)
+		if here and fog and fog.grid.mode != VisionGrid.Mode.OFF:
+			campaign.remember_explored(here, fog.grid.explored_mask())
+
+
+## Campaign: saves the character, the quest steps, the corpses and the map as they stand (each quest step done, and on
+## the way out). Loading it starts at the map's beginning. Not while anyone is down: that death isn't settled yet.
+func autosave() -> void:
+	if campaign == null or not campaign.persist or ended or not is_inside_tree():
+		return
+	var up := PlayerRegistry.get_alive_players().size()
+	if up == 0 or up < PlayerRegistry.count():
+		return
+	write_players()
+	if campaign.save():
+		EventBus.run_saved.emit("campaign")
+
+
+## Closing the window is a way out too.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		autosave()
 
 
 ## Campaign: every unrecovered corpse, so a quit after a death doesn't lose the gear on it. Corpses left on

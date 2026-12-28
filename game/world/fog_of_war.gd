@@ -10,19 +10,24 @@ extends Node2D
 ## Admin settings: F4 cycles modes (radius -> hybrid -> line of sight -> off); PageUp/PageDown change the
 ## vision radius; "--fog=MODE" and "--vision=PX" set them from the command line.
 
-const DEFAULT_VISION_RADIUS := 280.0
+const DEFAULT_VISION_RADIUS := 340.0
+## Outdoors (`wilds` sets) you see past the edges of the screen (its corners are 367 px away), and over the nearer
+## hedges: you look down on them (playtest 2026-12-27: "too closing in", "see stuff further away in the farm levels").
+const OUTDOOR_VISION_RADIUS := 540.0
 ## Never below the longest enemy attack reach (Spitter ~140 px) so nothing hits you from the dark.
 const MIN_VISION_RADIUS := 160.0
 const MAX_VISION_RADIUS := 640.0
 const VISION_RADIUS_STEP := 40.0
 ## HYBRID mode sees through walls within this fraction of the vision radius.
 const NEAR_VISION_RATIO := 0.35
+const OUTDOOR_NEAR_RATIO := 0.55
 const UPDATE_INTERVAL := 0.1
 const FADE_SPEED := 5.0
 ## Cell fades step (and re-upload the fog texture) at this rate rather than every frame.
 const FADE_INTERVAL := 1.0 / 30.0
 const ENEMY_FADE_SPEED := 8.0
-const EXPLORED_ALPHA := 0.6
+const EXPLORED_ALPHA := 0.5
+const OUTDOOR_EXPLORED_ALPHA := 0.28
 const UNSEEN_ALPHA := 1.0
 const BOUNDS_MARGIN := 256.0
 ## Dark floors: a contestant's vision radius eases toward the light where they stand at this rate
@@ -99,6 +104,10 @@ void fragment() {
 var map: ArenaMap
 var grid: VisionGrid
 var vision_radius: float = DEFAULT_VISION_RADIUS
+## An outdoor set: near sight over the hedges, and ground you have seen stays light.
+var outdoors := false
+## Cell indices whose state changed (the minimap repaints just those).
+signal cells_changed(cells: PackedInt32Array)
 var _alpha := PackedFloat32Array()
 var _bytes := PackedByteArray()
 ## Cell indices still fading toward their target alpha.
@@ -115,10 +124,15 @@ var _wall_texture: ImageTexture
 var _light_radius := {}
 ## Hidden rooms still sealed: [{rect: Rect2i, cells: Array[Vector2i]}].
 var _sealed_rooms: Array[Dictionary] = []
+## What the last update saw from, and whether the grid itself has changed since (a wall, a door, the mode).
+var _last_positions := PackedVector2Array()
+var _last_radii := PackedFloat32Array()
+var _stale := true
 
 
-func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radius: float = DEFAULT_VISION_RADIUS) -> void:
+func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radius: float = DEFAULT_VISION_RADIUS, p_outdoors: bool = false) -> void:
 	map = p_map
+	outdoors = p_outdoors
 	name = "FogOfWar"
 	z_index = 5
 	add_to_group("fog_of_war")
@@ -136,7 +150,7 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 			walls.set_pixel(x, y, Color(h / WALL_HEIGHT_SCALE, 0, 0))
 	grid = VisionGrid.new(layout.width, layout.height, centers, opaque)
 	grid.mode = mode
-	grid.near_radius = vision_radius * NEAR_VISION_RATIO
+	grid.near_radius = _near_radius()
 	_alpha.resize(layout.width * layout.height)
 	_alpha.fill(UNSEEN_ALPHA)
 
@@ -171,13 +185,23 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 	for corner: Vector2i in [Vector2i(layout.width - 1, 0), Vector2i(0, layout.height - 1), Vector2i(layout.width - 1, layout.height - 1)]:
 		_bounds = _bounds.expand(map.cell_to_world(corner))
 	_bounds = _bounds.grow(BOUNDS_MARGIN)
+	_stale = true
 	_refresh_grid()
 	_alpha_snap()
 	queue_redraw()
 
 
+static func default_radius(p_outdoors: bool) -> float:
+	return OUTDOOR_VISION_RADIUS if p_outdoors else DEFAULT_VISION_RADIUS
+
+
+func _near_radius() -> float:
+	return vision_radius * (OUTDOOR_NEAR_RATIO if outdoors else NEAR_VISION_RATIO)
+
+
 func set_mode(mode: VisionGrid.Mode) -> void:
 	grid.mode = mode
+	_stale = true
 	_refresh_grid()
 
 
@@ -196,7 +220,8 @@ func cycle_mode() -> void:
 
 func set_vision_radius(radius: float) -> void:
 	vision_radius = clampf(radius, MIN_VISION_RADIUS, MAX_VISION_RADIUS)
-	grid.near_radius = vision_radius * NEAR_VISION_RATIO
+	grid.near_radius = _near_radius()
+	_stale = true
 	_refresh_grid()
 	EventBus.announcer_line.emit("[admin] Vision radius: %d px" % int(vision_radius))
 
@@ -208,6 +233,7 @@ func is_world_position_visible(world_position: Vector2) -> bool:
 ## Restores the explored map from a run checkpoint.
 func restore_explored(mask: PackedByteArray) -> void:
 	if grid.restore_explored(mask):
+		_stale = true
 		_refresh_grid()
 		_alpha_snap()
 
@@ -226,6 +252,7 @@ func seal_hidden_rooms(plan: FloorPlan) -> void:
 					cells.append(c)
 					grid.set_sealed(c, true)
 		_sealed_rooms.append({"rect": rect, "cells": cells})
+	_stale = true
 	_refresh_grid()
 
 
@@ -238,6 +265,7 @@ func unseal_near(opened: Array[Vector2i]) -> void:
 		for c: Vector2i in room.cells:
 			grid.set_sealed(c, false)
 		_sealed_rooms.erase(room)
+	_stale = true
 	_refresh_grid()
 
 
@@ -245,6 +273,7 @@ func unseal_near(opened: Array[Vector2i]) -> void:
 func add_soft_cover(cells: Array[Vector2i]) -> void:
 	for c in cells:
 		grid.set_opaque(c, true)
+	_stale = true
 	_refresh_grid()
 
 
@@ -252,6 +281,7 @@ func add_soft_cover(cells: Array[Vector2i]) -> void:
 func set_cells_sealed(cells: Array[Vector2i], sealed: bool) -> void:
 	for c in cells:
 		grid.set_sealed(c, sealed)
+	_stale = true
 	_refresh_grid()
 
 
@@ -260,6 +290,7 @@ func set_cell_opaque(cell: Vector2i, opaque: bool) -> void:
 	if grid.is_opaque(cell) == opaque:
 		return
 	grid.set_opaque(cell, opaque)
+	_stale = true
 	_refresh_grid()
 
 
@@ -322,7 +353,16 @@ func _refresh_grid() -> void:
 		widest = maxf(widest, r)
 	# A screen-space circle of radius r spans at most r / tile_height cells along either iso axis.
 	var reach := int(ceil(widest / ArenaTiles.TILE_SIZE.y)) + 1
+	if grid.mode == VisionGrid.Mode.OFF and not _stale:
+		return
+	# Nobody moved, no light changed, nothing opened: the same view as last time.
+	if not _stale and positions == _last_positions and radii == _last_radii:
+		return
+	_stale = false
+	_last_positions = positions
+	_last_radii = radii
 	if grid.update(positions, cells, vision_radius, reach, radii):
+		cells_changed.emit(grid.last_changed)
 		for i in grid.last_changed:
 			_fading[i] = true
 		_dirty = true
@@ -333,7 +373,7 @@ func _target_alpha(i: int) -> float:
 		VisionGrid.VISIBLE:
 			return 0.0
 		VisionGrid.EXPLORED:
-			return EXPLORED_ALPHA
+			return OUTDOOR_EXPLORED_ALPHA if outdoors else EXPLORED_ALPHA
 	return UNSEEN_ALPHA
 
 

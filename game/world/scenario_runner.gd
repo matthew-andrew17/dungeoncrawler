@@ -1908,12 +1908,23 @@ func _campaign() -> void:
 		(gates[&"wychwood_edge"] as CampaignGate).use(pc)
 		await _frames(5)
 		_expect(c.map_id == town, "a locked gate goes nowhere")
+	for id: StringName in gates:
+		var at := (gates[id] as CampaignGate).global_position
+		for other: StringName in gates:
+			_expect(id == other or at.distance_to((gates[other] as CampaignGate).global_position) > 100.0, "%s's gate stands clear of %s's" % [id, other])
+	_expect((game.get("fog") as FogOfWar).grid.mode == VisionGrid.Mode.OFF, "no fog at home")
 	await _use_gate(&"test_grounds", c)
+	var fog := game.get("fog") as FogOfWar
+	_expect(fog.outdoors and fog.vision_radius > 367.0, "outdoors you see past the edges of the screen (%d)" % int(fog.vision_radius))
+	var seen_before := fog.grid.explored_mask().count(1)
+	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
 	_expect(c.is_gate_open(&"wychwood_edge"), "clearing the Grounds opens the Wychwood gate")
+	var known := c.explored_on(CampaignState.map(&"test_grounds")).count(1)
+	_expect(known >= seen_before and seen_before > 100, "the map of the Grounds is kept for next time (%d cells)" % known)
 	var lit: ContinuityPod = null
 	for n in get_tree().get_nodes_in_group("continuity_pods"):
 		if (n as ContinuityPod).cell == pod_at:

@@ -7,6 +7,7 @@ script = ExtResource("1_cmap")
 id = &"deep_wychwood"
 display_name = "The Heart of Wychwood"
 biome = &"wychwood"
+gate_style = &"deep_wood"
 rows_file = "res://data/campaign/maps/deep_wychwood.txt"
 dressing = {"D": &"y_kennel", "F": &"t_fire", "L": &"y_logs", "R": &"y_stone", "T": &"t_tent", "U": &"y_stump", "Y": &"t_sign"}
 depth = 4

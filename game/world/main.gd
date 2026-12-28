@@ -296,7 +296,8 @@ func _ready() -> void:
 			world.add_child(light.make_stand(_lamp_stand_position(lamp.cell)))
 	fog = FogOfWar.new()
 	add_child(fog)
-	fog.build(map, _fog_mode(), float(_options.get("vision", FogOfWar.DEFAULT_VISION_RADIUS)))
+	var outdoors := biome != null and biome.layout_style == "wilds"
+	fog.build(map, _fog_mode(), float(_options.get("vision", FogOfWar.default_radius(outdoors))), outdoors)
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)
@@ -338,6 +339,8 @@ func _ready() -> void:
 		_place_secret(plan, run)
 		if run.checkpoint.spawn == "green_room":
 			fog.restore_explored(RunState.unpack_bytes(run.checkpoint.fog))
+		elif _cmap and CampaignState.current:
+			fog.restore_explored(CampaignState.current.explored_on(_cmap))
 	camera = GameCamera.new()
 	add_child(camera)
 	camera.snap_to_players()
@@ -561,6 +564,7 @@ func restart_run() -> void:
 
 ## Back to the title screen. The save from the last checkpoint (if any) stays.
 func quit_to_title() -> void:
+	_leave_campaign()
 	CampaignState.current = null
 	RunState.current = null
 	LotHub.pending = false
@@ -568,10 +572,16 @@ func quit_to_title() -> void:
 	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
+## Walking out of the campaign saves it: levels have no Pods, so nothing else would keep the last ten minutes.
+func _leave_campaign() -> void:
+	if director and is_instance_valid(director):
+		director.autosave()
+
+
 ## The summary screen's way out: to The Lot (the season is already booked and its save deleted).
-## From the campaign too (the modes swap freely, STORY_ARC_PLAN Part 3): the campaign waits at its last
-## Pod save, and the Vat or the title screen takes you back.
+## From the campaign too (the modes swap freely, STORY_ARC_PLAN Part 3): the campaign is saved as it stands, and the Vat or the title screen takes you back.
 func go_to_lot() -> void:
+	_leave_campaign()
 	CampaignState.current = null
 	RunState.current = null
 	LotHub.pending = true
@@ -931,7 +941,8 @@ func _place_gates(built: Dictionary) -> void:
 		var opener := CampaignState.map(CampaignState.opener_of(to.id))
 		var open := c != null and c.is_gate_open(to.id)
 		var fresh := c != null and c.just_opened.has(String(to.id))
-		world.add_child(CampaignGate.new().setup(map.cell_to_world(cells[i]), to, open, fresh, opener.display_name if opener else ""))
+		world.add_child(CampaignGate.new().setup(CampaignGate.stand(map, cells[i]), to, open, fresh, opener.display_name if opener else "",
+			c != null and c.flags.has("cleared:%s" % to.id)))
 	if c and not c.just_opened.is_empty():
 		var names: Array[String] = []
 		for g in c.just_opened:
@@ -1010,7 +1021,8 @@ func _lamp_stand_position(cell: Vector2i) -> Vector2:
 
 
 func _fog_mode() -> VisionGrid.Mode:
-	if _is_lot():
+	# Home is no place for fog: The Lot, and the campaign's hubs, gates and all.
+	if _is_lot() or (_cmap and _cmap.is_hub() and not _options.has("fog")):
 		return VisionGrid.Mode.OFF
 	match String(_options.get("fog", "radius" if _is_arena() else "hybrid")):
 		"off":
