@@ -229,10 +229,28 @@ a `PlayerCorpse` entity, pure `CorpseRules` (penalties, retrieval price), and an
 | C5 | **Prologue + Act 1 *Wychwood*** as the campaign vertical slice; new looks `scientist`, `warden`. **Prologue built 2026-12-16:** `vat_room` (wake in Vask's Vat, System AI intro) -> `service_shaft` (Sewers) -> `camp`, with per-map `intro` dialogue played once. **Two more Prologue maps built 2026-12-21**, so the route is now `vat_room` -> `old_lab` (*The Continuity Department*, level 1, Cubicle Farm tiles: Vask's closed department, night temps nobody told, a floor polisher, and five of her recordings that say what the Engine is, why the Board shelved it and who Ashby is) -> `service_shaft` -> `overflow_drain` (*The Overflow Drain*, levels 2-3, Sewers: a river crossed by three bridges, rolling barrels, rats, a Shift Supervisor at the ladder, and Nell Cray of county drains, who has noticed the River Marrow running into the Dungeon: a seed for Act 2) -> `camp`. The `prologue` smoke suite walks all four. The Wychwood set is ready (C1). **Act 1's first map built 2026-12-19:** the Grounds (`test_grounds`, now *The Hollowmere Grounds*) lead on to `wychwood_edge` (*The Edge of Wychwood*, levels 3-5: Board Hounds with brass tags, a Pod past the stream ford, ruins with a chest), where Tamsin the charcoal-burner says which way Vask went and issues Ticket 0003 against Ashby's hounds; its road leads back to the camp for now. The camp's quest-giver is the Gatekeeper, not a warden, so he isn't confused with Warden Ashby. **Act 1 maps built 2026-12-20** behind the camp's gates (Grounds -> Edge -> Heart -> Lab, each map's exit opening the next gate): `deep_wychwood` (*The Heart of Wychwood*, levels 5-7: standing stones, a stream with fords, a Pod, Warden Ashby's camp with Ashby as the map's boss; Tamsin's Ticket 0004 is to stop him) and `vask_lab` (*Vask's Hidden Lab*, levels 6-8, Cubicle Farm tiles: Board temps and three Middle Managers tagging her equipment; Dr. Vask in person with Ticket 0005). New portraits `scientist` (Vask) and `warden` (Ashby). Still to do: Ashby's own sprite, a lab set of its own, Act 2 | Large | C0, C4 |
 | C6 | **Act 2 *Lowfield* built 2026-12-22** (below). Still to do: Act 3 (Ashgate streets), Act 4 (the Root) and the ending | Content (M8) | C5 |
 
+**Bigger, clearer (2026-12-28, Matt's playtest).** The levels below were rebuilt; `maps/act1.py` and `maps/act2.py` are the
+source, with their words. The road and what each place is about:
+
+| Place | Its topic, in stages |
+|---|---|
+| The Hollowmere Grounds | The groundsman; the winch handle (chapel, boathouse); the woods gate (four lamps) |
+| The Edge of Wychwood | The Coalers' camp (Tamsin, tinderbox, kilns); the doctor's trail (wheel, cart, docket); the north road (ringing stones) |
+| The Heart of Wychwood | The man in the shed; call off the pack; **Warden Ashby**; what Ashby knew: the one hill he hadn't searched |
+| The Hollow Hill (new) | The last delivery; power to the hill; knock with a light. Its door is the lab's back stairs |
+| Vask's Hidden Lab | Staff only; save the Engine; the back room, where she explains the river: on to Lowfield |
+| Thresh's Farm | A day's work; the holes in the fields; the surveyors' picket; the road to Mill Hill |
+| Mill Hill | Stop the mill; the Board's belt; **the Threshing Engine**; what's under the hill |
+| Floor 31 | Let there be lamps; Mabel's cow; the intake |
+| The Pumping Station | Seized solid; shut the sluices; **Head Keeper Penstock**; turn her back round |
+
+A stage opens when the one before is done. Tickets come with their place and close there. Coming home, the camp and the
+village say what was learned and where the road goes next; at the end of Act 2 they say it stops there for now.
+
 **Act 2, *Lowfield* (built 2026-12-22).** Vask's Lab opens the camp's fifth gate, to a second hub. Each map's exit
 opens the next gate, and a death in Act 2 wakes you in the village.
 
-| Map | Levels | What happens | Quest steps that hold the exit | Boss |
+| Map | Levels | What happens | Quest as first built (now: the table above) | Boss |
 |---|---|---|---|---|
 | `lowfield`, *Lowfield Village* | hub | Mabel Thresh, Nell Cray and Cobb; Duchess the cow once she's home. People have new lines each time a map is done | none | none |
 | `thresh_farm`, *Thresh's Farm* | 9-11 | The Board's surveyors stake each hole the day before it opens | read the survey plan, push hay onto the soft ground | none (Land Surveyors lead) |

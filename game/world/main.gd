@@ -310,6 +310,9 @@ func _ready() -> void:
 		if _cmap and _cmap.ground_file != "":
 			decals.add_child(GroundCover.new().setup(_cmap.ground_rows(), map))
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
+		var next := CampaignState.map(_cmap.next_map) if _cmap and _cmap.next_map != &"" else null
+		if next and CampaignState.is_hub(next.id) and biome.layout_style == "wilds":
+			plan.exit_style = "road"
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
 		for c: Vector2i in plan.pods:
 			var lit := CampaignState.current != null and CampaignState.current.pod_cell(_cmap.id) == c
@@ -319,6 +322,9 @@ func _ready() -> void:
 			var terminal := ShopTerminal.new().setup(map.cell_to_world(plan.terminal_cell))
 			world.add_child(terminal)
 			built.terminal = terminal
+		if next and is_instance_valid(built.stairs):
+			(built.stairs as Stairs).leads_to = next.display_name
+			(built.stairs as Stairs).homeward = CampaignState.current != null and CampaignState.current.flags.has("seen:%s" % next.id)
 		if _cmap and not _cmap.gates.is_empty():
 			_place_gates(built)
 		if _cmap and not _cmap.steps.is_empty():
@@ -1021,7 +1027,13 @@ func _play_campaign_intro() -> void:
 
 ## Opens the campaign: the saved one, or a new one (automated runs always start fresh and never save).
 func _begin_campaign() -> void:
-	CampaignState.begin(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), _is_automated(), not _is_automated())
+	# `--campaign --campaign-map=ID` drops a fresh campaign, tickets and all, on that map and never saves it.
+	var at := StringName(str(_options.get("campaign-map", "")))
+	var test := _is_automated() or at != &""
+	var c := CampaignState.begin(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), test, not test)
+	if at != &"":
+		c.first_visit(CampaignState.HUB)
+		c.travel(at)
 	ProgressTracker.start_run()
 
 
