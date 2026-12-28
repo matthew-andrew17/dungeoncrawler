@@ -2,7 +2,7 @@ class_name VaskPart
 extends Node2D
 ## One of the Vat's missing parts (VaskParts), hidden on a floor of a season that still owes one: an
 ## optional side job for the Tavern's barman. Walk over it to pick it up: Profile.find_part records it
-## for the barman (saved at once, kept even if the season is lost). Drawn in code, green-lit.
+## for the barman (saved at once, kept even if the season is lost). Its picture is a QuestIcon, green-lit.
 
 const PICKUP_RADIUS := 12.0
 const LABEL_RADIUS := 70.0
@@ -28,7 +28,7 @@ func setup(p_position: Vector2, p_index: int, p_org: StringName, p_story_season:
 func _ready() -> void:
 	add_to_group("vask_parts")
 	_prompt = WorldPrompt.new()
-	_prompt.position = Vector2(0, -22)
+	_prompt.position = Vector2(0, -34)
 	_prompt.color = GLOW
 	add_child(_prompt)
 
@@ -64,27 +64,4 @@ func take() -> void:
 
 
 func _draw() -> void:
-	var pulse := 0.5 + 0.5 * sin(_t * 2.5)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	FastDraw.disc(self, Vector2.ZERO, 15.0, Color(GLOW, 0.10 + 0.08 * pulse))
-	FastDraw.disc(self, Vector2.ZERO, 5.0, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
-	var bob := -7.0 - 2.0 * sin(_t * 2.0)
-	var o := Vector2(0, bob)
-	match index:
-		0:  # a brass valve
-			draw_rect(Rect2(o + Vector2(-6, -2), Vector2(12, 4)), Color(0.82, 0.64, 0.29))
-			draw_rect(Rect2(o + Vector2(-2, -7), Vector2(4, 5)), Color(0.66, 0.5, 0.22))
-			draw_rect(Rect2(o + Vector2(-5, -9), Vector2(10, 2)), Color(0.9, 0.3, 0.3))
-		1:  # a copper coil
-			for i in 4:
-				draw_rect(Rect2(o + Vector2(-6 + i * 3, -6), Vector2(2, 10)), Color(0.85, 0.5, 0.25) if i % 2 == 0 else Color(0.65, 0.35, 0.18))
-			draw_rect(Rect2(o + Vector2(-7, -1), Vector2(14, 2)), Color(0.45, 1.0, 0.6, 0.8))
-		_:  # a tape reel
-			FastDraw.disc(self, o, 6.0, Color(0.25, 0.27, 0.32))
-			FastDraw.disc(self, o, 4.0, Color(0.45, 0.32, 0.22))
-			FastDraw.disc(self, o, 1.5, Color(0.85, 0.88, 0.92))
-	for i in 3:
-		var a := _t * 1.7 + i * TAU / 3.0
-		var at := Vector2(cos(a) * 9.0, bob - 2.0 + sin(a) * 4.0)
-		draw_rect(Rect2(at - Vector2.ONE * 0.5, Vector2.ONE), Color(GLOW, 0.5 + 0.5 * sin(_t * 4.0 + i)))
+	QuestIcon.on_floor(self, VaskParts.icon(index), _t, GLOW)

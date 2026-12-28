@@ -70,12 +70,14 @@ func _physics_process(delta: float) -> void:
 		EventBus.prop_sounded.emit(&"puzzle_fail", global_position)
 		_nag(str(step.get("fail", "Too slow. The plates have reset. They are very patient. You are being timed.")))
 		_point_bots()
+	_prompt.icon = &""
 	var near := _player_near(LABEL_RADIUS)
 	var lit := p.is_lit(index)
 	if is_done() or p.solved:
 		_prompt.text = ""
 	elif not is_available():
 		_prompt.text = "NEEDS: %s" % needs_text().to_upper() if _player_near(USE_RADIUS) else ""
+		_show_needed()
 	elif is_timed():
 		var on := _player_near(PLATE_RADIUS)
 		if on and not _was_on:
@@ -138,45 +140,6 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 		FastDraw.disc(self, Vector2.ZERO, 14.0, Color(GLOW, 0.08 + 0.06 * sin(_t * 2.5)))
 		draw_set_transform(Vector2.ZERO)
-	var on := Color(1.0, 0.75, 0.3) if lit else Color(0.35, 0.33, 0.3)
-	match str(step.get("look", "lever")):
-		"plate", "reader":
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-			FastDraw.disc(self, Vector2.ZERO, 11.0, OUTLINE)
-			FastDraw.disc(self, Vector2.ZERO, 10.0, Color("6c675e") if not lit else Color("a8925a"))
-			FastDraw.disc(self, Vector2.ZERO, 6.0, on)
-			draw_set_transform(Vector2.ZERO)
-			if str(step.look) == "reader":
-				_box(Rect2(-3, -14, 6, 10), Color("3a3d44"))
-				draw_rect(Rect2(-2, -12, 4, 2), Color(0.3, 1.0, 0.5) if lit else Color(1.0, 0.25, 0.2))
-		"brazier":
-			_shadow(8.0)
-			_box(Rect2(-1, -12, 2, 12), Color("4a4640"))
-			_box(Rect2(-6, -16, 12, 4), Color("5a554c"))
-			if lit:
-				var h := 6.0 + 2.0 * sin(_t * 9.0 + index)
-				draw_colored_polygon(PackedVector2Array([Vector2(-4, -16), Vector2(4, -16), Vector2(0, -16 - h)]), Color(1.0, 0.55, 0.15))
-				draw_colored_polygon(PackedVector2Array([Vector2(-2, -16), Vector2(2, -16), Vector2(0, -16 - h * 0.6)]), Color(1.0, 0.9, 0.5))
-		"stamp":
-			_shadow(10.0)
-			_box(Rect2(-9, -8, 18, 8), Color("6b4f34"))
-			_box(Rect2(-5, -10, 10, 2), Color(0.95, 0.94, 0.88))
-			var y := -12.0 if not lit else -10.0
-			_box(Rect2(-2, y - 6, 4, 6), Color("2c2c30"))
-			if lit:
-				draw_rect(Rect2(-3, -10, 6, 1), Color(0.8, 0.15, 0.15))
-		"valve":
-			_shadow(8.0)
-			_box(Rect2(-1, -10, 2, 10), Color("5a5d63"))
-			var a := _t * 0.0 + (PI * 0.5 if lit else 0.0)
-			for k in 4:
-				var d := Vector2.from_angle(a + k * PI * 0.5) * 5.0
-				draw_line(Vector2(0, -12), Vector2(0, -12) + Vector2(d.x, d.y * 0.5), Color("b33a2a") if not lit else Color("3aa05a"), 2.0)
-		_:
-			_shadow(8.0)
-			_box(Rect2(-6, -6, 12, 6), Color("5a554c"))
-			var tip := Vector2(5, -16) if lit else Vector2(-5, -16)
-			draw_line(Vector2(0, -6), tip, Color("2a2824"), 2.0)
-			FastDraw.disc(self, tip, 2.0, on)
+	_draw_fixture(str(step.get("look", "lever")), lit, index)
 	if lit:
 		FastDraw.disc(self, Vector2(0, -24), 1.5, Color(GLOW, 0.9))

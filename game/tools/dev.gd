@@ -49,11 +49,9 @@ const SMOKE_SUITES := {
 	# The Bureau: Form 7B contracts on every floor, the Archive's silverfish, inkblots and shredders.
 	"bureau": [["--smoke-test", "--seed=9", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2"],
-	# Campaign step C3: a hand-built 128x128 CampaignMap on the Grounds set, cleared and left by its exit.
-	# --god: this checks that the map builds, plays and travels. A level-1 bot can't survive the map's
-	# level 2-4 zone since the 2026-12-15 difficulty bump (every seed tried), and zone balance is not
-	# this suite's job; the campaign's real difficulty is tuned when its Act 1 maps exist.
-	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=test_grounds", "--god"], 600.0,
+	# Campaign step C3: a hand-built CampaignMap on the Grounds set, its quest and tickets done and left by its exit.
+	# --god: this checks that the map builds, plays and travels; zone balance is not this suite's job.
+	"campaign": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=test_grounds", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 	# The campaign's Prologue as a player meets it: a new campaign from the Vat to the camp's doorstep
 	# (vat_room, old_lab, service_shaft, overflow_drain). --god: bots don't fetch their corpse, so one death
@@ -61,16 +59,16 @@ const SMOKE_SUITES := {
 	"prologue": [["--smoke-test", "--campaign", "--seed=7", "--floors=4", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=4"],
 	# A crate puzzle and a mirror puzzle, worked by a bot that really leans on crates and turns mirrors (--god: it
-	# starts deep in a season at level 1).
+	# starts deep in a season; the mirror floor at the level a season gets there with, or a dungeon this tough outlasts it).
 	"crates": [["--smoke-test", "--seed=5", "--org=velocorp", "--story-season=2", "--depth=3", "--floors=1", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
-	"mirrors": [["--smoke-test", "--seed=5", "--org=gravemark", "--story-season=1", "--depth=4", "--floors=1", "--god"], 600.0,
+	"mirrors": [["--smoke-test", "--seed=5", "--org=gravemark", "--story-season=1", "--depth=4", "--floors=1", "--level=4", "--ranks=2", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 	# Campaign Act 2: the swallowed fields in the dark (a bell, a cow, a light puzzle), and the station (its sluice
 	# wheels, its river and its own boss). Each is one map, played to its exit.
-	"lowfield": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=floor_31", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
+	"lowfield": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=floor_31", "--level=12", "--ranks=2", "--items=8", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
-	"station": [["--smoke-test", "--seed=7", "--floors=1", "--org=gravemark", "--campaign-map=pumping_station", "--level=12", "--ranks=2", "--class=fighter", "--god"], 600.0,
+	"station": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=pumping_station", "--level=12", "--ranks=2", "--items=8", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the

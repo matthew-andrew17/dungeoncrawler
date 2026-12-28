@@ -1264,6 +1264,9 @@ Done. See the detailed plan above. Original scope:
   ordinary floors of every set (`BiomeDefinition.hazard_look` / `hazards_per_floor`, from floor 2, one more from
   floor 4); they hit enemies that chase you through them too. ✅ 2026-12-21 (Matt's pick): two more Prologue maps
   before the camp (The Continuity Department, The Overflow Drain; [CAMPAIGN.md](CAMPAIGN.md) C5).
+- ✅ **Harder, slower, richer, 2026-12-28 (Matt's playtest):** enemies up two notches in every mode; campaign XP fades
+  at the top of each map's level band, campaign skills need a level and an attribute, and hub shops have a Workshop,
+  a showcase and stock that follows your progress (GAME_DESIGN §12). Not playtested by a person yet.
 - ✅ **Script and systems review, 2026-12-21 (Matt: "a complete review ... including storytelling and script"):**
   - *Seasons:* plot holes closed in all five seasons (the Regional Manager resigns when you beat him, not before; the
     Big Chair is Chad's chair and he finally sits in it; Hollowmere's curse is one she can't die under, and her will
@@ -1382,6 +1385,17 @@ Done. See the detailed plan above. Original scope:
   Wing are arranged too, with office, showroom and reading-room chairs, and scattered prefab rooms are tidied; the Old Lab's ward has two
   rows of beds. Boss gates on the open-plan sets are doorways instead of a whole side. Checked by `test_props`, `test_floor_generator` and
   bots. Not playtested by Matt yet.
+- ✅ 2026-12-28 **Bigger, clearer campaign** (Matt's playtest: levels tiny, Wychwood to the lab made no sense, farms
+  don't feel like farms, dangling quests, "is that as far as we got?"). Ten levels rebuilt with a composer
+  (`maps/`), one new (The Hollow Hill); trees, crops, ploughland and farmyards painted (`art/tree_art.py`,
+  `art/ground_art.py`); quests in stages; tickets raised, held and paid where they belong (old saves are settled on
+  arrival); boss gates wait for the quest everywhere. Lowfield's end now says the road stops there until Act 3.
+  Open: no playtest by a person yet; the length was checked with bots (6-12 minutes flat out, unhurt).
+- ✅ 2026-12-28 **Quest items look like items** (Matt's playtest: "Quest items should look like items not generic keys - comprehensive
+  review"): every quest item and document has its own painted icon (`art/quest_item_art.py`), shown on the floor, over the lock that
+  wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
+  over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
+  clutch and ticket desk were drawn as a portrait or a gate.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

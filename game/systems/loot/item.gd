@@ -47,12 +47,30 @@ var mods: PackedStringArray = []
 var item_level: int = 1
 ## Weapons: basic attack speed multiplier from the base (1.0 = normal).
 var attack_speed: float = 1.0
+## Times a campaign workshop has refitted it: each adds REFIT_GAIN to everything good about it.
+const REFIT_MAX := 5
+const REFIT_GAIN := 0.1
+## A refitted weapon also hits harder, whatever is written on it (increased damage per refit).
+const REFIT_WEAPON_DAMAGE := 0.04
+var refit: int = 0
 ## The UniqueDefinition id of a Celebrity unique ("" for ordinary items).
 var unique: StringName = &""
 
 
 func modifiers(source: StringName) -> Array[Modifier]:
-	return ModifierText.parse_all(mods, source)
+	var out := ModifierText.parse_all(mods, source)
+	if refit > 0:
+		for m in out:
+			if m.value > 0.0:
+				m.value *= 1.0 + REFIT_GAIN * refit
+		if slot == &"weapon":
+			out.append(Modifier.new(StatBlock.DAMAGE, Modifier.Kind.INCREASED, REFIT_WEAPON_DAMAGE * refit, source))
+	return out
+
+
+## The name with its refits, "Rusty Sword +2".
+func title() -> String:
+	return "%s +%d" % [name, refit] if refit > 0 else name
 
 
 func sell_value() -> int:
@@ -86,7 +104,7 @@ func signature_text() -> String:
 
 ## Rough worth for auto-equip and comparisons: rarity first, then depth.
 func score() -> float:
-	return rarity * 10.0 + item_level * 2.0 + mods.size()
+	return rarity * 10.0 + item_level * 2.0 + mods.size() + refit * 3.0
 
 
 ## "Speed x0.85 (Slow)" for weapons, "" for everything else.
@@ -186,8 +204,12 @@ func margin_note(stage: int = -1) -> String:
 
 func describe_lines() -> PackedStringArray:
 	var out := PackedStringArray()
-	for t in mods:
-		out.append(ModifierText.describe_text(t))
+	if refit <= 0:
+		for t in mods:
+			out.append(ModifierText.describe_text(t))
+		return out
+	for m in modifiers(&""):
+		out.append(ModifierText.describe(m))
 	return out
 
 
@@ -213,7 +235,7 @@ func compare_to(other: Item) -> Array[Modifier]:
 
 func to_dict() -> Dictionary:
 	return {"base": String(base), "slot": String(slot), "family": String(family), "rarity": rarity,
-		"name": name, "mods": Array(mods), "level": item_level, "speed": attack_speed, "unique": String(unique)}
+		"name": name, "mods": Array(mods), "level": item_level, "speed": attack_speed, "unique": String(unique), "refit": refit}
 
 
 static func from_dict(d: Dictionary) -> Item:
@@ -226,6 +248,7 @@ static func from_dict(d: Dictionary) -> Item:
 	item.mods = PackedStringArray(d.get("mods", []))
 	item.item_level = maxi(1, int(d.get("level", 1)))
 	item.unique = StringName(str(d.get("unique", "")))
+	item.refit = clampi(int(d.get("refit", 0)), 0, REFIT_MAX)
 	var def := GameContent.item_bases().get(item.base) as ItemBaseDefinition
 	item.attack_speed = float(d.get("speed", def.attack_speed if def else 1.0))
 	return item

@@ -119,7 +119,7 @@ func _make_body() -> StaticBody2D:
 func _make_sign(height: float, size: int) -> WorldPrompt:
 	var out := WorldPrompt.new()
 	out.position = Vector2(0, -height)
-	out.seen_at = Vector2(0, height + 8.0)
+	out.seen_at = global_position + Vector2(0, 8.0)
 	out.font_size = size
 	add_child(out)
 	return out

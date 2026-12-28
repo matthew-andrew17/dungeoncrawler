@@ -3,7 +3,7 @@ extends Node
 ## Locks the boss arena for the fight. The gates (BossGate) stay up until a contestant is inside the
 ## arena with the boss; then they drop, anyone still outside is pulled in (co-op: nobody watches
 ## from the corridor), and they lift again when the boss falls (or when nobody alive is left inside).
-## On a floor with a quest (QuestTracker), the gates stay down until its main steps are done: the boss is
+## On a floor with a quest (QuestTracker), the gates stay down until everything before the boss is done: the boss is
 ## the end of the floor's story, not a way round it (playtest 2026-12-16).
 
 enum State { OPEN, SEALED, DONE }
@@ -88,7 +88,7 @@ func _physics_process(_delta: float) -> void:
 ## says why on any gate a contestant walks up to.
 func _hold_for_quest() -> bool:
 	var quest := QuestTracker.of(get_tree())
-	var held := quest != null and not quest.log.main_done()
+	var held := quest != null and not quest.boss_open()
 	if held != quest_held:
 		quest_held = held
 		for g in gates:

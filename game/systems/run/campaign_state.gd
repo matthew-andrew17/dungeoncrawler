@@ -17,6 +17,15 @@ const HUB := &"camp"
 ## Every hub, in the order the story reaches them. Lowfield (Act 2) is a gate of the camp and a hub itself: its
 ## gate maps lead back to it, and its road leads back to the camp.
 const HUBS: Array[StringName] = [HUB, &"lowfield"]
+## The story's acts, for the arrival title, the Journal and "where next". Each stays in one region and is finished
+## before the next opens (playtest 2026-12-27: "whole things need more structure"). A hub isn't a part of its act.
+const ACTS: Array[Dictionary] = [
+	{"title": "Prologue", "name": "Out of the Vat", "maps": [&"vat_room", &"old_lab", &"service_shaft", &"overflow_drain"]},
+	{"title": "Act 1", "name": "The Doctor in the Woods", "hub": &"camp",
+		"maps": [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab"]},
+	{"title": "Act 2", "name": "Follow the Water", "hub": &"lowfield",
+		"maps": [&"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"]},
+]
 ## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
 const RULES_ORG := &"gravemark"
 
@@ -50,6 +59,10 @@ var map_quests: Dictionary = {}
 ## What has been seen of each map: map id -> {"rows": hash of the map's rows, "fog": RunState.pack_bytes of the fog's
 ## explored mask}. Going back to a place you know doesn't black out its map (playtest 2026-12-27).
 var explored: Dictionary = {}
+## Times the party has come back to a hub: each trip refills the hub shops' shelves.
+var trips := 0
+## The shelf as the party left it: {"key" (hub and trip), "restocks", "sold" (places on the shelf)}.
+var shop: Dictionary = {}
 ## Automated runs (bots, smoke tests) play a campaign without ever writing the save.
 var persist := true
 
@@ -101,6 +114,8 @@ func activate_pod(p_map: StringName, cell: Vector2i) -> void:
 ## Going through a gate starts the map at its start: a Pod on another map stops being where you wake (the
 ## hub's own Pod stays, so a trip home wakes there).
 func travel(to_map: StringName) -> void:
+	if is_hub(to_map) and not is_hub(map_id):
+		trips += 1
 	if not pod.is_empty() and StringName(str(pod.map)) != to_map and not is_hub(StringName(str(pod.map))):
 		pod = {}
 	map_id = to_map
@@ -218,6 +233,45 @@ func first_visit(p_map: StringName) -> bool:
 	return true
 
 
+## The act a map belongs to ({} for none).
+static func act_of(p_map: StringName) -> Dictionary:
+	for act in ACTS:
+		if (act.maps as Array).has(p_map) or act.get("hub", &"") == p_map:
+			return act
+	return {}
+
+
+## "ACT 1  -  PART 2 OF 5" for the arrival title ("ACT 1  -  THE DOCTOR IN THE WOODS" for a hub).
+static func part_label(p_map: StringName) -> String:
+	var act := act_of(p_map)
+	if act.is_empty():
+		return ""
+	var i := (act.maps as Array).find(p_map)
+	var tail := str(act.name) if i < 0 else "Part %d of %d" % [i + 1, (act.maps as Array).size()]
+	return ("%s  -  %s" % [act.title, tail]).to_upper()
+
+
+## The place the story goes next: the first map of the acts not cleared yet (&"" = that's all there is so far).
+func next_place() -> StringName:
+	for act in ACTS:
+		for m: StringName in act.maps:
+			if not flags.has("cleared:%s" % m) and (act.title != "Prologue" or not flags.has("seen:%s" % HUB)):
+				return m
+	return &""
+
+
+## Which of a hub's gates leads there: the place itself, or the hub it hangs off (&"" = none of them).
+func gate_towards(hub_id: StringName) -> StringName:
+	var to := next_place()
+	if to == &"" or not is_hub(hub_id):
+		return &""
+	var gates := hub_gates(hub_id)
+	if gates.has(to):
+		return to
+	var home := home_of(to)
+	return home if gates.has(home) else &""
+
+
 ## What the hub `p_map` has to say about the maps cleared since last time (CampaignMap.outros), told once each.
 func homecoming(p_map: StringName) -> Array:
 	var out: Array = []
@@ -273,13 +327,30 @@ func journal() -> Array[Dictionary]:
 		if m == null or not (id == map_id or flags.has("seen:%s" % id)):
 			continue
 		var cleared := flags.has("cleared:%s" % id)
-		out.append({"id": id, "title": m.display_name, "here": id == map_id, "cleared": cleared,
+		out.append({"id": id, "act": str(act_of(id).get("title", "")), "title": m.display_name, "here": id == map_id, "cleared": cleared,
 			"text": m.journal_done if cleared and m.journal_done != "" else m.journal})
 	return out
 
 
+## How deep the party has got: the deepest map cleared, for what a hub's shop stocks and charges.
+func progress_depth() -> int:
+	var best := _depth_of(map_id)
+	for flag: String in flags:
+		if flag.begins_with("cleared:"):
+			best = maxi(best, _depth_of(StringName(flag.trim_prefix("cleared:"))))
+	return best
+
+
+## This trip's shelf record for the hub the party stands in (`shop`), fresh after every trip.
+func shelf() -> Dictionary:
+	var key := "%s:%d" % [map_id, trips]
+	if str(shop.get("key", "")) != key or not shop.get("sold") is Array:
+		shop = {"key": key, "restocks": 0, "sold": []}
+	return shop
+
+
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "explored": explored,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "explored": explored, "trips": trips, "shop": shop,
 		"run": run.to_dict()}
 
 
@@ -313,6 +384,8 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
 	c.quests = d.get("quests", {}) if d.get("quests", {}) is Dictionary else {}
 	c.claimed = d.get("claimed", {}) if d.get("claimed", {}) is Dictionary else {}
+	c.trips = maxi(0, int(d.get("trips", 0)))
+	c.shop = d.get("shop", {}) if d.get("shop", {}) is Dictionary else {}
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.map_quests = d.get("map_quests", {}) if d.get("map_quests", {}) is Dictionary else {}
 	c.explored = d.get("explored", {}) if d.get("explored", {}) is Dictionary else {}

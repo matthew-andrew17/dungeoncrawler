@@ -979,12 +979,20 @@ func _quest_steps(pc: PlayerCharacter, prop: StoryProp) -> void:
 		return
 	_expect(not lock.use(pc), "the study won't open without the key")
 	var home := pc.global_position
+	pc.global_position = lock.approach_position
+	await _frames(3)
+	_expect(lock._prompt.icon == &"study_key" and lock._prompt.icon_missing, "the locked study shows the key it wants")
+	_expect((get_tree().get_first_node_in_group("fog_of_war") as FogOfWar).is_world_position_visible(lock._prompt.seen_at),
+		"and the prompt isn't lost in the fog behind the door")
 	pc.global_position = item.global_position
 	await _frames(6)
 	pc.global_position = home
 	_expect(quest.log.is_done("key"), "walking over the key picks it up")
+	_expect(not get_tree().get_nodes_in_group("quest_item_cards").is_empty(), "the key's card is held up")
+	_expect(quest.log.carried().size() == 1, "the key is carried")
 	var cell: Vector2i = lock.all_cells()[0]
 	_expect(lock.use(pc) and quest.log.is_done("study"), "the key unlocks the study")
+	_expect(quest.log.carried().is_empty(), "and is spent")
 	var map := game.get("map") as ArenaMap
 	_expect(map.layout.is_walkable(cell), "the study's doorway opens")
 	await _frames(3)
@@ -1846,7 +1854,7 @@ func _campaign() -> void:
 		"the campaign save loads back")
 	CampaignState.delete_save(path)
 	_expect(not RunState.has_save(), "the season save is untouched")
-	# The Gatekeeper's first ticket: accepted by talking, ready once its kills are in, paid out on the next talk.
+	# The Gatekeeper's first ticket: accepted by talking (or by walking onto its map), closed by the last kill.
 	var npc: CampaignNpc = null
 	for n in get_tree().current_scene.find_children("*", "", true, false):
 		if n is CampaignNpc:
@@ -1859,11 +1867,11 @@ func _campaign() -> void:
 		var goal: Dictionary = CampaignQuests.def("hedge_cull").goal
 		for i in int(goal.count):
 			CampaignQuests.record_kill(c, StringName(str(goal.map)), StringName(str(goal.kill)))
-		var gold := pc.gold
+		_expect(CampaignQuests.state(c, "hedge_cull") == "done", "the last kill closes it")
 		npc.talk()
 		await _frames(2)
-		_expect(CampaignQuests.state(c, "hedge_cull") == "done" and pc.gold > gold, "handing it in pays out")
-		_expect(CampaignQuests.offer_for(c, "warden") == "bell_silence", "the next ticket opens")
+		_expect(CampaignQuests.told(c, "hedge_cull") and CampaignQuests.offer_for(c, "warden") == "bell_silence", "hearing about it, the Gatekeeper has the next")
+	await _campaign_workshop(director, pc, c)
 	# Nothing lives in the camp, so arriving isn't clearing a floor (it used to pay XP on every visit).
 	_expect(not bool(c.run.checkpoint.get("cleared", false)), "a map with no enemies is never 'cleared'")
 	for look in QuestLog.HAZARD_LOOKS:
@@ -1901,7 +1909,7 @@ func _campaign() -> void:
 	var gates := {}
 	for n in get_tree().get_nodes_in_group("campaign_gates"):
 		gates[(n as CampaignGate).target.id] = n
-	_expect(gates.size() == 5 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
+	_expect(gates.size() == 6 and get_tree().get_first_node_in_group("stairs") == null, "the camp has its gates and no exit (%d)" % gates.size())
 	var open_here := gates.keys().filter(func(g: StringName) -> bool: return c.is_gate_open(g))
 	_expect(open_here == [&"test_grounds"], "only the first gate starts open (%s)" % [open_here])
 	if gates.has(&"wychwood_edge"):
@@ -1920,6 +1928,7 @@ func _campaign() -> void:
 	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
 	_expect(c.is_gate_open(&"wychwood_edge"), "clearing the Grounds opens the Wychwood gate")
@@ -1941,6 +1950,8 @@ func _campaign() -> void:
 	if pc:
 		if not pc.build.has_class():
 			(game.get("director") as RunDirector).pick_class(pc, &"fighter")
+		# Promotions wait for their level (SkillGate).
+		pc.gain_xp(pc.experience.curve.total_for(SkillGate.PROMOTION_LEVEL) - pc.experience.total, CampaignPace.NO_BAND)
 		_close_pickers()
 		await _frames(2)
 		var wood := get_tree().current_scene
@@ -1976,6 +1987,77 @@ func _campaign() -> void:
 	CampaignState.current = null
 
 
+## On the Grounds: the exit waits for the quest and for the tickets that come with the place, and a closed ticket pays.
+func _campaign_quest_holds(c: CampaignState) -> void:
+	var quest := QuestTracker.of(get_tree())
+	_expect(quest != null and not quest.exit_open(), "the Grounds' exit waits for the quest")
+	if quest == null:
+		return
+	_expect(CampaignQuests.state(c, "bell_silence") == "active", "walking onto the Grounds raises its tickets")
+	for s: Dictionary in quest.log.steps:
+		quest.log.complete(str(s.id))
+	_expect(quest.log.main_done() and not quest.exit_open(), "a ticket still open keeps it shut")
+	var gold := _player().gold
+	var goal: Dictionary = CampaignQuests.def("bell_silence").goal
+	for i in int(goal.count):
+		for id in CampaignQuests.record_kill(c, c.map_id, StringName(str(goal.kill))):
+			EventBus.campaign_quest_turned_in.emit(id, CampaignQuests.reward_of(id))
+	await _frames(2)
+	_expect(CampaignQuests.state(c, "bell_silence") == "done" and _player().gold > gold, "the last bell closes the ticket and pays")
+	_expect(quest.exit_open(), "and then the way on is open")
+
+
+## The hub's shop: a Workshop tab, a refit and an upgrade that cost gold and stick, and a shelf that refills.
+func _campaign_workshop(director: RunDirector, pc: PlayerCharacter, c: CampaignState) -> void:
+	pc.gold += 5000
+	# Straight to the menu: the ticket's thanks may still be on screen, and open_shop waits for it.
+	var shop := ShopMenu.new().setup(pc, director)
+	game.add_child(shop)
+	await _frames(2)
+	_expect(ShopMenu.tabs().has("workshop"), "the camp's shop has a Workshop")
+	shop.show_tab("workshop")
+	await _frames(3)
+	var weapon := pc.build.equipped(&"weapon")
+	var row := _button_with(shop, "->  +1")
+	_expect(row != null, "the Workshop offers a refit")
+	var gold := pc.gold
+	if row and weapon:
+		row.pressed.emit()
+		await _frames(3)
+		_expect(weapon.refit == 1 and pc.gold < gold, "a refit costs gold and stays on the item")
+	gold = pc.gold
+	row = _button_with(shop, "Bandolier")
+	if row:
+		row.pressed.emit()
+		await _frames(3)
+	_expect(pc.build.belts == 1 and pc.gold < gold, "the Bandolier is bought for good")
+	shop.show_tab("gear")
+	await _frames(3)
+	var stock := director.shop_stock()
+	_expect(stock.any(func(i: Item) -> bool: return director.is_showcase(i)), "the shelf has a showcase")
+	var count := stock.size()
+	var pick: Item = stock[0]
+	pc.build.bag.clear()
+	_expect(director.buy_gear(pc, pick) == "" and director.shop_stock().size() == count - 1, "buying takes it off the shelf")
+	_expect((c.shelf().sold as Array).size() == 1, "and the campaign remembers")
+	_expect(director.restock(pc) == "" and director.shop_stock().size() == count, "a paid restock fills the shelf again")
+	shop.close()
+	await _frames(2)
+
+
+func _button_with(root: Node, text: String) -> Button:
+	for n in root.find_children("*", "Button", true, false):
+		var b := n as Button
+		if b.is_queued_for_deletion():
+			continue
+		if b.text.contains(text):
+			return b
+		for l in b.find_children("*", "Label", true, false):
+			if (l as Label).text.contains(text):
+				return b
+	return null
+
+
 ## Act 2: the lab's exit opens the road to Lowfield, a hub of its own; its maps come home to it, and so do the dead.
 func _campaign_act_two(c: CampaignState) -> void:
 	c.clear_map(&"vask_lab")
@@ -1995,7 +2077,7 @@ func _campaign_act_two(c: CampaignState) -> void:
 	for n in people:
 		(n as StoryNpc).talk()
 	await _frames(2)
-	_expect(CampaignQuests.state(c, "mole_control") == "active" and CampaignQuests.state(c, "water_sample") == "active", "two people, two tickets")
+	_expect(CampaignQuests.state(c, "mole_control") == "active" and CampaignQuests.state(c, "water_sample") == "", "work for the road that's open, none for the ones that aren't")
 	await _use_gate(&"thresh_farm", c)
 	var director := game.get("director") as RunDirector
 	_expect(c.map_id == &"thresh_farm" and get_tree().get_first_node_in_group("stairs") != null, "through to the farm (%s)" % c.map_id)
@@ -2008,6 +2090,8 @@ func _campaign_act_two(c: CampaignState) -> void:
 		if n is Boss:
 			boss = n
 	_expect(boss != null and boss.definition.id == &"threshing_engine", "with the Threshing Engine behind it")
+	var arena := get_tree().current_scene.find_children("*", "BossArena", true, false)
+	_expect(not arena.is_empty() and not QuestTracker.of(get_tree()).boss_open(), "behind gates that wait for Pell's mill")
 	var pc := _player()
 	old = get_tree().current_scene
 	pc.health.invulnerable = false

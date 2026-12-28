@@ -171,7 +171,9 @@ func bot_goal(from: Vector2) -> Dictionary:
 		# Squarely behind it, then keep leaning even as it slips a little.
 		c._bot_leans = to_crate.length() <= w.length() + 4.0 and to_crate.normalized().dot(w.normalized()) >= (SQUARE if c._bot_leans else 0.95)
 		if c._bot_leans:
-			return {"position": c.global_position, "interact": false, "push": w.normalized()}
+			# It's round, so a push from a little off the middle slides past: steer back behind it while leaning.
+			var aside := to_crate - to_crate.project(w)
+			return {"position": c.global_position, "interact": false, "push": (w.normalized() + aside * 0.12).normalized()}
 		if to_crate.length() <= BOT_ORBIT + 4.0:
 			return {"position": c.global_position - w, "interact": false, "push": c._round_to(from, -w)}
 		return {"position": c.global_position - w, "interact": false}

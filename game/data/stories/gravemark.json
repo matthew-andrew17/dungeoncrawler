@@ -169,7 +169,7 @@
 							"kind": "find",
 							"label": "Find the study key",
 							"item": "Study Key",
-							"look": "key",
+							"icon": "study_key",
 							"at": "far",
 							"requires": [
 								"intern"
@@ -282,7 +282,7 @@
 							"kind": "find",
 							"label": "Find the restorer's solvent",
 							"item": "Restorer's Solvent",
-							"look": "solvent",
+							"icon": "solvent",
 							"at": "prefab:conservatory",
 							"dialogue": [
 								{
@@ -442,6 +442,7 @@
 							"kind": "talk",
 							"label": "Show the Intern the ledger",
 							"item": "Winding Key",
+							"icon": "winding_key",
 							"requires": [
 								"ledger"
 							],
@@ -465,7 +466,7 @@
 							"kind": "find",
 							"label": "Find the Intern's wages tin",
 							"item": "Wages Tin",
-							"look": "note",
+							"icon": "wages_tin",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -694,7 +695,7 @@
 							"kind": "find",
 							"label": "Find the deed's missing page",
 							"item": "Deed Page",
-							"look": "note",
+							"icon": "deed_page",
 							"main": false,
 							"at": "vault",
 							"dialogue": [
@@ -768,6 +769,13 @@
 						{
 							"speaker": "The System AI",
 							"text": "New head of the Hollowmere family registered. Projected lifespan: indefinite. Projected happiness: none. Congratulations."
+						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the unsigned deed, before Lady Hollowmere offers it to you"
 						}
 					]
 				}
@@ -913,6 +921,8 @@
 						{
 							"kind": "timed",
 							"label": "Work the sundial plates",
+							"item": "Boathouse Key",
+							"icon": "boathouse_key",
 							"parts": [
 								"Morning plate",
 								"Noon plate",
@@ -968,7 +978,7 @@
 							"kind": "find",
 							"label": "Find Mr. Thrushwood's umbrella",
 							"item": "Solicitor's Umbrella",
-							"look": "note",
+							"icon": "umbrella",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1009,6 +1019,7 @@
 					],
 					"prop": {
 						"kind": "letter",
+						"icon": "pinned_note",
 						"title": "A Note Pinned to the Headstone",
 						"text": "'Back in five minutes. \u2014 E.H.'"
 					},
@@ -1048,7 +1059,7 @@
 							"kind": "find",
 							"label": "Borrow the groundskeeper's lantern",
 							"item": "Groundskeeper's Lantern",
-							"look": "key",
+							"icon": "lantern",
 							"at": "far",
 							"dialogue": [
 								{
@@ -1088,7 +1099,7 @@
 							"kind": "find",
 							"label": "Find a funeral programme",
 							"item": "Funeral Programme",
-							"look": "note",
+							"icon": "funeral_programme",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1129,6 +1140,7 @@
 					],
 					"prop": {
 						"kind": "deed",
+						"icon": "will",
 						"title": "The Last Will and Testament of Elspeth Hollowmere",
 						"text": "'To whoever holds the gravy boat at dawn: the house, its debts, its ghosts and a new curse. I wrote it myself. To my executor: the washing up. I hope it hurts.'"
 					},
@@ -1154,7 +1166,7 @@
 							"kind": "find",
 							"label": "Find the deed-box key behind her portrait",
 							"item": "Deed-Box Key",
-							"look": "key",
+							"icon": "deedbox_key",
 							"at": "prefab:portrait_gallery",
 							"dialogue": [
 								{
@@ -1195,7 +1207,7 @@
 							"kind": "find",
 							"label": "Find the gravy boat's old receipt",
 							"item": "Receipt, 1804",
-							"look": "note",
+							"icon": "receipt",
 							"main": false,
 							"at": "far",
 							"dialogue": [
@@ -1314,7 +1326,7 @@
 							"kind": "find",
 							"label": "Find the surveyor's measuring tape",
 							"item": "Surveyor's Tape",
-							"look": "note",
+							"icon": "tape_measure",
 							"at": "far",
 							"requires": [
 								"edmund"
@@ -1492,7 +1504,7 @@
 							"kind": "find",
 							"label": "Return Mr. Thrushwood's umbrella to him",
 							"item": "Umbrella, labelled",
-							"look": "note",
+							"icon": "umbrella_labelled",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1618,6 +1630,8 @@
 						{
 							"kind": "sequence",
 							"label": "Light Cook's range in her order",
+							"item": "Scullery Key",
+							"icon": "scullery_key",
 							"parts": [
 								"Oven tap",
 								"Hob tap",
@@ -1674,7 +1688,7 @@
 							"kind": "find",
 							"label": "Find a bar of carbolic soap",
 							"item": "Carbolic Soap",
-							"look": "solvent",
+							"icon": "soap",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1844,7 +1858,7 @@
 							"kind": "find",
 							"label": "Find a warming pan",
 							"item": "Warming Pan",
-							"look": "note",
+							"icon": "warming_pan",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1937,7 +1951,7 @@
 							"kind": "find",
 							"label": "Find the carbolic soap",
 							"item": "Carbolic Soap",
-							"look": "note",
+							"icon": "soap",
 							"at": "far",
 							"dialogue": [
 								{

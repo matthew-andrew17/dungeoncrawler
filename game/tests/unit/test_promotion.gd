@@ -36,6 +36,8 @@ func test_due_needs_a_class_the_floor_and_no_earlier_answer() -> void:
 func test_campaign_offers_once_the_road_is_deep_enough() -> void:
 	var build := _build(&"fighter")
 	assert_false(Promotion.due_in_campaign(build, Promotion.CAMPAIGN_DEPTH - 1), "not in the Prologue or the Grounds")
+	assert_false(Promotion.due_in_campaign(build, Promotion.CAMPAIGN_DEPTH), "nor below the promotion level")
+	build.on_level(SkillGate.PROMOTION_LEVEL)
 	assert_true(Promotion.due_in_campaign(build, Promotion.CAMPAIGN_DEPTH))
 	assert_false(Promotion.due_in_campaign(CharacterBuild.create(), 5), "no class yet")
 	assert_true(Promotion.choose(build, 3), "stay")

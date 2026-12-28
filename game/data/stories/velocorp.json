@@ -208,7 +208,14 @@
 							"text": "Upstairs, the VP of Synergy just called an emergency board meeting. One item on the agenda. It's you!"
 						}
 					],
-					"cliffhanger": "the Regional Manager resigned and the Sewers are ours. Upstairs, in the Cubicle Farm, the VP of Synergy called an emergency board meeting. He mentioned a 'poison pill'."
+					"cliffhanger": "the Regional Manager resigned and the Sewers are ours. Upstairs, in the Cubicle Farm, the VP of Synergy called an emergency board meeting. He mentioned a 'poison pill'.",
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the Regional Manager's letter to the board"
+						}
+					]
 				},
 				{
 					"title": "Episode 4: The Poison Pill",
@@ -286,7 +293,14 @@
 							"text": "Nobody was supposed to reach that slide. I have never reached that slide."
 						}
 					],
-					"cliffhanger": ""
+					"cliffhanger": "",
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find slide 47"
+						}
+					]
 				}
 			]
 		},
@@ -451,6 +465,8 @@
 						{
 							"kind": "timed",
 							"label": "Badge in before the system logs you out",
+							"item": "Gordon's Keycard",
+							"icon": "keycard",
 							"parts": [
 								"Lobby reader",
 								"Copier reader",
@@ -562,7 +578,7 @@
 							"kind": "find",
 							"label": "Find the VP's unused visitor badge",
 							"item": "Visitor Badge",
-							"look": "note",
+							"icon": "visitor_badge",
 							"at": "far",
 							"requires": [
 								"ask"
@@ -754,7 +770,7 @@
 							"kind": "find",
 							"label": "Find Temp #212's barcode scanner",
 							"item": "Barcode Scanner",
-							"look": "note",
+							"icon": "barcode_scanner",
 							"at": "far",
 							"dialogue": [
 								{
@@ -801,7 +817,7 @@
 							"kind": "find",
 							"label": "Rescue the beanbag",
 							"item": "Beanbag (unauthorised)",
-							"look": "note",
+							"icon": "beanbag",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -815,6 +831,7 @@
 					],
 					"prop": {
 						"kind": "slide",
+						"icon": "pallet_label",
 						"title": "Pallet Label (scanned 14 times)",
 						"text": "CONTENTS: The Big Chair (1). DESTINATION: SHOWROOM. SALE: LOT 1. RESERVE PRICE: ONE DUNGEON. FRAGILE: CHAD'S. FRAGILE: GORDON'S. THIS WAY UP. NO, THIS WAY."
 					},
@@ -889,6 +906,13 @@
 							"speaker": "The System AI",
 							"text": "The Dock Master has been signed off. His clipboard has been reassigned to the temp."
 						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find the shipping manifest"
+						}
 					]
 				},
 				{
@@ -916,6 +940,7 @@
 					],
 					"prop": {
 						"kind": "memo",
+						"icon": "price_list",
 						"title": "Liquidation Sale: Price List",
 						"text": "Lot 1, the Big Chair: WITHDRAWN (Facilities is sitting in it). Chair, swivel: 4 gold. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. \u2014 Facilities."
 					},
@@ -1022,12 +1047,14 @@
 						{
 							"kind": "sequence",
 							"label": "Assemble the display wardrobe",
+							"item": "Spare Hex Key",
+							"icon": "hex_key",
 							"parts": [
 								"Panel B",
 								"Panel A",
 								"Hinge C"
 							],
-							"look": "lever",
+							"look": "panel",
 							"verb": "Fit",
 							"at": "far",
 							"hazards": 1,
@@ -1072,7 +1099,7 @@
 							"kind": "find",
 							"label": "Get Chad's lanyard back",
 							"item": "Chad's Lanyard",
-							"look": "note",
+							"icon": "lanyard",
 							"main": false,
 							"at": "combat",
 							"dialogue": [
@@ -1089,6 +1116,7 @@
 					],
 					"prop": {
 						"kind": "slide",
+						"icon": "assembly_sheet",
 						"title": "Assembly Instructions: Boardroom Table",
 						"text": "Some assembly required. Step 1: find Gordon. Step 2: ask Gordon for the table. Step 3: Gordon says no. Step 4: see step 1. Parts: legs (4), top (1), authority (sold separately)."
 					},
@@ -1134,6 +1162,7 @@
 					],
 					"prop": {
 						"kind": "ledger",
+						"icon": "receipt",
 						"title": "Gordon's Receipt",
 						"text": "SOLD: everything. BUYER: Facilities. PRICE: 1 gold. Paid in full. Signed for by: Facilities. Thank you for shopping at the Showroom."
 					},
@@ -1150,6 +1179,13 @@
 						{
 							"speaker": "The System AI",
 							"text": "Velocorp's receipt reads 'one dungeon, as seen'. Nobody at Velocorp looked."
+						}
+					],
+					"steps": [
+						{
+							"id": "page",
+							"kind": "read",
+							"label": "Find Gordon's receipt"
 						}
 					]
 				}

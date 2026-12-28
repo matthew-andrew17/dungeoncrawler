@@ -42,7 +42,7 @@ extends Node2D
 ##   --title           go to the title screen (with --screenshot=PATH: shoots it after 60 frames)
 ##   --cold-open       play the title's opening scene (ColdOpen) even where it's normally skipped
 ##   --open=WHAT       with --screenshot: 30 frames before the shot open "inventory", "skills", "stats", "character",
-##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
+##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_workshop" (with --campaign) / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
 ##                     "guild" (teleports P1 to the floor's Guild Hall coach and opens it; needs depth >= 2),
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
 ##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
@@ -186,6 +186,7 @@ func _ready() -> void:
 	LootDropper.org_id = org.id
 	LootDropper.item_mult = org.item_drop_mult if run else 1.0
 	LootDropper.depth = depth
+	CampaignPace.band = CampaignPace.NO_BAND
 	StealthRules.configure(org if run else null)
 	ShowObjectives.configure(org if run else null)
 	Contracts.current = []
@@ -211,6 +212,8 @@ func _ready() -> void:
 		biome = _cmap.set_for(load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition)
 		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
 		plan = _cmap.to_plan(run_seed, wake_at)
+		map.calm_floor = _cmap.ground_file != ""
+		CampaignPace.band = CampaignPace.band_of(_cmap)
 		for b: Dictionary in plan.buildings:
 			for c: Vector2i in b.walls:
 				map.building_walls[c] = true
@@ -301,7 +304,17 @@ func _ready() -> void:
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)
+		if _cmap and CampaignState.current:
+			# A boss whose step is done stays dead when the party comes back for something else.
+			for s: Dictionary in _cmap.steps:
+				if str(s.kind) == "boss" and (CampaignState.current.map_quest(_cmap.id).get("quest", []) as Array).has(str(s.id)):
+					(run.checkpoint.dead as Array).append("boss")
+		if _cmap and _cmap.ground_file != "":
+			decals.add_child(GroundCover.new().setup(_cmap.ground_rows(), map))
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
+		var next := CampaignState.map(_cmap.next_map) if _cmap and _cmap.next_map != &"" else null
+		if next and CampaignState.is_hub(next.id) and biome.layout_style == "wilds":
+			plan.exit_style = "road"
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
 		for c: Vector2i in plan.pods:
 			var lit := CampaignState.current != null and CampaignState.current.pod_cell(_cmap.id) == c
@@ -311,12 +324,16 @@ func _ready() -> void:
 			var terminal := ShopTerminal.new().setup(map.cell_to_world(plan.terminal_cell))
 			world.add_child(terminal)
 			built.terminal = terminal
+		if next and is_instance_valid(built.stairs):
+			(built.stairs as Stairs).leads_to = next.display_name
+			(built.stairs as Stairs).homeward = CampaignState.current != null and CampaignState.current.flags.has("seen:%s" % next.id)
 		if _cmap and not _cmap.gates.is_empty():
 			_place_gates(built)
 		if _cmap and not _cmap.steps.is_empty():
 			var done: Dictionary = CampaignState.current.map_quest(_cmap.id) if CampaignState.current else {}
 			var quest := QuestTracker.new().setup_steps(_cmap.steps, _cmap.display_name, done)
 			quest.depth = depth
+			quest.ticket_map = _cmap.id
 			world.add_child(quest)
 			built.quest = quest
 			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals)
@@ -370,6 +387,8 @@ func _ready() -> void:
 		director = RunDirector.new()
 		director.setup(self, run, org, plan, map, world, effects_root, fog, built)
 		add_child(director)
+	if _cmap:
+		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan
 	add_child(overlay)
 
@@ -456,7 +475,7 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 		if player.build.promote(StringName(str(_options.promote))):
 			player.refresh_build()
 	if _options.has("level"):
-		player.gain_xp(player.experience.curve.total_for(int(_options.level)) - player.experience.total)
+		player.gain_xp(player.experience.curve.total_for(int(_options.level)) - player.experience.total, CampaignPace.NO_BAND)
 	if _options.has("ranks"):
 		DevTools.grant_ranks(player, int(_options.ranks))
 	if _options.has("unique"):
@@ -655,12 +674,38 @@ func _physics_process(delta: float) -> void:
 		_finish(1, "timeout")
 
 
+## `--open=quest --quest-step=ID`: the steps ID needs are done and P1 stands by its thing; with `--quest-take` the
+## step is done too (its item card, lines and what you carry). Without a step, the next main one. Give a pause
+## page as `--open` instead to see it with that step in play.
+func _look_at_quest(pc: PlayerCharacter) -> void:
+	var quest := QuestTracker.of(get_tree())
+	if pc == null or quest == null:
+		return
+	var id := str(_options.get("quest-step", quest.log.next_main().get("id", "")))
+	if not quest.log.has(id):
+		return
+	for s in quest.log.steps:
+		if str(s.id) == id:
+			break
+		quest.log.complete(str(s.id))
+	EventBus.campaign_quest_changed.emit("")
+	if quest.positions.has(id):
+		pc.global_position = (quest.positions[id] as Vector2) + (Vector2.ZERO if bool(quest.log.step(id).get("lock", false)) else Vector2(-20, 12))
+		camera.global_position = pc.global_position
+	if _options.has("quest-take"):
+		for box in get_tree().get_nodes_in_group("story_dialogue"):
+			(box as StoryDialogue).close()
+		quest.complete(id, pc)
+
+
 ## SceneTree.process_frame also fires while paused (menus), so screenshots can capture them.
 func _on_frame() -> void:
 	_shot_frames += 1
 	var at := int(_options.get("screenshot-frames", 240))
 	if _shot_frames == at - int(_options.get("open-lead", 30)) and _options.has("open"):
 		var pc := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
+		if _options.has("quest-step") and str(_options.open) != "quest":
+			_look_at_quest(pc)
 		match str(_options.open):
 			"inventory", "skills", "stats", "character", "show", "notebook", "notebook_rules", "notebook_story", "notebook_incidents", "show_quests", "show_cast", "controls", "guide", "guide_skills", "guide_tree", "guide_armory", "guide_bestiary", "dev":
 				if str(_options.open) == "guide_tree" and FieldNotes.active:
@@ -668,7 +713,7 @@ func _on_frame() -> void:
 				var hud := get_tree().get_first_node_in_group("hud") as Hud
 				if hud:
 					hud.open_pause_page(str(_options.open))
-			"shop", "shop_gear", "shop_sell", "shop_boxes", "shop_sponsors", "shop_unbox":
+			"shop", "shop_gear", "shop_workshop", "shop_sell", "shop_boxes", "shop_sponsors", "shop_unbox":
 				if pc and director:
 					pc.gold += 400
 					pc.boxes.append_array([LootBox.Tier.BRONZE, LootBox.Tier.GOLD, LootBox.Tier.GOLD])
@@ -687,6 +732,8 @@ func _on_frame() -> void:
 					pc.global_position = exit.global_position + Vector2(0, 24)
 					camera.global_position = pc.global_position
 					print("[game] exit style=%s" % exit.get("style"))
+			"quest":
+				_look_at_quest(pc)
 			"boss_gate":
 				# A look at the boss arena's way in from just outside it (boss floors only).
 				var gate := get_tree().get_first_node_in_group("boss_gates") as Node2D
@@ -772,7 +819,7 @@ func _on_frame() -> void:
 			"level_up":
 				if pc:
 					while pc.build.picks == 0:
-						pc.gain_xp(50)
+						pc.gain_xp(50, CampaignPace.NO_BAND)
 					EventBus.level_up_requested.emit(pc)
 	var burst := int(_options.get("screenshot-burst", 1))
 	var step := maxi(1, int(_options.get("screenshot-step", 2)))
@@ -975,14 +1022,20 @@ func _play_campaign_intro() -> void:
 	var lines := StoryBook._lines(said)
 	get_tree().create_timer(0.6).timeout.connect(func() -> void:
 		if StoryDialogue.enabled:
-			EventBus.story_dialogue.emit(lines, _cmap.display_name, "")
+			EventBus.story_dialogue.emit(lines, _cmap.display_name, _cmap.goal)
 		else:
 			EventBus.story_line.emit(str(lines[0].get("text", "")), _cmap.display_name, StoryBook.read_time(str(lines[0].get("text", "")))))
 
 
 ## Opens the campaign: the saved one, or a new one (automated runs always start fresh and never save).
 func _begin_campaign() -> void:
-	CampaignState.begin(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), _is_automated(), not _is_automated())
+	# `--campaign --campaign-map=ID` drops a fresh campaign, tickets and all, on that map and never saves it.
+	var at := StringName(str(_options.get("campaign-map", "")))
+	var test := _is_automated() or at != &""
+	var c := CampaignState.begin(int(_options.get("seed", Time.get_ticks_usec() % 1000000)), test, not test)
+	if at != &"":
+		c.first_visit(CampaignState.HUB)
+		c.travel(at)
 	ProgressTracker.start_run()
 
 

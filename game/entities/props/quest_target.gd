@@ -11,6 +11,7 @@ func _physics_process(delta: float) -> void:
 	if is_done():
 		_prompt.text = ""
 	elif close:
+		_show_needed()
 		if is_available():
 			_prompt.text = "[%s] %s" % [Keybinds.short_label(&"interact"), str(step.get("verb", "USE")).to_upper()]
 		else:
@@ -18,6 +19,7 @@ func _physics_process(delta: float) -> void:
 		if close.input.interact_pressed and get_tree().get_first_node_in_group("modal_prompt") == null:
 			use(close)
 	else:
+		_prompt.icon = &""
 		_prompt.text = str(step.get("label", "")).to_upper() if near else ""
 	queue_redraw()
 
@@ -67,6 +69,8 @@ func _draw() -> void:
 			if not done:
 				_box(Rect2(-2, -8, 4, 4), BRASS)
 				draw_rect(Rect2(-1, -7, 1, 2), OUTLINE)
+		"lever", "brazier", "stamp", "valve", "plate", "reader", "counter", "panel":
+			_draw_fixture(str(step.look), done)
 		_:
 			# A portrait on an easel: a gilt frame round a boy whose face has been painted out (or not).
 			_shadow(9.0)

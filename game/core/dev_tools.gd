@@ -67,7 +67,7 @@ static func xp_to_level(experience: Experience, level: int) -> int:
 
 ## Levels up through the normal path, so each level banks its pick and attribute points.
 static func reach_level(player: PlayerCharacter, level: int) -> void:
-	player.gain_xp(xp_to_level(player.experience, level))
+	player.gain_xp(xp_to_level(player.experience, level), CampaignPace.NO_BAND)
 
 
 ## The class's whole skill pool learned, every skill (and the basic attack and dodge) at rank r.

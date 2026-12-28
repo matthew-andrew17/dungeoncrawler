@@ -3,7 +3,7 @@ extends RefCounted
 ## Output of the FloorGenerator: pure data, no scene access. The scene builder turns it into nodes.
 
 ## Props that block movement (they count as walls for the "nothing sealed off" check).
-const SOLID_PROPS: Array[StringName] = [&"crate", &"chest", &"desk", &"plant", &"cooler", &"copier", &"dressing"]
+const SOLID_PROPS: Array[StringName] = [&"crate", &"chest", &"desk", &"plant", &"cooler", &"copier", &"dressing", &"tree"]
 
 var biome_id: StringName
 var depth: int = 1
@@ -57,6 +57,11 @@ var doors: Array[Array] = []
 ## cells in a corridor mouth (BossGate shuts them during the fight).
 var boss_arena: Rect2i = Rect2i()
 var boss_gates: Array[Array] = []
+## Quest steps that only open once the boss is dead: their things may stand beyond the gates.
+var after_boss: Array[String] = []
+## A campaign map's scenery (CampaignMap): the tree kinds that grow along its border walls, and its own roads.
+var trees: Array[StringName] = []
+var roads: Array[Dictionary] = []
 ## Cracked walls hiding a room: each an Array[Vector2i] of adjacent '%' cells, smashed together.
 var secrets: Array[Array] = []
 ## [{id: int, room: int, anchor: Vector2i, level: int (EnemyLevel), enemies: [{kind: StringName, cell: Vector2i}]}]
@@ -192,7 +197,7 @@ func validate() -> PackedStringArray:
 		shut.merge(arena_cells())
 		var before_boss := _reachable(lay, start_cell, shut)
 		for id: String in quest_cells:
-			if not before_boss.has(quest_cells[id]):
+			if quest_cells[id] != boss.get("cell") and not after_boss.has(id.get_slice("#", 0).get_slice("@", 0)) and not before_boss.has(quest_cells[id]):
 				errors.append("quest step %s at %s can only be reached through the boss gates" % [id, quest_cells[id]])
 	for c in cover:
 		if not lay.is_walkable(c) or lay.is_door(c):

@@ -126,6 +126,7 @@ func _ready() -> void:
 	EventBus.story_line.connect(show_story_beat)
 	EventBus.story_found.connect(_on_story_found)
 	EventBus.document_read.connect(_on_document_read)
+	EventBus.quest_step.connect(_on_quest_step)
 	EventBus.patron_line.connect(func(who: String, text: String, color: Color) -> void:
 		show_toast("SPONSOR: %s" % who, text, color))
 	EventBus.run_saved.connect(func(_reason: String) -> void: show_toast("RUN SAVED", "Quit any time; you'll resume from this checkpoint.", Color(0.5, 1.0, 0.65)))
@@ -170,10 +171,10 @@ func open_level_up(player: PlayerCharacter) -> void:
 		return i < Attributes.ALL.size() and player.spend_stat_point(Attributes.ALL[i])
 	var subtitle := func() -> String:
 		if b.picks > 0:
-			return "P%d, pick one (%d banked). I curated these personally, which should worry you." % [
-				player.player_index + 1, b.picks]
-		return "P%d, spend your attribute points: %d left. Choose wisely. Or don't; I get paid either way." % [
-			player.player_index + 1, b.stat_points]
+			return "P%d, pick one (%d banked). I curated these personally, which should worry you.%s" % [
+				player.player_index + 1, b.picks, "\n" + SkillGate.next_text(b) if SkillGate.next_text(b) != "" else ""]
+		return "P%d, spend your attribute points: %d left. Choose wisely. Or don't; I get paid either way.%s" % [
+			player.player_index + 1, b.stat_points, "\n" + SkillGate.next_text(b) if SkillGate.next_text(b) != "" else ""]
 	var picker := CardPicker.new().setup(player, "LEVEL UP", subtitle.call(), cards.call(), choose, true, cards)
 	picker.subtitle_fn = subtitle
 	picker.slow_time = true
@@ -311,11 +312,23 @@ func _on_document_read(document: Dictionary) -> void:
 	_hold_up(document, quest.title if quest else "")
 
 
+## A quest item found or handed over: its card, unless the dialogue box is about to hold it up itself.
+func _on_quest_step(_depth: int, id: String, _label: String) -> void:
+	var quest := QuestTracker.of(get_tree())
+	var card := quest.log.card(id) if quest else {}
+	if card.is_empty() or (StoryDialogue.enabled and not (quest.log.step(id).get("dialogue", []) as Array).is_empty()):
+		return
+	for old in get_tree().get_nodes_in_group("quest_item_cards"):
+		old.queue_free()
+	var shown := QuestItemCard.new().setup(card)
+	shown.position = Vector2(640.0 - QuestItemCard.WIDTH - 170.0, 74.0)
+	_root.add_child(shown)
+
+
 func _hold_up(prop: Dictionary, heading: String) -> void:
 	for old in get_tree().get_nodes_in_group("story_documents"):
 		old.queue_free()
-	var doc := StoryDocument.new().setup(str(prop.get("kind", "memo")), str(prop.get("title", "")), str(prop.get("text", "")),
-		heading)
+	var doc := StoryDocument.new().setup(prop, heading)
 	# Right of centre, clear of the player panel and the ON AIR banner.
 	doc.position = Vector2(640.0 - StoryDocument.WIDTH - 16.0, 70.0)
 	_root.add_child(doc)

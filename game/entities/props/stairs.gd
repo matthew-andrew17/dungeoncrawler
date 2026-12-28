@@ -19,6 +19,10 @@ var final := false
 var style := "stairs"
 ## The set's look and names for it (BiomeDefinition.EXIT_THEMES, THEMES): "office", "sewer", "manor", "crypt".
 var theme := "office"
+## Campaign: the name of the place this leads to, on its signpost instead of the set's own names. "road" (style)
+## is an outdoor way on: a fingerpost where the track leaves the map, not a hole in the grass.
+var leads_to := ""
+var homeward := false
 ## The next floor is above this one (stairs rise, the ladder goes up to a manhole).
 var up := false
 ## Doors: offset from the exit cell's centre to the wall edge behind it (the door is drawn there).
@@ -101,7 +105,7 @@ func _try_use(alive: Array[Node2D]) -> void:
 		return
 	# A story-led floor's quest (QuestTracker): the exit opens once its main steps are done.
 	var quest := QuestTracker.of(get_tree())
-	if quest and not quest.log.main_done():
+	if quest and not quest.exit_open():
 		if _t - _last_nag >= NAG_COOLDOWN:
 			_last_nag = _t
 			EventBus.announcer_line.emit(quest.blocker_text())
@@ -143,8 +147,8 @@ static func level_up_owed() -> PlayerCharacter:
 
 
 const STYLES := BiomeDefinition.EXIT_STYLES
-const VERBS := {"stairs": "DESCEND", "ladder": "CLIMB DOWN", "door": "EXIT"}
-const VERBS_UP := {"stairs": "ASCEND", "ladder": "CLIMB UP", "door": "EXIT"}
+const VERBS := {"stairs": "DESCEND", "ladder": "CLIMB DOWN", "door": "EXIT", "road": "TAKE THE ROAD"}
+const VERBS_UP := {"stairs": "ASCEND", "ladder": "CLIMB UP", "door": "EXIT", "road": "TAKE THE ROAD"}
 ## Per exit theme: the signpost names (down / up, by style) and the palette the exit is drawn in.
 const THEMES := {
 	"office": {
@@ -180,6 +184,8 @@ func _pal(key: String) -> Color:
 
 ## The signpost name for this exit (theme, style, up or down).
 func exit_name() -> String:
+	if leads_to != "":
+		return ("BACK TO %s" if homeward else "ON TO %s") % leads_to.to_upper()
 	var names: Dictionary = (THEMES.get(theme, THEMES.office) as Dictionary)["up" if up else "down"]
 	return String(names.get(style, names.stairs))
 
@@ -188,16 +194,21 @@ func _draw() -> void:
 	var outer := PackedVector2Array([Vector2(0, -9), Vector2(18, 0), Vector2(0, 9), Vector2(-18, 0)])
 	var pulse := 0.6 + 0.4 * sin(_t * 4.0)
 	var locked := is_locked()
-	var col := Color(1.0, 0.35, 0.3) if locked else (Color(1.0, 0.85, 0.3) if final else Color(0.3, 1.0, 0.6))
+	var quest := QuestTracker.of(get_tree())
+	var held := not locked and quest != null and not quest.exit_open()
+	var col := Color(1.0, 0.35, 0.3) if locked or held else (Color(1.0, 0.85, 0.3) if final else Color(0.3, 1.0, 0.6))
 	match style:
 		"ladder": draw_colored_polygon(outer, _pal("frame")) if up else _draw_ladder(outer)
 		"door": _draw_door(outer, col, pulse)
+		"road": _draw_fingerpost()
 		_: draw_colored_polygon(outer, _pal("frame")) if up else _draw_hatch(outer)
-	if up and style != "door" and not is_instance_valid(_leaf):
+	if up and style != "door" and style != "road" and not is_instance_valid(_leaf):
 		_paint_up(self)
 	draw_polyline(outer + PackedVector2Array([outer[0]]), Color(col, pulse), 1.0)
 	if locked:
 		_prompt.text = "SEALED: DEFEAT %s" % locked_by_name()
+	elif held:
+		_prompt.text = "%s (%s)" % [exit_name() if leads_to != "" else "EXIT LOCKED", "TICKETS FIRST" if quest.log.main_done() else "QUEST FIRST"]
 	elif final:
 		_prompt.text = "[%s] FINALE EXIT" % Keybinds.short_label(&"interact") if _someone_on else "EXIT (SEASON FINALE)"
 	elif _someone_on and not final and level_up_owed():
@@ -206,6 +217,16 @@ func _draw() -> void:
 		var verbs := VERBS_UP if up else VERBS
 		_prompt.text = "[%s] %s" % [Keybinds.short_label(&"interact"), verbs.get(style, "DESCEND")] if _someone_on else exit_name()
 	_prompt.color = Color(col, 1.0 if _someone_on else pulse)
+
+
+## A post with one pointed board, beside the track.
+func _draw_fingerpost() -> void:
+	draw_rect(Rect2(-24, -26, 3, 27), Color("3a2a1c"))
+	draw_rect(Rect2(-23, -26, 1, 27), Color("6b4d30"))
+	draw_rect(Rect2(-29, -24, 18, 7), Color("3a2a1c"))
+	draw_rect(Rect2(-28, -23, 17, 5), Color("9a7448"))
+	draw_rect(Rect2(-11, -22, 2, 3), Color("9a7448"))
+	draw_rect(Rect2(-26, -21, 11, 1), Color("4a3522"))
 
 
 func _draw_hatch(outer: PackedVector2Array) -> void:
@@ -335,7 +356,7 @@ func _draw_door_leaf() -> void:
 ## a wall, or a way up (steps or a ladder stand up out of the floor, so walls and actors must overlap them
 ## properly).
 func needs_leaf() -> bool:
-	return (style == "door" and wall_offset != Vector2.ZERO) or (up and style != "door")
+	return (style == "door" and wall_offset != Vector2.ZERO) or (up and style != "door" and style != "road")
 
 
 func _paint_up(c: CanvasItem) -> void:

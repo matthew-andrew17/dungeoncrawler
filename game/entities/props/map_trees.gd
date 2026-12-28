@@ -1,0 +1,104 @@
+class_name MapTrees
+extends Node2D
+## The trees of an outdoor campaign map (art/tree_art.py): ones you walk between ('^' and '&' on the map: a slim trunk
+## that stops bodies and shots but not the eye) and the wood standing along the tops of its border walls. A tree's
+## crown goes see-through while a contestant is behind it.
+
+const SHEET := preload("res://assets/sprites/trees.png")
+const FRAME := Vector2i(72, 96)
+## The foot of the trunk in a frame.
+const FOOT := Vector2(36, 86)
+const TRUNK_RADIUS := 4.5
+## One border wall cell in this many (out of 100) has a tree on it.
+const EDGE_DENSITY := 52
+## Open ground this close behind a border wall (cells up the screen) keeps trees off it: they'd stand over the fight.
+const EDGE_CLEAR := 5
+const FADED := 0.32
+const FADE_RATE := 5.0
+## How far up the screen a crown reaches, in diagonal cells.
+const REACH := 6
+
+var map: ArenaMap
+var _world: Node2D
+var _sprites := {}  # Vector2i cell -> Sprite2D
+var _faded := {}  # Vector2i cell -> true while it isn't fully solid
+var _solid: Array[Vector2i] = []
+
+
+## `standing`: the plan's tree props ({cell, skin}); `edge`: the kinds that grow on the border walls ([] = none).
+func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap, world: Node2D) -> MapTrees:
+	name = "MapTrees"
+	map = p_map
+	_world = world
+	for t in standing:
+		_plant(t.cell, StringName(t.skin), 0.0)
+		_solid.append(t.cell)
+	if not edge.is_empty():
+		for y in map.layout.height:
+			for x in map.layout.width:
+				var cell := Vector2i(x, y)
+				var h := absi(hash(cell))
+				if h % 100 < EDGE_DENSITY and is_edge(cell):
+					_plant(cell, edge[h / 100 % edge.size()], map.wall_height(cell))
+	return self
+
+
+## A wall cell a tree may stand on: hedge or bank, not a building's, with no open ground close behind it.
+func is_edge(cell: Vector2i) -> bool:
+	if map.layout.cell_char(cell) != ArenaLayout.WALL or map.building_walls.has(cell):
+		return false
+	for i in range(1, EDGE_CLEAR + 1):
+		for c: Vector2i in [cell - Vector2i(i, i), cell - Vector2i(i, i - 1), cell - Vector2i(i - 1, i)]:
+			var ch := map.layout.cell_char(c)
+			if ch != ArenaLayout.WALL and ch != ArenaLayout.VOID:
+				return false
+	return true
+
+
+func _plant(cell: Vector2i, kind: StringName, lift: float) -> void:
+	var s := Sprite2D.new()
+	s.texture = SHEET
+	s.region_enabled = true
+	s.region_rect = Rect2(Vector2(maxi(0, CampaignMap.TREE_KINDS.find(kind)) * FRAME.x, 0), FRAME)
+	s.centered = false
+	s.flip_h = absi(hash(cell)) % 2 == 0
+	s.offset = -FOOT - Vector2(0, lift)
+	# A hair in front of its own wall block.
+	s.position = map.cell_to_world(cell) + Vector2(0, 0.5)
+	_sprites[cell] = s
+	_world.add_child(s)
+
+
+func _ready() -> void:
+	if _solid.is_empty():
+		return
+	var body := StaticBody2D.new()
+	body.name = "Trunks"
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	add_child(body)
+	for c in _solid:
+		var shape := CircleShape2D.new()
+		shape.radius = TRUNK_RADIUS
+		var col := CollisionShape2D.new()
+		col.shape = shape
+		col.position = map.cell_to_world(c)
+		body.add_child(col)
+		map.set_cell_blocked(c, true)
+
+
+func _process(delta: float) -> void:
+	var behind := {}
+	for p in PlayerRegistry.get_alive_players():
+		var at := map.world_to_cell(p.global_position)
+		for i in range(1, REACH + 1):
+			for d: Vector2i in [Vector2i(i, i), Vector2i(i + 1, i), Vector2i(i, i + 1), Vector2i(i + 1, i - 1), Vector2i(i - 1, i + 1)]:
+				if _sprites.has(at + d):
+					behind[at + d] = true
+	for c: Vector2i in behind:
+		_faded[c] = true
+	for c: Vector2i in _faded.keys():
+		var s := _sprites[c] as Sprite2D
+		s.modulate.a = move_toward(s.modulate.a, FADED if behind.has(c) else 1.0, FADE_RATE * delta)
+		if s.modulate.a >= 1.0:
+			_faded.erase(c)

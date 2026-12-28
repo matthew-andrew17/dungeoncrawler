@@ -341,14 +341,14 @@ func found_dialogue(depth: int) -> Array[Dictionary]:
 	return lines
 
 
-## The floor's story prop as the dialogue box shows it: {kind, title, text, chapter}; {} without one.
+## The floor's story prop as the dialogue box shows it: {kind, icon, title, text, chapter}; {} without one.
 func found_item(depth: int) -> Dictionary:
 	if not has_chapter(depth):
 		return {}
 	var prop: Dictionary = chapter(depth).get("prop", {})
 	if str(prop.get("title", "")) == "":
 		return {}
-	return {"kind": str(prop.get("kind", "memo")), "title": str(prop.title), "text": str(prop.get("text", "")),
+	return {"kind": str(prop.get("kind", "memo")), "icon": QuestLog.doc_icon(prop), "title": str(prop.title), "text": str(prop.get("text", "")),
 		"chapter": str(chapter(depth).get("title", ""))}
 
 
@@ -530,6 +530,8 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 						if not log.has(str(id)):
 							errors.append("%s: npc after names %s, which isn't a step" % [at, id])
 						errors.append_array(_validate_lines(_lines(after[id]), "%s npc after %s" % [at, id]))
+		if not c.get("steps", []) and p_org and is_boss_floor(p_org, i + 1):
+			errors.append("%s: a boss waits on this floor, so it needs a main step to hold its gates" % at)
 		if c.has("steps"):
 			errors.append_array(QuestLog.validate(c.steps, npc is Dictionary, c.get("prop", null) is Dictionary, at))
 			if c.steps is Array:
@@ -542,6 +544,7 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 			continue
 		if not PROP_KINDS.has(str(prop.get("kind", ""))):
 			errors.append("%s: prop kind must be one of %s" % [at, PROP_KINDS])
+		errors.append_array(QuestLog.validate_doc_icon(prop, at))
 		if str(prop.get("title", "")) == "" or str(prop.get("text", "")) == "":
 			errors.append("%s: prop needs a title and text" % at)
 	return errors

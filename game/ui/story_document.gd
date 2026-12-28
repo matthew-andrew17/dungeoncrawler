@@ -17,7 +17,9 @@ var hold := 6.0
 var stays := false
 
 
-func setup(kind: String, title: String, text: String, chapter_title: String, tag := "STORY ITEM") -> StoryDocument:
+## `document`: {kind, title, text, icon?} (a story prop).
+func setup(document: Dictionary, chapter_title: String, tag := "STORY ITEM") -> StoryDocument:
+	var kind := str(document.get("kind", "memo"))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_to_group("story_documents")
 	var style := StyleBoxFlat.new()
@@ -37,11 +39,17 @@ func setup(kind: String, title: String, text: String, chapter_title: String, tag
 	col.add_theme_constant_override("separation", 2)
 	add_child(col)
 	col.add_child(Broadcast.wrapped(("%s  -  %s" % [chapter_title, tag]).to_upper(), 6, Color(style.border_color, 0.9), WIDTH - 18, &"bold"))
-	col.add_child(Broadcast.wrapped(title.to_upper(), 16, INK, WIDTH - 18, &"head"))
+	# The same picture that lay on the floor, beside the title.
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 5)
+	head.add_child(QuestIcon.create(QuestLog.doc_icon(document), QuestItemArtMeta.SIZE))
+	head.add_child(Broadcast.wrapped(str(document.get("title", "")).to_upper(), 16, INK, WIDTH - 23 - QuestItemArtMeta.SIZE, &"head"))
+	col.add_child(head)
 	var rule := ColorRect.new()
 	rule.color = Color(INK, 0.35)
 	rule.custom_minimum_size = Vector2(WIDTH - 18, 1)
 	col.add_child(rule)
+	var text := str(document.get("text", ""))
 	for line in text.split(" / "):
 		col.add_child(Broadcast.wrapped(line.strip_edges(), 8, INK, WIDTH - 18))
 	col.add_child(Broadcast.wrapped("Filed: Pause > %s" % ("Journal" if CampaignState.current else "The Show > Quests"), 6, Color(INK, 0.55), WIDTH - 18, &"bold"))

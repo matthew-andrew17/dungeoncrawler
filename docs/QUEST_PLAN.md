@@ -129,3 +129,11 @@ Fetch quests get dull, so steps can be puzzles. `sequence` and `timed` came firs
 ## 8. Campaign maps
 A `CampaignMap` runs the same `steps`, placed by hand with `step_marks` (AGENTS.md "New campaign map"). Its exit waits on the main
 steps, the pause menu's Journal lists them, and what's done outlasts a death or a trip to the hub.
+
+## 9. Quest items (2026-12-28)
+
+A step's `item` is what doing it puts in your hands, and `icon` is its picture (`QuestItemArtMeta`, painted in
+`art/quest_item_art.py`). `find` steps pick it up; puzzles and `talk` steps hand it over. `look` is only for the things
+you work (locks, taps, stamps, plates). A document's picture is its kind's (`doc_letter`, `doc_ledger`...) unless its `prop`
+names an `icon` (the will, Harold's clipboard, the price list). Give a new item its own picture: telling the
+scullery key from the boathouse key at a glance is the point.
