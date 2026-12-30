@@ -63,6 +63,26 @@ opening the way on and characters reacting to what you've done. Never write a la
 step. Velocorp keeps its one memo per floor: a simple story suits a fast show. Plan and Hollowmere rework:
 [QUEST_PLAN.md](QUEST_PLAN.md). Steps go in the chapter's `steps` (AGENTS.md "New quest step").
 
+## Natural speech
+Matt's note (2026-12-30): the topics are fine, but a lot of the speech is disjointed and jumpy, "a little like AI
+speech". Every spoken line was rewritten for this. It applies to dialogue, npc lines, barks, tips and announcer lines
+(written documents, labels and boss shouts can stay clipped).
+- **Answer the last line.** Each line replies to the one before it. If two lines could swap places, or one could be
+  cut without anybody noticing, they aren't talking to each other.
+- **Whole, joined-up sentences.** Say how one thought leads to the next (because, so, but, and then) instead of
+  setting them side by side. "The well's fed off the river, and it's never been dry, not even in my gran's time", not "Nothing. Not a cupful.
+  Never dry."
+- **No inventory lines.** "Grave occupancy: zero. Yew: immaculate." is a form, not a voice. The System AI is a
+  bureaucrat who *talks*: "There's nobody in there, and the digging was done from the inside."
+- **One joke per exchange, and let it land.** Set it up in ordinary speech and stop. No second punchline after it.
+- **Patterns to avoid:** three clipped fragments in a row ("Cold. Dark. Quiet."), "That isn't X; it's Y", "Not a
+  desk. Not a stapler.", repeating a word as its own sentence for effect, and a one-word sting at the end.
+- **Say who and what.** The player hears each line once, in the middle of a game. Name the person or the thing
+  before joking about it, and put directions ("in the cowshed, across the yard") in plain words.
+- **Exceptions are characters.** The Curator ticks and the Dock Master runs out of breath. Give a clipped voice to
+  one character on purpose, never to everybody.
+- **Read the exchange aloud** before saving it. If you wouldn't say it to somebody in the room, rewrite it.
+
 ## Dialogue (the plot beats)
 Matt's note (2026-12-08): the story read as one long voice line on the ON AIR banner, and it wasn't snarky
 enough. Plot beats now **stop the action** and play in a dialogue box: the speaker pops up with a portrait,
@@ -72,13 +92,15 @@ last floor (`finale_dialogue`).
 - **An exchange, not a monologue.** Two to four lines (five at most), each one or two sentences, 200 characters
   max. The host (the show-runner) sets the scene; someone else answers back. Don't make the player read a
   speech.
-- **Snarky and in character.** Every line should have a joke or a jab in it, in the speaker's own voice:
+- **Funny and in character.** The exchange needs a joke, not every line in it. Most lines just say something the
+  other person can answer, in the speaker's own voice:
   - Chad: loud, upbeat, says "champ", never reads anything, takes credit.
   - Viktor Gravemark: hushed, pretentious, finds everything profound.
   - The villains talk back: the Regional Manager is petty, the VP of Synergy is smug, Lady Hollowmere is
     imperious and very cross about being alive.
   - The System AI butts in to deflate whoever just spoke: dry, bureaucratic, insulting. Any season can use it
-    without adding it to the cast.
+    without adding it to the cast. It is not a fixed closing line: leave it out when it has nothing to say about
+    what was just said.
 - **Speakers come from the cast.** `speaker` is a cast `name` (or "The System AI"), so the dialogue box can
   show their portrait. The season's `host` is the show-runner's cast name; the host stands on the left and
   everyone else on the right. The validator checks every speaker and line length.
@@ -102,7 +124,7 @@ last floor (`finale_dialogue`).
    Then write the `dialogue` and `found_dialogue` exchanges for every chapter and the `finale_dialogue`.
    A set-boss floor before the finale needs its `boss_dialogue` too (the validator checks both).
    Dialogue must hold in either order when a floor has no quest: the prop can be found before or after the boss.
-3. Follow every named thing to the end: who has it now, does the reader already know this, and does the finale
+3. Read every exchange aloud against "Natural speech". Then follow every named thing to the end: who has it now, does the reader already know this, and does the finale
    close it? Reread every line against the Tone section. Cut show self-reference, especially in documents.
 4. Run `dev.gd -- test` (`test_story.gd` validates sets, objectives, portraits and the cast). Then look at
    the premiere (`--premiere`), the dialogue box (`--dialogue`) and the Quests and Cast tabs (`--open=show_quests` / `show_cast`).

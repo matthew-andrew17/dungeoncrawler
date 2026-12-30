@@ -32,4 +32,4 @@ creature_type = &"undead"
 boss_moves = Array[StringName]([&"show_out", &"return_to_sender", &"excuse_me"])
 signature = &"dotted_line"
 phase_title = "THE LAST SIGNATURE"
-phase_bark = "She has found the pen. She has found the other pen. Do not let either of them finish."
+phase_bark = "She's found her pen, and now she's found another one. Don't let her finish a signature with either of them."
