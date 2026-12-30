@@ -200,6 +200,20 @@ func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 	assert_true(vat.pods.is_empty(), "with no Pod: the first one is at the camp")
 
 
+## The Dungeon is silent through Act 1 and finds its voice in Act 2 (Matt, 2026-12-30: like Planet in Alpha Centauri).
+## A new line from it belongs to that arc: add it here on purpose (STORY_GUIDE "The System AI in stories").
+func test_the_dungeon_only_speaks_where_the_story_has_it_speak() -> void:
+	var voice := {"floor_31": 1, "pumping_station": 2, "lowfield": 2}
+	for file in ResourceLoader.list_directory("res://data/campaign"):
+		if not file.ends_with(".tres"):
+			continue
+		var id := file.get_basename()
+		var m := load("res://data/campaign/%s" % file) as CampaignMap
+		var said := str([m.intro, m.steps, m.npc, m.folk, m.outros, m.recordings]).count("The System AI")
+		assert_eq(said, int(voice.get(id, 0)), "%s: lines from the System AI" % id)
+	assert_false(FileAccess.get_file_as_string("res://data/campaign/quests.json").contains("The System AI"), "tickets are between people")
+
+
 func test_a_map_intro_plays_once_per_campaign() -> void:
 	var c := CampaignState.new()
 	assert_true(c.first_visit(&"camp"))

@@ -146,7 +146,6 @@ def thresh_farm():
         intro=[
             mabel("That's all mine, from the stream to the skyline, or it was. I've had three holes open up this month, and the last one took Barn 7 with my cow in it."),
             mabel("Hob's up at the yard. He's my farmhand, and he's been managing on his own. Give him a day's work, and he'll tell you what he's seen."),
-            ai("I'd like her to know that I didn't pick these fields. I go where the water goes, and somebody keeps sending it here."),
         ],
         npc={"label": "Hob, farmhand", "outfit": "villager", "lines": [
             say("Hob", "I count the fields every morning now. I only ever used to have to count the sheep.", "cousin")],
@@ -155,36 +154,33 @@ def thresh_farm():
                 "ledger": [say("Hob", "That'll be the top field and the orchard. I saw stakes by both of them, and I just thought it was early for beans.", "cousin")],
                 "plan": [say("Hob", "So they knew. They stood in this yard and drank our tea, and they knew the whole time.", "cousin")]}},
         folk=[{"label": "Notice of Acquisition", "sprite": "f_sign", "lines": [
-            say("The notice", "NOTICE OF ACQUISITION. This field is required by the Board for downward improvement. Objections may be lodged at the bottom."),
-            ai("It means the bottom of the hole. I've checked, and there is a letterbox down there, but they've nailed it shut.")]}],
+            say("The notice", "NOTICE OF ACQUISITION. This field is required by the Board for downward improvement. Objections may be lodged at the bottom.")]}],
         journal="Mabel Thresh's farm, across the river from Lowfield. Fields keep falling in and nobody will say why. Work the farm for a day, look at the holes, and find out who was there before they opened.",
         journal_done="The surveyors' plan has the sinkholes drawn on it before they happen. They run in a line from the farm to Mill Hill. The Board is not measuring the Dungeon. It is steering it.",
         steps=[
             {"id": "hob", "kind": "talk", "who": "Hob, farmhand", "stage": "A day's work", "label": "Find Hob, the farmhand, in the yard up the lane", "dialogue": [
                 say("Hob", "Did Mrs Thresh send you? Oh, thank goodness. There's about forty moles out there, and there's only one of me.", "cousin"),
                 say("Hob", "We'd best start with the yard pump. It's dry, and I can't even try it because the handle's gone. I think one of them had it for a chew. Have a look in the cowshed.", "cousin")]},
-            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the cowshed, across the yard", "item": "Pump Handle", "icon": "pump_handle", "dialogue": [
-                ai("That's the pump handle, and something has been chewing it. There's nobody else in the cowshed. The cow is downstairs with me.")]},
+            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the cowshed, across the yard", "item": "Pump Handle", "icon": "pump_handle", "about": "Pump handle. Chewed by something with shoulders."},
             {"id": "pump", "kind": "use", "requires": ["handle"], "stage": "A day's work", "label": "Fit the handle and work the yard pump", "look": "valve", "verb": "WORK THE PUMP", "dialogue": [
                 say("Hob", "There's nothing. There's not even a cupful. That well's fed off the river, and it's never once been dry, not even in my gran's time.", "cousin"),
-                ai("The river has dropped four feet since the spring. I know, because I can feel it arriving.")]},
+                say("Hob", "It's dropped four foot since the spring, that river. I taught my little sister to swim in it, and now you couldn't wet your knees.", "cousin")]},
             {"id": "ledger", "kind": "find", "requires": ["pump"], "stage": "A day's work", "label": "Fetch Mabel's seed ledger from the big barn", "item": "Seed Ledger", "icon": "seed_ledger", "dialogue": [
                 mabel("Read it out, then. 'The third: top field gone. Man in a yellow waistcoat here the day before. The eleventh: orchard gone. Same man, same waistcoat.'"),
                 mabel("And I gave him a slice of cake. I thought he was selling something.")]},
             {"id": "stake1", "kind": "read", "stage": "The holes in the fields", "label": "Look for a surveyor's stake at the hole in the top field",
                 "prop": {"kind": "memo", "title": "TAG ON A STAKE, TOP FIELD", "text": "SITE 1. Placed on the 2nd. Opened on the 3rd, as drawn. Depth satisfactory. Farmer asked what the stake was for. Told her: beans."},
-                "dialogue": [ai("They put this stake in on the 2nd, and the hole opened on the 3rd. I remember that. I thought I'd stretched in my sleep.")]},
+                "dialogue": [say("Hob", "The 2nd, that was the day before. Mrs Thresh took him out a cup of tea, and he stood just there and told her it was for beans.", "cousin")]},
             {"id": "stake2", "kind": "read", "stage": "The holes in the fields", "label": "Look for another stake at the hole in the orchard",
                 "prop": {"kind": "memo", "title": "TAG ON A STAKE, ORCHARD", "text": "SITE 2. Placed on the 10th. Opened on the 11th, as drawn. Eleven trees lost, apples retained by survey party. All plans held at the picket, Site 3."},
                 "dialogue": [say("Hob", "They ate the apples? They dropped our whole orchard down a hole, and then they stood here and ate the apples?", "cousin"),
-                    ai("It says they keep the plans at Site 3, by the big hole. I'm afraid Site 3 used to be Barn 7.")]},
+                    say("Hob", "It says the plans are at Site 3, by the big hole. That's Barn 7. That's where Duchess was.", "cousin")]},
             {"id": "plan", "kind": "read", "stage": "The surveyors' picket", "label": "Take the survey plan from the picket where Barn 7 was, north of the yard",
                 "prop": {"kind": "deed", "icon": "survey_plan", "title": "PLAN OF PROPOSED SUBSIDENCE, PARISH OF LOWFIELD", "text": "Hole 1: top field, 3rd inst. Hole 2: orchard, 11th inst. Hole 3: Barn 7 (vacant, one cow), 19th inst. Hole 4: Mill Hill, on completion of the works. NOTE: stakes to be placed the day before. Dungeon follows the water. Water follows the stakes. Kindly do not discuss with the farmer."},
                 "dialogue": [mabel("'Vacant, one cow.' She had a name! She had a ribbon from the county show!"),
-                    ai("The next hole is Mill Hill. So they put in a stake, and the water comes, and I grow. They've been steering me, and nobody thought I might like to know.")]},
+                    mabel("And it's Mill Hill next. They put in a stake, and the water comes, and the ground goes. They're driving that Dungeon about like a plough.")]},
             {"id": "soft", "kind": "push", "stage": "The road to Mill Hill", "label": "Shove two haystacks onto the soft ground so the hill lane holds", "look": "f_haystack", "parts": ["haystack", "other haystack"], "dialogue": [
-                mabel("That'll hold. My father did the same thing to a bog once, and we never saw that bog again."),
-                ai("It's not in any of the building regulations, but I've approved it. I'm in the mood to approve things the Board won't like.")]},
+                mabel("That'll hold. My father did the same thing to a bog once, and we never saw that bog again.")]},
         ])
 
 
@@ -277,9 +273,8 @@ def lowfield():
         gates=["thresh_farm", "mill_hill", "floor_31", "pumping_station", "camp"], trees=["ash", "ash_wide", "poplar"],
         river_flow=V((1, 0)), river_water=True,
         intro=[
-            ai("This is Lowfield. The River Marrow used to be deep enough to bring a boat up here. You'll have noticed that you were able to walk."),
-            mabel("Is that the Dungeon talking? Then you can tell it I want my barn back."),
-            ai("I have it on Floor 31. It's in good condition, and the moles have been very careful with it."),
+            mabel("This is Lowfield, or what's left of it. When I was a girl you could bring a boat up that river. You'll have noticed that you walked."),
+            mabel("You've come up out of there, haven't you? Then you can go back and tell that Dungeon I want my barn."),
             mabel("There was a cow in it! You'd better come and see for yourself. My farm's up the north lane, through the first gate. We've shut the other roads till we know they'll hold."),
         ],
         npc={"label": "Mabel Thresh", "outfit": "farmer", "giver": "mabel", "lines": [
@@ -288,20 +283,17 @@ def lowfield():
             {"label": "Nell Cray, county drains", "outfit": "drains", "giver": "nell", "lines": [
                 nell("You made it up that ladder, then! The river's dropped another two feet since I saw you in the drain. Whatever's drinking it, it's right underneath this village.")]},
             {"label": "Cobb", "outfit": "villager", "lines": [
-                say("Cobb", "My front step went on Tuesday. It was only the step, so I come out of the window now. You get used to it.", "cousin"),
-                ai("It's on Floor 12. Somebody down there has put a mat on it.")]},
+                say("Cobb", "My front step went on Tuesday. It was only the step, so I come out of the window now. You get used to it.", "cousin")]},
             {"label": "Duchess", "sprite": "f_cow", "needs": "cleared:floor_31", "lines": [
-                say("Duchess", "Moo.", "duchess"),
-                ai("The moles have written to ask if they can visit her. I haven't liked to show it to Mabel.")]},
+                say("Duchess", "Moo.", "duchess")]},
         ],
-        journal="Lowfield, in the county above me. The river is falling, the fields are falling in after it, and the Board's surveyors arrive a day before each hole does. Four roads lead out of the village and they open in turn: Mabel Thresh's farm, Mill Hill, the hole down to Floor 31, and the old Pumping Station. The camp is back down the west road.",
+        journal="Lowfield, a day's walk up the River Marrow. The river is falling, the fields are falling in after it, and the Board's surveyors arrive a day before each hole does. Four roads lead out of the village and they open in turn: Mabel Thresh's farm, Mill Hill, the hole down to Floor 31, and the old Pumping Station. The camp is back down the west road.",
         outros={
             "thresh_farm": [
                 mabel("So they were never measuring my land at all. They were ordering it, like you'd order a sofa."),
-                ai("The last thing they've ordered is Mill Hill, so that's where they'll be now. The road up there is open.")],
+                nell("Then it's Mill Hill they'll be at now. It's the last one on the plan. The road up there's open, and somebody ought to tell old Pell.")],
             "mill_hill": [
                 mabel("I saw it go from here! The whole top of the hill just sat down. And I'll swear there's a light on at the bottom."),
-                ai("That's Floor 31. I always leave a lamp on."),
                 nell("I've put a ladder down it, at the end of the east lane. If that's where the river's going, then that's where we'll find out how it's getting there.")],
             "floor_31": [
                 mabel("Duchess! Oh, look at you! Who's been polishing your hooves?"),
@@ -309,9 +301,10 @@ def lowfield():
             "pumping_station": [
                 nell("Can you hear that? That's the river, and it's going the right way! It's over the stones already!"),
                 mabel("It'll want to be a good deal wetter than that before I say thank you."),
-                ai("I've stopped growing. It's very quiet down here all of a sudden. I'm afraid I can't say the same for the city. They've put a horn on the clock tower, and somebody is about to use it."),
                 say("Chair Calloway", "People of Ashgate, this is the Chair of the Board. For your own safety, the city will be evacuated by Friday. Please leave your keys in your doors, and please leave your doors in your houses.", "executive"),
-                ai("You were in time to stop me growing, but I'd already had enough water for one more floor, and she has decided what to put on it. She wants Ashgate.")],
+                ai("I've stopped growing. Thank you. But I'd already had enough water for one more floor, and she means to put Ashgate on it."),
+                ai("There are forty thousand people in Ashgate. I've counted them twice. I took the farm because I didn't know how to stop, and I don't want to do that again. Please hurry."),
+                mabel("So that's what it sounds like. ...Well. It did look after my cow.")],
         })
 
 
@@ -428,8 +421,8 @@ def mill_hill():
         next_map="lowfield", unlocks=["floor_31"], hazard_look="bale", landmark="windmill", boss="threshing_engine",
         trees=["ash", "ash_wide", "poplar", "ash"],
         intro=[
-            ai("This is Mill Hill, the highest ground for miles. The Board has put its survey camp up here, because you can see everything they're hoping to own."),
-            ai("They've borrowed the parish threshing engine to cut their stakes, and it's started eating other things. The miller could tell you about it. He's by the windmill, and he won't come down."),
+            mabel("That's Mill Hill, the highest ground for miles. My husband proposed to me up there. Now the Board have got their tents all over it."),
+            mabel("They've borrowed the parish threshing engine, and it's started eating things it shouldn't. Find Pell, the miller. He won't leave that windmill, the stubborn old fool."),
         ],
         npc={"label": "Pell, the miller", "outfit": "miller", "lines": [
             pell("They've run a belt off my mill to drive that engine, so it goes whenever there's wind. And there's always wind. It's a hill.")],
@@ -443,27 +436,23 @@ def mill_hill():
             {"id": "pell", "kind": "talk", "stage": "Stop the mill", "label": "Find Pell the miller at the windmill, halfway up", "dialogue": [
                 pell("You want to stop that engine? You'd have to stop my mill! They put a belt on the shaft in March, and they never even asked me."),
                 pell("I'd stop the sails if I could, but the big wind shook the pins out of the brake. One's in the stubble at the bottom of the hill, to the east, and one's in my ploughed field, west.")]},
-            {"id": "pin", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find a sail pin in the stubble, bottom of the hill, east", "item": "Sail Pin", "icon": "sail_pin", "dialogue": [
-                ai("That's one of his sail pins. It's as long as your arm, and it's had crows sitting on it.")]},
-            {"id": "pin2", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find the other sail pin in Pell's ploughed field, west", "item": "Sail Pin", "icon": "sail_pin", "dialogue": [
-                ai("That's the other one. The moles had stood it on its end, and they were all sitting round it. I think you may have interrupted something.")]},
+            {"id": "pin", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find a sail pin in the stubble, bottom of the hill, east", "item": "Sail Pin", "icon": "sail_pin", "about": "Sail pin. Length: one arm. Condition: crows."},
+            {"id": "pin2", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Find the other sail pin in Pell's ploughed field, west", "item": "Sail Pin", "icon": "sail_pin", "about": "Sail pin. The moles were holding a meeting round it."},
             {"id": "lever", "kind": "find", "requires": ["pell"], "stage": "Stop the mill", "label": "Fetch the brake handle from Pell's cottage, west of the mill", "item": "Miller's Brake", "icon": "millers_brake", "dialogue": [
                 pell("It was on the table? I looked on the table! I've been looking for that for a week!")]},
             {"id": "brake", "kind": "use", "requires": ["pin", "pin2", "lever"], "stage": "Stop the mill", "label": "Pin the brake and stop the sails", "look": "lever", "verb": "THROW THE BRAKE", "dialogue": [
                 pell("She's stopping! I've had this mill for sixty years, and I've never once made her stop on purpose!"),
-                ai("The sails have stopped, but the Engine hasn't. They've still got their belt on it, and it's running on whatever it ate this morning.")]},
+                pell("But they've still got their belt on that engine, and it's still going. You'll have to get up to the survey camp and see to that.")]},
             {"id": "orders", "kind": "read", "stage": "The Board's belt", "label": "Read the orders at the survey camp, near the top of the hill",
                 "prop": {"kind": "memo", "title": "SURVEY PARTY, MILL HILL: STANDING ORDERS", "text": "1. Keep the Engine fed. If it runs out of stakes, step back. 2. The hill must be OPEN by the 30th. Pumping Station confirms water is ready. 3. If the miller asks, it is a survey. 4. Do not name the Engine. Somebody has named the Engine. Please stop feeding it hats."},
-                "dialogue": [ai("'Pumping Station confirms water is ready.' So somebody is doing this to me with a tap. I had honestly thought it was the weather.")]},
+                "dialogue": [pell("The Pumping Station? That's been shut for years. I can see the chimney from here, and there's... well, now. There's smoke coming out of it.")]},
             {"id": "clutch", "kind": "use", "requires": ["orders"], "stage": "The Board's belt", "label": "Throw the clutch to take the Board's belt off the Engine", "look": "lever", "verb": "THROW THE CLUTCH", "dialogue": [
-                ai("That's their belt off. The Engine is still going, but it's only got a gate and a surveyor's hat left to burn. You can get up to the top now.")]},
+                pell("Their belt's off! She's only running on what's in her belly now. You can get up to the top!")]},
             {"id": "engine", "kind": "boss", "stage": "The Threshing Engine", "label": "Break the Threshing Engine on the hilltop", "dialogue": [
-                pell("You've done it! You've... hang on. Is the hill meant to be doing that?"),
-                ai("It is, but not until the 30th. The Board will be delighted. You've put them ahead of schedule.")]},
+                pell("You've done it! You've... hang on. Is the hill meant to be doing that?")]},
             {"id": "shaft", "kind": "read", "stage": "What's under the hill", "label": "Look over the edge, behind where the Engine stood",
                 "prop": {"kind": "report", "title": "PLATE RIVETED TO THE ROCK, TEN FEET DOWN", "text": "FLOOR 31. FEATURE: RUSTIC. Eleven acres, two barns, one pond, one cow. All fixtures to be left as found. Water by arrangement with P.S. No. 1. Mind the drop. PROPERTY OF THE BOARD, INCLUDING THE DROP."},
-                "dialogue": [mabel("'One cow'! That's my Duchess! She's alive down there! Never mind the river, you go and get my cow!"),
-                    ai("I wrote the top line of that sign myself. I didn't write the bottom one. It seems somebody has been putting their name on my floors.")]},
+                "dialogue": [mabel("'One cow'! That's my Duchess! She's alive down there! Never mind the river, you go and get my cow!")]},
         ])
 
 
@@ -568,30 +557,27 @@ def floor_31():
         goal="Bring back Mabel's cow, and find out where the river comes in.",
         next_map="lowfield", unlocks=["pumping_station"], hazard_look="bale", darkness=0.45, tile_art="floor_31", trees=["dead", "ash", "dead"],
         intro=[
-            ai("This is Floor 31. It's where I put Mabel's fields. I've got the barns and the pond and most of the cabbages, but nobody sent me a sky, so I'm afraid it's rather dark."),
-            ai("I didn't take them to be cruel. When the water comes in I have to grow, and her farm was what I grew into."),
+            nell("Can you hear me down there? It's Mabel's fields, isn't it? It's all of them, just sitting there in the dark."),
             nell("I've got hold of the ladder! There's lamp posts down there, I can see them. Get some oil in them and find the cow, and then let's see where that water's coming from."),
         ],
         npc={"label": "Duchess, a cow", "sprite": "f_cow", "lines": [
-            say("Duchess", "Moo.", "duchess"), ai("She's been here for nine days. Everybody else on this floor has complained about something, and she never has.")]},
+            say("Duchess", "Moo.", "duchess")]},
         journal="The swallowed fields, filed underground. Light the lamps, find Mabel's cow in Barn 7, and then find the intake at the far end, where the River Marrow is being let in.",
         journal_done="Duchess is out, and she was standing on the answer: a brass plate, PUMPING STATION No. 1, PROPERTY OF THE BOARD. The Dungeon isn't drinking the river. It is being fed.",
         steps=[
-            {"id": "oil", "kind": "find", "stage": "Let there be lamps", "label": "Find lamp oil in the moles' office, the barn to the east", "item": "Lamp Oil", "icon": "lamp_oil", "dialogue": [
-                ai("That's a can of lamp oil. The moles had it in with the soup, so I think you've done them a favour.")]},
+            {"id": "oil", "kind": "find", "stage": "Let there be lamps", "label": "Find lamp oil in the moles' office, the barn to the east", "item": "Lamp Oil", "icon": "lamp_oil", "about": "Lamp oil. Shelved with the soup. The moles had not noticed a difference."},
             {"id": "lamps", "kind": "timed", "requires": ["oil"], "stage": "Let there be lamps", "label": "Light the three lamp posts at the crossroads before the first burns down", "look": "plate", "parts": ["SOUTH POST", "WEST POST", "EAST POST"], "time": 11, "dialogue": [
-                ai("That's the crossroads lit. The moles want to know who said you could do that. I told them it was me.")]},
-            {"id": "bell", "kind": "find", "stage": "Mabel's cow", "label": "Find Duchess's bell in the cabbage rows, north", "item": "Duchess's Cowbell", "icon": "cowbell", "dialogue": [
-                ai("It's a cowbell, and it has DUCHESS engraved on it. The moles have been ringing it to call their meetings.")]},
+                nell("I can see you! I can see all of it! Somebody's put those barns down so carefully. There isn't a tile off. Who'd do that?")]},
+            {"id": "bell", "kind": "find", "stage": "Mabel's cow", "label": "Find Duchess's bell in the cabbage rows, north", "item": "Duchess's Cowbell", "icon": "cowbell", "about": "Cowbell, engraved DUCHESS. Used by the moles to open meetings."},
             {"id": "duchess", "kind": "talk", "requires": ["bell"], "stage": "Mabel's cow", "label": "Take the bell to Duchess in Barn 7, west", "dialogue": [
                 say("Duchess", "Moo.", "duchess"),
-                ai("She knows that bell. She'll follow you out now. I'm going to miss having her, but please don't tell the farmer I said so.")]},
+                nell("She's coming with you! And she isn't thin, is she? She's been down there for nine days. Somebody must have been feeding her.")]},
             {"id": "plate", "kind": "read", "requires": ["duchess"], "stage": "Mabel's cow", "label": "Read the brass plate Duchess was standing on",
                 "prop": {"kind": "deed", "title": "BRASS PLATE IN THE FLOOR OF BARN 7", "text": "PUMPING STATION No. 1. RIVER MARROW TO FLOORS 28-32. Reversed by order of the Chair, 1st March. Head Keeper: A. Penstock. In the event of flooding, congratulations. PROPERTY OF THE BOARD."},
-                "dialogue": [nell("Reversed? You can't reverse a river! You'd need every pump in the whole... oh. Oh, he hasn't."),
-                    ai("And nobody saw it, because there was a cow standing on it. I did wonder why she wouldn't move.")]},
+                "dialogue": [nell("Reversed? You can't reverse a river! You'd need every pump in the whole... oh. Oh, he hasn't.")]},
             {"id": "sun", "kind": "beam", "stage": "The intake", "label": "Shove the hay out of the light and turn the mirrors onto the intake's sun lock, far north", "look": "mirror", "parts": ["mirror", "mirror"], "blocker": {"name": "haystack", "look": "f_haystack"}, "target": "SUN LOCK", "dialogue": [
-                ai("They put a lock on the intake that only opens in sunlight, because there isn't any sun down here. And now you've made some. I might ask you to leave that lamp behind.")]},
+                ai("Is that the sun? Nobody has ever brought me one before. Would you leave it on, please, when you go?"),
+                nell("Who said that? ...That wasn't you, was it?")]},
         ])
 
 
@@ -693,8 +679,8 @@ def pumping_station():
         goal="Shut the sluices, find Head Keeper Penstock, and turn the river back round.",
         next_map="lowfield", boss="mr_penstock", river_flow=V((1, 0)), river_water=True,
         intro=[
-            ai("This is the Pumping Station. It was built to keep the river out of Ashgate's cellars. In the spring somebody turned it round, and it's been pumping the river into me ever since."),
-            ai("Nobody ever asked me whether I wanted to be bigger. They sent the water, and I got on with it. I'd quite like you to make it stop."),
+            nell("This is it. They built it to keep the river out of Ashgate's cellars. My gran worked here, and she used to bring me in to listen to the pumps."),
+            nell("They sound all wrong now. They've been running backwards since the spring, pushing the whole river down that hole. She'd have cried to hear it."),
         ],
         npc={"label": "Nell Cray, county drains", "outfit": "drains", "lines": [
             nell("Penstock's kept this place for forty years, and he sends the county a card every Christmas. You'd think he might have mentioned he'd put the whole river in reverse.")],
@@ -707,28 +693,25 @@ def pumping_station():
             {"id": "nell", "kind": "talk", "stage": "Seized solid", "label": "Ask Nell how to turn the station off", "dialogue": [
                 nell("There's three sluice wheels, one at the head of each race. But he's let them seize up, so you'll need grease to shift them, and you'll need the valve key as well."),
                 nell("The grease'll be in the boiler house, west of here. The key'll be up in his workshop, top right, because he never puts it back. My gran used to moan about it.")]},
-            {"id": "grease", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find a tin of grease in the boiler house, west", "item": "Grease Tin", "icon": "grease_tin", "dialogue": [
-                ai("That's a tin of grease. It says on the label that it's good for pumps and hinges, and that it shouldn't be spread on bread. I'd like to know who they had to tell.")]},
-            {"id": "key", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find the valve key in the workshop, north-east", "item": "Valve Key", "icon": "valve_key", "dialogue": [
-                ai("That's the valve key, and it weighs about as much as you do. Penstock wears the spare one round his neck.")]},
+            {"id": "grease", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find a tin of grease in the boiler house, west", "item": "Grease Tin", "icon": "grease_tin", "about": "Grease, for pumps and hinges. NOT TO BE SPREAD ON BREAD (added after an incident)."},
+            {"id": "key", "kind": "find", "requires": ["nell"], "stage": "Seized solid", "label": "Find the valve key in the workshop, north-east", "item": "Valve Key", "icon": "valve_key", "about": "Valve key. Weighs about as much as you do."},
             {"id": "sluices", "kind": "sequence", "stage": "Shut the sluices", "label": "Shut the three sluice wheels at the heads of the races, in the order of Nell's rhyme", "look": "valve", "verb": "Turn",
                 "parts": ["MIDDLE WHEEL", "LEFT WHEEL", "RIGHT WHEEL"], "clue": "Middle to settle her, left to let her down, right to put her back to bed.", "fail": "The pressure throws every wheel open again.", "dialogue": [
-                    ai("All three sluices are shut, and the river has stopped coming in. It feels very strange. I hadn't realised how full I was."),
+                    ai("It's stopped coming in. I hadn't realised how full I was."),
                     say("Head Keeper Penstock", "WHO'S TOUCHED MY WHEELS?", "keeper")]},
             {"id": "ledger", "kind": "read", "stage": "The Head Keeper", "label": "Find out who is paying Penstock, in the records room, north-west",
                 "prop": {"kind": "ledger", "title": "KEEPER'S BOOK, A. PENSTOCK", "text": "1st March: turned her round, by order. Felt wrong. 2nd March: paid by the gallon. Felt better. 9th April: bought a boat. 3rd June: river too low for boat. Wrote to Chair Calloway. Chair says there will be 'a great deal of water shortly, in Ashgate'. Asked where in Ashgate. Chair says: 'All of it.'"},
-                "dialogue": [nell("All of it? But that's a city! My sister lives there!"),
-                    ai("I think they mean to have me grow right underneath it. I wish somebody had said. I'd have eaten less.")]},
+                "dialogue": [nell("All of it? But that's a city! My sister lives there!")]},
             {"id": "penstock", "kind": "boss", "stage": "The Head Keeper", "label": "Relieve Head Keeper Penstock at the great pump, top of the station", "dialogue": [
                 say("Head Keeper Penstock", "Forty years... never had... a day off...", "keeper"),
-                ai("He's having one now. The great pump's just behind him, and there's nobody left to mind it.")]},
+                nell("He used to lift me up so I could see the gauges. ...The great pump's just behind him. Come on. Let's turn it round.")]},
             {"id": "pumps", "kind": "use", "requires": ["penstock"], "stage": "Turn her back round", "label": "Turn the great pump back round, behind Penstock's hall", "look": "lever", "verb": "REVERSE THE PUMPS", "dialogue": [
                 nell("She's turning! She's going the right way! Oh, just listen to her!"),
                 ai("The river's going home, and I've stopped growing. I don't think I've ever been finished before.")]},
             {"id": "contract", "kind": "read", "stage": "Turn her back round", "label": "Read the Board's contract on the desk behind the pump",
                 "prop": {"kind": "deed", "title": "CONTRACT FOR THE SUPPLY OF ONE (1) RIVER", "text": "Between the Board (C. Calloway, Chair) and A. Penstock. To deliver the River Marrow to the Dungeon until it has grown under the whole of ASHGATE. On completion the city becomes a floor, and the Board becomes its landlord. Residents to be given notice. Residents NOT to be given reasons."},
-                "dialogue": [ai("So that's what they wanted me for. I was going to be a cellar, and they were going to put a city in it and charge it rent."),
-                    nell("Then we'd best get back to Lowfield and tell them. We'd best tell everybody.")]},
+                "dialogue": [nell("They were going to put a whole city down a hole and charge it rent. And they've signed for it, like you'd sign for coal."),
+                    nell("We'd best get back to Lowfield and tell them. We'd best tell everybody.")]},
         ])
 
 

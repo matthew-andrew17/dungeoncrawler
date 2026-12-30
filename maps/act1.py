@@ -152,7 +152,7 @@ def test_grounds():
         goal="Cross the estate and open the old gate to the Wychwood road.",
         next_map="camp", unlocks=["wychwood_edge"], trees=["lime", "lime", "yew", "cypress"], orchard=["apple"],
         intro=[
-            ai("These are the Hollowmere Grounds. The family are all dead, and nobody has told the hedges, which have been getting about on their own at night."),
+            keeper("That's the Hollowmere Grounds out there. The family's all gone, and I don't think anybody's told the hedges. They get about on their own at night."),
             keeper("Doctor Vask went out by the far gate, onto the woods road, and it's been shut ever since. You'd need the winch handle to open it, and nobody's seen that since she left."),
             keeper("Old Perrin'll know where it went. He's the groundsman, and you'll find him east of the drive, if the hedges haven't got him. I've told him to come in, but he says somebody has to water things."),
         ],
@@ -162,24 +162,21 @@ def test_grounds():
                 "key": [perrin("That's the one. The boathouse is round the far side of the lake, and the handle'll be hanging up inside, if the damp's left any of it.")],
                 "handle": [perrin("Before you touch that winch, light the four lamps on the lawn. Follow the sun round and leave the north one till last. That's how her ladyship had it, and the hedges remember.")]}},
         journal="The estate grounds lie between the camp and the woods. Vask left by the far gate and it has been shut since. Old Perrin, the groundsman, knows how to open it. The hedges would rather nobody did.",
-        journal_done="You lit the lawn, wound the old gate open and crossed the Grounds. The Wychwood road is open. The topiary has been told about you.",
+        journal_done="You lit the lawn, wound the old gate open and crossed the Grounds. The Wychwood road is open. Old Perrin has gone back to his roses.",
         steps=[
             {"id": "perrin", "kind": "talk", "stage": "The groundsman", "label": "Find Old Perrin at the potting shed, east of the drive", "dialogue": [
                 perrin("The woods gate? The lady doctor went out that way in the spring, with a handcart. She had me wind it shut behind her and told me to lose the handle, so I did."),
                 perrin("I lost it in the boathouse. And I put the boathouse key in the chapel, because nobody goes in the chapel any more. You'll see why."),
-                ai("That's the most secure thing on the whole estate, and he did it with a nail and a ghost. I should have hired him years ago.")]},
-            {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "item": "Boathouse Key", "icon": "boathouse_key", "dialogue": [
-                ai("It's the boathouse key. There's a tag on it that says PLEASE DO NOT FEED THE LAKE.")]},
+                perrin("She was crying, and trying not to let me see it. So I looked at the roses, and I gave her some apples for the road.")]},
+            {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "item": "Boathouse Key", "icon": "boathouse_key", "about": "Boathouse key. The tag reads: PLEASE DO NOT FEED THE LAKE."},
             {"id": "boathouse", "kind": "use", "lock": True, "at": "vault", "requires": ["key"], "stage": "The winch handle", "label": "Unlock the boathouse on the far shore of the Black Lake", "look": "lock"},
-            {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "item": "Winch Handle", "icon": "windlass_handle", "dialogue": [
-                ai("There's your winch handle. That was a rowing boat next to it, until something in the lake ate half of it. I'd go back by the path.")]},
+            {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "item": "Winch Handle", "icon": "windlass_handle", "about": "Winch handle. Stored beside half a rowing boat. The lake had the other half."},
             {"id": "lamps", "kind": "sequence", "stage": "The woods gate", "label": "Light the four lamps on the North Lawn, in the order the family did", "look": "brazier", "verb": "Light",
                 "parts": ["EAST LAMP", "SOUTH LAMP", "WEST LAMP", "NORTH LAMP"], "clue": "Follow the sun round the lawn, and leave the north till last.",
                 "fail": "The lamps gutter out, and every hedge on the lawn is slightly closer than it was.", "dialogue": [
-                    ai("That's all four lamps lit, and the hedges have stopped where they are. The one on the left is pretending to be a peacock.")]},
+                    perrin("I can see them from here! Her ladyship used to stand at that window every night until all four were lit. I'd forgotten how it looked.")]},
             {"id": "winch", "kind": "use", "requires": ["lamps"], "stage": "The woods gate", "label": "Fit the handle and wind the woods gate open", "look": "lever", "verb": "WIND THE GATE", "dialogue": [
-                keeper("I heard that from here! That gate's not moved since the doctor went. Come back to the fire and get warm, and then it's the woods for you."),
-                ai("The road into Wychwood is open. The estate's maps show it going in, and none of them show it coming out again.")]},
+                keeper("I heard that from here! That gate's not moved since the doctor went. Come back to the fire and get warm, and then it's the woods for you.")]},
         ])
 
 
@@ -286,9 +283,9 @@ def wychwood_edge():
         goal="Find the charcoal-burners, and pick up Doctor Vask's trail.",
         next_map="camp", unlocks=["deep_wychwood"], trees=["oak", "oak_wide", "oak", "oak_autumn", "pine"],
         intro=[
-            ai("This is Wychwood, and Doctor Vask is somewhere in the middle of it. I can't see very well through the trees, so I'd be obliged if you'd tell me what's in there."),
+            keeper("This is where the wood starts. I've kept the gate for thirty years, and I've never once gone further in than you can hear the camp."),
             keeper("There's charcoal-burners camped just inside, or there used to be. Ask for Tamsin. If the doctor bought so much as a loaf in those woods, Tamsin'll know about it."),
-            ai("You can hear dogs, and they aren't the estate's. They belong to the Board. That will be Warden Ashby, and he's looking for the same woman you are."),
+            keeper("And if you hear dogs, they aren't ours. They belong to the Board. There's a Warden Ashby in there, and he's looking for the same woman you are."),
         ],
         npc={"label": "Tamsin, charcoal-burner", "outfit": "charcoal", "giver": "tamsin", "lines": [
             tamsin("The smoke's the only thing that keeps the wasps off. You'll live if you stand downwind of it, but you'll end up smelling like me.")],
@@ -302,21 +299,18 @@ def wychwood_edge():
             {"id": "tamsin", "kind": "talk", "who": "Tamsin, charcoal-burner", "stage": "The Coalers' camp", "label": "Find Tamsin at the charcoal-burners' clearing, up the track", "dialogue": [
                 tamsin("I might know a lady doctor. But a man in a grey coat came round asking me the same thing, and when I said I didn't, he set his dogs on us."),
                 tamsin("Do us a good turn, and we'll see. The wasps get in when our kilns are out, and I dropped the tinderbox running from those dogs. It'll be by the stream bend, west of here.")]},
-            {"id": "tinder", "kind": "find", "requires": ["tamsin"], "stage": "The Coalers' camp", "label": "Find Tamsin's tinderbox at the stream bend, west of the camp", "item": "Tinderbox", "icon": "tinderbox", "dialogue": [
-                ai("Here's her tinderbox, and it's still dry. The dog lying next to it isn't, but I don't think it minds any more.")]},
+            {"id": "tinder", "kind": "find", "requires": ["tamsin"], "stage": "The Coalers' camp", "label": "Find Tamsin's tinderbox at the stream bend, west of the camp", "item": "Tinderbox", "icon": "tinderbox", "about": "Tinderbox, dry. The dog beside it had been less careful."},
             {"id": "kilns", "kind": "sequence", "requires": ["tinder"], "stage": "The Coalers' camp", "label": "Light the Coalers' three kilns, starting upwind", "look": "brazier", "verb": "Light",
                 "parts": ["NORTH KILN", "MIDDLE KILN", "SOUTH KILN"], "clue": "The wind is off the hill, from the north. Each kiln draws from the one before it.",
                 "fail": "The kiln chokes on its own smoke, and takes the others with it.", "dialogue": [
                     tamsin("There, now it smells like home. All right, I do know her. She came through in the spring and bought charcoal off us, and then she broke a wheel off her cart."),
                     tamsin("The cart's still out there, north-east of here. You'd have to get the wheel back off Ashby's lot, though. They're using it to prop up a kennel.")]},
-            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp in the Snare Wood, to the east", "item": "Cart Wheel", "icon": "cart_wheel", "dialogue": [
-                ai("That's the wheel off her cart. The kennel has fallen down without it, and the dogs look quite pleased.")]},
+            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp in the Snare Wood, to the east", "item": "Cart Wheel", "icon": "cart_wheel", "about": "Cart wheel. Until recently, the structural part of a kennel."},
             {"id": "docket", "kind": "read", "requires": ["wheel"], "stage": "The doctor's trail", "label": "Put the wheel on Vask's broken cart, north-east, and read what's left aboard",
                 "prop": {"kind": "ledger", "title": "DELIVERY DOCKET, O. VASK", "text": "To the hill, by hand: 2 fuses, ceramic. 1 spool. 1 bottle cough mixture (for Tamsin's boy, do NOT forget again). 6 sacks charcoal. If found: please push. Past the ringing stones, keep on north until it stops being a wood."},
-                "dialogue": [ai("She was taking it all to 'the hill', and there's only one of those in Wychwood. The Board surveyed it, and they say it's solid all the way through."),
-                    ai("I'd have a look at it anyway. It's north, past the ringing stones, and I'd walk quickly, because Warden Ashby can read as well as you can.")]},
+                "dialogue": [tamsin("She wrote down my boy's medicine. She'd all that to carry, and the dogs behind her, and she still wrote that down."),
+                    tamsin("It'll be the Hollow Hill she means. That's north, past the ringing stones. You'd best be quick, because Ashby can read as well as you can.")]},
             {"id": "stones", "kind": "timed", "stage": "The north road", "label": "Tread on all three ringing stones before the note dies", "look": "plate", "parts": ["LOW STONE", "TALL STONE", "SPLIT STONE"], "time": 9, "dialogue": [
-                ai("The stones are ringing, and the brambles have moved off the road for you. I don't know how they do that. They were here a long time before I was."),
                 tamsin("I can hear them from here! Come and find me by the fire at the gatehouse. I'm bringing the little ones out of the woods until that man's gone.")]},
         ])
 
@@ -421,9 +415,9 @@ def deep_wychwood():
         goal="Get Warden Ashby off Doctor Vask's trail.", darkness=0.26,
         next_map="camp", unlocks=["hollow_hill"], trees=["oak_wide", "pine", "pine_tall", "oak", "dead"],
         intro=[
-            ai("The trees are much older on this side of the stones. They were old when the family built the house, and I don't believe they've ever noticed there was one."),
+            tamsin("It's all old trees past the stones. My gran never let us play up here. She said they were listening, and we weren't to tell them our names."),
             ashby("I have a warrant for Ottoline Vask and for her machine. This is the only road north, my camp is on it, and I can wait as long as I like. The Board pays me by the day."),
-            ai("He has also locked one of Tamsin's people in a shed, east of the road. I'd start there. That man has had a week with nothing to do but listen to Ashby talk."),
+            tamsin("He's got my Wick in there. He's locked him in a shed, east of the road. Would you find him first? He's no good on his own."),
         ],
         npc={"label": "Wick, a charcoal-burner", "outfit": "charcoal", "lines": [
             wick("I'm not going out there till it's quiet. I've been in this shed for a week, and I've got quite good at it.")],
@@ -435,20 +429,18 @@ def deep_wychwood():
                 wick("You're not one of his, are you? They never knock. Did Tamsin send you? He's been asking me about that doctor all week, and I don't even know her."),
                 wick("You won't get in by his gate, not with that pack loose behind it. But they're only hungry. He whistles at them, and he thinks that's the same as feeding them."),
                 wick("He keeps a ham in the smokehouse, out west, and there's a hunting horn at the look-out past the pool. Blow the horn, leave the ham at the kennels, and they'll be off.")]},
-            {"id": "ham", "kind": "find", "stage": "Call off the pack", "label": "Take the ham from the smokehouse, west of the road", "item": "Cured Ham", "icon": "cured_ham", "dialogue": [
-                ai("It's a cured ham with WARDEN'S OWN written on it. I don't suppose he'll be needing it.")]},
-            {"id": "horn", "kind": "find", "stage": "Call off the pack", "label": "Take the hunting horn from the look-out, north-west past the pool", "item": "Hunting Horn", "icon": "hunting_horn", "dialogue": [
-                ai("That's his hunting horn. The calls are written down the side, and the last one is DINNER. It doesn't look as though he's ever used it.")]},
+            {"id": "ham", "kind": "find", "stage": "Call off the pack", "label": "Take the ham from the smokehouse, west of the road", "item": "Cured Ham", "icon": "cured_ham", "about": "Cured ham. WARDEN'S OWN. The dogs were never told about it."},
+            {"id": "horn", "kind": "find", "stage": "Call off the pack", "label": "Take the hunting horn from the look-out, north-west past the pool", "item": "Hunting Horn", "icon": "hunting_horn", "about": "Hunting horn, calls engraved down the side. DINNER shows no sign of use."},
             {"id": "kennels", "kind": "use", "requires": ["ham", "horn"], "stage": "Call off the pack", "label": "Blow DINNER at the kennels, north-east, and leave the ham there", "look": "lever", "verb": "BLOW THE HORN", "dialogue": [
                 ashby("Who blew that? That's a Board horn, and those are the Board's dogs! Come back here! Heel! HEEL!"),
-                ai("They've all gone, and in the rush somebody has left his gate open. He's still in there, and he's very cross, but he's on his own now.")]},
+                wick("And they've left his gate wide open! There's nobody in there with him now. I don't think there ever was, really.")]},
             {"id": "ashby", "kind": "boss", "stage": "Serve the Warden", "label": "Stop Warden Ashby in his camp on the north road", "dialogue": [
                 ashby("You've no idea what she's built, or what they'll send for it. You should have dealt with me. I was... the polite one."),
-                ai("That's the end of Warden Ashby. His search map is on the table behind the camp, and I'd very much like to know which part he hadn't got to yet.")]},
+                wick("Is that him finished? His map's on the table behind the camp. He used to stand over it half the night, talking to it.")]},
             {"id": "map", "kind": "read", "stage": "What Ashby knew", "label": "Read Ashby's search map, behind his camp",
                 "prop": {"kind": "report", "title": "SEARCH OF WYCHWOOD, SHEET 9", "text": "Stream: nothing. Shrine: nothing. Coalers: rude. HOLLOW HILL: not searched. Men report humming, warm grass, and a door 'that was not there when we looked at it'. Dogs refuse. Will go up myself on Friday. If Vask is anywhere, she is under that."},
-                "dialogue": [ai("It's the Hollow Hill. That's where all her charcoal was going, and his own men told him it hums, and he still left it until last."),
-                    ai("He was planning to go up there on Friday, and today is Thursday. Go back to the camp and get some rest, and we can still be there before him. Not that he'll be coming.")]},
+                "dialogue": [wick("The Hollow Hill. He was going up there on Friday, he told me so every day. I think he was frightened of it, and he hadn't got anybody to say it to but me."),
+                    wick("Well, he won't be going now. Come back to the fire. Tamsin will want to hear about this, and I want to see Tamsin.")]},
         ])
 
 
@@ -559,27 +551,24 @@ def hollow_hill():
         goal="Finish the doctor's delivery, and get her to open the door in the hill.",
         next_map="vask_lab", unlocks=["vask_lab"], trees=["pine", "pine_tall", "oak", "oak_autumn"], darkness=0.12,
         intro=[
-            ai("This is the Hollow Hill. The Board has it down as an ordinary hill, but the grass is warm, and it's humming. Somebody is running a great deal of electricity under there."),
+            tamsin("This is the Hollow Hill. Put your hand on the grass. It's warm, even in the winter. We used to bring the babies up here when it snowed."),
             tamsin("Her handcart's down the bank, east of the track. She never got that last load inside. If you want her to open the door, I'd turn up with her shopping."),
         ],
         npc={"label": "A brass speaking tube", "sprite": "p_gauges", "lines": [
-            say("The tube", "Not today, thank you."), ai("It's a speaking tube, and it's set into the side of a hill. I've listened at it, and it goes a very long way down.")]},
+            say("The tube", "Not today, thank you.")]},
         journal="The Hollow Hill hums, and there is a door in it. Vask's last delivery never got inside. Finish it, put the lights on for her, and she may answer.",
         journal_done="Vask let you in. Under the Hollow Hill is a Board research annexe, closed on paper, with the doctor in the back of it and the Board's people already through the front.",
         steps=[
             {"id": "cart", "kind": "read", "stage": "The last delivery", "label": "Find Vask's handcart, east of the track",
                 "prop": {"kind": "letter", "title": "NOTE PINNED TO A HANDCART", "text": "Whoever finds this: I had to run for it. The hill has lost its power and I cannot open the door from inside. TWO FUSES, ceramic: one fell off by the watch-post, one is at the dig where the cable comes up. The posts wake in the order the current runs. Knock with a light, not a fist. O.V."},
-                "dialogue": [ai("So she's shut in under there, in the dark, behind a door that needs electricity to open. She designed that door herself. I think I'd leave that out when you meet her.")]},
-            {"id": "mixture", "kind": "find", "stage": "The last delivery", "label": "Pick up the bottle rolling about under the cart", "item": "Cough Mixture", "icon": "cough_mixture", "dialogue": [
-                ai("It's the cough mixture for Tamsin's boy. She's written herself three notes about it, and it still fell off the cart.")]},
-            {"id": "fuse", "kind": "find", "stage": "Power to the hill", "label": "Find a ceramic fuse at the fallen watch-post, west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "dialogue": [
-                ai("That's one of her fuses. Something has been chewing on it, but it ought to work.")]},
-            {"id": "fuse2", "kind": "find", "stage": "Power to the hill", "label": "Find the other fuse at the old dig, north-west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "dialogue": [
-                ai("And that's the other fuse. The Board's men dug right down to her cable, looked at it, and wrote it down as a root.")]},
+                "dialogue": [tamsin("She's been sat in there in the dark all this time? She'd only to ask, and any one of us would have come. She never did know how to ask.")]},
+            {"id": "mixture", "kind": "find", "stage": "The last delivery", "label": "Pick up the bottle rolling about under the cart", "item": "Cough Mixture", "icon": "cough_mixture", "about": "Cough mixture, one bottle, for Tamsin's boy. Three reminders attached, all in her own hand."},
+            {"id": "fuse", "kind": "find", "stage": "Power to the hill", "label": "Find a ceramic fuse at the fallen watch-post, west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "about": "Ceramic fuse. Chewed, rejected, still working."},
+            {"id": "fuse2", "kind": "find", "stage": "Power to the hill", "label": "Find the other fuse at the old dig, north-west", "item": "Ceramic Fuse", "icon": "ceramic_fuse", "about": "Ceramic fuse. The Board's diggers found the cable beside it and wrote it down as a root."},
             {"id": "posts", "kind": "sequence", "requires": ["fuse", "fuse2"], "stage": "Power to the hill", "label": "Fit the fuses and wake the junction posts, north-east, in the order the current runs", "look": "lever", "verb": "Throw",
                 "parts": ["GENERATOR POST", "CABLE POST", "DOOR POST"], "clue": "The current runs from the generator, along the cable, to the door.",
                 "fail": "There's a bang and a smell of burning, and every post goes dark again.", "dialogue": [
-                    ai("The hill has its power back. I can hear something switching itself on down there. I believe it's a kettle.")]},
+                    tamsin("It's humming again! It used to hum like that all night, and you could hear it from our beds. I never knew I'd missed it.")]},
             {"id": "signal", "kind": "beam", "stage": "Knock with a light", "label": "Turn the mirrors to shine the doctor's lamp on the eye beside the door", "look": "projector", "parts": ["mirror", "mirror"], "target": "DOOR EYE", "dialogue": [
                 vask("All right, all right, I can see you! Do stop waving that about, they'll see it from the road. Come over to the tube, and speak up.")]},
             {"id": "tube", "kind": "talk", "who": "A brass speaking tube", "stage": "Knock with a light", "requires": ["signal"], "label": "Answer Doctor Vask at the speaking tube", "dialogue": [
@@ -701,24 +690,23 @@ def vask_lab():
         goal="Get through the Board's inventory and reach Doctor Vask in the back room.",
         next_map="camp", unlocks=["lowfield"], river_flow=V((1, 0)), river_water=True,
         intro=[
-            ai("This was a Board research annexe. They closed it years ago, or they say they did, but it's been drawing power ever since. You've come in by the back stairs. The Board came in by the front."),
+            vask("Can you hear me? I'm on the intercom! This was one of the Board's laboratories. They closed it years ago, and I'm afraid I never gave them the key back."),
             vask("Can you hear me? I'm on the intercom! I'm behind the bulkhead at the far end, and it won't open until the breakers are back on. They keep switching things off to label them."),
-            ai("She means the temps. The Board has sent them to list all her equipment and throw it away. They've been at it for an hour, and so far they've thrown away two chairs and a temp."),
+            vask("There are people in here with clipboards, throwing my work away. It's eleven years of it. Please be quick, and do mind the wet floor."),
         ],
         npc={"label": "Dr. Ottoline Vask", "outfit": "scientist", "giver": "vask", "lines": [
             vask("The Engine works, you know. It always did. It just costs more than the Board likes to spend on people. Go on, get back to the camp, and I'll keep the lights on for you.")]},
         journal="A Board annexe under the Hollow Hill. The Board's people are labelling everything in it. Save the parts of the Continuity Engine they haven't boxed, get the power on, and reach Vask in the back.",
         journal_done="You reached Vask and saved what the Engine needs. Its power comes off the River Marrow, the river is dropping, and what the river loses the Dungeon gains. It is growing towards Ashgate. Next: follow the water to Lowfield.",
         steps=[
-            {"id": "card", "kind": "find", "stage": "Staff only", "label": "Find a Board keycard in the open office", "item": "Board Keycard", "icon": "board_keycard", "dialogue": [
-                ai("The card belongs to a K. Pell, from Disposals. I don't think K. Pell will be needing it now.")]},
+            {"id": "card", "kind": "find", "stage": "Staff only", "label": "Find a Board keycard in the open office", "item": "Board Keycard", "icon": "board_keycard", "about": "Board keycard, K. Pell, Disposals. K. Pell has been disposed of."},
             {"id": "stores", "kind": "use", "lock": True, "at": "vault", "requires": ["card"], "stage": "Staff only", "label": "Open the stores with the keycard", "look": "lock"},
             {"id": "spool", "kind": "find", "requires": ["stores"], "stage": "Save the Engine", "label": "Save the memory spool from the stores", "item": "Memory Spool", "icon": "memory_spool", "dialogue": [
                 vask("Oh, you've got the spool! That's you, that is. Well, it's how you're spelled. Do try to keep it dry.")]},
             {"id": "flask", "kind": "find", "stage": "Save the Engine", "label": "Save the gel flask from the vat hall, across the river gallery", "item": "Gel Flask", "icon": "gel_flask", "dialogue": [
                 vask("That's the last of the good gel, so be careful with it. And don't sniff it. I know everybody says that, but I'm saying it because of Gerald.")]},
             {"id": "coil", "kind": "find", "stage": "Save the Engine", "label": "Save the continuity coil from the reading room", "item": "Continuity Coil", "icon": "continuity_coil", "dialogue": [
-                ai("That's the continuity coil. It brings people back from the dead, and they had labelled it 'bedspring'.")]},
+                vask("That's the coil! They've put a label on it that says 'bedspring'. I wound every turn of that by hand, you know. It took me a whole winter.")]},
             {"id": "breakers", "kind": "sequence", "stage": "The back room", "label": "Put the power back on in the breaker room, west", "look": "lever", "verb": "Throw", "parts": ["RIVER BREAKER", "HALL BREAKER", "DOOR BREAKER"],
                 "clue": "The power comes in off the river, goes through the hall and ends at her door.", "fail": "Every light in the annexe goes out, and then thinks better of it.", "dialogue": [
                     vask("That's done it! I've got lights! I've got a kettle! Come round to the east side, the bulkhead's free.")]},
@@ -726,8 +714,7 @@ def vask_lab():
             {"id": "vask", "kind": "talk", "who": "Dr. Ottoline Vask", "requires": ["backroom"], "stage": "The back room", "label": "Give Doctor Vask the Engine's parts", "dialogue": [
                 vask("You've got all of it! That's the Engine saved, then. As long as this lab has power it'll go on bringing you back, and that's the trouble. The power comes off the River Marrow."),
                 vask("The river's dropping, you see. All that water is going down into the Dungeon, and it's making it grow. It's growing towards Ashgate, and that's a city. It's got a library."),
-                vask("Rivers don't do that by themselves, so somebody must be sending it down there. Follow it up to Lowfield and find out who. I'll stay here and mind the lights."),
-                ai("I had noticed all the water. Nobody told me what it was for. I'd assumed that somebody was being nice.")]},
+                vask("Rivers don't do that by themselves, so somebody must be sending it down there. Follow it up to Lowfield and find out who. I'll stay here and mind the lights.")]},
         ])
 
 
@@ -788,8 +775,8 @@ def service_shaft():
     m.save(
         display_name="The Service Shaft", biome="sewers", depth=1, level_min=1, level_max=2, next_map="overflow_drain",
         goal="Climb out through the drains.",
-        intro=[ai("This is the service shaft. It used to drain the Tavern, and I'm sorry to say that it still does."),
-            ai("If you climb far enough, it meets the overflow drain, and that comes up at the old Hollowmere estate. There are things living in here, and they won't want you on the ladder.")],
+        intro=[vask("I've left this tape at the bottom of the shaft, in case you're following me. It's where the tavern drains to, so I should hold your nose."),
+            vask("I got my cart up here one piece at a time, and I sang to keep my nerve up. There are things living in the walls. I don't think they cared for the singing.")],
         journal="The shaft runs up towards the overflow drain. The residents are not on the plans. Neither are you. Climb.",
         journal_done="You climbed the service shaft. Everything in it now has a grievance.")
 

@@ -35,7 +35,8 @@ const PORTRAIT_LOOKS: Array[String] = ["corporate_bro", "system_ai", "auteur", "
 	"farmer", "drains", "miller", "keeper", "executive", "duchess"]
 ## Costumes a chapter's story character can wear on the floor (StoryNpc.OUTFITS).
 const NPC_OUTFITS: Array[String] = ["intern", "gatekeeper", "scientist", "charcoal", "drains", "farmer", "villager", "miller"]
-## The System AI can butt into any season's dialogue, cast list or not (it runs every floor).
+## The System AI's portrait, for the Lot and its few lines late in the campaign. It never speaks in a season
+## (Matt, 2026-12-30: the stories take place without it; validate()).
 const SYSTEM_AI := {"name": "The System AI", "role": "Runs the dungeon", "look": "system_ai",
 	"line": "Administers every floor for whoever pays the bills. Has opinions about you."}
 ## Story dialogue (StoryDialogue): lines per exchange and characters per speech bubble.
@@ -606,7 +607,9 @@ func _validate_lines(lines: Array[Dictionary], at: String) -> PackedStringArray:
 	for l in lines:
 		var who := str(l.get("speaker", ""))
 		var text := str(l.get("text", ""))
-		if speaker(who).is_empty():
+		if who == str(SYSTEM_AI.name):
+			errors.append("%s: the System AI doesn't speak in stories; give it an item's `about` instead" % at)
+		elif speaker(who).is_empty():
 			errors.append("%s: speaker '%s' isn't in the cast" % [at, who])
 		if text == "":
 			errors.append("%s: a line from %s has no text" % [at, who])
