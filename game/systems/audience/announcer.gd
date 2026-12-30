@@ -19,6 +19,8 @@ const STORY_DELAY := 1.0
 ## Seconds into a floor before the beat's dialogue box opens (a person playing): at once, so the floor
 ## doesn't start, run for a moment and then stop (Dec 8 playtest).
 const STORY_DIALOGUE_DELAY := 0.0
+## Seconds of play before the System AI remarks on a floor that opened with a story beat: the scene comes first.
+const REMARK_DELAY := 15.0
 
 var book: BarkBook
 ## The season's storyline (StoryBook): told at each floor's intro, when its prop is found and at the boss.
@@ -54,12 +56,14 @@ func _ready() -> void:
 	EventBus.floor_started.connect(func(depth: int, biome_name: String, _seed: int) -> void:
 		var vars := {"biome": biome_name, "depth": depth}
 		book.arc_budget = 1
-		_system("floor", vars)
 		var resumed := RunState.current != null and str(RunState.current.checkpoint.get("spawn", "")) == "green_room"
 		if story.has_chapter(depth) and not resumed:
 			_story(story.floor_dialogue(depth), story.floor_beat(depth), STORY_DELAY,
 				str(story.chapter(depth).get("title", "")), story.objective(depth), STORY_DIALOGUE_DELAY)
+			# Not process_always: it waits out the dialogue.
+			get_tree().create_timer(REMARK_DELAY, false).timeout.connect(func() -> void: _system("floor", vars))
 		else:
+			_system("floor", vars)
 			_showrunner("floor", vars)
 		if LightMap.current:
 			get_tree().create_timer(4.0).timeout.connect(func() -> void:
@@ -135,6 +139,9 @@ func _on_died(entity: Node, _killer: Node) -> void:
 
 
 func _system(event: String, vars: Dictionary = {}, index: int = -1) -> void:
+	# In the campaign the Dungeon says nothing until the story has it speak (STORY_GUIDE "The System AI in stories").
+	if _in_campaign():
+		return
 	var aside := event in ASIDES
 	if aside and _time - _last_aside < ASIDE_GAP:
 		return
@@ -148,9 +155,13 @@ func _system(event: String, vars: Dictionary = {}, index: int = -1) -> void:
 		EventBus.announcer_line.emit(text)
 
 
+static func _in_campaign() -> bool:
+	return CampaignState.current != null or (RunState.current != null and RunState.current.campaign)
+
+
 func _showrunner(event: String, vars: Dictionary = {}) -> void:
 	# The campaign is played straight (STORY_GUIDE): no show-runner talks over it.
-	if CampaignState.current != null or (RunState.current != null and RunState.current.campaign):
+	if _in_campaign():
 		return
 	var text := book.line("showrunner", event, _time, Rng.stream(&"announcer"), Settings.max_spice(), -1, vars)
 	if text != "":

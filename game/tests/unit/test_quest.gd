@@ -411,6 +411,10 @@ func test_an_item_is_carried_until_it_is_used() -> void:
 	assert_true(log.carried().is_empty(), "nothing yet")
 	assert_eq(str(log.card("key").note), "For: Unlock the study", "the card says what it's for")
 	assert_true(log.card("door").is_empty(), "a door is not an item")
+	var told := QuestLog.from_steps([{"id": "k", "kind": "find", "label": "Find it", "item": "Key", "icon": "study_key", "about": "A key. It opens things."}])
+	assert_eq(str(told.card("k").about), "A key. It opens things.", "the System AI's description goes on the card")
+	assert_true("\n".join(QuestLog.validate([{"id": "d", "kind": "use", "label": "Open", "about": "A door."}], false, false, "x")).contains("about describes"),
+		"only an item has one")
 	log.complete("key")
 	log.complete("mug")
 	assert_eq(log.carried().size(), 2)

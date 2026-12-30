@@ -19,10 +19,6 @@
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
 					"text": "The hedges out past the gate have started hunting. They had the deer first. Now there aren't any deer, so they're after anybody who walks by."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "I've put that down as Ticket 0001. It's twelve Topiary Hounds, and I've filed it under gardening."
 				}
 			],
 			"waiting": [
@@ -37,10 +33,6 @@
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
 					"text": "That's the first quiet night we've had in a month. Here, take this. It's the estate's money really, but the estate isn't using it."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "Did you see that? He nearly smiled. I'm closing Ticket 0001 before he changes his mind."
 				}
 			]
 		},
@@ -65,8 +57,9 @@
 					"text": "The chapel bells ring every time something new crawls up out of the Dungeon. They've been ringing all week, and I've not slept."
 				},
 				{
-					"speaker": "The System AI",
-					"text": "I've raised Ticket 0002 for the three Chapel Bells. I'm sorry about the noise. I've been having a busy week."
+					"speaker": "The Gatekeeper",
+					"look": "facilities",
+					"text": "My wife's buried up by that chapel. There's three bells. I'd like it to be quiet for her."
 				}
 			],
 			"waiting": [
@@ -81,10 +74,6 @@
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
 					"text": "There, now I can hear myself think. I'm not sure I wanted to. You take this and get yourself some decent boots."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "I've closed Ticket 0002. Things are still going to crawl out, of course. He just won't be told about it."
 				}
 			]
 		},
@@ -112,10 +101,6 @@
 					"speaker": "Tamsin",
 					"look": "facilities",
 					"text": "She'd been buying charcoal off us all winter, and she was good to my boy. I'd not like those dogs to find her. There's a dozen of them round here, and they never stop looking."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "You'll be wanting Ticket 0003, for twelve Board Hounds. They're the Board's property, but then the Board thinks that you are too, so I shouldn't worry about it."
 				}
 			],
 			"waiting": [
@@ -130,10 +115,6 @@
 					"speaker": "Tamsin",
 					"look": "facilities",
 					"text": "It's gone lovely and quiet. Ashby'll send for more, but it'll take them a while. You have this, and when you see the doctor, tell her we still owe her for the cough mixture."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "Warden Ashby has written in to complain about the loss of Board property. I've closed Ticket 0003, and I've put his letter on the fire."
 				}
 			]
 		},
@@ -158,8 +139,9 @@
 					"text": "Ashby's made his camp past the stones. He burned two of our kilns to keep himself warm, and he says his warrant covers it. I want him gone."
 				},
 				{
-					"speaker": "The System AI",
-					"text": "I've written up Ticket 0004 for Warden Ashby. He has more men than you, and more dogs, and more money. But he's never been killed before, and you've had some practice."
+					"speaker": "Tamsin",
+					"look": "facilities",
+					"text": "I'm not brave, and I'd not ask it for myself. But my boy's started waking up in the night, listening for those dogs."
 				}
 			],
 			"waiting": [
@@ -174,10 +156,6 @@
 					"speaker": "Tamsin",
 					"look": "facilities",
 					"text": "He's really gone? Then the doctor can stop sleeping in a hole. Here, this is the money we'd put by for new kilns. You take it. We can always make more charcoal."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "The Board will send another warden, I expect. They've always got another one, though I think they're starting to run low. Ticket 0004 is closed."
 				}
 			]
 		},
@@ -205,10 +183,6 @@
 					"speaker": "Dr. Vask",
 					"look": "scientist",
 					"text": "Everything they tag gets taken away, and I'm going to need all of it if we're to help Ashgate. So could you get rid of them for me? Do be polite, if they'll let you."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "Ticket 0005, four Middle Managers. What they're doing is perfectly legal. I've looked into it, and I've decided not to mind."
 				}
 			],
 			"waiting": [
@@ -223,10 +197,6 @@
 					"speaker": "Dr. Vask",
 					"look": "scientist",
 					"text": "The clicking's stopped! Oh, thank you. They'd got as far as the kettle, you know. I'd have gone out and fought them myself, but I've only got the one shoe."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "As far as the Board's records go, the Engine is now missing. I've told them I'm looking for it, and I've closed Ticket 0005."
 				}
 			]
 		},
@@ -254,10 +224,6 @@
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
 					"text": "They come up wherever the ground's gone soft, and they'll have your boots off. If you could see to a dozen of them, that'd be a start."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "They were ordinary moles until they dug down into me. I don't know what I do to people. I've put twelve of them on Ticket 0006."
 				}
 			],
 			"waiting": [
@@ -272,10 +238,6 @@
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
 					"text": "Well! I walked out to the gate and back, and only the one leg went down a hole. That's the best this field's been since the spring."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "I've closed Ticket 0006. The ones who got away have dug themselves a new hill. I've been to see it, and it has a reception desk."
 				}
 			]
 		},
@@ -300,8 +262,9 @@
 					"text": "Those men in the waistcoats are up at Mill Hill now, banging stakes in. Every one of those stakes'll be a hole by the weekend. I want them off that hill."
 				},
 				{
-					"speaker": "The System AI",
-					"text": "That's Ticket 0007, for four Land Surveyors. If you see one of them strike the ground, look for the line it makes, and don't be standing on it."
+					"speaker": "Mabel Thresh",
+					"look": "farmer",
+					"text": "If you see one of them strike the ground, look for the line it makes, and don't be standing on it. That's how I lost my gatepost."
 				}
 			],
 			"waiting": [
@@ -316,10 +279,6 @@
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
 					"text": "Have they gone? Good. I went up there and pulled all their stakes out, and I've had them on the fire. They burn lovely."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "The Board has had to put Mill Hill down as 'delayed'. I don't think they've ever had to write that before. I enjoyed closing Ticket 0007."
 				}
 			]
 		},
@@ -347,10 +306,6 @@
 					"speaker": "Nell Cray",
 					"look": "drains",
 					"text": "I don't mind what state they're in. I've brought some jars."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "She's going to test them to see what's in the water, and I expect that it's me. It's six Sinkhole Oozes, on Ticket 0008."
 				}
 			],
 			"waiting": [
@@ -370,10 +325,6 @@
 					"speaker": "Nell Cray",
 					"look": "drains",
 					"text": "There's only one place in the county that could do that, and it's the old Pumping Station. My gran used to work there. But they shut it down when I was a girl."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "Ticket 0008 is closed. The third jar has asked if it can go home, by the way."
 				}
 			]
 		},
@@ -401,10 +352,6 @@
 					"speaker": "Nell Cray",
 					"look": "drains",
 					"text": "I'll go in ahead and look for the sluices, and you find him. He's got a spanner as long as you are. You could try being polite, but I wouldn't try it for long."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "The Board pays him by the gallon, and he's spent it all on a boat. I don't think he's thought about where he'll sail it. I've put him on Ticket 0009."
 				}
 			],
 			"waiting": [
@@ -419,10 +366,6 @@
 					"speaker": "Nell Cray",
 					"look": "drains",
 					"text": "He never even turned round when I came in. He just said, 'Mind the floor, it's wet.' Forty years he's been saying that. Well, it's dry now."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "The river has gone back to whoever owns it. I looked it up, and it turns out nobody does. So that's Ticket 0009 closed."
 				},
 				{
 					"speaker": "Nell Cray",

@@ -7,9 +7,12 @@ extends PanelContainer
 const WIDTH := 150.0
 const SCALE := 3
 const HOLD := 3.0
+## Longer when there is a description to read.
+const HOLD_ABOUT := 6.0
 
 ## Held by a dialogue box: stays until the box takes it down.
 var stays := false
+var _hold := HOLD
 
 
 func setup(card: Dictionary) -> QuestItemCard:
@@ -32,6 +35,9 @@ func setup(card: Dictionary) -> QuestItemCard:
 	col.add_child(_centred(Broadcast.wrapped(str(card.get("title", "")).to_upper(), 14, Color.WHITE, WIDTH - 16, &"head")))
 	if str(card.get("note", "")) != "":
 		col.add_child(_centred(Broadcast.wrapped(str(card.note), 8, Color(0.82, 0.86, 0.95), WIDTH - 16)))
+	if str(card.get("about", "")) != "":
+		col.add_child(_centred(Broadcast.wrapped("\"%s\"" % card.about, 8, Term.CYAN, WIDTH - 16)))
+		_hold = HOLD_ABOUT
 	return self
 
 
@@ -46,6 +52,6 @@ func _ready() -> void:
 	tween.tween_property(self, "modulate:a", 1.0, 0.15)
 	if stays:
 		return
-	tween.tween_interval(HOLD)
+	tween.tween_interval(_hold)
 	tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	tween.tween_callback(queue_free)

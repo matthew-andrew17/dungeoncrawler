@@ -31,7 +31,7 @@ func test_one_story_beat_per_floor() -> void:
 	assert_true(StoryBook.load_for(&"no_such_show").is_empty())
 
 
-## The plot beats play as dialogue (StoryDialogue): the host and the cast trade lines, the System AI butts in.
+## The plot beats play as dialogue (StoryDialogue): the host and the cast trade lines, without the System AI.
 func test_story_beats_play_as_dialogue() -> void:
 	for org: OrgDefinition in GameContent.org_list():
 		var book := StoryBook.load_for(org.id)
@@ -46,7 +46,7 @@ func test_story_beats_play_as_dialogue() -> void:
 				speakers[str(l.speaker)] = true
 				assert_false(book.speaker(str(l.speaker)).is_empty(), "%s: %s has a portrait" % [org.id, l.speaker])
 		assert_true(speakers.size() >= 3, "%s: more than the host talks (%s)" % [org.id, speakers.keys()])
-		assert_true(speakers.has("The System AI"), "%s: the System AI butts in" % org.id)
+		assert_true(book.speaker("The System AI").get("role", "") == StoryBook.SYSTEM_AI.role, "%s: the System AI isn't in the cast" % org.id)
 		assert_false(book.finale_lines().is_empty())
 	var plain := StoryBook.from_dict({"org": "x", "cast": [{"name": "Host", "role": "r", "line": "l", "look": "auteur"}],
 		"finale": "The end.", "chapters": [{"intro": "Go.", "found": "Got it.", "cliffhanger": "more"}]})
@@ -55,7 +55,19 @@ func test_story_beats_play_as_dialogue() -> void:
 	assert_eq(str(plain.floor_dialogue(1)[0].speaker) + ": " + str(plain.floor_dialogue(1)[0].text), "Host: Go.", "no dialogue: the host reads the intro")
 	assert_eq(str(plain.found_dialogue(1)[0].text), plain.found_beat(1))
 	assert_eq(str(plain.finale_lines()[0].text), "The end.")
-	assert_eq(str(plain.speaker("The System AI").look), "system_ai", "the System AI can speak in any season")
+	assert_eq(str(plain.speaker("The System AI").look), "system_ai", "the Lot and the late campaign can show the System AI")
+
+
+## Matt, 2026-12-30: the stories take place without the System AI. The validator refuses a line from it.
+func test_the_system_ai_never_speaks_in_a_season() -> void:
+	var line := {"speaker": "The System AI", "text": "I have a remark."}
+	var book := StoryBook.from_dict({"org": "x", "cast": [{"name": "Host", "role": "r", "line": "l", "look": "auteur"}],
+		"finale": "The end.", "finale_dialogue": [line], "chapters": []})
+	assert_true("\n".join(book.validate()).contains("doesn't speak in stories"), "a line from it is refused")
+	for org: OrgDefinition in GameContent.org_list():
+		for n in range(1, StoryBook.season_count(org.id) + 1):
+			for member in StoryBook.load_for(org.id, n).cast:
+				assert_true(str(member.name) != "The System AI", "%s season %d: it isn't in the cast" % [org.id, n])
 
 
 func test_seasons_are_numbered_in_order() -> void:

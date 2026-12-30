@@ -99,6 +99,12 @@ The story itself never mentions the shows.
 | 3 | *Ashgate* | **Ashgate streets** (the city: markets, alleys, canal quays), then the Board's tower (Cubicle Farm tiles) | The town is being evacuated "for its own safety"; reach Calloway's tower and take the Dungeon's founding charter, the one document the System AI needs to unmake itself |
 | 4 | *Last Call* | Down through every floor: Sewers, Cubicle Farm, Manor, Ossuary, to the Root | Carry the charter to the bottom and burn it down |
 
+**Changed 2026-12-30** (Matt: the stories take place without the System AI, and its own story can evolve in the
+campaign the way Planet's does in *Alpha Centauri*): the Prologue's offer is now Vask's recording by the Vat, Act 1 has
+no System AI at all, and the Dungeon first speaks on Floor 31. It asks for help at the end of Act 2. The rest of this
+section (that it was ordered to take Ashgate and means to burn the Dungeon down) is what Acts 3 and 4 reveal. The
+System AI lines in the samples below are the old plan. Rules: STORY_GUIDE "The System AI in stories".
+
 Sample beats (≤ 200 characters each, as `StoryDialogue` lines):
 
 Prologue, the bar terminal:
