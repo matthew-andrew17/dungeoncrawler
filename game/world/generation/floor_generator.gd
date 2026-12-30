@@ -119,6 +119,8 @@ var with_green_room := true
 ## A class Guild Hall (safe room with a coach who sells skill ranks for gold; it opens for a class
 ## once a contestant of that class has retired). The run turns it on from the Casting Call floor.
 var with_guild := false
+## The season's floors against the show's usual ones (StoryBook.floor_size): the budget grows with the area.
+var size_mult := 1.0
 ## Validation errors of the last attempt (empty when generation succeeded).
 ## The floor's quest steps (StoryBook chapter `steps`, QuestLog); placed by _place_quest, by hash only.
 var quest_steps: Array = []
@@ -168,7 +170,7 @@ func _build(depth: int, floor_seed: int) -> FloorPlan:
 	_plan.floor_seed = floor_seed
 	var size := biome.floor_size(depth)
 	if org:
-		size = Vector2i(roundi(size.x * org.floor_size_mult), roundi(size.y * org.floor_size_mult))
+		size = Vector2i(roundi(size.x * org.floor_size_mult * size_mult), roundi(size.y * org.floor_size_mult * size_mult))
 	_w = size.x
 	_h = size.y
 	_plan.width = _w
@@ -1635,7 +1637,7 @@ func _place_boss() -> void:
 func _populate(depth: int) -> void:
 	_plan.budget = biome.budget(depth)
 	if org:
-		_plan.budget = roundi(_plan.budget * org.budget_mult)
+		_plan.budget = roundi(_plan.budget * org.budget_mult * size_mult * size_mult)
 	if boss_floor:
 		_plan.budget = roundi(_plan.budget * biome.boss_floor_budget)
 	var remaining := _plan.budget
@@ -1810,6 +1812,9 @@ func _lock_quest_vault() -> void:
 		for run: Array in runs:
 			for c: Vector2i in run:
 				_set_cell(c, SECRET)
+		# After every cell is locked: a neighbour can be part of the door itself.
+		for run: Array in runs:
+			for c: Vector2i in run:
 				for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 					var n: Vector2i = c + d
 					if approach == NO_CELL and not rect.has_point(n) and _cell_at(n) == FLOOR:

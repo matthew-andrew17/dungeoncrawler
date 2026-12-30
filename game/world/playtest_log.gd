@@ -35,7 +35,8 @@ func setup(p_game: Node, skill: StringName) -> PlaytestLog:
 		"level_in": 0, "level_out": 0, "gap": 0.0, "damage": 0, "bars": 0.0, "damage_by": {}, "min_health": 1.0, "low_time": 0.0,
 		"dry_time": 0.0, "half_dry": false, "close_calls": 0, "healed": {"orb": 0, "potion": 0, "other": 0}, "potions_in": 0,
 		"potions_used": 0, "potions_got": 0, "gold_in": 0, "gold_got": 0, "gold_out": 0, "shop_had": 0, "shop_left": -1, "fights": 0, "fight_time": 0.0,
-		"longest_quiet": 0.0, "kills": {}, "casts": {}, "deaths": [], "tells": 0, "tells_missed": 0}
+		"words": StoryBook.for_run(_director.run).words(_director.plan.depth), "billed": StoryBook.for_run(_director.run).minutes,
+		"season": StoryBook.for_run(_director.run).written if _director.campaign == null else 0, "longest_quiet": 0.0, "kills": {}, "casts": {}, "deaths": [], "tells": 0, "tells_missed": 0}
 	return self
 
 

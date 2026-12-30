@@ -46,13 +46,18 @@ static func roll(floor_seed: int, depth: int, count: int) -> Array[Dictionary]:
 
 
 ## True if the contract is met by these counters (an at-most limit counts as met until it's broken).
+## A stamped one (expedite) is met whatever happened.
 static func met(contract: Dictionary, values: Dictionary) -> bool:
+	if contract.get("stamped", false):
+		return true
 	var v := float(values.get(contract.counter, 0))
 	return v <= float(contract.target) if contract.at_most else v >= float(contract.target)
 
 
 ## "3 / 10", "0 potions", ... for the checklist.
 static func progress(contract: Dictionary, values: Dictionary) -> String:
+	if contract.get("stamped", false):
+		return "Stamped"
 	var v := int(values.get(contract.counter, 0))
 	match String(contract.counter):
 		"potions":
@@ -74,6 +79,19 @@ static func start_floor(org: OrgDefinition, floor_seed: int, depth: int) -> void
 		return
 	current = roll(floor_seed, depth, org.contracts)
 	pay = org.contract_pay + org.contract_pay_per_depth * maxi(0, depth - 1)
+
+
+## Expedited Filing: stamps one contract as met, first one that isn't, else a limit that could still be broken.
+## Returns its title, or "" when there's nothing worth stamping.
+static func expedite() -> String:
+	var open := current.filter(func(c: Dictionary) -> bool: return not met(c, counters))
+	if open.is_empty():
+		open = current.filter(func(c: Dictionary) -> bool:
+			return not c.get("stamped", false) and (c.at_most or c.counter == "clock_left"))
+	if open.is_empty():
+		return ""
+	open[0]["stamped"] = true
+	return str(open[0].title)
 
 
 static func filed(values: Dictionary) -> int:

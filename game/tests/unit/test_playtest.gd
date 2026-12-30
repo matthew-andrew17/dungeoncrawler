@@ -109,3 +109,14 @@ func test_exploring_heads_for_the_nearest_unseen_floor() -> void:
 	assert_true(grid.is_explored(goal), "never a cell it hasn't seen")
 	grid.states.fill(VisionGrid.EXPLORED)
 	assert_eq(HumanBrain.nearest_frontier(layout, grid, Vector2i(1, 2), none, {}), Vector2i(-1, -1), "nothing left to see")
+
+
+func test_season_length_is_checked_against_the_billing() -> void:
+	var row := {"time": 200.0, "words": 180, "billed": 30, "season": 1, "level_in": 1, "level_out": 2, "shop_left": 5}
+	assert_almost(PlaytestReport.person_minutes([_row(row)]), (200.0 * PlaytestReport.PACE + 60.0 + PlaytestReport.LEVEL_SECONDS + PlaytestReport.SHOP_SECONDS) / 60.0)
+	var report := _report(_times(4, row))
+	assert_eq(report.lengths()["show season 1"].runs, 4)
+	assert_true(_says(report, "WRONG LENGTH"), "seven minutes isn't thirty")
+	row.billed = 7
+	assert_false(_says(_report(_times(4, row)), "WRONG LENGTH"))
+	assert_true(_report(_times(4, row), "run_over").lengths().is_empty(), "only a win shows the whole length")

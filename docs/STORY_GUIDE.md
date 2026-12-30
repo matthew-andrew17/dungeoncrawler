@@ -116,6 +116,8 @@ last floor (`finale_dialogue`).
 - A won season can air again as a rerun. It is labelled "Season 1: Title (Rerun 2)" and never "Season 2".
   Reruns tell the same story, harder and better paid (more XP, Residuals and Fame).
 - Players pick the season and the rerun separately, at the Stage Door and on the title screen.
+- Seasons come in different lengths on purpose, from about 20 minutes to about an hour (Matt, 2026-12-30). Decide a new
+  season's `minutes` in its outline: the length sets how many chapters and quest steps there is room for.
 
 ## Checklist for a content run
 1. Read this guide and the show's entry in GAME_DESIGN §3 (what the show satirises).

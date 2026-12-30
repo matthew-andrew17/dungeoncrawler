@@ -965,7 +965,7 @@ func _stage_rows() -> Array:
 	rows.append({"text": "Start the season" if _confirm != "start" else "Start the season: sure? (replaces your save)",
 		"title": "On air", "kicker": "%s\n%s, %s" % [org.display_name, airing, rerun.to_lower()],
 		"color": STAGE_COLOR, "icon": &"play", "primary": true, "verb": "Start the season", "art": _model(race.id, &"", body),
-		"gives": "%d floors as a %s." % [TitleScreen.airing_floors(org), race.display_name],
+		"gives": "%s, as a %s." % [TitleScreen.airing_length(org), race.display_name],
 		"detail": "Starting kit: %s.\n\nClasses you can sign for at the Casting Call: %s." % [
 			", ".join(kit) if not kit.is_empty() else "your species' weapon and nothing else",
 			", ".join(PackedStringArray(p.available_classes().map(func(c: ClassDefinition) -> String: return c.display_name)))],

@@ -14,6 +14,8 @@ const BELT_CELL := Vector2(17, 30)
 ## Columns of the bag under the figure (pause menu) and beside it (the shop).
 const BAG_COLUMNS := 6
 const SIDE_COLUMNS := 4
+## Rows the shop's body has room for (with a quiver below): a bag with satchels gets wider instead of taller.
+const SIDE_ROWS := 3
 const PANEL_WIDTH := 420.0
 const PANEL_HEIGHT := 236.0
 const READOUT_WIDTH := 72.0
@@ -72,9 +74,9 @@ func rebuild() -> void:
 	var doll := _build_doll()
 	if shop:
 		row.add_child(doll)
-		var side := _build_bag(SIDE_COLUMNS)
+		var side := _build_bag(_side_columns())
 		if _has_quiver():
-			side.add_child(_quiver(SIDE_COLUMNS * (CELL.x + GAP) - GAP))
+			side.add_child(_quiver(_side_columns() * (CELL.x + GAP) - GAP))
 		row.add_child(side)
 	else:
 		var left := VBoxContainer.new()
@@ -105,9 +107,13 @@ func rebuild() -> void:
 		UiUtil.focus_later(_tile_for(_selected))
 
 
+func _side_columns() -> int:
+	return maxi(SIDE_COLUMNS, ceili(player.build.bag_size() / float(SIDE_ROWS)))
+
+
 func _card_width() -> float:
 	if side_size.x > 0.0:
-		return side_size.x - PaperDoll.DOLL_SIZE.x - SIDE_COLUMNS * (CELL.x + GAP) + GAP - 16.0
+		return side_size.x - PaperDoll.DOLL_SIZE.x - _side_columns() * (CELL.x + GAP) + GAP - 16.0
 	return PANEL_WIDTH - BAG_COLUMNS * (CELL.x + GAP) + GAP - 8.0
 
 
@@ -135,7 +141,7 @@ func _build_bag(columns: int) -> VBoxContainer:
 	head.add_theme_constant_override("separation", 8)
 	box.add_child(head)
 	head.add_child(_text("BAG %d/%d" % [bag.size(), player.build.bag_size()], 8, Term.AMBER))
-	if columns == BAG_COLUMNS:
+	if side_size.x <= 0.0:
 		head.add_child(_text("Green arrow: likely better", 6, Term.DIM))
 	var grid := GridContainer.new()
 	grid.columns = columns

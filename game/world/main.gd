@@ -237,6 +237,7 @@ func _ready() -> void:
 		gen.with_guild = story.has_guild(org, depth)
 		gen.with_green_room = story.has_green_room(org, depth) or str(_options.get("open", "")) == "green_room"
 		gen.quest_steps = story.steps(depth)
+		gen.size_mult = story.floor_size
 		plan = gen.generate(depth, run_seed)
 		for b: Dictionary in plan.buildings:
 			for c: Vector2i in b.walls:

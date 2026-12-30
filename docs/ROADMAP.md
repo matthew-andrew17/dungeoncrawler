@@ -1433,6 +1433,10 @@ Done. See the detailed plan above. Original scope:
   (Matt: "There should be one biome specific weapon per class"), found and sold only there. Each adds a trick of its own
   to the main attack: the Golden Plunger drags enemies in, the Wasps on a Stick burst into three, the Hex Key takes wood and
   machinery apart. Item cards say what the trick is and where the weapon comes from, and the Armory hints where to look.
+- ✅ 2026-12-30 **Show lengths and gold** (Matt: a range of formats between 20 minutes and an hour, and more to buy in shows):
+  the five seasons are billed at 20, 35, 45, 50 and 60 minutes, shown when you pick one and checked by `dev.gd -- playtest`.
+  Green Rooms got the camp's Workshop, showcase and paid restocks, and each show one service of its own. The lengths are
+  estimates from bot runs; Matt's own times would settle the x1.5 (`PlaytestReport.PACE`).
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

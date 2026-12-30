@@ -61,8 +61,11 @@ var _promotion_queue: Array = []
 ## This floor's gear stock (rolled on first visit; bought items leave the shelf).
 var _stock: Array[Item] = []
 var _stock_rolled := false
-## Campaign hubs: the pieces in _stock sold at the showcase price, and each item's place on the shelf.
+## The pieces in _stock sold at the showcase price, and (campaign hubs) each item's place on the shelf.
 var _showcase: Array[Item] = []
+## Seasons: paid restocks on this floor, and how often each contestant ordered a service whose price doubles.
+var _restocks := 0
+var _orders := {}
 var _shelf_places := {}
 ## Seconds into a floor before the Casting Call opens (let the floor title land first).
 const CASTING_DELAY := 0.0
@@ -90,7 +93,7 @@ func setup(p_game: Node, p_run: RunState, p_org: OrgDefinition, p_plan: FloorPla
 		guild.ledger = run.checkpoint["guild"]
 	campaign = CampaignState.current
 	var left := float(run.checkpoint.get("timer_left", -1.0))
-	clock = StrikeClock.new(org.strike_time(plan.depth), left)
+	clock = StrikeClock.new(StoryBook.for_run(run).strike_time(org, plan.depth), left)
 	Contracts.start_floor(org, plan.floor_seed, plan.depth)
 
 
@@ -698,7 +701,7 @@ func shop_stock() -> Array[Item]:
 	if not _stock_rolled:
 		_stock_rolled = true
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([run.run_seed if run else 0, plan.depth, "shop"])
+		rng.seed = hash([run.run_seed if run else 0, plan.depth, "shop"] + ([_restocks] if _restocks > 0 else []))
 		if campaign:
 			var shelf := campaign.shelf()
 			rng.seed = hash([run.run_seed, str(shelf.key), int(shelf.restocks), "shop"])
@@ -713,10 +716,10 @@ func shop_stock() -> Array[Item]:
 				klasses.append(k)
 		_stock = ShopCatalog.roll_stock(rng, shop_depth(), GameContent.item_bases().values(),
 			GameContent.affixes().values(), families, klasses, LootDropper.biome)
+		_showcase = ShopCatalog.roll_showcase(rng, shop_depth(), GameContent.item_bases().values(),
+			GameContent.affixes().values(), families, klasses, LootDropper.biome)
+		_stock.append_array(_showcase)
 		if campaign:
-			_showcase = ShopCatalog.roll_showcase(rng, shop_depth(), GameContent.item_bases().values(),
-				GameContent.affixes().values(), families, klasses, LootDropper.biome)
-			_stock.append_array(_showcase)
 			_shelf_places.clear()
 			for i in _stock.size():
 				_shelf_places[_stock[i]] = i
@@ -736,33 +739,34 @@ func is_showcase(item: Item) -> bool:
 
 
 func restock_price(player: PlayerCharacter = null) -> int:
-	return ShopCatalog.restock_price(shop_depth(), int(campaign.shelf().restocks) if campaign else 0, _price_mult(player))
+	return ShopCatalog.restock_price(shop_depth(), int(campaign.shelf().restocks) if campaign else _restocks, _price_mult(player))
 
 
-## Campaign: pays for a fresh shelf now instead of after the next trip.
+## Pays for a fresh shelf now instead of on a later floor (campaign: after the next trip).
 func restock(player: PlayerCharacter) -> String:
-	if campaign == null:
-		return "The shelf is what it is."
 	var cost := restock_price(player)
 	if player.gold < cost:
 		return "Insufficient funds. Have you considered being richer?"
 	player.gold -= cost
-	var shelf := campaign.shelf()
-	shelf.restocks = int(shelf.restocks) + 1
-	shelf.sold = []
+	if campaign:
+		var shelf := campaign.shelf()
+		shelf.restocks = int(shelf.restocks) + 1
+		shelf.sold = []
+	else:
+		_restocks += 1
 	_stock_rolled = false
 	_save_purchase()
 	return ""
 
 
-## Campaign: what the workshop charges this contestant for a ShopCatalog.WORKSHOP row (0 = not for sale).
+## What the workshop charges this contestant for a ShopCatalog.WORKSHOP row (0 = not for sale).
 func workshop_price(id: String, player: PlayerCharacter) -> int:
-	return ShopCatalog.workshop_price(id, player.build, _price_mult(player))
+	return ShopCatalog.workshop_price(id, player.build, _price_mult(player), campaign != null)
 
 
 func buy_workshop(player: PlayerCharacter, id: String) -> String:
 	var cost := workshop_price(id, player)
-	if campaign == null or cost <= 0:
+	if cost <= 0:
 		return "Nothing left to do there. You're as upgraded as you get."
 	if player.gold < cost:
 		return "Insufficient funds. Have you considered being richer?"
@@ -783,12 +787,12 @@ func refit_price(item: Item, player: PlayerCharacter = null) -> int:
 	return ShopCatalog.refit_price(item, _price_mult(player))
 
 
-## The most refits this hub's workshop can put on an item.
+## The most refits this workshop can put on an item: by hub in the campaign, by floor in a season.
 func refit_cap() -> int:
-	return ShopCatalog.refit_cap(CampaignState.HUBS.find(campaign.map_id)) if campaign else 0
+	return ShopCatalog.refit_cap(CampaignState.HUBS.find(campaign.map_id)) if campaign else ShopCatalog.season_refit_cap(plan.depth)
 
 
-## Campaign: one refit of a worn item.
+## One refit of a worn item.
 func refit(player: PlayerCharacter, item: Item) -> String:
 	if item == null or player.build.equipped(item.slot) != item:
 		return "Wear it first. I don't do bags."
@@ -971,15 +975,26 @@ func sign_patron(player: PlayerCharacter, id: StringName) -> String:
 ## Charisma (and Goblin haggling) shave the price for the buyer.
 func price(item: Dictionary, player: PlayerCharacter = null) -> int:
 	var list := ShopCatalog.price(item, shop_depth(), _price_mult(player))
+	if item.get("doubles", false) and player:
+		list *= 1 << mini(10, _ordered(player, str(item.id)))
 	if item.get("id") == "retrieval" and player:
 		return CorpseRules.retrieval_price(list, player.gold)
 	return list
 
 
+func _ordered(player: PlayerCharacter, id: String) -> int:
+	return int(_orders.get("%d:%s" % [player.player_index, id], 0))
+
+
+## Whether this shop sells a ShopCatalog.ITEMS row: some are only for the campaign, or for one show.
+func stocks(item: Dictionary) -> bool:
+	return ShopCatalog.stocked(item, CorpseRules.active(), campaign != null, org.id)
+
+
 ## Returns "" on success, else the reason (in the System AI's voice).
 func buy(player: PlayerCharacter, id: String) -> String:
 	var item := ShopCatalog.find(id)
-	if item.is_empty():
+	if item.is_empty() or not stocks(item):
 		return "Out of stock. Permanently."
 	var cost := price(item, player)
 	if player.gold < cost:
@@ -1026,6 +1041,18 @@ func buy(player: PlayerCharacter, id: String) -> String:
 			if player.build.banishes_left >= int(item.max):
 				return "Banish limit reached (%d). Legal can only process so much spite." % int(item.max)
 			player.build.banishes_left += 1
+		"crate":
+			ShowTracker.give_box(player, LootBox.Tier.SILVER, "Bought and paid for")
+		"scout":
+			if fog == null or not fog.reveal_floor():
+				return "You've already seen everything there is to see here. I'm sorry it wasn't better."
+		"expedite":
+			var filed := Contracts.expedite()
+			if filed == "":
+				return "There's nothing on your form left to stamp. You did it properly, and nobody knows what to do about that."
+			EventBus.announcer_line.emit("%s has been stamped as done. Nobody checked, and nobody's going to." % filed)
+	if item.get("doubles", false):
+		_orders["%d:%s" % [player.player_index, id]] = _ordered(player, id) + 1
 	player.gold -= cost
 	run.add_stat("items_bought")
 	if id == "reroll" or id == "banish":
