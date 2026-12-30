@@ -1140,6 +1140,9 @@ func _start_attack(def: SkillDefinition, p: Dictionary, steps: Array, index: int
 	if input.aim.length() > 0.1:
 		facing = input.aim
 	_swing_dir = facing
+	if p.has("swings") and float(p.reach) <= 0.0:
+		# Blows that land all round are thrown all round (Flurry); only the drawing cares which way.
+		_swing_dir = facing.rotated(TAU * 0.4 * index)
 	_set_state(State.ATTACK)
 
 
@@ -1165,7 +1168,7 @@ func _process_attack(delta: float) -> Vector2:
 				_phase_time = 0.0
 			else:
 				if _attack_params.has("mobile"):
-					return input.move * _speed() * float(_attack_params.mobile)
+					return _attack_walk()
 				# A drunk's punch goes one way while the drunk goes another (sway).
 				return _swing_dir.rotated(float(step.get("sway", 0.0))) * float(step.get("lunge", 0.0))
 		Phase.RECOVERY:
@@ -1186,8 +1189,13 @@ func _process_attack(delta: float) -> Vector2:
 			if _phase_time >= float(step.recovery):
 				_combo_window = COMBO_WINDOW if _attack_chains else 0.0
 				_set_state(State.IDLE)
-			return input.move * _speed() * ATTACK_MOVE_FACTOR
-	return Vector2.ZERO
+			return _attack_walk() if _attack_params.has("mobile") else input.move * _speed() * ATTACK_MOVE_FACTOR
+	return _attack_walk() if _attack_params.has("mobile") else Vector2.ZERO
+
+
+## Walking all the way through an attack (`mobile`: Flurry).
+func _attack_walk() -> Vector2:
+	return input.move * _speed() * float(_attack_params.mobile)
 
 
 func _activate_melee(step: Dictionary) -> void:
@@ -1377,6 +1385,10 @@ func _try_skill(slot: int) -> bool:
 			for i in int(p.get("swings", 1)):
 				var one := step.duplicate()
 				one.damage = float(p.damage) * float(p.get("swing_share", 1.0))
+				if p.has("finish") and i == int(p.swings) - 1:
+					# The last one is different: its own share of the damage, and whatever else it says.
+					one.merge(p.finish, true)
+					one.damage = float(p.damage) * float(p.finish.share)
 				steps.append(one)
 			_start_attack(def, p, steps, 0, false)
 		&"dash":
@@ -1887,7 +1899,7 @@ func _update_sprite(delta: float) -> void:
 		_look = look()
 		_sprite.set_look(_look)
 	_sprite.scale = Vector2(_look.width, _look.height * crouch)
-	_sprite.set_facing(_swing_dir if state == State.ATTACK else facing)
+	_sprite.set_facing(_body_facing())
 	match state:
 		State.DEAD:
 			_sprite.show_progress(&"death", _state_time / DEATH_ANIM_TIME)
@@ -1938,6 +1950,16 @@ func _update_sprite(delta: float) -> void:
 	if (_weapon_layer.get_index() < _sprite.get_index()) != behind:
 		move_child(_weapon_layer, _sprite.get_index() if behind else _sprite.get_index() + 1)
 	_weapon_layer.visible = state != State.DEAD and (state not in [State.DODGE, State.DASH] or _sprite.anim != &"roll")
+
+
+## Which way the body is turned. A dodge that hits what it runs into (Palm Slide, Shoulder Check) goes hands first,
+## wherever the aim is.
+func _body_facing() -> Vector2:
+	if state == State.ATTACK:
+		return _swing_dir
+	if state == State.DODGE and _dodge_params.has("radius"):
+		return _dodge_dir
+	return facing
 
 
 ## How this contestant looks now: species, player colour, class accent and worn gear.
@@ -1991,7 +2013,6 @@ func _body_shift() -> Vector2:
 ## A fading copy of the contestant as they are now, for DashFx: `tint` over the whole figure.
 func after_image(parent: Node2D, at: Vector2, tint: Color, strength: float) -> ActorSprite:
 	var ghost := ActorSprite.create(_sprite.sheet)
-	parent.add_child(ghost)
 	ghost.set_look(_look)
 	ghost.view = _sprite.view
 	ghost.flip_h = _sprite.flip_h
@@ -2001,6 +2022,8 @@ func after_image(parent: Node2D, at: Vector2, tint: Color, strength: float) -> A
 	ghost.rotation = _sprite.rotation
 	ghost.position = at + _sprite.position - parent.position
 	ghost.modulate.a = 0.65
+	# Last, so it is never drawn anywhere but where it stands.
+	parent.add_child(ghost)
 	return ghost
 
 

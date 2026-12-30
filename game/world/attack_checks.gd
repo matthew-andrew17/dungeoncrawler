@@ -484,19 +484,49 @@ func _ring_tricks() -> void:
 	runner._expect(risen.size() == 2 and get_tree().get_nodes_in_group("corpses").is_empty(), "ghouls climb out of the bodies")
 
 
+## The after-images of a slide stay where they were shed, behind the contestant, and the body goes hands first.
+func _palm_slide() -> void:
+	await clear()
+	hands.move = Vector2.LEFT
+	await dodge()
+	await wait(0.12)
+	var wake: DashFx = null
+	for node in pc.world.get_children():
+		if node is DashFx:
+			wake = node
+	runner._expect(wake != null and wake.get_child_count() >= 2, "a palm slide leaves after-images")
+	if wake:
+		for ghost: Node2D in wake.get_children():
+			runner._expect(not ghost.is_physics_interpolated(), "an after-image never slides in from somewhere else")
+			runner._expect(ghost.global_position.x > pc.global_position.x - 1.0, "and is never ahead of the slide")
+	runner._expect((pc.get("_sprite") as ActorSprite).flip_h, "a slide to the left faces left, wherever the aim is")
+	hands.move = Vector2.ZERO
+	await wait(0.4)
+
+
 func _odds_and_ends() -> void:
 	become(&"monk", &"")
 	await clear()
 	var foe := await dummy(18.0)
+	var behind := await dummy(-18.0)
+	# Awake, with a swing of its own to get to.
+	foe.set("_stun_time", 0.0)
 	var hits := [0]
 	var count := func(target: Node, _r: DamageResult, _s: Node) -> void:
 		if target == foe:
 			hits[0] += 1
 	EventBus.damage_dealt.connect(count)
 	await cast(&"flurry")
-	await wait(1.0)
+	await wait(0.3)
+	runner._expect(foe.is_stunned(), "a flurry holds whoever it is hitting")
+	runner._expect(foe.global_position.distance_to(pc.global_position) < 24.0, "and keeps them in reach until the end")
+	await wait(0.8)
 	EventBus.damage_dealt.disconnect(count)
-	runner._expect(hits[0] >= 4, "a flurry is several blows (%d)" % hits[0])
+	runner._expect(hits[0] == 5, "a flurry is five blows (%d)" % hits[0])
+	runner._expect(hurt(behind) == hurt(foe), "it lands behind you as well (%d, %d)" % [hurt(behind), hurt(foe)])
+	runner._expect(foe.global_position.distance_to(pc.global_position) > 35.0 and behind.global_position.distance_to(pc.global_position) > 35.0,
+		"the last kick throws them off you")
+	await _palm_slide()
 	become(&"bard", &"dissident")
 	await clear()
 	foe = await dummy(30.0)
