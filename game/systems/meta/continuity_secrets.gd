@@ -13,19 +13,19 @@ extends RefCounted
 const ALL: Array[Dictionary] = [
 	{"id": "hollowmere_survey", "org": "gravemark", "season": 1, "rerun": 1, "title": "Hollowmere Survey Map",
 		"text": "A surveyor's map of the Hollowmere estate, dated before the house was built. Someone has drawn the Dungeon on it in pencil, then a second, bigger Dungeon around the first. The second one has no edge.",
-		"campaign": "The survey marks a dry culvert under the Grounds' east wall. The Pods now know it as a way through.",
+		"campaign": "The survey shows a dry culvert under the Grounds' east wall, and the Pods can use it as a way through now.",
 		"opens": "grounds_culvert", "reward": {"gold": 120, "xp": 40, "rarity": 2}},
 	{"id": "board_code", "org": "velocorp", "season": 2, "rerun": 1, "title": "Board Access Code",
 		"text": "A sticky note, taped under a chair: BOARD LIFT - 0-0-0-1. The handwriting is a printer's. Printers do not have hands. It was left here on purpose, by someone who has no purpose but filing.",
-		"campaign": "The Board's tower has a lift. You now have the code. The tower is not on any map yet. It will be.",
+		"campaign": "The Board's tower has a lift, and you've got the code for it. The tower isn't on any map yet, but it will be.",
 		"opens": "board_lift", "reward": {"gold": 150, "xp": 60, "rarity": 3}},
 	{"id": "charter_entry", "org": "gravemark", "season": 2, "rerun": 0, "title": "Catalogue Entry No. 1",
 		"text": "A loose page from the Curator's catalogue: 'Item 1: the Dungeon's founding charter, copy, misfiled.' Under it, in a different hand: 'Original whereabouts: ask the Board. They will lie.'",
-		"campaign": "The charter exists, and someone moved it. Filed against the Board as evidence item one.",
+		"campaign": "So the charter does exist, and somebody has moved it. I've put that down as the first piece of evidence against the Board.",
 		"opens": "charter_clue", "reward": {"gold": 150, "xp": 60, "rarity": 3}},
 	{"id": "expired_permit", "org": "bureau", "season": 1, "rerun": 1, "title": "Form 0: Dungeon Permit (Expired)",
 		"text": "The Dungeon's operating permit, stamped TEMPORARY, expired eleven years ago. Renewal box: blank. Inspector's note: 'Do not renew. It has started renewing itself.'",
-		"campaign": "Proof the Dungeon has been operating without a permit. The System AI has started a second ledger for it.",
+		"campaign": "This proves that the Dungeon has never had a permit. I've started a second ledger to keep it in.",
 		"opens": "expired_permit", "reward": {"gold": 200, "xp": 80, "rarity": 3}},
 ]
 
