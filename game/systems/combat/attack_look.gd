@@ -34,7 +34,7 @@ const KINDS := {
 	&"flip": {"poses": [&"kick", &"low", &"kick"], "motion": [&"hold", &"swing", &"hold"], "trail": &"arc_kick", "hit": &"ring"},
 	# Monk.
 	&"palm": {"poses": [&"palm", &"punch", &"palm"], "motion": [&"hold"], "trail": &"gust", "hit": &"ring"},
-	&"flurry": {"poses": [&"punch", &"cross"], "motion": [&"hold"], "trail": &"fists", "hit": &"thump"},
+	&"flurry": {"poses": [&"kick", &"cross", &"kick", &"punch", &"kick", &"cross", &"kick"], "motion": [&"hold"], "trail": &"fists", "hit": &"thump"},
 	&"iron": {"poses": [&"punch", &"cross", &"smash"], "motion": [&"hold"], "trail": &"piston", "hit": &"crack"},
 	&"sway": {"poses": [&"cross", &"punch", &"smash"], "motion": [&"hold"], "trail": &"slosh", "hit": &"splash"},
 	&"needle": {"poses": [&"stab", &"cross", &"stab"], "motion": [&"hold"], "trail": &"needles", "hit": &"points"},

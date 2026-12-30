@@ -1267,6 +1267,9 @@ Done. See the detailed plan above. Original scope:
 - ✅ **Harder, slower, richer, 2026-12-28 (Matt's playtest):** enemies up two notches in every mode; campaign XP fades
   at the top of each map's level band, campaign skills need a level and an attribute, and hub shops have a Workshop,
   a showcase and stock that follows your progress (GAME_DESIGN §12). Not playtested by a person yet.
+- ✅ **Potion belt, 2026-12-30 (Matt: "more Diablo 2 like"):** four columns with a button each, healing / mana /
+  rejuvenation potions in sizes that follow the depth, drawn on the HUD and the Gear page (GAME_DESIGN §12). Not
+  playtested by a person yet.
 - ✅ **Potions drop, bodies on the map, 2026-12-30 (Matt's playtest):** a health potion every few packs early on, fewer
   deeper (`PotionDrops`), and a cross on the map for every body (GAME_DESIGN §12). Not playtested by a person yet.
 - ✅ **Script and systems review, 2026-12-21 (Matt: "a complete review ... including storytelling and script"):**
@@ -1401,6 +1404,10 @@ Done. See the detailed plan above. Original scope:
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
   over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
   clutch and ticket desk were drawn as a portrait or a gate.
+- ✅ 2026-12-29 **Monk: Flurry and the dash** (Matt's playtest: "Flurry not obvious why it is good", "weird character ghosting when
+  dashing"). Flurry did less damage per second than plain punches on one enemy and its fists were only drawn in front. Now it pins
+  everyone around you, lands on every side, and the last kick throws them off; the skill screens list its blows. After-images no longer
+  flash across the room, a slide faces the way it goes, and the behind-a-wall outline stops blinking on contestants in plain view.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):
