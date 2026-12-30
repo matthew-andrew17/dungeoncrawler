@@ -66,7 +66,7 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Field Guide: Skills (known skills incl. weapon attack and dodge, your class tree and general skills, with categories and requirements), **Skill Tree** (unlocked by your first level-up: every class's weapon signature, dodge, starting skill and unlock chain, plus general skills, with what each rank adds; skills you've never held or been offered show as ???), Armory (every item and ammo you've found) and Bestiary | B | Share |
 | Sneak (slow; enemies notice you at 40% range; unaware enemies take 2.5× melee damage; you can aim and throw grenades while sneaking) | Ctrl / C (hold) | LT (hold) / L4 |
 | Dodge: your class dodge skill (Roll, Fighter's Shoulder Check, Pyromancer's Blink, Hunter's Tumble, Bard's Soft Shoe, Rogue's Roll, Monk's Palm Slide; ranked by level-up cards). Pressed mid-swing or mid-cast it goes off as soon as it can | Space / Shift | A / R4 |
-| Drink a health / mana potion (bought in the Green Room) | F / T | D-pad up / down (R5 / L5) |
+| Drink a health / mana potion (health potions drop from enemies and chests, one every few packs early on; both are sold in the Green Room) | F / T | D-pad up / down (R5 / L5) |
 | Use a Sponsor Bailout when dead (respawn at the floor start or the last Green Room) | Attack | Attack |
 | Join as another player (local co-op): START on a controller nobody is using yet. You appear next to your friend; the camera zooms out to keep everyone on screen | — | START (second pad) |
 | Take the stairs (stand on the hatch, whole party nearby) / use the Green Room shop terminal (tabs: Services, Gear, Sell, Loot Boxes, Sponsors; mouse, or Q/E tabs, W/S pick, Enter buy, Esc leave; pad: LB/RB tabs, A on a Gear row jumps to Buy, B steps back, START leaves) | E / Enter | B |
@@ -75,6 +75,7 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Run summary: Enter / A to The Lot, Esc / B to the title; after a death R / Y restarts the run (same show, floor 1); after a win R / Y retires player 1 (R re-rolls the name, Enter confirms) | Keys | A / B / Y |
 | Title screen: Continue, New Season (asks before replacing a save), The Lot, Show (org), Species (only unlocked ones), Options (Play (difficulty, aim assist) / Sound / Video / Controls / Game tabs; Q / E or LB / RB switch), Quit. Mouse, or W/S + Enter; show / species with A/D or left/right (right-click: back). The Lot's Stage Door rows cycle the same way. Pause menu: Q/E or LB/RB switch Field Guide and Notebook tabs; right from the sidebar enters the page at its top | Mouse / keys | D-pad (left/right change), A, B, LB / RB |
 | Debug overlay + hitboxes | F3 | — |
+| FPS overview: frame rate, slowest frame, time per part, awake enemies (needs Options > Game > Dev tools; remembered) | Pause > Dev Tools | Pause > Dev Tools |
 | Cycle fog of war (radius → hybrid → line of sight → off) | F4 | — |
 | Fog vision radius bigger / smaller (admin setting) | PageUp / PageDown | — |
 | Add a bot player (co-op test) | F2 | — |

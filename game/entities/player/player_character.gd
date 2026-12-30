@@ -451,6 +451,10 @@ func collect_pickup(kind: StringName, amount: int) -> void:
 			health.heal(roundi(ItemPowers.gold_heal(build.powers())))
 		Pickup.HEALTH:
 			health.heal(amount)
+		Pickup.POTION:
+			potions += amount
+			if world:
+				world.add_child(FloatingText.new().setup(global_position + Vector2(0, -28), "+%d POTION" % amount, Color(1.0, 0.5, 0.55), 8, 1.0))
 		Pickup.XP:
 			for p in PlayerRegistry.get_alive_players():
 				if p == self or p.global_position.distance_to(global_position) <= XP_SHARE_RADIUS:
@@ -553,6 +557,11 @@ func _apply_level_stats() -> void:
 			health.set_current(maxi(1, roundi(new_max * ratio)))
 	mana.set_max(stats.get_value(StatBlock.MAX_MANA))
 	mana.regen = stats.get_value(StatBlock.MANA_REGEN)
+
+
+## The belt holds this many health potions (a Bandolier adds room).
+func has_potion_room() -> bool:
+	return potions < ShopCatalog.limit(ShopCatalog.find("potion"), build)
 
 
 func drink_potion() -> bool:

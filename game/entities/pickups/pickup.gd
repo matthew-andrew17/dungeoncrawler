@@ -1,11 +1,13 @@
 class_name Pickup
 extends Node2D
-## Gold coin, health orb, XP orb or an item. Pops out, magnetizes toward the nearest player, collected on
-## contact. Items don't magnetize or expire, and stay put if the contestant's bag is full.
+## Gold coin, health orb, health potion, XP orb or an item. Pops out, magnetizes toward the nearest player, collected on
+## contact. A potion goes on the belt; one nobody has room for waits where it fell. Items don't magnetize or expire, and stay put if the contestant's bag is full.
 ## (Co-op: loot becomes per-player instanced in M7; gold stays shared.)
 
 const GOLD := &"gold"
 const HEALTH := &"health"
+## A health potion to carry (PlayerCharacter.potions).
+const POTION := &"potion"
 ## XP is shared: every living contestant nearby gets the full amount (PlayerCharacter.collect_pickup).
 const XP := &"xp"
 const ITEM := &"item"
@@ -18,6 +20,7 @@ const COLLECT_RADIUS := 8.0
 const PICKUP_DELAY := 0.35
 const LIFETIME := 30.0
 const XP_LIFETIME := 90.0
+const POTION_SIDE := 16.0
 const GRAVITY := 300.0
 ## Gold drops split into at most this many stacks (one node per coin was a frame-time sink).
 const GOLD_MAX_STACKS := 4
@@ -86,7 +89,7 @@ func _physics_process(delta: float) -> void:
 	if kind == ITEM:
 		_process_item()
 	elif _age >= PICKUP_DELAY:
-		var player := PlayerRegistry.get_nearest(global_position) as PlayerCharacter
+		var player := _nearest_with_room() if kind == POTION else PlayerRegistry.get_nearest(global_position) as PlayerCharacter
 		if player:
 			var to_player := player.global_position - global_position
 			var dist := to_player.length()
@@ -107,6 +110,17 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## The nearest living contestant who can carry another potion, or null.
+func _nearest_with_room() -> PlayerCharacter:
+	var best: PlayerCharacter = null
+	for p in PlayerRegistry.get_alive_players():
+		var pc := p as PlayerCharacter
+		if pc and pc.has_potion_room() and (best == null
+				or pc.global_position.distance_squared_to(global_position) < best.global_position.distance_squared_to(global_position)):
+			best = pc
+	return best
+
+
 ## True if the pop-out would carry the pickup into a wall (loot inside a wall or column can't be reached).
 func _blocked(next: Vector2) -> bool:
 	var map := get_tree().get_first_node_in_group("arena_map") as ArenaMap
@@ -116,7 +130,7 @@ func _blocked(next: Vector2) -> bool:
 
 
 func _lifetime() -> float:
-	if kind == ITEM:
+	if kind == ITEM or kind == POTION:
 		return INF
 	return XP_LIFETIME if kind == XP else LIFETIME
 
@@ -155,6 +169,8 @@ func _draw() -> void:
 		_draw_item(center)
 	elif kind == GOLD:
 		_draw_gold(center)
+	elif kind == POTION:
+		LotIcon.paint(self, Rect2((center - Vector2(POTION_SIDE * 0.5, POTION_SIDE - 3.0)).round(), Vector2(POTION_SIDE, POTION_SIDE)), &"potion")
 	elif kind == AMMO:
 		_draw_ammo(center)
 	elif kind == XP:

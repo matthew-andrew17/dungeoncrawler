@@ -58,6 +58,14 @@ const FEAR_SPEED := 1.15
 const SKIRMISH_TIME := 0.6
 const SKIRMISH_SPEED := 1.25
 const HURRY_SPEED := 0.4
+## Out of sight and at least this far from every contestant (past the outdoor view, FogOfWar.OUTDOOR_VISION_RADIUS), an
+## idle enemy stands still and costs nothing: on the big campaign maps 60-90 of them ambled about where nobody could see.
+const SLEEP_RANGE := 640.0
+## Only on maps with at least this many cells (the open campaign levels have 10,000 to 23,000, a season floor about
+## 5,000): a season's few enemies are cheap, and its balance and bot seeds were tuned with everyone moving.
+const SLEEP_MAP_CELLS := 10000
+
+var _asleep := false
 
 ## Standing frozen in light (freeze_in_light) since the last frame.
 var _light_frozen := false
@@ -450,6 +458,9 @@ func _physics_process(delta: float) -> void:
 		_seen_reported = true
 		EventBus.enemy_seen.emit(self)
 	_tick_flash(delta)
+	_asleep = _may_sleep()
+	if _asleep:
+		return
 	if is_stunned():
 		# Stunned (a finisher): frozen in place, knockback still carries it.
 		velocity = _tick_knockback(delta)
@@ -516,6 +527,24 @@ func _physics_process(delta: float) -> void:
 	if sprite:
 		_update_sprite(delta)
 	_redraw_if_needed()
+
+
+## Too far away to matter this frame (SLEEP_RANGE).
+func is_asleep() -> bool:
+	return _asleep
+
+
+## Nothing going on (not hunting, searching, shoved or stunned), hidden by the fog, and nobody near.
+func _may_sleep() -> bool:
+	if ai != AI.IDLE or target != null or always_aggro or fog_visibility > 0.0 or _search_time > 0.0 or _blind_time > 0.0 \
+			or is_stunned() or _knockback != Vector2.ZERO:
+		return false
+	if map == null or map.layout.width * map.layout.height < SLEEP_MAP_CELLS:
+		return false
+	for p in PlayerRegistry.get_alive_players():
+		if global_position.distance_squared_to(p.global_position) < SLEEP_RANGE * SLEEP_RANGE:
+			return false
+	return true
 
 
 ## Redraws only while the drawing changes (plus once after, to clear a marker): a crowd of enemies

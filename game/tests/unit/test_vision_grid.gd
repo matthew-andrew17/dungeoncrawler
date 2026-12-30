@@ -129,3 +129,25 @@ func test_sealed_cells_stay_unseen_until_unsealed() -> void:
 	grid.set_sealed(Vector2i(3, 0), false)
 	_see_from(grid, Vector2i(1, 0), 10.0)
 	assert_true(grid.is_visible(Vector2i(3, 0)), "visible once the wall is broken")
+
+
+## The shadowcaster stops early at the edge of the radius: on open ground that must cost no cells, near or far.
+func test_open_ground_is_seen_out_to_the_radius() -> void:
+	const W := 90
+	const H := 80
+	var centers := PackedVector2Array()
+	var open := PackedByteArray()
+	open.resize(W * H)
+	for y in H:
+		for x in W:
+			centers.append(Vector2((x - y) * 16.0, (x + y) * 8.0))
+	for radius: float in [160.0, 340.0, 540.0]:
+		for cell: Vector2i in [Vector2i(45, 40), Vector2i(3, 70)]:
+			var los := VisionGrid.new(W, H, centers, open)
+			los.mode = VisionGrid.Mode.LINE_OF_SIGHT
+			var disc := VisionGrid.new(W, H, centers, open)
+			var at := PackedVector2Array([centers[cell.y * W + cell.x] + Vector2(3, -2)])
+			var cells: Array[Vector2i] = [cell]
+			los.update(at, cells, radius)
+			disc.update(at, cells, radius)
+			assert_true(los.states == disc.states and disc.states.count(VisionGrid.VISIBLE) > 100, "radius %d from %s" % [int(radius), cell])

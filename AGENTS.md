@@ -207,6 +207,10 @@ Data flow: input → intents → character → Hitbox/Hurtbox → `Combat.apply_
   Per-frame drawing of crowds multiplied that into 4 fps. Use `FastDraw.disc` / `FastDraw.ring` (baked textures),
   pre-render looping effects into a sheet (`art/fx_art.py`), and only `queue_redraw()` when the picture changes
   (`EnemyBase._wants_redraw`). Stress it with `--crowd=N --perf=N` (windowed: the GPU path matters).
+- **A campaign map has 80-110 enemies and fifty lamps; the screen shows a tenth of them.** Anything that runs per enemy or
+  per prop every frame has to be free when it's far away: on big maps idle enemies in the fog sleep past `EnemyBase.SLEEP_RANGE`, so
+  don't expect `_physics_process` after the sleep check to run on them. Pause > Dev Tools > FPS overview shows where a
+  frame goes; headless `--perf=8 --god --bot --campaign --campaign-map=<id>` compares two versions.
 - **Bot runs are frame-exact:** a smoke seed plays the same every time. Keep it so: nothing gameplay-facing
   (bots, hit-stop, timers) may read the wall clock or the global `randf()`; a fixed `--fixed-fps` run must not
   depend on how fast the machine is.
