@@ -54,6 +54,10 @@ func _film_class(base: StringName, sub: StringName) -> void:
 		await clear()
 		var skill := GameContent.skill(skill_id)
 		await dummy(MELEE_GAP if skill.delivery in [&"strike", &"nova"] else 45.0)
+		if skill.delivery == &"strike" and float(skill.params.reach) <= 0.0:
+			# One that hits all round needs a crowd to show it.
+			for o: Vector2 in [Vector2(-20, 4), Vector2(2, 22), Vector2(4, -20)]:
+				await dummy(o.x, o.y)
 		if skill.delivery == &"dodge":
 			hands.move = Vector2.RIGHT
 			await dodge()

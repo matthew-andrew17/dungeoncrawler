@@ -17,9 +17,10 @@ extends RefCounted
 ##   carom         share, to everyone the shoved body runs into   pressure       points; PRESSURE_FULL of them burst
 ##   pop           bursts whatever pressure is there, per point   mark           seconds your animals favour it
 ##   kindle        share, as a burst, if the target is already burning
+##   pin           seconds it can't move or hit back (bosses don't care)
 
 const DAMAGE: Array[String] = ["wounded", "crowd_bonus", "far_bonus", "held_bonus", "execute", "flank"]
-const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle"]
+const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle", "pin"]
 const CROWD_RADIUS := 46.0
 const CROWD_MAX := 4
 const FAR_FROM := 60.0
@@ -66,6 +67,17 @@ static func shove_distance(knockback: float, friction: float) -> float:
 	return knockback * knockback / (2.0 * friction)
 
 
+## The damage line for a skill whose whole hit is `full`: one number, or its blows when it lands several (Flurry).
+static func damage_text(p: Dictionary, full: float) -> String:
+	var swings := int(p.get("swings", 1))
+	if swings <= 1:
+		return "~%d" % roundi(full)
+	var each := roundi(full * float(p.get("swing_share", 1.0)))
+	if p.has("finish"):
+		return "%d x ~%d, then ~%d" % [swings - 1, each, roundi(full * float((p.finish as Dictionary).share))]
+	return "%d x ~%d" % [swings, each]
+
+
 ## Every hit one cast lands on a target that stays put, in shares of the skill's damage: echoes, repeat pulses,
 ## several swings, a pool left behind. Conditional riders count for nothing here.
 static func hits_share(p: Dictionary) -> float:
@@ -74,7 +86,12 @@ static func hits_share(p: Dictionary) -> float:
 		share += float(pulse.get("share", 1.0))
 	if share <= 0.0:
 		share = 1.0
-	share *= float(p.get("swing_share", 1.0)) * float(p.get("swings", 1.0))
+	var swings := float(p.get("swings", 1.0))
+	if p.has("finish"):
+		# The last swing has a share of its own.
+		share *= float(p.get("swing_share", 1.0)) * (swings - 1.0) + float((p.finish as Dictionary).share)
+	else:
+		share *= float(p.get("swing_share", 1.0)) * swings
 	if p.has("echo"):
 		share += float((p.echo as Dictionary).get("share", 0.0))
 	if bool(p.get("returns", false)):
