@@ -53,3 +53,9 @@ func test_seasons_come_in_a_range_of_lengths() -> void:
 			assert_true(book.words(d) > 0, "%s floor %d has something to read" % [book.season_label(), d])
 	assert_eq(billed.min(), StoryBook.MINUTES_MIN, "a quick one")
 	assert_eq(billed.max(), StoryBook.MINUTES_MAX, "a whole evening")
+
+
+func test_a_bigger_floor_pays_no_more_levels() -> void:
+	for book in StoryBook.all():
+		var enemies := book.floor_size * book.floor_size
+		assert_almost(enemies * book.xp_share(), 1.0, 0.001, "%s: more enemies, the same XP" % book.season_label())

@@ -206,6 +206,12 @@ func reward_mult() -> float:
 	return 1.0 + RERUN_REWARD * rerun
 
 
+## What each ordinary enemy's XP is worth on this season's floors. A bigger floor has more enemies on it, not more
+## levels: contestants level by the floor, as the enemies do, so the season gets longer without getting easier.
+func xp_share() -> float:
+	return 1.0 / (floor_size * floor_size)
+
+
 func health_mult() -> float:
 	return enemy_health * (1.0 + RERUN_HEALTH * reruns())
 
