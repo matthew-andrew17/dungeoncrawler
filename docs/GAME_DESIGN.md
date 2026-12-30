@@ -104,7 +104,7 @@ complete").** Every season says how long it takes when you pick it (`minutes` in
 | Velocorp 2, *Asset Recovery* | 8 | 50 min | Three sets and three bosses, more clock per floor (`clock` 1.35) |
 | Gravemark 2, *The Reading of the Will* | 8 | 55 min | Three sets, the longest quests and the most to read, on smaller floors (`floor_size` 0.88) |
 
-An hour is the upper end for any season (Matt, 2026-12-30), slow classes included.
+An hour is the upper end for any season (Matt, 2026-12-30).
 
 A longer season isn't an easier one: enemies are worth less XP on bigger floors and more on smaller ones (`StoryBook.xp_share`), so a floor gives the
 same levels whatever its size, and contestants keep pace with enemies that also level by the floor.
