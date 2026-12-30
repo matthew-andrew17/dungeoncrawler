@@ -426,7 +426,7 @@ func _surface() -> void:
 		_place_body(Vector2.ZERO)
 
 
-func _on_stunned() -> void:
+func _break_off() -> void:
 	super()
 	_beats.clear()
 	_latched = null
@@ -1081,9 +1081,9 @@ func _draw() -> void:
 		_draw_route_marker(1.0)
 	elif ai == AI.ATTACK and style() in [&"swoop", &"scuttle"] and Settings.show_telegraphs():
 		_draw_path_marker(1.0)
-	elif ai == AI.ATTACK and style() == &"hops" and _half < HOPS:
+	elif ai == AI.ATTACK and style() == &"hops" and _half < HOPS and Settings.show_telegraphs():
 		_draw_ring_marker(_landing - global_position, HOP_RADIUS, clampf((_state_time - _hop_time() * _half) / HOP_AIR, 0.0, 1.0) if _half == 0 else telegraph_progress())
-	elif ai == AI.ATTACK and style() == &"pounce" and not _landed:
+	elif ai == AI.ATTACK and style() == &"pounce" and not _landed and Settings.show_telegraphs():
 		_draw_ring_marker(_landing - global_position, POUNCE_RADIUS, 1.0)
 	elif ai == AI.ATTACK and style() == &"vortex":
 		_draw_vortex(1.0)
@@ -1096,7 +1096,8 @@ func _draw() -> void:
 				var back := a + TAU * i / 3.0 - j * 0.16
 				var from := Vector2.from_angle(back) * Vector2(1, 0.75)
 				PixelBrush.line(self, from * SPIN_RADIUS * 0.45 + Vector2(0, -4), from * SPIN_RADIUS + Vector2(0, -4), Color(tone.lightened(0.4) if j == 0 else tone, 0.9 - j * 0.12), 2)
-		FastDraw.ring(self, Vector2(0, -4), SPIN_RADIUS, Color(1.0, 0.3, 0.2, 0.35), 1.0)
+		if Settings.show_telegraphs():
+			FastDraw.ring(self, Vector2(0, -4), SPIN_RADIUS, Color(1.0, 0.3, 0.2, 0.35), 1.0)
 	if is_buried():
 		_draw_mound()
 		return

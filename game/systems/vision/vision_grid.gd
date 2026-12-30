@@ -14,6 +14,9 @@ enum { UNSEEN = 0, EXPLORED = 1, VISIBLE = 2 }
 const OCTANTS := [[1, 0, 0, 1], [0, 1, 1, 0], [0, -1, 1, 0], [-1, 0, 0, 1],
 	[-1, 0, 0, -1], [0, -1, -1, 0], [0, 1, -1, 0], [1, 0, 0, -1]]
 
+## Farther than any cell's edge is from its centre (world pixels).
+const CELL_SLACK := 20.0
+
 var width: int
 var height: int
 var mode: Mode = Mode.RADIUS
@@ -166,23 +169,47 @@ func _cast(out: Dictionary, vc: Vector2i, vp: Vector2, radius_sq: float, reach: 
 		start: float, end: float, o: Array) -> void:
 	if start < end:
 		return
+	var xx: int = o[0]
+	var xy: int = o[1]
+	var yx: int = o[2]
+	var yy: int = o[3]
+	var edge_sq := pow(sqrt(radius_sq) + CELL_SLACK, 2.0)
 	var next_start := start
 	for i in range(row, reach + 1):
 		var blocked := false
-		var dy := -i
-		for dx in range(-i, 1):
-			var l_slope := (dx - 0.5) / (dy + 0.5)
-			var r_slope := (dx + 0.5) / (dy - 0.5)
+		# Once a row is all beyond the radius (give or take a cell), nothing further out can be within it.
+		var in_reach := false
+		var beyond := false
+		var up := -i + 0.5
+		var down := -i - 0.5
+		# The first cell whose right edge is inside the wedge (one early for rounding; the test below decides).
+		var from := maxi(-i, floori(start * down - 0.5) - 1)
+		# in_bounds, index and is_opaque are written out here: outdoors this loop runs 6,000 times an update,
+		# and the calls cost more than the work.
+		var x := vc.x + from * xx - i * xy
+		var y := vc.y + from * yx - i * yy
+		for dx in range(from, 1):
+			var cx := x
+			var cy := y
+			x += xx
+			y += yx
+			var r_slope := (dx + 0.5) / down
 			if start < r_slope:
 				continue
+			var l_slope := (dx - 0.5) / up
 			if end > l_slope:
 				break
-			var cell := Vector2i(vc.x + dx * o[0] + dy * o[1], vc.y + dx * o[2] + dy * o[3])
-			var opaque := is_opaque(cell)
-			if in_bounds(cell):
-				var idx := index(cell)
-				if _centers[idx].distance_squared_to(vp) <= radius_sq:
+			var opaque := true
+			if cx >= 0 and cy >= 0 and cx < width and cy < height:
+				var idx := cy * width + cx
+				opaque = _opaque[idx] != 0
+				var d := _centers[idx].distance_squared_to(vp)
+				if d <= radius_sq:
 					out[idx] = true
+				if d <= edge_sq:
+					in_reach = true
+				else:
+					beyond = true
 			if blocked:
 				if opaque:
 					next_start = r_slope
@@ -193,7 +220,7 @@ func _cast(out: Dictionary, vc: Vector2i, vp: Vector2, radius_sq: float, reach: 
 				blocked = true
 				_cast(out, vc, vp, radius_sq, reach, i + 1, start, l_slope, o)
 				next_start = r_slope
-		if blocked:
+		if blocked or (beyond and not in_reach):
 			break
 
 

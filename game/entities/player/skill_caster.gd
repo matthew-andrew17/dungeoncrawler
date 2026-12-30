@@ -17,6 +17,7 @@ static func make_spec(player: PlayerCharacter, def: SkillDefinition, p: Dictiona
 	spec.damage_type = def.damage_type_in(p)
 	spec.crit_chance = stats.get_value(StatBlock.CRIT_CHANCE)
 	spec.crit_multiplier = stats.get_value(StatBlock.CRIT_MULTIPLIER)
+	spec.stagger = Stagger.force_of(player.build.stagger_force(), spec.damage_type, p)
 	spec.hitstop = float(p.get("hitstop", 0.0))
 	spec.shake = float(p.get("shake", 0.0))
 	var melee := def.tags.has("melee")

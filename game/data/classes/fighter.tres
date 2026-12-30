@@ -22,6 +22,7 @@ agility_growth = 0.1
 vitality_growth = 0.3
 charisma_growth = 0
 modifiers = PackedStringArray("armor +3")
+stagger = 1.15
 accent = Color(0.8, 0.82, 0.9, 1)
 retire_facility = &"training_guild"
 guild_name = "The Sweat Lodge"

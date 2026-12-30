@@ -18,7 +18,7 @@ static func cards(classes: Array) -> Array:
 static func base_card(c: ClassDefinition) -> Dictionary:
 	var card := _card(c)
 	card.tag = ModifierText.LABELS.get(c.main_attribute(), String(c.main_attribute()))
-	card.pitch = c.role_text
+	card.pitch = (c.role_text + " " + c.stagger_text()).strip_edges()
 	card.kit = kit(c, "FIRST SKILL, NEXT LEVEL")
 	card.traits = traits(c)
 	card.paths = SkillTree.subclasses_of(c.id).map(func(s: ClassDefinition) -> StringName: return s.id)
@@ -29,7 +29,7 @@ static func subclass_card(c: ClassDefinition) -> Dictionary:
 	var card := _card(c)
 	var base := GameContent.get_class_def(c.promotes_from)
 	card.tag = "from %s" % base.display_name if base else ""
-	card.pitch = c.fantasy_text
+	card.pitch = (c.fantasy_text + " " + c.stagger_text()).strip_edges()
 	card.kit = kit(c, "NEW SKILL")
 	for id in c.skill_pool:
 		if id != c.starting_skill:

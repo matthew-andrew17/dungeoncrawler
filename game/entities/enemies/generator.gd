@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	if ai == AI.DEAD:
 		_raising = null
 		return
-	if is_stunned():
+	if is_stunned() or is_staggered():
 		return
 	if _raising != null:
 		if not is_instance_valid(_raising):

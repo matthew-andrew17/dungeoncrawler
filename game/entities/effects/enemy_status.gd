@@ -32,7 +32,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# Most enemies show nothing or a still bar: redraw only while something animates or changes.
-	if _enemy == null:
+	if _enemy == null or _enemy.fog_visibility <= 0.0:
 		return
 	var key := Vector3i(_enemy.health.current if _enemy.is_alive() else -1, 1 if _enemy.get_instance_id() == focused_id else 0,
 		_enemy.level_gap)

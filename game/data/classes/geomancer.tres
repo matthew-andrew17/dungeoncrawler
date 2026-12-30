@@ -23,4 +23,5 @@ agility_growth = 0.05
 intellect_growth = 0.35
 vitality_growth = 0.25
 modifiers = PackedStringArray("armor +5", "resist_fire +0.15", "move_speed -8%")
+stagger = 1.3
 accent = Color(0.7, 0.6, 0.35, 1)
