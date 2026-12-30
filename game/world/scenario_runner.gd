@@ -1983,6 +1983,12 @@ func _campaign() -> void:
 		_expect(c.map_id == town, "a death in Wychwood wakes the party at the camp (%s)" % c.map_id)
 		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
 			"the corpse stays in Wychwood for a corpse run")
+		await _frames(2)
+		var marked: Array = []
+		for n in get_tree().get_nodes_in_group("campaign_gates"):
+			if (n as CampaignGate).body_text() != "":
+				marked.append((n as CampaignGate).target.id)
+		_expect(marked == [&"wychwood_edge"], "and only Wychwood's gate says so (%s)" % [marked])
 	await _campaign_act_two(c)
 	CampaignState.current = null
 

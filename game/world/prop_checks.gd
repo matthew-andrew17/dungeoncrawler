@@ -2,7 +2,7 @@ class_name PropChecks
 extends Node
 ## `--scenario=props` (playtest 2026-12-23: "I can just walk through furniture"): in an empty boss arena, a
 ## contestant really walks into a table, rolls at it and blinks past it, the widest mob walks between two of them,
-## and both kinds of barrel do what PropRules.BARRELS says, to everybody.
+## and both kinds of barrel do what PropRules.BARRELS says, to everybody. A dropped potion goes on the belt.
 
 const WALK := 60
 
@@ -27,6 +27,7 @@ func run(p_runner: ScenarioRunner, p_pc: PlayerCharacter, p_map: ArenaMap, p_wor
 	await _tough()
 	await _toxic()
 	await _brandy()
+	await _potion()
 
 
 func _frames(n: int) -> void:
@@ -198,3 +199,19 @@ func _brandy() -> void:
 	_hit(barrel, 50, &"fire")
 	await _frames(40)
 	runner._expect(pc.health.current < pc.health.max_health, "a flame doesn't wait for the fuse, and it burns contestants too")
+
+
+## A dropped health potion lands on the belt, and waits on the floor while the belt is full.
+func _potion() -> void:
+	await _clear()
+	var most := ShopCatalog.limit(ShopCatalog.find("potion"), pc.build)
+	pc.potions = most
+	LootDropper.drop_potion(world, pc.global_position)
+	await _frames(90)
+	var waiting := world.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).kind == Pickup.POTION)
+	runner._expect(pc.potions == most and waiting.size() == 1, "a potion waits on the floor while the belt is full")
+	pc.potions = 0
+	await _frames(90)
+	runner._expect(pc.potions == 1, "and goes on the belt once there is room (%d)" % pc.potions)
+	pc.health.set_current(1)
+	runner._expect(pc.drink_potion() and pc.health.current > 1 and pc.potions == 0, "a found potion heals")
