@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Isometric minimap of explored cells (from the fog's VisionGrid), with players, enemies and the
 ## stairs once seen, and the safe rooms (Green Room, Guild Hall: tinted floor and a marker) once any of
 ## their floor has been seen. Enemies only appear once you've actually seen them: hunting ones (already seen)
-## stay as red dots in the fog, idle ones only while visible. The map toggle (Tab / M by default)
+## stay as red dots in the fog, idle ones only while visible. The dead stay marked where they fell: a small red
+## cross per body on ground you've explored, a big one in your colour for your own corpse. The map toggle (Tab / M by default)
 ## switches between the corner radar and a big centred view.
 ##
 ## A campaign hub's gates (CampaignGate) are always marked, seen or not: teal is open, gold is new, grey is shut. On the
@@ -38,6 +39,8 @@ const SAFE_ROOMS := [
 ]
 const UNDRAWN := 255
 const EDGE_INSET := 5.0
+## The bodies of the dead.
+const BODY := Color(0.62, 0.16, 0.16)
 const QUEST_MAIN := Color(1.0, 0.82, 0.3)
 const QUEST_SIDE := Color(0.75, 0.85, 1.0)
 
@@ -291,6 +294,18 @@ func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
 			_view.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 
 
+## Where enemies died, one small cross each: where you've already been, and what's left to raise or burst.
+func _draw_bodies(to_view: Callable, screen: Rect2, dot: float) -> void:
+	var lines := PackedVector2Array()
+	var r := maxf(1.5, dot * 0.6)
+	for node: Node2D in get_tree().get_nodes_in_group("corpses"):
+		var at: Vector2 = to_view.call(node.global_position)
+		if screen.has_point(at) and fog.grid.is_explored(map.world_to_cell(node.global_position)):
+			lines.append_array([at - Vector2(r, r), at + Vector2(r, r), at + Vector2(-r, r), at + Vector2(r, -r)])
+	if not lines.is_empty():
+		_view.draw_multiline(lines, BODY, 1.0)
+
+
 ## Where a mark at `at` goes on a view `screen`: itself, or the nearest spot just inside the edge.
 static func pinned(at: Vector2, screen: Rect2) -> Vector2:
 	var inner := screen.grow(-EDGE_INSET)
@@ -381,6 +396,7 @@ func _draw_view() -> void:
 			var at := m + Vector2(r + 2.0, 3.0)
 			_view.draw_string_outline(font, at, str(marker.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
 			_view.draw_string(font, at, str(marker.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+	_draw_bodies(to_view, screen, dot)
 	# Hunting enemies you've already seen stay as red dots in the fog; idle ones only show while
 	# visible, as small muted squares. Nothing you haven't discovered is ever shown.
 	var active: Array[Vector2] = []
@@ -399,12 +415,12 @@ func _draw_view() -> void:
 	for p in active:
 		_view.draw_circle(p, dot + 0.5, Color(0.1, 0.0, 0.0, 0.9))
 		_view.draw_circle(p, dot, Color(1.0, 0.15, 0.1))
-	# Corpse runs: your own corpse is always on the map, an X in your colour.
+	# Corpse runs: your own corpse is always on the map, an X in your colour (on the radar's edge when it's further off).
 	for c in get_tree().get_nodes_in_group("player_corpses"):
 		var corpse := c as PlayerCorpse
 		if corpse == null or not is_instance_valid(corpse.owner_player):
 			continue
-		var at: Vector2 = to_view.call(corpse.global_position)
+		var at := pinned(to_view.call(corpse.global_position), screen)
 		var r := dot * 1.3
 		_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), Color.BLACK, 2.5)
 		_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), Color.BLACK, 2.5)

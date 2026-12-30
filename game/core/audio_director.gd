@@ -289,7 +289,7 @@ func _on_pickup(_p: Node, kind: StringName, _amount: int) -> void:
 	match kind:
 		Pickup.GOLD:
 			sfx(&"pickup_gold")
-		Pickup.HEALTH:
+		Pickup.HEALTH, Pickup.POTION:
 			sfx(&"pickup_health")
 		Pickup.XP:
 			sfx(&"pickup_xp")

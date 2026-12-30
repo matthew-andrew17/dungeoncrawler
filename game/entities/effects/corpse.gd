@@ -1,10 +1,11 @@
 class_name Corpse
 extends Node2D
 ## What's left after an enemy's death animation: a flattened body and a splat coloured by how it
-## died. Pure decoration for now, but tracked (group "corpses", enemy id, damage type) so corpse
+## died. The map marks it (Minimap). Pure decoration otherwise, but tracked (group "corpses", enemy id, damage type) so corpse
 ## magic can find them later. Lives on the FloorDecals layer; the oldest go when a floor has too many.
 
-const MAX_PER_FLOOR := 60
+## Room for everything on a big campaign level (about 110 enemies), so the map's marks don't go missing.
+const MAX_PER_FLOOR := 150
 const SPLATS := {
 	&"physical": Color(0.45, 0.05, 0.06),
 	&"fire": Color(0.08, 0.06, 0.05),
