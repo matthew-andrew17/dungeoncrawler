@@ -1,7 +1,7 @@
 class_name Breakable
 extends Node2D
 ## Smashable prop: a crate (sometimes coins, rarely an item), a vault loot chest (a pile of coins,
-## a health orb and one or two items) or office furniture (desks, plants, water coolers, copiers:
+## a health orb, often a health potion, and one or two items) or office furniture (desks, plants, water coolers, copiers:
 ## obstacles first, loot almost never).
 ## or set dressing (`dressing`: what makes a room a kitchen; shots hit it and carry on).
 ## How much it takes is PropRules: a vase goes in one blow, a tomb doesn't. A barrel (PropRules.BARRELS) does
@@ -122,6 +122,8 @@ func _on_broken() -> void:
 	if kind == CHEST:
 		LootDropper.drop_items(world, global_position, rng, rng.randi_range(1, 2))
 		LootDropper.maybe_drop_ammo(world, global_position, LootDropper.CHEST_AMMO_CHANCE)
+		if PotionDrops.in_chest(LootDropper.depth, Rng.stream(&"potions")):
+			LootDropper.drop_potion(world, global_position)
 	elif rng.randf() < CRATE_ITEM_CHANCE:
 		LootDropper.drop_items(world, global_position, rng, 1)
 	if kind == CHEST or rng.randf() < 0.1:

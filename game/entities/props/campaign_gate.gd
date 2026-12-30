@@ -25,6 +25,7 @@ const WALL_RUN := 2
 const OPEN_COLOR := Color(0.62, 1.0, 0.86)
 const NEW_COLOR := Color(1.0, 0.86, 0.4)
 const SHUT_COLOR := Color(0.78, 0.74, 0.7)
+const BODY_COLOR := Color(1.0, 0.5, 0.45)
 const LAMP_GLOW := Color(1.0, 0.78, 0.4)
 
 var target: CampaignMap
@@ -39,6 +40,7 @@ var opener := ""
 var mirrored := false
 var _name_sign: WorldPrompt
 var _state_sign: WorldPrompt
+var _body_sign: WorldPrompt
 var _glow: Node2D
 var _t := 0.0
 
@@ -81,6 +83,8 @@ func _ready() -> void:
 	add_child(_make_body())
 	_name_sign = _make_sign(NAME_HEIGHT, 9)
 	_state_sign = _make_sign(NAME_HEIGHT - 9.0, 7)
+	_body_sign = _make_sign(NAME_HEIGHT + 10.0, 7)
+	_body_sign.color = BODY_COLOR
 
 
 ## A point of the gate's own picture, `along` its wall from the middle and `up`, from here.
@@ -144,6 +148,24 @@ func state_text() -> String:
 	return "%s%s" % ["NEW, " if fresh else "DONE, " if cleared else "", band_text()]
 
 
+## Whose unrecovered corpse lies through here ("" = nobody's): a death sends you home, and this says where to go back to.
+func body_text() -> String:
+	var campaign := CampaignState.current
+	if campaign == null:
+		return ""
+	var names := PackedStringArray()
+	for p in PlayerRegistry.get_players():
+		var rec: Variant = campaign.corpses.get(str((p as PlayerCharacter).player_index))
+		if not rec is Dictionary:
+			continue
+		var on := StringName(str((rec as Dictionary).get("map", "")))
+		if on == target.id or (target.is_hub() and campaign.home_of(on) == target.id):
+			names.append("P%d'S" % ((p as PlayerCharacter).player_index + 1))
+	if names.is_empty():
+		return ""
+	return "%s BODY IS THROUGH HERE" % ("YOUR" if PlayerRegistry.count() == 1 else " AND ".join(names))
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	var close: PlayerCharacter = null
@@ -156,6 +178,8 @@ func _physics_process(delta: float) -> void:
 	_name_sign.text = target.display_name.to_upper() if near else ""
 	_name_sign.color = sign_color()
 	_state_sign.color = sign_color()
+	# Always up, near or not: it's the one gate you're looking for.
+	_body_sign.text = body_text()
 	_state_sign.text = state_text() if near else ""
 	if close and open:
 		_state_sign.text = "[%s] ENTER   %s" % [Keybinds.short_label(&"interact"), state_text()]
