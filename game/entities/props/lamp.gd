@@ -5,6 +5,9 @@ extends Node2D
 ## A biome can swap the work light for a prop with candles (BiomeDefinition.lamp_style): a candelabra
 ## or a cluster of candles, whose flames flicker and glow.
 
+## The stand is taller than its pool of light is deep, and may stand a cell away from it.
+const SCREEN_MARGIN := 64.0
+
 var _time := 0.0
 var _radius := 40.0
 var _stand: Node2D
@@ -36,9 +39,17 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# Nobody sees the flicker of a lamp off screen, and a big outdoor map has fifty of them.
+	if not _on_screen():
+		return
 	queue_redraw()
 	if is_instance_valid(_stand):
 		_stand.queue_redraw()
+
+
+func _on_screen() -> bool:
+	var at := get_global_transform_with_canvas()
+	return get_viewport_rect().grow((_radius + SCREEN_MARGIN) * at.get_scale().x).has_point(at.origin)
 
 
 func _flicker() -> float:

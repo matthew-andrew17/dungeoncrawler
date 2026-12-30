@@ -1385,6 +1385,11 @@ Done. See the detailed plan above. Original scope:
   Wing are arranged too, with office, showroom and reading-room chairs, and scattered prefab rooms are tidied; the Old Lab's ward has two
   rows of beds. Boss gates on the open-plan sets are doorways instead of a whole side. Checked by `test_props`, `test_floor_generator` and
   bots. Not playtested by Matt yet.
+- ✅ 2026-12-30 **Frame rate on the big outdoor maps** (Matt's playtest: "Entering the hollowmere grounds I think I took an
+  FPS hit"): the new Grounds cost 12 ms of game code a frame (a season floor of the same set 5). Most of it was 80
+  enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
+  wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
+  don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
 - ✅ 2026-12-28 **Bigger, clearer campaign** (Matt's playtest: levels tiny, Wychwood to the lab made no sense, farms
   don't feel like farms, dangling quests, "is that as far as we got?"). Ten levels rebuilt with a composer
   (`maps/`), one new (The Hollow Hill); trees, crops, ploughland and farmyards painted (`art/tree_art.py`,
