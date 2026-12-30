@@ -45,10 +45,11 @@ extends Node2D
 ##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_workshop" (with --campaign) / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
 ##                     "guild" (teleports P1 to the floor's Guild Hall coach and opens it; needs depth >= 2),
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
-##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
+##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor),
+##                     "stand" (P1 at --stand-at=X,Y, a cell of the map)
 ##                     or, in The Lot, "lot_stage" / "lot_tour" / "lot_accounts" / "lot_fame" / "lot_merch" / "lot_craft" / "lot_tavern" /
 ##                     "lot_help_merch" / "lot_help_craft" / "lot_help_tavern" / "lot_prop" (or its construction plot) / "lot_network" / "lot_vat" (the Vat: found the first time) / "tavern_room" (stand in the Tavern) / "back_room" (by the Vat) /
-##                     "lot_at" (stand at a vendor: --lot-at=<LotGuide id>) / "lot_map" (the big map); --lot-tab=ID turns a vendor's window to a page
+##                     "lot_at" (stand at a vendor: --lot-at=<LotGuide id>) / "lot_map" or "map" (the big map, on any floor); --lot-tab=ID turns a vendor's window to a page
 ##   --scenario=NAME   scripted in-game checks (ScenarioRunner: menus, show, title, lot, dev); exit 0 on pass
 ##   --story-season=N  play season N of the show's storyline (default: automated runs 1, players their career's next)
 ##   --rerun=N         air that season as rerun N (harder, pays more; default: automated runs 0, players their career's)
@@ -379,7 +380,7 @@ func _ready() -> void:
 		spawner.start()
 	else:
 		var minimap := Minimap.new()
-		minimap.setup(map, fog, plan)
+		minimap.setup(map, fog, plan, _cmap)
 		add_child(minimap)
 		minimap.visible = not _options.has("overview")
 		var tools := FloorDebugTools.new()
@@ -735,6 +736,11 @@ func _on_frame() -> void:
 					print("[game] exit style=%s" % exit.get("style"))
 			"quest":
 				_look_at_quest(pc)
+			"stand":
+				var spot := str(_options.get("stand-at", "")).split_floats(",")
+				if pc and spot.size() == 2:
+					pc.global_position = map.cell_to_world(Vector2i(int(spot[0]), int(spot[1])))
+					camera.global_position = pc.global_position
 			"boss_gate":
 				# A look at the boss arena's way in from just outside it (boss floors only).
 				var gate := get_tree().get_first_node_in_group("boss_gates") as Node2D
@@ -781,7 +787,7 @@ func _on_frame() -> void:
 				if pc and booth:
 					pc.global_position = booth.global_position + Vector2(6, 22)
 					camera.global_position = pc.global_position
-			"lot_map":
+			"lot_map", "map":
 				var plan_view := get_tree().get_first_node_in_group("minimap") as Minimap
 				if plan_view:
 					plan_view.big = true

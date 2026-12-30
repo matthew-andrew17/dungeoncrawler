@@ -1403,6 +1403,9 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-30 **Speech that flows** (Matt's playtest: "a lot of speech is a little disjointed"): every spoken line in the
   seasons, the campaign, the barks, the announcer, the tips and the Lot rewritten so characters answer each other in whole
   sentences; plots, quests and jokes' topics unchanged. The rules are STORY_GUIDE "Natural speech".
+- ✅ 2026-12-30 **Large named regions** (Matt's playtest): the seven outdoor campaign levels are each divided into 4-6 regions
+  with their own trees and ground and a real border between them; the map tints and names them, gold for where the
+  quest goes next. Same size and number of enemies as before. Open: no playtest by a person yet.
 - ✅ 2026-12-28 **Quest items look like items** (Matt's playtest: "Quest items should look like items not generic keys - comprehensive
   review"): every quest item and document has its own painted icon (`art/quest_item_art.py`), shown on the floor, over the lock that
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something

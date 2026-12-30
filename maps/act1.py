@@ -103,6 +103,20 @@ def test_grounds():
     m.step("key", 128, 49)
     m.step("handle", 22, 40)
     m.dress("t_sign", (75, 125), (86, 106))
+    # Five parts, and what lies between them.
+    m.region("park", "The Front Park", (60, 120), "The lawns still get mown twice a week, and nobody has asked who by.", ["lime", "lime", "lime", "oak_wide"], "", 0)
+    m.region("gardens", "The Kitchen Gardens", (118, 100), "Old Perrin's side of the estate, because somebody has to water things.", ["apple", "yew"], "m", 0.5)
+    m.region("lake", "The Black Lake", (70, 60), "The ground is soft all the way round, so stay on the path.", ["dead", "oak", "dead"], "u", 0.35)
+    m.region("chapel", "The Chapel Ground", (112, 56), "Four hundred years of the family are buried here, and some of them stay put.", ["yew", "cypress", "yew"], "g", 0.6)
+    m.region("north", "The North Lawns", (60, 20), "The family kept these for best. The gate to Wychwood is at the top.", ["cypress", "lime"], "m", 0.7)
+    m.border("park", "lake", [(0, 97), (52, 97), (68, 88), (88, 89), (100, 90)], "Down the bank to the water", "bank", "g_planter")
+    m.border("park", "gardens", [(100, 90), (92, 105), (92, 146)], "Through the garden hedge", "hedge", "g_planter")
+    m.border("lake", "gardens", [(100, 90), (100, 74)], "Through the garden hedge", "none", sign=False)
+    m.border("gardens", "chapel", [(100, 74), (128, 74)], "Out by the graves", "none", sign=False)
+    m.border("gardens", "chapel", [(128, 74), (156, 70)], "Out by the graves", "hedge", "g_statue")
+    m.border("lake", "chapel", [(100, 74), (98, 60), (100, 40)], "Through the lych gate", "hedge", "g_statue")
+    m.border("lake", "north", [(0, 32), (34, 34), (62, 38), (100, 40)], "Up the terrace steps", "hedge", "g_planter")
+    m.border("chapel", "north", [(100, 40), (156, 39)], "Up the terrace steps", "hedge", "g_planter")
     # Trees standing about in the park, each with room to be looked at.
     m.scatter("^", 0.08, (12, 12, 132, 122), 7, where=lambda x, y: m.cover[y][x] in " g")
     for a in [(60, 118, 12, 8), (52, 26, 10, 7), (96, 40, 8, 6), (136, 118, 8, 8), (62, 66, 9, 7), (18, 20, 9, 7)]:
@@ -125,15 +139,14 @@ def test_grounds():
     m.pack(88, 19, "vg")
     m.pack(70, 19, "h")
     m.spread((60, 38, 40, 48), 5, ["gg", "ggs", "gg", "zgg", "ss"], 10)
-    m.place("The Lime Drive", 70, 102, 18, 32)
-    m.place("Perrin's Garden", 95, 107, 34, 26)
-    m.place("The Rose Garden", 100, 74, 29, 17)
-    m.place("The Ruined Chapel", 106, 40, 28, 34)
-    m.place("The Black Lake", 16, 46, 48, 32)
-    m.place("The Boathouse", 17, 34, 18, 14)
-    m.place("The Old Orchard", 14, 98, 44, 34)
-    m.place("The Maze", 104, 14, 33, 23)
-    m.place("The North Lawn", 62, 12, 34, 24)
+    m.spot("The Lime Drive", 70, 102, 18, 32)
+    m.spot("Perrin's Shed", 96, 112, 10, 8)
+    m.spot("The Rose Garden", 100, 74, 29, 17)
+    m.spot("The Ruined Chapel", 106, 40, 28, 34)
+    m.spot("The Boathouse", 17, 34, 18, 14)
+    m.spot("The Old Orchard", 14, 98, 44, 34)
+    m.spot("The Maze", 104, 14, 33, 23)
+    m.spot("The North Lawn", 62, 12, 34, 24)
     m.save(
         display_name="The Hollowmere Grounds", biome="grounds", depth=2, level_min=2, level_max=4,
         goal="Cross the estate and open the old gate to the Wychwood road.",
@@ -229,6 +242,19 @@ def wychwood_edge():
     m.clear(73, 126, 8, 8)
     m.put(76, 130, "S")
     m.dress("t_sign", (79, 124), (76, 78))
+    # Five parts of the wood. The stream does most of the dividing.
+    m.region("coalers", "The Coalers' Wood", (40, 110), "Tamsin's people were burning charcoal here before anybody drew a map.", ["oak", "oak_wide", "oak"], "l", 0.5)
+    m.region("snares", "The Snare Wood", (120, 110), "The Board's men hunt this side of the wood, so mind your feet.", ["dead", "pine", "dead", "oak"], "u", 0.35)
+    m.region("shrine", "The Shrine Oaks", (40, 30), "These trees are older than the estate, and so is whatever they were planted round.", ["oak_wide", "oak_wide", "yew"], "g", 0.75)
+    m.region("stones", "The Ringing Heath", (78, 45), "It's open ground up here, and the stones ring if you tread near them.", ["pine", "dead"], "m", 0.6)
+    m.region("cart", "The Autumn Rides", (116, 50), "Carts come through this way, and the doctor's was the last of them.", ["oak_autumn"], "l", 0.8)
+    stream = [(0, 70), (24, 72), (44, 66), (62, 70), (84, 66), (98, 63), (104, 62), (122, 68), (156, 59)]
+    m.border("coalers", "shrine", stream[:4], "Over the stream", "none")
+    m.border("coalers", "stones", stream[3:6], "Over the ford", "none", "y_stone")
+    m.border("snares", "cart", stream[5:], "Over the stream", "none", "y_stone")
+    m.border("coalers", "snares", [(98, 63), (95, 84), (100, 106), (96, 146)], "Past the Board's snare line", "bank", "y_stump")
+    m.border("shrine", "stones", [(62, 70), (58, 44), (54, 0)], "Out from under the old oaks", "bank", "y_stone")
+    m.border("stones", "cart", [(98, 63), (98, 40), (94, 0)], "Down off the heath", "bank", "y_logs")
     m.thickets(12, 3, 6)
     m.groves(26, (6, 11))
     for i in range(26):
@@ -249,12 +275,12 @@ def wychwood_edge():
     m.pack(44, 32, "h")
     m.spread((60, 38, 34, 50), 4, ["gg", "sss", "aa", "vgg"], 10)
     m.pack(76, 30, "vgg")
-    m.place("The Coalers' Clearing", 44, 90, 32, 28)
-    m.place("The Stream Bend", 14, 70, 26, 20)
-    m.place("The Snare Camp", 116, 70, 18, 16)
-    m.place("The Broken Cart", 114, 24, 20, 16)
-    m.place("The Old Shrine", 14, 40, 24, 20)
-    m.place("The Ringing Stones", 64, 14, 30, 26)
+    m.spot("The Coalers' Clearing", 44, 90, 32, 28)
+    m.spot("The Stream Bend", 14, 70, 26, 20)
+    m.spot("The Snare Camp", 116, 70, 18, 16)
+    m.spot("The Broken Cart", 114, 24, 20, 16)
+    m.spot("The Old Shrine", 14, 40, 24, 20)
+    m.spot("The Ringing Stones", 64, 14, 30, 26)
     m.save(
         display_name="The Edge of Wychwood", biome="wychwood", depth=3, level_min=3, level_max=5,
         goal="Find the charcoal-burners, and pick up Doctor Vask's trail.",
@@ -283,7 +309,7 @@ def wychwood_edge():
                 "fail": "The kiln chokes on its own smoke, and takes the others with it.", "dialogue": [
                     tamsin("There, now it smells like home. All right, I do know her. She came through in the spring and bought charcoal off us, and then she broke a wheel off her cart."),
                     tamsin("The cart's still out there, north-east of here. You'd have to get the wheel back off Ashby's lot, though. They're using it to prop up a kennel.")]},
-            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp, across the stream to the east", "item": "Cart Wheel", "icon": "cart_wheel", "dialogue": [
+            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp in the Snare Wood, to the east", "item": "Cart Wheel", "icon": "cart_wheel", "dialogue": [
                 ai("That's the wheel off her cart. The kennel has fallen down without it, and the dogs look quite pleased.")]},
             {"id": "docket", "kind": "read", "requires": ["wheel"], "stage": "The doctor's trail", "label": "Put the wheel on Vask's broken cart, north-east, and read what's left aboard",
                 "prop": {"kind": "ledger", "title": "DELIVERY DOCKET, O. VASK", "text": "To the hill, by hand: 2 fuses, ceramic. 1 spool. 1 bottle cough mixture (for Tamsin's boy, do NOT forget again). 6 sacks charcoal. If found: please push. Past the ringing stones, keep on north until it stops being a wood."},
@@ -349,6 +375,17 @@ def deep_wychwood():
     m.dress("t_sign", (78, 45), (70, 124))
     m.clear(70, 126, 9, 8)
     m.put(74, 130, "S")
+    # Four parts: the bank you arrive on, a side road each way, and Ashby's own ground across the north.
+    m.region("bank", "The Near Bank", (60, 124), "This is the last ground that Warden Ashby doesn't patrol.", ["oak", "oak_wide"], "m", 0.5)
+    m.region("pool", "The Drowned Oaks", (36, 100), "Ashby keeps his smokehouse and his look-out down here in the wet.", ["dead", "oak_wide", "dead"], "u", 0.5)
+    m.region("kennel", "The Kennel Wood", (100, 74), "The hounds are kept on this side, and so are the prisoners.", ["pine", "pine_tall", "pine"], "l", 0.7)
+    m.region("warden", "The Warden's Ground", (40, 30), "Ashby had it cleared so that he could see anybody coming.", ["pine_tall", "dead"], "a", 0.3)
+    stream = [(0, 118), (28, 112), (50, 106), (66, 108), (84, 112), (106, 118), (124, 122), (150, 120)]
+    m.border("bank", "pool", stream[:4], "Over the stream", "none", "y_stone")
+    m.border("bank", "kennel", stream[3:], "Over the ford", "none", "y_stone")
+    m.border("pool", "kennel", [(66, 108), (68, 90), (65, 70), (64, 44)], "Across the ridge", "bank", "y_stump")
+    m.border("pool", "warden", [(0, 29), (38, 33), (50, 44), (64, 44)], "Past the Board's notices", "bank", "y_logs")
+    m.border("kennel", "warden", [(64, 44), (102, 44), (112, 39), (150, 38)], "Past the Board's notices", "bank", "y_logs")
     m.thickets(14, 3, 6.5)
     m.groves(34, (6, 11), None, 7)
     for i in range(28):
@@ -373,12 +410,12 @@ def deep_wychwood():
     m.pack(88, 48, "vgg")
     m.pack(100, 88, "h")
     m.pack(44, 44, "h")
-    m.place("The Lock-Up", 110, 94, 22, 17)
-    m.place("The Smokehouse", 20, 82, 20, 17)
-    m.place("The Look-Out", 15, 36, 22, 18)
-    m.place("The Kennels", 111, 44, 23, 19)
-    m.place("Warden Ashby's Camp", 60, 17, 30, 19)
-    m.place("Behind the Camp", 68, 8, 14, 6)
+    m.spot("The Lock-Up", 110, 94, 22, 17)
+    m.spot("The Smokehouse", 20, 82, 20, 17)
+    m.spot("The Look-Out", 15, 36, 22, 18)
+    m.spot("The Kennels", 111, 44, 23, 19)
+    m.spot("Warden Ashby's Camp", 60, 17, 30, 19)
+    m.spot("Behind the Camp", 68, 8, 14, 6)
     m.save(
         display_name="The Heart of Wychwood", biome="wychwood", gate_style="deep_wood", depth=4, level_min=5, level_max=7,
         goal="Get Warden Ashby off Doctor Vask's trail.", darkness=0.26,
@@ -479,6 +516,16 @@ def hollow_hill():
     m.clear(66, 116, 9, 9)
     m.put(70, 121, "S")
     m.dress("t_sign", 74, 114)
+    # Four parts: the last trees, a slope each side of the track, and the hill.
+    m.region("wood", "The Last of the Wood", (50, 112), "The trees give up a little way north of here.", ["oak", "oak_wide", "pine"], "g", 0.4)
+    m.region("west", "The Watch Slope", (36, 88), "The Board put a watch-post here, until the hill leaned on it.", ["pine_tall", "pine"], "g", 0.5)
+    m.region("east", "The Carter's Bank", (90, 80), "It's too steep for a handcart, as the doctor found out.", ["oak_autumn", "oak"], "l", 0.7)
+    m.region("hill", "The Humming Hill", (50, 50), "The grass is warm, because something underneath it is running.", ["pine", "dead"], "m", 0.75)
+    m.border("wood", "west", [(0, 101), (40, 98), (66, 99)], "Out from the trees", "bank", "y_stump")
+    m.border("wood", "east", [(66, 99), (90, 102), (140, 98)], "Out from the trees", "bank", "y_stump")
+    m.border("west", "east", [(66, 99), (64, 82), (60, 62)], "Over the crest of the track", "bank", "y_stone")
+    m.border("west", "hill", [(0, 63), (30, 60), (60, 62)], "Up onto the warm grass", "bank", "y_stone")
+    m.border("east", "hill", [(60, 62), (90, 64), (140, 60)], "Up onto the warm grass", "bank", "y_stone")
     m.thickets(15, 3, 6, (12, 56, 116, 68))
     m.groves(18, (6, 10), (10, 56, 120, 70))
     m.scatter("^", 0.1, (10, 10, 120, 46), 7)
@@ -502,11 +549,11 @@ def hollow_hill():
     m.spread((14, 12, 28, 22), 3, ["zz", "vgg", "ss"], 9)
     m.pack(96, 70, "h")
     m.pack(42, 40, "h")
-    m.place("The Handcart", 104, 77, 17, 15)
-    m.place("The Old Dig", 15, 32, 19, 17)
-    m.place("The Fallen Watch-Post", 18, 77, 18, 16)
-    m.place("The Junction Posts", 104, 34, 22, 18)
-    m.place("The Door in the Hill", 56, 36, 29, 20)
+    m.spot("The Handcart", 104, 77, 17, 15)
+    m.spot("The Old Dig", 15, 32, 19, 17)
+    m.spot("The Fallen Watch-Post", 18, 77, 18, 16)
+    m.spot("The Junction Posts", 104, 34, 22, 18)
+    m.spot("The Door in the Hill", 56, 36, 29, 20)
     m.save(
         display_name="The Hollow Hill", biome="wychwood", gate_style="hill", depth=4, level_min=6, level_max=7,
         goal="Finish the doctor's delivery, and get her to open the door in the hill.",
