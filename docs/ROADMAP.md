@@ -1398,6 +1398,8 @@ Done. See the detailed plan above. Original scope:
   `art/ground_art.py`); quests in stages; tickets raised, held and paid where they belong (old saves are settled on
   arrival); boss gates wait for the quest everywhere. Lowfield's end now says the road stops there until Act 3.
   Open: no playtest by a person yet; the length was checked with bots (6-12 minutes flat out, unhurt).
+- ✅ 2026-12-30 **Hits stagger enemies** (Matt's playtest): power against poise (`Stagger`), more for the Monk and for blunt and
+  blast attacks; knockback as an effect of heavy attacks and heavy mobs; the red attack warnings switch also covers lobs.
 - ✅ 2026-12-30 **Speech that flows** (Matt's playtest: "a lot of speech is a little disjointed"): every spoken line in the
   seasons, the campaign, the barks, the announcer, the tips and the Lot rewritten so characters answer each other in whole
   sentences; plots, quests and jokes' topics unchanged. The rules are STORY_GUIDE "Natural speech".

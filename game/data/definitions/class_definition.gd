@@ -58,6 +58,9 @@ extends Resource
 @export_group("Passives")
 @export var modifiers: PackedStringArray = []
 
+## How well its hits stagger enemies (Stagger); 0 = like its base class, or 1.
+@export_range(0.0, 2.0) var stagger: float = 0.0
+
 @export_group("Retirement")
 ## Unused since retirees are hired at Help Wanted signs (Profile.hire); kept so older data loads.
 @export var retire_facility: StringName = &"merch_store"
@@ -73,6 +76,19 @@ extends Resource
 
 func is_subclass() -> bool:
 	return promotes_from != &""
+
+
+func stagger_force() -> float:
+	if stagger > 0.0:
+		return stagger
+	var base := GameContent.get_class_def(promotes_from) if is_subclass() else null
+	return base.stagger_force() if base else 1.0
+
+
+## For the Casting Call and the promotion cards; "" when it is nothing special.
+func stagger_text() -> String:
+	var force := stagger_force()
+	return "Staggers enemies better than most." if force >= 1.25 else ("Hardly staggers anyone." if force <= 0.75 else "")
 
 
 func attribute_bonus(stat: StringName) -> int:

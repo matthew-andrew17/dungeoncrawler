@@ -1231,7 +1231,55 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 			enemy.queue_free()
 		await get_tree().physics_frame
 	await _pack_whistle(pc, world, map)
+	await _stagger(pc, world, map)
 	await _hook_and_charge(pc, world, map)
+
+
+## A solid hit breaks a wind-up off and leaves the mob reeling for a moment, the next one doesn't hold it there, and
+## neither a brute nor a boss minds a light blow.
+func _stagger(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
+	for row: Array in [[&"unpaid_intern", true], [&"ogre_cook", false], [&"regional_manager", false]]:
+		var mob := EnemyFactory.create(load("res://data/enemies/%s.tres" % row[0]) as EnemyDefinition, world, map, pc.global_position + Vector2(24, 0))
+		mob.always_aggro = true
+		world.add_child(mob)
+		mob.health.set_max(1000, true)
+		mob.alert()
+		var boss := mob as Boss
+		if boss:
+			boss.begin_move(Boss.SWIPE)
+		else:
+			mob.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+		_shove(pc, mob, 150.0)
+		_expect(mob.is_staggered() == row[1], "%s: a solid hit %s it" % [row[0], "staggers" if row[1] else "doesn't stagger"])
+		_expect(mob.is_telegraphing() != row[1], "%s: and its wind-up is %s" % [row[0], "off" if row[1] else "still on"])
+		if row[1]:
+			var reeled := 0
+			while mob.is_staggered() and reeled < 60:
+				reeled += 1
+				_expect(mob.ai != EnemyBase.AI.TELEGRAPH and mob.ai != EnemyBase.AI.ATTACK, "nothing attacks while it reels")
+				await get_tree().physics_frame
+			_expect(reeled > 5 and reeled < 40, "it reels for a moment (%d frames)" % reeled)
+			_shove(pc, mob, 150.0)
+			_expect(not mob.is_staggered(), "the same hit again doesn't hold it there")
+			_shove(pc, mob, 320.0)
+			_expect(mob.is_staggered(), "a much harder one does")
+			mob.set("_stagger_left", 0.0)
+			mob.apply_status({"stun_time": 0.3})
+			_shove(pc, mob, 320.0)
+			_expect(mob.is_staggered() and not mob.is_stunned(), "and it throws one that was being held")
+		mob.queue_free()
+		await get_tree().physics_frame
+
+
+func _shove(pc: PlayerCharacter, mob: EnemyBase, knockback: float) -> void:
+	var blow := Hitbox.new()
+	mob.get_parent().add_child(blow)
+	blow.setup(Faction.PLAYER, 4.0)
+	blow.global_position = mob.global_position - Vector2(10, 0)
+	blow.spec = DamageSpec.new(5.0, knockback)
+	blow.spec.source = pc
+	Combat.apply_hit(blow, mob.hurtbox)
+	blow.queue_free()
 
 
 ## The Huntsman's hook brings you to his feet, and a wall at the end of a charge dazes the boar.
