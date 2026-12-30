@@ -30,6 +30,8 @@ const RETREAT_TIME := 1.6
 const RETREAT_REST := 3.0
 const FIGHT_RADIUS := 170.0
 const HEALTH_SEEK := 260.0
+## Seconds it keeps after an orb or bottle it set out for, however the way there winds.
+const KEEP_AFTER := 30.0
 ## Healing bottles they like to leave the Green Room with, before the gold goes on gear.
 const HEALING_STOCK := 4
 const CRATE_SEEK := 70.0
@@ -93,6 +95,11 @@ var _stuck_at := Vector2.ZERO
 var _stuck_for := 0.0
 ## Seconds spent backing away from a sweeping hazard, and how long is left of running past it.
 var _held_up := 0.0
+## The orb or bottle it set out for (instance id): the walk there may start by going away from it.
+var _after := 0
+var _after_since := 0.0
+## The ones it gave up on.
+var _dull_pickups := {}
 var _run_past := 0.0
 var _unstick := 0.0
 var _unstick_dir := Vector2.ZERO
@@ -525,9 +532,22 @@ func _nearest_health(player: PlayerCharacter, kind: StringName = Pickup.HEALTH) 
 		if kind == Pickup.POTION and player.belt.room_for(orb.potion_id) < 0:
 			continue
 		var d := player.global_position.distance_to(orb.global_position)
+		if _dull_pickups.has(orb.get_instance_id()):
+			continue
+		if orb.get_instance_id() == _after:
+			best = orb
+			break
 		if d < best_d:
 			best_d = d
 			best = orb
+	if best == null:
+		return null
+	if best.get_instance_id() != _after:
+		_after = best.get_instance_id()
+		_after_since = _now
+	elif _now - _after_since > KEEP_AFTER:
+		_dull_pickups[_after] = true
+		return null
 	return best
 
 
