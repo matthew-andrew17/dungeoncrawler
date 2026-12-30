@@ -188,6 +188,7 @@ func _ready() -> void:
 	org = GameContent.org(run.org_id if run else &"")
 	LootDropper.gold_mult = org.loot_mult if run else 1.0
 	LootDropper.xp_mult = org.xp_mult * StoryBook.for_run(run).reward_mult() if run else 1.0
+	LootDropper.xp_share = StoryBook.for_run(run).xp_share() if run else 1.0
 	LootDropper.rarity_bonus = org.rarity_bonus if run else 0.0
 	LootDropper.org_id = org.id
 	LootDropper.item_mult = org.item_drop_mult if run else 1.0

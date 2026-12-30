@@ -60,4 +60,4 @@ static func clean_exit_reward(left_behind: Array) -> int:
 	var total := 0.0
 	for pair: Array in left_behind:
 		total += float(pair[0]) * EnemyLevel.xp_mult(int(pair[1]))
-	return roundi(total * clean_exit_xp * LootDropper.xp_mult)
+	return roundi(total * clean_exit_xp * LootDropper.xp_mult * LootDropper.xp_share)

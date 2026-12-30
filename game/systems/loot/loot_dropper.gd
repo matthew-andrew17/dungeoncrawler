@@ -11,6 +11,8 @@ const XP_ORB_MAX := 5
 
 static var gold_mult := 1.0
 static var xp_mult := 1.0
+## Ordinary enemies only (StoryBook.xp_share): a floor has one boss whatever its size.
+static var xp_share := 1.0
 ## The org's extra rarity shift (Gravemark: better loot).
 static var rarity_bonus := 0.0
 ## The show on air (which Celebrity uniques can drop).
@@ -53,7 +55,8 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 	Pickup.spawn_gold(world, scaled_gold(roundi(rng.randi_range(def.gold_min, def.gold_max) * reward)), pos, rng)
 	if rng.randf() < def.health_orb_chance:
 		world.add_child.call_deferred(Pickup.new().setup(Pickup.HEALTH, HEALTH_ORB_AMOUNT, pos, rng))
-	var xp := roundi(def.xp_value * xp_mult * EnemyLevel.xp_mult(enemy.level_gap) * reward)
+	var share := 1.0 if def.behavior == &"boss" else xp_share
+	var xp := roundi(def.xp_value * xp_mult * share * EnemyLevel.xp_mult(enemy.level_gap) * reward)
 	while xp > 0:
 		var chunk := mini(XP_ORB_MAX, xp)
 		world.add_child.call_deferred(Pickup.new().setup(Pickup.XP, chunk, pos, rng))
