@@ -46,12 +46,6 @@
 					"look": "facilities"
 				},
 				{
-					"name": "The System AI",
-					"role": "Runs the dungeon",
-					"look": "system_ai",
-					"line": "Has passed every safety inspection for three centuries and is offended by the suggestion that this means anything."
-				},
-				{
 					"name": "You",
 					"role": "Acting Inspector",
 					"look": "contestant",
@@ -78,7 +72,7 @@
 				},
 				{
 					"speaker": "Harold Bligh",
-					"text": "Hello, Prudence. Did somebody countersign it, in ink? Oh, good. Then I'd like to go home, please. I never got to eat my lunch."
+					"text": "Hello, Prudence. I wasn't worried, you know. I said to myself, if I'm not there on Friday, she'll notice."
 				},
 				{
 					"speaker": "Mavis Penhallow",
@@ -86,11 +80,11 @@
 				},
 				{
 					"speaker": "The Foreman",
-					"text": "Failed, has it? Well, that means it's finished. I've never finished one before. What do you want done with the bricks?"
+					"text": "Failed, has it? Then it's finished, and I can go home. I've been meaning to for ages. Would somebody turn the kettle off?"
 				},
 				{
-					"speaker": "The System AI",
-					"text": "So I have failed a safety inspection. I'll be staying open, of course. But I did think somebody might ask how I felt about it."
+					"speaker": "Prudence Vellum",
+					"text": "I'll see to the kettle. You go on home. For the record, it was very well built."
 				}
 			],
 			"chapters": [
@@ -105,12 +99,8 @@
 							"text": "For the record, Acting Inspector, you are now deputised, insured and liable. Harold's forms stopped arriving from this level a week ago. Please initial here."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "I wouldn't call him missing. I have him down as late, and I've filed a lateness report."
-						},
-						{
 							"speaker": "Prudence Vellum",
-							"text": "Harold has not been late in thirty-one years. If you've had to file a lateness report on him, then something is very wrong."
+							"text": "He has not been late in thirty-one years. He files at four o'clock every Friday, and he brings me a biscuit. Last Friday there wasn't a biscuit."
 						}
 					],
 					"prop": {
@@ -125,12 +115,12 @@
 							"text": "This is the last one he filed. 'Fire exits: present. Fire: also present. PASS.' Harold would never pass a floor that was on fire."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "It was only slightly on fire. It was well within the limit, and I should know, because I set the limit."
+							"speaker": "Mavis Penhallow",
+							"text": "He wouldn't! He failed our broom cupboard once, because the hook was loose. Then he came back on his day off and put up a new one."
 						},
 						{
 							"speaker": "Prudence Vellum",
-							"text": "But look at the margin. 'This is not my handwriting.' Somebody else filled in this form and put his name to it. I think I need to sit down."
+							"text": "And look at the margin. 'This is not my handwriting.' Somebody else filled in this form and put his name to it. I think I need to sit down."
 						}
 					],
 					"cliffhanger": "Another form was filed after that one, but not by Harold. The handwriting is three hundred years old.",
@@ -143,8 +133,8 @@
 								"text": "You can't go into the Reading Room without a pass, I'm afraid. And I can't give you one without the Clerk's stamp, and he doesn't like to be disturbed."
 							},
 							{
-								"speaker": "The System AI",
-								"text": "That's Mavis. She has been on probation for forty-one years. I'm told the Clerk will be reviewing it shortly."
+								"speaker": "Mavis Penhallow",
+								"text": "I'd help if I could. It's only that I'm on probation, you see. I've been on it for forty-one years, so I do have to be careful."
 							}
 						],
 						"after": {
@@ -192,12 +182,9 @@
 								{
 									"speaker": "Prudence Vellum",
 									"text": "This is Harold's pass. It says he signed in at nine o'clock last Tuesday, and he never signed out. So he must still be in here somewhere."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "Then he owes a week's fine on it. I'll wait until you've found him before I bring it up."
 								}
-							]
+							],
+							"about": "Visitor's pass, H. Bligh. A week overdue. There is a fine, and I'll wait until he's been found."
 						},
 						{
 							"id": "gate",
@@ -212,8 +199,8 @@
 							],
 							"dialogue": [
 								{
-									"speaker": "The System AI",
-									"text": "The gate has let you in, because your pass says you're Harold Bligh. You don't look anything like him. I really should have somebody check these."
+									"speaker": "Mavis Penhallow",
+									"text": "You go on in, then. I haven't seen anybody who doesn't look like Harold. I'm looking at my shoes."
 								}
 							]
 						},
@@ -237,13 +224,10 @@
 							"dialogue": [
 								{
 									"speaker": "Prudence Vellum",
-									"text": "It's his packed lunch. It's cheese and pickle, with the crusts cut off, and he hasn't touched it. Harold would never skip lunch."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "The Archive had already filed it under Perishable. They were planning to look at it again in 2340."
+									"text": "It's his packed lunch. It's cheese and pickle, with the crusts cut off, and he hasn't touched it. Bring it along, would you? He'll be hungry."
 								}
-							]
+							],
+							"about": "Packed lunch, untouched. The Archive has filed it under Perishable, for review in 2340."
 						}
 					]
 				},
@@ -262,8 +246,8 @@
 							"text": "I'm afraid the Archive is closed for stocktaking. It has been since 1712. If you would like to complain, please take a number."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "He keeps the numbers at his desk, which is at the bottom of the Archive. People do tend to give up."
+							"speaker": "Prudence Vellum",
+							"text": "I would like my inspector back. I'll take a number for that, if you have one."
 						}
 					],
 					"prop": {
@@ -337,13 +321,10 @@
 								{
 									"speaker": "Prudence Vellum",
 									"text": "They've approved the requisition, and here's our index card. It was under F, for 'Fire, also present'. It says we want Stack 9-F."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "That isn't where it's supposed to be, but somebody has filled in a form to say so. I'm told that makes it all right."
 								}
 							],
-							"id": "card"
+							"id": "card",
+							"about": "Index card. In the wrong drawer, but somebody has filled in a form to say so, which makes it all right."
 						},
 						{
 							"id": "crank",
@@ -358,8 +339,8 @@
 							],
 							"dialogue": [
 								{
-									"speaker": "The System AI",
-									"text": "The stacks are moving. Please keep your arms and legs out of the aisle. The last reader didn't, and he's now in two sections."
+									"speaker": "Mavis Penhallow",
+									"text": "Mind your sleeves! Harold lost a button in those stacks on Tuesday. I found it afterwards. I've been keeping it for him."
 								}
 							]
 						},
@@ -386,11 +367,15 @@
 								},
 								{
 									"speaker": "Prudence Vellum",
-									"text": "For the record, Mavis, I'm afraid it's fraud. It's very neat, though. I've never seen fraud with such good margins."
+									"text": "For the record, Mavis, I'm afraid it's fraud. You weren't to know."
 								},
 								{
-									"speaker": "The System AI",
-									"text": "He did mine in 1712. I remember thinking how quick it was."
+									"speaker": "Mavis Penhallow",
+									"text": "But those are all floors, with people on them. I've done forty-one years of them. I never thought to ask."
+								},
+								{
+									"speaker": "Prudence Vellum",
+									"text": "You're asking now, and I shall put that in the record too. Dry your eyes. Then show me where he keeps the rest."
 								}
 							]
 						}
@@ -432,8 +417,8 @@
 							"text": "This is Harold's personnel file. 'Status: PENDING. Filed: Condemned Wing, Shelf 9.' He did mean it. They've filed Harold."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "The rule is that a complaint has to be kept with the person who made it. I don't think it was meant to be read that way round."
+							"speaker": "The Clerk of Records",
+							"text": "A complaint must be kept with the person who made it. That is the rule, and I have never broken a rule."
 						},
 						{
 							"speaker": "Prudence Vellum",
@@ -451,8 +436,8 @@
 							"text": "That's the Great File closed. But the Clerk has slipped away while we were busy, and he's left a door open behind his desk."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "I'd rather you didn't go through there. It isn't on any of the plans, and I've been very careful not to ask what it's for."
+							"speaker": "Mavis Penhallow",
+							"text": "I've had the key to that door on my ring for forty-one years. He told me it was a cupboard."
 						}
 					],
 					"npc": {
@@ -462,10 +447,6 @@
 							{
 								"speaker": "Mavis Penhallow",
 								"text": "The Clerk won't see anybody without a number. You'll find a roll of them by the stacks. They all say 1712, but he does like you to have one."
-							},
-							{
-								"speaker": "The System AI",
-								"text": "He's serving number 1712 at the moment, so you should all be seen at once. It never seems to work out like that."
 							}
 						],
 						"after": {
@@ -494,13 +475,10 @@
 							"dialogue": [
 								{
 									"speaker": "Prudence Vellum",
-									"text": "We've got ticket number 1712. For the record, I've looked at the next one on the roll, and that's 1712 as well."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "Then there's no point waiting for a better one. Hand it in at the board, and it will send down the lift."
+									"text": "We've got ticket number 1712. For the record, I've looked at the next one on the roll, and that's 1712 as well. Hand it in at the board, and let's be seen."
 								}
-							]
+							],
+							"about": "Ticket 1712. Now serving: 1712. It never seems to work out as well as that sounds."
 						},
 						{
 							"id": "board",
@@ -514,8 +492,8 @@
 							],
 							"dialogue": [
 								{
-									"speaker": "The System AI",
-									"text": "Number 1712, the Clerk will see you now. You'll have to get past the Great File first. It's every form he has ever passed, and it's in a mood."
+									"speaker": "Prudence Vellum",
+									"text": "They've called our number. Harold stood here last Tuesday with a ticket in his hand, all on his own. Well, he isn't on his own now."
 								}
 							]
 						},
@@ -546,8 +524,8 @@
 									"text": "It does, Mavis. Use block letters, and press hard, because it has to go through three copies."
 								},
 								{
-									"speaker": "The System AI",
-									"text": "It goes in the Clerk's in-tray after that. I wouldn't expect a quick reply. He hasn't emptied it since 1712."
+									"speaker": "Mavis Penhallow",
+									"text": "There. I pressed so hard that it's gone through to the desk."
 								}
 							]
 						}
@@ -588,12 +566,8 @@
 							"text": "And look at the list of hazards. It just says 'everything'. He's been moving every danger in the dungeon in here, so that all the other floors would pass."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "I did wonder where my nail gun had gone."
-						},
-						{
 							"speaker": "Prudence Vellum",
-							"text": "This is what Harold worked out. No wonder they put him on a shelf."
+							"text": "This is what Harold worked out. He could have gone home and kept quiet about it. No wonder they put him on a shelf."
 						}
 					],
 					"cliffhanger": "Harold is on Shelf 9, at the far end of the wing, and the Clerk has gone to file him permanently.",
@@ -606,8 +580,8 @@
 								"text": "Morning! You'll be the inspector. You've caught us at a good time, we're nearly there. Two more weeks, I'd say. Mind that hole. And that one."
 							},
 							{
-								"speaker": "The System AI",
-								"text": "He told me two weeks in 1712. I've asked him roughly every fortnight since, and I will say this for him, he's never changed his story."
+								"speaker": "The Foreman",
+								"text": "We don't get many visitors. The last one stopped for a whole cup of tea. Harold, he was called. He asked after my family."
 							}
 						],
 						"after": {
@@ -644,10 +618,6 @@
 								{
 									"speaker": "The Foreman",
 									"text": "They came in 1713. The delivery note's out on the scaffolding somewhere. The wind took it, and I've not liked to leave the kettle."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "He can't build without the bricks, and he can't touch the bricks without a signature. It's the only thing on this site that works as designed."
 								}
 							]
 						},
@@ -668,8 +638,8 @@
 									"text": "This is the delivery note. It says ten thousand bricks, and there's a space for a signature that nobody ever filled in. Give it here. I have a pen."
 								},
 								{
-									"speaker": "The System AI",
-									"text": "She signed it. I've never seen anybody in this wing sign anything. I think I heard the scaffolding creak."
+									"speaker": "The Foreman",
+									"text": "She's signed it? Just like that? I've been waiting three hundred years for somebody to do that."
 								}
 							]
 						},
@@ -714,8 +684,8 @@
 							],
 							"dialogue": [
 								{
-									"speaker": "The System AI",
-									"text": "That's the delivery signed for, so the site office is open. The permit's on the desk. Please don't let him make you a tea."
+									"speaker": "The Foreman",
+									"text": "There you are, the office is open. The permit's on the desk. Take as long as you like in there. It's nice to hear somebody moving about."
 								}
 							]
 						},
@@ -745,8 +715,8 @@
 							"text": "The Inspector is about to be filed permanently. You are welcome to watch, provided that you stay behind the line."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "When he brings that stamp down it leaves APPROVED on the floor. I'd keep off the ink. Nobody who's been approved has ever come back about it."
+							"speaker": "Prudence Vellum",
+							"text": "I've known Harold Bligh for thirty-one years, and I've never once told him he was good at his job. Go and get him, Acting Inspector."
 						}
 					],
 					"npc": {
@@ -760,6 +730,10 @@
 							{
 								"speaker": "The Foreman",
 								"text": "And then the Clerk came and took him away. I didn't know what to do, so I put the kettle on."
+							},
+							{
+								"speaker": "The Foreman",
+								"text": "You watch out for that stamp of his. Wherever it comes down, don't you be standing there."
 							}
 						],
 						"after": {
@@ -804,8 +778,8 @@
 									"text": "Nothing fails! In three hundred years I have never let anything fail! Bring me that form. It needs correcting."
 								},
 								{
-									"speaker": "The System AI",
-									"text": "I've never failed anything before. I've read it through twice, looking for a mistake, and he's even spelled my name right."
+									"speaker": "Prudence Vellum",
+									"text": "Some things have to fail, Clerk. It's how we find out before the roof comes down on somebody."
 								}
 							]
 						},
@@ -819,10 +793,11 @@
 							"at": "combat",
 							"dialogue": [
 								{
-									"speaker": "The System AI",
-									"text": "This is the Foreman's mug. It's been out here since 1712, and the tea in it is still warm. I've decided not to look into it."
+									"speaker": "The Foreman",
+									"text": "My mug! Wherever was it? My little girl gave me that, the morning I started here. She'd be... well. She'd be getting on a bit, now."
 								}
-							]
+							],
+							"about": "Mug, in use since 1712. The tea in it is still warm. I've decided not to look into it."
 						}
 					],
 					"prop": {
@@ -838,8 +813,8 @@
 							"text": "It's Harold's clipboard! He finished the inspection before they took him, and he's failed it. He has failed every single box."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "It won't count with only his name on it. A failed inspection needs two signatures. I'm not telling you that to be helpful."
+							"speaker": "Prudence Vellum",
+							"text": "But it won't count with only his name on it. A failed inspection needs two signatures, and he had nobody with him to be the second."
 						},
 						{
 							"speaker": "Prudence Vellum",

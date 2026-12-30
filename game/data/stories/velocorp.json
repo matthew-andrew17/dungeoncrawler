@@ -6,7 +6,7 @@
 			"title": "Hostile Takeover",
 			"minutes": 20,
 			"blurb": "Velocorp is buying the dungeon. The dungeon's management has not agreed to sell.",
-			"premise": "Velocorp Productions makes cheap reality TV, and it shoots every season down here, on floors it rents from Dungeon Management: the middle managers who run each floor for the System AI. The rent just went up again, so Chad, Velocorp's Executive Producer, has decided to buy the whole dungeon instead. Management won't sell and keeps its head office, the Cubicle Farm, locked to Velocorp. So you're going in the back way: up through the Sewers, then floor by floor to the boardroom, as the 'hostile' part of the takeover.",
+			"premise": "Velocorp Productions makes cheap reality TV, and it shoots every season down here, on floors it rents from Dungeon Management: the middle managers who run each floor. The rent just went up again, so Chad, Velocorp's Executive Producer, has decided to buy the whole dungeon instead. Management won't sell and keeps its head office, the Cubicle Farm, locked to Velocorp. So you're going in the back way: up through the Sewers, then floor by floor to the boardroom, as the 'hostile' part of the takeover.",
 			"host": "Chad",
 			"cast": [
 				{
@@ -28,12 +28,6 @@
 					"line": "The most senior manager in the dungeon and the last vote against the sale. Waits in the Cubicle Farm with 212 slides. Your finale."
 				},
 				{
-					"name": "The System AI",
-					"role": "Runs the dungeon",
-					"look": "system_ai",
-					"line": "Administers every floor for whoever pays the bills. Has no opinion on who owns the building. Has several about you."
-				},
-				{
 					"name": "You",
 					"role": "The Contestant",
 					"look": "contestant",
@@ -46,19 +40,27 @@
 				"enemy_level": 0
 			},
 			"biomes": [],
-			"finale": "The VP of Synergy is down, and there's nobody left on the board to vote no! Velocorp owns the dungeon! ...The System AI says the dungeon was never Management's to sell. It turns out we bought the furniture.",
+			"finale": "The VP of Synergy is down, and there's nobody left on the board to vote no! ...It turns out the dungeon was never the board's to sell, so what we've bought is the furniture. And the interns. They're getting PAID, and Pizza Friday is back on!",
 			"finale_dialogue": [
 				{
 					"speaker": "Chad",
 					"text": "The VP of Synergy is DOWN, and there's nobody left on the board to vote no! We own the dungeon, champ! I OWN THE DUNGEON!"
 				},
 				{
-					"speaker": "The System AI",
-					"text": "I hate to interrupt, but it was never theirs to sell. The dungeon belongs to me. What you've bought is the furniture."
+					"speaker": "The VP of Synergy",
+					"text": "You don't, I'm afraid. The dungeon was never ours to sell. All the board ever owned was the furniture, and the staff."
 				},
 				{
 					"speaker": "Chad",
-					"text": "...Okay. How much furniture are we talking?"
+					"text": "...The staff? So the interns are mine now? All of them?"
+				},
+				{
+					"speaker": "The VP of Synergy",
+					"text": "I suppose so. Nobody has ever asked about them before."
+				},
+				{
+					"speaker": "Chad",
+					"text": "Then somebody go down there and tell them they're getting PAID. And Pizza Friday's back on! ...Okay. How much furniture are we talking?"
 				}
 			],
 			"chapters": [
@@ -73,16 +75,12 @@
 							"text": "Champ! Big news! I'm sick of paying rent on this place, so I've made an offer to buy the whole dungeon. I even put a bow on it."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "It was a sticker. You'd written the word 'bow' on it."
+							"speaker": "The Regional Manager",
+							"text": "We got your offer. We've locked the front door, and we'd be grateful if you'd stop ringing the bell."
 						},
 						{
 							"speaker": "Chad",
-							"text": "And they loved it so much they locked the front door! So you're going in the back way, up through the Sewers and all the way to head office."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "I'd leave anything you're fond of here. The smell doesn't come out."
+							"text": "Then we'll go in the back way! Up through the Sewers, champ, and all the way to head office. I know the way. Don't ask me how I know the way."
 						}
 					],
 					"prop": {
@@ -90,19 +88,19 @@
 						"title": "Velocorp's Offer Letter",
 						"text": "TO: Dungeon Management, all floors. FROM: Chad, Executive Producer, Velocorp Productions. We love your dungeon! We'd like to buy it. All of it. Price: a number we'll discuss. If you decline, we'll be forced to make great television. / Stamped across it in red: DECLINED. WHO IS CHAD."
 					},
-					"found": "You found our offer! And they wrote 'Who is Chad' on it! Who is CHAD? I'm on the side of a BUS!",
+					"found": "You found our offer! And they wrote 'Who is Chad' on it! They know who I am! ...They must know who I am.",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "That's our offer! And they've stamped it 'WHO IS CHAD'! What do they mean, who is Chad? I'm on the side of a BUS!"
+							"text": "That's our offer! And they've stamped it 'WHO IS CHAD'. I mean, come on. They know who I am."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "They repainted the bus. It's advertising haemorrhoid cream now, although they did keep your photograph."
+							"speaker": "The Regional Manager",
+							"text": "I've asked everybody down here, and nobody does."
 						},
 						{
 							"speaker": "Chad",
-							"text": "Fine. If Management won't talk to me, we'll go around them. I'm getting my whiteboard."
+							"text": "...Okay. That's fine. If they won't talk to me, we'll go around them. I'm getting my whiteboard."
 						}
 					],
 					"cliffhanger": "Dungeon Management said no, so Chad has gone to get his whiteboard."
@@ -122,8 +120,16 @@
 							"text": "My interns won't be bought with a hoodie. They work for nothing already, so they've no idea what one is worth."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "He's right, I'm afraid. You've handed out forty so far, and all forty of them are still biting. They just look smarter doing it."
+							"speaker": "Chad",
+							"text": "Sure they do! It's freezing down there! We'd have killed for a hoodie!"
+						},
+						{
+							"speaker": "The Regional Manager",
+							"text": "'We'?"
+						},
+						{
+							"speaker": "Chad",
+							"text": "They! I said they! Go get 'em, champ!"
 						}
 					],
 					"prop": {
@@ -131,23 +137,19 @@
 						"title": "Sewers Staff Notice",
 						"text": "FROM: The Regional Manager. TO: All unpaid interns. Velocorp is offering you hoodies to switch sides. Reminder: you are unpaid and cannot afford the emotional cost of a hoodie. Keep biting the contestant. Pizza Friday is cancelled until the takeover is over."
 					},
-					"found": "He cancelled PIZZA FRIDAY? That's a hostile act! We're supposed to be the hostile ones!",
+					"found": "He cancelled PIZZA FRIDAY? When you're not getting paid, that's not a treat, champ. That's DINNER!",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
-							"text": "He cancelled PIZZA FRIDAY? Over a HOODIE? That's a hostile act, and we're supposed to be the hostile ones!"
+							"text": "He cancelled PIZZA FRIDAY? Do you know what Pizza Friday is when you're not getting paid, champ? It's DINNER!"
 						},
 						{
 							"speaker": "The Regional Manager",
 							"text": "It's cancelled until the takeover is over. I'm going back to my office now, and I don't want to be disturbed."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "His office is a drain, in case you were planning to disturb him."
-						},
-						{
 							"speaker": "Chad",
-							"text": "Oh, we're going down that drain."
+							"text": "His office is at the bottom of the main drain, third grate on the left. Come on. We're going to disturb him."
 						}
 					],
 					"cliffhanger": "the Regional Manager has shut himself in his corner office, which is a drain. We're going in after him."
@@ -167,8 +169,8 @@
 							"text": "I can hear you, you know. I've barricaded the grate, and I have a stapler, and I am not afraid to use it."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "He's telling the truth about the stapler. He signed it out this morning."
+							"speaker": "Chad",
+							"text": "That'll be the red one. He never lets anybody borrow it."
 						}
 					],
 					"prop": {
@@ -183,30 +185,30 @@
 							"text": "Look at this! He's already written his resignation! He says he'll go if you get past the interns and through his door!"
 						},
 						{
-							"speaker": "The System AI",
-							"text": "You've done the interns, and his door is a grate. I'd say he's as good as gone."
+							"speaker": "The Regional Manager",
+							"text": "That's only a draft. I write one every year. I've never sent it, because I couldn't think where else I'd go."
 						},
 						{
 							"speaker": "Chad",
-							"text": "There's a P.S., too. It says the VP of Synergy has a 'poison pill'. What is that, like a vitamin?"
+							"text": "...There's a P.S., too. It says the VP of Synergy has a 'poison pill'. What is that, like a vitamin?"
 						}
 					],
 					"boss_dialogue": [
 						{
 							"speaker": "The Regional Manager",
-							"text": "Fine! I resign! Tell HR... it's effective immediately. And tell them... I want my stapler back."
+							"text": "Fine! I resign! ...Wait. I know that voice. You were one of mine. You're the boy who mended the coffee machine."
 						},
 						{
 							"speaker": "Chad",
-							"text": "That's one vote down, and the Sewers are OURS! Somebody go and tell the interns! Actually, no, don't, they'll want paying!"
+							"text": "Two summers, right down here. You used to call me 'you there'."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Congratulations. You own a drain."
+							"speaker": "The Regional Manager",
+							"text": "I never asked what your name was, did I? I should have. It was very good coffee."
 						},
 						{
 							"speaker": "Chad",
-							"text": "And we're just getting started! The VP of Synergy has called an emergency board meeting upstairs, champ, and it's all about you!"
+							"text": "...It's Chad. Okay, that's one vote down, champ! The VP of Synergy's called an emergency board meeting upstairs, and it's all about you!"
 						}
 					],
 					"cliffhanger": "the Regional Manager has resigned and the Sewers are ours. Upstairs in the Cubicle Farm, the VP of Synergy has called an emergency board meeting, and he keeps mentioning a 'poison pill'.",
@@ -242,7 +244,7 @@
 						"title": "Temp Agency Invoice",
 						"text": "Seasonal Temps: 400. Contract: lifetime. Benefits: none. Payable by: any new owner, forever. Signed: the VP of Synergy. Countersigned: a temp, under protest."
 					},
-					"found": "He hired four hundred temps on lifetime contracts, so that whoever buys the place has to pay them forever! That's fine, actually. A lifetime down here is about nine minutes.",
+					"found": "He hired four hundred temps on lifetime contracts, so that whoever buys the place has to pay them forever! A job you can never lose? That's not poison, champ. I'd have loved one of those.",
 					"found_dialogue": [
 						{
 							"speaker": "Chad",
@@ -254,7 +256,7 @@
 						},
 						{
 							"speaker": "Chad",
-							"text": "Buddy, have you seen this place? A lifetime down here is about nine minutes."
+							"text": "Four hundred people get a job they can never lose? Buddy, that's not poison. I'd have cried if somebody had given me one of those."
 						},
 						{
 							"speaker": "The VP of Synergy",
@@ -278,8 +280,8 @@
 							"text": "By all means, come in. I've prepared a presentation on why you're going to fail. It's two hundred and twelve slides."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "I've sat through it. I'd aim to kill him before the appendix."
+							"speaker": "Chad",
+							"text": "It really is. I used to carry the projector in for him. I don't think he ever knew there was somebody on the other end of it."
 						}
 					],
 					"prop": {
@@ -349,12 +351,6 @@
 					"line": "The hobgoblin who weighs everything that leaves the Docks, and signs for it, and does not care whose it is."
 				},
 				{
-					"name": "The System AI",
-					"role": "Runs the dungeon",
-					"look": "system_ai",
-					"line": "Owns the building. Did not sell it. Is charging storage."
-				},
-				{
 					"name": "You",
 					"role": "Asset Recovery",
 					"look": "contestant",
@@ -376,27 +372,27 @@
 				"showroom",
 				"showroom"
 			],
-			"finale": "The chairs are BACK! Every chair in this dungeon belongs to Velocorp again! Sit down, everybody! ...Gordon says they haven't been signed back in.",
+			"finale": "The chairs are BACK! Every chair in this dungeon belongs to Velocorp again! ...And Gordon's got his job back, so he can look after them. He's even allowed to sit down.",
 			"finale_dialogue": [
 				{
 					"speaker": "Chad",
-					"text": "We got them BACK, champ! And the Big Chair! Look at me, I'm sitting in it! I'm finally SITTING in it!"
+					"text": "We got them BACK, champ! And the Big Chair! I'm finally SITTING in it! ...Huh. It squeaks less than I thought it would."
 				},
 				{
 					"speaker": "Gordon from Facilities",
-					"text": "Nobody has signed that back in. And Facilities would sit very still, if it were you, because Facilities never tightened the bolts."
-				},
-				{
-					"speaker": "The System AI",
-					"text": "While you're sitting down, there's the matter of a month's storage, on every item. It comes to one dungeon. I'll take it in chairs."
+					"text": "Facilities has oiled that chair every Friday for thirty years. Then the place was sold, and nobody told Facilities. Somebody might have told me."
 				},
 				{
 					"speaker": "Chad",
-					"text": "How many chairs?"
+					"text": "Yeah. Somebody should have. Look, I've got two thousand chairs and no idea how to look after one. Do you want your job back?"
+				},
+				{
+					"speaker": "Gordon from Facilities",
+					"text": "...Facilities would. I would. I'll need my label maker."
 				},
 				{
 					"speaker": "Temp #212",
-					"text": "Hi! We've carried everything back upstairs. Where do you want the beanbag?"
+					"text": "It's here! I made you both a label, and I did one for me. It says COLIN. That's my name. Nobody had asked, so I thought I'd write it down."
 				}
 			],
 			"chapters": [
@@ -417,16 +413,12 @@
 						{
 							"speaker": "Chad",
 							"text": "You're a temp? Then you're one of mine! Okay, champ, find out who took my furniture. Temp, tell the champ whatever you know."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "That won't take him long."
 						}
 					],
 					"prop": {
 						"kind": "memo",
 						"title": "Facilities Work Order #0001",
-						"text": "FROM: Facilities. TO: Facilities. Nobody has informed Facilities of any sale. Facilities will therefore remove all Facilities property for safekeeping. All property is Facilities property. \u2014 G."
+						"text": "FROM: Facilities. TO: Facilities. Nobody has informed Facilities of any sale. Facilities will therefore remove all Facilities property for safekeeping. All property is Facilities property. — G."
 					},
 					"found": "'All property is Facilities property'? Who's G? ...The temp says it's Gordon from Facilities, and that he has a label maker.",
 					"found_dialogue": [
@@ -436,11 +428,11 @@
 						},
 						{
 							"speaker": "Temp #212",
-							"text": "Oh, that's Gordon, from Facilities. He's got a label maker. He put a label on me once, and I've never liked to take it off."
+							"text": "Oh, that's Gordon, from Facilities. He's got a label maker. He put a label on me once, and I've never liked to take it off. It's nice to be somebody's."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "It says GORDON. I'm afraid that means the two of you will have to settle who owns the temp."
+							"speaker": "Chad",
+							"text": "You're ours, buddy! It's in your contract, for life! ...Okay, that came out weird. Champ, let's find Gordon."
 						}
 					],
 					"cliffhanger": "G is Gordon from Facilities, and there's one office upstairs that still has a chair in it.",
@@ -452,10 +444,6 @@
 								"speaker": "Temp #212",
 								"text": "They took my desk and my chair and my plant. They left the dents in the carpet, though, so I'm looking after those.",
 								"look": "temp"
-							},
-							{
-								"speaker": "The System AI",
-								"text": "He's guarding some dents. I've been all over this floor, and nobody else is doing any work at all."
 							}
 						],
 						"after": {
@@ -491,11 +479,12 @@
 									"text": "That's all three readers green, champ! And the one by the kitchen just spat out a keycard! Whose is it?"
 								},
 								{
-									"speaker": "The System AI",
-									"text": "It says GORDON on the front. It also says it on the back, and on the lanyard, and on the little clip."
+									"speaker": "Temp #212",
+									"text": "It's Gordon's. He puts his name on everything. I think it's so that things will come back to him."
 								}
 							],
-							"id": "keycard"
+							"id": "keycard",
+							"about": "Facilities keycard. It says GORDON on the front, the back, the lanyard and the little clip."
 						},
 						{
 							"id": "supply",
@@ -571,8 +560,8 @@
 									"look": "temp"
 								},
 								{
-									"speaker": "The System AI",
-									"text": "Facilities took the drawers. They'll have emptied them out first, so I'd look on the floor."
+									"speaker": "Temp #212",
+									"text": "Only Facilities took the drawers, so I'd look on the floor. I'd have gone to see him myself, if I'd known you were allowed."
 								}
 							]
 						},
@@ -592,10 +581,11 @@
 									"text": "It says VISITOR, and it's still got the plastic on. Champ, I think you're the first person who's ever come to see this guy."
 								},
 								{
-									"speaker": "The System AI",
-									"text": "He had it made in 2019. He used to ask me every morning whether anybody had called."
+									"speaker": "The VP of Synergy",
+									"text": "I had it made in case somebody was passing. One likes to be ready."
 								}
-							]
+							],
+							"about": "Visitor badge. Ordered in 2019. First use: today."
 						},
 						{
 							"id": "memo",
@@ -633,8 +623,8 @@
 							"text": "You heard him! Everything's down at the Docks, champ! Grab my chair and let's go!"
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Somebody has already put a GORDON label on it. I was watching the whole time, and I couldn't tell you when."
+							"speaker": "Temp #212",
+							"text": "Could I find him something to sit on first? He's been in that chair for a week, and I don't think he knows what to do with his legs."
 						}
 					],
 					"cliffhanger": "Everything else went down the freight lift to the Loading Docks, with GORDON written on it."
@@ -697,10 +687,6 @@
 								{
 									"speaker": "Temp #212",
 									"text": "It balances! He weighs the chairs every night before he goes home, and he won't open the cage until they're all there. I think he misses them."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "The weighbridge says two pallets, forty chairs, and you leaning on them. You may stop leaning now."
 								}
 							]
 						},
@@ -767,12 +753,9 @@
 								{
 									"speaker": "Chad",
 									"text": "You found the scanner! Take it back to the temp, champ. Actually, can I have a go first?"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "According to its memory, the temp has scanned himself four hundred and eleven times. I suppose he was checking."
 								}
-							]
+							],
+							"about": "Barcode scanner. Last 411 scans: one temp. I suppose he was checking."
 						},
 						{
 							"id": "scan",
@@ -817,7 +800,8 @@
 									"text": "You found my beanbag! Thank you! I was worried somebody would buy it, and then they'd have to take me as well.",
 									"look": "temp"
 								}
-							]
+							],
+							"about": "Beanbag, unauthorised. The inventory lists it under Morale, and then crosses that out."
 						}
 					],
 					"prop": {
@@ -838,8 +822,8 @@
 							"look": "temp"
 						},
 						{
-							"speaker": "The System AI",
-							"text": "I'd like to know where he thinks he'd put a dungeon."
+							"speaker": "Gordon from Facilities",
+							"text": "Facilities has looked after that chair for thirty years. Facilities is not letting it go to somebody who only wants to say he's got it."
 						}
 					],
 					"cliffhanger": "Chad's chair is going out on the freight scale, and nothing leaves until the Dock Master has signed for it."
@@ -894,8 +878,8 @@
 							"text": "He's down! That's the lift to the Showroom, right there behind him! Go, champ, go!"
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Somebody will have to run the scale now. I've given his clipboard to the temp, who is thrilled."
+							"speaker": "Temp #212",
+							"text": "He gave me his clipboard! He said I'd got an honest face. I don't think anybody's looked at it before."
 						}
 					],
 					"steps": [
@@ -929,7 +913,7 @@
 						"kind": "memo",
 						"icon": "price_list",
 						"title": "Liquidation Sale: Price List",
-						"text": "Lot 1, the Big Chair: WITHDRAWN (Facilities is sitting in it). Chair, swivel: 4 gold. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. \u2014 Facilities."
+						"text": "Lot 1, the Big Chair: WITHDRAWN (Facilities is sitting in it). Chair, swivel: 4 gold. Boardroom table, seats 12: 9 gold. Stapler, red: not for sale. EVERYTHING MUST GO. — Facilities."
 					},
 					"found": "FOUR GOLD a chair? I paid a whole DUNGEON for those! ...And he's taken the Big Chair out of the sale, because he's SITTING in it!",
 					"found_dialogue": [
@@ -954,7 +938,7 @@
 							"label": "Aim the display spotlight at the price desk",
 							"look": "projector",
 							"parts": [
-								"Mirror: 'Bekv\u00e4m'",
+								"Mirror: 'Bekväm'",
 								"Mirror: 'Mysig'"
 							],
 							"blocker": {
@@ -968,10 +952,6 @@
 								{
 									"speaker": "Temp #212",
 									"text": "The price desk's awake! It's printing us a list. It's usually in a much worse mood than this."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "You assembled something in here at the first attempt, and there were no screws left over. I didn't know that could happen."
 								}
 							]
 						},
@@ -1048,13 +1028,10 @@
 								{
 									"speaker": "Chad",
 									"text": "You built a wardrobe! And there's a hex key taped inside the door! Champ, I bet this thing opens everything in the whole building!"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "It opens one cabinet. I would step away from the wardrobe now."
 								}
 							],
-							"id": "hexkey"
+							"id": "hexkey",
+							"about": "Hex key. Opens one cabinet. You will be finding it in drawers for the rest of your life."
 						},
 						{
 							"id": "cabinet",
@@ -1091,8 +1068,8 @@
 									"text": "My LANYARD! I've been looking for this for a month! Where was it?"
 								},
 								{
-									"speaker": "The System AI",
-									"text": "One of the monsters had it on. It had been going to meetings as you, and I'm told they went very well."
+									"speaker": "Temp #212",
+									"text": "One of the monsters had it on. He'd been going to your meetings. He said everybody was ever so nice to him."
 								}
 							]
 						}
@@ -1114,8 +1091,8 @@
 							"text": "Facilities is in the self-serve warehouse with the table. Facilities is busy, and is not seeing visitors."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Step three is that Gordon says no. I think whoever wrote this has met him."
+							"speaker": "Temp #212",
+							"text": "He says that, but it's a table for twelve, and he's put a second chair out."
 						}
 					],
 					"cliffhanger": "Gordon is in the self-serve warehouse on a reach truck. He's got the boardroom table on the forks, and he's bolted on the Big Chair as the driver's seat."
@@ -1153,11 +1130,11 @@
 						},
 						{
 							"speaker": "Gordon from Facilities",
-							"text": "Facilities kept the receipt. Has Velocorp got a receipt?"
+							"text": "Facilities has looked after everything in that office for thirty years, and never owned so much as a stapler. It was Facilities' own gold."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "They have, as it happens. It says 'one dungeon, sold as seen'. Nobody at Velocorp had been to see it."
+							"speaker": "Chad",
+							"text": "Aw, man. Don't tell me that. I'm trying to be furious."
 						}
 					],
 					"steps": [

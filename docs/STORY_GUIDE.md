@@ -19,14 +19,40 @@ December 2026 playtests. Where it disagrees with an older doc, this guide wins. 
 - **Silly beats self-aware.** Make the in-world situation funny (a curse that comes with a gravy boat) instead of
   winking at the audience ("one last performance").
 - Satire punches at systems, corporations and media, never at real groups of people.
+- **The heart comes first** (Matt, 2026-12-30: satire "shouldn't get in the way of emotional heart / core"). The satire
+  lives at the meta level (the shows as a business, the Lot, the System AI's paperwork), not in the scene. Inside the
+  story the people mean what they say. See "Heart" below.
 
 ## Voices
 - **The System AI** runs the dungeon. It is sarcastic, bureaucratic and indifferent to the show. It writes world
-  text, item descriptions, achievements and tips.
+  text, item descriptions, achievements and tips. It does **not** speak in stories: see "The System AI in stories".
 - **The show-runner** (Chad for Velocorp, Viktor Gravemark for Gravemark) tells the story and cheers you on. Even
   the show-runner should talk mostly about the action and the plot, and only now and then about the show.
 - **Story documents** (the prop found on each floor) are written by the characters inside the story. They never
   mention the show, the contestant as a contestant, cameras or audiences.
+
+## The System AI in stories
+Matt's note (2026-12-30): the AI intruded in the stories too much. They "should take place without it, and you get its
+flavor from item text and other descriptions".
+- **Seasons: never.** It isn't in the cast and has no line in any dialogue, npc or step (the validator refuses one). If
+  a scene needs a reply, somebody in the scene gives it. If a `use` step has nothing worth saying, leave it silent.
+- **Where its voice goes:** a quest item's `about` (one or two dry sentences on the item's card, 110 characters),
+  item descriptions, the bestiary, notebook, achievements, tips and the Lot. Its floor remark waits until a floor's
+  opening scene is over.
+- **The campaign is its story, told slowly**, the way Planet's is in *Alpha Centauri*: silence, then signs, then a voice.
+  Through the Prologue and Act 1 it says nothing, and its barks are off. In Act 2 there are signs (barns set down without a tile
+  out of place, a cow that somebody has fed), then a few plain words on Floor 31 and at the Pumping Station, then it
+  asks for help. When it does speak it isn't joking. Later acts can let it say more, a little at a time;
+  `test_the_dungeon_only_speaks_where_the_story_has_it_speak` counts the lines so that none slips in by habit.
+
+## Heart
+- **Every season is about something a person wants** that isn't the plot: to be known by name (Chad), to be told (Gordon), to
+  be asked (Mavis), to say hello to your mother (Edmund). Know what it is before writing the jokes.
+- **Plant it small and pay it off once.** The Intern takes the tea up in episode 1, and Lady Hollowmere finds out who
+  brought it in the finale. One plain sentence does it. Don't explain the feeling afterwards.
+- **Never undercut it.** No joke straight after a sincere line, and no onlooker to deflate it. The joke can come first.
+- **Funny people are still people.** A villain gets one line that says why. Suffering isn't the punchline.
+- An optional find may deepen it, but the finale can't depend on one.
 
 ## Story structure
 - **Show logic must make sense.** Velocorp is the production company, so nothing can take Velocorp over. Ask
@@ -72,8 +98,8 @@ speech". Every spoken line was rewritten for this. It applies to dialogue, npc l
 - **Whole, joined-up sentences.** Say how one thought leads to the next (because, so, but, and then) instead of
   setting them side by side. "The well's fed off the river, and it's never been dry, not even in my gran's time", not "Nothing. Not a cupful.
   Never dry."
-- **No inventory lines.** "Grave occupancy: zero. Yew: immaculate." is a form, not a voice. The System AI is a
-  bureaucrat who *talks*: "There's nobody in there, and the digging was done from the inside."
+- **No inventory lines.** "Grave occupancy: zero. Yew: immaculate." is a form, not a voice. Say "There's
+  nobody in it, and this was dug from the inside."
 - **One joke per exchange, and let it land.** Set it up in ordinary speech and stop. No second punchline after it.
 - **Patterns to avoid:** three clipped fragments in a row ("Cold. Dark. Quiet."), "That isn't X; it's Y", "Not a
   desk. Not a stapler.", repeating a word as its own sentence for effect, and a one-word sting at the end.
@@ -90,7 +116,7 @@ their name and a speech bubble, and the player presses to continue (`StoryDialog
 the floor start (`dialogue`), finding the floor's story prop (`found_dialogue`) and the boss falling on the
 last floor (`finale_dialogue`).
 - **An exchange, not a monologue.** Two to four lines (five at most), each one or two sentences, 200 characters
-  max. The host (the show-runner) sets the scene; someone else answers back. Don't make the player read a
+  max. The host (the show-runner) sets the scene; someone else in the story answers back. Don't make the player read a
   speech.
 - **Funny and in character.** The exchange needs a joke, not every line in it. Most lines just say something the
   other person can answer, in the speaker's own voice:
@@ -98,10 +124,7 @@ last floor (`finale_dialogue`).
   - Viktor Gravemark: hushed, pretentious, finds everything profound.
   - The villains talk back: the Regional Manager is petty, the VP of Synergy is smug, Lady Hollowmere is
     imperious and very cross about being alive.
-  - The System AI butts in to deflate whoever just spoke: dry, bureaucratic, insulting. Any season can use it
-    without adding it to the cast. It is not a fixed closing line: leave it out when it has nothing to say about
-    what was just said.
-- **Speakers come from the cast.** `speaker` is a cast `name` (or "The System AI"), so the dialogue box can
+- **Speakers come from the cast.** `speaker` is a cast `name`, never the System AI, so the dialogue box can
   show their portrait. The season's `host` is the show-runner's cast name; the host stands on the left and
   everyone else on the right. The validator checks every speaker and line length.
 - **The beat still moves the plot once.** The floor exchange says where you are and why; the GOAL (the
@@ -127,6 +150,6 @@ last floor (`finale_dialogue`).
    A set-boss floor before the finale needs its `boss_dialogue` too (the validator checks both).
    Dialogue must hold in either order when a floor has no quest: the prop can be found before or after the boss.
 3. Read every exchange aloud against "Natural speech". Then follow every named thing to the end: who has it now, does the reader already know this, and does the finale
-   close it? Reread every line against the Tone section. Cut show self-reference, especially in documents.
+   close it? Is there a line that is only there to be sincere, and does anything step on it? Reread every line against the Tone section. Cut show self-reference, especially in documents.
 4. Run `dev.gd -- test` (`test_story.gd` validates sets, objectives, portraits and the cast). Then look at
    the premiere (`--premiere`), the dialogue box (`--dialogue`) and the Quests and Cast tabs (`--open=show_quests` / `show_cast`).

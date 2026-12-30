@@ -570,7 +570,6 @@ func _claim_secrets() -> void:
 	var got := campaign.claim_secrets(Profile.active.secrets)
 	if got.is_empty():
 		return
-	var lines: Array[Dictionary] = []
 	var p1 := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
 	for s in got:
 		var reward: Dictionary = s.get("reward", {})
@@ -586,10 +585,8 @@ func _claim_secrets() -> void:
 			if item and p1.build.take(item) != "full":
 				p1.refresh_build()
 				keepsake = " Keepsake: %s." % item.name
-		lines.append({"speaker": "The System AI", "text": "Continuity secret on file: %s. %s" % [s.title, s.campaign]})
+		EventBus.announcer_line.emit("Continuity secret on file: %s. %s" % [s.title, s.campaign])
 		EventBus.announcer_line.emit("%s: $%d, %d XP.%s" % [s.title, int(reward.get("gold", 0)), int(reward.get("xp", 0)), keepsake])
-	if StoryDialogue.enabled:
-		EventBus.story_dialogue.emit(lines, "Continuity Secrets", "")
 
 
 func write_players() -> void:

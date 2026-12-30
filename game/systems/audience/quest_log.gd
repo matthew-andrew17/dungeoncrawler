@@ -109,14 +109,16 @@ func carried() -> Array[Dictionary]:
 	return out
 
 
-## A step's item as QuestItemCard shows it: {title, icon, main, note (what it's for)}; {} if it gives none.
+## A step's item as QuestItemCard shows it: {title, icon, main, note (what it's for), about (the System AI's
+## description of it: the one place it speaks in a story, docs/STORY_GUIDE.md)}; {} if it gives none.
 func card(id: String) -> Dictionary:
 	var s := step(id)
 	if str(s.get("item", "")) == "":
 		return {}
 	var wanted := _wanted_by(id)
 	return {"title": str(s.item), "icon": icon(id), "main": is_main(s),
-		"note": "" if wanted.is_empty() else "For: %s" % str(wanted[0].get("label", ""))}
+		"note": "" if wanted.is_empty() else "For: %s" % str(wanted[0].get("label", "")),
+		"about": str(s.get("about", ""))}
 
 
 func _wanted_by(id: String) -> Array[Dictionary]:
@@ -275,6 +277,10 @@ func done_ids() -> Array[String]:
 ## Problems with a chapter's steps; `has_npc` / `has_prop`: whether the chapter has someone to talk to
 ## and a document to read. Speakers and line lengths are checked by StoryBook. `own_props`: read steps bring their
 ## own documents (a campaign map), so there can be several.
+## Characters in an item's `about`: it has to fit its card.
+const ABOUT_MAX := 110
+
+
 static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, own_props: bool = false) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if not (raw is Array):
@@ -302,6 +308,9 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 			errors.append("%s: kind must be one of %s" % [where, KINDS])
 		if str(s.get("label", "")) == "":
 			errors.append("%s: missing label (the checklist line)" % where)
+		var about := str(s.get("about", ""))
+		if about != "" and (str(s.get("item", "")) == "" or about.length() > ABOUT_MAX):
+			errors.append("%s: about describes the step's item, in at most %d characters" % [where, ABOUT_MAX])
 		var stage_title := str(s.get("stage", ""))
 		if (stage_title == "") != staged.is_empty() and seen.size() > 0:
 			errors.append("%s: give every step a stage, or none" % where)
