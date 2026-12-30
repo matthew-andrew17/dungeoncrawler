@@ -1493,8 +1493,9 @@ func _armory_detail(box: VBoxContainer, e: Array) -> void:
 	if not known:
 		title.add_child(_text("??? - NOT YET FOUND", 9, DIM))
 		var kit := e[3] is Item and not (GameContent.item_bases().get(e[0]) as ItemBaseDefinition).drops
+		var home := (e[3] as Item).home_text() if e[3] is Item else ""
 		title.add_child(InventoryPanel.detail_label("A class kit item: it comes with the job, not from the floor." if kit \
-			else "Not catalogued. Find one, buy one, or pry one from something that had it first.", 6, DIM, width - 56))
+			else home if home != "" else "Not catalogued. Find one, buy one, or pry one from something that had it first.", 6, DIM, width - 56))
 		return
 	title.add_child(_text(str(e[1]).to_upper(), 9, e[2]))
 	if e[3] is Item:
@@ -1506,6 +1507,8 @@ func _armory_detail(box: VBoxContainer, e: Array) -> void:
 			mods.append(ModifierText.describe_text(m))
 		if not mods.is_empty():
 			title.add_child(InventoryPanel.detail_label(", ".join(mods), 7, Color(0.75, 0.85, 1.0), width - 56))
+		if item.trick_text() != "":
+			box.add_child(InventoryPanel.detail_label(item.trick_text(), 7, Item.TRICK_COLOR, width))
 		box.add_child(InventoryPanel.detail_label(item.flavor_text(), 6, Color(0.88, 0.88, 0.92), width))
 	else:
 		var ammo := e[3] as AmmoDefinition

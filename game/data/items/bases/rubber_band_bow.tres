@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rubber_band_bow"
+display_name = "Rubber-Band Bow"
+description = "Four hundred rubber bands, collected by one man over eleven years. He was let go the day it was finished."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +9%", "agility +1")
+attack_speed = 1.2
+basic_attack = &"bow_shot"
+color = Color(0.878, 0.482, 0.353, 1)
+home_biomes = Array[StringName]([&"cubicle_farm"])
+trick = {"chain": 1}

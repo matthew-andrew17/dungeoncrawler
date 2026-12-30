@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"family_silver"
+display_name = "The Good Silver"
+description = "It only comes out for guests. The dead relatives can't stand the stuff, which may be why it's on the table so often."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +7%", "gold_find +0.05")
+attack_speed = 1.15
+basic_attack = &"sickening_steel"
+color = Color(0.902, 0.922, 0.949, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])
+trick = {"against_undead": 0.3, "against_spirit": 0.3}

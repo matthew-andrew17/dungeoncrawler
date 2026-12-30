@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"staple_remover"
+display_name = "Staple Remover"
+description = "It has teeth and exactly one purpose. It works best on things that are already stuck."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +9%", "crit_chance +0.02")
+attack_speed = 1.2
+basic_attack = &"sickening_steel"
+color = Color(0.482, 0.518, 0.576, 1)
+home_biomes = Array[StringName]([&"cubicle_farm"])
+trick = {"held_bonus": 0.3}

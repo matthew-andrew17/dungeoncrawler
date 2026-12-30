@@ -164,6 +164,76 @@ func _tricks() -> void:
 	await _shot_tricks()
 	await _ring_tricks()
 	await _odds_and_ends()
+	await _biome_weapons()
+
+
+## Every biome weapon in the hands of the class it's for: it lands, and what sets it apart happens.
+func _biome_weapons() -> void:
+	for base: ItemBaseDefinition in GameContent.item_bases().values():
+		if not base.is_local():
+			continue
+		_arm(base.id)
+		await clear()
+		var ranged := GameContent.skill(base.basic_attack).delivery == &"projectile"
+		var foe := await dummy(CASTER_GAP if ranged else MELEE_GAP)
+		await attack(0.5)
+		runner._expect(hurt(foe) > 0, "%s lands" % base.id)
+		if base.trick.has("burn_dps"):
+			runner._expect(foe.is_burning(), "%s sets them alight" % base.id)
+		if base.trick.has("bleed_dps"):
+			runner._expect(foe.is_bleeding(), "%s leaves them bleeding" % base.id)
+		if base.trick.has("slow"):
+			runner._expect(foe.is_slowed(), "%s slows them" % base.id)
+		checked += 1
+	_arm(&"golden_plunger")
+	await clear()
+	var foe := await dummy(28.0)
+	var from := foe.global_position.x
+	await attack(0.3)
+	runner._expect(foe.global_position.x < from - 1.0, "the plunger pulls (%.1f px)" % (foe.global_position.x - from))
+	_arm(&"wasp_staff")
+	await clear()
+	await dummy(50.0)
+	var aside := await dummy(82.0, 22.0)
+	await attack(0.1)
+	await wait(0.6)
+	runner._expect(hurt(aside) > 0, "the wasps get whoever is behind")
+	_arm(&"rubber_band_bow")
+	await clear()
+	await dummy(50.0)
+	aside = await dummy(80.0, 45.0)
+	hands.press = {"attack": true}
+	await wait(1.2)
+	hands.press = {}
+	await wait(1.0)
+	runner._expect(hurt(aside) > 0, "a rubber band jumps on to a second")
+	_arm(&"rat_traps")
+	await clear()
+	foe = await dummy(18.0)
+	hands.press = {"attack": true}
+	var held := false
+	for i in 90:
+		await get_tree().physics_frame
+		held = held or foe.is_rooted()
+	hands.press = {}
+	runner._expect(held, "the fourth hit with the rat traps holds them")
+	# What it's made of: the same blow, on wood and on flesh.
+	_arm(&"hex_key")
+	var riders := HitRiders.from_params(pc.build.weapon_trick())
+	await clear()
+	foe = await dummy(20.0, 0.0, Vector2.LEFT, "pallet_golem")
+	runner._expect(HitRiders.multiplier(riders, HitEffects.situation(pc, foe)) > 1.3, "the hex key takes wood apart")
+	# Only the main attack has the trick.
+	var nova := SkillCaster.make_spec(pc, GameContent.skill(&"backstab"), {"damage": 10.0}, 10.0)
+	runner._expect(nova.riders.is_empty(), "skills don't borrow the weapon's trick")
+
+
+func _arm(weapon: StringName) -> void:
+	var base := GameContent.item_bases()[weapon] as ItemBaseDefinition
+	become(base.class_affinity[0], &"")
+	pc.build.equipment[&"weapon"] = LootRoller.make_basic(base)
+	pc.refresh_build()
+	pc.mana.fill()
 
 
 func _melee_tricks() -> void:

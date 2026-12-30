@@ -6,7 +6,20 @@ extends RefCounted
 ## Melee and staff looks are drawn along +x from the grip at the origin; bows stand upright around the
 ## grip with the string behind (negative x).
 
-const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow"]
+const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow", "rubber_band_bow", "rib_bow", "espalier_bow", "yew_longbow",
+	"strapping_gun", "nail_gun"]
+## Bows with a stock: a string that is cranked back, no drawing hand.
+const CROSSBOW_LOOKS: Array[String] = ["crossbow", "strapping_gun", "nail_gun"]
+const FIST_LOOKS: Array[String] = ["fists", "wraps", "tape", "mitts", "rat_traps", "throw_cushions", "knucklebones", "rose_gauntlets",
+	"brass_bookends", "baling_twine"]
+## The biome bows: limb colour, how far the limbs reach (1 = the hobby bow) and the string.
+const BOWS := {
+	"rubber_band_bow": {"limb": Color("7d8996"), "size": 1.0, "string": Color("ff8a64")},
+	"rib_bow": {"limb": Color("ece4cc"), "size": 1.15, "string": Color("d8c890")},
+	"espalier_bow": {"limb": Color("8f6c40"), "size": 1.15, "string": Color("d4e4a8")},
+	"yew_longbow": {"limb": Color("b0583a"), "size": 1.5, "string": Color("ffffff")},
+}
+static var _held_sheet: Texture2D
 ## How far each held look reaches from the grip, in pixels (fitting an icon; the smear uses it too).
 const LENGTHS := {"chair": 14.0, "hammer": 16.0, "sledgehammer": 22.0, "tire_iron": 17.0, "sword": 19.0,
 	"katana": 23.5, "staff": 19.5, "selfie_stick": 18.0, "fists": 9.0, "lute": 17.0, "banjo": 18.0,
@@ -16,6 +29,9 @@ const LENGTHS := {"chair": 14.0, "hammer": 16.0, "sledgehammer": 22.0, "tire_iro
 ## A held (non-bow) look in the current transform. kick (0..1) flares a staff's orb or flashes the
 ## selfie stick; jab pushes the fist out; glow colours the staff orb / phone flash.
 static func draw_held(ci: CanvasItem, look: String, kick: float = 0.0, glow: Color = Color(0.6, 0.8, 1.0), jab: float = 0.0) -> void:
+	if ItemArtMeta.HELD.has(StringName(look)):
+		_draw_painted(ci, StringName(look), kick, glow, jab)
+		return
 	match look:
 		"sword":
 			ci.draw_rect(Rect2(4, -1, 3, 3), Color("8d6e63"))
@@ -111,6 +127,19 @@ static func draw_held(ci: CanvasItem, look: String, kick: float = 0.0, glow: Col
 			ci.draw_line(Vector2(7, 3), Vector2(12, 5), Color("5f6368"), 1.0)
 
 
+## A weapon painted in art/biome_weapon_art.py: one picture lying along +x with the hand at GRIP. A staff's tip lights
+## up as it casts; a fist goes out with the punch.
+static func _draw_painted(ci: CanvasItem, look: StringName, kick: float, glow: Color, jab: float) -> void:
+	if _held_sheet == null:
+		_held_sheet = load(ItemArtMeta.HELD_PATH)
+	var region := Rect2(ItemArtMeta.HELD[look] as Rect2i)
+	var out := Vector2(jab, 0) if FIST_LOOKS.has(String(look)) else Vector2.ZERO
+	ci.draw_texture_rect_region(_held_sheet, Rect2(out - ItemArtMeta.GRIP, region.size), region)
+	if kick > 0.0:
+		FastDraw.disc(ci, Vector2(20, 0), 2.5 + 4.0 * kick, Color(glow, 0.35 * kick))
+		FastDraw.disc(ci, Vector2(20, 0), 1.2 + 1.5 * kick, Color(glow.lightened(0.6), kick))
+
+
 ## A staff (or the selfie stick) with its tip: a cast flares the orb; the selfie stick's phone flashes.
 static func _draw_staff(ci: CanvasItem, look: String, kick: float, glow: Color) -> void:
 	if look == "selfie_stick":
@@ -134,9 +163,10 @@ static func _draw_staff(ci: CanvasItem, look: String, kick: float, glow: Color) 
 ## back by pull. c (0..1) is the draw charge: limbs bend and cams roll. Returns the nock point (local).
 static func draw_bow(ci: CanvasItem, look: String, xf: Transform2D, c: float, drawing: bool, pull: float) -> Vector2:
 	ci.draw_set_transform_matrix(xf)
-	var wood := Color("a1887f") if look == "bow" else Color("455a64")
+	var own: Dictionary = BOWS.get(look, {})
+	var wood: Color = own.get("limb", Color("a1887f"))
 	var span := lerpf(1.25, 1.0, c)
-	var bend := lerpf(7.0, 6.0, c)
+	var bend := lerpf(7.0, 6.0, c) * float(own.get("size", 1.0))
 	var top := Vector2(6, 0) + Vector2.from_angle(-span) * bend
 	var bottom := Vector2(6, 0) + Vector2.from_angle(span) * bend
 	if look == "compound_bow":
@@ -185,9 +215,10 @@ static func draw_bow(ci: CanvasItem, look: String, xf: Transform2D, c: float, dr
 		bottom = b2
 	else:
 		ci.draw_arc(Vector2(6, 0), bend, -span, span, 10, wood, 1.5)
-		ci.draw_rect(Rect2(11, -1, 2, 2), wood.darkened(0.4))
+		ci.draw_rect(Rect2(5 + bend - 1.0, -1, 2, 2), wood.darkened(0.4))
+		_dress_bow(ci, look, bend, span)
 	var nock := Vector2(top.x - pull, 0)
-	var string := Color(1, 1, 1, 0.85)
+	var string := Color(own.get("string", Color.WHITE), 0.85)
 	if look == "compound_bow" and not drawing:
 		# At rest the string is a thin line from cam to cam behind the cables, not the bow's outline.
 		string = Color(0.85, 0.85, 0.8, 0.4)
@@ -196,10 +227,31 @@ static func draw_bow(ci: CanvasItem, look: String, xf: Transform2D, c: float, dr
 	return nock
 
 
+## What's on a biome bow's limbs: bands, stubs of rib, leaves, a leather grip.
+static func _dress_bow(ci: CanvasItem, look: String, bend: float, span: float) -> void:
+	for i in 5:
+		var a := lerpf(-span, span, i / 4.0)
+		var at := Vector2(6, 0) + Vector2.from_angle(a) * bend
+		match look:
+			"rubber_band_bow":
+				ci.draw_rect(Rect2(at - Vector2(1, 1), Vector2(2.5, 2)), [Color("e0503c"), Color("f2cf4a"), Color("e07b5a"), Color("4aa86a"), Color("4a86c8")][i])
+			"rib_bow":
+				if i != 2:
+					ci.draw_line(at, at + Vector2(3, signf(a)), Color("ece4cc"), 1.0)
+			"espalier_bow":
+				if i != 2:
+					ci.draw_rect(Rect2(at + Vector2(0, -1), Vector2(3, 2)), Color("6fae3c"))
+			"yew_longbow":
+				if i == 2:
+					ci.draw_rect(Rect2(at - Vector2(1, 2), Vector2(2, 4)), Color("5a3a24"))
+
+
 ## The crossbow around the grip at xf: a stock, a prod across it and the string cranked back by back.
 ## Returns the nock point (local).
-static func draw_crossbow(ci: CanvasItem, xf: Transform2D, back: float) -> Vector2:
+static func draw_crossbow(ci: CanvasItem, xf: Transform2D, back: float, look: String = "crossbow") -> Vector2:
 	ci.draw_set_transform_matrix(xf)
+	if look != "crossbow":
+		return _draw_gun(ci, look, back)
 	var wood := Color("6d4c41")
 	ci.draw_line(Vector2(1, 1), Vector2(15, 0), wood, 2.5)
 	ci.draw_rect(Rect2(1, 0, 3, 3), wood.darkened(0.3))
@@ -212,19 +264,37 @@ static func draw_crossbow(ci: CanvasItem, xf: Transform2D, back: float) -> Vecto
 	return nock
 
 
+## The two site tools that shoot like a crossbow: a body, a handle and a nose that kicks back as it fires.
+static func _draw_gun(ci: CanvasItem, look: String, back: float) -> Vector2:
+	var nail := look == "nail_gun"
+	var body := Color("e8a13a") if nail else Color("e8c93a")
+	var dark := Color("2c2a33")
+	ci.draw_rect(Rect2(1, -1, 3, 6), dark)
+	ci.draw_rect(Rect2(1, -3.5, 11, 5), body)
+	ci.draw_rect(Rect2(1, -3.5, 11, 5), body.darkened(0.55), false, 1.0)
+	ci.draw_line(Vector2(2, -2.5), Vector2(10, -2.5), body.lightened(0.5), 1.0)
+	if nail:
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(7, 1.5), Vector2(10, 1.5), Vector2(12, 7), Vector2(9, 7)]), Color("8d97a6"))
+	else:
+		FastDraw.ring(ci, Vector2(6, -6), 3.0, Color("2f6fae"), 1.5)
+	var nose := 15.0 - minf(back, 7.0) * 0.3
+	ci.draw_rect(Rect2(12, -2, nose - 12.0, 2), Color("8d97a6"))
+	return Vector2(6, -1)
+
+
 ## Draws a weapon look to fit rect (an item icon, the paper doll): the same shapes as in the hand,
 ## scaled up. Melee looks lie on the diagonal, grip bottom left; bows stand upright, tilted a little.
 static func draw_icon(ci: CanvasItem, look: String, rect: Rect2) -> void:
 	var side := minf(rect.size.x, rect.size.y)
 	var center := rect.get_center()
 	if BOW_LOOKS.has(look):
-		var height := 24.0 if look == "compound_bow" else (14.0 if look == "crossbow" else 13.5)
+		var height := 24.0 if look == "compound_bow" else (14.0 if CROSSBOW_LOOKS.has(look) else 13.5 * float((BOWS.get(look, {}) as Dictionary).get("size", 1.0)))
 		var s := side * 0.86 / height
-		if look == "crossbow":
+		if CROSSBOW_LOOKS.has(look):
 			# Lying on the diagonal like a melee weapon, stock bottom left.
 			var a := -PI * 0.25
 			var xf := Transform2D(a, Vector2(s, s), 0.0, center - Vector2.from_angle(a) * 9.0 * s)
-			draw_crossbow(ci, xf, 6.0)
+			draw_crossbow(ci, xf, 6.0, look)
 			ci.draw_set_transform_matrix(xf)
 			ci.draw_line(Vector2(4, 0), Vector2(15, 0), Color("d7ccc8"), 1.0)
 		else:

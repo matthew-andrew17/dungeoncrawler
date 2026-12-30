@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"yew_longbow"
+display_name = "Yew Longbow"
+description = "It's taller than you are and a good deal older. It was made for shooting at people who thought they were too far away."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +13%", "agility +1")
+attack_speed = 0.85
+basic_attack = &"bow_shot"
+color = Color(0.604, 0.290, 0.173, 1)
+home_biomes = Array[StringName]([&"wychwood"])
+trick = {"far_bonus": 0.4}

@@ -114,11 +114,11 @@ static func restock_price(depth: int, restocks: int, mult: float = 1.0) -> int:
 
 ## A campaign hub's showcase: SHOWCASE pieces, Rare or better, one of them Epic once the road is deep enough.
 static func roll_showcase(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array,
-		klasses: Array = []) -> Array[Item]:
+		klasses: Array = [], biome: StringName = &"") -> Array[Item]:
 	var out: Array[Item] = []
 	for i in SHOWCASE:
 		var floor_rarity := Item.Rarity.EPIC if i == 0 and depth >= SHOWCASE_EPIC_DEPTH else Item.Rarity.RARE
-		var item := LootRoller.roll(rng, depth, _weighted_pool(rng, bases, klasses), affixes, families, 0.0, floor_rarity)
+		var item := LootRoller.roll(rng, depth, _weighted_pool(rng, bases, klasses), affixes, families, 0.0, floor_rarity, [], biome)
 		if item:
 			out.append(item)
 	return out
@@ -138,15 +138,16 @@ static func license_price(depth: int, mult: float = 1.0) -> int:
 
 ## The floor's gear: GEAR_STOCK items, every other one Uncommon or better, the first GEAR_WEAPONS
 ## of them weapons. `klasses` are the party's class ids: bases tagged with one of them (class_affinity)
-## are twice as likely to be stocked, so each class's kit items show up in the shop more often.
+## are twice as likely to be stocked, so each class's kit items show up in the shop more often. `biome` is the
+## set the shop is on: its own weapons are on the shelf too.
 static func roll_stock(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array,
-		klasses: Array = []) -> Array[Item]:
+		klasses: Array = [], biome: StringName = &"") -> Array[Item]:
 	var weapons := bases.filter(func(b: ItemBaseDefinition) -> bool: return b.slot == &"weapon")
 	var out: Array[Item] = []
 	for i in GEAR_STOCK:
 		var pool := weapons if i < GEAR_WEAPONS else bases
 		var item := LootRoller.roll(rng, depth, _weighted_pool(rng, pool, klasses), affixes, families, 0.0,
-			Item.Rarity.UNCOMMON if i % 2 == 0 else Item.Rarity.COMMON)
+			Item.Rarity.UNCOMMON if i % 2 == 0 else Item.Rarity.COMMON, [], biome)
 		if item:
 			out.append(item)
 	return out

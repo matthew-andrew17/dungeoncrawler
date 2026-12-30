@@ -10,7 +10,9 @@ const MUZZLE := 6.0
 
 ## A DamageSpec for a skill hit. base_damage is already rank-scaled (params_at's "damage", or a
 ## combo step's damage x damage_factor).
-static func make_spec(player: PlayerCharacter, def: SkillDefinition, p: Dictionary, base_damage: float) -> DamageSpec:
+static func make_spec(player: PlayerCharacter, def: SkillDefinition, params: Dictionary, base_damage: float) -> DamageSpec:
+	# A biome weapon brings its own trick to whatever attack it is used for.
+	var p := WeaponTrick.folded(params, player.build.weapon_trick()) if def.basic else params
 	var stats := player.stats
 	var amount := base_damage * stats.get_value(StatBlock.DAMAGE) * Attributes.scaling(stats, def.scaling)
 	var spec := DamageSpec.new(amount, float(p.get("knockback", 0.0)))
@@ -260,7 +262,7 @@ static func fire_projectiles(player: PlayerCharacter, def: SkillDefinition, p: D
 		direction: Vector2) -> void:
 	var count := maxi(1, int(p.get("count", 1)))
 	var spread := float(p.get("spread", 0.0))
-	var shot := p.duplicate()
+	var shot := (WeaponTrick.folded(p, player.build.weapon_trick()) if def.basic else p).duplicate()
 	shot["style"] = str(p.get("style", "arrow" if def.tags.has("bow") else "bolt"))
 	if p.has("series"):
 		# Crescendo: one after another down the line you're facing by then, each bigger than the last.

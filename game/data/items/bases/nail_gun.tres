@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"nail_gun"
+display_name = "Nail Gun"
+description = "It fires as fast as you can pull the trigger, and the nails go through most things and into the thing behind. The safety catch was the first part to be condemned."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +6%", "attack_speed +0.03")
+attack_speed = 1.35
+basic_attack = &"bow_shot"
+color = Color(0.910, 0.631, 0.227, 1)
+home_biomes = Array[StringName]([&"condemned_wing"])
+trick = {"pierce": 1}

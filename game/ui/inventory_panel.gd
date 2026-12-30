@@ -488,6 +488,8 @@ func _show_item(sel: Dictionary, item: Item) -> void:
 		[kind, "Level %d%s" % [item.item_level, ", worn" if sel.kind == "equip" else ""]] as Array[String], width))
 	for line in item.describe_lines():
 		_detail.add_child(detail_label(line, 7, Color.WHITE, width))
+	if item.trick_text() != "":
+		_detail.add_child(detail_label(item.trick_text(), 7, Item.TRICK_COLOR, width))
 	if item.signature_text() != "":
 		_detail.add_child(detail_label(item.signature_text(), 7, Item.SIGNATURE_COLOR, width))
 	if item.slot == &"weapon":
