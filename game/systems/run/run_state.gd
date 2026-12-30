@@ -5,7 +5,8 @@ extends RefCounted
 ## Saved at every stairs transition (resume at the floor start) and when the party first enters a
 ## Green Room (resume there, with the floor's explored map, kills and broken props remembered).
 
-const VERSION := 1
+## 2 (2026-12-30): each contestant's "belt" (PotionBelt.to_array) replaced the "potions" / "mana_potions" counts.
+const VERSION := 2
 const SAVE_PATH := "user://run_save.json"
 const STAT_KEYS: Array[String] = ["kills", "deaths", "damage_taken", "floors", "gold", "bailouts_used",
 	"potions_used", "items_bought", "bosses", "items_found", "boxes_opened", "patrons_signed", "finishers", "critics_boxes", "express_boxes", "unseen_kills", "clean_exit_xp"]
@@ -42,7 +43,7 @@ var depth: int = 1
 ## Game-time seconds played this run.
 var elapsed: float = 0.0
 var stats: Dictionary = {}
-## Per player: {gold, xp, potions, mana_potions, bailouts, health (0..1), alive, source + device
+## Per player: {gold, xp, belt (PotionBelt.to_array), bailouts, health (0..1), alive, source + device
 ## (PlayerInput), build (CharacterBuild.to_dict; {} = a fresh contestant of chosen_race), boxes (unopened
 ## loot box tiers), hype (0..100), patron (id or ""), favour (points with that patron)}.
 var players: Array[Dictionary] = []
@@ -79,7 +80,7 @@ static func create(p_seed: int, org: OrgDefinition, p_story_season: int = 1, p_s
 
 func player(index: int) -> Dictionary:
 	while players.size() <= index:
-		players.append({"gold": 0, "xp": 0, "potions": 0, "mana_potions": 0, "bailouts": default_bailouts,
+		players.append({"gold": 0, "xp": 0, "belt": [Potions.STARTING.map(func(id: StringName) -> String: return String(id))], "bailouts": default_bailouts,
 			"health": 1.0, "alive": true, "source": -1, "device": 0, "build": {}, "boxes": [], "hype": 0.0,
 			"patron": "", "favour": 0, "patron_best": 0})
 	return players[index]
@@ -132,6 +133,12 @@ static func migrate(d: Dictionary) -> Dictionary:
 	var version := int(d.get("version", -1))
 	if version < 1 or version > VERSION:
 		return {}
+	if version < 2:
+		d = d.duplicate(true)
+		for p: Variant in d.get("players", []):
+			if p is Dictionary:
+				p["belt"] = PotionBelt.from_counts(int(p.get("potions", 0)), int(p.get("mana_potions", 0)))
+		d["version"] = VERSION
 	return d
 
 
@@ -155,8 +162,8 @@ static func from_dict(data: Dictionary) -> RunState:
 	for key in STAT_KEYS:
 		run.stats[key] = int((d.get("stats", {}) as Dictionary).get(key, 0))
 	for p: Dictionary in d.get("players", []):
-		run.players.append({"gold": int(p.get("gold", 0)), "xp": int(p.get("xp", 0)), "potions": int(p.get("potions", 0)),
-			"mana_potions": int(p.get("mana_potions", 0)),
+		run.players.append({"gold": int(p.get("gold", 0)), "xp": int(p.get("xp", 0)),
+			"belt": p.get("belt", []) if p.get("belt", []) is Array else [],
 			"bailouts": int(p.get("bailouts", 0)), "health": float(p.get("health", 1.0)), "alive": bool(p.get("alive", true)),
 			"source": int(p.get("source", -1)), "device": int(p.get("device", 0)),
 			"build": p.get("build", {}) if p.get("build", {}) is Dictionary else {},

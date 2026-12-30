@@ -12,7 +12,7 @@ const FACILITIES := {
 	&"training_guild": {"name": "Guild Hall", "blurb": "Your class's Guild Hall opens in the dungeon: a safe room whose coach sells skill ranks for gold. More stars, more ranks per floor."},
 	&"accounts_payable": {"name": "Accounts Payable", "blurb": "Sells unlocks for Residuals. Unstaffed, a temp kiosk sells only species and classes; staff open the rest of the catalogue, and more stars open the pricier lines."},
 	&"merch_store": {"name": "Merch Store", "blurb": "Pre-order replicas of retired contestants' signature gear, and prop arrows for your next season."},
-	&"craft_services": {"name": "Craft Services", "blurb": "The catering shuttle: health and mana potions for your next season's starting kit."},
+	&"craft_services": {"name": "Craft Services", "blurb": "The catering shuttle: healing and mana potions for your next season's starting kit."},
 	&"tavern": {"name": "Tavern", "blurb": "The Holding Pen: the deck's bar, where retirees with no job wait for one. A hired barman serves one dish a season: a buff that lasts your next contestant's whole season."},
 }
 ## Lot facilities staffed by retired contestants hired at their Help Wanted signs, in the order the guide
@@ -44,8 +44,8 @@ const REPLICA_BASE_COST := 60
 const REPLICA_RARITY_COST := 50
 ## Starting consumables, bought for the next season only. facility sells it from tier.
 const LOADOUT := {
-	&"potion": {"name": "Health Potion", "cost": 15, "max": 3, "facility": &"craft_services", "tier": 1},
-	&"mana_potion": {"name": "Mana Potion", "cost": 15, "max": 3, "facility": &"craft_services", "tier": 1},
+	&"potion": {"name": "Healing Potion", "potion": &"heal_2", "cost": 15, "max": 3, "facility": &"craft_services", "tier": 1},
+	&"mana_potion": {"name": "Mana Potion", "potion": &"mana_2", "cost": 15, "max": 3, "facility": &"craft_services", "tier": 1},
 	&"flaming_arrows": {"name": "10 Flaming Arrows", "cost": 20, "max": 2, "facility": &"merch_store", "tier": 2, "rounds": 10},
 }
 ## The Holding Pen's menu (CAMPAIGN.md C0): one dish per season, bought with Residuals, eaten by player 1's

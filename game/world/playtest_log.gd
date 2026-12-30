@@ -53,7 +53,7 @@ func _ready() -> void:
 	EventBus.loot_box_opened.connect(func(p: Node, _tier: int, contents: Dictionary) -> void:
 		_row.gold_got += int(contents.get("gold", 0))
 		_at_shop(p))
-	EventBus.potion_used.connect(func(_p: Node) -> void: _row.potions_used += 1)
+	EventBus.potion_used.connect(_on_potion_used)
 	EventBus.skill_cast.connect(func(_p: Node, id: StringName) -> void: _bump(_row.casts, String(id), 1))
 	EventBus.stairs_used.connect(func(_depth: int) -> void: close("cleared"))
 	# What was in the purse on the way into the Green Room, and once the shopping was done.
@@ -136,6 +136,17 @@ func _watch(pc: PlayerCharacter, delta: float) -> void:
 	if not had.is_empty():
 		_row.potions_got += maxi(0, HumanBrain.healing_in_hand(pc) - int(had.potions))
 		had.potions = HumanBrain.healing_in_hand(pc)
+		had.pouring = pc.pouring_health() > 0
+
+
+## Only healing bottles count: the report is about health, and a mana potion fires the same event.
+func _on_potion_used(player: Node) -> void:
+	var had: Dictionary = _potions.get(player, {})
+	var left := HumanBrain.healing_in_hand(player as PlayerCharacter)
+	if had.is_empty() or left >= int(had.potions):
+		return
+	had.potions = left
+	_row.potions_used += 1
 
 
 ## Health going up, by where it came from. The event that explains it follows in the same call, so look a
@@ -147,11 +158,11 @@ func _on_health_changed(current: int, _maximum: int, pc: PlayerCharacter) -> voi
 	var up := current - int(had.health)
 	had.health = current
 	if up > 0 and pc.is_alive():
-		_credit.call_deferred(up, int(_row.potions_used), _orbs)
+		_credit.call_deferred(up, int(_row.potions_used), _orbs, bool(had.get("pouring", false)))
 
 
-func _credit(amount: int, potions_before: int, orbs_before: int) -> void:
-	var from := "potion" if int(_row.potions_used) > potions_before else ("orb" if _orbs > orbs_before else "other")
+func _credit(amount: int, potions_before: int, orbs_before: int, pouring: bool) -> void:
+	var from := "orb" if _orbs > orbs_before else ("potion" if pouring or int(_row.potions_used) > potions_before else "other")
 	_row.healed[from] += amount
 
 

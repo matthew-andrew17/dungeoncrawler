@@ -621,9 +621,9 @@ func buy_tavern(id: StringName) -> bool:
 
 ## Kits out a fresh contestant for a new season: drills and the starting skill go on the build; perks
 ## and (for player 1 only, used up) the pre-order and loadout come back as extras for the player:
-## {gold, bailouts, potions, mana_potions, items: Array[Item]}. Ammo goes straight on the build.
+## {gold, bailouts, potions: [Potions ids], items: Array[Item]}. Ammo goes straight on the build.
 func outfit(build: CharacterBuild, first: bool) -> Dictionary:
-	var extras := {"gold": 0, "bailouts": 0, "potions": 0, "mana_potions": 0, "items": []}
+	var extras := {"gold": 0, "bailouts": 0, "potions": [], "items": []}
 	for attr: String in training:
 		if int(training[attr]) > 0:
 			build.train(StringName(attr), int(training[attr]))
@@ -644,8 +644,9 @@ func outfit(build: CharacterBuild, first: bool) -> Dictionary:
 	for id: String in loadout:
 		var count := int(loadout[id])
 		match StringName(id):
-			&"potion": extras.potions += count
-			&"mana_potion": extras.mana_potions += count
+			&"potion", &"mana_potion":
+				for i in count:
+					(extras.potions as Array).append(MetaRules.LOADOUT[StringName(id)].potion)
 			_:
 				var rounds := int(MetaRules.LOADOUT.get(StringName(id), {}).get("rounds", 0))
 				if GameContent.ammo_def(StringName(id)) and rounds > 0:

@@ -1267,6 +1267,9 @@ Done. See the detailed plan above. Original scope:
 - ✅ **Harder, slower, richer, 2026-12-28 (Matt's playtest):** enemies up two notches in every mode; campaign XP fades
   at the top of each map's level band, campaign skills need a level and an attribute, and hub shops have a Workshop,
   a showcase and stock that follows your progress (GAME_DESIGN §12). Not playtested by a person yet.
+- ✅ **Potion belt, 2026-12-30 (Matt: "more Diablo 2 like"):** four columns with a button each, healing / mana /
+  rejuvenation potions in sizes that follow the depth, drawn on the HUD and the Gear page (GAME_DESIGN §12). Not
+  playtested by a person yet.
 - ✅ **Potions drop, bodies on the map, 2026-12-30 (Matt's playtest):** a health potion every few packs early on, fewer
   deeper (`PotionDrops`), and a cross on the map for every body (GAME_DESIGN §12). Not playtested by a person yet.
 - ✅ **Script and systems review, 2026-12-21 (Matt: "a complete review ... including storytelling and script"):**

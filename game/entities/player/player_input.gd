@@ -38,8 +38,13 @@ var skill_held: Array[bool] = [false, false, false, false]
 var skill_pressed: Array[bool] = [false, false, false, false]
 var dodge_pressed: bool = false
 var interact_pressed: bool = false
-var potion_pressed: bool = false
-var mana_potion_pressed: bool = false
+## Per belt column (PotionBelt).
+var belt_pressed: Array[bool] = [false, false, false, false]
+## Set by the contestant each frame: which held d-pad actions mean something now (action -> bool), and which belt
+## columns have a bottle. With nothing to tell apart, a press counts at once instead of on release.
+var hold_ready := {}
+var belt_filled: Array[bool] = [false, false, false, false]
+var _hold_taps := {}
 var level_up_pressed: bool = false
 var ammo_pressed: bool = false
 var finisher_pressed: bool = false
@@ -65,13 +70,13 @@ static func block_mouse_until_release() -> void:
 static func blank_raw() -> Dictionary:
 	return {"move": Vector2.ZERO, "aim": Vector2.ZERO, "aim_distance": STICK_AIM_DISTANCE,
 		"attack": false, "skill_1": false, "skill_2": false, "skill_3": false, "skill_4": false,
-		"dodge": false, "interact": false, "sneak": false, "potion": false, "mana_potion": false,
+		"dodge": false, "interact": false, "sneak": false, "belt_1": false, "belt_2": false, "belt_3": false, "belt_4": false,
 		"level_up": false, "ammo": false, "finisher": false, "pointer": false, "reach": -1.0, "stick": Vector2.ZERO}
 
 
 static func _any_button(raw: Dictionary) -> bool:
 	for key: String in ["attack", "skill_1", "skill_2", "skill_3", "skill_4", "dodge", "interact", "sneak",
-			"potion", "mana_potion", "level_up", "ammo", "finisher"]:
+			"belt_1", "belt_2", "belt_3", "belt_4", "level_up", "ammo", "finisher"]:
 		if raw[key]:
 			return true
 	return false
@@ -87,10 +92,10 @@ func poll(owner_node: Node2D, delta: float) -> void:
 		Source.KEYBOARD_MOUSE:
 			_read_kbm(owner_node, raw)
 		Source.GAMEPAD:
-			_read_pad(device, raw)
+			_read_pad(device, raw, delta)
 		Source.ANY:
 			var pad := raw.duplicate()
-			_read_pad(device, pad)
+			_read_pad(device, pad, delta)
 			var pad_active: bool = pad.move != Vector2.ZERO or pad.aim != Vector2.ZERO or _any_button(pad)
 			var mouse_pos := owner_node.get_global_mouse_position()
 			var kbm_moved := mouse_pos.distance_squared_to(_last_mouse) > 4.0
@@ -127,7 +132,7 @@ func _assist_aim(owner_node: Node2D) -> void:
 func _apply(raw: Dictionary, delta: float = 0.0) -> void:
 	if menu_lock:
 		for key: String in ["attack", "skill_1", "skill_2", "skill_3", "skill_4", "dodge", "interact",
-				"potion", "mana_potion", "level_up", "ammo", "finisher"]:
+				"belt_1", "belt_2", "belt_3", "belt_4", "level_up", "ammo", "finisher"]:
 			_edge(StringName(key), raw[key])
 		move = Vector2.ZERO
 		aim_stick = Vector2.ZERO
@@ -136,8 +141,7 @@ func _apply(raw: Dictionary, delta: float = 0.0) -> void:
 		sneak_held = false
 		dodge_pressed = false
 		interact_pressed = false
-		potion_pressed = false
-		mana_potion_pressed = false
+		belt_pressed.fill(false)
 		level_up_pressed = false
 		ammo_pressed = false
 		finisher_pressed = false
@@ -167,8 +171,8 @@ func _apply(raw: Dictionary, delta: float = 0.0) -> void:
 		skill_pressed[i] = _edge(StringName(key), raw[key])
 	dodge_pressed = _edge(&"dodge", raw.dodge)
 	interact_pressed = _edge(&"interact", raw.interact)
-	potion_pressed = _edge(&"potion", raw.potion)
-	mana_potion_pressed = _edge(&"mana_potion", raw.mana_potion)
+	for i in Keybinds.BELT.size():
+		belt_pressed[i] = _edge(Keybinds.BELT[i], raw[String(Keybinds.BELT[i])])
 	level_up_pressed = _edge(&"level_up", raw.level_up)
 	ammo_pressed = _edge(&"ammo", raw.ammo)
 	finisher_pressed = _edge(&"finisher", raw.finisher)
@@ -198,14 +202,14 @@ func _read_kbm(owner_node: Node2D, raw: Dictionary) -> void:
 	raw.dodge = Keybinds.is_pressed(&"dodge", mouse)
 	raw.interact = Keybinds.is_pressed(&"interact", mouse)
 	raw.sneak = Keybinds.is_pressed(&"sneak", mouse)
-	raw.potion = Keybinds.is_pressed(&"potion", mouse)
-	raw.mana_potion = Keybinds.is_pressed(&"mana_potion", mouse)
+	for action in Keybinds.BELT:
+		raw[String(action)] = Keybinds.is_pressed(action, mouse)
 	raw.level_up = Keybinds.is_pressed(&"level_up", mouse)
 	raw.ammo = Keybinds.is_pressed(&"ammo", mouse)
 	raw.finisher = Keybinds.is_pressed(&"finisher", mouse)
 
 
-func _read_pad(pad: int, raw: Dictionary) -> void:
+func _read_pad(pad: int, raw: Dictionary, delta: float) -> void:
 	var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
 	if stick.length() < DEADZONE:
 		stick = Vector2.ZERO
@@ -219,8 +223,41 @@ func _read_pad(pad: int, raw: Dictionary) -> void:
 		raw.reach = clampf(inverse_lerp(DEADZONE, STICK_FULL_TILT, right.length()), 0.0, 1.0)
 	raw.aim_distance = STICK_AIM_DISTANCE
 	for key: String in ["attack", "skill_1", "skill_2", "skill_3", "skill_4", "dodge", "interact", "sneak",
-			"potion", "mana_potion", "level_up", "ammo", "finisher"]:
+			"belt_1", "belt_2", "belt_3", "belt_4", "level_up", "ammo", "finisher"]:
 		raw[key] = Keybinds.is_pad_pressed(StringName(key), pad)
+	_resolve_holds(raw, delta, func(button: int) -> bool: return Input.is_joy_button_pressed(pad, button as JoyButton))
+
+
+## Actions bound to a held button share it with a belt column: a tap drinks, a hold does the other thing. When only
+## one of the two means anything (an empty column, no level to spend), the press does that one straight away.
+func _resolve_holds(raw: Dictionary, delta: float, is_down: Callable) -> void:
+	for action: StringName in hold_ready:
+		var button := Keybinds.pad_hold_button(action)
+		if button < 0:
+			continue
+		var column := -1
+		for i in Keybinds.BELT.size():
+			if Keybinds.pad_bindings(Keybinds.BELT[i]).has("pad:%d" % button):
+				column = i
+		var tap: HoldTap = _hold_taps.get_or_add(action, HoldTap.new())
+		var down: bool = is_down.call(button)
+		if not hold_ready[action]:
+			tap.update(false, delta)
+			continue
+		if column < 0 or not belt_filled[column]:
+			tap.update(false, delta)
+			raw[String(action)] = raw[String(action)] or down
+			continue
+		var press := tap.update(down, delta)
+		var key := String(Keybinds.BELT[column])
+		# Another button may be bound to the same column (a back grip): that one still counts.
+		if down:
+			raw[key] = false
+		if press == HoldTap.Press.TAP:
+			raw[key] = true
+		elif press == HoldTap.Press.HOLD:
+			raw[String(action)] = true
+
 
 func _read_pad_menu(pad: int) -> void:
 	var x := Input.get_joy_axis(pad, JOY_AXIS_LEFT_X)

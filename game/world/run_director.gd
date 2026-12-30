@@ -903,7 +903,7 @@ const AMMO_BUNDLE_GOLD := 15
 
 
 ## Opens one of the contestant's banked boxes of this tier and hands out what's inside: gold (org
-## loot multiplier), potions up to the carry limits (extras become gold), ammo bundles (gold if the
+## loot multiplier), potions onto the belt (what doesn't fit becomes gold), ammo bundles (gold if the
 ## weapon fires none), items into the bag (dropped at their feet if it's full). Returns the contents
 ## with "ammo_lines" and "notes" filled in, or {} if there's no such box.
 func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
@@ -924,14 +924,15 @@ func open_box(player: PlayerCharacter, tier: int) -> Dictionary:
 		LootDropper.note_unique(boxed)
 	contents.gold = roundi(int(contents.gold) * org.loot_mult)
 	var notes: Array[String] = []
-	var potion_max := ShopCatalog.limit(ShopCatalog.find("potion"), player.build)
-	var mana_max := ShopCatalog.limit(ShopCatalog.find("mana_potion"), player.build)
-	var spare := maxi(0, player.potions + int(contents.potions) - potion_max) + maxi(0, player.mana_potions + int(contents.mana_potions) - mana_max)
-	player.potions = mini(potion_max, player.potions + int(contents.potions))
-	player.mana_potions = mini(mana_max, player.mana_potions + int(contents.mana_potions))
+	var spare := 0
+	var refund := 0
+	for potion: StringName in contents.potions:
+		if not player.belt.add(potion):
+			spare += 1
+			refund += Potions.value(potion)
 	if spare > 0:
-		contents.gold += spare * 10
-		notes.append("%d potion%s over the limit, refunded as $%d" % [spare, "" if spare == 1 else "s", spare * 10])
+		contents.gold += refund
+		notes.append("%d potion%s didn't fit on your belt, refunded as $%d" % [spare, "" if spare == 1 else "s", refund])
 	var ammo_lines: Array[String] = []
 	var ammo_defs := GameContent.ammo_list()
 	for i in int(contents.ammo):
@@ -985,13 +986,16 @@ func buy(player: PlayerCharacter, id: String) -> String:
 		return "Insufficient funds. Have you considered being richer?"
 	match id:
 		"potion":
-			if player.potions >= ShopCatalog.limit(item, player.build):
-				return "Potion limit reached (%d). Drink one first; that's how potions work." % ShopCatalog.limit(item, player.build)
-			player.potions += 1
+			if not player.belt.add(ShopCatalog.potion_sold(item, shop_depth())):
+				return "No room on your belt for more red. You could always drink one."
 		"mana_potion":
-			if player.mana_potions >= ShopCatalog.limit(item, player.build):
-				return "Mana potion limit reached (%d). You can only hold so much blue." % ShopCatalog.limit(item, player.build)
-			player.mana_potions += 1
+			if not player.belt.add(ShopCatalog.potion_sold(item, shop_depth())):
+				return "No room on your belt for more blue. You could always cast something."
+		"bandolier":
+			if player.build.belts >= int(item.max):
+				return "Your belt won't go any longer, because you aren't any taller."
+			player.build.belts += 1
+			player.refresh_build()
 		"patch_up":
 			if player.health.current >= player.health.max_health:
 				return "You're already at full health. I checked. Twice."

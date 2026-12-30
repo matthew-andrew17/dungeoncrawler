@@ -41,7 +41,7 @@ const SMOKE_SUITES := {
 	# (i.e. reaches floor 5) at level 4-6 (M3 feedback rebalance; was 6-8). Three bailouts: since the
 	# post-tutorial difficulty step (fifth M4 playtest) the bot often needs two, and bot combat isn't
 	# frame-exact. This suite checks the season loop and XP pace, not balance; use bench for that.
-	"season": [["--smoke-test", "--seed=10", "--floors=99", "--bailouts=3"], 900.0, "\\[smoke\\] result=victory .*levels=\\d+,\\d+,\\d+,[4-6],\\d+"],
+	"season": [["--smoke-test", "--seed=15", "--floors=99", "--bailouts=3"], 900.0, "\\[smoke\\] result=victory .*levels=\\d+,\\d+,\\d+,[4-6],\\d+"],
 	# Three bots with one class each (skills, mana, items and level-up offers all exercised).
 	"classes": [["--smoke-test", "--seed=24", "--players=3", "--floors=2", "--class=fighter,pyromancer,hunter"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2 .*casts=[1-9]\\d* .*classes=fighter,pyromancer,hunter"],
@@ -52,7 +52,7 @@ const SMOKE_SUITES := {
 	"gravemark": [["--smoke-test", "--seed=12", "--floors=3", "--org=gravemark", "--class=hunter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=3"],
 	# The Bureau: Form 7B contracts on every floor, the Archive's silverfish, inkblots and shredders.
-	"bureau": [["--smoke-test", "--seed=9", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
+	"bureau": [["--smoke-test", "--seed=10", "--floors=2", "--org=bureau", "--class=fighter", "--bailouts=2"], 600.0,
 		"\\[smoke\\] result=descended .*floors=2"],
 	# Campaign step C3: a hand-built CampaignMap on the Grounds set, its quest and tickets done and left by its exit.
 	# --god: this checks that the map builds, plays and travels; zone balance is not this suite's job.

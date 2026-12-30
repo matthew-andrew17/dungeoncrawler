@@ -1,12 +1,12 @@
 class_name Pickup
 extends Node2D
-## Gold coin, health orb, health potion, XP orb or an item. Pops out, magnetizes toward the nearest player, collected on
+## Gold coin, health orb, potion, XP orb or an item. Pops out, magnetizes toward the nearest player, collected on
 ## contact. A potion goes on the belt; one nobody has room for waits where it fell. Items don't magnetize or expire, and stay put if the contestant's bag is full.
 ## (Co-op: loot becomes per-player instanced in M7; gold stays shared.)
 
 const GOLD := &"gold"
 const HEALTH := &"health"
-## A health potion to carry (PlayerCharacter.potions).
+## A potion to carry (Potions id in potion_id; it goes on PlayerCharacter.belt).
 const POTION := &"potion"
 ## XP is shared: every living contestant nearby gets the full amount (PlayerCharacter.collect_pickup).
 const XP := &"xp"
@@ -30,6 +30,7 @@ var kind: StringName = GOLD
 var amount: int = 1
 var item: Item
 var ammo_id: StringName = &""
+var potion_id: StringName = &""
 ## Co-op instanced loot (LootDropper.drop_items): only this contestant (player_index) can take it; -1 = anyone.
 var owner_index := -1
 var _retry := 0.0
@@ -71,6 +72,12 @@ func setup_ammo(id: StringName, rounds: int, p_position: Vector2, rng: RandomNum
 	return self
 
 
+func setup_potion(id: StringName, p_position: Vector2, rng: RandomNumberGenerator) -> Pickup:
+	setup(POTION, 1, p_position, rng)
+	potion_id = id
+	return self
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	var lifetime := _lifetime()
@@ -96,6 +103,8 @@ func _physics_process(delta: float) -> void:
 			if dist <= COLLECT_RADIUS:
 				if kind == AMMO:
 					player.collect_ammo(ammo_id, amount)
+				elif kind == POTION:
+					player.collect_potion(potion_id)
 				else:
 					player.collect_pickup(kind, amount)
 				queue_free()
@@ -110,12 +119,12 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## The nearest living contestant who can carry another potion, or null.
+## The nearest living contestant whose belt has room for this potion, or null.
 func _nearest_with_room() -> PlayerCharacter:
 	var best: PlayerCharacter = null
 	for p in PlayerRegistry.get_alive_players():
 		var pc := p as PlayerCharacter
-		if pc and pc.has_potion_room() and (best == null
+		if pc and pc.belt.room_for(potion_id) >= 0 and (best == null
 				or pc.global_position.distance_squared_to(global_position) < best.global_position.distance_squared_to(global_position)):
 			best = pc
 	return best
@@ -170,7 +179,7 @@ func _draw() -> void:
 	elif kind == GOLD:
 		_draw_gold(center)
 	elif kind == POTION:
-		LotIcon.paint(self, Rect2((center - Vector2(POTION_SIDE * 0.5, POTION_SIDE - 3.0)).round(), Vector2(POTION_SIDE, POTION_SIDE)), &"potion")
+		LotIcon.paint(self, Rect2((center - Vector2(POTION_SIDE * 0.5, POTION_SIDE - 3.0)).round(), Vector2(POTION_SIDE, POTION_SIDE)), potion_id)
 	elif kind == AMMO:
 		_draw_ammo(center)
 	elif kind == XP:

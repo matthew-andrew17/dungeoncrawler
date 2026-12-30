@@ -155,8 +155,8 @@ func _refresh_gold() -> void:
 		return
 	var tiles: HBoxContainer = ShopChrome.wallet_tiles([
 		["$%d" % player.gold, "gold"],
-		["%d/%d" % [player.potions, ShopCatalog.limit(ShopCatalog.find("potion"), player.build)], "potions"],
-		["%d/%d" % [player.mana_potions, ShopCatalog.limit(ShopCatalog.find("mana_potion"), player.build)], "mana"],
+		["%d" % player.belt.count(Potions.HEAL), "healing"],
+		["%d" % player.belt.count(Potions.MANA), "mana"],
 		["%d" % maxi(0, player.bailouts), "bailouts"],
 		["%d" % player.build.rerolls_left, "rerolls"],
 		["%d" % player.build.banishes_left, "banishes"],
@@ -224,12 +224,14 @@ func _build_services() -> void:
 		if not ShopCatalog.stocked(item, CorpseRules.active(), CampaignState.current != null):
 			continue
 		var price := director.price(item, player)
-		var b := _row("%s" % item.name, price, Color.WHITE)
+		var potion := ShopCatalog.potion_sold(item, director.shop_depth())
+		var title := Potions.name_of(potion) if potion != &"" else str(item.name)
+		var b := _row(title, price, Potions.color(potion) if potion != &"" else Color.WHITE)
 		b.pressed.connect(func() -> void:
 			var error := director.buy(player, String(item.id))
-			_status.text = error if error != "" else "Purchased: %s. No refunds." % item.name
+			_status.text = error if error != "" else "Purchased: %s. No refunds." % title
 			_rebuild_keep_focus(b))
-		_hover_text(b, TipCard.plain_text(String(item.text)))
+		_hover_text(b, "%s  %s" % [Potions.effect_text(potion), Potions.text_of(potion)] if potion != &"" else TipCard.plain_text(String(item.text)))
 		_rows.add_child(b)
 	var licenses := director.licenses_for(player)
 	if not licenses.is_empty():

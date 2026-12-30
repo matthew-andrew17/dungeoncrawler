@@ -20,6 +20,7 @@ PURPLE, PURPLE_D = (196, 156, 255), (112, 74, 188)
 ORANGE, ORANGE_D = (255, 166, 84), (190, 92, 30)
 WOOD, WOOD_D = (186, 124, 72), (118, 72, 42)
 BLUE, BLUE_D = (108, 164, 255), (44, 84, 190)
+VIOLET = (196, 104, 255)
 SKIN = (236, 190, 152)
 
 
@@ -191,6 +192,60 @@ def mana_potion(i):
     potion_at(i, 8, BLUE, BLUE_D, 2)
 
 
+def bottle(i, size, c, dark):
+    """A belt potion (systems/loot/potions.gd). The shape says how big it is: vial, flask, round flask, gilt jug."""
+    if size == 1:
+        i.r(7, 5, 8, 6, WOOD)
+        i.r(7, 7, 8, 8, PALE)
+        i.r(5, 9, 10, 14, dark)
+        i.r(5, 9, 9, 13, c)
+        i.r(6, 10, 6, 11, WHITE)
+    elif size == 2:
+        i.r(7, 2, 8, 3, WOOD)
+        i.r(7, 4, 8, 6, PALE)
+        i.p([(7, 7), (8, 7), (12, 13), (11, 14), (4, 14), (3, 13)], dark)
+        i.p([(7, 8), (8, 8), (10, 12), (9, 13), (5, 13), (4, 12)], c)
+        i.r(6, 10, 6, 11, WHITE)
+    elif size == 3:
+        i.r(6, 1, 9, 2, WOOD)
+        i.r(6, 3, 9, 4, PALE)
+        i.e(2, 4, 13, 14, dark)
+        i.e(2, 4, 12, 13, c)
+        i.r(4, 7, 4, 9, WHITE)
+        i.r(5, 6, 5, 6, WHITE)
+    else:
+        i.r(5, 0, 10, 1, GOLD)
+        i.r(6, 2, 9, 3, PALE)
+        i.r(1, 5, 14, 12, GOLD_D)
+        i.e(2, 3, 13, 14, dark)
+        i.e(2, 3, 12, 13, c)
+        i.r(5, 4, 10, 4, GOLD)
+        i.r(7, 7, 8, 11, WHITE)
+        i.r(5, 9, 10, 9, WHITE)
+
+
+def _bottle(size, c, dark):
+    return lambda i: bottle(i, size, c, dark)
+
+
+def rejuv(i, full):  # a heart-shaped flask; the full one is gilt
+    i.r(7, 1, 8, 2, GOLD if full else WOOD)
+    i.r(7, 3, 8, 4, PALE)
+    i.e(2, 4, 8, 10, PURPLE_D)
+    i.e(7, 4, 13, 10, PURPLE_D)
+    i.p([(2, 8), (13, 8), (8, 14), (7, 14)], PURPLE_D)
+    i.e(3, 5, 7, 9, VIOLET)
+    i.e(8, 5, 12, 9, VIOLET)
+    i.p([(3, 8), (12, 8), (8, 12), (7, 12)], VIOLET)
+    i.r(4, 6, 4, 7, WHITE)
+    if full:
+        i.r(1, 3, 1, 5, GOLD)
+        i.r(0, 4, 2, 4, GOLD)
+        i.r(14, 10, 14, 12, GOLD)
+        i.r(13, 11, 15, 11, GOLD)
+        i.r(6, 8, 9, 8, GOLD)
+
+
 def arrows(i):  # flaming arrows
     for x, y in ((0, 3), (3, 0)):
         i.l([(1 + x, 11 + y), (9 + x, 3 + y)], WOOD, 1)
@@ -346,6 +401,12 @@ ICONS = {f.__name__: f for f in (
     stage, tour, unlocks, fame, merch, craft, tavern, props, network, vat, build, staff,
     potion, mana_potion, arrows, dish, drink, coffee, perk, show, species, body, season, rerun, play, kit,
     talk, key, residuals, rules, lock, retiree)}
+# The belt's bottles, by Potions id.
+for _n in range(1, 5):
+    ICONS["heal_%d" % _n] = _bottle(_n, RED, RED_D)
+    ICONS["mana_%d" % _n] = _bottle(_n, BLUE, BLUE_D)
+ICONS["rejuv_1"] = lambda i: rejuv(i, False)
+ICONS["rejuv_2"] = lambda i: rejuv(i, True)
 
 
 def sheet():

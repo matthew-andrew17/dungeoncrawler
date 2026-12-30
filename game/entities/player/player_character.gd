@@ -121,8 +121,11 @@ var gold: int = 0
 ## The fraction of an XP point CampaignPace left over.
 var _xp_carry := 0.0
 var experience := Experience.new(LEVEL_CURVE)
-var potions: int = 0
-var mana_potions: int = 0
+## Potions carried, four columns with a button each.
+var belt := PotionBelt.new()
+var _health_pour := PotionPour.new()
+var _mana_pour := PotionPour.new()
+var _pour_acc := 0.0
 ## Sponsor Bailouts (revives) left; -1 means unlimited (the M0 arena has no run).
 var bailouts: int = -1
 ## Seconds left to be revived where they fell (0 = not downed), and how far a teammate's revive has got.
@@ -451,10 +454,6 @@ func collect_pickup(kind: StringName, amount: int) -> void:
 			health.heal(roundi(ItemPowers.gold_heal(build.powers())))
 		Pickup.HEALTH:
 			health.heal(amount)
-		Pickup.POTION:
-			potions += amount
-			if world:
-				world.add_child(FloatingText.new().setup(global_position + Vector2(0, -28), "+%d POTION" % amount, Color(1.0, 0.5, 0.55), 8, 1.0))
 		Pickup.XP:
 			for p in PlayerRegistry.get_alive_players():
 				if p == self or p.global_position.distance_to(global_position) <= XP_SHARE_RADIUS:
@@ -557,41 +556,78 @@ func _apply_level_stats() -> void:
 			health.set_current(maxi(1, roundi(new_max * ratio)))
 	mana.set_max(stats.get_value(StatBlock.MAX_MANA))
 	mana.regen = stats.get_value(StatBlock.MANA_REGEN)
+	belt.rows = mini(PotionBelt.MAX_ROWS, PotionBelt.BASE_ROWS + build.belts)
 
 
-## The belt holds this many health potions (a Bandolier adds room).
-func has_potion_room() -> bool:
-	return potions < ShopCatalog.limit(ShopCatalog.find("potion"), build)
-
-
-func drink_potion() -> bool:
-	if potions <= 0 or not is_alive() or health.current >= health.max_health:
-		return false
-	potions -= 1
-	health.heal(int(ceil(health.max_health * ShopCatalog.POTION_HEAL)))
+func collect_potion(id: StringName) -> void:
+	if not belt.add(id):
+		return
 	if world:
-		world.add_child(Puff.new().setup(global_position, Color(0.9, 0.2, 0.3)))
+		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -28), Potions.name_of(id).to_upper(), Potions.color(id), 8, 1.0))
+	EventBus.pickup_collected.emit(self, Pickup.POTION, 1)
+
+
+## Drinks the bottom bottle of a belt column. Refused (false) when it would do nothing: the pool is full, or what
+## is already pouring in will fill it.
+func drink(column: int) -> bool:
+	var id := belt.next(column)
+	if id == &"" or not is_alive() or not wants_potion(id):
+		return false
+	belt.take(column)
+	var share := Potions.share(id)
+	match Potions.family(id):
+		Potions.HEAL: _health_pour.add(ceilf(health.max_health * share), Potions.POUR_TIME)
+		Potions.MANA: _mana_pour.add(mana.maximum * share, Potions.POUR_TIME)
+		Potions.REJUV:
+			health.heal(ceili(health.max_health * share))
+			mana.restore(mana.maximum * share)
+	if world:
+		world.add_child(Puff.new().setup(global_position, Potions.color(id)))
 	EventBus.potion_used.emit(self)
 	return true
 
 
-func drink_mana_potion() -> bool:
-	if mana_potions <= 0 or not is_alive() or mana.ratio() >= 1.0:
-		return false
-	mana_potions -= 1
-	mana.restore(mana.maximum * ShopCatalog.MANA_POTION_RESTORE)
-	if world:
-		world.add_child(Puff.new().setup(global_position, Color(0.3, 0.5, 1.0)))
-	EventBus.potion_used.emit(self)
-	return true
+## Whether a potion of this kind would do any good right now.
+func wants_potion(id: StringName) -> bool:
+	var hurt := health.current + pouring_health() < health.max_health
+	var dry := mana.current + _mana_pour.left < mana.maximum - 0.5
+	match Potions.family(id):
+		Potions.HEAL: return hurt
+		Potions.MANA: return dry
+		Potions.REJUV: return hurt or dry
+	return false
+
+
+## Health and mana still on their way from potions (the HUD shows them as the pale end of the bar).
+func pouring_health() -> int:
+	return ceili(_health_pour.left)
+
+
+func pouring_mana() -> float:
+	return _mana_pour.left
+
+
+func _tick_pours(delta: float) -> void:
+	if not is_alive():
+		_health_pour.stop()
+		_mana_pour.stop()
+		_pour_acc = 0.0
+		return
+	if _mana_pour.active():
+		mana.restore(_mana_pour.tick(delta))
+	if _health_pour.active():
+		_pour_acc += _health_pour.tick(delta)
+		# Whole points only; the last step rounds up so none is lost.
+		var whole := roundi(_pour_acc) if not _health_pour.active() else floori(_pour_acc)
+		health.heal(whole)
+		_pour_acc = _pour_acc - whole if _health_pour.active() else 0.0
 
 
 ## Restores this contestant from the run state (floor start or resume). A contestant who ended the
 ## last floor dead comes back at half health.
 func load_record(record: Dictionary) -> void:
 	gold = int(record.gold)
-	potions = int(record.potions)
-	mana_potions = int(record.get("mana_potions", 0))
+	belt.load_array(record.get("belt", []))
 	bailouts = int(record.bailouts)
 	var stored: Dictionary = record.get("build", {})
 	if not stored.is_empty():
@@ -617,8 +653,7 @@ func load_record(record: Dictionary) -> void:
 
 func save_record(record: Dictionary) -> void:
 	record.gold = gold
-	record.potions = potions
-	record.mana_potions = mana_potions
+	record.belt = belt.to_array()
 	record.bailouts = bailouts
 	record.xp = experience.total
 	record.level = experience.level
@@ -787,6 +822,9 @@ func can_respawn() -> bool:
 # --- Frame ------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	input.hold_ready = {&"level_up": build.has_level_up(), &"ammo": uses_ammo()}
+	for i in PotionBelt.COLUMNS:
+		input.belt_filled[i] = belt.next(i) != &""
 	input.poll(self, delta)
 	_tick_timers(delta)
 	safe = state != State.DEAD and GreenRoom.is_safe(get_tree(), global_position)
@@ -802,10 +840,9 @@ func _physics_process(delta: float) -> void:
 		if input.skill_pressed[i] and state != State.DEAD and not (state == State.AIM and i == _aim_slot):
 			_skill_buffer[i] = SKILL_BUFFER
 	if state != State.DEAD:
-		if input.potion_pressed:
-			drink_potion()
-		if input.mana_potion_pressed:
-			drink_mana_potion()
+		for i in PotionBelt.COLUMNS:
+			if input.belt_pressed[i]:
+				drink(i)
 		if input.level_up_pressed:
 			EventBus.level_up_requested.emit(self)
 		if input.ammo_pressed:
@@ -857,6 +894,7 @@ func _process_state(delta: float) -> Vector2:
 func _tick_timers(delta: float) -> void:
 	_state_time += delta
 	_tick_flash(delta)
+	_tick_pours(delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
 	_attack_buffer = maxf(0.0, _attack_buffer - delta)
 	_dodge_buffer = maxf(0.0, _dodge_buffer - delta)

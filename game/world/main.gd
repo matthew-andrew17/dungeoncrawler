@@ -506,6 +506,9 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 		DevTools.grant_items(player, int(_options["items"]), depth)
 	if _options.has("ammo"):
 		DevTools.grant_ammo(player, int(_options.ammo))
+	for potion in str(_options.get("belt", "")).split(",", false):
+		if Potions.has(StringName(potion)):
+			player.belt.add(StringName(potion))
 	if _options.has("weapon"):
 		var bases := str(_options.weapon).split(",", false)
 		for i in range(bases.size() - 1, -1, -1):
@@ -521,8 +524,8 @@ func _outfit(player: PlayerCharacter, first: bool) -> void:
 	var extras := Profile.active.outfit(player.build, first)
 	player.gold += int(extras.gold)
 	player.bailouts += int(extras.bailouts)
-	player.potions += int(extras.potions)
-	player.mana_potions += int(extras.mana_potions)
+	for potion: StringName in extras.potions:
+		player.belt.add(potion)
 	for item: Item in extras.items:
 		player.take_item(item)
 	if first:

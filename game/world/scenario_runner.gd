@@ -2485,7 +2485,7 @@ func _lot() -> void:
 				await _frames(2)
 				_expect(p.is_available(&"class", &"hunter"), "Accounts Payable sells the Hunter")
 			"craft":
-				menu.press_row("Health Potion")
+				menu.press_row("Healing Potion")
 				await _frames(2)
 				_expect(int(p.loadout.get("potion", 0)) == 1, "Craft Services sells starting potions")
 			"merch":

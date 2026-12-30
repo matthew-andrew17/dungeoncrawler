@@ -30,6 +30,8 @@ const RETREAT_TIME := 1.6
 const RETREAT_REST := 3.0
 const FIGHT_RADIUS := 170.0
 const HEALTH_SEEK := 260.0
+## Healing bottles they like to leave the Green Room with, before the gold goes on gear.
+const HEALING_STOCK := 4
 const CRATE_SEEK := 70.0
 const CHEST_SEEK := 220.0
 const CHORE_GAP := 0.6
@@ -107,9 +109,9 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		return
 	_look_around(player)
 	_drink(player, delta, out)
-	if player.mana_potions > 0 and player.mana.ratio() < MANA_POTION_AT and _uses_mana(player):
-		_mana_toggle = not _mana_toggle
-		out.mana_potion = _mana_toggle
+	var blue := _column_of(player, Potions.MANA)
+	if blue >= 0 and player.mana.ratio() < MANA_POTION_AT and player.pouring_mana() <= 0.0 and _uses_mana(player):
+		out[String(Keybinds.BELT[blue])] = true
 	_plan(player, delta, out)
 	_shake_loose(player, delta, out)
 
@@ -247,21 +249,39 @@ static func _kind_of(threat: Node) -> String:
 # --- Healing ---
 
 func _drink(player: PlayerCharacter, delta: float, out: Dictionary) -> void:
-	var share := _health(player)
-	if healing_in_hand(player) <= 0 or share > float(_p.drink_at):
+	var column := _healing_column(player)
+	if column < 0:
 		_drink_in = -1.0
 		return
 	if _drink_in < 0.0:
 		_drink_in = maxf(0.1, _rng.randfn(_p.fumble, float(_p.fumble) * 0.3))
 	_drink_in -= delta
 	if _drink_in <= 0.0:
-		out.potion = true
+		out[String(Keybinds.BELT[column])] = true
 		_drink_in = -1.0
 
 
-## Healing drinks carried. Together with _drink, the one place that knows how potions are carried.
+## The belt column a person would reach for now, or -1: the purple one when it's desperate, otherwise a red one
+## unless what is already pouring in will do.
+func _healing_column(player: PlayerCharacter) -> int:
+	if _health(player) < REJUV_AT:
+		var purple := _column_of(player, Potions.REJUV)
+		if purple >= 0:
+			return purple
+	var coming := float(player.health.current + player.pouring_health()) / float(maxi(1, player.health.max_health))
+	return _column_of(player, Potions.HEAL) if coming <= float(_p.drink_at) else -1
+
+
+static func _column_of(player: PlayerCharacter, family: StringName) -> int:
+	for i in PotionBelt.COLUMNS:
+		if player.belt.family_of(i) == family:
+			return i
+	return -1
+
+
+## Healing drinks carried, red and purple.
 static func healing_in_hand(player: PlayerCharacter) -> int:
-	return player.potions
+	return player.belt.count(Potions.HEAL) + player.belt.count(Potions.REJUV)
 
 
 static func _health(player: PlayerCharacter) -> float:
@@ -382,7 +402,7 @@ func _between_fights(player: PlayerCharacter, delta: float, out: Dictionary) -> 
 		if _cast_heal(player, out):
 			return
 	var bottle := _nearest_health(player, Pickup.POTION)
-	if bottle and player.has_potion_room():
+	if bottle:
 		out.move = _move_toward(player, bottle.global_position, delta)
 		return
 	var item := _nearest_item(player)
@@ -473,6 +493,8 @@ func _nearest_health(player: PlayerCharacter, kind: StringName = Pickup.HEALTH) 
 	for node in player.world.get_children() if player.world else []:
 		var orb := node as Pickup
 		if orb == null or orb.kind != kind or not _is_known(player, orb.global_position):
+			continue
+		if kind == Pickup.POTION and player.belt.room_for(orb.potion_id) < 0:
 			continue
 		var d := player.global_position.distance_to(orb.global_position)
 		if d < best_d:
@@ -599,8 +621,13 @@ func _errand(player: PlayerCharacter, director: RunDirector) -> Callable:
 	if _health(player) < 0.75 and player.gold >= director.price(ShopCatalog.find("patch_up"), player):
 		return director.buy.bind(player, "patch_up")
 	var potion := ShopCatalog.find("potion")
-	if player.potions < ShopCatalog.limit(potion, player.build) and player.gold >= director.price(potion, player):
+	if healing_in_hand(player) < HEALING_STOCK and player.gold >= director.price(potion, player) \
+			and player.belt.room_for(ShopCatalog.potion_sold(potion, director.shop_depth())) >= 0:
 		return director.buy.bind(player, "potion")
+	var mana_potion := ShopCatalog.find("mana_potion")
+	if _uses_mana(player) and player.belt.count(Potions.MANA) == 0 and player.gold >= director.price(mana_potion, player) \
+			and player.belt.room_for(ShopCatalog.potion_sold(mana_potion, director.shop_depth())) >= 0:
+		return director.buy.bind(player, "mana_potion")
 	if player.build.bag.size() < player.build.bag_size():
 		for item in director.shop_stock():
 			if _is_upgrade(player, item) and player.gold >= director.gear_price(item, player):
@@ -610,7 +637,7 @@ func _errand(player: PlayerCharacter, director: RunDirector) -> Callable:
 			if SkillGate.allows(player.build, def.id):
 				return director.buy_license.bind(player, def.id)
 	var insurance := ShopCatalog.find("insurance")
-	if ShopCatalog.stocked(insurance, CorpseRules.active(), director.campaign != null) and player.bailouts < ShopCatalog.limit(insurance, player.build) \
+	if ShopCatalog.stocked(insurance, CorpseRules.active(), director.campaign != null) and player.bailouts < int(insurance.max) \
 			and player.gold >= director.price(insurance, player):
 		return director.buy.bind(player, "insurance")
 	return Callable()
