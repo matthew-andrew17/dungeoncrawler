@@ -92,6 +92,21 @@ skill-tree tiers in one season. Accepted for now; pacing (floor count and size, 
 tier requirements) gets tuned in the M6 pacing pass and M8, and M5's Training Guild lets later runs start a
 little further along.
 
+**As built (2026-12-30, Matt: "There should be a range of formats, which could last between 20mins and 1hr to
+complete").** Every season says how long it takes when you pick it (`minutes` in its story file). This replaces the
+2-hour target above for the seasons there are:
+
+| Season | Floors | About | What sets the pace |
+|---|---|---|---|
+| Velocorp 1, *Hostile Takeover* | 5 | 20 min | Small floors, one memo each, a short clock |
+| The Bureau 1, *The Annual Inspection* | 5 | 35 min | Quests and Form 7B on every floor |
+| Gravemark 1, *The Hollowmere Inheritance* | 6 | 45 min | Bigger floors (`floor_size` 1.15), quests, creeping about in the dark |
+| Velocorp 2, *Asset Recovery* | 8 | 50 min | Three sets and three bosses, more clock per floor (`clock` 1.35) |
+| Gravemark 2, *The Reading of the Will* | 8 | 60 min | Three sets, the longest quests and the most to read |
+
+Minutes are an estimate for a person (`PlaytestReport.person_minutes`): the human-like bot's time on the floors x1.5, plus
+reading, level-ups and shopping. `dev.gd -- playtest` prints it next to the billing.
+
 Because runs are long, **suspend/resume is a core requirement, not polish.** The game autosaves at
 every stairs transition (resume at the floor start) and on the first Green Room visit of a floor (resume in
 the Green Room, with the floor's kills, broken props and explored map remembered).
@@ -805,6 +820,7 @@ Summary: **M0** combat prototype → **M1** procgen floor → **M2** run loop �
 | 2026-12-30 | Matt: the playtest AI doesn't "replicate how a human would play… and doesn't catch balance issues". **Balance is judged by a bot with a person's limits** (`HumanBrain`): it sees what the fog shows, reacts 0.2-0.4 s late, misses unfamiliar tells, aims a little off, backs off when hurt, explores and shops, in three skill levels. `dev.gd -- playtest` reports findings in plain words rather than averages. The old bot stays for the smoke suites, where the question is only whether a floor can be finished. |
 | 2026-12-30 | Matt: more skills per class for higher levels. **27 top skills**, one or two per base class and one per subclass, at campaign levels 11 to 15; older skills keep their levels, because Matt found skills opening too soon. Each does something no other skill in its class does. See CLASS_CONCEPTS "Top skills". |
 | 2026-12-30 | Matt: "Continue working on the biome specific weapons". **A biome weapon changes how you hit, and you can only get it there** (`home_biomes` + `trick`): a small, conditional trick on the main attack only (skills stay as they are), with damage in line with the plain weapons of its depth. One per base class on every set (Matt, same day: "There should be one biome specific weapon per class"), so 72. |
+| 2026-12-30 | Matt: "Review show formats - add things to spend money on there... There should be a range of formats, which could last between 20mins and 1hr". **Seasons run from about 20 minutes to about an hour, and say so when you pick one** (see "Run length"). **A season's Green Room sells what a camp does**: a Workshop (refits on what you wear: one on floor 1, one more every two floors; a satchel; respent attribute points), a showcase of Rare or better pieces, and new stock for gold. Each show also has **one service of its own**: Velocorp's Overnight Sponsor Crate (a Silver box now, each twice the price of the last), Gravemark's Location Scout (the floor drawn on your map), the Bureau's Expedited Filing (one Form 7B contract stamped as done). It all ends with the season. |
 
 ### Still open
 - Multi-series structure (§3): launch formats, character carry-over between series, co-op campaign saves.

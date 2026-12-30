@@ -22,7 +22,11 @@ var _last_kill := {}
 
 ## Banks a loot box on a contestant (upgraded a tier at Must-See hype or better).
 static func award_box(player: PlayerCharacter, tier: int, reason: String) -> int:
-	var final := LootBox.award_tier(tier, player.hype.value)
+	return give_box(player, LootBox.award_tier(tier, player.hype.value), reason)
+
+
+## Banks a box of exactly this tier (a bought one: hype doesn't upgrade it).
+static func give_box(player: PlayerCharacter, final: int, reason: String) -> int:
 	player.box_reasons.resize(player.boxes.size())
 	player.boxes.append(final)
 	player.box_reasons.append(reason)

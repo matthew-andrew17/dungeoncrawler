@@ -163,7 +163,7 @@ func _follow_quest(player: PlayerCharacter, delta: float, out: Dictionary) -> bo
 	var at: Vector2 = goal.position
 	var d := player.global_position.distance_to(at)
 	out.move = _move_toward(player, at, delta) if d > 4.0 else Vector2.ZERO
-	if goal.interact and d <= 20.0:
+	if goal.interact and d <= float(goal.get("reach", QuestTracker.BOT_REACH)):
 		_interact_toggle = not _interact_toggle
 		out.interact = _interact_toggle
 	return true
@@ -429,5 +429,7 @@ func _find_danger(player: PlayerCharacter) -> Dictionary:
 				var threat := {"position": zone.position, "urgent": not zone.get("lingering", false) and float(node.telegraph_progress()) > 0.4}
 				if zone.has("dir"):
 					threat.dir = zone.dir
+				if node is MovingHazard:
+					threat.sweeps = true
 				return threat
 	return {}

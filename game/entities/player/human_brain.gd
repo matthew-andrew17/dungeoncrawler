@@ -30,6 +30,8 @@ const RETREAT_TIME := 1.6
 const RETREAT_REST := 3.0
 const FIGHT_RADIUS := 170.0
 const HEALTH_SEEK := 260.0
+## Seconds it keeps after an orb or bottle it set out for, however the way there winds.
+const KEEP_AFTER := 30.0
 ## Healing bottles they like to leave the Green Room with, before the gold goes on gear.
 const HEALING_STOCK := 4
 const CRATE_SEEK := 70.0
@@ -39,6 +41,10 @@ const EXPLORE_INTERVAL := 0.8
 ## Unseen floor cells around an edge of the known map that make it worth a walk.
 const FRONTIER_WORTH := 3
 const STUCK_TIME := 2.5
+## Seconds of being turned back by a sweeping hazard before it runs past, how fast that wears off, and the run.
+const PATIENCE := 3.0
+const PATIENCE_BACK := 0.2
+const RUN_PAST_TIME := 2.0
 const STUCK_DISTANCE := 10.0
 ## How long it goes after one enemy without getting to it before trying something else.
 const QUARRY_TIME := 9.0
@@ -49,6 +55,9 @@ const DETOUR := 320.0
 const NOWHERE := Vector2.INF
 ## Seconds left on the strike clock that send them straight for a known exit.
 const HURRY_AT := 40.0
+## Gold in hand, as a multiple of the price, before they'd order a crate or pay for new stock.
+const CRATE_SPARE := 1.5
+const RESTOCK_SPARE := 5
 
 ## Times each kind of attacker has been met this run (kept across floors: every floor makes a new brain).
 static var met := {}
@@ -84,6 +93,14 @@ var _explored := 0.0
 var _shopped := false
 var _stuck_at := Vector2.ZERO
 var _stuck_for := 0.0
+## Seconds spent backing away from a sweeping hazard, and how long is left of running past it.
+var _held_up := 0.0
+## The orb or bottle it set out for (instance id): the walk there may start by going away from it.
+var _after := 0
+var _after_since := 0.0
+## The ones it gave up on.
+var _dull_pickups := {}
+var _run_past := 0.0
 var _unstick := 0.0
 var _unstick_dir := Vector2.ZERO
 var _smashing: Node2D = null
@@ -118,6 +135,8 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 
 func _plan(player: PlayerCharacter, delta: float, out: Dictionary) -> void:
 	var danger := _find_danger(player) if avoids_danger else {}
+	if _lose_patience(danger, delta):
+		danger = {}
 	if not danger.is_empty():
 		_step_out(player, danger, out)
 		return
@@ -132,6 +151,22 @@ func _plan(player: PlayerCharacter, delta: float, out: Dictionary) -> void:
 		_fight(player, enemy, delta, out)
 		return
 	_between_fights(player, delta, out)
+
+
+## In a lane too narrow to go round, a sweeping hazard would turn it back for ever: after a while a person
+## runs for it and takes the bump if it comes.
+func _lose_patience(danger: Dictionary, delta: float) -> bool:
+	if _run_past > 0.0:
+		_run_past -= delta
+		return bool(danger.get("sweeps", false))
+	if danger.get("sweeps", false):
+		_held_up += delta
+	else:
+		_held_up = maxf(0.0, _held_up - delta * PATIENCE_BACK)
+	if _held_up >= PATIENCE:
+		_held_up = 0.0
+		_run_past = RUN_PAST_TIME
+	return false
 
 
 func _step_out(player: PlayerCharacter, danger: Dictionary, out: Dictionary) -> void:
@@ -497,9 +532,22 @@ func _nearest_health(player: PlayerCharacter, kind: StringName = Pickup.HEALTH) 
 		if kind == Pickup.POTION and player.belt.room_for(orb.potion_id) < 0:
 			continue
 		var d := player.global_position.distance_to(orb.global_position)
+		if _dull_pickups.has(orb.get_instance_id()):
+			continue
+		if orb.get_instance_id() == _after:
+			best = orb
+			break
 		if d < best_d:
 			best_d = d
 			best = orb
+	if best == null:
+		return null
+	if best.get_instance_id() != _after:
+		_after = best.get_instance_id()
+		_after_since = _now
+	elif _now - _after_since > KEEP_AFTER:
+		_dull_pickups[_after] = true
+		return null
 	return best
 
 
@@ -640,6 +688,26 @@ func _errand(player: PlayerCharacter, director: RunDirector) -> Callable:
 	if ShopCatalog.stocked(insurance, CorpseRules.active(), director.campaign != null) and player.bailouts < int(insurance.max) \
 			and player.gold >= director.price(insurance, player):
 		return director.buy.bind(player, "insurance")
+	return _spare_change(player, director)
+
+
+## What's left goes into things that last: refits (the weapon first, then whatever is cheapest), a crate where the
+## show sells them, and new stock when there's plenty to spend on it.
+func _spare_change(player: PlayerCharacter, director: RunDirector) -> Callable:
+	var best: Item = null
+	for slot: StringName in Item.SLOTS:
+		var item := player.build.equipped(slot)
+		if item == null or item.refit >= director.refit_cap() or player.gold < director.refit_price(item, player):
+			continue
+		if best == null or slot == &"weapon" or (best.slot != &"weapon" and director.refit_price(item, player) < director.refit_price(best, player)):
+			best = item
+	if best:
+		return director.refit.bind(player, best)
+	var crate := ShopCatalog.find("crate")
+	if director.stocks(crate) and player.gold >= director.price(crate, player) * CRATE_SPARE:
+		return director.buy.bind(player, "crate")
+	if player.gold >= director.restock_price(player) * RESTOCK_SPARE:
+		return director.restock.bind(player)
 	return Callable()
 
 

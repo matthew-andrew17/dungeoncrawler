@@ -41,6 +41,10 @@ const SYSTEM_AI := {"name": "The System AI", "role": "Runs the dungeon", "look":
 ## Story dialogue (StoryDialogue): lines per exchange and characters per speech bubble.
 const DIALOGUE_MAX_LINES := 5
 const DIALOGUE_MAX_CHARS := 200
+## The shortest and longest a season may be billed as (Matt, 2026-12-30: "a range of formats, which could last between
+## 20mins and 1hr to complete").
+const MINUTES_MIN := 20
+const MINUTES_MAX := 60
 
 static var _cache := {}
 
@@ -67,6 +71,13 @@ var enemy_level := 0
 ## Biome ids this season is shot on, in order (empty: the org's own sets).
 ## This season's own floor count (0 = the show's OrgDefinition.season_floors): floors(org).
 var season_floors := 0
+## How long a win takes a person, in minutes, as billed on the title screen and the Stage Door. `dev.gd -- playtest`
+## checks it against what the bots needed (PlaytestReport.person_minutes).
+var minutes := 0
+## This season's floors against the show's usual ones: their size (each way; enemies go up with the ground there is to
+## cover) and the time on the strike clock.
+var floor_size := 1.0
+var clock := 1.0
 var biome_ids: Array[String] = []
 ## [{title, set, objective, intro, dialogue, prop: {kind, title, text}, found, found_dialogue, cliffhanger}].
 ## set is the biome the floor is shot on (the validator checks it against biome_for, so the story follows
@@ -139,6 +150,9 @@ static func from_dict(data: Dictionary, org_id: StringName = &"") -> StoryBook:
 	for b: Variant in data.get("biomes", []):
 		book.biome_ids.append(str(b))
 	book.season_floors = int(data.get("floors", 0))
+	book.minutes = int(data.get("minutes", 0))
+	book.floor_size = float(data.get("floor_size", 1.0))
+	book.clock = float(data.get("clock", 1.0))
 	for c: Variant in data.get("chapters", []):
 		if c is Dictionary:
 			book.chapters.append(c)
@@ -208,6 +222,36 @@ func level_bonus() -> int:
 ## playtest: Season 2s run longer than Season 1s).
 func floors(p_org: OrgDefinition) -> int:
 	return season_floors if season_floors > 0 else (p_org.season_floors if p_org else 1)
+
+
+## Seconds on the strike clock when a floor of this season starts.
+func strike_time(p_org: OrgDefinition, depth: int) -> float:
+	return p_org.strike_time(depth) * clock
+
+
+## "8 floors, about 60 minutes": what a season asks of your evening.
+func length_text(p_org: OrgDefinition) -> String:
+	var n := floors(p_org)
+	return "%d floor%s" % [n, "" if n == 1 else "s"] + (", about %d minutes" % minutes if minutes > 0 else "")
+
+
+## Words a person reads on a floor if they talk to everyone: its dialogue, its documents, and the premise or the finale.
+func words(depth: int) -> int:
+	if not has_chapter(depth):
+		return 0
+	var c := chapter(depth)
+	var said := _lines(c.get("dialogue", [])) + _lines(c.get("found_dialogue", [])) + boss_dialogue(depth) + _lines(floor_npc(depth).get("lines", []))
+	var texts := PackedStringArray([str((c.get("prop", {}) as Dictionary).get("text", ""))])
+	for st: Dictionary in steps(depth):
+		said += _lines(st.get("dialogue", []))
+		texts.append(str((st.get("prop", {}) as Dictionary).get("text", "")))
+	if depth == 1:
+		texts.append(premise)
+	if depth == chapters.size():
+		said += finale_lines()
+	for l in said:
+		texts.append(str(l.get("text", "")))
+	return " ".join(texts).split(" ", false).size()
 
 
 ## The set a floor is shot on this season: its own biome mix, else the org's.
@@ -454,6 +498,10 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 			errors.append("%s: %s has an unknown sprite %s" % [who, named, sprite])
 		elif look != "" and not PORTRAIT_LOOKS.has(look):
 			errors.append("%s: %s look must be one of %s" % [who, named, PORTRAIT_LOOKS])
+	if minutes < MINUTES_MIN or minutes > MINUTES_MAX:
+		errors.append("%s: minutes (how long a win takes) must be %d..%d, not %d" % [who, MINUTES_MIN, MINUTES_MAX, minutes])
+	if floor_size < 0.8 or floor_size > 1.4 or clock < 0.8 or clock > 2.0:
+		errors.append("%s: floor_size must be 0.8..1.4 and clock 0.8..2" % who)
 	if enemy_health < 0.5 or enemy_health > 5.0 or enemy_damage < 0.5 or enemy_damage > 5.0:
 		errors.append("%s: difficulty multipliers must be 0.5..5" % who)
 	if enemy_level < 0 or enemy_level > 10:

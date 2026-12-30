@@ -1,8 +1,8 @@
 class_name ShopMenu
 extends CanvasLayer
-## Green Room shop for one contestant, in five tabs: Services (consumables, services and skill
+## Green Room shop for one contestant, in tabs: Services (consumables, services and skill
 ## licenses; one click buys), Gear (this floor's rolled stock; pick, compare with what you wear,
-## then Buy), Sell (the inventory panel; the Concierge pays full value), Loot Boxes (open the boxes
+## then Buy; a showcase of better pieces and a paid restock), Workshop (refit what you wear, upgrades), Sell (the inventory panel; the Concierge pays full value), Loot Boxes (open the boxes
 ## you've banked, with a little ceremony) and Sponsors (sign one patron; GAME_DESIGN §4; shelved behind
 ## Features.SPONSORS). Pauses the game (co-op
 ## shopping without a pause comes with M7). Mouse throughout; keyboard: Q/E tabs, W/S or arrows to
@@ -25,7 +25,6 @@ const DETAIL_WIDTH := DETAIL_PANE - 12.0
 const GOLD := Term.AMBER
 const DIM := Term.DIM
 const ACCENT := Color(0.5, 1.0, 0.65)
-## Workshop: campaign hubs only (refits and upgrades for good).
 const TABS := ["services", "gear", "workshop", "sell", "boxes", "sponsors"]
 const TAB_LABELS := {"services": "Services", "gear": "Gear", "workshop": "Workshop", "sell": "Sell", "boxes": "Loot Boxes", "sponsors": "Sponsors"}
 const BOX_LIST_HEIGHT := 62.0
@@ -61,7 +60,7 @@ var _switch_pending: StringName = &""
 ## The tabs on show (Sponsors only while Features.SPONSORS is on).
 static func tabs() -> Array:
 	return TABS.filter(func(t: String) -> bool:
-		return (t != "sponsors" or Features.SPONSORS) and (t != "workshop" or CampaignState.current != null))
+		return t != "sponsors" or Features.SPONSORS)
 
 
 func setup(p_player: PlayerCharacter, p_director: RunDirector) -> ShopMenu:
@@ -221,7 +220,7 @@ func _build_frame(with_buy: bool, _list_height: float = -1.0) -> void:
 
 func _build_services() -> void:
 	for item in ShopCatalog.ITEMS:
-		if not ShopCatalog.stocked(item, CorpseRules.active(), CampaignState.current != null):
+		if not director.stocks(item):
 			continue
 		var price := director.price(item, player)
 		var potion := ShopCatalog.potion_sold(item, director.shop_depth())
@@ -269,17 +268,16 @@ func _build_gear() -> void:
 		_rows.add_child(_label("Sold out. You bought the lot. I'm almost impressed.", 8, DIM))
 	if _gear_pick and not stock.has(_gear_pick):
 		_gear_pick = null
-	if CampaignState.current:
-		var fresh := _row("Clear the shelf, bring new stock", director.restock_price(player), ACCENT)
-		fresh.pressed.connect(func() -> void:
-			var error := director.restock(player)
-			_status.text = error if error != "" else "New stock. The old stock has been told it was never wanted."
-			_gear_pick = null
-			_rebuild_keep_focus(fresh))
-		fresh.focus_entered.connect(func() -> void:
-			_gear_pick = null
-			_show_gear_detail())
-		_rows.add_child(fresh)
+	var fresh := _row("Clear the shelf, bring new stock", director.restock_price(player), ACCENT)
+	fresh.pressed.connect(func() -> void:
+		var error := director.restock(player)
+		_status.text = error if error != "" else "New stock. The old stock has been told it was never wanted."
+		_gear_pick = null
+		_rebuild_keep_focus(fresh))
+	fresh.focus_entered.connect(func() -> void:
+		_gear_pick = null
+		_show_gear_detail())
+	_rows.add_child(fresh)
 	var showing := false
 	for item in stock:
 		if director.is_showcase(item) and not showing:
@@ -354,9 +352,10 @@ func _show_gear_detail() -> void:
 		_buy_row.add_child(_label("(B: back to the list)", 7, DIM))
 
 
-# --- Workshop (campaign hubs) ---
+# --- Workshop ---
 
 func _build_workshop() -> void:
+	var hub := director.campaign != null
 	var cap := director.refit_cap()
 	_rows.add_child(_label("REFIT WHAT YOU WEAR  (up to +%d here)" % cap, 8, GOLD))
 	for slot: StringName in Item.SLOTS:
@@ -377,12 +376,12 @@ func _build_workshop() -> void:
 		b.focus_entered.connect(_show_refit.bind(item, true))
 		b.mouse_entered.connect(_show_refit.bind(item, true))
 		_rows.add_child(b)
-	_rows.add_child(_label("UPGRADES  (yours for good)", 8, GOLD))
-	for row: Dictionary in ShopCatalog.WORKSHOP:
+	_rows.add_child(_label("UPGRADES  (%s)" % ("yours for good" if hub else "for the rest of the season"), 8, GOLD))
+	for row in ShopCatalog.workshop_rows(hub):
 		var price := director.workshop_price(str(row.id), player)
 		if price <= 0:
 			var gone := _button("%s  (%s)" % [row.name, "no points spent yet" if row.id == "retrain" else "you have them all"], DIM, Vector2(ROW_WIDTH, 14))
-			_hover_text(gone, str(row.text))
+			_hover_text(gone, ShopCatalog.workshop_text(row, hub))
 			_rows.add_child(gone)
 			continue
 		var b := _row(str(row.name), price, Color.WHITE)
@@ -390,7 +389,7 @@ func _build_workshop() -> void:
 			var error := director.buy_workshop(player, str(row.id))
 			_status.text = error if error != "" else "Done: %s. No refunds." % row.name
 			_rebuild_keep_focus(b))
-		_hover_text(b, str(row.text))
+		_hover_text(b, ShopCatalog.workshop_text(row, hub))
 		_rows.add_child(b)
 	_set_detail_text("Gold in, improvements out. A refit adds a tenth to everything good about an item, makes a weapon hit harder, and stays with it.")
 

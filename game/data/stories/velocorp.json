@@ -4,6 +4,7 @@
 		{
 			"season": 1,
 			"title": "Hostile Takeover",
+			"minutes": 20,
 			"blurb": "Velocorp is buying the dungeon. The dungeon's management has not agreed to sell.",
 			"premise": "Velocorp Productions makes cheap reality TV, and it shoots every season down here, on floors it rents from Dungeon Management: the middle managers who run each floor for the System AI. The rent just went up again, so Chad, Velocorp's Executive Producer, has decided to buy the whole dungeon instead. Management won't sell and keeps its head office, the Cubicle Farm, locked to Velocorp. So you're going in the back way: up through the Sewers, then floor by floor to the boardroom, as the 'hostile' part of the takeover.",
 			"host": "Chad",
@@ -311,6 +312,8 @@
 		{
 			"season": 2,
 			"title": "Asset Recovery",
+			"minutes": 50,
+			"clock": 1.35,
 			"blurb": "Velocorp bought every chair in the dungeon. Facilities is selling them.",
 			"premise": "Velocorp has just bought Dungeon Management, which turned out to mean its furniture and 400 temps on lifetime contracts. Nobody told Facilities. Gordon, the Facilities Manager, has stripped head office bare and sent it all down the freight lift to a liquidation sale in the Showroom, the flat-pack warehouse where the dungeon's monsters furnish their lairs. Chad sends you into the empty head office to find out where it went, and to get Velocorp's chairs back before the last pallet is sold.",
 			"host": "Chad",

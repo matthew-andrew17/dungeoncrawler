@@ -659,6 +659,7 @@ func _show() -> void:
 		_fail("no player or director")
 		return
 	await _story(pc, director)
+	await _show_shop(pc, director)
 	await _boss_music()
 	var boxes_before := pc.boxes.size()
 	while not pc.hype.is_full():
@@ -2177,6 +2178,55 @@ func _campaign_workshop(director: RunDirector, pc: PlayerCharacter, c: CampaignS
 	_expect(director.restock(pc) == "" and director.shop_stock().size() == count, "a paid restock fills the shelf again")
 	shop.close()
 	await _frames(2)
+
+
+## A season's Green Room has the workshop, the showcase and paid restocks too, and each show's own service: Gravemark's
+## Location Scout draws the floor (but not what's hidden), Velocorp's crate costs double the second time.
+func _show_shop(pc: PlayerCharacter, director: RunDirector) -> void:
+	var had := pc.gold
+	pc.gold = 5000
+	var shop := ShopMenu.new().setup(pc, director)
+	game.add_child(shop)
+	await _frames(2)
+	var scout := _button_with(shop, "Location Scout")
+	_expect(scout != null and _button_with(shop, "Sponsor Crate") == null, "Gravemark sells a scout, and not Velocorp's crates")
+	if scout:
+		scout.pressed.emit()
+		await _frames(3)
+		var grid := director.fog.grid
+		var cells := director.map.layout.walkable_cells()
+		_expect(pc.gold < 5000 and cells.all(func(c: Vector2i) -> bool: return grid.is_explored(c) != grid.is_sealed(c)),
+			"the scout draws the whole floor, except what's hidden")
+		var gold := pc.gold
+		_expect(director.buy(pc, "scout") != "" and pc.gold == gold, "a second scout has nothing to draw and costs nothing")
+	shop.show_tab("workshop")
+	await _frames(3)
+	var weapon := pc.build.equipped(&"weapon")
+	var row := _button_with(shop, "->  +1")
+	_expect(row != null, "a season's workshop refits what you wear")
+	if weapon:
+		_expect(director.refit(pc, weapon) == "" and weapon.refit == 1, "a refit sticks")
+		_expect(director.refit(pc, weapon) != "" and weapon.refit == 1, "and floor 1's workshop stops at one")
+	shop.show_tab("gear")
+	await _frames(3)
+	var stock := director.shop_stock()
+	_expect(stock.any(func(i: Item) -> bool: return director.is_showcase(i)), "a season's shelf has a showcase")
+	var price := director.restock_price(pc)
+	_expect(director.restock(pc) == "" and director.shop_stock()[0] != stock[0] and director.restock_price(pc) > price, "a paid restock brings new things, and the next costs more")
+	shop.close()
+	await _frames(2)
+	var org := director.org
+	director.org = GameContent.org(&"velocorp")
+	var crate := ShopCatalog.find("crate")
+	price = director.price(crate, pc)
+	var boxes := pc.boxes.size()
+	_expect(director.buy(pc, "crate") == "" and pc.boxes.size() == boxes + 1 and director.price(crate, pc) == price * 2, "Velocorp's crate arrives, and the next one costs double")
+	pc.take_box(pc.boxes.size() - 1)
+	director.org = org
+	if weapon:
+		weapon.refit = 0
+		pc.refresh_build()
+	pc.gold = had
 
 
 func _button_with(root: Node, text: String) -> Button:

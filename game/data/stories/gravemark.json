@@ -4,6 +4,9 @@
 		{
 			"season": 1,
 			"title": "The Hollowmere Inheritance",
+			"minutes": 45,
+			"floor_size": 1.15,
+			"clock": 1.2,
 			"blurb": "A cursed house, a missing heir, and a matriarch who cannot die until somebody signs.",
 			"premise": "The Hollowmere curse is simple: the head of the family cannot die until an heir signs for the house, and the house comes with its debts, its ghosts and a gravy boat nobody has washed since 1806. Lady Hollowmere has been ready to die for twenty years and can't, because her only son, Edmund, ran away rather than sign. She has hired you to find him and bring him home to a pen.",
 			"host": "Viktor Gravemark",
@@ -777,6 +780,7 @@
 		{
 			"season": 2,
 			"title": "The Reading of the Will",
+			"minutes": 60,
 			"blurb": "Lady Hollowmere is dead at last. Her will is worse.",
 			"premise": "Lady Hollowmere was laid to rest without an heir, and she didn't stay there: her ghost haunts the estate, furious about being dead. Her will leaves the house, its debts and a brand-new curse, all her own work, to whichever relative is holding the family gravy boat at dawn, so the relatives have gathered for the reading at midnight, and they are vanishing one by one. The will names you executor, as 'the only person who has ever refused to sign anything', so it's your job to get through the night, find out who is taking the relatives, and see the will carried out.",
 			"host": "Viktor Gravemark",

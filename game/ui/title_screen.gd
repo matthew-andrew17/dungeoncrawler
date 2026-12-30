@@ -386,7 +386,7 @@ static func airing_detail(org_id: StringName) -> String:
 	var story := StoryBook.load_for(org_id, pick[0], pick[1])
 	if story.is_empty():
 		return "This show has no storyline yet. It airs anyway."
-	var body := "%s\n\"%s\"" % [story.season_label(), story.blurb]
+	var body := "%s\n%s.\n\"%s\"" % [story.season_label(), story.length_text(GameContent.org(org_id)), story.blurb]
 	if story.is_rerun():
 		body += "\n\nRERUN %d: enemies have +%d%% health and +%d%% damage and are %d level(s) higher. XP and Residuals x%.2f, and winning it adds to your Fame." % [
 			story.rerun, roundi((story.health_mult() / story.enemy_health - 1.0) * 100), roundi((story.damage_mult() / story.enemy_damage - 1.0) * 100),
@@ -485,8 +485,8 @@ func _info_continue() -> void:
 
 func _info_new() -> void:
 	var org := GameContent.org(RunState.chosen_org)
-	var body := "THIS SEASON: %s, %d floors.\n\"%s\"\n\nYou start with your species' weapon (a folding chair, for humans) and nothing else. Class comes at the Casting Call as the first floor opens; skills come from level-ups and the Green Room concierge." % [
-		org.display_name, airing_floors(org), org.tagline]
+	var body := "THIS SEASON: %s, %s.\n\"%s\"\n\nYou start with your species' weapon (a folding chair, for humans) and nothing else. Class comes at the Casting Call as the first floor opens; skills come from level-ups and the Green Room concierge." % [
+		org.display_name, airing_length(org), org.tagline]
 	if _saved:
 		body += "\n\nStarting over replaces your saved season."
 	_show_info("NEW SEASON", body)
@@ -512,17 +512,19 @@ func _info_race() -> void:
 		race.description, race.passive_text, race.might, race.agility, race.intellect, race.vitality, race.charisma] + _locked_note(&"race"))
 
 
-## How many floors the chosen airing of a show runs (a season can set its own length).
-static func airing_floors(org: OrgDefinition) -> int:
+## How long the chosen airing of a show runs: its floors, and about how many minutes (StoryBook.length_text).
+static func airing_length(org: OrgDefinition) -> String:
 	var pick := chosen_airing(org.id)
-	return StoryBook.load_for(org.id, int(pick[0]), int(pick[1])).floors(org)
+	return StoryBook.load_for(org.id, int(pick[0]), int(pick[1])).length_text(org)
 
 
 ## What the show-runner changes, in plain numbers.
 static func org_summary(org: OrgDefinition) -> String:
 	var lines := PackedStringArray()
-	lines.append("%d floors, %d:%02d on the strike clock at floor 1." % [airing_floors(org),
-		int(org.strike_time(1)) / 60, int(org.strike_time(1)) % 60])
+	var pick := chosen_airing(org.id)
+	var clock := int(StoryBook.load_for(org.id, int(pick[0]), int(pick[1])).strike_time(org, 1))
+	lines.append("%s. The strike clock starts at %d:%02d on floor 1." % [airing_length(org),
+		clock / 60, clock % 60])
 	lines.append("Monsters: health x%.2f, damage x%.2f; %d%% of packs have a leader." % [
 		org.enemy_health_mult, org.enemy_damage_mult, roundi(org.elite_chance * 100)])
 	lines.append("Loot x%.2f%s, XP x%.2f, prices x%.2f, density x%.2f." % [org.loot_mult,

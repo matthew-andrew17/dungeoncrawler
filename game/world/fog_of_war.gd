@@ -257,6 +257,22 @@ func restore_explored(mask: PackedByteArray) -> void:
 		_alpha_snap()
 
 
+## The Location Scout: the whole floor goes on the map, except what is hidden on purpose (sealed rooms, cracked
+## walls, the insides of buildings). False when there was nothing left to draw.
+func reveal_floor() -> bool:
+	var mask := grid.explored_mask()
+	var news := 0
+	for y in grid.height:
+		for x in grid.width:
+			var c := Vector2i(x, y)
+			if mask[grid.index(c)] == 0 and not grid.is_sealed(c) and not map.layout.is_secret(c):
+				mask[grid.index(c)] = 1
+				news += 1 if map.layout.is_walkable(c) else 0
+	if news > 0:
+		restore_explored(mask)
+	return news > 0
+
+
 ## Hidden rooms stay unseen (even to peripheral and radius vision) until their cracked wall breaks.
 func seal_hidden_rooms(plan: FloorPlan) -> void:
 	for room: Dictionary in plan.rooms:

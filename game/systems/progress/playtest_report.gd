@@ -31,6 +31,15 @@ const LEVEL_RUSH := 2.5
 const LONG_QUIET := 60.0
 ## Share of visits still on the floor when the strike timer runs out.
 const LATE := 0.3
+## A bot never stops to read, think or look around. A person needs its time on a floor times PACE, plus reading at
+## WORDS_PER_MINUTE, a card per level and a browse in the Green Room (seconds). Set so that a Velocorp season
+## comes to the 20 minutes or so it takes Matt.
+const PACE := 1.5
+const WORDS_PER_MINUTE := 180.0
+const LEVEL_SECONDS := 10.0
+const SHOP_SECONDS := 60.0
+## How far a season may be from the minutes it's billed as (StoryBook.minutes).
+const LENGTH_SLACK := 0.25
 ## Results that say the bot got lost, not that the game is hard.
 const STUCK: Array[String] = ["stuck", "timeout", "crashed"]
 
@@ -87,6 +96,35 @@ static func _share(rows: Array, test: Callable) -> float:
 	return _mean(rows, func(r: Dictionary) -> float: return 1.0 if test.call(r) else 0.0)
 
 
+## Roughly how long these floors would take a person, in minutes.
+static func person_minutes(floors: Array) -> float:
+	var seconds := 0.0
+	for row: Dictionary in floors:
+		seconds += float(row.time) * PACE + float(row.get("words", 0)) / WORDS_PER_MINUTE * 60.0
+		seconds += (float(row.level_out) - float(row.level_in)) * LEVEL_SECONDS
+		seconds += SHOP_SECONDS if int(row.shop_left) >= 0 else 0.0
+	return seconds / 60.0
+
+
+## Won seasons by show and season: name -> {runs, bot, person (average minutes), billed}.
+func lengths() -> Dictionary:
+	var out := {}
+	for run in runs:
+		var floors: Array = run.floors
+		if run.outcome != "victory" or floors.is_empty() or int(floors[0].get("billed", 0)) <= 0 or int(floors[0].depth) != 1:
+			continue
+		var key := "%s season %d" % [str(floors[0].place).get_slice(" floor", 0), int(floors[0].get("season", 1))]
+		var l: Dictionary = out.get_or_add(key, {"runs": 0, "bot": 0.0, "person": 0.0, "billed": int(floors[0].billed)})
+		l.runs += 1
+		l.person += person_minutes(floors)
+		for row: Dictionary in floors:
+			l.bot += float(row.time) / 60.0
+	for key: String in out:
+		out[key].bot /= float(out[key].runs)
+		out[key].person /= float(out[key].runs)
+	return out
+
+
 static func _died(row: Dictionary) -> bool:
 	return not (row.deaths as Array).is_empty()
 
@@ -116,6 +154,12 @@ func lines() -> PackedStringArray:
 			_mean(rows, func(r: Dictionary) -> float: return r.gold_out), _mean(rows, func(r: Dictionary) -> float: return r.level_out)])
 	out.append("* runs that were below half health with no potion to drink")
 	out.append("")
+	var long := lengths()
+	for key: String in long:
+		var l: Dictionary = long[key]
+		out.append("%s, won %d times: %.0f minutes for the bot, about %.0f for a person (billed as %d)" % [key, l.runs, l.bot, l.person, l.billed])
+	if not long.is_empty():
+		out.append("")
 	out.append("class            runs  finished  floors cleared")
 	var classes := _class_depths()
 	for id: String in classes:
@@ -232,6 +276,11 @@ func findings() -> PackedStringArray:
 		var got := _mean(early, func(r: Dictionary) -> float: return r.potions_got)
 		if got < EARLY_POTIONS:
 			out.append("NO POTIONS EARLY: the first %d floors give %.1f potions each." % [EARLY_FLOORS, got])
+	var long := lengths()
+	for key: String in long:
+		var l: Dictionary = long[key]
+		if int(l.runs) >= MIN_RUNS and absf(float(l.person) / int(l.billed) - 1.0) > LENGTH_SLACK:
+			out.append("WRONG LENGTH: %s is billed as %d minutes and takes a person about %.0f." % [key, l.billed, l.person])
 	var foes := enemies() if runs.size() >= MIN_RUNS else {}
 	for id: String in foes:
 		var f: Dictionary = foes[id]

@@ -175,6 +175,12 @@ func gate_text() -> String:
 	return "SEALED UNTIL YOU: %s" % str(next.get("label", "finish up here")).to_upper()
 
 
+## How close a bot walks before it presses Interact. A lock works from further off (QuestLock), and has to: rounded
+## walls can keep you from standing in its doorway.
+const BOT_REACH := 20.0
+const BOT_LOCK_REACH := QuestObject.USE_RADIUS + 8.0
+
+
 ## Where a bot should go next ({} = nowhere): the next main step's object, and whether to press
 ## Interact there (talking, using a lock or a prop) rather than walk over it.
 func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
@@ -191,7 +197,8 @@ func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
 	if next.is_empty() or not positions.has(str(next.id)):
 		return {}
 	var kind := str(next.get("kind", ""))
-	return {"position": positions[str(next.id)], "interact": kind == "talk" or kind == "use" or kind == "sequence", "id": str(next.id)}
+	return {"position": positions[str(next.id)], "interact": kind == "talk" or kind == "use" or kind == "sequence", "id": str(next.id),
+		"reach": BOT_LOCK_REACH if next.get("lock", false) else BOT_REACH}
 
 
 ## The nearest enemy an open ticket asks for.

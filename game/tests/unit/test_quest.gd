@@ -113,6 +113,7 @@ func _check_placement(org_id: StringName, seasons: Array) -> void:
 							hazards += 1
 							assert_true(plan.layout().is_walkable(h.a) and plan.layout().is_walkable(h.b), "%s: hazard track on floor" % where)
 				for l in plan.locks:
+					assert_true(plan.layout().is_walkable(l.approach), "%s: you unlock the door from open floor, not from inside it" % where)
 					locked += 1
 					for room_pack in plan.packs:
 						assert_true(int(room_pack.room) != int(l.room), "%s: nobody waits inside the locked room" % where)
