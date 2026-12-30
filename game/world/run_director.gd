@@ -15,15 +15,15 @@ const OVERTIME_RAMP := 60.0
 const OVERTIME_SPREAD := 40.0
 const GREEN_SPAWN_OFFSETS: Array[Vector2] = [Vector2(0, 14), Vector2(16, 8), Vector2(-16, 8), Vector2(0, 24)]
 const STRIKE_LINES := {
-	120: "Strike timer: two minutes. The crew is eyeing the set with intent.",
+	120: "You have two minutes left. The crew has started looking at the set and flexing its fingers.",
 	60: "One minute until the crew strikes the set. I won't be stopping them.",
-	30: "Thirty seconds. Locate the stairs or locate religion.",
-	10: "Ten seconds. Hard hats are for employees only.",
-	0: "Strike timer expired. The crew is dismantling the set around you. With you in it.",
+	30: "You have thirty seconds. Find the stairs, or find religion.",
+	10: "You have ten seconds. There are hard hats, but they're only for employees.",
+	0: "Your time is up. The crew is taking the set down now, and they aren't going to wait for you to get off it.",
 }
 const CLEAR_LINES := [
-	"Floor cleared. Bonus XP disbursed. The stairs remain wherever you didn't look.",
-	"Every hostile on this floor is deceased. HR has questions.",
+	"You've cleared the floor, so there's some extra XP for you. The stairs are still wherever you didn't look.",
+	"Everybody on this floor is dead except for you. HR would like a word.",
 ]
 
 ## main.gd: provides next_floor() and on_run_ended(victory).
@@ -227,7 +227,7 @@ func pick_class(pc: PlayerCharacter, id: StringName) -> bool:
 	if not pc.build.set_class(id):
 		return false
 	pc.refresh_build()
-	EventBus.announcer_line.emit("Contestant %d is now a %s. Paperwork filed. Refunds denied." % [
+	EventBus.announcer_line.emit("Contestant %d is now a %s. I've filed the paperwork, so please don't change your mind." % [
 		pc.player_index + 1, pc.build.class_def().display_name])
 	return true
 
@@ -301,7 +301,7 @@ func _on_entity_died(entity: Node, killer: Node) -> void:
 		if quest:
 			quest.boss_fell(killer)
 		run.add_stat("bosses")
-		EventBus.announcer_line.emit("%s has been let go. Effective immediately. The exit is unsealed." % enemy.definition.display_name)
+		EventBus.announcer_line.emit("%s has been let go, and the exit's open again." % enemy.definition.display_name)
 
 
 func _on_damage_dealt(target: Node, result: DamageResult, source: Node) -> void:
@@ -367,11 +367,11 @@ func _file_contracts() -> void:
 	if done == total and not run.is_final_floor():
 		for p in PlayerRegistry.get_alive_players():
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.SILVER, "Form 7B filed in full")
-		EventBus.announcer_line.emit("Form 7B: %d of %d contracts filed. Payment of %d gold each has been approved, and a box, which has also been approved." % [done, total, Contracts.pay * done])
+		EventBus.announcer_line.emit("That's %d of %d contracts filed on your Form 7B. They've approved a payment of %d gold for each of you. They've also approved a box." % [done, total, Contracts.pay * done])
 	elif done > 0:
-		EventBus.announcer_line.emit("Form 7B: %d of %d contracts filed. %d gold each. The rest has been returned to sender." % [done, total, Contracts.pay * done])
+		EventBus.announcer_line.emit("That's %d of %d contracts filed on your Form 7B, which comes to %d gold for each of you. The rest has been sent back." % [done, total, Contracts.pay * done])
 	else:
-		EventBus.announcer_line.emit("Form 7B: nothing filed. The form has been stamped INCOMPLETE and placed in a drawer.")
+		EventBus.announcer_line.emit("You haven't filed anything on your Form 7B. They've stamped it INCOMPLETE and put it in a drawer.")
 
 
 func max_level() -> int:
@@ -395,17 +395,17 @@ func _on_stairs_used(used_depth: int) -> void:
 		for p in PlayerRegistry.get_alive_players():
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.SILVER, "Critics' Choice (%d ambushes)" % floor_ambushes)
 		run.add_stat("critics_boxes")
-		EventBus.announcer_line.emit("Critics' Choice: %d ambushes on one floor. The reviews call it 'patient, sinister, unwatchable'. Patience has been rewarded with a box." % floor_ambushes)
+		EventBus.announcer_line.emit("You managed %d ambushes on one floor, and the critics loved it. They've called you 'patient, sinister and unwatchable', and they've sent a box." % floor_ambushes)
 	var clean := clean_exit_xp()
 	if clean > 0:
 		_grant_party_xp(clean)
 		run.add_stat("clean_exit_xp", clean)
-		EventBus.announcer_line.emit("Clean Exit: you left %d residents none the wiser. Their unspent menace has been converted to %d XP." % [unalerted_enemies().size(), clean])
+		EventBus.announcer_line.emit("You got out without waking %d of the residents. They'll never know, but I do, and I've turned it into %d XP for you." % [unalerted_enemies().size(), clean])
 	if ShowObjectives.earns_express(clock.left, clock.duration) and not run.is_final_floor():
 		for p in PlayerRegistry.get_alive_players():
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Express Delivery (%s to spare)" % StrikeClock.format(clock.left))
 		run.add_stat("express_boxes")
-		EventBus.announcer_line.emit("Express Delivery: floor done with %s on the clock. Chad loves pace. Pace has been rewarded with a box." % StrikeClock.format(clock.left))
+		EventBus.announcer_line.emit("You finished that floor with %s left on the clock. Chad likes it when people are quick, so he's sent you a box." % StrikeClock.format(clock.left))
 	_file_contracts()
 	run.floor_log.append(entry)
 	print("[bench] depth=%d time=%.1fs damage_taken=%d kills=%d level=%d potions_used=%d gold_earned=%d" % [used_depth,
@@ -484,7 +484,7 @@ func promote(pc: PlayerCharacter, index: int) -> bool:
 	pc.refresh_build()
 	if pc.build.is_promoted():
 		run.add_stat("promotions")
-		EventBus.announcer_line.emit("Contestant %d is now a %s, promoted from %s. The bonus is real. So is the fine print." % [
+		EventBus.announcer_line.emit("Contestant %d is now a %s, promoted from %s. You do get the bonus, but I'd read the small print." % [
 			pc.player_index + 1, pc.build.class_def().display_name, pc.build.base_def().display_name])
 	return true
 
@@ -511,7 +511,7 @@ func _on_quest_turned_in(id: String, reward: Dictionary) -> void:
 	var goal_map := CampaignState.map(StringName(str((CampaignQuests.def(id).get("goal", {}) as Dictionary).get("map", ""))))
 	_grant_party_xp(int(reward.get("xp", 0)), CampaignPace.band_of(goal_map))
 	EventBus.campaign_quest_changed.emit(id)
-	EventBus.announcer_line.emit("%s: closed. $%d and %d XP each. Filed under 'competent, apparently'." % [str(CampaignQuests.def(id).get("title", id)), int(reward.get("gold", 0)), int(reward.get("xp", 0))])
+	EventBus.announcer_line.emit("%s is closed. That's $%d and %d XP each. I've written 'competent, apparently' on your file." % [str(CampaignQuests.def(id).get("title", id)), int(reward.get("gold", 0)), int(reward.get("xp", 0))])
 	write_players()
 	var quest := QuestTracker.of(get_tree())
 	if quest:
@@ -536,7 +536,7 @@ func _on_player_respawned(_player: Node) -> void:
 	write_players()
 	var home := campaign.home_of(campaign.map_id)
 	var hub := CampaignState.map(home)
-	EventBus.announcer_line.emit("Reprinted: %s. The gear stayed on the old you, back through the gate." % (hub.display_name if hub else "home"))
+	EventBus.announcer_line.emit("You've been put back together at %s. Your gear is still on the old you, back through the gate." % (hub.display_name if hub else "home"))
 	game.campaign_travel(home)
 
 
@@ -556,7 +556,7 @@ func _on_pod_used(_player: Node, pod: Node) -> void:
 	write_players()
 	if campaign.persist and campaign.save():
 		EventBus.run_saved.emit("pod")
-	EventBus.announcer_line.emit("Continuity Pod registered. Your pattern is on file. Should you die, and you will, you'll be reprinted here.")
+	EventBus.announcer_line.emit("The Continuity Pod knows who you are now. When you die, and you will, this is where you'll wake up.")
 
 
 ## Campaign: the Pod reads the Continuity secrets found in seasons (Profile.secrets) and pays each one
@@ -677,7 +677,7 @@ func _on_green_room_entered(_player: Node) -> void:
 		return
 	run.checkpoint.spawn = "green_room"
 	_save("green_room")
-	EventBus.announcer_line.emit("Checkpoint filed. Respawns now process here. If you die, at least the paperwork survives.")
+	EventBus.announcer_line.emit("I've saved your place. If you die now, you'll come back here, and at least I won't have to do the forms again.")
 
 
 ## Where contestant `index` appears when respawning or resuming at the Green Room.
@@ -987,13 +987,13 @@ func buy(player: PlayerCharacter, id: String) -> String:
 	match id:
 		"potion":
 			if not player.belt.add(ShopCatalog.potion_sold(item, shop_depth())):
-				return "No room on your belt for more red. Drink one first; that's how potions work."
+				return "No room on your belt for more red. You could always drink one."
 		"mana_potion":
 			if not player.belt.add(ShopCatalog.potion_sold(item, shop_depth())):
-				return "No room on your belt for more blue. You can only hold so much blue."
+				return "No room on your belt for more blue. You could always cast something."
 		"bandolier":
 			if player.build.belts >= int(item.max):
-				return "Your belt is as long as you are. That's the limit."
+				return "Your belt won't go any longer, because you aren't any taller."
 			player.build.belts += 1
 			player.refresh_build()
 		"patch_up":
@@ -1005,7 +1005,7 @@ func buy(player: PlayerCharacter, id: String) -> String:
 			clock.extend(ShopCatalog.EXTENSION_SECONDS)
 			_overtime = 0.0
 			if was_overtime:
-				EventBus.announcer_line.emit("Overtime approved. The crew has put down its tools, mostly.")
+				EventBus.announcer_line.emit("You've been given overtime. The crew has put down its tools, mostly.")
 		"insurance":
 			if player.bailouts < 0:
 				return "You already have unlimited bailouts. This is the tutorial arena, apparently."

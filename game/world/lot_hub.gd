@@ -30,24 +30,24 @@ const OUTING_EVERY := Vector2(8.0, 15.0)
 const OUTING_STAY := Vector2(14.0, 26.0)
 const PA_EVERY := Vector2(38.0, 60.0)
 const PA_LINES := [
-	"Attention, deck personnel: the airlock is not a shortcut. It is, technically, an exit.",
-	"Reminder: oxygen is provided as a courtesy and may be withdrawn for scheduling reasons.",
-	"Lost property: one left boot, one will to live. Claim both at Accounts Payable. Fees apply.",
-	"Artificial gravity will be adjusted at the top of the hour. Secure your drinks and your dignity.",
-	"Today's starfield is a projection. The real one wanted residuals.",
-	"Retirees are reminded that loitering is a privilege, not a pension.",
-	"A maintenance drone was reported missing. It was not missing. It was avoiding you.",
-	"Help Wanted signs are not decorative. Neither, regrettably, are you.",
+	"Would all deck staff please remember that the airlock is not a shortcut. It is technically an exit.",
+	"The oxygen on this deck is provided as a courtesy, and it may be turned off if we run late.",
+	"We've had some lost property handed in. It's a left boot and somebody's will to live. You can claim them both at Accounts Payable, for a fee.",
+	"The gravity will be adjusted at the top of the hour. Please hold on to your drinks, and to anything else you'd rather not lose.",
+	"The stars you can see today are a projection. The real ones wanted to be paid.",
+	"Retirees are welcome to loiter, but please remember that it's a privilege and not a pension.",
+	"The maintenance drone that was reported missing has been found. It says it was avoiding you.",
+	"The Help Wanted signs are not there for decoration, and I'm sorry to say that neither are you.",
 	"Craft Services would like everyone to know the soup is 'mostly' synthetic.",
-	"The Network Door is staff only. Every badge you collect makes that sentence less true.",
-	"The Holding Pen reminds patrons that one dish per season is a rule, not a dare.",
+	"The Network Door is for staff only, although every badge you collect makes that harder for me to say.",
+	"The Holding Pen would like to remind you that you're allowed one dish a season. It isn't a dare.",
 ]
 ## The System AI, as you step into the Tavern (one per visit, in turn).
 const TAVERN_LINES := [
-	"The Holding Pen. Real wood, real fire, real people with nowhere else to be. Wipe your feet.",
-	"Welcome back to the Holding Pen. The fire is load-bearing. Do not ask what it burns.",
-	"The Holding Pen: where careers come to sit down. Mind the floorboards; they remember everyone.",
-	"You are in the Tavern. Everyone here was somebody once. Some of them still insist on it.",
+	"This is the Holding Pen. The wood is real, the fire is real, and the people have nowhere else to be. Wipe your feet.",
+	"Welcome back to the Holding Pen. Please don't ask what they're burning on the fire. It's keeping the roof up.",
+	"This is the Holding Pen, where careers come to sit down. I'd watch the floorboards. They remember everyone.",
+	"This is the Tavern. Everyone in here used to be somebody, and some of them will tell you about it.",
 ]
 const TOUR_COLOR := Color(0.55, 0.95, 1.0)
 const STAGE_COLOR := Color(1.0, 0.85, 0.3)
@@ -71,27 +71,27 @@ const VASK_MEMO := {"kind": "report", "title": "Continuity Engine: Final Report"
 	"text": "To the Board.\nThe Engine works. A contestant who dies wakes up in the nearest Continuity Pod: damp, cross, and with all their memories. Spare bodies are grown in the Vat from a cheek swab and a strongly worded consent form.\nCost per revival: about one season's catering.\n- Dr. Ottoline Vask, Head of Research\n\nBOARD RESPONSE (stamped): DECLINED. Recruitment is cheaper than resurrection. Seasons stay permanent. Lab closed; lights off; somebody unplug that thing."}
 ## The System AI, as you find the Vat (the campaign opens: Profile.campaign_found).
 const VAT_LINES := [
-	{"speaker": "The System AI", "text": "This room is marked STAFF ONLY. You are not staff. You are, at best, inventory. Since you're in anyway: don't tap the glass."},
-	{"speaker": "The System AI", "text": "That is the Continuity Engine. Dr. Vask built it. The Board read her report and shelved it. Read it yourself; I had to.", "item": VASK_MEMO},
-	{"speaker": "The System AI", "text": "So that's why your seasons end the way they do. Death is cheaper. And now, thanks to the parts you smuggled in, the thing runs again. Nobody told the Board.", "item": VASK_MEMO},
-	{"speaker": "The System AI", "text": "Grow a contestant in there and they get back up: one long road, no strike clock, Pods to wake in. Your seasons stay exactly as fatal as before."},
+	{"speaker": "The System AI", "text": "The door did say STAFF ONLY, and you aren't staff. I have you down as inventory. Well, you're in here now, so please don't tap the glass."},
+	{"speaker": "The System AI", "text": "That's the Continuity Engine. Doctor Vask built it to bring people back from the dead. She sent the Board a report about it, and they put it on a shelf. You ought to read it. I had to.", "item": VASK_MEMO},
+	{"speaker": "The System AI", "text": "So now you know why nobody comes back at the end of a season. It's cheaper that way. But you've been bringing her parts, and the machine is working again, and I haven't told the Board.", "item": VASK_MEMO},
+	{"speaker": "The System AI", "text": "If you grow somebody in there, they'll get up again when they die. They'd have one long road ahead of them, and no strike clock. Your seasons won't change. You'll still only die once in those."},
 ]
 ## The barman's talks about the back room (Profile.vat_talks): the first once a barman is hired, then one
 ## per Vat part handed over (VaskParts); the last opens the door. "{barman}" is the barman's name.
 const VAT_TALK_LINES := [
-	[{"speaker": "{barman}", "look": "contestant", "text": "Night shift hears things. That door at the back marked STAFF ONLY? It hums. There's a Dr. Vask back there most nights, swearing at a broken machine."},
-		{"speaker": "{barman}", "look": "contestant", "text": "She drinks here. Says the Board stripped her lab and scattered the parts round the sets as props. First thing she needs is a Bio-Gel Regulator."},
-		{"speaker": "{barman}", "look": "contestant", "text": "You're out on those sets anyway. Find any of her bits, bring them to me and I'll pass them on. One a season, she reckons, if you're lucky."},
-		{"speaker": "The System AI", "text": "That door is none of your business. Neither is Dr. Vask. Neither, frankly, is anything."}],
-	[{"speaker": "{barman}", "look": "contestant", "text": "The Bio-Gel Regulator? Vask nearly cried. Then she hit it with a spanner, which she says is calibration."},
-		{"speaker": "{barman}", "look": "contestant", "text": "Next she wants a Continuity Coil. Copper, hums a bit. Some set has it wired into a lamp, probably."},
-		{"speaker": "The System AI", "text": "A valve, a spanner and a woman with no budget. This is how most of my nightmares start."}],
-	[{"speaker": "{barman}", "look": "contestant", "text": "Coil's in. The hum behind the wall changed key; the jukebox is very upset about it."},
-		{"speaker": "{barman}", "look": "contestant", "text": "Last thing: a Memory Spool. Without it, Vask says, the machine forgets who it's rebuilding halfway through."},
-		{"speaker": "The System AI", "text": "A machine that forgets. Relatable. I have deleted that thought."}],
-	[{"speaker": "{barman}", "look": "contestant", "text": "That's the lot. Vask says the machine runs again, and she wants to meet whoever kept bringing her parts. Here: the staff key."},
-		{"speaker": "{barman}", "look": "contestant", "text": "Whatever's bubbling back there, you didn't get in through me."},
-		{"speaker": "The System AI", "text": "Noted. Filed. Ignored. The back door is unlocked. Wipe your feet; it's a lab."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "You hear things on the night shift. You know that door at the back that says STAFF ONLY? It hums. There's a Doctor Vask in there most nights, swearing at a broken machine."},
+		{"speaker": "{barman}", "look": "contestant", "text": "She comes in for a drink sometimes. She says the Board stripped her lab and used the parts to dress the sets. What she needs first is a Bio-Gel Regulator, whatever that is."},
+		{"speaker": "{barman}", "look": "contestant", "text": "You're out on those sets anyway, so if you find any of her bits, bring them to me and I'll pass them on. She reckons you might find one a season, if you're lucky."},
+		{"speaker": "The System AI", "text": "I'd like to say that door is none of your business. I'd like to, but I can see you're not going to listen."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "You found the Bio-Gel Regulator? She nearly cried when I gave it to her. Then she hit it with a spanner. She says that's how you calibrate them."},
+		{"speaker": "{barman}", "look": "contestant", "text": "She's after a Continuity Coil now. It's copper, and it hums a bit. I expect somebody's got it wired into a lamp."},
+		{"speaker": "The System AI", "text": "So now there's a woman behind my wall with a spanner and no budget. That's how most of my problems start."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "She's put the coil in. You can tell, because the wall's humming in a different key, and it's upset the jukebox."},
+		{"speaker": "{barman}", "look": "contestant", "text": "There's only one more thing she needs, and it's a Memory Spool. She says that without it the machine gets halfway through building somebody and forgets who they were."},
+		{"speaker": "The System AI", "text": "I wouldn't mind being able to forget things. I've just remembered every one of them again."}],
+	[{"speaker": "{barman}", "look": "contestant", "text": "That's everything she needed. It's running again, she says, and she'd like to meet whoever's been bringing her the parts. Here, you'd better have the staff key."},
+		{"speaker": "{barman}", "look": "contestant", "text": "And if anybody asks how you got in there, it wasn't me."},
+		{"speaker": "The System AI", "text": "I heard that, and I'm going to ignore it. The back door's unlocked. Wipe your feet, because it's a laboratory."}],
 ]
 ## The System AI, at the locked back door.
 const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. Something broken hums behind it. The barman has a key, and opinions. Staff the bar and ask."

@@ -119,7 +119,7 @@ arena = Array[StringName]([&"y_stone", &"y_kennel", &"y_logs"])
 tile_art = &"wychwood"
 floor_decor = &"dirt_path"
 lamp_style = &"candles"
-blurb = "This is Wychwood: old oaks on top of the Dungeon, a stream, some ruins older than the paperwork, and the charcoal-burners who live in it. Daylight, nearly. Open ground with trees in the way. Mind the undergrowth; the undergrowth minds you."
+blurb = "This is Wychwood, which grows on top of the Dungeon. It's mostly old oaks, with a stream and some ruins and a few charcoal-burners. There's nearly enough daylight to see by, so watch the undergrowth, because it's certainly watching you."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_burners_track"), SubResource("start_wardens_ride"), SubResource("stairs_old_drain_head"), SubResource("stairs_hollow_oak"), SubResource("vault_woodcutters_hut"), SubResource("vault_ruined_shrine"), SubResource("combat_oak_clearing"), SubResource("combat_standing_stones"), SubResource("combat_stream_bend"), SubResource("combat_bramble_patch"), SubResource("combat_mossy_ruins"), SubResource("combat_kennels")])
 enemies = {
 &"grunt": ExtResource("e0_board_hound"),

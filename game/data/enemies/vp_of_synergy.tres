@@ -31,4 +31,4 @@ family = &"management"
 boss_moves = Array[StringName]([&"right_sizing", &"pivot", &"action_items"])
 signature = &"pie_chart"
 phase_title = "THE SLIDE DECK"
-phase_bark = "There is a slide deck. There is always a slide deck. You are the slice marked \"savings\"."
+phase_bark = "I'm afraid there's a slide deck. You're on the chart, too. You're the slice marked 'savings'."

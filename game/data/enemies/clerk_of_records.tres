@@ -33,5 +33,5 @@ creature_type = &"undead"
 boss_moves = Array[StringName]([&"approved", &"denied", &"citations"])
 signature = &"approved_box"
 phase_title = "IN TRIPLICATE"
-phase_bark = "The floor has been denied. All of it. There is a box for people like you. Find it."
+phase_bark = "He's denied the whole floor. There's one box on it for people like you, so I'd find it and stand in it."
 pool_slow = 0.4

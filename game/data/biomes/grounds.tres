@@ -122,7 +122,7 @@ arena = Array[StringName]([&"g_statue", &"g_planter", &"g_bench"])
 tile_art = &"grounds"
 floor_decor = &"gravel_path"
 lamp_style = &"candles"
-blurb = "These are the Hollowmere grounds: forty acres of lawn, a black lake, an orchard nobody picks and a chapel nobody uses, all of it dark. Open ground at night. You can see a long way. So can everything else."
+blurb = "These are the Hollowmere grounds. There are forty acres of lawn, a black lake, and an orchard that nobody picks. It's all open ground, so you'll be able to see a long way in the dark. I'm afraid that everything else can, too."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_front_gates"), SubResource("start_gatehouse"), SubResource("stairs_gravel_drive"), SubResource("stairs_garden_door"), SubResource("vault_ice_house"), SubResource("vault_boathouse"), SubResource("combat_knot_garden"), SubResource("combat_ruined_chapel"), SubResource("combat_orchard"), SubResource("combat_lakeside"), SubResource("combat_statue_walk"), SubResource("combat_folly")])
 enemies = {
 &"grunt": ExtResource("e0_topiary_hound"),

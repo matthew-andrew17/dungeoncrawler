@@ -11,7 +11,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "mana_potion", "name": "Mana Potion", "base": 7, "per_depth": 2, "max": 0, "family": Potions.MANA,
 		"text": "Restores mana. The size depends on how deep we are."},
 	{"id": "bandolier", "name": "Bandolier", "base": 60, "per_depth": 10, "max": PotionBelt.MAX_ROWS - PotionBelt.BASE_ROWS, "season": true,
-		"text": "+1 row on your potion belt: one more bottle behind every button, for the rest of the season. For contestants who plan ahead, or bleed ahead."},
+		"text": "+1 row on your potion belt: one more bottle behind every button, for the rest of the season. It's popular with people who plan ahead, and with people who bleed a lot."},
 	{"id": "patch_up", "name": "Full-Service Patch-Up", "base": 10, "per_depth": 4, "max": 0,
 		"text": "Restores all health, right now. The medic went to a weekend course. Most of one."},
 	{"id": "extension", "name": "Contractual Extension", "base": 15, "per_depth": 3, "max": 0,

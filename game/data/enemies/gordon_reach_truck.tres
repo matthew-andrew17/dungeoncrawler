@@ -32,4 +32,4 @@ creature_type = &"construct"
 boss_moves = Array[StringName]([&"beep", &"forks_up", &"flat_packs"])
 signature = &"reach_truck"
 phase_title = "NO HANDS ON THE WHEEL"
-phase_bark = "Gordon has stopped looking where he is going. His licence expired in March."
+phase_bark = "Gordon has stopped looking where he's going. I should mention that his licence ran out in March."

@@ -123,20 +123,20 @@ const NAME_MAX := 32
 const TITLE_CHANCE := 0.35
 ## Retirees' barks in The Lot (their own voices: they're NPCs now, not the System AI).
 const BARKS := {
-	&"training_guild": ["Lift with your legs. Then lift with your rage.", "Drills are free. Kidding. Nothing here is free.",
-		"I survived a whole season on fundamentals. And luck. Mostly luck."],
-	&"merch_store": ["Signed replicas! Barely used! Lightly haunted!", "Everything I wore is for sale, including the attitude.",
-		"Pre-order now and get it before the dungeon gets you."],
-	&"accounts_payable": ["Sign here. And here. And in blood, but only for the premium tier.", "Refunds? I retired from a dungeon, not from reality.",
-		"Every Residual you spend here keeps a light on somewhere. Probably mine."],
-	&"craft_services": ["Potions! Freeze-dried, rehydrated, regretted.", "The coffee is synthetic. So was my contract.",
-		"Eat something. You look like a floor three death."],
-	&"tavern": ["One dish a season. House rules. I wrote them on a napkin and the napkin is law.",
-		"Sit anywhere. Everyone here is between engagements, same as the chairs.",
-		"Heard the Board wants the dungeon bigger. Heard it from a drunk. The drunk was a Board member.",
-		"I pour, they talk. Last week a man swore the System AI sends messages in the static. He tipped well."],
-	&"": ["They gave me a parking space. It's an airlock.", "Retirement is great. The residuals are a rounding error.",
-		"Don't look the producers in the eye.", "I'm between engagements. Check the Help Wanted signs. For me. Please."],
+	&"training_guild": ["Lift with your legs, and then hit it with everything else.", "The drills are free. I'm joking. Nothing in here is free.",
+		"I got through a whole season on good technique. Well, that and luck. It was mostly luck."],
+	&"merch_store": ["Get your signed replicas! They've hardly been used, and they're only a little bit haunted!", "Everything I wore is for sale, including the attitude.",
+		"Pre-order today, and you might get it before the dungeon gets you!"],
+	&"accounts_payable": ["Sign here, and here. If you want the premium tier, that one has to be in blood.", "You want a refund? I've been retired for years, and nobody's ever asked me that before.",
+		"Every Residual you spend here keeps somebody's lights on. I think they might be mine."],
+	&"craft_services": ["Get your potions here! We freeze-dry them, and then we put the water back in, and then we say sorry!", "The coffee isn't real. To be fair, neither was my contract.",
+		"You ought to eat something. You look like somebody who's going to die on floor three."],
+	&"tavern": ["It's one dish a season. That's the house rule. I wrote it on a napkin, so it's official.",
+		"Sit anywhere you like. Everyone in here's between jobs, and so are the chairs.",
+		"I heard the Board wants the dungeon to get bigger. I got it off a drunk, but he was on the Board.",
+		"People tell you things when you're pouring. A man swore to me last week that the System AI hides messages in the static. He tipped well, too."],
+	&"": ["They gave me my own parking space when I retired. It turned out to be an airlock.", "I'm enjoying my retirement. I'd enjoy it more if the residuals came to anything.",
+		"If you see a producer, don't look them in the eye.", "I'm between jobs at the moment. If you see a Help Wanted sign, would you mention me? Please?"],
 }
 
 
