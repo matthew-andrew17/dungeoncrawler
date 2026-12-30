@@ -82,8 +82,29 @@ func test_behind_means_behind() -> void:
 func test_paper_damage_counts_every_hit() -> void:
 	assert_almost(HitRiders.hits_share({}), 1.0)
 	assert_almost(HitRiders.hits_share({"swings": 5, "swing_share": 0.3}), 1.5)
+	assert_almost(HitRiders.hits_share({"swings": 5, "swing_share": 0.3, "finish": {"share": 0.8}}), 2.0)
 	assert_almost(HitRiders.hits_share({"echo": {"share": 0.3}}), 1.3)
 	assert_almost(HitRiders.hits_share({"pulses": [{"share": 0.5}, {"share": 0.5}, {"share": 0.5}]}), 1.5)
+
+
+func test_the_damage_line_counts_the_blows() -> void:
+	assert_eq(HitRiders.damage_text({}, 16.2), "~16")
+	assert_eq(HitRiders.damage_text({"swings": 5, "swing_share": 0.25}, 16.0), "5 x ~4")
+	assert_eq(HitRiders.damage_text({"swings": 5, "swing_share": 0.25, "finish": {"share": 0.5}}, 16.0), "4 x ~4, then ~8")
+
+
+## What Flurry is for: a crowd. Against one enemy it must still be worth the button.
+func test_flurry_beats_standing_there_punching() -> void:
+	var flurry := GameContent.skill(&"flurry")
+	var p := flurry.params
+	var time := float(p.swings) * (float(p.windup) + float(p.active) + float(p.recovery))
+	var punches := 0.0
+	var punch_time := 0.0
+	for step: Dictionary in GameContent.skill(&"open_hand").params.combo:
+		punches += float(step.damage)
+		punch_time += float(step.windup) + float(step.active) + float(step.recovery)
+	assert_true(flurry.damage * HitRiders.hits_share(p) / time >= punches / punch_time, "no worse than the main attack, even on one enemy")
+	assert_true(float(p.pin) >= float(p.windup) + float(p.active) + float(p.recovery) + 0.05, "they stay pinned from one blow to the next")
 
 
 func test_a_follow_up_carries_no_tricks() -> void:
