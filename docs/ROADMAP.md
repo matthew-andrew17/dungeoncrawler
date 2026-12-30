@@ -1391,6 +1391,8 @@ Done. See the detailed plan above. Original scope:
   `art/ground_art.py`); quests in stages; tickets raised, held and paid where they belong (old saves are settled on
   arrival); boss gates wait for the quest everywhere. Lowfield's end now says the road stops there until Act 3.
   Open: no playtest by a person yet; the length was checked with bots (6-12 minutes flat out, unhurt).
+- ✅ 2026-12-30 **Hits stagger enemies** (Matt's playtest): power against poise (`Stagger`), more for the Monk and for blunt and
+  blast attacks; knockback as an effect of heavy attacks and heavy mobs; the red attack warnings switch also covers lobs.
 - ✅ 2026-12-28 **Quest items look like items** (Matt's playtest: "Quest items should look like items not generic keys - comprehensive
   review"): every quest item and document has its own painted icon (`art/quest_item_art.py`), shown on the floor, over the lock that
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something

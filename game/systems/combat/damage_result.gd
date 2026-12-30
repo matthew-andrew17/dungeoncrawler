@@ -14,5 +14,7 @@ var effectiveness: float = 1.0
 ## Dealt by a contestant's ally (a pet, a summon), not by their own hand.
 var by_ally: bool = false
 var knockback: Vector2 = Vector2.ZERO
+## The attack's knack for staggering (DamageSpec.stagger).
+var stagger: float = 1.0
 var killed: bool = false
 var position: Vector2 = Vector2.ZERO

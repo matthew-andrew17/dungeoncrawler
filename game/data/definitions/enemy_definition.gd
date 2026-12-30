@@ -152,6 +152,8 @@ const STYLE_TEXT := {
 @export var max_health: float = 30.0
 @export var move_speed: float = 60.0
 @export var armor: float = 0.0
+## How hard a hit has to be to stagger it (Stagger); 0 = by its size and make. Bosses never are.
+@export var poise: float = 0.0
 
 @export_group("Attack")
 @export var damage: float = 10.0
@@ -239,6 +241,10 @@ func attack_text() -> String:
 		text += " Lies buried until you're close enough to regret it."
 	if pool_slow > 0.0:
 		text += " Where it lands stays slow going." if SLICK_STYLES.has(style()) else " The pool is sticky: it slows you down."
+	if knockback >= Stagger.KNOCKBACK and behavior != &"boss":
+		text += " Its blows throw you back."
+	if Stagger.poise(self) >= Stagger.BRUTE:
+		text += " Only a heavy blow staggers it."
 	if freeze_in_light > 0.0:
 		text += " Freezes while it stands in lamplight; it only moves in the dark."
 	if opener_telegraph >= 0.0 and opener_telegraph < telegraph_time:
@@ -272,6 +278,8 @@ func validate() -> PackedStringArray:
 	for field: String in ["max_health", "move_speed", "body_radius", "attack_range", "attack_time", "recover_time"]:
 		if float(get(field)) <= 0.0:
 			errors.append("%s: %s must be > 0" % [who, field])
+	if poise < 0.0:
+		errors.append("%s: poise can't be negative" % who)
 	if telegraph_time < 0.0:
 		errors.append("%s: telegraph_time can't be negative" % who)
 	if opener_telegraph < -1.0 or (opener_telegraph >= 0.0 and behavior == &"boss"):

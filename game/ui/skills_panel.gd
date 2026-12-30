@@ -529,6 +529,12 @@ func _show_detail(sel: Dictionary) -> void:
 		var p := def.params_at(rank)
 		_detail.add_child(_fact("Damage", "~%d %s" % [roundi(SkillCaster.make_spec(player, def, p, float(p.damage)).amount),
 			String(def.damage_type_in(p))], width))
+	var full := def.params_at(rank)
+	var staggers := Stagger.rating(full, def.damage_type_in(full), player.build.stagger_force())
+	if staggers != "":
+		_detail.add_child(_fact("Stagger", staggers, width))
+	if Stagger.shove_of(full) >= Stagger.KNOCKBACK:
+		_detail.add_child(_fact("Knockback", "Yes", width))
 	if def.mana_cost > 0.0:
 		_detail.add_child(_fact("Mana", str(roundi(def.mana_cost)), width))
 	if def.is_movement():
