@@ -4,7 +4,7 @@ extends CanvasLayer
 ## stairs once seen, and the safe rooms (Green Room, Guild Hall: tinted floor and a marker) once any of
 ## their floor has been seen. Enemies only appear once you've actually seen them: hunting ones (already seen)
 ## stay as red dots in the fog, idle ones only while visible. The dead stay marked where they fell: a small red
-## cross per body on ground you've explored, a big one in your colour for your own corpse. The map toggle (Tab / M by default)
+## cross per body on ground you've explored, a big X in a ring of your colour for your own corpse. The map toggle (Tab / M by default)
 ## switches between the corner radar and a big centred view.
 ##
 ## A campaign hub's gates (CampaignGate) are always marked, seen or not: teal is open, gold is new, grey is shut. On the
@@ -306,6 +306,20 @@ func _draw_bodies(to_view: Callable, screen: Rect2, dot: float) -> void:
 		_view.draw_multiline(lines, BODY, 1.0)
 
 
+## A contestant's own corpse, with their gear on it: a big pulsing X on a dark badge, named on the big map.
+func _draw_player_body(at: Vector2, dot: float, col: Color, label: String) -> void:
+	var r := dot * (1.4 + 0.25 * sin(Time.get_ticks_msec() / 160.0))
+	_view.draw_circle(at, dot * 2.4, Color(0.03, 0.02, 0.06, 0.9))
+	_view.draw_arc(at, dot * 2.4, 0.0, TAU, 20, col, 1.0)
+	_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), Color.WHITE, 1.6)
+	_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), Color.WHITE, 1.6)
+	if big:
+		var font := ThemeDB.fallback_font
+		var spot := at + Vector2(dot * 2.4 + 3.0, 3.0)
+		_view.draw_string_outline(font, spot, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
+		_view.draw_string(font, spot, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+
+
 ## Where a mark at `at` goes on a view `screen`: itself, or the nearest spot just inside the edge.
 static func pinned(at: Vector2, screen: Rect2) -> Vector2:
 	var inner := screen.grow(-EDGE_INSET)
@@ -326,9 +340,14 @@ func _draw_gates(to_view: Callable, screen: Rect2) -> void:
 		_view.draw_rect(Rect2(m + Vector2(-4, -5) * k, Vector2(8, 9) * k), Color(0.03, 0.02, 0.06, 0.95))
 		_view.draw_rect(Rect2(m + Vector2(-3, -4) * k, Vector2(6, 7) * k), col)
 		_view.draw_rect(Rect2(m + Vector2(-1, -2) * k, Vector2(2, 5) * k), Color(0.03, 0.02, 0.06))
+		var body := gate.body_text()
+		if body != "":
+			_draw_player_body(m + Vector2(0, -8) * k, 1.5 * k, CampaignGate.BODY_COLOR, "")
 		if big:
 			var font := ThemeDB.fallback_font
 			var rows := [[gate.target.display_name, col], [gate.state_text(), Color(col, 0.75)]]
+			if body != "":
+				rows.append([body, CampaignGate.BODY_COLOR])
 			for i in rows.size():
 				var text := str(rows[i][0])
 				var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
@@ -420,12 +439,8 @@ func _draw_view() -> void:
 		var corpse := c as PlayerCorpse
 		if corpse == null or not is_instance_valid(corpse.owner_player):
 			continue
-		var at := pinned(to_view.call(corpse.global_position), screen)
-		var r := dot * 1.3
-		_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), Color.BLACK, 2.5)
-		_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), Color.BLACK, 2.5)
-		_view.draw_line(at - Vector2(r, r), at + Vector2(r, r), corpse.owner_player.color, 1.2)
-		_view.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), corpse.owner_player.color, 1.2)
+		_draw_player_body(pinned(to_view.call(corpse.global_position), screen), dot, corpse.owner_player.color,
+			"YOUR BODY" if PlayerRegistry.count() == 1 else "P%d'S BODY" % (corpse.owner_player.player_index + 1))
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
 		if pc:
