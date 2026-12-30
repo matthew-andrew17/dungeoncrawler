@@ -121,7 +121,7 @@ scenes = Array[Dictionary]([{"id": "overdue", "rows": [".44.", "2112", ".77."], 
 arena = Array[StringName]([&"a_cabinet", &"a_papers", &"a_index"])
 tile_art = &"archive"
 lamp_style = &"candles"
-blurb = "This is the Archive, the dungeon's records vault: three hundred years of forms in oak cabinets, card-index corridors and drifts of paper that were never filed. The reading lamps are green. The silence is mandatory. Everything here has been filed, including several previous visitors."
+blurb = "This is the Archive, where the dungeon has kept its records for three hundred years. Most of it is in the cabinets, and the rest is in drifts on the floor. Please be quiet, because everything in here has been filed, including several of the people who weren't."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_reading_room"), SubResource("start_front_desk"), SubResource("stairs_book_lift"), SubResource("stairs_spiral_stair"), SubResource("vault_restricted"), SubResource("vault_strongroom"), SubResource("combat_the_stacks"), SubResource("combat_card_index"), SubResource("combat_paper_drift"), SubResource("combat_map_room"), SubResource("combat_sorting_office"), SubResource("combat_binding_room")])
 enemies = {
 &"grunt": ExtResource("e0_silverfish_swarm"),

@@ -12,7 +12,16 @@ var who: PlayerCharacter
 var _moving := 0.0
 var _next := 0.0
 var _last := Vector2.ZERO
+## Where they were a physics step ago: the wake is shed there, so it never shows up ahead of the drawn body
+## (which physics interpolation keeps up to a step behind the real one).
+var _behind := Vector2.ZERO
 var _ghosts: Array[ActorSprite] = []
+
+
+func _init() -> void:
+	# After-images stand still. Interpolated, a new one is drawn sliding in from the world's origin until the next
+	# physics step: a copy of the contestant flashing across the room (Matt, 2026-12-29).
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 static func make(player: PlayerCharacter, p_kind: StringName, p_color: Color, seconds: float) -> void:
@@ -24,6 +33,7 @@ static func make(player: PlayerCharacter, p_kind: StringName, p_color: Color, se
 	fx.who = player
 	fx._moving = seconds
 	fx._last = player.global_position
+	fx._behind = player.global_position
 	fx.life = seconds + GHOST_FADE
 	player.world.add_child(fx)
 	fx.shed(player.global_position)
@@ -47,13 +57,17 @@ func _process(delta: float) -> void:
 	super(delta)
 	for g in _ghosts:
 		g.modulate.a = maxf(0.0, g.modulate.a - delta / GHOST_FADE * 0.7)
+
+
+func _physics_process(delta: float) -> void:
 	if _t > _moving or not is_instance_valid(who):
 		return
 	_next -= delta
-	if _next <= 0.0 and who.global_position.distance_to(_last) > 3.0:
+	if _next <= 0.0 and _behind.distance_to(_last) > 3.0:
 		_next = EVERY
-		_last = who.global_position
+		_last = _behind
 		shed(_last)
+	_behind = who.global_position
 
 
 ## One step of the wake, at a world position.

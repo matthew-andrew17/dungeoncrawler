@@ -101,7 +101,7 @@ func _try_use(alive: Array[Node2D]) -> void:
 	if is_locked():
 		if _t - _last_nag >= NAG_COOLDOWN:
 			_last_nag = _t
-			EventBus.announcer_line.emit("Exit sealed pending a meeting with management. Management is the large angry one.")
+			EventBus.announcer_line.emit("The exit's locked until you've had a meeting with the management. That's the large angry one over there.")
 		return
 	# A story-led floor's quest (QuestTracker): the exit opens once its main steps are done.
 	var quest := QuestTracker.of(get_tree())
@@ -114,7 +114,7 @@ func _try_use(alive: Array[Node2D]) -> void:
 		if p.global_position.distance_to(global_position) > GATHER_RADIUS:
 			if _t - _last_nag >= NAG_COOLDOWN:
 				_last_nag = _t
-				EventBus.announcer_line.emit("Stairwell access denied: all living contestants must be present. Count harder.")
+				EventBus.announcer_line.emit("You can't go down yet. I need everybody who's still alive to be standing here, and I count fewer than that.")
 			return
 	# Corpse runs: nobody leaves their gear behind on a floor they'll never see again.
 	for c in get_tree().get_nodes_in_group("player_corpses"):
@@ -122,14 +122,14 @@ func _try_use(alive: Array[Node2D]) -> void:
 		if corpse and is_instance_valid(corpse.owner_player) and not corpse.is_queued_for_deletion():
 			if _t - _last_nag >= NAG_COOLDOWN:
 				_last_nag = _t
-				EventBus.announcer_line.emit("Exit denied: P%d's corpse is still on this floor, wearing all their gear. Collect it, or pay the Green Room's Retrieval Service." % (corpse.owner_player.player_index + 1))
+				EventBus.announcer_line.emit("You can't leave yet. P%d's corpse is still on this floor, and it's wearing all their gear. Go and get it, or pay the Green Room's Retrieval Service to do it for you." % (corpse.owner_player.player_index + 1))
 			return
 	# Level-ups are spent before the floor ends (playtest 2026-12-07): the picker opens for whoever owes one.
 	var owing: PlayerCharacter = null if final else level_up_owed()
 	if owing:
 		if _t - _last_nag >= NAG_COOLDOWN:
 			_last_nag = _t
-			EventBus.announcer_line.emit("Descent denied: P%d has an unspent level-up. Management doesn't send unopened paperwork downstairs. Pick something." % (owing.player_index + 1))
+			EventBus.announcer_line.emit("You can't go down yet, because P%d still has a level-up to spend. I'm not sending unopened paperwork downstairs." % (owing.player_index + 1))
 		EventBus.level_up_requested.emit(owing)
 		return
 	used = true

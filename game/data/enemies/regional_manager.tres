@@ -31,4 +31,4 @@ family = &"management"
 boss_moves = Array[StringName]([&"desk_slam", &"deadline", &"circle_back"])
 signature = &"all_hands"
 phase_title = "ALL-HANDS MEETING"
-phase_bark = "Management has called an all-hands meeting. Attendance is mandatory. So is dying."
+phase_bark = "Management has called an all-hands meeting. Attendance is mandatory, and I'm afraid that so is dying."
