@@ -62,6 +62,9 @@ var after_boss: Array[String] = []
 ## A campaign map's scenery (CampaignMap): the tree kinds that grow along its border walls, and its own roads.
 var trees: Array[StringName] = []
 var roads: Array[Dictionary] = []
+## Tree kinds place by place (CampaignMap.places), and each cell's place + 1, row by row ([] = `trees` everywhere).
+var place_trees: Array[Array] = []
+var place_map := PackedByteArray()
 ## Cracked walls hiding a room: each an Array[Vector2i] of adjacent '%' cells, smashed together.
 var secrets: Array[Array] = []
 ## [{id: int, room: int, anchor: Vector2i, level: int (EnemyLevel), enemies: [{kind: StringName, cell: Vector2i}]}]
