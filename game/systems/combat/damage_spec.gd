@@ -19,6 +19,8 @@ var status: Dictionary = {}
 var riders: Dictionary = {}
 ## Attacker credited for the hit (may be freed later; check with is_instance_valid).
 var source: Node = null
+## The skill it came from (contestants only), for riders that touch its cooldown.
+var skill: StringName = &""
 ## An ally's hit: credited to its owner, but sponsors can tell (ShowTracker ally_kill).
 var by_ally: bool = false
 
@@ -41,6 +43,7 @@ func copy() -> DamageSpec:
 	c.status = status.duplicate()
 	c.riders = riders.duplicate()
 	c.by_ally = by_ally
+	c.skill = skill
 	# The attacker may have died (and been freed) while its shot was in the air.
 	c.source = source if is_instance_valid(source) else null
 	return c

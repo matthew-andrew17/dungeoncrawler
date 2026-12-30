@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"unabridged"
+display_name = "Unabridged"
+description = "You read them the whole thing. Twelve pages come out one after another, and each finds somebody to land on. Skipping to the end isn't possible, because there are appendices."
+tags = PackedStringArray("ranged", "thrown")
+delivery = &"projectile"
+scaling = &"charisma"
+category = &"ranged"
+requires = &"footnote"
+requires_rank = 3
+mana_cost = 24.0
+cooldown = 13.0
+damage = 9.0
+params = {"pose": "attack", "speed": 290.0, "range": 260.0, "radius": 5.0, "interval": 0.3, "count": 12, "series": 0.11, "series_grow": 0.0, "homing": 6.0, "knockback": 40.0, "style": "page"}
+breakpoints = {3: {"count": 17}}
+breakpoint_text = {3: "seventeen pages. There is now an index."}
+color = Color(0.98, 0.92, 0.75, 1)

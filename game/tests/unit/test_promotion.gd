@@ -259,7 +259,7 @@ func test_every_subclass_is_valid() -> void:
 		assert_eq(c.validate(GameContent.skills(), GameContent.item_bases(), GameContent.classes()), PackedStringArray(), String(c.id))
 		assert_false(c.selectable, "%s is earned" % c.id)
 		# The Pyromancer took the whole fire school from the base Mage (playtest 2026-12-19).
-		assert_eq(c.skill_pool.size(), 5 if c.id == &"pyromancer_fire" else 2, "%s: its new skills" % c.id)
+		assert_eq(c.skill_pool.size(), 6 if c.id == &"pyromancer_fire" else 3, "%s: its new skills" % c.id)
 		assert_true(Promotion.bonus_lines(c).size() > 0 and Promotion.downside_lines(c).size() > 0, "%s has a bonus and a downside" % c.id)
 		for s in c.skill_pool:
 			var def := GameContent.skill(s)

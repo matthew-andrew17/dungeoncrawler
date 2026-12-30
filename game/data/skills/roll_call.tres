@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"roll_call"
+display_name = "Roll Call"
+description = "Step out behind the nearest enemy, use the knife, and move on to the next one before the first has turned round. Five stops. If there's only one of them, they get all five."
+tags = PackedStringArray("melee", "blade", "movement", "stealth")
+delivery = &"dash"
+scaling = &"agility"
+category = &"combat"
+requires = &"shadow_step"
+requires_rank = 3
+mana_cost = 24.0
+cooldown = 18.0
+damage = 20.0
+params = {"wake": "shade", "fx": "shade", "distance": 150.0, "radius": 14.0, "speed": 560.0, "knockback": 20.0, "behind": true, "hops": 5, "flank": 0.6, "ambush": 3.0}
+breakpoints = {3: {"hops": 7, "distance": 180.0}}
+breakpoint_text = {3: "seven stops instead of five."}
+color = Color(0.4, 0.75, 0.65, 1)

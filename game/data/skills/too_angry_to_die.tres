@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"too_angry_to_die"
+display_name = "Too Angry to Die"
+description = "For five seconds nothing can take your last point of health, and you hit harder the whole time. When it wears off you go back to being as mortal as everyone else, so have a plan by then."
+tags = PackedStringArray("buff", "shout")
+delivery = &"buff"
+scaling = &"might"
+category = &"combat"
+requires = &"last_stand"
+mana_cost = 24.0
+cooldown = 45.0
+noise = 140.0
+params = {"aura": "blood", "duration": 5.0, "modifiers": ["damage +30%", "move_speed +15%"], "undying": true}
+breakpoints = {3: {"duration": 7.0}}
+breakpoint_text = {3: "seven seconds instead of five."}
+color = Color(1.0, 0.2, 0.15, 1)

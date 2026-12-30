@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"trick_shot"
+display_name = "Trick Shot"
+description = "An arrow that bounces off up to five walls and goes through everyone it meets. Each time it leaves a wall it heads for the nearest enemy, even one it has already hit. You will claim you meant to do that."
+tags = PackedStringArray("ranged", "bow")
+delivery = &"projectile"
+scaling = &"agility"
+category = &"ranged"
+requires = &"arrow_rain"
+requires_rank = 2
+mana_cost = 18.0
+cooldown = 8.0
+damage = 34.0
+params = {"speed": 430.0, "range": 900.0, "radius": 5.0, "interval": 0.3, "knockback": 90.0, "pierce": 40, "bounces": 5, "bank": true, "trail": "steel", "stagger": 1.2}
+breakpoints = {3: {"bounces": 8, "range": 1400.0}}
+breakpoint_text = {3: "eight walls instead of five."}
+color = Color(0.6, 0.9, 1.0, 1)

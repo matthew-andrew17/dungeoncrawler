@@ -212,3 +212,17 @@ downside is gold and prices, since there is no hype stat); Lorekeeper's minimap 
 stealth duration, "ambush +50%" and the light-sensitivity downside (crit stats and a health downside; Shadow Step's
 ambush multiplier is a skill param); Cutpurse's gold on hit and the XP downside (there is no XP stat: price and armor
 instead); Acrobat's wall_run (a speed buff) and "dodge cooldown" (general cooldown recovery).
+
+### Top skills (built 2026-12-30)
+
+Matt asked for more skills at higher levels. Every base class got one or two and every subclass one, 27 in all. In the
+campaign they open at levels 11 to 15 (`SkillGate`); every older skill keeps the level it had. Each works its own way.
+
+| Class | Its own | Its subclasses |
+|---|---|---|
+| Fighter | Whirlwind (spin while walking), Final Notice (finishes the badly hurt; a kill makes it ready again) | Berserker: Too Angry to Die (can't die for 5 s); Gladiator: Step Right Up (hauls everyone to your feet); Duelist: The Last Word (four thrusts and a big fifth) |
+| Hunter | Arrow Rain, Trick Shot (bounces off walls towards somebody) | Sniper: The Long Goodbye (one arrow through the whole room); Poacher: Side Effects (all the poison and bleeding at once); Beastmaster: Stampede (seven raccoons in a line) |
+| Mage | Arcane Storm (ten stars that pick targets), Singularity (pulls everyone in, then bursts) | Pyromancer: Meteor; Geomancer: Rockslide (nine stunning boulders); Necromancer: Group Burial (one big ghoul made of every body nearby) |
+| Rogue | Exit Wound (dash through them, bleed) | Acrobat: Death Drop (leap and stunning landing, twice); Shadow: Roll Call (five stabs from behind, one after another); Cutpurse: Golden Handshake (throws $15 at them) |
+| Monk | The Bell (falls on them) | Drunken Master: Last Orders (six burning bottles); Iron Body: Hit Me (hurts whoever hits you); Pressure Point: Acupuncture (nine needles, two pressure points each) |
+| Bard | Wall of Sound (seven notes abreast) | Warcaller: War Drums (a blow every second for 10 s); Dissident: Pirate Radio (a speaker that hits and stuns); Lorekeeper: Unabridged (twelve pages that find people) |

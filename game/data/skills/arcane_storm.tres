@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"arcane_storm"
+display_name = "Arcane Storm"
+description = "Ten stars fall on the area you point at, and they choose who they land on. They share themselves out fairly, so a crowd gets a few each and a single enemy gets the lot."
+tags = PackedStringArray("spell", "explosive")
+delivery = &"barrage"
+scaling = &"intellect"
+category = &"magic"
+requires = &"arcane_orb"
+requires_rank = 3
+mana_cost = 34.0
+cooldown = 14.0
+damage = 11.0
+params = {"sky": "star", "pose": "shout", "damage_type": "magic", "radius": 17.0, "count": 10, "scatter": 75.0, "over": 1.6, "fall": 0.3, "max_range": 180.0, "knockback": 50.0, "explosion_noise": 140.0, "seek": true}
+breakpoints = {3: {"count": 14}}
+breakpoint_text = {3: "fourteen stars instead of ten."}
+color = Color(0.7, 0.6, 1.0, 1)

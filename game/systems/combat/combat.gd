@@ -1,6 +1,9 @@
 class_name Combat
 ## The single place where hits are resolved (future host-authoritative boundary for online co-op).
 
+## How near a pull brings somebody.
+const PULL_STOPS := 20.0
+
 
 static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 	var health := hurtbox.health
@@ -38,6 +41,10 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 	var foe := target as EnemyBase
 	if foe:
 		result.knockback *= Stagger.shove_taken(foe.definition)
+	if spec.knockback < 0.0:
+		# A pull ends at the puller's feet, not out the other side.
+		var gap := maxf(0.0, (hurtbox.global_position - hitbox.knockback_origin()).length() - PULL_STOPS)
+		result.knockback = result.knockback.limit_length(sqrt(2.0 * Actor.KNOCKBACK_FRICTION * gap))
 	if target.has_method("apply_knockback"):
 		target.apply_knockback(result.knockback)
 	var source: Node = spec.source if is_instance_valid(spec.source) else null
@@ -50,6 +57,8 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 		target.apply_status(spec.status, source)
 	if attacker != null and not spec.riders.is_empty() and target is Node2D:
 		HitEffects.landed(attacker, target as Node2D, spec, result.knockback)
+	if wearer != null:
+		wearer.on_struck(spec)
 	GameFeel.hitstop(spec.hitstop * (1.5 if result.is_crit else 1.0))
 	GameFeel.shake(spec.shake)
 	return result

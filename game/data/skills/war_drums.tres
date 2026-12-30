@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"war_drums"
+display_name = "War Drums"
+description = "The drums start and they don't stop for ten seconds. Every beat rolls out from you and hits whatever it reaches. Your friends hit harder and move faster for as long as they can hear it."
+tags = PackedStringArray("buff", "sound", "blunt")
+delivery = &"buff"
+scaling = &"charisma"
+category = &"combat"
+requires = &"battle_hymn"
+requires_rank = 3
+mana_cost = 30.0
+cooldown = 30.0
+noise = 180.0
+damage = 11.0
+params = {"aura": "song", "pose": "strum", "duration": 10.0, "modifiers": ["damage +15%", "move_speed +10%"], "party_radius": 150.0, "knockback": 90.0, "beat": {"every": 1.0, "radius": 66.0, "share": 1.0}}
+breakpoints = {3: {"beat": {"every": 0.8, "radius": 80.0, "share": 1.0}}}
+breakpoint_text = {3: "faster drums that carry further."}
+color = Color(1.0, 0.5, 0.4, 1)

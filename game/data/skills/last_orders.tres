@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"last_orders"
+display_name = "Last Orders"
+description = "Throw one bottle that turns out to be six. They break all over the place and all of it burns. The bar would like it known that this was your round."
+tags = PackedStringArray("thrown", "fire")
+delivery = &"lob"
+scaling = &"might"
+category = &"ranged"
+requires = &"liquid_courage"
+mana_cost = 24.0
+cooldown = 14.0
+damage = 30.0
+params = {"damage_type": "fire", "flight": 0.45, "radius": 36.0, "min_range": 20.0, "max_range": 150.0, "burn_dps": 10.0, "burn_time": 4.0, "knockback": 120.0, "explosion_noise": 140.0, "cluster": 5, "zone_dps": 10.0, "zone_time": 4.0}
+breakpoints = {3: {"cluster": 8, "burn_dps": 14.0}}
+breakpoint_text = {3: "eight more bottles instead of five."}
+color = Color(1.0, 0.6, 0.2, 1)

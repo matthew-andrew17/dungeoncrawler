@@ -34,6 +34,9 @@ var trail: StringName = &""
 ## Recent chest-height positions (local to the world) for the trail.
 ## Walls it bounces off before one stops it (the Live-Wire Serpent's spark).
 var bounces: int = 0
+## Leaves each wall towards the nearest enemy it has a clear line to (Trick Shot).
+var bank := false
+const BANK_RANGE := 260.0
 ## Turns round at the end of its range, or at a wall, and flies back to whoever threw it (thrown pans).
 var returns := false
 var _returning := false
@@ -82,6 +85,7 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 	style = &"ball" if explode_radius > 0.0 and look == &"bolt" else look
 	homing = float(params.get("homing", 0.0))
 	bounces = int(params.get("bounces", 0))
+	bank = bool(params.get("bank", false))
 	returns = bool(params.get("returns", false))
 	weave = float(params.get("weave", 0.0))
 	chain = int(params.get("chain", 0))
@@ -154,6 +158,8 @@ func _physics_process(delta: float) -> void:
 		if bounces > 0 and (hit.normal as Vector2).length_squared() > 0.5:
 			bounces -= 1
 			direction = direction.bounce(hit.normal)
+			if bank:
+				_bank_towards_someone()
 			_hitbox.activate(spec)
 			return
 		if returns and not _returning:
@@ -180,6 +186,19 @@ func _physics_process(delta: float) -> void:
 		_finish()
 		return
 	queue_redraw()
+
+
+func _bank_towards_someone() -> void:
+	var best := BANK_RANGE
+	for node in get_tree().get_nodes_in_group(&"enemies" if faction == Faction.PLAYER else &"players"):
+		var next := node as Actor
+		if next == null or not next.is_alive():
+			continue
+		var to := next.global_position - global_position
+		if to.length() < best and to.length() > 1.0 and get_world_2d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters2D.create(global_position, next.global_position, Layers.WORLD)).is_empty():
+			best = to.length()
+			direction = to.normalized()
 
 
 ## Thrown pans: round it goes, and it can hit you again on the way home.
@@ -383,6 +402,19 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([c - along + flat, c + along * 3.0 + flat, c + along * 6.5, c + along * 3.0 - flat, c - along - flat]),
 				Color(0.72, 0.78, 0.86))
 			draw_line(c - along + flat, c + along * 5.5, Color(0.96, 0.98, 1.0), 1.0)
+		&"coin":
+			# A coin on edge, turning.
+			var turn := absf(cos(_age * 20.0))
+			PixelBrush.disc(self, c, 1.0 + 3.0 * turn, 4.0, Color(0.5, 0.32, 0.05))
+			PixelBrush.disc(self, c, maxf(0.5, 3.0 * turn), 3.0, color)
+			PixelBrush.dot(self, c + Vector2(-1, -2), Color(1, 1, 0.85), 1)
+			PixelBrush.line(self, c - direction * 5.0, c - direction * 12.0, Color(color, 0.35), 1)
+		&"needle":
+			PixelBrush.line(self, c - direction * 15.0, c - direction * 5.0, Color(color, 0.3), 1)
+			PixelBrush.line(self, c - direction * 5.0, c + direction * 4.0, Color(0.95, 0.98, 1.0), 1)
+			PixelBrush.dot(self, c - direction * 5.0, color, 2)
+		&"panda":
+			_draw_runner()
 		&"rock":
 			# A tumbling chunk of stone with grit falling off it.
 			var spin := _age * 14.0
@@ -466,6 +498,28 @@ func _draw() -> void:
 			draw_line(c - direction * 7.0, c, Color(color, 0.5), radius * 0.8)
 			FastDraw.disc(self, c, radius * 0.7, color)
 			FastDraw.disc(self, c, radius * 0.35, Color(1, 1, 0.85))
+
+## One of the pack at a dead run (Stampede): body stretched out, tail streaming, dust behind.
+func _draw_runner() -> void:
+	var stride := sin(_age * 26.0 + position.y)
+	var flip := -1.0 if direction.x < 0.0 else 1.0
+	for i in 3:
+		var back := -direction * (9.0 + 6.0 * i) + Vector2(0, -1.0 - i)
+		PixelBrush.disc(self, back, 3.5 - 0.6 * i, 2.5 - 0.5 * i, Color(0.75, 0.7, 0.6, 0.35 - 0.1 * i))
+	draw_set_transform(Vector2(0, -absf(stride) * 3.0), 0.0, Vector2(flip, 1.0) * 1.25)
+	var dark := Color(0.16, 0.16, 0.19)
+	for x: float in [-4.0, 3.0]:
+		draw_line(Vector2(x, -3), Vector2(x + stride * 3.0, 0), dark, 1.5)
+	for i in 4:
+		FastDraw.disc(self, Vector2(-7 - i * 2, -5 - stride * 0.5 * i), 1.8, dark if i % 2 == 0 else color)
+	draw_rect(Rect2(-6, -8, 11, 5), color)
+	draw_rect(Rect2(-6, -8, 11, 1), color.lightened(0.25))
+	FastDraw.disc(self, Vector2(7, -8), 3.2, color)
+	draw_rect(Rect2(5, -9, 5, 2), dark)
+	draw_rect(Rect2(8, -9, 1, 1), Color(1, 1, 0.8))
+	draw_rect(Rect2(5, -12, 2, 2), dark)
+	draw_set_transform(Vector2.ZERO)
+
 
 ## Special-ammo flair, drawn behind the shot: flames and embers, glue drips, a steel glint, confetti.
 func _draw_trail(c: Vector2) -> void:

@@ -76,7 +76,8 @@ func _kit(base: StringName, sub: StringName) -> void:
 	checked += 1
 	for id in def.skill_pool:
 		var skill := GameContent.skill(id)
-		if skill.damage <= 0.0 or skill.delivery in [&"remote_view", &"trap"]:
+		# Hit Me hurts nobody until somebody hits you (_top_tricks).
+		if skill.damage <= 0.0 or skill.delivery in [&"remote_view", &"trap"] or skill.params.has("thorns"):
 			continue
 		await clear()
 		var near := skill.delivery in [&"strike", &"nova"]
@@ -103,11 +104,12 @@ func clear() -> void:
 	for node in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("allies") + get_tree().get_nodes_in_group("corpses"):
 		node.queue_free()
 	for node in pc.world.get_children() + SkillZone.ground_layer(pc.world).get_children():
-		if node is SkillZone or node is SkillProjectile or node is SkillBeat or node is LobbedProjectile or node is FlameNova:
+		if node is SkillZone or node is SkillProjectile or node is SkillBeat or node is LobbedProjectile or node is FlameNova or node is SkyStrike:
 			node.queue_free()
 	pc.global_position = center
 	pc.reset_physics_interpolation()
 	pc.facing = Vector2.RIGHT
+	pc.melee_hitbox.deactivate()
 	pc.call("_set_state", PlayerCharacter.State.IDLE)
 	pc.dodge_cooldown = 0.0
 	pc.cooldowns.clear()
@@ -143,6 +145,7 @@ func cast(id: StringName, rank: int = 1, reach: float = 60.0) -> void:
 	pc.build.slots[0] = id
 	pc.mana.set_max(500.0)
 	pc.mana.fill()
+	pc.gold = 500
 	hands.reach = reach
 	hands.press = {"skill_1": true}
 	await wait(0.05)
@@ -164,6 +167,7 @@ func _tricks() -> void:
 	await _shot_tricks()
 	await _ring_tricks()
 	await _odds_and_ends()
+	await _top_tricks()
 	await _biome_weapons()
 
 
@@ -619,3 +623,220 @@ func _odds_and_ends() -> void:
 	runner._expect(float(pc.get("_opening_left")) > 1.0, "out of the shadows, the next swing counts")
 	await clear()
 	await wait(0.2)
+
+
+## The high-level skills (2026-12-30): each one's own trick.
+func _top_tricks() -> void:
+	# A kill hands Final Notice straight back; a survivor doesn't.
+	become(&"fighter", &"")
+	await clear()
+	var foe := await dummy(20.0)
+	await cast(&"final_notice")
+	await wait(0.6)
+	runner._expect(hurt(foe) > 0 and pc.cooldown_left(&"final_notice") > 5.0, "a final notice nobody dies of has to cool down")
+	await clear()
+	foe = await dummy(20.0)
+	foe.health.set_current(5)
+	await cast(&"final_notice")
+	await wait(0.6)
+	runner._expect(pc.cooldown_left(&"final_notice") <= 0.0, "a kill with it hands it back")
+	await clear()
+	foe = await dummy(20.0)
+	hands.move = Vector2.RIGHT
+	await cast(&"whirlwind")
+	await wait(1.2)
+	hands.move = Vector2.ZERO
+	runner._expect(pc.global_position.x > center.x + 40.0 and hurt(foe) > 20, "a whirlwind walks (%.0f px)" % (pc.global_position.x - center.x))
+	# Berserker: the last point stays put, and only for as long as it lasts.
+	become(&"fighter", &"berserker")
+	await clear()
+	await cast(&"too_angry_to_die")
+	var blow := DamageResult.new()
+	blow.amount = 99999
+	pc.health.invulnerable = false
+	pc.health.set("_grace_left", 0.0)
+	pc.health.apply_damage(blow)
+	runner._expect(pc.health.current == 1 and pc.is_alive(), "too angry to die (%d left)" % pc.health.current)
+	await wait(5.2)
+	runner._expect(not pc.health.undying, "and then not")
+	# Gladiator: in they come.
+	become(&"fighter", &"gladiator")
+	await clear()
+	foe = await dummy(85.0)
+	await cast(&"step_right_up")
+	await wait(0.8)
+	runner._expect(foe.global_position.distance_to(pc.global_position) < 50.0, "step right up brings them over (%.0f px away)" % foe.global_position.distance_to(pc.global_position))
+	become(&"fighter", &"duelist")
+	await clear()
+	foe = await dummy(24.0)
+	var hits := await _hits_of(foe, &"last_word", 1.6)
+	runner._expect(hits == 5, "the last word is five thrusts (%d)" % hits)
+	# Hunter.
+	become(&"hunter", &"")
+	await clear()
+	foe = await dummy(60.0)
+	hits = await _hits_of(foe, &"arrow_rain", 2.0, 60.0)
+	runner._expect(hits >= 2 and hits < 14, "some of the arrows find them (%d)" % hits)
+	await _trick_shot()
+	become(&"hunter", &"sniper")
+	await clear()
+	var line := [await dummy(40.0), await dummy(90.0), await dummy(140.0)]
+	await cast(&"long_goodbye")
+	await wait(0.6)
+	runner._expect(line.all(func(e: EnemyBase) -> bool: return hurt(e) > 0), "a long goodbye goes through everyone")
+	become(&"hunter", &"poacher")
+	await clear()
+	foe = await dummy(40.0)
+	var well := await dummy(-40.0)
+	foe.apply_status({"bleed_dps": 20.0, "bleed_time": 6.0}, pc)
+	await cast(&"side_effects")
+	await wait(0.6)
+	runner._expect(hurt(foe) > hurt(well) + 120 and not foe.is_bleeding(), "side effects collect what the poison owes (%d against %d)" % [hurt(foe), hurt(well)])
+	become(&"hunter", &"beastmaster")
+	await clear()
+	foe = await dummy(50.0, 24.0)
+	var other := await dummy(80.0, -24.0)
+	await cast(&"stampede")
+	await wait(1.0)
+	runner._expect(hurt(foe) > 0 and hurt(other) > 0, "a stampede is as wide as the room needs")
+	# Rogue.
+	become(&"rogue", &"shadow")
+	await clear()
+	var stops := [await dummy(50.0), await dummy(20.0, 36.0), await dummy(-50.0, 20.0)]
+	await cast(&"roll_call")
+	await wait(2.2)
+	runner._expect(stops.all(func(e: EnemyBase) -> bool: return hurt(e) > 0), "roll call gets round everyone")
+	await clear()
+	foe = await dummy(50.0)
+	hits = await _hits_of(foe, &"roll_call", 2.2)
+	runner._expect(hits == 5, "or all five go to the only one there (%d)" % hits)
+	become(&"rogue", &"cutpurse")
+	await clear()
+	await dummy(40.0)
+	await cast(&"golden_handshake")
+	runner._expect(pc.gold == 485, "a golden handshake costs what it says ($%d left)" % pc.gold)
+	pc.gold = 3
+	pc.cooldowns.clear()
+	runner._expect(not pc.can_cast(GameContent.skill(&"golden_handshake")), "and nobody throws money they don't have")
+	become(&"rogue", &"acrobat")
+	await clear()
+	await cast(&"death_drop")
+	await wait(0.6)
+	runner._expect(pc.can_cast(GameContent.skill(&"death_drop")), "a death drop bounces")
+	# Monk.
+	become(&"monk", &"")
+	await clear()
+	foe = await dummy(50.0)
+	other = await dummy(112.0)
+	await cast(&"the_bell", 1, 50.0)
+	await wait(1.4)
+	runner._expect(hurt(foe) > hurt(other) and hurt(other) > 0, "the bell lands on one and rings for the rest (%d, %d)" % [hurt(foe), hurt(other)])
+	become(&"monk", &"iron_body")
+	await clear()
+	foe = await dummy(20.0)
+	await cast(&"hit_me")
+	await wait(0.3)
+	var fist := DamageSpec.new(10.0)
+	fist.source = foe
+	pc.on_struck(fist)
+	runner._expect(hurt(foe) > 0, "hitting Hit Me hurts")
+	foe.global_position.x = center.x + 150.0
+	var before := hurt(foe)
+	pc.on_struck(fist)
+	runner._expect(hurt(foe) == before, "throwing things at it doesn't")
+	become(&"monk", &"pressure_point")
+	await clear()
+	foe = await dummy(16.0)
+	await cast(&"acupuncture")
+	await wait(0.5)
+	runner._expect(foe.is_rooted(), "a full course of needles bursts")
+	# Bard.
+	become(&"bard", &"")
+	await clear()
+	foe = await dummy(40.0)
+	foe.set("_stun_time", 0.02)
+	var from := foe.global_position.x
+	await cast(&"wall_of_sound")
+	await wait(0.8)
+	runner._expect(foe.global_position.x > from + 25.0, "a wall of sound pushes (%.0f px)" % (foe.global_position.x - from))
+	become(&"bard", &"warcaller")
+	await clear()
+	foe = await dummy(30.0)
+	hits = await _hits_of(foe, &"war_drums", 3.5)
+	runner._expect(hits >= 2, "the drums keep going (%d beats landed)" % hits)
+	pc.global_position = center
+	become(&"bard", &"dissident")
+	await clear()
+	foe = await dummy(60.0)
+	hits = await _hits_of(foe, &"pirate_radio", 3.2, 45.0)
+	runner._expect(hits >= 2, "a pirate radio keeps broadcasting (%d)" % hits)
+	become(&"bard", &"lorekeeper")
+	await clear()
+	foe = await dummy(90.0, 40.0)
+	hits = await _hits_of(foe, &"unabridged", 2.6)
+	runner._expect(hits >= 6, "pages find their reader (%d)" % hits)
+	# Mage.
+	become(&"pyromancer", &"")
+	await clear()
+	foe = await dummy(60.0)
+	hits = await _hits_of(foe, &"arcane_storm", 2.4, 60.0)
+	runner._expect(hits >= 8, "one enemy gets every star (%d)" % hits)
+	await clear()
+	foe = await dummy(100.0)
+	from = foe.global_position.x
+	await cast(&"singularity", 1, 60.0)
+	await wait(2.7)
+	var drawn := foe.global_position.x
+	var small := hurt(foe)
+	await wait(0.8)
+	runner._expect(drawn < from - 12.0, "a singularity pulls (%.0f px)" % (from - drawn))
+	runner._expect(hurt(foe) > small + 25, "and closes with a bang (%d, then %d)" % [small, hurt(foe)])
+	become(&"pyromancer", &"pyromancer_fire")
+	await clear()
+	foe = await dummy(60.0)
+	await cast(&"meteor", 1, 60.0)
+	await wait(0.5)
+	runner._expect(hurt(foe) == 0, "a meteor takes its time")
+	await wait(0.8)
+	runner._expect(hurt(foe) > 80 and foe.is_burning(), "and is worth the wait (%d)" % hurt(foe))
+	become(&"pyromancer", &"necromancer")
+	await clear()
+	await cast(&"group_burial")
+	var alone := _burly()
+	await clear()
+	for i in 4:
+		var body := await dummy(40.0 + 8.0 * i)
+		Corpse.spawn(body, &"physical")
+		body.queue_free()
+	await wait(0.1)
+	await cast(&"group_burial")
+	runner._expect(get_tree().get_nodes_in_group("corpses").is_empty() and _burly() > alone * 1.5, "four bodies make a bigger one (%.0f against %.0f)" % [_burly(), alone])
+	await clear()
+
+
+func _burly() -> float:
+	for node in get_tree().get_nodes_in_group("allies"):
+		if node is Ally and not node.is_queued_for_deletion():
+			return (node as Ally).bite_damage
+	return 0.0
+
+
+## How many times one cast hits `foe` within `seconds`.
+func _hits_of(foe: EnemyBase, id: StringName, seconds: float, reach: float = 60.0) -> int:
+	var hits := [0]
+	var count := func(target: Node, _r: DamageResult, _s: Node) -> void:
+		if target == foe:
+			hits[0] += 1
+	EventBus.damage_dealt.connect(count)
+	await cast(id, 1, reach)
+	await wait(seconds)
+	EventBus.damage_dealt.disconnect(count)
+	return hits[0]
+
+
+## Off the wall and back through them.
+func _trick_shot() -> void:
+	await clear()
+	var foe := await dummy(50.0)
+	var hits := await _hits_of(foe, &"trick_shot", 2.4)
+	runner._expect(hits >= 2, "a trick shot comes back (%d hits)" % hits)

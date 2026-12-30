@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"stampede"
+display_name = "Stampede"
+description = "You know more raccoons than anyone should. Seven of them run through the room in a line, over the top of everybody, and out the other side. None of them will discuss it afterwards."
+tags = PackedStringArray("ally", "beast")
+delivery = &"projectile"
+scaling = &"agility"
+category = &"utility"
+requires = &"alpha_panda"
+cooldown = 20.0
+noise = 120.0
+damage = 30.0
+params = {"pose": "shout", "speed": 250.0, "range": 300.0, "radius": 8.0, "interval": 0.3, "count": 7, "abreast": 14.0, "stagger_back": 7.0, "knockback": 240.0, "pierce": 40, "style": "panda", "stagger": 1.6}
+breakpoints = {3: {"count": 9, "range": 380.0}}
+breakpoint_text = {3: "nine raccoons, running further."}
+color = Color(0.66, 0.66, 0.72, 1)
