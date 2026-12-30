@@ -32,4 +32,4 @@ health_orb_chance = 1.0
 boss_moves = Array[StringName]([&"mind_the_pipes", &"righty_tighty", &"hose_down"])
 signature = &"water_hammer"
 phase_title = "WATER HAMMER"
-phase_bark = "He has shut every valve at once. The river has not been informed. Stand somewhere without a pipe under it."
+phase_bark = "He's shut every valve at once, and the river has nowhere to go. I wouldn't stand over a pipe."

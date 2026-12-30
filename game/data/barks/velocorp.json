@@ -5,50 +5,50 @@
 		{"event": "floor", "cooldown": 0, "spice": 0, "lines": [
 			"Floor {depth}! Same plan as always: go fast, hit hard, grab everything.",
 			"Floor {depth}, champ! Keep moving. Standing still is how people get eaten.",
-			"Floor {depth}! You look great. You look terrible. Go!"]},
+			"Floor {depth}! You look great! Okay, you look terrible, but you've got this! Go!"]},
 		{"event": "hype_viral", "cooldown": 20, "spice": 0, "lines": [
-			"You're on FIRE! Do the thing! DO THE FINISHER!",
-			"Unstoppable! I'm getting goosebumps! Finish them!",
-			"That's the energy I pay for! Well. Don't pay for. Finisher time!",
-			"You're glowing! Is that you? Use it before it wears off!"]},
+			"You're on FIRE, champ! Now's the time! Do the FINISHER!",
+			"Nobody can stop you! I've got goosebumps! Finish them!",
+			"That's the kind of energy I pay you for! I mean, I don't pay you. But finish them!",
+			"You're glowing, champ! I don't know what that is, but use it before it wears off!"]},
 		{"event": "finisher", "cooldown": 4, "spice": 0, "lines": [
-			"BOOM! Did everyone see that? I saw that!",
-			"That's going on my vision board.",
-			"Absolutely flattened. Love it. Love you. Keep going.",
-			"Is that legal? Don't tell me. Do it again!"]},
+			"BOOM! Did everybody see that? Tell me somebody saw that!",
+			"Oh, that's going on my vision board!",
+			"You absolutely flattened them! I love it! I love you! Keep going!",
+			"Is that even legal? You know what, don't tell me. Do it again!"]},
 		{"event": "finisher", "cooldown": 4, "spice": 2, "lines": [
 			"Holy sh- okay. Okay! Wow."]},
 		{"event": "death", "cooldown": 0, "spice": 0, "lines": [
-			"Oof. Somebody get a mop.",
-			"Down! You're down! ...Is there a version of this where you're fine?",
-			"Okay! Okay. Walk it off. ...Can they walk it off? Somebody check."]},
+			"Oof. Okay, can somebody get a mop?",
+			"Champ? Champ, you're down! Is this one of those times where you get back up?",
+			"Okay, walk it off, champ! ...Can they walk it off? Can somebody go and check?"]},
 		{"event": "boss_kill", "cooldown": 0, "spice": 0, "lines": [
-			"YOU DID IT! I'm crying! It's contractual but I'm crying!",
-			"That's a big one off the org chart! Who's next? Don't answer that, they can hear us!",
-			"DOWN! Get their parking space! Before anyone else asks!"]},
+			"YOU DID IT! I'm actually crying! It's in my contract, but I'm crying!",
+			"That's a big one off the org chart! Who's next? No, don't say it, they can hear us!",
+			"They're DOWN! Quick, get their parking space before anybody else asks!"]},
 		{"event": "leader_kill", "cooldown": 15, "spice": 0, "lines": [
-			"You took out the Team Lead! Somebody's getting promoted, and it's nobody!",
-			"No boss, no plan! Look at them! It's like my first startup!",
-			"And THAT is a flat management structure!"]},
+			"You took out the team lead! That means somebody's getting promoted! Not you, but somebody!",
+			"They've got no boss and they've got no plan! It's just like my first startup!",
+			"And THAT'S what I call a flat management structure!"]},
 		{"event": "panic", "cooldown": 20, "spice": 0, "lines": [
-			"They're RUNNING! Chase them!",
-			"Look at them go! That's the fastest anyone's moved in this building all year!",
-			"They're leaving early! Nobody leaves early! AFTER THEM!"]},
+			"They're RUNNING, champ! Get after them!",
+			"Look at them go! I've never seen anybody in this building move that fast!",
+			"Hey, they're leaving early! Nobody gets to leave early! Get after them!"]},
 		{"event": "box_opened", "cooldown": 6, "spice": 0, "lines": [
-			"Ooh, what'd you get? Hold it up! Look SURPRISED!",
-			"Free stuff! The best kind of stuff!",
-			"Is it a watch? Tell me it's a watch."]},
+			"Ooh, what did you get? Hold it up so I can see! And look SURPRISED!",
+			"It's free stuff! That's my favourite kind of stuff!",
+			"Is it a watch? Please tell me it's a watch."]},
 		{"event": "green_room", "cooldown": 60, "spice": 0, "lines": [
-			"Quick break! Hydrate, shop, and buy something. Please. Buy something.",
-			"Take five! Take four! Okay, that's enough, how are we feeling?",
-			"Snacks are on the left. They're mine. Everything else is for sale."]},
+			"Quick break, champ! Drink some water, have a look round the shop, and buy something. Seriously, please buy something.",
+			"Take five, champ! Actually, take four. Actually, how are you feeling, are you good to go?",
+			"The snacks on the left are mine, champ. Everything else in here's for sale."]},
 		{"event": "low_hp", "cooldown": 25, "spice": 0, "lines": [
-			"Oh, this is TENSE! Don't die, champ, we have plans!",
-			"You're bleeding on the carpet. Drink something red. Not that. A potion.",
-			"Red is NOT your colour, champ! Potion! Potion potion potion!"]},
+			"Oh, this is TENSE! Please don't die, champ, we've got so many plans for you!",
+			"You're bleeding on the carpet, champ! Drink something red! No, not that! A potion!",
+			"Red is NOT your colour, champ! Drink a potion! Potion, potion, potion!"]},
 		{"event": "ghoul", "cooldown": 30, "spice": 0, "lines": [
-			"Zombie coworkers! Honestly, not the worst coworkers I've had.",
-			"That one was dead! I saw it be dead! Who approved this?",
-			"They came back! That's commitment. Kill it again, but respectfully."]}
+			"Zombie coworkers! Honestly, I've worked with worse.",
+			"Wait, that one was dead! I watched you kill it! Who approved this?",
+			"They came back to work after they DIED? That's commitment! Kill it again, but be respectful."]}
 	]
 }

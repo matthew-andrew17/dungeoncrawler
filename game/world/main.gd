@@ -948,7 +948,7 @@ func _place_vask_part(plan: FloorPlan, run: RunState) -> void:
 		return
 	world.add_child(VaskPart.new().setup(map.cell_to_world(cell), p.vat_parts, run.org_id, run.story_season))
 	get_tree().create_timer(4.0).timeout.connect(func() -> void:
-		EventBus.announcer_line.emit("Side job: the barman wants the %s. Something on this floor is glowing green and is not, for once, a hazard." % VaskParts.title(p.vat_parts)))
+		EventBus.announcer_line.emit("There's a side job on this floor, too. The barman wants the %s, so if you see something glowing green, for once it isn't going to hurt you." % VaskParts.title(p.vat_parts)))
 
 
 ## The season's story on a generated floor; none on a hand-built campaign map (its quests come with C4).
@@ -998,8 +998,8 @@ func _place_gates(built: Dictionary) -> void:
 			names.append(m.display_name if m else g)
 		c.just_opened.clear()
 		get_tree().create_timer(1.5).timeout.connect(func() -> void:
-			EventBus.announcer_line.emit(("Gate unbarred: %s. The Gatekeeper has updated the rota. Nobody asked the woods." if _cmap.id == CampaignState.HUB
-				else "Road open: %s. The parish has been told. The parish said it knew.") % ", ".join(names)))
+			EventBus.announcer_line.emit(("There's another gate open now, and it goes to %s. The Gatekeeper has been told, but nobody asked the woods." if _cmap.id == CampaignState.HUB
+				else "There's another road open now, and it goes to %s. I told the parish, and they said they already knew.") % ", ".join(names)))
 
 
 ## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.

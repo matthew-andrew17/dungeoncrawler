@@ -66,12 +66,12 @@ func recover() -> bool:
 	owner_player.refresh_build()
 	if CorpseRules.is_empty(held):
 		EventBus.player_corpse_recovered.emit(owner_player)
-		EventBus.announcer_line.emit("Gear reunited with owner. The old you has been filed under 'returns'.")
+		EventBus.announcer_line.emit("You've got your things back. I've filed the old you under 'returns'.")
 		if owner_player.corpse == self:
 			owner_player.corpse = null
 		queue_free()
 		return true
 	if _t - _last_nag >= NAG_COOLDOWN:
 		_last_nag = _t
-		EventBus.announcer_line.emit("Bag full. Some of you is still lying there. Sell something, then come back for the rest.")
+		EventBus.announcer_line.emit("Your bag's full, and some of you is still lying there. Sell something, and then come back for the rest.")
 	return false

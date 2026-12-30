@@ -121,7 +121,7 @@ prop_skins = {
 &"desk": &"desk",
 &"plant": &"plant"
 }
-blurb = "Welcome to the Cubicle Farm, where the dungeon's administrative staff are cultivated in rows. Partitions block line of sight. So does morale."
+blurb = "Welcome to the Cubicle Farm, where the dungeon's administrative staff are grown in rows. You can't see over the partitions, which is meant to help them concentrate."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_lobby"), SubResource("start_hot_desk"), SubResource("stairs_elevator_bank"), SubResource("stairs_fire_exit"), SubResource("vault_supply_closet"), SubResource("vault_lost_and_found"), SubResource("combat_cubicles"), SubResource("combat_open_plan"), SubResource("combat_printer_graveyard"), SubResource("combat_meeting"), SubResource("combat_break_room"), SubResource("combat_server_room")])
 enemies = {
 &"grunt": ExtResource("e3_seasonal_temp"),
