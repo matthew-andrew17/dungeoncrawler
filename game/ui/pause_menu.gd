@@ -1187,7 +1187,7 @@ func _skill_entry(pc: PlayerCharacter, def: SkillDefinition, known: bool) -> voi
 	if def.damage > 0.0:
 		var p := def.params_at(rank)
 		var spec := SkillCaster.make_spec(pc, def, p, float(p.damage))
-		facts.append("~%d damage per hit for you" % roundi(spec.amount))
+		facts.append("%s damage%s for you" % [HitRiders.damage_text(p, spec.amount), "" if p.has("swings") else " per hit"])
 	if def.scaling != &"":
 		facts.append("scales with " + str(Attributes.SHORT.get(def.scaling, def.scaling)))
 	if def.noise > 0.0:
