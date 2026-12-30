@@ -592,7 +592,8 @@ Target: fun and accessible, not easy, with optional depth.
 - **Relaxed, not trivial** (M3 playtest): the player should still drink potions, run low on mana in
   long fights and have something worth saving gold for. As built, Velocorp has enemy HP ×1.25 and damage
   ×1.2, +20% HP / +10% damage per floor, loot ×1.15, and gear in the shop at 4× its sell value. Check
-  changes with `dev.gd -- bench` (levels, damage taken, potions, gold per floor) before and after.
+  changes with `dev.gd -- playtest` (human-like bots: deaths and causes, healing, gold, class gaps) and
+  `dev.gd -- bench` (levels, damage taken, potions, gold per floor) before and after.
 - **Early floors are generous:** a long timer, frequent healing and enemies that teach their attacks.
 - **Readable, not uniform** (2026-12-10): attack variety is what keeps fights fun, so enemies don't all
   share a long wind-up. Heavy hits get a tell to match their weight; quick jabs, bursts, area denial and

@@ -10,6 +10,8 @@ extends Node2D
 ##   --arena           the M0 wave arena instead of a generated floor (no run: unlimited respawns)
 ##   --bot             player 1 is controlled by the bot
 ##   --players=N       spawn N bot players (co-op)
+##   --human[=SKILL]   bots play like a person (HumanBrain: casual, regular or expert): limited sight, reactions and aim,
+##                     shopping and exploring; each floor prints a [play] line (PlaytestLog) for dev.gd -- playtest
 ##   --lazy-bot        bots ignore telegraphs (difficulty probe)
 ##   --org=ID          show-runner for a new season (velocorp, gravemark, bureau; default: the title-screen pick)
 ##   --race=ID         species for new contestants (human, hill_dwarf, goblin; default: the title-screen pick)
@@ -59,6 +61,8 @@ extends Node2D
 
 const MAX_PLAYERS := 4
 const SMOKE_TIMEOUT := 1800.0
+## People look around: a season played by HumanBrain takes longer.
+const HUMAN_TIMEOUT := 4500.0
 const TITLE_SCENE := "res://ui/title_screen.tscn"
 const CONTESTANT: CharacterDefinition = preload("res://data/characters/contestant.tres")
 const GRUNT: EnemyDefinition = preload("res://data/enemies/unpaid_intern.tres")
@@ -71,6 +75,7 @@ var effects_root: Node2D
 var camera: GameCamera
 var spawner: WaveSpawner
 var fog: FogOfWar
+var _playtest: PlaytestLog
 ## The generated floor (null in arena mode).
 var plan: FloorPlan
 ## The season in progress (RunState.current; null in arena mode).
@@ -387,6 +392,9 @@ func _ready() -> void:
 		director = RunDirector.new()
 		director.setup(self, run, org, plan, map, world, effects_root, fog, built)
 		add_child(director)
+		if _options.has("human") and _bots_requested() > 0:
+			_playtest = PlaytestLog.new().setup(self, _human_skill())
+			add_child(_playtest)
 	if _cmap:
 		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan
@@ -438,6 +446,18 @@ func _spawn_party() -> void:
 		spawn_player(PlayerInput.Source.ANY)
 
 
+## The smoke tests' BotBrain, or with --human one held to what a person can do (HumanBrain).
+func _new_brain(index: int) -> BotBrain:
+	if not _options.has("human"):
+		return BotBrain.new()
+	return HumanBrain.new().setup(_human_skill(), hash([run.run_seed if run else 0, depth, index, "human"]))
+
+
+func _human_skill() -> StringName:
+	var want := StringName(str(_options.human))
+	return want if HumanBrain.SKILLS.has(want) else HumanBrain.DEFAULT_SKILL
+
+
 func _bots_requested() -> int:
 	var bots := int(_options.get("players", 0))
 	if _options.has("bot") or _options.has("lazy-bot") or _options.has("smoke-test"):
@@ -453,7 +473,7 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 	input.source = source
 	input.device = device
 	if source == PlayerInput.Source.BOT:
-		input.bot = BotBrain.new()
+		input.bot = _new_brain(index)
 		input.bot.avoids_danger = not _options.has("lazy-bot")
 	var player := PlayerCharacter.new()
 	player.setup(index, input, CONTESTANT, _spawn_point(index), world)
@@ -670,7 +690,7 @@ func _tick_perf(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_stats.elapsed += delta
 	var total: float = run.elapsed if run else _stats.elapsed
-	if _options.has("smoke-test") and total > SMOKE_TIMEOUT:
+	if _options.has("smoke-test") and total > (HUMAN_TIMEOUT if _options.has("human") else SMOKE_TIMEOUT):
 		_finish(1, "timeout")
 
 
@@ -900,6 +920,8 @@ func _on_arena_cleared() -> void:
 
 
 func _finish(code: int, reason: String) -> void:
+	if _playtest:
+		_playtest.close(reason)
 	if run:
 		var levels := PackedStringArray()
 		for entry in run.floor_log:

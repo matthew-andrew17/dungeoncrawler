@@ -1,0 +1,277 @@
+class_name PlaytestReport
+extends RefCounted
+## Adds up the `[play]` lines of many HumanBrain runs (PlaytestLog) and says what a playtester would: where
+## people die and to what, whether there was any way to heal, what is a sponge or a pushover, whether gold had
+## anywhere to go, which class is behind. Pure logic; `dev.gd -- playtest` prints it.
+## The limits below are judgement calls about a REGULAR player; change them here, not in the wording.
+
+## Too few tries at something say nothing about it.
+const MIN_RUNS := 4
+const MIN_KILLS := 12
+## Share of the runs reaching a floor that end there.
+const WALL := 0.4
+## Nobody dies, and the average player never drops below this share of health.
+const PUSHOVER := 0.55
+## Share of visits where health fell below half with no potion in hand.
+const NO_POTION := 0.5
+## Potions found, bought or boxed per floor over the first floors.
+const EARLY_FLOORS := 2
+const EARLY_POTIONS := 0.5
+## One enemy's share of all damage, or of all deaths.
+const DAMAGE_HOG := 0.35
+const DEATH_HOG := 0.35
+const SPONGE := 7.0
+const BOSS_SPONGE := 90.0
+const POPS := 0.35
+## Share of the gold brought to the shop that comes out again.
+const HOARD := 0.6
+const HOARD_GOLD := 120
+const CLASS_GAP := 1.0
+const LEVEL_RUSH := 2.5
+const LONG_QUIET := 60.0
+## Share of visits still on the floor when the strike timer runs out.
+const LATE := 0.3
+## Results that say the bot got lost, not that the game is hard.
+const STUCK: Array[String] = ["stuck", "timeout", "crashed"]
+
+## {"seed", "class", "skill", "outcome", "floors": [PlaytestLog rows]}
+var runs: Array[Dictionary] = []
+
+
+## The `[play]` rows in a run's output, in order.
+static func parse(output: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for line in output.split("\n"):
+		if line.begins_with("[play] "):
+			var row: Variant = JSON.parse_string(line.substr(7))
+			if row is Dictionary:
+				out.append(row)
+	return out
+
+
+func add(output: String, seed_: int, klass: String, skill: String) -> void:
+	var found := RegEx.create_from_string("\\[smoke\\] result=(\\w+)").search(output)
+	runs.append({"seed": seed_, "class": klass, "skill": skill, "outcome": found.get_string(1) if found else "crashed", "floors": parse(output)})
+
+
+## Floors played to an end, by place, in the order they're reached.
+func _by_place() -> Dictionary:
+	var out := {}
+	for run in runs:
+		for row: Dictionary in run.floors:
+			if STUCK.has(str(row.result)):
+				continue
+			if not out.has(row.place):
+				out[row.place] = []
+			(out[row.place] as Array).append(row)
+	return out
+
+
+static func _places(table: Dictionary) -> Array:
+	var keys := table.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool:
+		var da := int(table[a][0].depth)
+		var db := int(table[b][0].depth)
+		return da < db if da != db else a < b)
+	return keys
+
+
+static func _mean(rows: Array, get_value: Callable) -> float:
+	var total := 0.0
+	for row: Dictionary in rows:
+		total += float(get_value.call(row))
+	return total / maxi(1, rows.size())
+
+
+static func _share(rows: Array, test: Callable) -> float:
+	return _mean(rows, func(r: Dictionary) -> float: return 1.0 if test.call(r) else 0.0)
+
+
+static func _died(row: Dictionary) -> bool:
+	return not (row.deaths as Array).is_empty()
+
+
+func lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	var won := 0
+	var stuck := PackedStringArray()
+	for run in runs:
+		won += 1 if run.outcome in ["victory", "descended"] else 0
+		if STUCK.has(run.outcome):
+			stuck.append("%s seed %d" % [run["class"], run.seed])
+	out.append("%d runs, %d finished, %d ended in death" % [runs.size(), won, runs.size() - won - stuck.size()])
+	if not stuck.is_empty():
+		out.append("the bot got stuck, not counted there: %s" % ", ".join(stuck))
+	out.append("")
+	out.append("place                  runs  died   time  lowest hp  hp bars lost  no potion*  potions got  orbs/potion/other hp  gold left  level")
+	var table := _by_place()
+	for place: String in _places(table):
+		var rows: Array = table[place]
+		out.append("%-22s %4d %4.0f%% %5.0fs %9.0f%% %13.1f %10.0f%% %12.1f %21s %10.0f %6.1f" % [place, rows.size(), _share(rows, _died) * 100.0,
+			_mean(rows, func(r: Dictionary) -> float: return r.time), _mean(rows, func(r: Dictionary) -> float: return r.min_health) * 100.0,
+			_mean(rows, func(r: Dictionary) -> float: return r.bars), _share(rows, func(r: Dictionary) -> bool: return r.half_dry) * 100.0,
+			_mean(rows, func(r: Dictionary) -> float: return r.potions_got),
+			"%.0f/%.0f/%.0f" % [_mean(rows, func(r: Dictionary) -> float: return r.healed.orb), _mean(rows, func(r: Dictionary) -> float: return r.healed.potion),
+				_mean(rows, func(r: Dictionary) -> float: return r.healed.other)],
+			_mean(rows, func(r: Dictionary) -> float: return r.gold_out), _mean(rows, func(r: Dictionary) -> float: return r.level_out)])
+	out.append("* runs that were below half health with no potion to drink")
+	out.append("")
+	out.append("class            runs  finished  floors cleared")
+	var classes := _class_depths()
+	for id: String in classes:
+		var c: Dictionary = classes[id]
+		out.append("%-16s %4d %8d %15.1f" % [id, c.runs, c.won, c.cleared])
+	out.append("")
+	out.append("enemy                        kills  secs to kill  share of damage  deaths")
+	var foes := enemies()
+	for id: String in foes:
+		var f: Dictionary = foes[id]
+		out.append("%-28s %5d %13.1f %15.0f%% %7d" % [id, f.kills, f.ttk, f.damage_share * 100.0, f.deaths])
+	return out
+
+
+## class -> {runs, won, cleared (average floors cleared)}; stuck runs left out.
+func _class_depths() -> Dictionary:
+	var out := {}
+	for run in runs:
+		if STUCK.has(run.outcome):
+			continue
+		var c: Dictionary = out.get(run["class"], {"runs": 0, "won": 0, "cleared": 0.0})
+		c.runs += 1
+		c.won += 1 if run.outcome in ["victory", "descended"] else 0
+		c.cleared += (run.floors as Array).filter(func(r: Dictionary) -> bool: return r.result == "cleared").size()
+		out[run["class"]] = c
+	for id: String in out:
+		out[id].cleared = float(out[id].cleared) / int(out[id].runs)
+	return out
+
+
+## culprit -> {kills, ttk, boss, damage, damage_share, deaths, death_share}, most damage first.
+func enemies() -> Dictionary:
+	var all := {}
+	var total := 0.0
+	var deaths := 0
+	var blank := {"kills": 0, "ttk": 0.0, "boss": false, "damage": 0.0, "damage_share": 0.0, "deaths": 0, "death_share": 0.0}
+	for run in runs:
+		for row: Dictionary in run.floors:
+			for id: String in row.kills:
+				var f: Dictionary = all.get_or_add(id, blank.duplicate())
+				f.kills += int(row.kills[id].n)
+				f.ttk += float(row.kills[id].time)
+				f.boss = bool(row.kills[id].boss)
+			for id: String in row.damage_by:
+				(all.get_or_add(id, blank.duplicate()) as Dictionary).damage += float(row.damage_by[id])
+				total += float(row.damage_by[id])
+			for death: Dictionary in row.deaths:
+				deaths += 1
+				var worst := main_cause(death)
+				if worst != "":
+					(all.get_or_add(worst, blank.duplicate()) as Dictionary).deaths += 1
+	for id: String in all:
+		var f: Dictionary = all[id]
+		f.ttk = float(f.ttk) / maxi(1, int(f.kills))
+		f.damage_share = float(f.damage) / maxf(1.0, total)
+		f.death_share = float(f.deaths) / maxi(1, deaths)
+	var keys := all.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool:
+		return all[a].damage > all[b].damage if all[a].damage != all[b].damage else a < b)
+	var out := {}
+	for id: String in keys:
+		out[id] = all[id]
+	return out
+
+
+## What did most of the hurting in the seconds before a death.
+static func main_cause(death: Dictionary) -> String:
+	var best := str(death.get("last", ""))
+	var most := 0.0
+	var by: Dictionary = death.get("by", {})
+	for id: String in by:
+		if float(by[id]) > most:
+			most = float(by[id])
+			best = id
+	return best
+
+
+## The findings, in plain words, worst first within each kind. Empty = nothing stands out.
+func findings() -> PackedStringArray:
+	var out := PackedStringArray()
+	var table := _by_place()
+	var early := []
+	for place: String in _places(table):
+		var rows: Array = table[place]
+		if int(rows[0].depth) <= EARLY_FLOORS:
+			early.append_array(rows)
+		if rows.size() < MIN_RUNS:
+			continue
+		var died := _share(rows, _died)
+		var low := _mean(rows, func(r: Dictionary) -> float: return r.min_health)
+		var dry := _share(rows, func(r: Dictionary) -> bool: return r.half_dry)
+		if died >= WALL:
+			out.append("TOO HARD: %s kills %d of the %d who reach it%s." % [place, roundi(died * rows.size()), rows.size(), _causes(rows)])
+		elif died == 0.0 and low >= PUSHOVER:
+			out.append("TOO EASY: nobody dies on %s, and health never drops below %d%% on average." % [place, roundi(low * 100.0)])
+		if dry >= NO_POTION:
+			out.append("NO HEALING: on %s, %d of %d runs were below half health with no potion to drink (%.0f s on average)." % [place,
+				roundi(dry * rows.size()), rows.size(), _mean(rows, func(r: Dictionary) -> float: return r.dry_time)])
+		var late := _share(rows, func(r: Dictionary) -> bool: return r.get("overtime", false))
+		if late >= LATE:
+			out.append("OUT OF TIME: the strike timer runs out on %s in %d of %d runs." % [place, roundi(late * rows.size()), rows.size()])
+		var rise := _mean(rows, func(r: Dictionary) -> float: return float(r.level_out) - float(r.level_in))
+		if rise >= LEVEL_RUSH:
+			out.append("LEVELS TOO FAST: %s is worth %.1f levels." % [place, rise])
+		var quiet := _mean(rows, func(r: Dictionary) -> float: return r.longest_quiet)
+		if quiet >= LONG_QUIET:
+			out.append("EMPTY STRETCH: %s has %.0f s in a row with nobody to fight." % [place, quiet])
+		var shopped := rows.filter(func(r: Dictionary) -> bool: return int(r.shop_left) >= 0)
+		var held := _mean(shopped, func(r: Dictionary) -> float: return r.shop_left)
+		var had := _mean(shopped, func(r: Dictionary) -> float: return r.shop_had)
+		if shopped.size() >= MIN_RUNS and held >= HOARD_GOLD and held >= had * HOARD:
+			out.append("NOTHING TO BUY: people leave the shop on %s with %.0f of the %.0f gold they had." % [place, held, had])
+	if early.size() >= MIN_RUNS:
+		var got := _mean(early, func(r: Dictionary) -> float: return r.potions_got)
+		if got < EARLY_POTIONS:
+			out.append("NO POTIONS EARLY: the first %d floors give %.1f potions each." % [EARLY_FLOORS, got])
+	var foes := enemies() if runs.size() >= MIN_RUNS else {}
+	for id: String in foes:
+		var f: Dictionary = foes[id]
+		if not f.boss and f.damage_share >= DAMAGE_HOG:
+			out.append("ONE ENEMY DOES IT ALL: %s deals %.0f%% of all damage." % [id, f.damage_share * 100.0])
+		if int(f.deaths) >= 3 and f.death_share >= DEATH_HOG:
+			out.append("MAIN KILLER: %s is behind %d deaths (%.0f%%)." % [id, f.deaths, f.death_share * 100.0])
+		if int(f.kills) < (MIN_RUNS if f.boss else MIN_KILLS):
+			continue
+		if f.ttk >= (BOSS_SPONGE if f.boss else SPONGE):
+			out.append("SPONGE: %s takes %.0f s to kill." % [id, f.ttk])
+		elif not f.boss and f.ttk <= POPS:
+			out.append("POPS: %s dies in %.1f s." % [id, f.ttk])
+		if f.damage == 0.0:
+			out.append("HARMLESS: %s was killed %d times and never hurt anyone." % [id, f.kills])
+	var best := ""
+	var worst := ""
+	var classes := _class_depths()
+	for id: String in classes:
+		if int(classes[id].runs) < MIN_RUNS:
+			continue
+		if best == "" or classes[id].cleared > classes[best].cleared:
+			best = id
+		if worst == "" or classes[id].cleared < classes[worst].cleared:
+			worst = id
+	if best != "" and classes[best].cleared - classes[worst].cleared >= CLASS_GAP:
+		out.append("CLASS GAP: %s clears %.1f floors on average, %s only %.1f." % [best, classes[best].cleared, worst, classes[worst].cleared])
+	return out
+
+
+static func _causes(rows: Array) -> String:
+	var by := {}
+	for row: Dictionary in rows:
+		for death: Dictionary in row.deaths:
+			var c := main_cause(death)
+			by[c] = int(by.get(c, 0)) + 1
+	var keys := by.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return by[a] > by[b] if by[a] != by[b] else a < b)
+	var parts := PackedStringArray()
+	for id: String in keys.slice(0, 3):
+		if id != "":
+			parts.append("%s %d" % [id, by[id]])
+	return ", mostly to %s" % ", ".join(parts) if not parts.is_empty() else ""
