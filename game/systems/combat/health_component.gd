@@ -17,6 +17,8 @@ var invulnerable: bool = false
 var shielded: bool = false
 ## A contestant's health (Dev tools god mode makes these ignore damage).
 var player: bool = false
+## Nothing takes the last point (Too Angry to Die).
+var undying: bool = false
 var _grace_left: float = 0.0
 
 
@@ -50,6 +52,8 @@ func apply_damage(result: DamageResult) -> bool:
 		return false
 	if player and result.amount > 0:
 		result.amount = maxi(1, roundi(result.amount * Settings.damage_taken_scale()))
+	if undying:
+		result.amount = mini(result.amount, current - 1)
 	current = maxi(0, current - result.amount)
 	result.killed = current == 0
 	_grace_left = grace_period

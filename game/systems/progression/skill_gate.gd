@@ -7,9 +7,9 @@ extends RefCounted
 ## maybe need higher levels, stat requirements, or both?" Both. A skill already known is never taken away.
 
 ## Levels a class's skills open at, by how many its pool holds, in pool order (a tree's parent comes first).
-const LADDERS := {3: [3, 6, 10], 6: [3, 5, 7, 9, 11, 13]}
-## The same for a subclass's own skills; the first comes with the promotion.
-const SUBCLASS_LADDERS := {2: [8, 12], 5: [8, 10, 11, 13, 14]}
+const LADDERS := {5: [3, 6, 10, 11, 14], 7: [3, 5, 7, 9, 11, 13, 14]}
+## The same for a subclass's own skills; the first comes with the promotion, the last is its top skill.
+const SUBCLASS_LADDERS := {3: [8, 12, 13], 6: [8, 10, 11, 13, 14, 15]}
 const PROMOTION_LEVEL := 8
 ## General skills need only a level (cards and licenses alike).
 const GENERIC := {&"throw_rock": 2, &"hydration_break": 4, &"grenade": 5, &"remote_viewing": 7, &"remote_charge": 9}
@@ -53,7 +53,7 @@ static func attribute_for(build: CharacterBuild, skill: StringName) -> int:
 	var def := GameContent.skill(skill)
 	if def == null or def.scaling == &"" or def.basic or def.is_movement() or not build.skill_pool().has(skill):
 		return 0
-	var first := int(LADDERS[3][0])
+	var first := int(LADDERS[5][0])
 	var level := level_for(build, skill)
 	if level <= first:
 		return 0

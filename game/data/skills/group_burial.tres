@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"group_burial"
+display_name = "Group Burial"
+description = "Up to six nearby bodies get up as one very large thing that works for you. The more of them there are, the bigger it is and the harder it hits. With no bodies you still get something, but it's mostly apology."
+tags = PackedStringArray("summon", "ally", "spell")
+delivery = &"summon"
+scaling = &"intellect"
+category = &"magic"
+requires = &"cost_of_death"
+mana_cost = 40.0
+cooldown = 34.0
+damage = 20.0
+params = {"duration": 20.0, "speed": 92.0, "bite_radius": 13.0, "interval": 1.0, "count": 1, "look": "ghoul", "bulk": 1.5, "feast": {"max": 6, "share": 0.22, "bulk": 0.17}}
+breakpoints = {3: {"duration": 28.0, "feast": {"max": 9, "share": 0.22, "bulk": 0.14}}}
+breakpoint_text = {3: "up to nine bodies, and it stays longer."}
+color = Color(0.55, 0.72, 0.5, 1)

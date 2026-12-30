@@ -21,7 +21,8 @@ var spec: DamageSpec
 var color: Color = Color(1, 0.4, 0.05)
 ## Slippery, not harmful: whoever stands in it gets the spec's status and no damage (a wet floor, wet cement).
 var status_only := false
-## How it's drawn: a pool or a fire by default, else &"spikes" (Caltrops), &"mosh" (Mosh Pit) or &"dark" (Blackout).
+## How it's drawn: a pool or a fire by default, else &"spikes" (Caltrops), &"mosh" (Mosh Pit), &"dark" (Blackout),
+## &"void" (Singularity) or &"radio" (Pirate Radio).
 var look: StringName = &""
 ## Whatever it bites loses track of everyone for this long (Blackout).
 var blind_time := 0.0
@@ -303,6 +304,36 @@ func _draw_look() -> void:
 					var r := radius * (0.45 + 0.4 * float((k * 7) % 5) / 4.0)
 					draw_line(Vector2.from_angle(a) * r, Vector2.from_angle(a - 0.35) * r, Color(1, 1, 1, 0.5 * fade), 1.5)
 				draw_set_transform(Vector2.ZERO)
+			&"void":
+				draw_set_transform(o, 0.0, squash)
+				# A hole with everything near it on the way in, tighter as it runs out of time.
+				var pinch := lerpf(1.0, 0.55, clampf(_t / duration, 0.0, 1.0))
+				FastDraw.disc(self, Vector2.ZERO, radius, Color(color.darkened(0.6), 0.3 * fade))
+				for k in 16:
+					var in_t := fmod(_t * 1.3 + k * 0.137, 1.0)
+					var a := k * 2.4 + in_t * 3.5
+					var r := radius * (1.0 - in_t)
+					draw_line(Vector2.from_angle(a) * r, Vector2.from_angle(a - 0.3) * (r + 7.0), Color(color.lightened(0.3), in_t * fade), 1.5)
+				FastDraw.ring(self, Vector2.ZERO, radius * 0.36 * pinch + sin(_t * 30.0), Color(1, 1, 1, 0.9 * fade), 1.5)
+				FastDraw.disc(self, Vector2.ZERO, radius * 0.33 * pinch, Color(0.02, 0.0, 0.05, fade))
+				draw_set_transform(Vector2.ZERO)
+			&"radio":
+				draw_set_transform(o, 0.0, squash)
+				FastDraw.ring(self, Vector2.ZERO, radius, Color(color, 0.35 * fade), 1.0)
+				# One ring a broadcast, out to where it is felt.
+				var beat := clampf(_tick_t / tick, 0.0, 1.0)
+				for k in 3:
+					FastDraw.ring(self, Vector2.ZERO, radius * clampf(beat * 1.6 - 0.18 * k, 0.0, 1.0), Color(color.lightened(0.2), (1.0 - beat) * fade), 2.0)
+				draw_set_transform(Vector2.ZERO)
+				# A speaker with an aerial taped to it.
+				var thump := 1.0 if beat < 0.15 else 0.0
+				draw_rect(Rect2(o + Vector2(-7, -19), Vector2(14, 20)), Color(0.07, 0.06, 0.08, fade))
+				draw_rect(Rect2(o + Vector2(-6, -18), Vector2(12, 18)), Color(0.24, 0.21, 0.26, fade))
+				PixelBrush.disc(self, o + Vector2(0, -6), 4.0 + thump, 4.0 + thump, Color(0.08, 0.07, 0.09, fade))
+				PixelBrush.disc(self, o + Vector2(0, -6), 2.0 + thump, 2.0 + thump, Color(color, fade))
+				PixelBrush.disc(self, o + Vector2(0, -14), 2.0, 2.0, Color(0.08, 0.07, 0.09, fade))
+				PixelBrush.line(self, o + Vector2(4, -19), o + Vector2(9, -34), Color(0.75, 0.75, 0.8, fade), 1)
+				PixelBrush.dot(self, o + Vector2(9, -35), Color(1.0, 0.25, 0.2, fade if thump > 0.0 else 0.5 * fade), 2)
 			&"dark":
 				draw_set_transform(o, 0.0, squash)
 				for k in 4:

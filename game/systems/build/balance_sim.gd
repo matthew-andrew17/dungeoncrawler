@@ -57,6 +57,12 @@ static func basic_dps(def: SkillDefinition, rank: int, stats: StatBlock, weapon_
 static func skill_dps(def: SkillDefinition, rank: int, stats: StatBlock) -> float:
 	var p := def.params_at(rank)
 	var per_cast := hit_damage(def, rank, def.damage, stats) * float(p.get("count", 1)) * HitRiders.hits_share(p)
+	if p.has("abreast"):
+		# A rank of them runs past: one or two reach any one target.
+		per_cast *= 1.5 / float(p.count)
+	if def.delivery == &"barrage" and not bool(p.get("seek", false)):
+		# Only the ones that land near enough count.
+		per_cast *= minf(1.0, pow((float(p.radius) + 6.0) / maxf(1.0, float(p.scatter)), 2.0))
 	if p.has("imbue"):
 		# A coating (Toxic Quiver) is worth its bleed for as long as it lasts; it can't stack.
 		per_cast = hit_damage(def, 1, float(p.imbue.bleed_dps), stats) * minf(float(p.duration), def.cooldown)

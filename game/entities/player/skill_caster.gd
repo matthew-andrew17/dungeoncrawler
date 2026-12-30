@@ -46,6 +46,7 @@ static func make_spec(player: PlayerCharacter, def: SkillDefinition, params: Dic
 		spec.status = control
 	spec.riders = HitRiders.from_params(p)
 	spec.source = player
+	spec.skill = def.id
 	return spec
 
 
@@ -86,7 +87,10 @@ static func cast(player: PlayerCharacter, def: SkillDefinition, rank: int, targe
 				for other in PlayerRegistry.get_alive_players():
 					var mate := other as PlayerCharacter
 					if mate and mate != player and mate.global_position.distance_to(player.global_position) <= float(p.party_radius):
-						mate.apply_buff(def, p)
+						# The beat of War Drums comes from the drummer, not from everyone in earshot.
+						var heard := p.duplicate()
+						heard.erase("beat")
+						mate.apply_buff(def, heard)
 			# Smoke Bomb: hunters nearby lose track of you for a few seconds.
 			if float(p.get("vanish_radius", 0.0)) > 0.0:
 				for node in player.get_tree().get_nodes_in_group("enemies"):
@@ -107,6 +111,14 @@ static func cast(player: PlayerCharacter, def: SkillDefinition, rank: int, targe
 			zone.look = StringName(str(p.get("look", "")))
 			zone.blind_time = float(p.get("blind_time", 0.0))
 			SkillZone.ground_layer(world).add_child(zone)
+			if p.has("collapse"):
+				# Singularity: whatever it gathered is there when it goes.
+				var last := make_spec(player, def, p, float(p.damage) * float(p.collapse.share))
+				last.knockback = float(p.collapse.knockback)
+				SkillBeat.after(player, float(p.duration), func() -> void:
+					world.add_child(Explosion.new().setup(Faction.PLAYER, target, float(p.collapse.radius), last, def.color)))
+		&"barrage":
+			_cast_barrage(player, def, p, target)
 		&"fissure":
 			_cast_fissure(player, def, p)
 		&"trap":
@@ -122,6 +134,18 @@ static func cast(player: PlayerCharacter, def: SkillDefinition, rank: int, targe
 			player.remote_charges[def.id] = charge
 		&"summon":
 			var dmg := make_spec(player, def, p, float(p.damage)).amount
+			if p.has("feast"):
+				# Group Burial: one thing out of every body there is, and the more there are the worse it is.
+				var bodies := 0
+				while bodies < int(p.feast.max):
+					var meal := _nearest_corpse(player, player.global_position, 150.0)
+					if meal == null:
+						break
+					_spend_corpse(meal)
+					bodies += 1
+				dmg *= 1.0 + float(p.feast.share) * bodies
+				p["bulk"] = float(p.get("bulk", 1.0)) + float(p.feast.bulk) * bodies
+				p["bite_radius"] = float(p.bite_radius) + 1.5 * bodies
 			for i in int(p.get("count", 1)):
 				var at := player.global_position + Vector2(-12, 8).rotated(i * PI * 0.7)
 				if bool(p.get("from_corpses", false)):
@@ -210,6 +234,53 @@ static func _cast_fissure(player: PlayerCharacter, def: SkillDefinition, p: Dict
 			spike.hitbox.share_hits(hit_list))
 
 
+## Things falling out of the ceiling (`barrage`): `count` of them over `over` seconds, spread through `scatter` round
+## the point, each taking `fall` to land. `seek` ones pick someone to land on. No dice: the pattern is a sunflower.
+static func _cast_barrage(player: PlayerCharacter, def: SkillDefinition, p: Dictionary, target: Vector2) -> void:
+	var count := int(p.count)
+	var spec := make_spec(player, def, p, float(p.damage))
+	var burn: DamageSpec = null
+	if float(p.get("zone_dps", 0.0)) > 0.0:
+		burn = make_spec(player, def, {"damage_type": p.get("damage_type", "physical")}, float(p.zone_dps) * SkillZone.DEFAULT_TICK)
+	var given := {}
+	for i in count:
+		SkillBeat.after(player, float(p.over) * i / maxi(1, count), func() -> void:
+			# Stepping through the seeds of the sunflower out of order, so it doesn't fall in a spiral.
+			var k := (i * 7) % count if count % 7 != 0 else i
+			var offset := Vector2.from_angle(k * 2.4) * float(p.scatter) * sqrt(float(k) / maxi(1, count)) * Vector2(1.0, 0.75)
+			var at := LobbedProjectile.impact_point(player.get_world_2d().direct_space_state, target, target + offset)
+			if bool(p.get("seek", false)):
+				var prey := _least_hit(player, target, float(p.scatter), given)
+				if prey:
+					given[prey.get_instance_id()] = int(given.get(prey.get_instance_id(), 0)) + 1
+					at = prey.global_position
+			var strike := SkyStrike.new().setup(at, float(p.radius), float(p.fall), spec, StringName(str(p.sky)), def.color)
+			strike.noise = float(p.get("explosion_noise", 0.0)) if i == 0 else 0.0
+			strike.ring = p.get("ring", {})
+			strike.zone_spec = burn
+			strike.zone_time = float(p.get("zone_time", 0.0))
+			player.world.add_child(strike))
+
+
+## Whoever near `point` has had the least fall on them so far (nearest first), or null.
+static func _least_hit(player: PlayerCharacter, point: Vector2, reach: float, given: Dictionary) -> EnemyBase:
+	var best: EnemyBase = null
+	var best_score := INF
+	var space := player.get_world_2d().direct_space_state
+	for node in player.get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e == null or not e.is_alive():
+			continue
+		var d := e.global_position.distance_to(point)
+		if d > reach + e.body_radius or not space.intersect_ray(PhysicsRayQueryParameters2D.create(point, e.global_position, Layers.WORLD)).is_empty():
+			continue
+		var score := int(given.get(e.get_instance_id(), 0)) * 1000.0 + d
+		if score < best_score:
+			best = e
+			best_score = score
+	return best
+
+
 ## Spends a round of the contestant's loaded special ammo on a basic shot, if it fits this skill (its
 ## tag), and folds its effects into the shot params and spec. Returns the ammo used, or null.
 static func apply_ammo(player: PlayerCharacter, def: SkillDefinition, shot: Dictionary, spec: DamageSpec) -> AmmoDefinition:
@@ -269,11 +340,21 @@ static func fire_projectiles(player: PlayerCharacter, def: SkillDefinition, p: D
 		for i in count:
 			SkillBeat.after(player, float(p.series) * i, func() -> void:
 				var note := shot.duplicate()
-				note["radius"] = float(p.radius) * (1.0 + 0.45 * i)
+				var bigger := float(p.get("series_grow", 1.0)) * i
+				note["radius"] = float(p.radius) * (1.0 + 0.45 * bigger)
 				var hit := spec.copy()
-				hit.amount *= 1.0 + 0.2 * i
+				hit.amount *= 1.0 + 0.2 * bigger
 				player.world.add_child(SkillProjectile.new().setup(Faction.PLAYER, player.global_position + player.facing * MUZZLE,
 					player.facing, hit, note, def.color)))
+		return
+	if p.has("abreast"):
+		# A rank of them, side by side, the middle a step ahead (Stampede, Wall of Sound).
+		for i in count:
+			var lane := i - (count - 1) * 0.5
+			var from := player.global_position + direction * (MUZZLE - absf(lane) * float(p.get("stagger_back", 0.0))) \
+				+ direction.orthogonal() * lane * float(p.abreast)
+			if PlayerCharacter.clear_line(player, from):
+				player.world.add_child(SkillProjectile.new().setup(Faction.PLAYER, from, direction, spec, shot, def.color))
 		return
 	for i in count:
 		var angle := 0.0 if count == 1 else lerpf(-spread * 0.5, spread * 0.5, float(i) / (count - 1))

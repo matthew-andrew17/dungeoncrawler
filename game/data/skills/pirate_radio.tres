@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pirate_radio"
+display_name = "Pirate Radio"
+description = "Leave a speaker on the floor playing the songs they banned. Once a second it goes off, hurting everyone near it, pushing them away and making them lose their place. It has a six-second battery."
+tags = PackedStringArray("spell", "sound", "blunt")
+delivery = &"zone"
+scaling = &"charisma"
+category = &"magic"
+requires = &"blackout"
+mana_cost = 28.0
+cooldown = 18.0
+noise = 160.0
+damage = 17.0
+params = {"radius": 70.0, "duration": 6.0, "tick": 1.0, "max_range": 150.0, "stun_time": 0.35, "pull": -120.0, "look": "radio"}
+breakpoints = {3: {"radius": 84.0, "duration": 9.0}}
+breakpoint_text = {3: "a bigger speaker and a nine-second battery."}
+color = Color(0.75, 0.4, 1.0, 1)

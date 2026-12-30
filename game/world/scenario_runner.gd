@@ -1431,10 +1431,13 @@ func _attacks(film: bool = false) -> void:
 		var options: Dictionary = game.get("_options")
 		var reel := AttackFilm.new()
 		reel.folder = str(options.get("film", "user://film"))
+		reel.every = maxi(1, int(options.get("film-every", 3)))
+		reel.crowd = options.has("film-crowd")
 		reel.only = str(options.get("film-of", "")).split(",", false)
 		add_child(reel)
 		await reel.shoot(self, pc, map, at)
 		return
+	(game.get("director") as RunDirector).clock.extend(36000.0)  # No overtime rigs: every skill and weapon takes longer than a floor.
 	var checks := AttackChecks.new()
 	add_child(checks)
 	await checks.run(self, pc, map, at)

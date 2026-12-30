@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wall_of_sound"
+display_name = "Wall of Sound"
+description = "Seven notes side by side, going through everyone and pushing them along in front. It clears a corridor. It would clear a theatre too, but nobody has let you try since the last one."
+tags = PackedStringArray("ranged", "sound", "blunt")
+delivery = &"projectile"
+scaling = &"charisma"
+category = &"ranged"
+requires = &"crescendo"
+requires_rank = 2
+mana_cost = 26.0
+cooldown = 12.0
+damage = 24.0
+params = {"pose": "strum", "speed": 230.0, "range": 210.0, "radius": 8.0, "interval": 0.3, "count": 7, "abreast": 13.0, "stagger_back": 2.0, "knockback": 330.0, "pierce": 40, "style": "note", "stagger": 1.4}
+breakpoints = {3: {"count": 9, "stun_time": 0.5}}
+breakpoint_text = {3: "a wider wall that also stuns."}
+color = Color(1.0, 0.55, 0.85, 1)

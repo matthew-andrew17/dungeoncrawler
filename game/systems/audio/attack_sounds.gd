@@ -27,7 +27,7 @@ const WAKES := {
 ## A projectile's params.style -> what leaving the hand sounds like.
 const STYLES := {
 	&"missile": &"cast_arcane", &"orb": &"cast_arcane", &"wisp": &"cast_grave", &"rock": &"cast_stone", &"note": &"cast_note",
-	&"page": &"cast_page", &"knife": &"throw_knife",
+	&"page": &"cast_page", &"knife": &"throw_knife", &"coin": &"cast_coins", &"needle": &"throw_knife", &"panda": &"call_beasts",
 }
 const DELIVERIES := {&"trap": &"set_trap", &"remote_charge": &"set_trap", &"remote_view": &"scry", &"summon": &"call_beasts"}
 ## Everything else by what it's made of: the first tag a skill has.

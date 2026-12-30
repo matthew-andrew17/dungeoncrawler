@@ -15,6 +15,7 @@ const DELIVERIES := {
 	&"buff": ["duration"],
 	&"zone": ["radius", "duration", "tick", "max_range"],
 	&"fissure": ["length", "radius", "step_time"],
+	&"barrage": ["radius", "count", "scatter", "over", "fall", "sky", "max_range"],
 	&"trap": ["radius", "root_time", "lifetime", "max_range"],
 	&"remote_view": ["vision_radius", "duration", "max_range"],
 	&"remote_charge": ["radius", "max_range"],
@@ -27,7 +28,7 @@ const CATEGORIES := [&"attack", &"combat", &"magic", &"ranged", &"utility", &"mo
 const CATEGORY_NAMES := {&"attack": "Weapon attack", &"combat": "Combat", &"magic": "Magic",
 	&"ranged": "Ranged", &"utility": "Utility", &"movement": "Movement"}
 ## Deliveries that are held to aim at a spot and released to cast.
-const AIMED := [&"lob", &"zone", &"trap", &"remote_view", &"remote_charge"]
+const AIMED := [&"lob", &"zone", &"trap", &"remote_view", &"remote_charge", &"barrage"]
 const COMBO_STEP_KEYS := ["damage", "knockback", "windup", "active", "recovery", "lunge", "reach", "radius"]
 const MAX_RANK := 5
 
@@ -148,6 +149,8 @@ func summary(rank: int) -> String:
 	var bits := PackedStringArray()
 	if mana_cost > 0.0:
 		bits.append("%d mana" % roundi(mana_cost))
+	if params.has("gold_cost"):
+		bits.append("$%d" % int(params.gold_cost))
 	if cooldown > 0.0:
 		bits.append("%.1fs cooldown" % cooldown_at(rank))
 	if damage > 0.0:
@@ -249,6 +252,15 @@ func validate() -> PackedStringArray:
 			errors.append("%s: rider '%s' can't be negative" % [who, key])
 	if params.has("lane") and (delivery != &"melee_combo" and delivery != &"strike"):
 		errors.append("%s: a lane is a thrust: melee combos and strikes only" % who)
+	if delivery == &"barrage" and (not AttackLook.SKIES.has(StringName(str(params.get("sky", "")))) or int(params.get("count", 0)) < 1):
+		errors.append("%s: a barrage needs a count and a sky from AttackLook.SKIES" % who)
+	for key: String in ["beat", "undying", "thorns"]:
+		if params.has(key) and delivery != &"buff":
+			errors.append("%s: '%s' belongs to buff skills" % [who, key])
+	if params.has("beat") and (float(params.beat.get("every", 0.0)) < 0.2 or float(params.beat.get("radius", 0.0)) <= 0.0):
+		errors.append("%s: a beat needs a radius and at least 0.2 s between blows" % who)
+	if params.has("hops") and (delivery != &"dash" or not bool(params.get("behind", false))):
+		errors.append("%s: hops belong to a dash that comes out behind them" % who)
 	if params.has("vanish_radius") and float(params.get("blind_time", 0.0)) <= 0.0:
 		errors.append("%s: vanish_radius needs a blind_time" % who)
 	if delivery == &"melee_combo" and params.has("combo"):

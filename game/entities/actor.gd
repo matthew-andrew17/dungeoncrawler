@@ -122,6 +122,14 @@ func is_bleeding() -> bool:
 	return _bleed_time > 0.0
 
 
+## Ends the bleed and says how much damage it still had to do.
+func drain_bleed() -> float:
+	var owed := _bleed_dps * maxf(0.0, _bleed_time)
+	_bleed_time = 0.0
+	_bleed_tick = 0.0
+	return owed
+
+
 func is_rooted() -> bool:
 	return _root_time > 0.0
 

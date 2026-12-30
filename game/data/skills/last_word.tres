@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"last_word"
+display_name = "The Last Word"
+description = "Four quick thrusts down the line, then a fifth with your whole weight behind it. Anyone nearly dead takes much more from all of them. It's very hard to reply to."
+tags = PackedStringArray("melee")
+delivery = &"strike"
+scaling = &"agility"
+category = &"combat"
+requires = &"nimble_step"
+mana_cost = 20.0
+cooldown = 12.0
+damage = 30.0
+params = {"fx": "lance", "reach": 30.0, "radius": 12.0, "windup": 0.05, "active": 0.07, "recovery": 0.05, "knockback": 10.0, "hitstop": 0.03, "lane": 9.0, "swings": 5, "swing_share": 0.45, "execute": 0.6, "finish": {"share": 1.7, "windup": 0.2, "active": 0.12, "recovery": 0.2, "knockback": 300.0, "lunge": 160.0, "hitstop": 0.1, "shake": 3.0}}
+breakpoints = {3: {"swings": 7, "lane": 12.0}}
+breakpoint_text = {3: "two more thrusts before the big one."}
+color = Color(0.8, 0.9, 1.0, 1)
