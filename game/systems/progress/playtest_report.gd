@@ -139,7 +139,7 @@ func _class_depths() -> Dictionary:
 		var c: Dictionary = out.get(run["class"], {"runs": 0, "won": 0, "cleared": 0.0})
 		c.runs += 1
 		c.won += 1 if run.outcome in ["victory", "descended"] else 0
-		c.cleared += (run.floors as Array).filter(func(r: Dictionary) -> bool: return r.result == "cleared").size()
+		c.cleared += (run.floors as Array).filter(func(r: Dictionary) -> bool: return r.result in ["cleared", "descended"]).size()
 		out[run["class"]] = c
 	for id: String in out:
 		out[id].cleared = float(out[id].cleared) / int(out[id].runs)
