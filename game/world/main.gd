@@ -10,6 +10,8 @@ extends Node2D
 ##   --arena           the M0 wave arena instead of a generated floor (no run: unlimited respawns)
 ##   --bot             player 1 is controlled by the bot
 ##   --players=N       spawn N bot players (co-op)
+##   --human[=SKILL]   bots play like a person (HumanBrain: casual, regular or expert): limited sight, reactions and aim,
+##                     shopping and exploring; each floor prints a [play] line (PlaytestLog) for dev.gd -- playtest
 ##   --lazy-bot        bots ignore telegraphs (difficulty probe)
 ##   --org=ID          show-runner for a new season (velocorp, gravemark, bureau; default: the title-screen pick)
 ##   --race=ID         species for new contestants (human, hill_dwarf, goblin; default: the title-screen pick)
@@ -45,10 +47,11 @@ extends Node2D
 ##                     "controls", "guide", "guide_tree" (unlocked for the shot), "guide_armory" or "guide_bestiary" (pause menu pages), "exit" (teleports P1 next to the floor exit), "shop" / "shop_gear" / "shop_workshop" (with --campaign) / "shop_sell" / "shop_boxes" / "shop_sponsors" / "shop_unbox" (opens a Gold box) (the Concierge, +$400, +3 boxes, +60 hype), "level_up" (grants XP, opens the picker), "promotion" (opens the subclass picker for P1: pair with --class=fighter|hunter|pyromancer), "summary_death" / "summary_win" (ends the run: the Broadcast run summary), "finisher" (top-tier patron, full hype: fires the finisher; --finisher=KIND swaps in any Finisher.KINDS style for art checks; --open-lead=N sets how many frames before the shot an --open fires, default 30),
 ##                     "guild" (teleports P1 to the floor's Guild Hall coach and opens it; needs depth >= 2),
 ##                     "green_room" / "guild_room" (teleports P1 into the Green Room / Guild Hall, no menu),
-##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor)
+##                     "boss_gate" (P1 by the boss arena's first gate, on a boss floor),
+##                     "stand" (P1 at --stand-at=X,Y, a cell of the map)
 ##                     or, in The Lot, "lot_stage" / "lot_tour" / "lot_accounts" / "lot_fame" / "lot_merch" / "lot_craft" / "lot_tavern" /
 ##                     "lot_help_merch" / "lot_help_craft" / "lot_help_tavern" / "lot_prop" (or its construction plot) / "lot_network" / "lot_vat" (the Vat: found the first time) / "tavern_room" (stand in the Tavern) / "back_room" (by the Vat) /
-##                     "lot_at" (stand at a vendor: --lot-at=<LotGuide id>) / "lot_map" (the big map); --lot-tab=ID turns a vendor's window to a page
+##                     "lot_at" (stand at a vendor: --lot-at=<LotGuide id>) / "lot_map" or "map" (the big map, on any floor); --lot-tab=ID turns a vendor's window to a page
 ##   --scenario=NAME   scripted in-game checks (ScenarioRunner: menus, show, title, lot, dev); exit 0 on pass
 ##   --story-season=N  play season N of the show's storyline (default: automated runs 1, players their career's next)
 ##   --rerun=N         air that season as rerun N (harder, pays more; default: automated runs 0, players their career's)
@@ -59,6 +62,8 @@ extends Node2D
 
 const MAX_PLAYERS := 4
 const SMOKE_TIMEOUT := 1800.0
+## People look around: a season played by HumanBrain takes longer.
+const HUMAN_TIMEOUT := 4500.0
 const TITLE_SCENE := "res://ui/title_screen.tscn"
 const CONTESTANT: CharacterDefinition = preload("res://data/characters/contestant.tres")
 const GRUNT: EnemyDefinition = preload("res://data/enemies/unpaid_intern.tres")
@@ -71,6 +76,7 @@ var effects_root: Node2D
 var camera: GameCamera
 var spawner: WaveSpawner
 var fog: FogOfWar
+var _playtest: PlaytestLog
 ## The generated floor (null in arena mode).
 var plan: FloorPlan
 ## The season in progress (RunState.current; null in arena mode).
@@ -365,6 +371,7 @@ func _ready() -> void:
 		camera.frame_map(map, Vector2i(plan.width, plan.height), float(_options.overview) if str(_options.overview).is_valid_float() else 0.0)
 		hud.visible = false
 
+	add_child(PerfOverlay.new())
 	var overlay := DebugOverlay.new()
 	if _is_lot():
 		add_child(LotHub.new().setup(self, map, world))
@@ -378,7 +385,7 @@ func _ready() -> void:
 		spawner.start()
 	else:
 		var minimap := Minimap.new()
-		minimap.setup(map, fog, plan)
+		minimap.setup(map, fog, plan, _cmap)
 		add_child(minimap)
 		minimap.visible = not _options.has("overview")
 		var tools := FloorDebugTools.new()
@@ -387,6 +394,9 @@ func _ready() -> void:
 		director = RunDirector.new()
 		director.setup(self, run, org, plan, map, world, effects_root, fog, built)
 		add_child(director)
+		if _options.has("human") and _bots_requested() > 0:
+			_playtest = PlaytestLog.new().setup(self, _human_skill())
+			add_child(_playtest)
 	if _cmap:
 		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan
@@ -438,6 +448,18 @@ func _spawn_party() -> void:
 		spawn_player(PlayerInput.Source.ANY)
 
 
+## The smoke tests' BotBrain, or with --human one held to what a person can do (HumanBrain).
+func _new_brain(index: int) -> BotBrain:
+	if not _options.has("human"):
+		return BotBrain.new()
+	return HumanBrain.new().setup(_human_skill(), hash([run.run_seed if run else 0, depth, index, "human"]))
+
+
+func _human_skill() -> StringName:
+	var want := StringName(str(_options.human))
+	return want if HumanBrain.SKILLS.has(want) else HumanBrain.DEFAULT_SKILL
+
+
 func _bots_requested() -> int:
 	var bots := int(_options.get("players", 0))
 	if _options.has("bot") or _options.has("lazy-bot") or _options.has("smoke-test"):
@@ -453,7 +475,7 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 	input.source = source
 	input.device = device
 	if source == PlayerInput.Source.BOT:
-		input.bot = BotBrain.new()
+		input.bot = _new_brain(index)
 		input.bot.avoids_danger = not _options.has("lazy-bot")
 	var player := PlayerCharacter.new()
 	player.setup(index, input, CONTESTANT, _spawn_point(index), world)
@@ -673,7 +695,7 @@ func _tick_perf(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_stats.elapsed += delta
 	var total: float = run.elapsed if run else _stats.elapsed
-	if _options.has("smoke-test") and total > SMOKE_TIMEOUT:
+	if _options.has("smoke-test") and total > (HUMAN_TIMEOUT if _options.has("human") else SMOKE_TIMEOUT):
 		_finish(1, "timeout")
 
 
@@ -737,6 +759,11 @@ func _on_frame() -> void:
 					print("[game] exit style=%s" % exit.get("style"))
 			"quest":
 				_look_at_quest(pc)
+			"stand":
+				var spot := str(_options.get("stand-at", "")).split_floats(",")
+				if pc and spot.size() == 2:
+					pc.global_position = map.cell_to_world(Vector2i(int(spot[0]), int(spot[1])))
+					camera.global_position = pc.global_position
 			"boss_gate":
 				# A look at the boss arena's way in from just outside it (boss floors only).
 				var gate := get_tree().get_first_node_in_group("boss_gates") as Node2D
@@ -783,7 +810,7 @@ func _on_frame() -> void:
 				if pc and booth:
 					pc.global_position = booth.global_position + Vector2(6, 22)
 					camera.global_position = pc.global_position
-			"lot_map":
+			"lot_map", "map":
 				var plan_view := get_tree().get_first_node_in_group("minimap") as Minimap
 				if plan_view:
 					plan_view.big = true
@@ -903,6 +930,8 @@ func _on_arena_cleared() -> void:
 
 
 func _finish(code: int, reason: String) -> void:
+	if _playtest:
+		_playtest.close(reason)
 	if run:
 		var levels := PackedStringArray()
 		for entry in run.floor_log:

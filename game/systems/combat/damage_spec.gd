@@ -7,6 +7,8 @@ var damage_type: StringName = &"physical"
 var crit_chance: float = 0.0
 var crit_multiplier: float = 1.5
 var knockback: float = 0.0
+## How well it staggers for its power (Stagger.force_of); 1 = as hard as it hits.
+var stagger: float = 1.0
 var hitstop: float = 0.0
 var shake: float = 0.0
 ## Damage multiplier against targets that haven't noticed anyone yet (sneak attacks); 1 = none.
@@ -32,6 +34,7 @@ func copy() -> DamageSpec:
 	c.damage_type = damage_type
 	c.crit_chance = crit_chance
 	c.crit_multiplier = crit_multiplier
+	c.stagger = stagger
 	c.hitstop = hitstop
 	c.shake = shake
 	c.ambush_multiplier = ambush_multiplier

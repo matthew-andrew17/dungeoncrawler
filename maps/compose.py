@@ -73,6 +73,7 @@ class Map:
         self.noise = {}
         self.dressing, self.step_marks = {}, {}
         self.roads, self.places, self.huts = [], [], []
+        self.regions, self.borders, self.spots = {}, [], []
         self.fields = {}
         self.rim = 6
         self.keep = set()  # cells nothing is scattered on: roads, doors, puzzle floors
@@ -256,6 +257,138 @@ class Map:
 
     def place(self, name, x, y, w, h):
         self.places.append({"name": name, "rect": R((x, y, w, h))})
+
+    def spot(self, name, x, y, w, h):
+        """A landmark inside a region: a small name on the big map once you've been there."""
+        self.spots.append({"name": name, "rect": R((x, y, w, h))})
+
+    # --- Regions: the big named parts an outdoor level is divided into, and what divides them ---
+
+    def region(self, key, name, at, line, trees=(), cover="", much=0.6):
+        """A named part of the map: everything round `at` up to the borders. `line` says what it is (or whose), `trees`
+        what grows there, `cover` what lies on its bare ground (`much`: how much of it, 0-1)."""
+        assert len(line) <= 90, (len(line), line)
+        self.regions[key] = {"name": name, "at": at, "line": line, "trees": list(trees), "cover": cover, "much": much}
+
+    def border(self, a, b, points, text, kind="hedge", post=None, sign=True):
+        """Where region `a` stops and `b` starts, and why: `text` is what you just crossed ("Over the ford").
+
+        kind: "hedge" (clipped and straight), "bank" (a ragged, wandering line of undergrowth) or "none" (something
+        already there does the job: a stream, a fence, a wall). Planted ones open wide at every road, with a pair of
+        `post`s and a signpost, and again wherever you'd otherwise have a long walk round. Draw borders after the roads
+        and the set pieces, before the trees and the packs, and run them into each other or off the map's edge."""
+        if kind == "bank":
+            points = self._wander(points)
+        self.borders.append({"between": (a, b), "points": points, "text": text})
+        roads = [[tuple(p) for p in r["points"]] for r in self.roads]
+        # Steps along the border, a cell at a time.
+        path = []
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            n = max(1, round(math.hypot(bx - ax, by - ay)))
+            path += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+        path.append(points[-1])
+        ways = [i for i, p in enumerate(path) if any(self._to_line(p, r) < 0.8 for r in roads) and self.inside(int(p[0]), int(p[1]), 5)]
+        ways = [i for k, i in enumerate(ways) if k == 0 or i - ways[k - 1] > 3]
+        if kind != "none":
+            land = [i for i, p in enumerate(path) if self.at(round(p[0]), round(p[1])) == OPEN]
+            openings, last = list(ways), (land[0] if land else 0)
+            for i in land:
+                last = max([last] + [w for w in openings if w <= i])
+                nxt = min([w for w in openings if w > i] + [land[-1]])
+                if i - last >= 17 and nxt - i >= 12:
+                    openings.append(i)
+            for i, (px, py) in enumerate(path):
+                near = min([abs(i - w) for w in openings] + [99])
+                if near <= 4:
+                    continue
+                r = 0.9 if kind == "hedge" else 0.9 + 1.5 * self._noise(px, py, 5)
+                for y in range(int(py - r), int(py + r) + 2):
+                    for x in range(int(px - r), int(px + r) + 2):
+                        c = (x, y)
+                        if math.hypot(x - px, y - py) <= r and self.at(x, y) == OPEN and c not in self.keep and c not in self.hold \
+                                and not any(self.at(x + i2, y + j2) in self.dressing or self.at(x + i2, y + j2) in self.step_marks for i2, j2 in ROUND):
+                            self.g[y][x] = "#"
+        for w in ways:
+            for k, off in enumerate((-4, 4)):
+                x, y = (round(v) for v in path[max(0, min(len(path) - 1, w + off))])
+                if post and self.at(x, y) == OPEN and (x, y) not in self.hold and (x, y) not in self.keep:
+                    self.dress(post, x, y)
+                if sign and k == 0:
+                    free = [(x + i, y + j) for i, j in [(2, 2), (-2, 2), (2, -2), (-2, -2), (3, 0), (0, 3)]
+                            if self.at(x + i, y + j) == OPEN and (x + i, y + j) not in self.keep]
+                    if free:
+                        self.dress("t_sign", *free[0])
+
+    def _wander(self, points):
+        out = [points[0]]
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            length = math.hypot(bx - ax, by - ay)
+            n = max(1, int(length / 6))
+            for i in range(1, n):
+                x, y = ax + (bx - ax) * i / n, ay + (by - ay) * i / n
+                d = (self._noise(x, y, 11) - 0.5) * 7
+                out.append((x - (by - ay) / length * d, y + (bx - ax) / length * d))
+            out.append((bx, by))
+        return out
+
+    @staticmethod
+    def _to_line(p, points):
+        best = 1e9
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            l2 = (bx - ax) ** 2 + (by - ay) ** 2
+            t = 0 if l2 == 0 else max(0, min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / l2))
+            best = min(best, math.hypot(p[0] - ax - t * (bx - ax), p[1] - ay - t * (by - ay)))
+        return best
+
+    def _zones(self):
+        """Which region every cell belongs to: each floods out from its `at` until it meets a border."""
+        keys = list(self.regions)
+        wall = {c for b in self.borders for c in self.line(b["points"], 0.8)}
+        zone = {}
+        for k in keys:
+            at = self.regions[k]["at"]
+            assert at not in wall and at not in zone, (self.id, k, "runs into", keys[zone[at]] if at in zone else "a border")
+            zone[at] = keys.index(k)
+            todo = [at]
+            while todo:
+                x, y = todo.pop()
+                for dx, dy in SIDES:
+                    n = (x + dx, y + dy)
+                    if self.inside(*n) and n not in zone and n not in wall:
+                        zone[n] = zone[at]
+                        todo.append(n)
+        edge = list(zone)
+        while edge:  # The borders themselves go to whichever side is nearer.
+            grown = []
+            for x, y in edge:
+                for dx, dy in SIDES:
+                    n = (x + dx, y + dy)
+                    if self.inside(*n) and n not in zone:
+                        zone[n] = zone[(x, y)]
+                        grown.append(n)
+            edge = grown
+        return zone
+
+    def _settle_regions(self):
+        """Ground cover for each region, and the fields that describe them (CampaignMap.places)."""
+        keys, zone = list(self.regions), self._zones()
+        cells = [[] for _ in keys]
+        for (x, y), z in zone.items():
+            r = self.regions[keys[z]]
+            if self._walkable(x, y):
+                cells[z].append((x, y))
+                if r["cover"] and self.cover[y][x] == " " and self._noise(x, y, 7) * 0.6 + self._noise(x, y, 3) * 0.4 < 0.2 + 0.6 * r["much"]:
+                    if (x, y) not in self.hold:
+                        self.cover[y][x] = r["cover"]
+        for k, own in zip(keys, cells):
+            r = self.regions[k]
+            mx, my = sum(c[0] for c in own) / len(own), sum(c[1] for c in own) / len(own)
+            middle = min(own, key=lambda c: math.hypot(c[0] - mx, c[1] - my))
+            self.places.append({"name": r["name"], "line": r["line"], "at": V(middle), "trees": [N(t) for t in r["trees"]]})
+            print("    %-24s %5d cells" % (r["name"], len(own)))
+        self.crossings = [{"between": [keys.index(b["between"][0]), keys.index(b["between"][1])], "text": b["text"]} for b in self.borders]
+        rows = ["".join(str(zone[(x, y)]) if self.g[y][x] != " " else " " for x in range(self.w)) for y in range(self.h)]
+        self._write("maps/%s_places.txt" % self.id, "\n".join(rows) + "\n")
 
     def hut(self, x, y, w, h, door=None, roof=True, wide=2):
         """A building whose inside is the w x h cells at (x, y). `door`: ("n"|"s"|"e"|"w", offset), or None for shut."""
@@ -476,6 +609,9 @@ class Map:
 
     def save(self, **fields):
         self.tidy()
+        self.crossings = []
+        if self.regions:
+            self._settle_regions()
         marks = {ch for row in self.g for ch in row}
         self.dressing = {k: v for k, v in self.dressing.items() if k in marks}
         f = {"id": N(self.id), "rows_file": "res://data/campaign/maps/%s.txt" % self.id}
@@ -487,8 +623,11 @@ class Map:
         if any(ch != " " for row in self.cover for ch in row):
             f["ground_file"] = "res://data/campaign/maps/%s_ground.txt" % self.id
             self._write("maps/%s_ground.txt" % self.id, "\n".join("".join(r) for r in self.cover) + "\n")
+        if self.regions:
+            f["places_file"] = "res://data/campaign/maps/%s_places.txt" % self.id
         self._write("maps/%s.txt" % self.id, "\n".join("".join(r) for r in self.g) + "\n")
-        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "places": ("Dictionary", self.places)}
+        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "places": ("Dictionary", self.places),
+                 "crossings": ("Dictionary", self.crossings), "spots": ("Dictionary", self.spots)}
         for key, kind in [("gates", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
                           ("folk", "Dictionary"), ("recordings", "Dictionary")]:
             if key in f:

@@ -1,7 +1,8 @@
 class_name BotBrain
 extends RefCounted
-## Simple AI that produces the same intents a human would. Used for automated smoke tests,
-## the co-op spike, and later as a balance-simulation driver.
+## Simple AI that produces the same intents a human would. Used for automated smoke tests and the co-op spike:
+## it knows where every enemy is and reads every attack at once, so it says whether a floor can be finished, not
+## how it feels. Balance questions go to HumanBrain (`dev.gd -- playtest`).
 
 const ATTACK_RANGE := 24.0
 const DANGER_MARGIN := 10.0
@@ -18,7 +19,6 @@ var _held_reach_left := 0.0
 var _respawn_toggle := false
 var _interact_toggle := false
 var _belt_toggle := false
-var _mana_toggle := false
 var _finisher_toggle := false
 var _release_slot := -1
 var _skill_wait := 0.0
@@ -384,24 +384,30 @@ func _count_enemies_near(pos: Vector2, radius: float) -> int:
 	return n
 
 
+## Whether this threat has registered yet. The smoke-test bot reads everything the instant it starts; HumanBrain
+## takes a moment, and sometimes misses it.
+func _reads(_threat: Node) -> bool:
+	return true
+
+
 ## Returns {position, urgent} for the most pressing threat, or {} if safe.
 func _find_danger(player: PlayerCharacter) -> Dictionary:
 	var tree := player.get_tree()
 	for node in tree.get_nodes_in_group(BossSignature.GROUP):
 		var way := (node as BossSignature).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
-		if not way.is_empty():
+		if not way.is_empty() and _reads(node):
 			return way
 	for node in tree.get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
 		if e is Boss and e.is_telegraphing():
 			var way := (e as Boss).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
-			if not way.is_empty():
+			if not way.is_empty() and _reads(e):
 				return way
 			if (e as Boss).reads_itself():
 				continue
 		if e and e.is_telegraphing():
 			var zone := e.danger_zone()
-			if not zone.is_empty() and player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:
+			if not zone.is_empty() and player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN and _reads(e):
 				var threat := {"position": e.global_position, "urgent": e.telegraph_progress() > 0.55}
 				if zone.has("dir"):
 					threat.position = zone.position
@@ -409,13 +415,13 @@ func _find_danger(player: PlayerCharacter) -> Dictionary:
 				return threat
 	for node in tree.get_nodes_in_group("lobbed_projectiles"):
 		var p := node as LobbedProjectile
-		if p and p.faction == Faction.ENEMY and player.global_position.distance_to(p.target) <= p.radius + DANGER_MARGIN:
+		if p and p.faction == Faction.ENEMY and player.global_position.distance_to(p.target) <= p.radius + DANGER_MARGIN and _reads(p):
 			return {"position": p.target, "urgent": p.progress() > 0.6}
 	# Traps, overtime rigs: anything in "hazards" with the telegraph interface.
 	for node in tree.get_nodes_in_group("hazards"):
 		if node.has_method("is_telegraphing") and node.is_telegraphing():
 			var zone: Dictionary = node.danger_zone()
-			if player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:
+			if player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN and _reads(node):
 				var threat := {"position": zone.position, "urgent": not zone.get("lingering", false) and float(node.telegraph_progress()) > 0.4}
 				if zone.has("dir"):
 					threat.dir = zone.dir

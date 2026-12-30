@@ -10,6 +10,9 @@ extends CanvasLayer
 ## A campaign hub's gates (CampaignGate) are always marked, seen or not: teal is open, gold is new, grey is shut. On the
 ## corner radar the ones outside its window sit on its edge, on the side they lie.
 ##
+## A campaign level's places (CampaignMap.places) each have a tint, an edge and, once you've found them, their name; the
+## one your quest needs next is named in gold whether you've been there or not. The corner radar says which you're in.
+##
 ## Rendered as real pixel diamonds at 1/4 world scale (each cell 8x4) and drawn at half size, so
 ## the radar follows the party smoothly instead of jumping cell by cell. Only cells whose fog state
 ## changed are repainted.
@@ -43,10 +46,18 @@ const EDGE_INSET := 5.0
 const BODY := Color(0.62, 0.16, 0.16)
 const QUEST_MAIN := Color(1.0, 0.82, 0.3)
 const QUEST_SIDE := Color(0.75, 0.85, 1.0)
+## The tints of a level's places, in their order; the floor takes PLACE_TINT of it.
+const PLACE_COLORS: Array[Color] = [Color(0.62, 0.72, 0.42), Color(0.42, 0.62, 0.78), Color(0.76, 0.52, 0.4), Color(0.6, 0.5, 0.74),
+	Color(0.36, 0.66, 0.58), Color(0.78, 0.68, 0.4), Color(0.7, 0.46, 0.58), Color(0.5, 0.58, 0.7), Color(0.6, 0.6, 0.5), Color(0.46, 0.7, 0.42)]
+const PLACE_TINT := 0.6
+## A place is known once somebody has walked in, or this many of its cells have been seen.
+const PLACE_SEEN := 250
 
 var map: ArenaMap
 var fog: FogOfWar
 var plan: FloorPlan
+## The campaign map being played, for its places (null elsewhere).
+var cmap: CampaignMap
 var big := false
 var _image: Image
 var _texture: ImageTexture
@@ -71,9 +82,14 @@ var _all_stale := true
 var _last_mode := -1
 ## Safe rooms found so far: plan room index -> true (checked against the fog each refresh until seen).
 var _rooms_seen := {}
+## Cells seen so far in each place, and the places that puts on the map.
+var _place_counts := {}
+var _counted := PackedByteArray()
+var _places_known := {}
 
 
-func setup(p_map: ArenaMap, p_fog: FogOfWar, p_plan: FloorPlan) -> void:
+func setup(p_map: ArenaMap, p_fog: FogOfWar, p_plan: FloorPlan, p_cmap: CampaignMap = null) -> void:
+	cmap = p_cmap if p_cmap and not p_cmap.places.is_empty() else null
 	map = p_map
 	fog = p_fog
 	plan = p_plan
@@ -157,6 +173,9 @@ func _refresh_image() -> void:
 			continue
 		_drawn[i] = state
 		changed = true
+		if cmap and state != VisionGrid.UNSEEN and _counted[i] == 0:
+			_counted[i] = 1
+			_count_place(i)
 		var paint := Color(0, 0, 0, 0)
 		if state == VisionGrid.VISIBLE:
 			paint = Color(c, 0.9)
@@ -176,6 +195,7 @@ func _precompute() -> void:
 	_centers.resize(lay.width * lay.height)
 	_drawn.resize(lay.width * lay.height)
 	_drawn.fill(UNDRAWN)
+	_counted.resize(lay.width * lay.height)
 	for y in lay.height:
 		for x in lay.width:
 			var cell := Vector2i(x, y)
@@ -198,15 +218,124 @@ func _terrain_color(cell: Vector2i) -> Color:
 		return Color(0, 0, 0, 0)
 	var lay := map.layout
 	if lay.is_wall(cell):
-		return COLORS.wall
+		return COLORS.wall.lerp(_place_color(cell, COLORS.wall), 0.35)
 	if lay.is_pit(cell):
 		return COLORS.pit
 	if lay.is_door(cell):
 		return COLORS.door
 	if lay.is_walkable(cell):
 		var room := _safe_room_at(cell)
-		return COLORS.floor if room.is_empty() else COLORS[room[1]]
+		if not room.is_empty():
+			return COLORS[room[1]]
+		var tinted: Color = COLORS.floor.lerp(_place_color(cell, COLORS.floor), PLACE_TINT)
+		return tinted.darkened(0.45) if _is_place_edge(cell) else tinted
 	return Color(0, 0, 0, 0)
+
+
+func _place_color(cell: Vector2i, otherwise: Color) -> Color:
+	var place := cmap.place_at(cell) if cmap else -1
+	return PLACE_COLORS[place % PLACE_COLORS.size()] if place >= 0 else otherwise
+
+
+## The line between two places.
+func _is_place_edge(cell: Vector2i) -> bool:
+	if cmap == null:
+		return false
+	var place := cmap.place_at(cell)
+	return place != cmap.place_at(cell + Vector2i.RIGHT) or place != cmap.place_at(cell + Vector2i.DOWN)
+
+
+func _count_place(i: int) -> void:
+	@warning_ignore("integer_division")
+	var cell := Vector2i(i % map.layout.width, i / map.layout.width)
+	var place := cmap.place_at(cell)
+	if place >= 0:
+		_place_counts[place] = int(_place_counts.get(place, 0)) + 1
+		if int(_place_counts[place]) >= PLACE_SEEN:
+			_places_known[place] = true
+
+
+## The place the party is in; -1 = none.
+func place_here() -> int:
+	if cmap == null:
+		return -1
+	for p in PlayerRegistry.get_alive_players():
+		var place := cmap.place_at(map.world_to_cell(p.global_position))
+		if place >= 0:
+			_places_known[place] = true
+			return place
+	return -1
+
+
+func place_known(place: int) -> bool:
+	return _places_known.has(place)
+
+
+## Where the quest goes next: the place of every main step that can be done now, or of the way out once they all are.
+func places_wanted() -> Array[int]:
+	var out: Array[int] = []
+	var quest := QuestTracker.of(get_tree())
+	if cmap == null or quest == null or plan == null:
+		return out
+	for s in quest.log.steps:
+		var id := str(s.get("id", ""))
+		if QuestLog.is_main(s) and quest.log.is_available(id) and plan.quest_cells.has(id):
+			var place := cmap.place_at(plan.quest_cells[id])
+			if place >= 0 and not out.has(place):
+				out.append(place)
+	if quest.log.main_done():
+		out.append(cmap.place_at(plan.stairs_cell))
+	return out
+
+
+## The names, on the big map: places in capitals across their ground, landmarks small beside a dot.
+func _draw_places(to_view: Callable) -> void:
+	# Nothing is written over anything else: the quest's own labels first, then the places, then landmarks if they fit.
+	var taken: Array[Rect2] = []
+	var quest := QuestTracker.of(get_tree())
+	if quest:
+		for id in _quest_seen(quest):
+			var label := str(quest.log.step(id).get("label", id))
+			var length := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+			taken.append(Rect2(to_view.call(quest.positions[id]) + Vector2(-6, -6), Vector2(length + 16.0, 12)))
+	var head := Broadcast.font(&"head")
+	var fs := mini(UiUtil.font_size(13), 17)
+	var wanted := places_wanted()
+	for i in cmap.places.size():
+		if not place_known(i) and not wanted.has(i):
+			continue
+		var text := str(cmap.places[i].name).to_upper()
+		var w := head.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var m: Vector2 = to_view.call(map.cell_to_world(cmap.place_middle(i)))
+		var at := _room_for(Rect2(m - Vector2(w, fs) * 0.5, Vector2(w, fs)), taken)
+		taken.append(at)
+		_name(head, at.position + Vector2(0, fs * 0.9), text, fs,
+			QUEST_MAIN if wanted.has(i) else PLACE_COLORS[i % PLACE_COLORS.size()].lerp(Color.WHITE, 0.55))
+	var small := Broadcast.font(&"bold")
+	for spot in cmap.spots:
+		var c := (spot.rect as Rect2i).get_center()
+		if not fog.grid.is_explored(c):
+			continue
+		var w := small.get_string_size(str(spot.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x
+		var box := _room_for(Rect2(to_view.call(map.cell_to_world(c)) - Vector2(w * 0.5, 4), Vector2(w, 8)), taken)
+		if not taken.any(func(r: Rect2) -> bool: return r.intersects(box)):
+			taken.append(box)
+			_name(small, box.position + Vector2(0, 7), str(spot.name), 7, Color(0.88, 0.88, 0.82, 0.85))
+
+
+## Moves a label up or down a little until it's clear of the ones already placed.
+static func _room_for(box: Rect2, taken: Array[Rect2]) -> Rect2:
+	for dy: float in [0.0, 10.0, -10.0, 18.0, -18.0]:
+		var moved := Rect2(box.position + Vector2(0, dy), box.size)
+		if not taken.any(func(r: Rect2) -> bool: return r.intersects(moved)):
+			return moved
+	return box
+
+
+func _name(font: Font, at: Vector2, text: String, fs: int, color: Color) -> void:
+	at = at.round()
+	_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.03, 0.02, 0.06, color.a))
+	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
 ## The SAFE_ROOMS row whose room holds this cell, or [].
@@ -258,6 +387,15 @@ func _draw_room_marker(row: Array, at: Vector2, dot: float) -> void:
 		_view.draw_string(ThemeDB.fallback_font, at + Vector2(r + 2.0, 3.0), str(row[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 
 
+## Steps to mark: revealed, not done, and somewhere you have been.
+func _quest_seen(quest: QuestTracker) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in quest.positions:
+		if not quest.log.is_done(id) and quest.is_revealed(id) and fog.grid.is_explored(map.world_to_cell(quest.positions[id])):
+			out.append(id)
+	return out
+
+
 ## Quest objects (QuestTracker) you have already laid eyes on and not yet dealt with: a gold "!" badge
 ## where each one stands (the next main step pulses), labelled with the step on the big map. Nothing
 ## shows before its spot is explored, so the map never gives the search away (playtest 2026-12-16).
@@ -266,13 +404,8 @@ func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
 	if quest == null:
 		return
 	var next := str(quest.log.next_main().get("id", ""))
-	for id: String in quest.positions:
-		if quest.log.is_done(id) or not quest.is_revealed(id):
-			continue
-		var pos: Vector2 = quest.positions[id]
-		if not fog.grid.is_explored(map.world_to_cell(pos)):
-			continue
-		var m: Vector2 = to_view.call(pos)
+	for id in _quest_seen(quest):
+		var m: Vector2 = to_view.call(quest.positions[id])
 		if not screen.has_point(m):
 			continue
 		var s := quest.log.step(id)
@@ -398,6 +531,16 @@ func _draw_view() -> void:
 				var m: Vector2 = to_view.call(center)
 				if screen.has_point(m):
 					_draw_room_marker(row, m, dot)
+	if cmap:
+		var here := place_here()
+		if big:
+			_draw_places(to_view)
+		elif here >= 0:
+			var font := Broadcast.font(&"head")
+			var fs := mini(UiUtil.font_size(11), 15)
+			var text := str(cmap.places[here].name)
+			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			_name(font, Vector2(screen.end.x - w, origin.y - 5.0), text, fs, PLACE_COLORS[here % PLACE_COLORS.size()].lerp(Color.WHITE, 0.55))
 	_draw_quest_marks(to_view, screen, dot)
 	_draw_gates(to_view, screen)
 	for marker: Dictionary in markers:
@@ -451,6 +594,9 @@ func _draw_view() -> void:
 		var font := ThemeDB.fallback_font
 		_view.draw_string(font, origin + Vector2(0, size.y + strip + 12), "MAP (%s to close)" % Keybinds.short_label(&"map"),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
+		if cmap and not places_wanted().is_empty():
+			_view.draw_string(font, origin + Vector2(0, size.y + strip + 12), "GOLD: where your quest goes next",
+				HORIZONTAL_ALIGNMENT_RIGHT, size.x, 9, QUEST_MAIN)
 
 
 ## A Lot vendor on the big map: its emblem and name (what it's for is in the legend).

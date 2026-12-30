@@ -103,7 +103,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		world.add_child(Furniture.new().setup(f.kind, f.cell, map, bool(f.get("flip", false))))
 	var wood: Array[Dictionary] = plan.props.filter(func(p: Dictionary) -> bool: return p.kind == &"tree")
 	if not wood.is_empty() or not plan.trees.is_empty():
-		world.add_child(MapTrees.new().setup(wood, plan.trees, map, world))
+		world.add_child(MapTrees.new().setup(wood, plan.trees, map, world, plan))
 	for prop in plan.props:
 		if broken.has(prop_key(prop.cell)):
 			continue

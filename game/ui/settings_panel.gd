@@ -64,7 +64,7 @@ func _build() -> void:
 		_toggle("telegraphs", "Red attack warnings")
 		add_child(_wrapped("Difficulty scales the damage you take; enemies, loot and Residuals stay the same, " +
 			"so nobody has to know. Aim assist nudges a stick's aim toward the enemy nearest to where it points; " +
-			"the mouse never needs it. Red attack warnings mark where a wind-up will land; off, you read the " +
+			"the mouse never needs it. Red attack warnings mark where a blow or a throw will land; off, you read the " +
 			"enemy's own wind-up instead.", 7, DIM))
 	else:
 		add_child(_text("VIDEO", 9, GOLD))

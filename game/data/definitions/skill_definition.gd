@@ -152,9 +152,22 @@ func summary(rank: int) -> String:
 		bits.append("%.1fs cooldown" % cooldown_at(rank))
 	if damage > 0.0:
 		bits.append("%d dmg" % roundi(damage * damage_factor(rank)))
+	bits.append_array(impact_bits(rank))
 	if scaling != &"":
 		bits.append("scales with %s" % ModifierText.LABELS.get(scaling, scaling))
 	return ", ".join(bits)
+
+
+## "heavy stagger", "knockback": what a hit does to whoever takes it besides hurt.
+func impact_bits(rank: int) -> PackedStringArray:
+	var bits := PackedStringArray()
+	var p := params_at(rank)
+	var staggers := Stagger.rating(p, damage_type_in(p))
+	if staggers in ["Heavy", "Massive"]:
+		bits.append(staggers.to_lower() + " stagger")
+	if Stagger.shove_of(p) >= Stagger.KNOCKBACK:
+		bits.append("knockback")
+	return bits
 
 
 ## Next breakpoint text above a rank ("" if none).

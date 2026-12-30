@@ -25,8 +25,9 @@ var _faded := {}  # Vector2i cell -> true while it isn't fully solid
 var _solid: Array[Vector2i] = []
 
 
-## `standing`: the plan's tree props ({cell, skin}); `edge`: the kinds that grow on the border walls ([] = none).
-func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap, world: Node2D) -> MapTrees:
+## `standing`: the plan's tree props ({cell, skin}); `edge`: the kinds that grow on the border walls ([] = none), unless
+## the `plan` says which grow in each part of the map.
+func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap, world: Node2D, plan: FloorPlan = null) -> MapTrees:
 	name = "MapTrees"
 	map = p_map
 	_world = world
@@ -39,7 +40,12 @@ func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap
 				var cell := Vector2i(x, y)
 				var h := absi(hash(cell))
 				if h % 100 < EDGE_DENSITY and is_edge(cell):
-					_plant(cell, edge[h / 100 % edge.size()], map.wall_height(cell))
+					var kinds: Array = edge
+					if plan and not plan.place_map.is_empty():
+						var place := plan.place_map[y * map.layout.width + x]
+						if place > 0:
+							kinds = plan.place_trees[place - 1]
+					_plant(cell, kinds[h / 100 % kinds.size()], map.wall_height(cell))
 	return self
 
 

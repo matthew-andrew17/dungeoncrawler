@@ -129,9 +129,16 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 ## Roads and tracks: [{points: [Vector2i...], width (1 = a footpath, 3 = a cart road)}]. They replace the trodden
 ## path an outdoor set would draw from the start to the exit.
 @export var roads: Array[Dictionary] = []
-## Named places: [{name, rect}]. The name comes up the first time someone walks in (PlaceTitle), and stays on the big
-## map after that.
+## Named places. Indoors: [{name, rect}], a room each. Outdoors the level is divided up between them: [{name, line (what
+## it is, in a few words), at (a cell in the middle of it), trees (TREE_KINDS that grow there)}], and `places_file` says
+## which cell is whose. The name comes up the first time someone walks in (PlaceTitle); the map tints and names them all.
 @export var places: Array[Dictionary] = []
+## Text file the size of `rows_file`: each cell's index in `places`, a digit ("" = the places are rects).
+@export_file("*.txt") var places_file: String = ""
+## What lies between two places: [{between: [index, index], text ("Over the ford")}]. Said on the way across.
+@export var crossings: Array[Dictionary] = []
+## Landmarks inside the places: [{name, rect}]. Only a small name on the big map, once you've been there.
+@export var spots: Array[Dictionary] = []
 ## The boss's arena: its cells, inside walls whose only ways in are '|' gates. Beyond it lies the exit.
 @export var arena: Rect2i = Rect2i()
 ## Still water: '~' cells in these rects are ponds even where the set's pits are holes in the ground (Lowfield).
@@ -142,6 +149,10 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 @export var river_water: bool = false
 ## The map's own music (SoundBank.music_path); empty = its set's track.
 @export var music: StringName = &""
+
+## place_map(), worked out once.
+var _place_map := PackedByteArray()
+var _place_width := 0
 
 
 ## The set as this map uses it: its own boss and light where it names them.
@@ -234,7 +245,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 				"$":
 					plan.terminal_cell = cell
 				"^", "&":
-					var kinds := trees if ch == "^" else orchard
+					var kinds := _wood_at(cell) if ch == "^" else orchard
 					plan.props.append({"kind": &"tree", "cell": cell,
 						"skin": kinds[absi(hash(cell)) % kinds.size()] if not kinds.is_empty() else &"oak"})
 				"|":
@@ -281,6 +292,11 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 	plan.rows = rows
 	plan.boss_arena = arena
 	plan.trees = trees
+	if not trees.is_empty():
+		for i in places.size():
+			plan.place_trees.append(_kinds_in(i))
+		if places_file != "":
+			plan.place_map = place_map()
 	plan.roads = roads
 	plan.after_boss = QuestLog.after_boss(steps)
 	for s: Variant in steps:
@@ -332,6 +348,67 @@ func _mark_gate(plan: FloorPlan, cell: Vector2i) -> void:
 			return
 	var fresh: Array[Vector2i] = [cell]
 	plan.boss_gates.append(fresh)
+
+
+## Every cell's place, row by row: its index in `places` + 1, or 0 for nowhere in particular.
+func place_map() -> PackedByteArray:
+	if not _place_map.is_empty():
+		return _place_map
+	var src := source_rows()
+	_place_width = 0
+	for row in src:
+		_place_width = maxi(_place_width, row.length())
+	_place_map.resize(_place_width * src.size())
+	if places_file != "":
+		var rows := place_rows()
+		for y in mini(rows.size(), src.size()):
+			for x in mini(rows[y].length(), _place_width):
+				if rows[y][x] != " ":
+					_place_map[y * _place_width + x] = rows[y].unicode_at(x) - 47
+	else:
+		for i in range(places.size() - 1, -1, -1):
+			var r := (places[i].rect as Rect2i).intersection(Rect2i(0, 0, _place_width, src.size()))
+			for y in range(r.position.y, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					_place_map[y * _place_width + x] = i + 1
+	return _place_map
+
+
+func place_rows() -> PackedStringArray:
+	if places_file == "" or not FileAccess.file_exists(places_file):
+		return PackedStringArray()
+	return FileAccess.get_file_as_string(places_file).replace("\r", "").strip_edges(false, true).split("\n")
+
+
+## Which of `places` a cell is in; -1 = none.
+func place_at(cell: Vector2i) -> int:
+	var all := place_map()
+	var i := cell.y * _place_width + cell.x
+	return all[i] - 1 if cell.x >= 0 and cell.x < _place_width and cell.y >= 0 and i < all.size() else -1
+
+
+## What you cross between two places ("" = nothing worth saying).
+func crossing(a: int, b: int) -> String:
+	for c in crossings:
+		if (c.between as Array).has(a) and (c.between as Array).has(b):
+			return str(c.text)
+	return ""
+
+
+## Where a place's name goes on the map.
+func place_middle(i: int) -> Vector2i:
+	return places[i].at if places[i].has("at") else (places[i].rect as Rect2i).get_center()
+
+
+func _kinds_in(place: int) -> Array[StringName]:
+	var own: Array[StringName] = []
+	if place >= 0:
+		own.assign(places[place].get("trees", []))
+	return trees if own.is_empty() else own
+
+
+func _wood_at(cell: Vector2i) -> Array[StringName]:
+	return _kinds_in(place_at(cell)) if places_file != "" else trees
 
 
 ## The ground cover's rows ([] = the set's plain floor).
@@ -462,9 +539,34 @@ func _validate_land(src: PackedStringArray) -> PackedStringArray:
 	for road in roads:
 		if not road.get("points") is Array or (road.points as Array).size() < 2 or float(road.get("width", 0.0)) <= 0.0:
 			errors.append("%s: a road needs two or more points and a width" % id)
+	for spot in spots:
+		if str(spot.get("name", "")) == "" or not spot.get("rect") is Rect2i:
+			errors.append("%s: a landmark needs a name and a rect" % id)
 	for place in places:
-		if str(place.get("name", "")) == "" or not place.get("rect") is Rect2i:
-			errors.append("%s: a place needs a name and a rect" % id)
+		if str(place.get("name", "")) == "":
+			errors.append("%s: a place needs a name" % id)
+		if places_file == "":
+			if not place.get("rect") is Rect2i:
+				errors.append("%s: %s needs a rect (or the map a places file)" % [id, place.get("name", "")])
+			continue
+		if str(place.get("line", "")) == "" or not place.get("at") is Vector2i:
+			errors.append("%s: %s needs a line and a middle" % [id, place.get("name", "")])
+		for kind: Variant in place.get("trees", []):
+			if not TREE_KINDS.has(StringName(str(kind))):
+				errors.append("%s: %s: unknown tree '%s'" % [id, place.get("name", ""), kind])
+	if places_file != "":
+		var rows := place_rows()
+		if rows.size() != src.size():
+			errors.append("%s: the places file needs a row for every map row" % id)
+		for row in rows:
+			for ch in row:
+				if ch != " " and (not ch.is_valid_int() or int(ch) >= places.size()):
+					errors.append("%s: no place '%s'" % [id, ch])
+					return errors
+	for c in crossings:
+		var pair: Array = c.get("between", [])
+		if pair.size() != 2 or str(c.get("text", "")) == "" or int(pair.min()) < 0 or int(pair.max()) >= places.size():
+			errors.append("%s: a crossing needs two places and a text" % id)
 	return errors
 
 

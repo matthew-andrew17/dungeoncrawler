@@ -369,7 +369,7 @@ the saved one). Floors 1–4 end at the stairs; floor 5's stairs are the finale 
 - **The shop is consumables-only and pauses the game**, including in co-op.
 - **Boss minions don't despawn** when the boss dies, and they drop normal XP. This is harmless in a mini-season, but should be revisited before endless floors.
 - **No floor-start ad breaks or show-runner commentary yet**; the CANCELLED/RENEWED stamp is the only show-runner text (M4).
-- **The bench is bot-based**, so it measures the bot more than a human. The M3 balance simulator (DPS/EHP curves) complements it.
+- **The bench is bot-based**, so it measures the bot more than a human. The M3 balance simulator (DPS/EHP curves) complements it, and since 2026-12-30 `dev.gd -- playtest` plays with `HumanBrain`, a bot held to human sight, reactions and habits, and reports what stands out.
 
 ### M2 exit review (questions for the playtest)
 1. Does a 5-floor season land in the 30–45 min range for a human? Is the strike timer ever felt, and is overtime fair?
@@ -1390,15 +1390,25 @@ Done. See the detailed plan above. Original scope:
   Wing are arranged too, with office, showroom and reading-room chairs, and scattered prefab rooms are tidied; the Old Lab's ward has two
   rows of beds. Boss gates on the open-plan sets are doorways instead of a whole side. Checked by `test_props`, `test_floor_generator` and
   bots. Not playtested by Matt yet.
+- ✅ 2026-12-30 **Frame rate on the big outdoor maps** (Matt's playtest: "Entering the hollowmere grounds I think I took an
+  FPS hit"): the new Grounds cost 12 ms of game code a frame (a season floor of the same set 5). Most of it was 80
+  enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
+  wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
+  don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
 - ✅ 2026-12-28 **Bigger, clearer campaign** (Matt's playtest: levels tiny, Wychwood to the lab made no sense, farms
   don't feel like farms, dangling quests, "is that as far as we got?"). Ten levels rebuilt with a composer
   (`maps/`), one new (The Hollow Hill); trees, crops, ploughland and farmyards painted (`art/tree_art.py`,
   `art/ground_art.py`); quests in stages; tickets raised, held and paid where they belong (old saves are settled on
   arrival); boss gates wait for the quest everywhere. Lowfield's end now says the road stops there until Act 3.
   Open: no playtest by a person yet; the length was checked with bots (6-12 minutes flat out, unhurt).
+- ✅ 2026-12-30 **Hits stagger enemies** (Matt's playtest): power against poise (`Stagger`), more for the Monk and for blunt and
+  blast attacks; knockback as an effect of heavy attacks and heavy mobs; the red attack warnings switch also covers lobs.
 - ✅ 2026-12-30 **Speech that flows** (Matt's playtest: "a lot of speech is a little disjointed"): every spoken line in the
   seasons, the campaign, the barks, the announcer, the tips and the Lot rewritten so characters answer each other in whole
   sentences; plots, quests and jokes' topics unchanged. The rules are STORY_GUIDE "Natural speech".
+- ✅ 2026-12-30 **Large named regions** (Matt's playtest): the seven outdoor campaign levels are each divided into 4-6 regions
+  with their own trees and ground and a real border between them; the map tints and names them, gold for where the
+  quest goes next. Same size and number of enemies as before. Open: no playtest by a person yet.
 - ✅ 2026-12-28 **Quest items look like items** (Matt's playtest: "Quest items should look like items not generic keys - comprehensive
   review"): every quest item and document has its own painted icon (`art/quest_item_art.py`), shown on the floor, over the lock that
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something

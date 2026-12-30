@@ -75,6 +75,7 @@ dodge / sneak / belt column 1 / belt column 2. The whole UI works from a control
 | Run summary: Enter / A to The Lot, Esc / B to the title; after a death R / Y restarts the run (same show, floor 1); after a win R / Y retires player 1 (R re-rolls the name, Enter confirms) | Keys | A / B / Y |
 | Title screen: Continue, New Season (asks before replacing a save), The Lot, Show (org), Species (only unlocked ones), Options (Play (difficulty, aim assist) / Sound / Video / Controls / Game tabs; Q / E or LB / RB switch), Quit. Mouse, or W/S + Enter; show / species with A/D or left/right (right-click: back). The Lot's Stage Door rows cycle the same way. Pause menu: Q/E or LB/RB switch Field Guide and Notebook tabs; right from the sidebar enters the page at its top | Mouse / keys | D-pad (left/right change), A, B, LB / RB |
 | Debug overlay + hitboxes | F3 | — |
+| FPS overview: frame rate, slowest frame, time per part, awake enemies (needs Options > Game > Dev tools; remembered) | Pause > Dev Tools | Pause > Dev Tools |
 | Cycle fog of war (radius → hybrid → line of sight → off) | F4 | — |
 | Fog vision radius bigger / smaller (admin setting) | PageUp / PageDown | — |
 | Add a bot player (co-op test) | F2 | — |
@@ -92,6 +93,7 @@ godot --headless -s res://tools/dev.gd -- smoke     # bot smoke suites: floor, f
 godot --headless -s res://tools/dev.gd -- scenario  # in-game scripted button/flow checks: menus, show, title, lot, dev
 godot --headless -s res://tools/dev.gd -- ci        # everything CI runs
 godot --headless -s res://tools/dev.gd -- bench 3   # difficulty benchmark: 3 bot seasons, averages per floor
+godot --headless -s res://tools/dev.gd -- playtest 4 # balance playtest: bots that play like people, and what stands out
 godot --headless -s res://tools/dev.gd -- balance 5 # paper balance: kit DPS and seconds-to-kill per class, enemy and depth
 godot --headless -s res://tools/dev.gd -- run --smoke-test --seed=7 --players=4   # any checked game run
 godot --headless -s res://tools/dev.gd -- dump --seed=42 --depth=1                # print a floor as ASCII

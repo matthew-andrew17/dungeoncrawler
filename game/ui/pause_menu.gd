@@ -546,6 +546,8 @@ func _build_dev_page() -> void:
 	_dev_button(grid, "Corpse runs: %s" % ("ON" if DevTools.corpse_runs else "off"), func() -> String:
 		DevTools.corpse_runs = not DevTools.corpse_runs
 		return "Corpse runs on. Die and your gear stays where you fell. Go and get it." if DevTools.corpse_runs else "Corpse runs off. Bailouts are back in charge.")
+	_dev_button(grid, "FPS overview: %s" % ("ON" if Settings.get_value("show_fps") else "off"), func() -> String:
+		return "FPS overview on, top right: frame rate, slowest frame and where the time goes." if PerfOverlay.toggle() else "FPS overview off.")
 	_dev_button(grid, "+1 level", func() -> String:
 		for p in players:
 			var pc := p as PlayerCharacter
