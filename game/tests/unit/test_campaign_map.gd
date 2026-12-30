@@ -308,7 +308,7 @@ func test_levels_are_big_and_have_a_quest_in_stages() -> void:
 		assert_true(plan.enemy_count() >= 60, "%s has %d enemies" % [id, plan.enemy_count()])
 		var log := QuestLog.from_steps(m.steps)
 		assert_true(log.stages().size() >= 3, "%s: its quest has stages (%d)" % [id, log.stages().size()])
-		assert_true(m.places.size() >= 5, "%s: its places have names" % id)
+		assert_true(m.places.size() >= 4, "%s: its places have names" % id)
 		assert_false(m.goal.is_empty(), "%s: says what you're here for" % id)
 
 
@@ -339,3 +339,44 @@ func test_level_bosses_wait_for_the_quest() -> void:
 func test_tree_and_ground_sheets_match_their_lists() -> void:
 	assert_eq((load("res://assets/sprites/trees.png") as Texture2D).get_width(), 72 * CampaignMap.TREE_KINDS.size())
 	assert_eq((load("res://assets/tiles/ground_cover.png") as Texture2D).get_width(), 32 * CampaignMap.GROUND.size())
+
+
+## Matt's playtest (2026-12-30): named regions "should show somehow on the map", "each region should be larger, and show
+## why you are transiting from one region to another". Outdoors every step belongs to one, none is a pocket, and whichever
+## way you leave there's something to cross and a word for it.
+func test_outdoor_levels_are_divided_into_large_regions() -> void:
+	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"thresh_farm", &"mill_hill", &"floor_31"]:
+		var m := CampaignState.map(id)
+		assert_true(m.places_file != "", "%s is divided up" % id)
+		assert_true(m.places.size() >= 4 and m.places.size() <= 6, "%s has %d regions" % [id, m.places.size()])
+		var plan := m.to_plan()
+		var lay := plan.layout()
+		var sizes := {}
+		var lost := 0
+		var unsaid := {}
+		for y in plan.height:
+			for x in plan.width:
+				var cell := Vector2i(x, y)
+				if not lay.is_walkable(cell):
+					continue
+				var here := m.place_at(cell)
+				if here < 0:
+					lost += 1
+					continue
+				sizes[here] = int(sizes.get(here, 0)) + 1
+				for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+					var there := m.place_at(cell + step)
+					if lay.is_walkable(cell + step) and there != here and m.crossing(here, there) == "":
+						unsaid["%s / %s" % [m.places[here].name, m.places[there].name if there >= 0 else "nowhere"]] = true
+		assert_eq(lost, 0, "%s: every step is somewhere" % id)
+		assert_true(unsaid.is_empty(), "%s: says what you cross (%s)" % [id, unsaid.keys()])
+		for i in m.places.size():
+			assert_true(int(sizes.get(i, 0)) >= 1300, "%s: %s is large (%d cells)" % [id, m.places[i].name, int(sizes.get(i, 0))])
+			assert_eq(m.place_at(m.place_middle(i)), i, "%s: %s's name sits on it" % [id, m.places[i].name])
+
+
+func test_rooms_are_places_too() -> void:
+	var m := CampaignState.map(&"vask_lab")
+	assert_eq(str(m.places[m.place_at(Vector2i(50, 15))].name), "The Open Office")
+	assert_eq(m.place_at(Vector2i(-1, 4)), -1, "off the map is nowhere")
+	assert_eq(m.crossing(0, 1), "", "a doorway speaks for itself")

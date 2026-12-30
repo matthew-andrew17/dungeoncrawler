@@ -1240,7 +1240,7 @@ func _loadout_rows(facility: StringName) -> Array:
 		rows.append({"text": str(entry.name), "name": "%s  %d/%d" % [entry.name, held, int(entry.max)], "title": str(entry.name),
 			"icon": _stock_icon(id), "price": int(entry.cost), "short": p.residuals < int(entry.cost), "needs": needs,
 			"kicker": "Packed: %d of %d" % [held, int(entry.max)],
-			"gives": {&"potion": "Restores health when you drink it.", &"mana_potion": "Restores mana when you drink it.",
+			"gives": {&"potion": Potions.effect_text(&"heal_2"), &"mana_potion": Potions.effect_text(&"mana_2"),
 				&"flaming_arrows": "Bow ammo that sets targets on fire."}.get(id, ""),
 			"detail": "Player 1 starts the next season with it. Gone after that one.",
 			"blocker": p.loadout_blocker(id), "verb": "Pack one",
@@ -1250,7 +1250,7 @@ func _loadout_rows(facility: StringName) -> Array:
 
 
 static func _stock_icon(id: StringName) -> StringName:
-	return {&"potion": &"potion", &"mana_potion": &"mana_potion", &"flaming_arrows": &"arrows"}.get(id, &"kit")
+	return {&"potion": &"heal_2", &"mana_potion": &"mana_2", &"flaming_arrows": &"arrows"}.get(id, &"kit")
 
 
 # --- Tavern -----------------------------------------------------------------------------------------

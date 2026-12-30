@@ -78,7 +78,10 @@ void fragment() {
 	vec2 sample_cell = to_cell(local_pos);
 	// A pixel is part of a wall block if the wall's footprint lies up to its height below it.
 	// Scan from the furthest-down (frontmost) candidate so the wall drawn on top wins.
-	for (int h = max_wall_height; h >= 0; h--) {
+	// Most of the screen has no wall that near (wall_tex.g, _near_wall): one look instead of 25 for those pixels.
+	vec2 here = floor(sample_cell + 0.5);
+	bool near_wall = !in_grid(here) || texture(wall_tex, (here + 0.5) / tex_size).g > 0.5;
+	for (int h = near_wall ? max_wall_height : -1; h >= 0; h--) {
 		vec2 c = to_cell(local_pos + vec2(0.0, float(h)));
 		vec2 ci = floor(c + 0.5);
 		if (!in_grid(ci)) {
@@ -140,7 +143,7 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 	var layout := map.layout
 	var centers := PackedVector2Array()
 	var opaque := PackedByteArray()
-	var walls := Image.create_empty(layout.width, layout.height, false, Image.FORMAT_L8)
+	var walls := Image.create_empty(layout.width, layout.height, false, Image.FORMAT_RG8)
 	for y in layout.height:
 		for x in layout.width:
 			var cell := Vector2i(x, y)
@@ -148,6 +151,11 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 			opaque.append(1 if layout.is_wall(cell) else 0)
 			var h := map.wall_height(cell)
 			walls.set_pixel(x, y, Color(h / WALL_HEIGHT_SCALE, 0, 0))
+	for y in layout.height:
+		for x in layout.width:
+			if _near_wall(walls, x, y):
+				var wall := walls.get_pixel(x, y)
+				walls.set_pixel(x, y, Color(wall.r, 1.0, 0.0))
 	grid = VisionGrid.new(layout.width, layout.height, centers, opaque)
 	grid.mode = mode
 	grid.near_radius = _near_radius()
@@ -189,6 +197,17 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 	_refresh_grid()
 	_alpha_snap()
 	queue_redraw()
+
+
+## Could a wall block's art cover this cell? True if one stands on it or on a cell up to its height further down the
+## screen (WALL_HEIGHT px is one and a half cells along both axes).
+static func _near_wall(walls: Image, x: int, y: int) -> bool:
+	var reach := ceili(float(ArenaTiles.WALL_HEIGHT) / ArenaTiles.TILE_SIZE.y)
+	for dy in reach + 1:
+		for dx in reach + 1:
+			if x + dx < walls.get_width() and y + dy < walls.get_height() and walls.get_pixel(x + dx, y + dy).r > 0.0:
+				return true
+	return false
 
 
 static func default_radius(p_outdoors: bool) -> float:
@@ -296,7 +315,8 @@ func set_cell_opaque(cell: Vector2i, opaque: bool) -> void:
 
 ## A cracked wall was smashed: it no longer blocks sight or gets wall shading.
 func clear_wall(cell: Vector2i) -> void:
-	_wall_image.set_pixel(cell.x, cell.y, Color(0, 0, 0))
+	# The near-wall mark stays: it only costs a longer look.
+	_wall_image.set_pixel(cell.x, cell.y, Color(0.0, 1.0, 0.0))
 	_wall_texture.update(_wall_image)
 	set_cell_opaque(cell, false)
 

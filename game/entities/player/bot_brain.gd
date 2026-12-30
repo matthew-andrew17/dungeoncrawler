@@ -1,7 +1,8 @@
 class_name BotBrain
 extends RefCounted
-## Simple AI that produces the same intents a human would. Used for automated smoke tests,
-## the co-op spike, and later as a balance-simulation driver.
+## Simple AI that produces the same intents a human would. Used for automated smoke tests and the co-op spike:
+## it knows where every enemy is and reads every attack at once, so it says whether a floor can be finished, not
+## how it feels. Balance questions go to HumanBrain (`dev.gd -- playtest`).
 
 const ATTACK_RANGE := 24.0
 const DANGER_MARGIN := 10.0
@@ -17,8 +18,7 @@ var _fetching: Pickup = null
 var _held_reach_left := 0.0
 var _respawn_toggle := false
 var _interact_toggle := false
-var _potion_toggle := false
-var _mana_toggle := false
+var _belt_toggle := false
 var _finisher_toggle := false
 var _release_slot := -1
 var _skill_wait := 0.0
@@ -29,8 +29,9 @@ var _rng := RandomNumberGenerator.new()
 var avoids_danger := true
 ## Class the bot takes at the Casting Call (&"" = the first one offered).
 var preferred_class: StringName = &""
-## Drinks a potion below this health fraction.
-const POTION_AT := 0.35
+## Drinks a healing potion below this health fraction (they take a moment to work), a rejuvenation one below the next.
+const POTION_AT := 0.5
+const REJUV_AT := 0.25
 const MANA_POTION_AT := 0.15
 ## Seconds between skill casts, so bots don't dump every slot in one frame.
 const SKILL_GAP := 0.5
@@ -51,12 +52,10 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		_respawn_toggle = not _respawn_toggle
 		out.attack = _respawn_toggle
 		return
-	if player.potions > 0 and player.health.current < player.health.max_health * POTION_AT:
-		_potion_toggle = not _potion_toggle
-		out.potion = _potion_toggle
-	if player.mana_potions > 0 and player.mana.ratio() < MANA_POTION_AT:
-		_mana_toggle = not _mana_toggle
-		out.mana_potion = _mana_toggle
+	var drink := _belt_choice(player)
+	_belt_toggle = drink >= 0 and not _belt_toggle
+	if _belt_toggle:
+		out[String(Keybinds.BELT[drink])] = true
 	_manage_build(player)
 
 	var danger := _find_danger(player) if avoids_danger else {}
@@ -251,6 +250,23 @@ func _manage_build(player: PlayerCharacter) -> void:
 			return
 
 
+## The belt column to drink from now, or -1.
+static func _belt_choice(player: PlayerCharacter) -> int:
+	var hp := float(player.health.current + player.pouring_health()) / player.health.max_health
+	var wanted: Array[StringName] = []
+	if float(player.health.current) / player.health.max_health < REJUV_AT:
+		wanted.append(Potions.REJUV)
+	if hp < POTION_AT:
+		wanted.append(Potions.HEAL)
+	if player.mana.ratio() < MANA_POTION_AT and player.pouring_mana() <= 0.0:
+		wanted.append(Potions.MANA)
+	for family in wanted:
+		for i in PotionBelt.COLUMNS:
+			if player.belt.family_of(i) == family:
+				return i
+	return -1
+
+
 ## Once a floor is clear, stock up on potions at the Green Room terminal like a sensible human would.
 ## Bots don't use menus, so they buy through the run director directly.
 func _shop_for_potions(player: PlayerCharacter, delta: float, out: Dictionary) -> bool:
@@ -262,9 +278,9 @@ func _shop_for_potions(player: PlayerCharacter, delta: float, out: Dictionary) -
 	var want := ""
 	var potion := ShopCatalog.find("potion")
 	var mana_potion := ShopCatalog.find("mana_potion")
-	if player.potions < ShopCatalog.limit(potion, player.build) and player.gold >= director.price(potion, player):
+	if player.belt.room_for(ShopCatalog.potion_sold(potion, director.shop_depth())) >= 0 and player.gold >= director.price(potion, player):
 		want = "potion"
-	elif _uses_mana(player) and player.mana_potions < ShopCatalog.limit(mana_potion, player.build) and player.gold >= director.price(mana_potion, player):
+	elif _uses_mana(player) and player.belt.room_for(ShopCatalog.potion_sold(mana_potion, director.shop_depth())) >= 0 and player.gold >= director.price(mana_potion, player):
 		want = "mana_potion"
 	if want == "":
 		return false
@@ -368,24 +384,30 @@ func _count_enemies_near(pos: Vector2, radius: float) -> int:
 	return n
 
 
+## Whether this threat has registered yet. The smoke-test bot reads everything the instant it starts; HumanBrain
+## takes a moment, and sometimes misses it.
+func _reads(_threat: Node) -> bool:
+	return true
+
+
 ## Returns {position, urgent} for the most pressing threat, or {} if safe.
 func _find_danger(player: PlayerCharacter) -> Dictionary:
 	var tree := player.get_tree()
 	for node in tree.get_nodes_in_group(BossSignature.GROUP):
 		var way := (node as BossSignature).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
-		if not way.is_empty():
+		if not way.is_empty() and _reads(node):
 			return way
 	for node in tree.get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
 		if e is Boss and e.is_telegraphing():
 			var way := (e as Boss).escape(player.global_position, player.stats.get_value(StatBlock.MOVE_SPEED))
-			if not way.is_empty():
+			if not way.is_empty() and _reads(e):
 				return way
 			if (e as Boss).reads_itself():
 				continue
 		if e and e.is_telegraphing():
 			var zone := e.danger_zone()
-			if not zone.is_empty() and player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:
+			if not zone.is_empty() and player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN and _reads(e):
 				var threat := {"position": e.global_position, "urgent": e.telegraph_progress() > 0.55}
 				if zone.has("dir"):
 					threat.position = zone.position
@@ -393,13 +415,13 @@ func _find_danger(player: PlayerCharacter) -> Dictionary:
 				return threat
 	for node in tree.get_nodes_in_group("lobbed_projectiles"):
 		var p := node as LobbedProjectile
-		if p and p.faction == Faction.ENEMY and player.global_position.distance_to(p.target) <= p.radius + DANGER_MARGIN:
+		if p and p.faction == Faction.ENEMY and player.global_position.distance_to(p.target) <= p.radius + DANGER_MARGIN and _reads(p):
 			return {"position": p.target, "urgent": p.progress() > 0.6}
 	# Traps, overtime rigs: anything in "hazards" with the telegraph interface.
 	for node in tree.get_nodes_in_group("hazards"):
 		if node.has_method("is_telegraphing") and node.is_telegraphing():
 			var zone: Dictionary = node.danger_zone()
-			if player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN:
+			if player.global_position.distance_to(zone.position) <= float(zone.radius) + DANGER_MARGIN and _reads(node):
 				var threat := {"position": zone.position, "urgent": not zone.get("lingering", false) and float(node.telegraph_progress()) > 0.4}
 				if zone.has("dir"):
 					threat.dir = zone.dir

@@ -2,7 +2,8 @@ class_name Keybinds
 extends RefCounted
 ## Rebindable controls, persisted to user://keybinds.cfg: two keyboard/mouse slots and two gamepad
 ## slots per action. Keyboard bindings are "key:<physical keycode>" or "mouse:<button index>"; gamepad
-## bindings are "pad:<JoyButton>" or "axis:<JoyAxis>" (a trigger pulled past halfway); "" is empty.
+## bindings are "pad:<JoyButton>", "axis:<JoyAxis>" (a trigger pulled past halfway) or "hold:<JoyButton>" (held
+## down, while a tap does something else: PlayerInput._resolve_holds); "" is empty.
 ## Never rebindable: Esc and Start (pause), the F-key admin tools, the sticks (move / aim) and menu
 ## navigation (D-pad / left stick, A confirm, B back). Defaults cover every Steam Deck button
 ## (back grips L4/L5/R4/R5 = SDL paddles, touchpad click).
@@ -23,15 +24,19 @@ const ACTIONS := [
 	[&"dodge", "Dodge roll", ["key:%d" % KEY_SPACE, "key:%d" % KEY_SHIFT], ["pad:%d" % JOY_BUTTON_A, "pad:%d" % JOY_BUTTON_PADDLE1]],
 	[&"sneak", "Sneak (hold)", ["key:%d" % KEY_CTRL, "key:%d" % KEY_C], ["axis:%d" % JOY_AXIS_TRIGGER_LEFT, "pad:%d" % JOY_BUTTON_PADDLE2]],
 	[&"interact", "Stairs / shop / interact", ["key:%d" % KEY_E, "key:%d" % KEY_ENTER], ["pad:%d" % JOY_BUTTON_B, ""]],
-	[&"potion", "Drink a health potion", ["key:%d" % KEY_F, ""], ["pad:%d" % JOY_BUTTON_DPAD_UP, "pad:%d" % JOY_BUTTON_PADDLE3]],
-	[&"mana_potion", "Drink a mana potion", ["key:%d" % KEY_T, ""], ["pad:%d" % JOY_BUTTON_DPAD_DOWN, "pad:%d" % JOY_BUTTON_PADDLE4]],
-	[&"level_up", "Level up (spend a pick)", ["key:%d" % KEY_L, ""], ["pad:%d" % JOY_BUTTON_DPAD_RIGHT, ""]],
-	[&"ammo", "Cycle special ammo (bows)", ["key:%d" % KEY_X, ""], ["pad:%d" % JOY_BUTTON_DPAD_LEFT, ""]],
+	[&"belt_1", "Drink from belt column 1", ["key:%d" % KEY_1, "key:%d" % KEY_F], ["pad:%d" % JOY_BUTTON_DPAD_UP, "pad:%d" % JOY_BUTTON_PADDLE3]],
+	[&"belt_2", "Drink from belt column 2", ["key:%d" % KEY_2, "key:%d" % KEY_T], ["pad:%d" % JOY_BUTTON_DPAD_DOWN, "pad:%d" % JOY_BUTTON_PADDLE4]],
+	[&"belt_3", "Drink from belt column 3", ["key:%d" % KEY_3, ""], ["pad:%d" % JOY_BUTTON_DPAD_LEFT, ""]],
+	[&"belt_4", "Drink from belt column 4", ["key:%d" % KEY_4, ""], ["pad:%d" % JOY_BUTTON_DPAD_RIGHT, ""]],
+	[&"level_up", "Level up (spend a pick)", ["key:%d" % KEY_L, ""], ["hold:%d" % JOY_BUTTON_DPAD_RIGHT, ""]],
+	[&"ammo", "Cycle special ammo (bows)", ["key:%d" % KEY_X, ""], ["hold:%d" % JOY_BUTTON_DPAD_LEFT, ""]],
 	[&"finisher", "Finisher (when the hype meter is full)", ["key:%d" % KEY_H, ""], ["pad:%d" % JOY_BUTTON_LEFT_STICK, ""]],
 	[&"character", "Character & inventory", ["key:%d" % KEY_I, "key:%d" % KEY_K], ["pad:%d" % JOY_BUTTON_BACK, ""]],
 	[&"guide", "Field Guide (skills, armory, bestiary)", ["key:%d" % KEY_B, ""], ["pad:%d" % JOY_BUTTON_MISC1, ""]],
 	[&"map", "Map (big / small)", ["key:%d" % KEY_TAB, "key:%d" % KEY_M], ["pad:%d" % JOY_BUTTON_RIGHT_STICK, "pad:%d" % JOY_BUTTON_TOUCHPAD]],
 ]
+## The belt's buttons, in column order (PotionBelt).
+const BELT: Array[StringName] = [&"belt_1", &"belt_2", &"belt_3", &"belt_4"]
 const RESERVED := [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_PAGEUP, KEY_PAGEDOWN]
 ## Start pauses; Guide belongs to the OS / Steam.
 const RESERVED_PAD := [JOY_BUTTON_START, JOY_BUTTON_GUIDE]
@@ -133,6 +138,14 @@ static func is_pad_pressed(action: StringName, device: int) -> bool:
 	return false
 
 
+## The gamepad button this action wants held down, or -1.
+static func pad_hold_button(action: StringName) -> int:
+	for code in pad_bindings(action):
+		if code.begins_with("hold:"):
+			return int(code.substr(5))
+	return -1
+
+
 ## True if a press event triggers the action (for _unhandled_input handlers): keys, mouse and pad buttons.
 static func matches(action: StringName, event: InputEvent) -> bool:
 	if event is InputEventKey and (event as InputEventKey).echo:
@@ -176,7 +189,7 @@ static func is_reserved(code: String) -> bool:
 
 
 static func is_pad_code(code: String) -> bool:
-	return code.begins_with("pad:") or code.begins_with("axis:")
+	return code.begins_with("pad:") or code.begins_with("axis:") or code.begins_with("hold:")
 
 
 ## Binds a slot (keyboard codes go to the key slots, pad codes to the pad slots). The same input is
@@ -256,33 +269,6 @@ static func pad_prompts_for(input: Object) -> bool:
 	return bool(input.call(&"is_using_gamepad"))
 
 
-## Short HUD names for actions that live on the d-pad by default.
-const DPAD_NAMES := {&"potion": "Potion", &"mana_potion": "Mana", &"level_up": "Lvl up", &"ammo": "Ammo",
-	&"finisher": "Finisher", &"interact": "Use", &"dodge": "Dodge", &"sneak": "Sneak", &"character": "Bag", &"guide": "Guide", &"map": "Map"}
-
-
-## What each d-pad direction does right now, in [up, down, left, right] order ("" = nothing bound).
-static func dpad_actions() -> Array[String]:
-	var out: Array[String] = []
-	for action in dpad_action_ids():
-		out.append("" if action == &"" else String(DPAD_NAMES.get(action, action_label(action).get_slice(" ", 0))))
-	return out
-
-
-## The action on each d-pad direction (up, down, left, right; &"" when none): the HUD's quick-action
-## legend names these with their pad arrows or their keyboard keys.
-static func dpad_action_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for button in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
-		var found := &""
-		for action in actions():
-			if pad_bindings(action).has("pad:%d" % button):
-				found = action
-				break
-		out.append(found)
-	return out
-
-
 static func pad_label(action: StringName) -> String:
 	var names := PackedStringArray()
 	for code in pad_bindings(action):
@@ -304,6 +290,8 @@ static func code_label(code: String) -> String:
 	if code.begins_with("pad:"):
 		var b := int(code.substr(4))
 		return PAD_NAMES.get(b, "Pad %d" % b)
+	if code.begins_with("hold:"):
+		return "Hold " + code_label("pad:" + code.substr(5))
 	if code.begins_with("axis:"):
 		var a := int(code.substr(5))
 		return AXIS_NAMES.get(a, "Axis %d" % a)
@@ -330,7 +318,40 @@ static func load_bindings() -> void:
 	for a in actions():
 		_binds[a] = _stored(cfg, ok, "bindings", a, defaults(a))
 		_pad[a] = _stored(cfg, ok, "pad", a, pad_defaults(a))
+	if ok and cfg.has_section_key("bindings", "potion") and not cfg.has_section_key("bindings", "belt_1"):
+		_adopt_potion_keys(cfg)
 	_loaded = true
+
+
+## Bindings saved before the belt (2026-12-30): the two potion buttons become columns 1 and 2 (the number keys come
+## first now), and level up and ammo, if they still sit on the d-pad directions the belt needs, become holds.
+## Whatever the player had put on a key the belt wants stays theirs.
+static func _adopt_potion_keys(cfg: ConfigFile) -> void:
+	for pair: Array in [[&"level_up", JOY_BUTTON_DPAD_RIGHT], [&"ammo", JOY_BUTTON_DPAD_LEFT]]:
+		var list: PackedStringArray = _pad[pair[0]]
+		for i in list.size():
+			if list[i] == "pad:%d" % pair[1]:
+				list[i] = "hold:%d" % pair[1]
+		_pad[pair[0]] = list
+	for i in BELT.size():
+		var old := "potion" if i == 0 else "mana_potion"
+		var keys := PackedStringArray([defaults(BELT[i])[0], ""])
+		var pads := PackedStringArray(["", ""])
+		if i < 2:
+			keys[1] = _stored(cfg, true, "bindings", StringName(old), defaults(BELT[i]))[0]
+			pads = _stored(cfg, true, "pad", StringName(old), pad_defaults(BELT[i]))
+		else:
+			pads = pad_defaults(BELT[i])
+		for a: StringName in _binds:
+			if a in BELT:
+				continue
+			for slot in SLOTS:
+				if keys[slot] != "" and (_binds[a] as PackedStringArray).has(keys[slot]):
+					keys[slot] = ""
+				if pads[slot] != "" and (_pad[a] as PackedStringArray).has(pads[slot]):
+					pads[slot] = ""
+		_binds[BELT[i]] = keys
+		_pad[BELT[i]] = pads
 
 
 static func _stored(cfg: ConfigFile, ok: bool, section: String, action: StringName, fallback: PackedStringArray) -> PackedStringArray:

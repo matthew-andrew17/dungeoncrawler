@@ -48,7 +48,7 @@ Defaults below. Keys, mouse buttons **and gamepad buttons** are rebindable from 
 Controls**) or the title screen (**Options**): select a slot (click or A), then press the new key / mouse button
 (key slots) or gamepad button / trigger (pad slots). Esc / START cancel, Backspace clears. Saved to
 `user://keybinds.cfg`. Every Steam Deck button can be bound; the back paddles (R4 / L4 / R5 / L5) default to
-dodge / sneak / health potion / mana potion. The whole UI works from a controller: D-pad (or left stick) to move,
+dodge / sneak / belt column 1 / belt column 2. The whole UI works from a controller: D-pad (or left stick) to move,
 **A** to select / press, **B** to step back, **LB / RB** to switch tabs.
 
 | Action | Keyboard + mouse | Gamepad |
@@ -58,15 +58,15 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Range of aimed skills (grenade, fireball, bear trap...) | Mouse distance | Right-stick tilt: a nudge lobs short, full tilt reaches the maximum (it stays put while the stick springs back on release) |
 | Inspect an enemy (name, health, hunting/unaware) | Hover it, or hit it | Hit it |
 | Basic attack: set by your **weapon** (chair slam, sword slash, hammer bludgeon, staff zap, bow shot, fists with nothing equipped); your class swaps in its signature version for its weapons (Fighter: Longsword combo, Mage: Magic Missile (Pyromancer: Fire Bolt, Geomancer: Stone Shard, Necromancer: Grave Bolt), Hunter: Shortbow, hold to draw and release to fire, range and damage grow with the draw). Weapon **attack speed** changes the swing/draw rate. Hold to keep attacking | Left mouse / J | X |
-| Cycle special ammo (bows: flaming, bodkin, glue, party-popper; plain arrows are unlimited). Buy bundles from the Concierge or find them | X | D-pad left |
+| Cycle special ammo (bows: flaming, bodkin, glue, party-popper; plain arrows are unlimited). Buy bundles from the Concierge or find them | X | Hold D-pad left |
 | Skill 1-4 (shown in your panel with key, mana and cooldown). Aimed skills (grenade, fireball, fire wall, bear trap, Remote Viewing...): hold to aim with a preview, then release or press Attack to cast. Remote Charge: press to place, press again to detonate. A press during a swing, roll or the last moments of a cooldown is queued (0.4 s) instead of ignored. Unclassed contestants start with no skills (the grenade comes from level-ups or a shop license) | Right mouse or Q / R / G / V | RB / Y / LB / RT |
-| Level up: open the picker when the panel shows **LEVEL UP** (its own strip under the panel): one card from two rows (four skill cards: new skills, ranks, weapon training; four general upgrades: perks; W/S or D-pad up/down switch rows) then your 2 attribute points per level (also spendable on the Character page). Banked picks keep; time slows to 15% in single player. In the picker, Reroll all (R / pad Y) redraws the offer and Banish (X / pad X) removes a card for the season. Rerolls and banishes are bought from the Concierge (hold up to 3 of each); the Writers' Room unlock (Accounts Payable) starts every contestant with one of each | L | D-pad right |
+| Level up: open the picker when the panel shows **LEVEL UP** (its own strip under the panel): one card from two rows (four skill cards: new skills, ranks, weapon training; four general upgrades: perks; W/S or D-pad up/down switch rows) then your 2 attribute points per level (also spendable on the Character page). Banked picks keep; time slows to 15% in single player. In the picker, Reroll all (R / pad Y) redraws the offer and Banish (X / pad X) removes a card for the season. Rerolls and banishes are bought from the Concierge (hold up to 3 of each); the Writers' Room unlock (Accounts Payable) starts every contestant with one of each | L | Hold D-pad right |
 | Inventory: equipment, bag, item details with a vs-worn comparison, the weapon's attack (melee combo / ranged shot, your class's signature version), speed and the System AI's appraisal; wear / take off / sell (50% away from the Concierge); quiver row to load ammo. Click / A selects an item and jumps to its actions; B lets go. Double-click wears. On a gamepad the right stick scrolls long item text | I / K | View |
 | Finisher: only with a sponsor's finisher contract (sign one at the Concierge); when the hype bar is full (VIRAL, the panel reads FINISHER) your sponsor's own move hits everything around you (Grimtooth's Flambe Service, Mother Brine's Bath Time; eight in all); 5+ kills earn a Silver loot box. Without a sponsor the panel reads NO SPONSOR | H | L3 |
 | Field Guide: Skills (known skills incl. weapon attack and dodge, your class tree and general skills, with categories and requirements), **Skill Tree** (unlocked by your first level-up: every class's weapon signature, dodge, starting skill and unlock chain, plus general skills, with what each rank adds; skills you've never held or been offered show as ???), Armory (every item and ammo you've found) and Bestiary | B | Share |
 | Sneak (slow; enemies notice you at 40% range; unaware enemies take 2.5× melee damage; you can aim and throw grenades while sneaking) | Ctrl / C (hold) | LT (hold) / L4 |
 | Dodge: your class dodge skill (Roll, Fighter's Shoulder Check, Pyromancer's Blink, Hunter's Tumble, Bard's Soft Shoe, Rogue's Roll, Monk's Palm Slide; ranked by level-up cards). Pressed mid-swing or mid-cast it goes off as soon as it can | Space / Shift | A / R4 |
-| Drink a health / mana potion (bought in the Green Room) | F / T | D-pad up / down (R5 / L5) |
+| Drink from belt column 1 / 2 / 3 / 4. Each column holds one colour: red heals, blue restores mana (both over a few seconds), purple does both at once. They drop from enemies and chests; the Green Room sells red and blue, and a Bandolier that makes the belt deeper. Swap columns on the Gear page | 1 / 2 / 3 / 4 (also F / T) | D-pad up / down / left / right (R5 / L5) |
 | Use a Sponsor Bailout when dead (respawn at the floor start or the last Green Room) | Attack | Attack |
 | Join as another player (local co-op): START on a controller nobody is using yet. You appear next to your friend; the camera zooms out to keep everyone on screen | — | START (second pad) |
 | Take the stairs (stand on the hatch, whole party nearby) / use the Green Room shop terminal (tabs: Services, Gear, Sell, Loot Boxes, Sponsors; mouse, or Q/E tabs, W/S pick, Enter buy, Esc leave; pad: LB/RB tabs, A on a Gear row jumps to Buy, B steps back, START leaves) | E / Enter | B |
@@ -75,6 +75,7 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Run summary: Enter / A to The Lot, Esc / B to the title; after a death R / Y restarts the run (same show, floor 1); after a win R / Y retires player 1 (R re-rolls the name, Enter confirms) | Keys | A / B / Y |
 | Title screen: Continue, New Season (asks before replacing a save), The Lot, Show (org), Species (only unlocked ones), Options (Play (difficulty, aim assist) / Sound / Video / Controls / Game tabs; Q / E or LB / RB switch), Quit. Mouse, or W/S + Enter; show / species with A/D or left/right (right-click: back). The Lot's Stage Door rows cycle the same way. Pause menu: Q/E or LB/RB switch Field Guide and Notebook tabs; right from the sidebar enters the page at its top | Mouse / keys | D-pad (left/right change), A, B, LB / RB |
 | Debug overlay + hitboxes | F3 | — |
+| FPS overview: frame rate, slowest frame, time per part, awake enemies (needs Options > Game > Dev tools; remembered) | Pause > Dev Tools | Pause > Dev Tools |
 | Cycle fog of war (radius → hybrid → line of sight → off) | F4 | — |
 | Fog vision radius bigger / smaller (admin setting) | PageUp / PageDown | — |
 | Add a bot player (co-op test) | F2 | — |
@@ -92,6 +93,7 @@ godot --headless -s res://tools/dev.gd -- smoke     # bot smoke suites: floor, f
 godot --headless -s res://tools/dev.gd -- scenario  # in-game scripted button/flow checks: menus, show, title, lot, dev
 godot --headless -s res://tools/dev.gd -- ci        # everything CI runs
 godot --headless -s res://tools/dev.gd -- bench 3   # difficulty benchmark: 3 bot seasons, averages per floor
+godot --headless -s res://tools/dev.gd -- playtest 4 # balance playtest: bots that play like people, and what stands out
 godot --headless -s res://tools/dev.gd -- balance 5 # paper balance: kit DPS and seconds-to-kill per class, enemy and depth
 godot --headless -s res://tools/dev.gd -- run --smoke-test --seed=7 --players=4   # any checked game run
 godot --headless -s res://tools/dev.gd -- dump --seed=42 --depth=1                # print a floor as ASCII

@@ -26,6 +26,8 @@ var errors: PackedStringArray = []
 var output := ""
 var failure := ""
 var elapsed := 0.0
+## Says nothing unless there is an error (many runs side by side: dev.gd playtest).
+var quiet := false
 
 
 ## args go to the child Godot (the project path is added automatically). expect is an optional
@@ -35,7 +37,8 @@ func run(p_label: String, args: PackedStringArray, timeout_sec: float, expect: S
 	var child_args := PackedStringArray(["--path", ProjectSettings.globalize_path("res://")])
 	child_args.append_array(args)
 	var start := Time.get_ticks_msec()
-	print("[check] %s: godot %s" % [label, " ".join(args)])
+	if not quiet:
+		print("[check] %s: godot %s" % [label, " ".join(args)])
 	var info := OS.execute_with_pipe(OS.get_executable_path(), child_args, false)
 	if info.is_empty():
 		return _fail("could not start Godot")
@@ -92,7 +95,7 @@ func _drain(pipes: Array[FileAccess], partial: Array, verbose: bool) -> void:
 ## Records the line; returns true if it is fatal.
 func _scan_line(line: String, verbose: bool) -> bool:
 	output += line + "\n"
-	if verbose or line.begins_with("[") or line.contains("FAIL") or line.contains(" tests, "):
+	if not quiet and (verbose or line.begins_with("[") or line.contains("FAIL") or line.contains(" tests, ")):
 		print("    " + line)
 	for ignored in IGNORED_MARKERS:
 		if line.contains(ignored):
@@ -111,6 +114,8 @@ func _scan_line(line: String, verbose: bool) -> bool:
 
 func _fail(reason: String) -> bool:
 	failure = reason
+	if quiet and errors.is_empty():
+		return false
 	print("[check] FAIL %s: %s (%.1fs)" % [label, reason, elapsed])
 	for e in errors.slice(0, 10):
 		print("    > " + e)

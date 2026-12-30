@@ -233,7 +233,8 @@ a `PlayerCorpse` entity, pure `CorpseRules` (penalties, retrieval price), and an
 | C6 | **Act 2 *Lowfield* built 2026-12-22** (below). Still to do: Act 3 (Ashgate streets), Act 4 (the Root) and the ending | Content (M8) | C5 |
 
 **Bigger, clearer (2026-12-28, Matt's playtest).** The levels below were rebuilt; `maps/act1.py` and `maps/act2.py` are the
-source, with their words. The road and what each place is about:
+source, with their words. Since 2026-12-30 each outdoor level is divided into 4-6 large named regions (`region` and `border` in
+`maps/compose.py`). The road and what each place is about:
 
 | Place | Its topic, in stages |
 |---|---|

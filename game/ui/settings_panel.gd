@@ -64,7 +64,7 @@ func _build() -> void:
 		_toggle("telegraphs", "Red attack warnings")
 		add_child(_wrapped("Difficulty scales the damage you take; enemies, loot and Residuals stay the same, " +
 			"so nobody has to know. Aim assist nudges a stick's aim toward the enemy nearest to where it points; " +
-			"the mouse never needs it. Red attack warnings mark where a wind-up will land; off, you read the " +
+			"the mouse never needs it. Red attack warnings mark where a blow or a throw will land; off, you read the " +
 			"enemy's own wind-up instead.", 7, DIM))
 	else:
 		add_child(_text("VIDEO", 9, GOLD))
@@ -76,7 +76,7 @@ func _build() -> void:
 		_stepper("screen_shake", "Screen shake", Settings.SHAKE_STEP, 1.5)
 		_toggle("hitstop", "Hit-stop (freeze on big hits)")
 		_cycle("prompts", "On-screen prompts", Settings.PROMPT_STYLES, PROMPT_LABELS)
-		_toggle("dpad_legend", "Quick-action legend on the HUD")
+		_toggle("dpad_legend", "Buttons on the potion belt")
 		_toggle("cold_open", "Opening scene on the title screen")
 		_toggle("tips", "Orientation tips")
 		var again := _button("Show every tip again", 8)
@@ -90,8 +90,8 @@ func _build() -> void:
 		add_child(_wrapped("Window size applies in windowed mode; fullscreen uses your screen's resolution. " +
 			"Text size scales menus, the shop, the notebook and notifications. " +
 			"Pixel-perfect keeps every pixel square (may leave a border); off fills the screen. " +
-			"Screen shake 0% turns it off. Prompts: which buttons the HUD and hints name. The quick-action legend " +
-			"under your panel names the potion, mana, ammo and level-up keys (d-pad arrows on a controller). Orientation tips explain each mechanic the " +
+			"Screen shake 0% turns it off. Prompts: which buttons the HUD and hints name. The potion belt " +
+			"under your panel can name the button for each column (d-pad arrows on a controller). Orientation tips explain each mechanic the " +
 			"first time it comes up; the Notebook's Rulebook keeps them.", 7, DIM))
 	var reset := _button("Reset %s to defaults" % section, 8)
 	reset.pressed.connect(func() -> void:

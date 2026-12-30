@@ -246,7 +246,7 @@ func test_outfit_applies_drills_perks_and_uses_up_p1_orders() -> void:
 	var first := CharacterBuild.new()
 	var extras := p.outfit(first, true)
 	assert_eq((extras.items as Array).size(), 1)
-	assert_eq(int(extras.potions), 1)
+	assert_eq(extras.potions, [&"heal_2"])
 	assert_eq(int(first.ammo.get(&"flaming_arrows", 0)), 10)
 	assert_true(p.preorder.is_empty() and p.loadout.is_empty(), "orders are used up")
 
