@@ -103,7 +103,7 @@ signal patron_line(patron_name: String, text: String, color: Color)
 signal hype_tier_changed(player: Node, tier: int)
 signal finisher_used(player: Node, kills: int)
 signal loot_box_awarded(player: Node, tier: int, reason: String)
-## contents: LootBox.open result ({gold, potions, mana_potions, ammo, items: Array[Item]}).
+## contents: LootBox.open result ({gold, potions: [Potions ids], ammo, items: Array[Item]}).
 signal loot_box_opened(player: Node, tier: int, contents: Dictionary)
 signal patron_signed(player: Node, patron_id: StringName)
 ## A patron's finisher contract unlocked for a contestant (their finisher is now live this run).

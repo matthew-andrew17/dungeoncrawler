@@ -201,17 +201,41 @@ func _brandy() -> void:
 	runner._expect(pc.health.current < pc.health.max_health, "a flame doesn't wait for the fuse, and it burns contestants too")
 
 
-## A dropped health potion lands on the belt, and waits on the floor while the belt is full.
+## A dropped potion lands on the belt, waits on the floor while the belt has no room for it, and heals over time.
 func _potion() -> void:
 	await _clear()
-	var most := ShopCatalog.limit(ShopCatalog.find("potion"), pc.build)
-	pc.potions = most
-	LootDropper.drop_potion(world, pc.global_position)
+	pc.belt.clear()
+	while pc.belt.add(&"heal_1"):
+		pass
+	var most := pc.belt.count()
+	LootDropper.drop_potion(world, pc.global_position, &"heal_1")
 	await _frames(90)
 	var waiting := world.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).kind == Pickup.POTION)
-	runner._expect(pc.potions == most and waiting.size() == 1, "a potion waits on the floor while the belt is full")
-	pc.potions = 0
+	runner._expect(pc.belt.count() == most and waiting.size() == 1, "a potion waits on the floor while the belt is full")
+	pc.belt.clear()
 	await _frames(90)
-	runner._expect(pc.potions == 1, "and goes on the belt once there is room (%d)" % pc.potions)
+	runner._expect(pc.belt.next(0) == &"heal_1" and pc.belt.count() == 1, "and goes on the belt once there is room (%d)" % pc.belt.count())
 	pc.health.set_current(1)
-	runner._expect(pc.drink_potion() and pc.health.current > 1 and pc.potions == 0, "a found potion heals")
+	runner._expect(pc.drink(0) and pc.belt.count() == 0, "a found potion can be drunk")
+	await _frames(60)
+	var halfway := pc.health.current
+	await _frames(150)
+	var whole := 1 + ceili(pc.health.max_health * Potions.share(&"heal_1"))
+	runner._expect(halfway > 1 and halfway < whole and absi(pc.health.current - whole) <= 1,
+		"it heals over a few seconds (%d, then %d of %d)" % [halfway, pc.health.current, whole])
+	pc.belt.add(&"rejuv_2")
+	pc.mana.current = 0.0
+	runner._expect(pc.drink(2) and pc.health.current == pc.health.max_health and pc.mana.ratio() >= 1.0, "a full rejuvenation potion fills both at once")
+	pc.belt.add(&"heal_1")
+	runner._expect(not pc.drink(0) and pc.belt.count() == 1, "a potion that would do nothing stays on the belt")
+	pc.belt.clear()
+	pc.belt.add(&"heal_1")
+	var gear := InventoryPanel.new().setup(pc)
+	runner.add_child(gear)
+	gear.act({"kind": "belt", "key": 0})
+	await _frames(3)
+	gear.act({"kind": "belt", "key": 3})
+	await _frames(3)
+	runner._expect(pc.belt.next(0) == &"" and pc.belt.next(3) == &"heal_1", "the Gear page moves a column to another button")
+	gear.queue_free()
+	pc.belt.clear()

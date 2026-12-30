@@ -117,8 +117,6 @@ func test_workshop_prices_run_out() -> void:
 	assert_eq(ShopCatalog.workshop_price("satchel", build), 0, "no third satchel")
 	assert_eq(build.bag_size(), CharacterBuild.BAG_SIZE + 2 * CharacterBuild.SATCHEL_SLOTS)
 	build.belts = 1
-	assert_eq(ShopCatalog.limit(ShopCatalog.find("potion"), build), int(ShopCatalog.find("potion").max) + 1)
-	assert_eq(ShopCatalog.limit(ShopCatalog.find("reroll"), build), int(ShopCatalog.find("reroll").max), "a belt holds potions only")
 	assert_eq(ShopCatalog.workshop_price("retrain", build), 0, "nothing spent, nothing to give back")
 	build.train(&"might", 3)
 	build.train(&"agility", 2)

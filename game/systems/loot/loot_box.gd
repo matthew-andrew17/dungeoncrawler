@@ -19,14 +19,14 @@ const BLURBS: Array[String] = [
 	"Prestige! Glamour! A non-zero chance of an Epic! (Odds: classified.)",
 	"Regulated as gambling in fourteen countries. This dungeon is not a country.",
 ]
-## Per tier: gold range, potions (guaranteed, then a chance of one more), mana potion chance,
+## Per tier: gold range, healing potions (guaranteed, then a chance of one more), mana potion chance, rejuvenation potion,
 ## special ammo bundles, item rarity minimums (one item per entry; -1 = a coin flip for a Common+).
 const TABLE := [
 	{"gold": Vector2i(15, 35), "potions": 0, "potion_chance": 0.4, "mana_chance": 0.2, "ammo": 0, "items": [-1]},
 	{"gold": Vector2i(30, 60), "potions": 0, "potion_chance": 0.7, "mana_chance": 0.35, "ammo": 1, "items": [1]},
 	{"gold": Vector2i(50, 100), "potions": 1, "potion_chance": 0.5, "mana_chance": 0.5, "ammo": 1, "items": [2]},
-	{"gold": Vector2i(80, 160), "potions": 1, "potion_chance": 0.8, "mana_chance": 0.7, "ammo": 2, "items": [2, 1]},
-	{"gold": Vector2i(150, 250), "potions": 2, "potion_chance": 1.0, "mana_chance": 1.0, "ammo": 2, "items": [3, 2]},
+	{"gold": Vector2i(80, 160), "potions": 1, "potion_chance": 0.8, "mana_chance": 0.7, "rejuv": &"rejuv_1", "ammo": 2, "items": [2, 1]},
+	{"gold": Vector2i(150, 250), "potions": 2, "potion_chance": 1.0, "mana_chance": 1.0, "rejuv": &"rejuv_2", "ammo": 2, "items": [3, 2]},
 ]
 ## Hype at or above this when a box is awarded upgrades it one tier.
 ## Extra chance that a Legendary from a Platinum or better box is a Celebrity unique.
@@ -47,18 +47,23 @@ static func award_tier(tier: int, hype: float) -> int:
 	return clampi(tier + (1 if hype >= HYPE_UPGRADE_AT else 0), Tier.BRONZE, Tier.LEGENDARY)
 
 
-## Rolls a box: {gold, potions, mana_potions, ammo (bundles), items: Array[Item]}. Gold before the
+## Rolls a box: {gold, potions: Array[StringName] (Potions ids), ammo (bundles), items: Array[Item]}. Gold before the
 ## org's loot multiplier.
 static func open(tier: int, rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array,
 	families: Array = [], bonus: float = 0.0, classes: Array = [], biome: StringName = &"", uniques: Array = []) -> Dictionary:
 	var row: Dictionary = TABLE[clampi(tier, 0, TABLE.size() - 1)]
 	var range_: Vector2i = row.gold
-	var out := {"gold": rng.randi_range(range_.x, range_.y), "potions": int(row.potions), "mana_potions": 0,
+	var out := {"gold": rng.randi_range(range_.x, range_.y), "potions": [] as Array[StringName],
 		"ammo": int(row.ammo), "items": []}
+	var heals := int(row.potions)
 	if rng.randf() < float(row.potion_chance):
-		out.potions += 1
+		heals += 1
+	for i in heals:
+		out.potions.append(Potions.at_depth(Potions.HEAL, depth))
 	if rng.randf() < float(row.mana_chance):
-		out.mana_potions += 1
+		out.potions.append(Potions.at_depth(Potions.MANA, depth))
+	if row.has("rejuv"):
+		out.potions.append(row.rejuv)
 	for min_rarity: int in row.items:
 		if min_rarity < 0 and rng.randf() >= 0.5:
 			continue
@@ -69,16 +74,12 @@ static func open(tier: int, rng: RandomNumberGenerator, depth: int, bases: Array
 	return out
 
 
-## One line per thing inside ("$42", "2 health potions", item names).
+## One line per thing inside ("$42", "2x Healing Potion", item names).
 static func describe(contents: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if int(contents.get("gold", 0)) > 0:
 		lines.append("$%d" % int(contents.gold))
-	var potions := int(contents.get("potions", 0))
-	if potions > 0:
-		lines.append("%d health potion%s" % [potions, "" if potions == 1 else "s"])
-	if int(contents.get("mana_potions", 0)) > 0:
-		lines.append("%d mana potion%s" % [int(contents.mana_potions), "" if int(contents.mana_potions) == 1 else "s"])
+	lines.append_array(Potions.describe(contents.get("potions", [])))
 	for ammo_line: String in contents.get("ammo_lines", []):
 		lines.append(ammo_line)
 	for item: Item in contents.get("items", []):

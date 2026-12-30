@@ -11,8 +11,8 @@ func test_rebinding_steals_the_input_from_other_actions() -> void:
 	_fresh()
 	var e := "key:%d" % KEY_E
 	assert_true(Keybinds.bindings(&"interact").has(e))
-	assert_true(Keybinds.set_binding(&"potion", 1, e))
-	assert_eq(Keybinds.bindings(&"potion")[1], e)
+	assert_true(Keybinds.set_binding(&"belt_3", 1, e))
+	assert_eq(Keybinds.bindings(&"belt_3")[1], e)
 	assert_false(Keybinds.bindings(&"interact").has(e), "one key never triggers two actions")
 
 
@@ -75,14 +75,69 @@ func test_pad_events_match_buttons_and_triggers() -> void:
 	assert_eq(Keybinds.pad_code_for_event(trigger), "", "a light touch isn't a bind")
 
 
-func test_quick_action_legend_names_the_same_actions_on_both_devices() -> void:
-	Keybinds.path = ""
-	Keybinds.reset_defaults()
-	var ids := Keybinds.dpad_action_ids()
-	var names := Keybinds.dpad_actions()
-	assert_eq(ids.size(), 4)
-	assert_eq(ids[0], &"potion", "d-pad up drinks")
+func test_every_belt_column_has_a_button_on_both_devices() -> void:
+	_fresh()
+	assert_eq(Keybinds.BELT.size(), PotionBelt.COLUMNS)
+	for action in Keybinds.BELT:
+		assert_true(Keybinds.prompt_label(action, false) != "unbound" and Keybinds.prompt_label(action, true) != "unbound", String(action))
+	assert_eq(Keybinds.pad_hold_button(&"level_up"), JOY_BUTTON_DPAD_RIGHT, "a held d-pad direction levels up")
+	assert_eq(Keybinds.pad_hold_button(&"belt_4"), -1)
+	assert_eq(Keybinds.prompt_label(&"level_up", true), "Hold D-Right")
+
+
+func test_saved_potion_keys_move_to_the_belt() -> void:
+	const PATH := "user://test_keybinds.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("bindings", "potion", ["key:%d" % KEY_Z, ""])
+	cfg.set_value("bindings", "mana_potion", ["key:%d" % KEY_T, ""])
+	cfg.set_value("bindings", "guide", ["key:%d" % KEY_3, ""])
+	cfg.set_value("pad", "potion", ["pad:%d" % JOY_BUTTON_DPAD_UP, ""])
+	cfg.set_value("pad", "mana_potion", ["pad:%d" % JOY_BUTTON_DPAD_DOWN, ""])
+	cfg.set_value("pad", "level_up", ["pad:%d" % JOY_BUTTON_DPAD_RIGHT, ""])
+	cfg.set_value("pad", "ammo", ["pad:%d" % JOY_BUTTON_MISC1, ""])
+	cfg.save(PATH)
+	Keybinds.path = PATH
+	Keybinds.load_bindings()
+	assert_eq(Keybinds.bindings(&"belt_1"), PackedStringArray(["key:%d" % KEY_1, "key:%d" % KEY_Z]), "the old key still drinks")
+	assert_eq(Keybinds.bindings(&"belt_3")[0], "", "a key the player gave to something else stays there")
+	assert_eq(Keybinds.pad_bindings(&"belt_4")[0], "pad:%d" % JOY_BUTTON_DPAD_RIGHT)
+	assert_eq(Keybinds.pad_hold_button(&"level_up"), JOY_BUTTON_DPAD_RIGHT)
+	assert_eq(Keybinds.pad_bindings(&"ammo")[0], "pad:%d" % JOY_BUTTON_MISC1, "a rebound button is left alone")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_fresh()
+
+
+func test_a_tap_and_a_hold_are_told_apart() -> void:
+	var tap := HoldTap.new()
+	assert_eq(tap.update(true, 0.1), HoldTap.Press.NONE)
+	assert_eq(tap.update(false, 0.1), HoldTap.Press.TAP, "let go early: a tap")
+	assert_eq(tap.update(false, 0.1), HoldTap.Press.NONE, "once")
+	tap.update(true, HoldTap.HOLD_TIME)
+	assert_eq(tap.update(true, 0.1), HoldTap.Press.HOLD)
+	assert_eq(tap.update(false, 0.1), HoldTap.Press.NONE, "a hold never ends in a tap")
+
+
+func _pad_frame(input: PlayerInput, down: bool, delta: float = 0.1) -> Dictionary:
+	var raw := PlayerInput.blank_raw()
+	raw.belt_4 = down
+	input._resolve_holds(raw, delta, func(button: int) -> bool: return down and button == JOY_BUTTON_DPAD_RIGHT)
+	return raw
+
+
+func test_the_dpad_drinks_on_a_tap_and_levels_up_on_a_hold() -> void:
+	_fresh()
+	var input := PlayerInput.new()
+	input.belt_filled[3] = true
+	input.hold_ready = {&"level_up": false}
+	assert_true(_pad_frame(input, true).belt_4, "no level to spend: drinks at once")
+	_pad_frame(input, false)
+	input.hold_ready = {&"level_up": true}
+	var raw := _pad_frame(input, true)
+	assert_false(raw.belt_4 or raw.level_up, "waits to see which it is")
+	assert_true(_pad_frame(input, false).belt_4, "a tap drinks")
 	for i in 4:
-		assert_eq(ids[i] == &"", names[i] == "", "a named direction has an action")
-		if ids[i] != &"":
-			assert_true(Keybinds.prompt_label(ids[i], false) != "unbound", "%s has a key too" % ids[i])
+		raw = _pad_frame(input, true)
+	assert_true(raw.level_up and not raw.belt_4, "a hold levels up")
+	assert_false(_pad_frame(input, false).belt_4, "and doesn't drink on the way out")
+	input.belt_filled[3] = false
+	assert_true(_pad_frame(input, true).level_up, "an empty column: the press levels up at once")

@@ -4,4 +4,4 @@ class_name LotIconMeta
 
 const PATH := "res://assets/sprites/lot_icons.png"
 const SIZE := 16
-const ORDER: Array[StringName] = [&"stage", &"tour", &"unlocks", &"fame", &"merch", &"craft", &"tavern", &"props", &"network", &"vat", &"build", &"staff", &"potion", &"mana_potion", &"arrows", &"dish", &"drink", &"coffee", &"perk", &"show", &"species", &"body", &"season", &"rerun", &"play", &"kit", &"talk", &"key", &"residuals", &"rules", &"lock", &"retiree"]
+const ORDER: Array[StringName] = [&"stage", &"tour", &"unlocks", &"fame", &"merch", &"craft", &"tavern", &"props", &"network", &"vat", &"build", &"staff", &"potion", &"mana_potion", &"arrows", &"dish", &"drink", &"coffee", &"perk", &"show", &"species", &"body", &"season", &"rerun", &"play", &"kit", &"talk", &"key", &"residuals", &"rules", &"lock", &"retiree", &"heal_1", &"mana_1", &"heal_2", &"mana_2", &"heal_3", &"mana_3", &"heal_4", &"mana_4", &"rejuv_1", &"rejuv_2"]

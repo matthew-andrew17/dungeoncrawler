@@ -6,10 +6,12 @@ extends RefCounted
 
 ## max: the most a contestant can hold (0 = no limit / instant service).
 const ITEMS: Array[Dictionary] = [
-	{"id": "potion", "name": "Sponsored Health Potion", "base": 12, "per_depth": 2, "max": 3,
-		"text": "Restores 50% health. {potion} drinks it. Tastes of regret and a brand partnership."},
-	{"id": "mana_potion", "name": "Off-Brand Mana Potion", "base": 10, "per_depth": 2, "max": 3,
-		"text": "Restores 60% mana. {mana_potion} drinks it. Blue raspberry, allegedly. Raspberries aren't blue."},
+	{"id": "potion", "name": "Healing Potion", "base": 8, "per_depth": 2, "max": 0, "family": Potions.HEAL,
+		"text": "Restores health. The size depends on how deep we are."},
+	{"id": "mana_potion", "name": "Mana Potion", "base": 7, "per_depth": 2, "max": 0, "family": Potions.MANA,
+		"text": "Restores mana. The size depends on how deep we are."},
+	{"id": "bandolier", "name": "Bandolier", "base": 60, "per_depth": 10, "max": PotionBelt.MAX_ROWS - PotionBelt.BASE_ROWS, "season": true,
+		"text": "+1 row on your potion belt: one more bottle behind every button, for the rest of the season. For contestants who plan ahead, or bleed ahead."},
 	{"id": "patch_up", "name": "Full-Service Patch-Up", "base": 10, "per_depth": 4, "max": 0,
 		"text": "Restores all health, right now. The medic went to a weekend course. Most of one."},
 	{"id": "extension", "name": "Contractual Extension", "base": 15, "per_depth": 3, "max": 0,
@@ -29,7 +31,7 @@ const WORKSHOP: Array[Dictionary] = [
 	{"id": "satchel", "name": "Bigger Satchel", "prices": [220, 520],
 		"text": "+3 bag slots, for good. It's the same bag with less of a grip on reality."},
 	{"id": "belt", "name": "Bandolier", "prices": [180, 450],
-		"text": "Carry 1 more potion of each kind, for good. For contestants who plan ahead, or bleed ahead."},
+		"text": "+1 row on your potion belt: one more bottle behind every button, for good. For contestants who plan ahead, or bleed ahead."},
 	{"id": "retrain", "name": "Amended Paperwork", "per_level": 25,
 		"text": "Every attribute point you've spent comes back, to spend again. Skills you know stay known. I'll say it was a clerical error. It was: you."},
 ]
@@ -46,9 +48,6 @@ const SHOWCASE_MARKUP := 2.0
 const SHOWCASE_EPIC_DEPTH := 4
 const RESTOCK_BASE := 40
 const RESTOCK_PER_DEPTH := 10
-const POTION_HEAL := 0.5
-## Share of max mana a Mana Potion restores.
-const MANA_POTION_RESTORE := 0.6
 const EXTENSION_SECONDS := 60.0
 ## Gear costs this many times what the Concierge pays for it.
 const GEAR_MARKUP := 4.0
@@ -65,8 +64,8 @@ const LICENSE_PER_DEPTH := 10
 static func stocked(item: Dictionary, corpse_runs: bool, campaign: bool = false) -> bool:
 	if bool(item.get("corpse_runs", false)):
 		return corpse_runs
-	if campaign and item.id == "extension":
-		return false  # no strike clock in the campaign
+	if campaign and (item.id == "extension" or item.has("season")):
+		return false  # no strike clock in the campaign, and its Bandolier is the workshop's
 	return not (corpse_runs and item.id == "insurance")
 
 
@@ -77,9 +76,9 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## The most of `item` this build can hold (a Bandolier raises both potions).
-static func limit(item: Dictionary, build: CharacterBuild) -> int:
-	return int(item.max) + (build.belts if build and str(item.id) in ["potion", "mana_potion"] else 0)
+## The potion a row sells at this depth (Potions id), or &"" for everything else.
+static func potion_sold(item: Dictionary, depth: int) -> StringName:
+	return Potions.at_depth(item.family, depth) if item.has("family") else &""
 
 
 static func workshop_item(id: String) -> Dictionary:

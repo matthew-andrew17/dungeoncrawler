@@ -10,6 +10,7 @@ extends LoadoutPanel
 
 const CELL := Vector2(36, 36)
 const GAP := 2
+const BELT_CELL := Vector2(17, 30)
 ## Columns of the bag under the figure (pause menu) and beside it (the shop).
 const BAG_COLUMNS := 6
 const SIDE_COLUMNS := 4
@@ -26,8 +27,10 @@ var sell_rate := 1.0
 var allow_equip := true
 ## Above zero: the shop's layout, for a body this size: figure, bag and card side by side.
 var side_size := Vector2.ZERO
-## {"kind": "bag" / "equip" / "ammo", "key": bag index, slot or ammo id}: the tile focused or clicked last.
+## {"kind": "bag" / "equip" / "ammo" / "belt", "key": bag index, slot, ammo id or belt column}: the tile focused or clicked last.
 var _selected := {}
+## The belt column picked up to swap with another; -1 = none.
+var _moving := -1
 ## The tile under the mouse; its details show while it's there.
 var _preview := {}
 ## The sale waiting for its second press.
@@ -58,6 +61,8 @@ func rebuild() -> void:
 		return
 	if not _exists(_selected):
 		_selected = _first()
+	if side_size.x > 0.0:
+		_moving = -1  # the shop buys no potions, so the belt stays off its Sell tab
 	_preview = {}
 	_selling = null
 	var shop := side_size.x > 0.0
@@ -86,6 +91,7 @@ func rebuild() -> void:
 		_readout = VBoxContainer.new()
 		_readout.add_theme_constant_override("separation", 0)
 		beside.add_child(_readout)
+		beside.add_child(_build_belt())
 		if _has_quiver():
 			beside.add_child(_quiver(READOUT_WIDTH))
 		left.add_child(_build_bag(BAG_COLUMNS))
@@ -147,6 +153,36 @@ func _build_bag(columns: int) -> VBoxContainer:
 			tile.focus_mode = Control.FOCUS_NONE
 		grid.add_child(tile)
 	return box
+
+
+## The potion belt: a tile per column, with the button that drinks it.
+func _build_belt() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 1)
+	box.add_child(_text("BELT %d/%d" % [player.belt.count(), PotionBelt.COLUMNS * player.belt.rows], 6, Term.AMBER))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 1)
+	box.add_child(row)
+	for i in PotionBelt.COLUMNS:
+		var id := player.belt.next(i)
+		var tile := LoadoutTile.new()
+		tile.custom_minimum_size = BELT_CELL
+		tile.is_empty = id == &""
+		tile.accent = Potions.color(id) if id != &"" else Term.MID
+		tile.picture_size = 16.0
+		if id != &"":
+			tile.picture = _potion_picture.bind(id)
+			tile.caption = "x%d" % player.belt.column(i).size()
+			tile.tooltip_text = Potions.name_of(id)
+		tile.carried = _moving == i
+		tile.target = _moving >= 0 and _moving != i
+		_wire(tile, {"kind": "belt", "key": i})
+		row.add_child(tile)
+	return box
+
+
+static func _potion_picture(canvas: CanvasItem, rect: Rect2, id: StringName) -> void:
+	LotIcon.paint(canvas, rect, id)
 
 
 func _has_quiver() -> bool:
@@ -225,7 +261,7 @@ func _wire(tile: LoadoutTile, sel: Dictionary) -> void:
 			_refresh())
 	# A click only picks (the tile takes focus); the card's buttons act. A and Enter act at once.
 	tile.pressed.connect(func() -> void:
-		if not _by_mouse or sel.kind == "ammo":
+		if not _by_mouse or sel.kind == "ammo" or (sel.kind == "belt" and _moving >= 0):
 			act(sel))
 	tile.gui_input.connect(func(event: InputEvent) -> void:
 		var mouse := event as InputEventMouseButton
@@ -264,7 +300,7 @@ func _item_for(sel: Dictionary) -> Item:
 
 func _exists(sel: Dictionary) -> bool:
 	match sel.get("kind", ""):
-		"equip": return true
+		"equip", "belt": return true
 		"bag": return _item_for(sel) != null
 		"ammo": return _has_quiver() and (sel.key == &"" or player.build.ammo_count(sel.key) > 0)
 	return false
@@ -283,6 +319,7 @@ func act(sel: Dictionary) -> void:
 	match sel.kind:
 		"bag": _wear()
 		"equip": _take_off()
+		"belt": _move_column(int(sel.key))
 		"ammo":
 			player.build.select_ammo(sel.key)
 			EventBus.build_changed.emit(player)
@@ -293,11 +330,30 @@ func _on_input(event: InputEvent) -> bool:
 	if _is_second(event) and _has_focus_inside() and _selected.get("kind") == "bag":
 		_sell()
 		return true
+	if _moving >= 0 and _is_back(event):
+		_moving = -1
+		_after_change()
+		return true
 	if _selling and _is_back(event):
 		_selling = null
 		_refresh()
 		return true
 	return false
+
+
+## The first press picks a column up, the second puts it down in another's place.
+func _move_column(index: int) -> void:
+	if _moving < 0:
+		if player.belt.next(index) == &"":
+			status.emit("Nothing in that column to move.")
+			return
+		_moving = index
+		status.emit("Now pick the column it should swap with.")
+	else:
+		player.belt.swap(_moving, index)
+		_moving = -1
+		status.emit("Belt rearranged.")
+	_after_change()
 
 
 func _on_device_changed() -> void:
@@ -386,7 +442,7 @@ func _drag_from(_at: Vector2, sel: Dictionary) -> Variant:
 func _can_drop(_at: Vector2, data: Variant, sel: Dictionary) -> bool:
 	if not (data is Dictionary and data.has("gear")):
 		return false
-	return (data.gear.kind == "bag") != (sel.get("kind", "equip") == "bag") and sel.get("kind", "equip") != "ammo"
+	return (data.gear.kind == "bag") != (sel.get("kind", "equip") == "bag") and not sel.get("kind", "equip") in ["ammo", "belt"]
 
 
 func _drop(_at: Vector2, data: Variant, _sel: Dictionary) -> void:
@@ -412,6 +468,9 @@ func _refresh() -> void:
 	_detail_scroll.scroll_vertical = 0
 	if shown.kind == "ammo":
 		_show_ammo(shown.key)
+		return
+	if shown.kind == "belt":
+		_show_column(int(shown.key))
 		return
 	var item := _item_for(shown)
 	if item:
@@ -500,6 +559,27 @@ func _show_ammo(id: StringName) -> void:
 		_action_row.add_child(_text("Loaded. [%s] cycles in play." % Keybinds.prompt_label(&"ammo", _pad), 7, Term.DIM))
 	else:
 		_action_row.add_child(_card_button("Load", _main_key(), act.bind({"kind": "ammo", "key": id})))
+
+
+## A belt column: what its button drinks next, and what is behind it.
+func _show_column(index: int) -> void:
+	var width := _detail_width()
+	var id := player.belt.next(index)
+	var button := Keybinds.prompt_label(Keybinds.BELT[index], _pad)
+	if id == &"":
+		_detail.add_child(detail_label("Belt column %d: empty" % (index + 1), 8, Term.MID, width))
+		_detail.add_child(detail_label("[%s] drinks from here. Potions you pick up fill a column of their own colour first." % button, 7, Term.DIM, width))
+	else:
+		_detail.add_child(_heading(_potion_picture.bind(id), Potions.color(id), Potions.name_of(id),
+			["Belt column %d: [%s] drinks it" % [index + 1, button]] as Array[String], width))
+		_detail.add_child(detail_label(Potions.effect_text(id), 7, Color.WHITE, width))
+		var behind := player.belt.column(index).slice(1)
+		if not behind.is_empty():
+			_detail.add_child(detail_label("Behind it: %s" % ", ".join(Potions.describe(behind)), 7, Term.TEXT, width))
+		_detail.add_child(_rule(width))
+		_detail.add_child(detail_label(Potions.text_of(id), 6, Term.MID, width))
+	if _moving >= 0 or id != &"":
+		_action_row.add_child(_card_button("Put here" if _moving >= 0 else "Move", _main_key(), act.bind({"kind": "belt", "key": index})))
 
 
 ## A weapon's numbers in your hands: damage per hit, DPS, and the DPS change against the worn

@@ -122,8 +122,8 @@ func _on_broken() -> void:
 	if kind == CHEST:
 		LootDropper.drop_items(world, global_position, rng, rng.randi_range(1, 2))
 		LootDropper.maybe_drop_ammo(world, global_position, LootDropper.CHEST_AMMO_CHANCE)
-		if PotionDrops.in_chest(LootDropper.depth, Rng.stream(&"potions")):
-			LootDropper.drop_potion(world, global_position)
+		for potion in PotionDrops.in_chest(LootDropper.depth, Rng.stream(&"potions")):
+			LootDropper.drop_potion(world, global_position, potion)
 	elif rng.randf() < CRATE_ITEM_CHANCE:
 		LootDropper.drop_items(world, global_position, rng, 1)
 	if kind == CHEST or rng.randf() < 0.1:

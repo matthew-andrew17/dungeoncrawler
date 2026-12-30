@@ -1,16 +1,16 @@
 class_name PlayerPanel
 extends Control
-## One player's HUD panel: HP, mana, level + XP, the four skill slots, dodge, gold, potions,
-## Sponsor Bailouts, the hype meter (FINISHER prompt when full) and a LEVEL UP prompt while a pick is
+## One player's HUD panel: HP, mana, level + XP, the four skill slots, dodge, gold, Sponsor Bailouts, the hype meter (FINISHER prompt when full) and a LEVEL UP prompt while a pick is
 ## banked. Bow users get an extra quiver line.
 ## One per player (co-op ready).
 
-const PANEL_SIZE := Vector2(132, 68)
+const PANEL_SIZE := Vector2(132, 89)
 const LEVEL_FLASH := 1.2
 const AMMO_ROW := 11.0
-## Height of the quick-action legend strip under the panel (d-pad arrows on a pad, keys otherwise).
-const DPAD_ROW := 10.0
-const DPAD_ARROWS: Array[String] = ["^", "v", "<", ">"]
+## The potion belt along the panel's foot: a box per column with the bottle its button drinks, how many are left
+## behind it, and the button.
+const BELT_Y := 68.0
+const BELT_BOX := Vector2(30, 19)
 ## Height of the LEVEL UP strip (only while a pick or attribute points are banked). It has its own row
 ## because the pad label ("D-Right") is wider than the panel's left column and ran into the skill slots.
 const LEVEL_ROW := 10.0
@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	if is_instance_valid(player):
 		size.y = PANEL_SIZE.y + _ammo_height() + (LEVEL_ROW if player.build.has_level_up() else 0.0) \
-			+ _effects_height() + (DPAD_ROW if _shows_dpad() else 0.0)
+			+ _effects_height()
 		if bottom_edge >= 0.0:
 			position.y = bottom_edge - size.y
 	queue_redraw()
@@ -59,12 +59,17 @@ func _draw() -> void:
 	var ratio := float(hp.current) / float(hp.max_health)
 	var bar := Rect2(26, 4, 100, 9)
 	draw_rect(bar, Color(0.25, 0.05, 0.05))
+	# What a potion is still pouring in shows as the pale end of the bar.
+	var coming := minf(1.0, float(hp.current + player.pouring_health()) / float(hp.max_health))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * coming, bar.size.y)), Color(0.75, 0.42, 0.42))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), Color(0.85, 0.15, 0.2))
 	var hp_text := "%d/%d" % [hp.current, hp.max_health] if player.is_alive() else ("DOWN" if player.can_respawn() else "OUT")
 	draw_string(font, bar.position + Vector2(3, 8), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 
 	var mp_bar := Rect2(26, 15, 100, 4)
 	draw_rect(mp_bar, Color(0.05, 0.07, 0.2))
+	var filling := clampf((player.mana.current + player.pouring_mana()) / maxf(1.0, player.mana.maximum), 0.0, 1.0)
+	draw_rect(Rect2(mp_bar.position, Vector2(mp_bar.size.x * filling, mp_bar.size.y)), Color(0.4, 0.46, 0.7))
 	draw_rect(Rect2(mp_bar.position, Vector2(mp_bar.size.x * player.mana.ratio(), mp_bar.size.y)), Color(0.3, 0.5, 1.0))
 
 	var xp_bar := Rect2(26, 21, 100, 2)
@@ -75,8 +80,6 @@ func _draw() -> void:
 		_draw_slot(Rect2(26 + i * 25, 26, 23, 15), i, font)
 	_draw_cooldown(Rect2(26, 43, 98, 2), 1.0 - player.dodge_cooldown / maxf(0.05, player.dodge_cooldown_total()), Color(0.4, 0.7, 1.0))
 	draw_string(font, Vector2(26, 56), "$%d" % player.gold, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("f2c94c"))
-	draw_string(font, Vector2(58, 56), "HP%d" % player.potions, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1.0, 0.5, 0.55))
-	draw_string(font, Vector2(78, 56), "MP%d" % player.mana_potions, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.5, 0.65, 1.0))
 	if player.bailouts >= 0:
 		draw_string(font, Vector2(98, 56), "BAIL%d" % player.bailouts, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.75, 0.85, 1.0))
 	if player.build.has_level_up():
@@ -92,8 +95,7 @@ func _draw() -> void:
 	_draw_hype(font)
 	_draw_light(font)
 	_draw_effects(font)
-	if _shows_dpad():
-		_draw_dpad(font)
+	_draw_belt(font)
 	if player.safe:
 		draw_string(font, Vector2(4, 56), "SAFE", HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color(0.5, 1.0, 0.65))
 
@@ -141,28 +143,38 @@ func _ammo_height() -> float:
 	return AMMO_ROW * _quiver_rows if player.uses_ammo() else 0.0
 
 
-func _shows_dpad() -> bool:
-	return bool(Settings.get_value("dpad_legend"))
+## The belt. Each box: the bottle its button drinks, a pip per bottle in the column, and the button (d-pad arrows on
+## a pad), unless the setting hides the buttons.
+func _draw_belt(font: Font) -> void:
+	var labels := bool(Settings.get_value("dpad_legend"))
+	for i in PotionBelt.COLUMNS:
+		var box := Rect2(Vector2(6.0 + i * (BELT_BOX.x + 1.0), BELT_Y), BELT_BOX)
+		var id := player.belt.next(i)
+		var color := Potions.color(id) if id != &"" else Color(0.3, 0.3, 0.34)
+		draw_rect(box, Color(color.darkened(0.75), 0.75) if id != &"" else Color(0.08, 0.08, 0.1, 0.8))
+		draw_rect(box, Color(color, 0.75), false, 1.0)
+		if id != &"":
+			LotIcon.paint(self, Rect2(box.position + Vector2(1, 2), Vector2(16, 16)), id)
+		var bottles: Array = player.belt.column(i)
+		for r in player.belt.rows:
+			var pip := Rect2(box.position + Vector2(18.0 + r % 3 * 4.0, 14.0 - (r / 3) * 4.0), Vector2(3, 3))
+			draw_rect(pip, Potions.color(bottles[r]) if r < bottles.size() else Color(1, 1, 1, 0.13))
+		if labels:
+			_draw_belt_key(font, box.position + Vector2(18, 7), Keybinds.BELT[i])
 
 
-## A strip under the panel naming the quick actions (potion, mana, ammo, level up): the same strip for
-## every device, keyed by d-pad arrows on a pad and by the bound keys on keyboard and mouse.
-func _draw_dpad(font: Font) -> void:
-	var y := size.y - DPAD_ROW
-	draw_rect(Rect2(3, y, size.x - 3, 1), Color(1, 1, 1, 0.12))
-	var ids := Keybinds.dpad_action_ids()
-	var names := Keybinds.dpad_actions()
-	var pad := _pad_prompts()
-	var x := 6.0
-	for i in names.size():
-		if names[i] == "":
-			continue
-		var key := DPAD_ARROWS[i] if pad else Keybinds.prompt_label(ids[i], false)
-		var key_w := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 6).x
-		draw_string(font, Vector2(x, y + 8), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color(1.0, 0.85, 0.3))
-		draw_string(font, Vector2(x + maxf(6.0, key_w + 2.0), y + 8), names[i], HORIZONTAL_ALIGNMENT_LEFT,
-			30.0 - maxf(6.0, key_w + 2.0), 6, Color(0.8, 0.8, 0.85))
-		x += 31.0
+func _draw_belt_key(font: Font, at: Vector2, action: StringName) -> void:
+	const GOLD := Color(1.0, 0.85, 0.3)
+	const ARROWS := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
+	if _pad_prompts():
+		for button: int in ARROWS:
+			if Keybinds.pad_bindings(action)[0] == "pad:%d" % button:
+				var dir: Vector2 = ARROWS[button]
+				var c := at + Vector2(4.5, -2.5)
+				var side := dir.orthogonal() * 3.0
+				draw_colored_polygon(PackedVector2Array([c + dir * 3.0, c - dir * 2.0 + side, c - dir * 2.0 - side]), GOLD)
+				return
+	draw_string(font, at, _prompt(action), HORIZONTAL_ALIGNMENT_LEFT, 12, 6, GOLD)
 
 
 ## Bow users: every arrow kind held with its count (plain arrows never run out). The loaded kind is
@@ -170,7 +182,7 @@ func _draw_dpad(font: Font) -> void:
 func _draw_quiver(font: Font) -> void:
 	var b := player.build
 	var loaded := b.loaded_ammo()
-	draw_string(font, Vector2(4, PANEL_SIZE.y + 8), "[%s]" % _prompt(&"ammo"), HORIZONTAL_ALIGNMENT_LEFT, 22, 5, Color(0.7, 0.7, 0.75))
+	draw_string(font, Vector2(4, PANEL_SIZE.y + 8), "[%s]" % _prompt(&"ammo").replace("D-Left", "<").replace("D-Right", ">"), HORIZONTAL_ALIGNMENT_LEFT, 22, 5, Color(0.7, 0.7, 0.75))
 	var entries: Array = [["Plain", "inf", Color(0.85, 0.8, 0.7), loaded == null]]
 	for def: AmmoDefinition in GameContent.ammo_list():
 		if b.ammo_count(def.id) > 0:

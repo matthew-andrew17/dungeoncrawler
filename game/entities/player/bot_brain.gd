@@ -17,7 +17,7 @@ var _fetching: Pickup = null
 var _held_reach_left := 0.0
 var _respawn_toggle := false
 var _interact_toggle := false
-var _potion_toggle := false
+var _belt_toggle := false
 var _mana_toggle := false
 var _finisher_toggle := false
 var _release_slot := -1
@@ -29,8 +29,9 @@ var _rng := RandomNumberGenerator.new()
 var avoids_danger := true
 ## Class the bot takes at the Casting Call (&"" = the first one offered).
 var preferred_class: StringName = &""
-## Drinks a potion below this health fraction.
-const POTION_AT := 0.35
+## Drinks a healing potion below this health fraction (they take a moment to work), a rejuvenation one below the next.
+const POTION_AT := 0.5
+const REJUV_AT := 0.25
 const MANA_POTION_AT := 0.15
 ## Seconds between skill casts, so bots don't dump every slot in one frame.
 const SKILL_GAP := 0.5
@@ -51,12 +52,10 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		_respawn_toggle = not _respawn_toggle
 		out.attack = _respawn_toggle
 		return
-	if player.potions > 0 and player.health.current < player.health.max_health * POTION_AT:
-		_potion_toggle = not _potion_toggle
-		out.potion = _potion_toggle
-	if player.mana_potions > 0 and player.mana.ratio() < MANA_POTION_AT:
-		_mana_toggle = not _mana_toggle
-		out.mana_potion = _mana_toggle
+	var drink := _belt_choice(player)
+	_belt_toggle = drink >= 0 and not _belt_toggle
+	if _belt_toggle:
+		out[String(Keybinds.BELT[drink])] = true
 	_manage_build(player)
 
 	var danger := _find_danger(player) if avoids_danger else {}
@@ -251,6 +250,23 @@ func _manage_build(player: PlayerCharacter) -> void:
 			return
 
 
+## The belt column to drink from now, or -1.
+static func _belt_choice(player: PlayerCharacter) -> int:
+	var hp := float(player.health.current + player.pouring_health()) / player.health.max_health
+	var wanted: Array[StringName] = []
+	if float(player.health.current) / player.health.max_health < REJUV_AT:
+		wanted.append(Potions.REJUV)
+	if hp < POTION_AT:
+		wanted.append(Potions.HEAL)
+	if player.mana.ratio() < MANA_POTION_AT and player.pouring_mana() <= 0.0:
+		wanted.append(Potions.MANA)
+	for family in wanted:
+		for i in PotionBelt.COLUMNS:
+			if player.belt.family_of(i) == family:
+				return i
+	return -1
+
+
 ## Once a floor is clear, stock up on potions at the Green Room terminal like a sensible human would.
 ## Bots don't use menus, so they buy through the run director directly.
 func _shop_for_potions(player: PlayerCharacter, delta: float, out: Dictionary) -> bool:
@@ -262,9 +278,9 @@ func _shop_for_potions(player: PlayerCharacter, delta: float, out: Dictionary) -
 	var want := ""
 	var potion := ShopCatalog.find("potion")
 	var mana_potion := ShopCatalog.find("mana_potion")
-	if player.potions < ShopCatalog.limit(potion, player.build) and player.gold >= director.price(potion, player):
+	if player.belt.room_for(ShopCatalog.potion_sold(potion, director.shop_depth())) >= 0 and player.gold >= director.price(potion, player):
 		want = "potion"
-	elif _uses_mana(player) and player.mana_potions < ShopCatalog.limit(mana_potion, player.build) and player.gold >= director.price(mana_potion, player):
+	elif _uses_mana(player) and player.belt.room_for(ShopCatalog.potion_sold(mana_potion, director.shop_depth())) >= 0 and player.gold >= director.price(mana_potion, player):
 		want = "mana_potion"
 	if want == "":
 		return false

@@ -60,8 +60,8 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 		xp -= chunk
 	if enemy.is_ghoul or enemy.is_brood:
 		return
-	if _potions.on_kill(depth, Rng.stream(&"potions")):
-		drop_potion(world, pos)
+	for potion in _potions.on_kill(depth, Rng.stream(&"potions"), enemy.is_leader, def.behavior == &"boss"):
+		drop_potion(world, pos, potion)
 	if def.behavior == &"boss":
 		drop_items(world, pos, rng, BOSS_ITEMS, Item.Rarity.RARE)
 	elif rng.randf() < def.item_drop_chance * item_mult:
@@ -69,9 +69,9 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 	maybe_drop_ammo(world, pos, AMMO_DROP_CHANCE, 0.5)
 
 
-## A health potion for somebody's belt (PotionDrops says when). Its own RNG stream, like ammo.
-static func drop_potion(p_world: Node2D, pos: Vector2) -> void:
-	p_world.add_child.call_deferred(Pickup.new().setup(Pickup.POTION, 1, pos, Rng.stream(&"potions")))
+## A potion for somebody's belt (PotionDrops says when and which). Its own RNG stream, like ammo.
+static func drop_potion(p_world: Node2D, pos: Vector2, id: StringName) -> void:
+	p_world.add_child.call_deferred(Pickup.new().setup_potion(id, pos, Rng.stream(&"potions")))
 
 
 ## Drops a bundle (share of a full one) of random special ammo with probability chance, if anyone can

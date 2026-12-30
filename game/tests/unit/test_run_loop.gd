@@ -46,7 +46,7 @@ func test_run_state_round_trips_through_save() -> void:
 	var p := run.player(1)
 	p.gold = 88
 	p.xp = 140
-	p.potions = 2
+	p.belt = [["heal_1", "heal_2"], [], ["rejuv_1"], []]
 	run.checkpoint.spawn = "green_room"
 	run.checkpoint.dead = ["0:1", "boss"]
 	run.checkpoint.fog = RunState.pack_bytes(PackedByteArray([0, 1, 1, 2, 0, 1]))
@@ -62,12 +62,22 @@ func test_run_state_round_trips_through_save() -> void:
 	assert_almost(loaded.elapsed, 412.5)
 	assert_eq(loaded.stats.kills, 57)
 	assert_eq(loaded.players.size(), 2, "player records up to the highest index exist")
-	assert_eq([loaded.players[1].gold, loaded.players[1].xp, loaded.players[1].potions], [88, 140, 2])
+	assert_eq([loaded.players[1].gold, loaded.players[1].xp, loaded.players[1].belt], [88, 140, [["heal_1", "heal_2"], [], ["rejuv_1"], []]])
 	assert_eq(loaded.players[0].bailouts, _org().bailouts)
 	assert_eq(loaded.checkpoint.spawn, "green_room")
 	assert_eq(loaded.checkpoint.dead, ["0:1", "boss"])
 	assert_eq(RunState.unpack_bytes(loaded.checkpoint.fog), PackedByteArray([0, 1, 1, 2, 0, 1]))
 	assert_true(AchievementBook.from_dict(loaded.achievements).count(&"kills") == 57)
+
+
+func test_old_potion_counts_become_a_belt() -> void:
+	var d := RunState.create(5, _org()).to_dict()
+	d.version = 1
+	d.players = [{"gold": 3, "potions": 3, "mana_potions": 1}]
+	var run := RunState.from_dict(d)
+	var belt := PotionBelt.new()
+	belt.load_array(run.players[0].belt)
+	assert_eq([belt.count(Potions.HEAL), belt.count(Potions.MANA)], [3, 1], "nobody loses a potion to the update")
 
 
 func test_begin_floor_resets_the_checkpoint() -> void:
