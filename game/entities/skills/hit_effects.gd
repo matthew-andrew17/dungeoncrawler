@@ -20,6 +20,7 @@ static func situation(attacker: PlayerCharacter, target: Node2D) -> Dictionary:
 		at["held"] = actor.is_slowed() or actor.is_rooted() or actor.is_stunned()
 		at["target_health"] = float(actor.health.current) / maxf(1.0, actor.health.max_health)
 		at["behind"] = HitRiders.is_behind(to, actor.facing)
+	at["type"] = Combat.creature_type_of(target)
 	var crowd := 0
 	for node in attacker.get_tree().get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
@@ -60,6 +61,11 @@ static func landed(attacker: PlayerCharacter, target: Node2D, spec: DamageSpec, 
 			return
 	if r.has("pin") and foe.definition.behavior != &"boss":
 		foe.apply_status({"stun_time": float(r.pin)}, attacker)
+	if r.has("fourth_root") or r.has("fourth_stun"):
+		attacker.trick_hits += 1
+		if attacker.trick_hits % HitRiders.NTH == 0 and foe.definition.behavior != &"boss":
+			foe.apply_status({"root_time": float(r.get("fourth_root", 0.0)), "stun_time": float(r.get("fourth_stun", 0.0))}, attacker)
+			attacker.world.add_child(Puff.new().setup(foe.global_position + Vector2(0, -8), Color(1.0, 0.92, 0.7)))
 	if r.has("mark"):
 		foe.mark(float(r.mark))
 	if r.has("pressure") or r.has("pop"):

@@ -11,6 +11,8 @@ extends RefCounted
 ##   held_bonus    against anything slowed, rooted or stunned (Barbed Shot)
 ##   execute       against anything under EXECUTE_BELOW of its health (Headshot)
 ##   flank         from behind (Shiv, Shadow Step)
+##   fresh         against anything still at (nearly) full health (Barcode Wand)
+##   against_<creature type>   against what it's made of, on top of Damage.TYPE_CHART (biome weapons)
 ## Landing riders (HitEffects):
 ##   steal         gold per hit, PICKS_MAX times per enemy        mana_per_hit   mana back per enemy hit
 ##   heal_per_hit  share of max health back per enemy hit         wall_slam      share, if the shove ends at a wall
@@ -18,16 +20,22 @@ extends RefCounted
 ##   pop           bursts whatever pressure is there, per point   mark           seconds your animals favour it
 ##   kindle        share, as a burst, if the target is already burning
 ##   pin           seconds it can't move or hit back (bosses don't care)
+##   fourth_root / fourth_stun   the same, on every NTHth hit (biome weapons)
 ##   rupture       everything a bleed or a poison had left to do, at once, times this (Side Effects)
 ##   kill_reset    a kill with it takes the skill off cooldown (Final Notice, Exit Wound)
 
-const DAMAGE: Array[String] = ["wounded", "crowd_bonus", "far_bonus", "held_bonus", "execute", "flank"]
-const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle", "pin", "rupture", "kill_reset"]
+const DAMAGE: Array[String] = ["wounded", "crowd_bonus", "far_bonus", "held_bonus", "execute", "flank", "fresh",
+	"against_flesh", "against_undead", "against_spirit", "against_construct", "against_paper", "against_wood", "against_ooze"]
+const AGAINST := "against_"
+const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle", "pin",
+	"fourth_root", "fourth_stun", "rupture", "kill_reset"]
+const NTH := 4
 const CROWD_RADIUS := 46.0
 const CROWD_MAX := 4
 const FAR_FROM := 60.0
 const FAR_FULL := 240.0
 const EXECUTE_BELOW := 0.35
+const FRESH_ABOVE := 0.95
 ## Dot of the enemy's facing with the line of the blow: above this, it landed on its back.
 const BEHIND_DOT := 0.3
 const PRESSURE_FULL := 5
@@ -45,7 +53,7 @@ static func from_params(p: Dictionary) -> Dictionary:
 
 
 ## Damage multiplier for a hit. `at`: hurt (share of health the attacker is missing), crowd (enemies around them),
-## distance, held, target_health (share left), behind.
+## distance, held, target_health (share left), behind, type (the creature type).
 static func multiplier(riders: Dictionary, at: Dictionary) -> float:
 	var m := 1.0
 	m += float(riders.get("wounded", 0.0)) * clampf(float(at.get("hurt", 0.0)), 0.0, 1.0)
@@ -55,8 +63,12 @@ static func multiplier(riders: Dictionary, at: Dictionary) -> float:
 		m += float(riders.get("held_bonus", 0.0))
 	if float(at.get("target_health", 1.0)) <= EXECUTE_BELOW:
 		m += float(riders.get("execute", 0.0))
+	if float(at.get("target_health", 1.0)) >= FRESH_ABOVE:
+		m += float(riders.get("fresh", 0.0))
 	if bool(at.get("behind", false)):
 		m += float(riders.get("flank", 0.0))
+	if str(at.get("type", "")) != "":
+		m += float(riders.get(AGAINST + str(at.type), 0.0))
 	return m
 
 

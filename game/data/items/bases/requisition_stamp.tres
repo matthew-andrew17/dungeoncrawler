@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"requisition_stamp"
+display_name = "Requisition Stamp"
+description = "It says REFUSED, and it's three feet long. Paperwork is frightened of it, and so are the people who died waiting for theirs."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +11%", "intellect +1")
+attack_speed = 0.9
+basic_attack = &"staff_zap"
+color = Color(0.557, 0.231, 0.275, 1)
+home_biomes = Array[StringName]([&"archive"])
+trick = {"against_paper": 0.4, "against_undead": 0.2}

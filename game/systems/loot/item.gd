@@ -29,6 +29,8 @@ const APPRAISALS := [
 ]
 ## Gold, the signature line's colour.
 const SIGNATURE_COLOR := Color("ffd24a")
+## A biome weapon's trick line.
+const TRICK_COLOR := Color("ffb98a")
 ## Who signed the appraisal: the System AI, from whichever department lost the coin toss.
 const APPRAISAL_AUTHORS := [
 	"The System AI, Appraisals Desk", "The System AI, Loss Prevention", "The System AI, Legal Department",
@@ -184,6 +186,8 @@ func flavor_text(klass: ClassDefinition = null) -> String:
 		bits.append(attack_text(klass))
 	if speed_text() != "":
 		bits.append(speed_text() + ".")
+	if home_text() != "":
+		bits.append(home_text())
 	if description() != "":
 		bits.append(description())
 	bits = PackedStringArray([" ".join(bits)]) if not bits.is_empty() else PackedStringArray()
@@ -200,6 +204,23 @@ func margin_note(stage: int = -1) -> String:
 	if stage < 0:
 		stage = Profile.active.arc_stage() if Profile.active else maxi(0, Profile.arc_override)
 	return SystemArc.margin_note(name + "|".join(mods), rarity, stage)
+
+
+## What a biome weapon does that others don't ("" for everything else).
+func trick_text() -> String:
+	var def := GameContent.item_bases().get(base) as ItemBaseDefinition
+	return WeaponTrick.describe(def.trick) if def else ""
+
+
+## "Only found in the Sewers." for biome weapons, "" for the rest.
+func home_text() -> String:
+	var def := GameContent.item_bases().get(base) as ItemBaseDefinition
+	if def == null or not def.is_local():
+		return ""
+	var names := PackedStringArray()
+	for b in def.home_biomes:
+		names.append(GameContent.biome_name(b))
+	return "Only found in %s." % " and ".join(names)
 
 
 func describe_lines() -> PackedStringArray:

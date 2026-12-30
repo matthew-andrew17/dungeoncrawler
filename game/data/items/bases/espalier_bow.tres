@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"espalier_bow"
+display_name = "Espalier Bow"
+description = "The gardener trained an apple tree against a wall until it gave up and became a bow. It's still growing, mostly into whoever you shoot."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +10%", "vitality +1")
+basic_attack = &"bow_shot"
+color = Color(0.420, 0.561, 0.227, 1)
+home_biomes = Array[StringName]([&"grounds"])
+trick = {"slow": 0.3, "slow_time": 1.5}

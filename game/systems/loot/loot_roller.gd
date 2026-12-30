@@ -44,11 +44,13 @@ static func roll_rarity(rng: RandomNumberGenerator, depth: int, bonus: float = 0
 
 static func pick_base(rng: RandomNumberGenerator, depth: int, bases: Array, families: Array, classes: Array = [],
 		biome: StringName = &"") -> ItemBaseDefinition:
-	var open: Array = bases.filter(func(b: ItemBaseDefinition) -> bool: return b.drops and b.min_depth <= depth)
+	var open: Array = bases.filter(func(b: ItemBaseDefinition) -> bool:
+		return b.drops and b.min_depth <= depth and b.found_on(biome))
 	if open.is_empty():
 		return null
 	if biome != &"":
-		# Set-flavoured armour is listed twice on its own set: twice the weight in every pick below.
+		# Set-flavoured gear is listed twice on its own set: twice the weight in every pick below. (Its weapons were
+		# never in the list anywhere else: found_on.)
 		var doubled: Array = open.filter(func(b: ItemBaseDefinition) -> bool: return b.home_biomes.has(biome))
 		open = open + doubled
 	if not families.is_empty() and rng.randf() < SMART_LOOT:

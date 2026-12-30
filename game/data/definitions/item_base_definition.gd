@@ -27,11 +27,24 @@ extends Resource
 ## Armour weight (head/body/hands/feet): light trades armour for speed, heavy trades speed for armour.
 ## The implicits carry the numbers; this labels the tooltip ("Light armour").
 @export var weight: StringName = &"medium"
-## Biomes whose floors drop this base twice as often (LootRoller.pick_base). Empty = no home set.
+## Biomes this base belongs to (LootRoller.pick_base). Armour drops there twice as often as elsewhere; a weapon
+## drops, and is stocked, nowhere else. Empty = no home set.
 @export var home_biomes: Array[StringName] = []
+## Biome weapons: what this one adds to every attack made with it (WeaponTrick: a HitRiders extra, a burn, a pull...).
+@export var trick: Dictionary = {}
 
 const WEIGHTS: Array[StringName] = [&"light", &"medium", &"heavy"]
 const ARMOUR_SLOTS: Array[StringName] = [&"head", &"body", &"hands", &"feet"]
+
+
+## True when this base may turn up on `biome` ("" = a place with no set).
+func found_on(biome: StringName) -> bool:
+	return not is_local() or home_biomes.has(biome)
+
+
+## A biome weapon: only its home sets have it.
+func is_local() -> bool:
+	return slot == &"weapon" and not home_biomes.is_empty()
 
 
 ## skills (id -> SkillDefinition) also checks basic_attack when given.
@@ -65,8 +78,17 @@ func validate(skills: Dictionary = {}) -> PackedStringArray:
 		errors.append("%s: weight must be light, medium or heavy" % who)
 	if weight != &"medium" and not ARMOUR_SLOTS.has(slot):
 		errors.append("%s: only armour slots have a weight" % who)
-	if not home_biomes.is_empty() and not ARMOUR_SLOTS.has(slot):
-		errors.append("%s: home_biomes is for armour bases" % who)
+	if not home_biomes.is_empty() and slot != &"weapon" and not ARMOUR_SLOTS.has(slot):
+		errors.append("%s: home_biomes is for weapon and armour bases" % who)
+	for b in home_biomes:
+		if not ResourceLoader.exists("res://data/biomes/%s.tres" % b):
+			errors.append("%s: unknown home biome '%s'" % [who, b])
+	if trick.is_empty() == is_local():
+		errors.append("%s: a biome weapon needs a trick, and only a biome weapon has one" % who)
+	if not trick.is_empty() and not skills.is_empty():
+		var attack := skills.get(basic_attack) as SkillDefinition
+		for bad in WeaponTrick.validate(trick, attack != null and attack.delivery == &"projectile"):
+			errors.append("%s: %s" % [who, bad])
 	if min_depth < 1:
 		errors.append("%s: min_depth must be at least 1" % who)
 	return errors

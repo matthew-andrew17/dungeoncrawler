@@ -190,3 +190,5 @@ screenshots for visual changes.
   `LootDropper.biome` -> `LootRoller.pick_base`); 10 biome armour bases plus 16 more bases; 17 affixes with the new
   `AffixDefinition.min_rarity` and `drawback` fields. No mechanic affixes yet (ricochet, encores...): each needs a flag
   stat with a single reader. Tests: `test_item_content`.
+
+- **2026-12-30, biome weapons:** 36 weapon bases, three per set, that drop and are stocked only on their own set. What sets each apart is its `trick` (`WeaponTrick`), folded into the main attack. Icons and held pictures: `art/biome_weapon_art.py`. Tests: `test_biome_weapons`, `scenario attacks`.

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"toasting_fork"
+display_name = "Long Toasting Fork"
+description = "It's as long as it is because the range used to answer back. Everything you point it at comes out well done."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +9%", "resist_fire +0.1")
+attack_speed = 1.05
+basic_attack = &"staff_zap"
+color = Color(0.482, 0.518, 0.576, 1)
+home_biomes = Array[StringName]([&"kitchens"])
+trick = {"burn_dps": 2.0, "burn_time": 2.0, "kindle": 0.25}

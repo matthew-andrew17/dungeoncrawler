@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"index_spike"
+display_name = "Index Spike"
+description = "You push finished business onto it. The filing goes more smoothly if the business is facing the other way."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +8%", "crit_chance +0.03")
+attack_speed = 1.1
+basic_attack = &"sickening_steel"
+color = Color(0.604, 0.639, 0.671, 1)
+home_biomes = Array[StringName]([&"archive"])
+trick = {"flank": 0.3}

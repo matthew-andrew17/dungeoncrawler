@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"family_cleaver"
+display_name = "The Family Cleaver"
+description = "Three generations of cooks have used it to finish what somebody else started. It's never been washed, and nobody wants to be the one to ask."
+slot = &"weapon"
+family = &"sword"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +18%")
+attack_speed = 0.85
+basic_attack = &"sword_slash"
+color = Color(0.725, 0.761, 0.812, 1)
+home_biomes = Array[StringName]([&"kitchens"])
+trick = {"execute": 0.35}

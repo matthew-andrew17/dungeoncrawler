@@ -712,10 +712,10 @@ func shop_stock() -> Array[Item]:
 			if not klasses.has(k):
 				klasses.append(k)
 		_stock = ShopCatalog.roll_stock(rng, shop_depth(), GameContent.item_bases().values(),
-			GameContent.affixes().values(), families, klasses)
+			GameContent.affixes().values(), families, klasses, LootDropper.biome)
 		if campaign:
 			_showcase = ShopCatalog.roll_showcase(rng, shop_depth(), GameContent.item_bases().values(),
-				GameContent.affixes().values(), families, klasses)
+				GameContent.affixes().values(), families, klasses, LootDropper.biome)
 			_stock.append_array(_showcase)
 			_shelf_places.clear()
 			for i in _stock.size():
