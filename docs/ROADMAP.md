@@ -1422,7 +1422,9 @@ Done. See the detailed plan above. Original scope:
   addressed"): the notes from 2026-12-04 to 2026-12-28 were compared with the running game. What had slipped and is
   fixed: the Bestiary's thirteen families pushed the pause menu off both sides (tabs now wrap), 150% text ran the pause
   menu, level-up cards, dialogue hint and title lines off the screen, and the Stage Door said 5 floors for an 8-floor
-  Season 2. `scenario menus` now measures every pause page at 100% and 150% text and the level-up cards at 150%.
+  Season 2. `scenario menus` now measures every pause page at 100% and 150% text and the level-up cards at 150%. The 2026-12-29
+  notes were checked once merged; also fixed: place names drew over the pause menu. Boss set pieces still mark the
+  floor with red attack warnings off, because the floor picture is the attack.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

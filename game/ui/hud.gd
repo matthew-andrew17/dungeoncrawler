@@ -93,10 +93,12 @@ func _ready() -> void:
 	_pause_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
 	target_frame = TargetFrame.new()
 	_root.add_child(target_frame)
-	target_frame.position = Vector2(320 - TargetFrame.SIZE.x * 0.5, 27)
+	# Under the floor's two lines, which grow with the text size.
+	var lower := roundf(maxf(0.0, Settings.text_scale() - 1.0) * 30.0)
+	target_frame.position = Vector2(320 - TargetFrame.SIZE.x * 0.5, 27 + lower)
 	_boss_bar = Control.new()
 	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_bar.position = Vector2(320 - BOSS_BAR_WIDTH * 0.5, 54)
+	_boss_bar.position = Vector2(320 - BOSS_BAR_WIDTH * 0.5, 54 + lower)
 	_boss_bar.size = Vector2(BOSS_BAR_WIDTH, 24)
 	_boss_bar.draw.connect(_draw_boss_bar)
 	_root.add_child(_boss_bar)
