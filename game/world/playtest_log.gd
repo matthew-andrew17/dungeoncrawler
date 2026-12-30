@@ -81,11 +81,11 @@ func _begin() -> void:
 	if pc == null:
 		return
 	_row.level_in = pc.experience.level
-	_row.potions_in = pc.potions
+	_row.potions_in = HumanBrain.healing_in_hand(pc)
 	_row.gold_in = pc.gold
 	for p in PlayerRegistry.get_players():
 		(p as PlayerCharacter).health.changed.connect(_on_health_changed.bind(p))
-		_potions[p] = {"health": (p as PlayerCharacter).health.current, "potions": (p as PlayerCharacter).potions}
+		_potions[p] = {"health": (p as PlayerCharacter).health.current, "potions": HumanBrain.healing_in_hand(p as PlayerCharacter)}
 
 
 func _first() -> PlayerCharacter:
@@ -124,7 +124,7 @@ func _watch(pc: PlayerCharacter, delta: float) -> void:
 	_row.min_health = minf(_row.min_health, share)
 	if share < LOW:
 		_row.low_time += delta
-	if share < HALF and pc.potions == 0:
+	if share < HALF and HumanBrain.healing_in_hand(pc) == 0:
 		_row.dry_time += delta
 		_row.half_dry = true
 	if share < CLOSE_CALL:
@@ -134,8 +134,8 @@ func _watch(pc: PlayerCharacter, delta: float) -> void:
 		_row.close_calls += 1
 	var had: Dictionary = _potions.get(pc, {})
 	if not had.is_empty():
-		_row.potions_got += maxi(0, pc.potions - int(had.potions))
-		had.potions = pc.potions
+		_row.potions_got += maxi(0, HumanBrain.healing_in_hand(pc) - int(had.potions))
+		had.potions = HumanBrain.healing_in_hand(pc)
 
 
 ## Health going up, by where it came from. The event that explains it follows in the same call, so look a
@@ -200,7 +200,7 @@ func _on_player_died(player: Node) -> void:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if (node as Node2D).global_position.distance_to(pc.global_position) < HumanBrain.FIGHT_RADIUS:
 			near += 1
-	_row.deaths.append({"at": snappedf(_row.time, 0.1), "by": by, "potions": pc.potions, "near": near,
+	_row.deaths.append({"at": snappedf(_row.time, 0.1), "by": by, "potions": HumanBrain.healing_in_hand(pc), "near": near,
 		"last": _recent[-1][1] if not _recent.is_empty() else ""})
 	# The campaign sends the dead home; for a playtest of one map that is the end of the attempt.
 	if _director.campaign:

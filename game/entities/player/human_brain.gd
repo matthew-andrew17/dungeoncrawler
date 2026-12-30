@@ -248,7 +248,7 @@ static func _kind_of(threat: Node) -> String:
 
 func _drink(player: PlayerCharacter, delta: float, out: Dictionary) -> void:
 	var share := _health(player)
-	if player.potions <= 0 or share > float(_p.drink_at):
+	if healing_in_hand(player) <= 0 or share > float(_p.drink_at):
 		_drink_in = -1.0
 		return
 	if _drink_in < 0.0:
@@ -257,6 +257,11 @@ func _drink(player: PlayerCharacter, delta: float, out: Dictionary) -> void:
 	if _drink_in <= 0.0:
 		out.potion = true
 		_drink_in = -1.0
+
+
+## Healing drinks carried. Together with _drink, the one place that knows how potions are carried.
+static func healing_in_hand(player: PlayerCharacter) -> int:
+	return player.potions
 
 
 static func _health(player: PlayerCharacter) -> float:
@@ -376,6 +381,10 @@ func _between_fights(player: PlayerCharacter, delta: float, out: Dictionary) -> 
 			return
 		if _cast_heal(player, out):
 			return
+	var bottle := _nearest_health(player, Pickup.POTION)
+	if bottle and player.has_potion_room():
+		out.move = _move_toward(player, bottle.global_position, delta)
+		return
 	var item := _nearest_item(player)
 	if item and _is_known(player, item.global_position):
 		out.move = _move_toward(player, item.global_position, delta)
@@ -387,7 +396,7 @@ func _between_fights(player: PlayerCharacter, delta: float, out: Dictionary) -> 
 	if exit_known and _in_a_hurry(player) and _can_leave(player, stairs):
 		_take_exit(player, stairs, delta, out)
 		return
-	if _health(player) < 0.5 and player.potions == 0 and _visit_shop(player, delta, out):
+	if _health(player) < 0.5 and healing_in_hand(player) == 0 and _visit_shop(player, delta, out):
 		return
 	# Someone who was just here and stepped out of sight: go and look.
 	# With a quest under way, only if it's not far off the route.
@@ -458,12 +467,12 @@ func _last_sighting(player: PlayerCharacter) -> Vector2:
 	return best
 
 
-func _nearest_health(player: PlayerCharacter) -> Pickup:
+func _nearest_health(player: PlayerCharacter, kind: StringName = Pickup.HEALTH) -> Pickup:
 	var best: Pickup = null
 	var best_d := HEALTH_SEEK
 	for node in player.world.get_children() if player.world else []:
 		var orb := node as Pickup
-		if orb == null or orb.kind != Pickup.HEALTH or not _is_known(player, orb.global_position):
+		if orb == null or orb.kind != kind or not _is_known(player, orb.global_position):
 			continue
 		var d := player.global_position.distance_to(orb.global_position)
 		if d < best_d:
