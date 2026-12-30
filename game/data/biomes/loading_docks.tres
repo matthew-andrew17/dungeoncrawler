@@ -131,7 +131,7 @@ prop_skins = {
 }
 tile_art = &"loading_docks"
 floor_decor = &"evac_arrows"
-blurb = "This is the Loading Docks, head office's freight level, where everything upstairs passes through on its way to somewhere worse. Long aisles, good sightlines, crate stacks for cover. Everything here has a barcode. You do not. Yet."
+blurb = "These are the Loading Docks, where everything from head office comes on its way to somewhere worse. The aisles are long, so stay behind the crates. Everything down here has a barcode except for you, and they're looking into that."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_freight_lift"), SubResource("start_goods_in"), SubResource("stairs_lift_shaft"), SubResource("stairs_chute"), SubResource("vault_bonded_store"), SubResource("vault_lost_freight"), SubResource("combat_pallet_aisles"), SubResource("combat_conveyor"), SubResource("combat_loading_bay"), SubResource("combat_freight_scale"), SubResource("combat_crate_stacks"), SubResource("combat_night_shift")])
 enemies = {
 &"grunt": ExtResource("e0_kobold_dockhand"),

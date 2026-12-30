@@ -31,4 +31,4 @@ family = &"workforce"
 boss_moves = Array[StringName]([&"overweight", &"scale_arm", &"coming_through"])
 signature = &"freight"
 phase_title = "THE NIGHT SHIFT"
-phase_bark = "The night shift is unloading. You are standing in Receiving. Nobody is going to sign for you."
+phase_bark = "The night shift has started unloading, and you're standing where they put everything. I don't think they'll look first."

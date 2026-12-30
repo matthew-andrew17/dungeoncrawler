@@ -128,7 +128,7 @@ prop_skins = {
 &"plant": &"c_bricks"
 }
 floor_decor = &"tape_marks"
-blurb = "This is the Condemned Wing, a floor started in 1712 and never signed off. It is on no map. Half-built walls, open foundations, scaffolding, caution tape, and every hazard the Clerk ever filed under Pending, physically present and waiting. Hard hats are not provided. They were pending."
+blurb = "This is the Condemned Wing. It was started in 1712 and nobody ever signed it off, so it isn't on any map. Every hazard the Clerk didn't want to deal with has been put in here. You should have a hard hat, but they're still waiting to be approved."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_site_hut"), SubResource("start_hoarding"), SubResource("stairs_ladder_shaft"), SubResource("stairs_ramp"), SubResource("vault_site_office"), SubResource("vault_tool_store"), SubResource("combat_foundations"), SubResource("combat_stud_walls"), SubResource("combat_scaffold_yard"), SubResource("combat_wet_screed"), SubResource("combat_half_built"), SubResource("combat_shelf_nine")])
 enemies = {
 &"grunt": ExtResource("e0_wet_floor_sign"),

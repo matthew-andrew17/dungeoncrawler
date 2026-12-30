@@ -18,29 +18,29 @@
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "The hedges out past the gate have started hunting the deer. Then the deer stopped coming. Now they hunt whoever's left."
+					"text": "The hedges out past the gate have started hunting. They had the deer first. Now there aren't any deer, so they're after anybody who walks by."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0001 raised: cut back twelve Topiary Hounds. Gardening, with extra steps and teeth."
+					"text": "I've put that down as Ticket 0001. It's twelve Topiary Hounds, and I've filed it under gardening."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "Still barking out there. I can hear them from here. Shears are sharper than they look."
+					"text": "I can still hear them barking from here. You'll want to get in close with them. They don't like it when you get at the roots."
 				}
 			],
 			"done": [
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "Quiet. First quiet night in a month. Here, it's not much, but it's the estate's money and the estate isn't using it."
+					"text": "That's the first quiet night we've had in a month. Here, take this. It's the estate's money really, but the estate isn't using it."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0001 closed. Payment issued. Satisfaction not measured."
+					"text": "Did you see that? He nearly smiled. I'm closing Ticket 0001 before he changes his mind."
 				}
 			]
 		},
@@ -62,29 +62,29 @@
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "The chapel bells ring every time something new crawls out of the Dungeon. They've been ringing all week."
+					"text": "The chapel bells ring every time something new crawls up out of the Dungeon. They've been ringing all week, and I've not slept."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0002 raised: three bells, permanently on mute. I'd do it myself, but I'm a voice."
+					"text": "I've raised Ticket 0002 for the three Chapel Bells. I'm sorry about the noise. I've been having a busy week."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "Still ringing. Each one wakes the whole lawn. Mind the echo."
+					"text": "They're still at it. Every time one rings it wakes the whole lawn, so I'd deal with the bell before anything else."
 				}
 			],
 			"done": [
 				{
 					"speaker": "The Gatekeeper",
 					"look": "facilities",
-					"text": "There. Now I can hear myself worry. Take this; you've earned a decent pair of boots, at least."
+					"text": "There, now I can hear myself think. I'm not sure I wanted to. You take this and get yourself some decent boots."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0002 closed. The Dungeon noticed. It's going to keep growing anyway."
+					"text": "I've closed Ticket 0002. Things are still going to crawl out, of course. He just won't be told about it."
 				}
 			]
 		},
@@ -106,34 +106,34 @@
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "A man in a grey coat came through last week with a warrant and a pack of hounds. Asked after a lady doctor. We told him nothing. He let the dogs ask instead."
+					"text": "A man in a grey coat came through last week with a warrant and a pack of hounds, asking after a lady doctor. We told him nothing, so he set the dogs on us."
 				},
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "She bought charcoal off us all winter. Paid in coin and odd advice. Went north, past the stones. The dogs haven't found her. Yet."
+					"text": "She'd been buying charcoal off us all winter, and she was good to my boy. I'd not like those dogs to find her. There's a dozen of them round here, and they never stop looking."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0003 raised: twelve Board Hounds. They are the Board's property. So, according to the Board, are you. Settle it."
+					"text": "You'll be wanting Ticket 0003, for twelve Board Hounds. They're the Board's property, but then the Board thinks that you are too, so I shouldn't worry about it."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Still hear them at night, quartering the glades. They're looking for her trail. Don't give them yours."
+					"text": "I still hear them at night, going up and down the glades. They're looking for her trail, so you be careful you don't leave them yours."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Quiet woods. Ashby will send for more, but they'll have to walk. Take this, and tell the doctor the Coalers still owe her for the cough mixture."
+					"text": "It's gone lovely and quiet. Ashby'll send for more, but it'll take them a while. You have this, and when you see the doctor, tell her we still owe her for the cough mixture."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0003 closed. Warden Ashby has been informed of the loss of Board property. He has filed a form. I have filed it under fire."
+					"text": "Warden Ashby has written in to complain about the loss of Board property. I've closed Ticket 0003, and I've put his letter on the fire."
 				}
 			]
 		},
@@ -155,29 +155,29 @@
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Ashby's made camp past the stones. Burned two of our kilns to keep warm, and says the warrant covers it. It doesn't cover us."
+					"text": "Ashby's made his camp past the stones. He burned two of our kilns to keep himself warm, and he says his warrant covers it. I want him gone."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0004 raised: Warden Ashby. He outranks you, outnumbers you and outspends you. He has never been dead. You have. Use the experience."
+					"text": "I've written up Ticket 0004 for Warden Ashby. He has more men than you, and more dogs, and more money. But he's never been killed before, and you've had some practice."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "Smoke's still rising from his camp. Wick'll know how to get in, if he's still got his tongue."
+					"text": "I can still see the smoke from his camp. Find my man Wick, if you haven't yet. He'll have been listening, and he'll know a way in."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Tamsin",
 					"look": "facilities",
-					"text": "He's gone? Then the doctor can stop sleeping in a hole. Take this. It's the kiln money. We'll make more charcoal."
+					"text": "He's really gone? Then the doctor can stop sleeping in a hole. Here, this is the money we'd put by for new kilns. You take it. We can always make more charcoal."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0004 closed. The Board will send another warden. It always has another warden. It has fewer of them than it did."
+					"text": "The Board will send another warden, I expect. They've always got another one, though I think they're starting to run low. Ticket 0004 is closed."
 				}
 			]
 		},
@@ -199,34 +199,34 @@
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "You're the one from my Vat. Good. You're upright, which is more than the last three managed. The Board's sent people to tag my equipment for disposal."
+					"text": "Now you're here, could I ask you something? The Board's sent some managers to go round my lab and tag everything for the skip. There's four of them, with clipboards."
 				},
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "Four managers with clipboards. Every machine they tag is a machine I don't have when Ashgate needs it. Remove them. Politely, if they let you."
+					"text": "Everything they tag gets taken away, and I'm going to need all of it if we're to help Ashgate. So could you get rid of them for me? Do be polite, if they'll let you."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0005 raised: four Middle Managers. They are carrying out a lawful inventory. I have reviewed the law. It is badly written."
+					"text": "Ticket 0005, four Middle Managers. What they're doing is perfectly legal. I've looked into it, and I've decided not to mind."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "I can hear the label gun from here. Every click is a piece of the Engine going on a list."
+					"text": "I can hear their label gun from in here. Every time it clicks, that's another bit of my Engine gone."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Dr. Vask",
 					"look": "scientist",
-					"text": "No more clicking! Thank you. They'd got as far as labelling the kettle. I'd have had to fight them myself, and I've only the one good shoe."
+					"text": "The clicking's stopped! Oh, thank you. They'd got as far as the kettle, you know. I'd have gone out and fought them myself, but I've only got the one shoe."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0005 closed. Equipment register amended: one Continuity Engine, status 'missing, presumed somebody else's problem'."
+					"text": "As far as the Board's records go, the Engine is now missing. I've told them I'm looking for it, and I've closed Ticket 0005."
 				}
 			]
 		},
@@ -248,34 +248,34 @@
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "Moles. I've had moles forty years. A mole is this big. What's in my top field has shoulders."
+					"text": "I've had moles for forty years, and I know what a mole looks like. They're about so big. The ones in my top field have got shoulders."
 				},
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "They come up wherever the ground's gone soft, and they've got a taste for boots. A dozen would be a start."
+					"text": "They come up wherever the ground's gone soft, and they'll have your boots off. If you could see to a dozen of them, that'd be a start."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0006 raised: twelve Giant Moles. They were ordinary moles until they dug into me. I accept no liability. I have it in writing, from me."
+					"text": "They were ordinary moles until they dug down into me. I don't know what I do to people. I've put twelve of them on Ticket 0006."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "There's still a hill in my hall. I had it for a rug till it moved."
+					"text": "There's still a molehill in my front hall. I'd put a rug over it, and then the rug got up and left."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "Well. I walked to the gate and back and only one of my legs went down a hole. That's the best this field's been since spring."
+					"text": "Well! I walked out to the gate and back, and only the one leg went down a hole. That's the best this field's been since the spring."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0006 closed. The survivors have dug a new mole hill. It has a reception desk."
+					"text": "I've closed Ticket 0006. The ones who got away have dug themselves a new hill. I've been to see it, and it has a reception desk."
 				}
 			]
 		},
@@ -297,29 +297,29 @@
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "Now the waistcoats are up at the mill, banging sticks into Pell's yard. Every stick's a hole by the weekend. I want them off the hill."
+					"text": "Those men in the waistcoats are up at Mill Hill now, banging stakes in. Every one of those stakes'll be a hole by the weekend. I want them off that hill."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0007 raised: four Land Surveyors. They measure things that belong to other people until they don't. When one strikes the ground, do not be on the line."
+					"text": "That's Ticket 0007, for four Land Surveyors. If you see one of them strike the ground, look for the line it makes, and don't be standing on it."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "I can see them from my kitchen. Still pointing at things. One of them pointed at me."
+					"text": "I can see them from my kitchen, and they're still up there pointing at things. One of them pointed at me."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Mabel Thresh",
 					"look": "farmer",
-					"text": "Gone, are they? Good. I went up and pulled the sticks out for kindling. Burned lovely."
+					"text": "Have they gone? Good. I went up there and pulled all their stakes out, and I've had them on the fire. They burn lovely."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0007 closed. The Board's records now show Mill Hill as 'pending'. It has never had to write that before."
+					"text": "The Board has had to put Mill Hill down as 'delayed'. I don't think they've ever had to write that before. I enjoyed closing Ticket 0007."
 				}
 			]
 		},
@@ -341,39 +341,39 @@
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "There's river water where there shouldn't be, all down that hole. It's got into the soil and the soil's got up. I need samples. Six should do."
+					"text": "There's river water all down that hole, where there shouldn't be any. It's got into the soil, and now the soil's getting up and walking about. I need samples. Six should do it."
 				},
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "How do I want them? In any number of pieces. I brought jars."
+					"text": "I don't mind what state they're in. I've brought some jars."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0008 raised: six Sinkhole Oozes. County drains will test for lead, silt and me."
+					"text": "She's going to test them to see what's in the water, and I expect that it's me. It's six Sinkhole Oozes, on Ticket 0008."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "Anything that spits at you is a sample. Keep it off your sleeves."
+					"text": "If it spits at you, it's a sample. Try to keep it off your sleeves, though."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "Right. This is Marrow water, top to bottom. Clean as you like. It's not leaking in. Somebody's pumping it."
+					"text": "Right, then. This is clean river water, all of it. If it was leaking in, it'd be full of muck. Somebody's pumping it down here."
 				},
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "There's one place in the county could do that. My gran worked there. It's been shut since I was a girl. It says so on the door."
+					"text": "There's only one place in the county that could do that, and it's the old Pumping Station. My gran used to work there. But they shut it down when I was a girl."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0008 closed. Sample three has asked to be put back."
+					"text": "Ticket 0008 is closed. The third jar has asked if it can go home, by the way."
 				}
 			]
 		},
@@ -395,39 +395,39 @@
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "It's Penstock. It has to be. He's the only one with a key. Forty years he's sent the county a card at Christmas with a picture of the pumps on."
+					"text": "It's got to be Penstock. He's the only one with a key. Forty years he's kept that station, and he's sent us a Christmas card every year, with a picture of the pumps on."
 				},
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "I'll go in ahead and find the sluices. You find him. He's got a spanner as long as you are. Be polite, and then don't be."
+					"text": "I'll go in ahead and look for the sluices, and you find him. He's got a spanner as long as you are. You could try being polite, but I wouldn't try it for long."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0009 raised: one Head Keeper. The Board pays him by the gallon. He bought a boat. There is nowhere left to sail it."
+					"text": "The Board pays him by the gallon, and he's spent it all on a boat. I don't think he's thought about where he'll sail it. I've put him on Ticket 0009."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "Shut the wheels first, or he'll only open them again. My gran's rhyme. Middle, left, right."
+					"text": "Shut the wheels first, or he'll only open them again. It's like my gran's rhyme. You do the middle, then the left, then the right."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "He never even turned round when I came in. 'Mind the floor, it's wet,' he says. Forty years. Well, it's dry now."
+					"text": "He never even turned round when I came in. He just said, 'Mind the floor, it's wet.' Forty years he's been saying that. Well, it's dry now."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "Ticket 0009 closed. The River Marrow has been returned to its owner, which is nobody. I find I respect it."
+					"text": "The river has gone back to whoever owns it. I looked it up, and it turns out nobody does. So that's Ticket 0009 closed."
 				},
 				{
 					"speaker": "Nell Cray",
 					"look": "drains",
-					"text": "There's a horn been going in Ashgate since dawn. I don't like it. Rest your feet. It's a long road, and I think we're walking it."
+					"text": "There's a horn been going in Ashgate since dawn, and I don't like the sound of it. You rest your feet while you can. It's a long road, and I think we'll be walking it."
 				}
 			]
 		}

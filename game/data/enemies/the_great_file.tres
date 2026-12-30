@@ -33,4 +33,4 @@ creature_type = &"paper"
 boss_moves = Array[StringName]([&"drawers", &"enclosed", &"loose_leaves"])
 signature = &"recall"
 phase_title = "THE RECALL"
-phase_bark = "All copies are being recalled. You have been in contact with a copy. Hold still."
+phase_bark = "It's recalling every copy it ever made, and you've been touching them. I'd get out of the way."

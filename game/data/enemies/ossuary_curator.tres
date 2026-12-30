@@ -32,4 +32,4 @@ creature_type = &"construct"
 boss_moves = Array[StringName]([&"tick_tock", &"chime", &"overdue"])
 signature = &"clockwork"
 phase_title = "OVERWOUND"
-phase_bark = "You have wound it. Too far. It will now tell you the time until one of you stops."
+phase_bark = "Somebody has wound it too far. It's going to keep on telling you the time until one of you stops."

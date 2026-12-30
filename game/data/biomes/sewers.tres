@@ -132,7 +132,7 @@ barrel_chance = 0.45
 themes = Array[Dictionary]([{"id": "pumping", "walls": ["1.2.1", "1.1", "1"], "groups": [["2.2", "...", "2.2"], ["22"]], "dressing": {"1": "w_pipe", "2": "w_barrel"}}, {"id": "fly_tip", "walls": ["2.33.2", "33.33", "3.3", "33", "3"], "groups": [[".33", "333"], ["33", "3."]], "dressing": {"2": "w_barrel", "3": "w_junk"}}, {"id": "fungus", "walls": ["33.3.33", "3.33.3", "3.3", "33", "3"], "groups": [[".33.", "3..3", ".3.."], ["33", ".3"]], "dressing": {"3": "w_mushroom"}}])
 scenes = Array[Dictionary]([{"id": "dump", "rows": ["1.2", "..1", ".1."], "dressing": {"1": &"w_barrel", "2": &"w_junk"}}, {"id": "ring", "rows": [".11.", "1..1", ".1.."], "dressing": {"1": &"w_mushroom"}}, {"id": "camp", "rows": ["1..", "..2", "1.."], "dressing": {"1": &"w_junk", "2": &"t_fire"}}])
 arena = Array[StringName]([&"a_cabinet", &"plant", &"w_pipe"])
-blurb = "Welcome to the Sewers, the dungeon's entry-level position. The pay is nothing and the smell is a perk. Everything down here is loud, wet and in a hurry."
+blurb = "Welcome to the Sewers, which is where everybody starts. You won't be paid, and you will smell. Everything down here is loud and wet, and it's in a hurry to meet you."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_drop_zone"), SubResource("start_orientation"), SubResource("stairs_next_episode"), SubResource("stairs_service_elevator"), SubResource("vault_lockbox"), SubResource("vault_plunger"), SubResource("combat_pipe_junction"), SubResource("combat_sludge_channel"), SubResource("combat_grotto"), SubResource("combat_rat_office"), SubResource("combat_liability"), SubResource("combat_cistern"), SubResource("combat_breakroom"), SubResource("combat_overflow")])
 enemies = {
 &"grunt": ExtResource("3_grunt"),

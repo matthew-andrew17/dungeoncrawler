@@ -18,7 +18,7 @@
 					"name": "Lady Hollowmere",
 					"role": "The Matriarch Who Can't Die",
 					"sprite": "lady_hollowmere",
-					"line": "Head of the family. Cursed to stay alive, and in charge, until an heir signs for the house. It has been twenty years. She is very cross about it."
+					"line": "Head of the family, and cursed to stay that way until an heir signs for the house. It has been twenty years and she is very cross about it."
 				},
 				{
 					"name": "Edmund Hollowmere",
@@ -30,7 +30,7 @@
 					"name": "The Intern",
 					"role": "Below Stairs, Unpaid",
 					"look": "intern",
-					"line": "Below stairs, unpaid. Dusts, winds the clocks and keeps out of the way. Has been at Hollowmere longer than some of the clocks."
+					"line": "Dusts, winds the clocks and keeps out of the way. Has been at Hollowmere longer than some of the clocks, and has never once been paid."
 				},
 				{
 					"name": "The Ossuary Curator",
@@ -55,20 +55,20 @@
 			"finale_dialogue": [
 				{
 					"speaker": "Lady Hollowmere",
-					"text": "No signature. No heir. Just you, you dreadful person. Very well. I shall rest. Wipe your feet on the way out."
+					"text": "So there's no signature and no heir. There's only you, you dreadful person. Very well, I shall rest. Wipe your feet on the way out."
 				},
 				{
 					"speaker": "Edmund Hollowmere",
-					"text": "Goodbye, Mother. I'll wash the gravy boat. Eventually.",
+					"text": "Goodbye, Mother. I'll wash the gravy boat for you. Eventually.",
 					"look": "intern"
 				},
 				{
 					"speaker": "Viktor Gravemark",
-					"text": "Twenty years waiting for a signature, ended by someone who wouldn't give one. The curse is broken, and the house is no one's."
+					"text": "She waited twenty years for a signature, and was freed by someone who wouldn't give her one. The curse is broken, and the house belongs to no one."
 				},
 				{
 					"speaker": "The System AI",
-					"text": "The gravy boat remains unwashed. It has been logged as a hazard."
+					"text": "Which means nobody is responsible for the gravy boat. I have logged it as a hazard."
 				}
 			],
 			"chapters": [
@@ -76,23 +76,19 @@
 					"title": "Episode 1: The Letter",
 					"set": "hollowmere_manor",
 					"objective": "Get into Edmund's locked study in Hollowmere Manor and find the letter he left the night he ran.",
-					"intro": "Hollowmere Manor. Edmund's study has been locked since the night he ran, and his letter is inside. Find the key. Walk softly; the floorboards gossip.",
+					"intro": "This is Hollowmere Manor. Edmund's study has been locked since the night he ran away, and the letter he left is still inside. Find the key, and walk softly, because the floorboards gossip.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Hollowmere Manor. A mother who cannot die, a son who would not sign, and twenty years of dust between them."
+							"text": "Welcome to Hollowmere Manor, where a mother cannot die because her son would not sign for the house. He ran away twenty years ago, and she has been waiting ever since."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "You're the finder? Find my son, bring him home and hand him a pen. Wipe your feet first."
+							"text": "You're the finder, I take it. I want my son found, brought home and handed a pen. And I want your feet wiped before you do any of it."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Edmund left a letter the night he ran, in a study nobody has opened since. Somebody below stairs will know where the key went."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "They do. Floorboard twelve has been telling everyone about your boots."
+							"text": "He left a letter in his study the night he ran, and nobody has been in there since. Someone below stairs will know what became of the key."
 						}
 					],
 					"npc": {
@@ -101,24 +97,24 @@
 						"lines": [
 							{
 								"speaker": "The Intern",
-								"text": "Oh. Another finder. Her Ladyship hires one every few years. Most of them end up in the gallery. On the wall, I mean."
+								"text": "Oh, you're another finder. Her Ladyship hires one every few years. Most of them end up in the gallery. I mean on the wall."
 							},
 							{
 								"speaker": "The System AI",
-								"text": "Member of staff detected. No name on file. No wages on file. A model employee."
+								"text": "I have no name on file for this man, and no wages either. He may be the best employee I have ever seen."
 							}
 						],
 						"after": {
 							"key": [
 								{
 									"speaker": "The Intern",
-									"text": "You found the key. Good. I mean, how dreadful. The study's down the end. I wouldn't know which end."
+									"text": "You found the key! That's good. I mean, that's dreadful. The study's down at the far end, not that I'd know."
 								}
 							],
 							"letter": [
 								{
 									"speaker": "The Intern",
-									"text": "You read it, then. He sounds a very sensible young man. Wherever he is. Which I wouldn't know."
+									"text": "So you've read it. He sounds like a very sensible young man, wherever he is. Which I wouldn't know, of course."
 								}
 							]
 						}
@@ -128,19 +124,19 @@
 						"title": "An Unsent Letter",
 						"text": "'Mother. I won't take the name, the house, the debts or the gravy boat. Nobody in this family is allowed to die until someone signs for all of it, and I refuse to be the someone. I'm going where nobody will ever look for me. E.'"
 					},
-					"found": "'Where nobody will ever look.' He signs with an initial. Such restraint. His portrait may say more.",
+					"found": "He says he has gone where nobody will ever look for him. Perhaps his portrait in the gallery can tell us more.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'Where nobody will ever look.' He signs with an initial. Such restraint. Don't look at me."
+							"text": "'I'm going where nobody will ever look for me.' And then he signs it with a single initial. What restraint the boy had."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "He signs with an initial because he never finished learning the rest. Eleven years of tutors."
+							"text": "He signed with an initial because he never learned to spell the rest. We paid for eleven years of tutors."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "His portrait hangs in the gallery, and somebody painted over his face. I want to know what was underneath."
+							"text": "His portrait still hangs in the gallery, my lady, but somebody has painted over the face. I should like to know what's under there."
 						}
 					],
 					"cliffhanger": "Edmund's portrait in the gallery has had its face painted over.",
@@ -152,15 +148,11 @@
 							"dialogue": [
 								{
 									"speaker": "The Intern",
-									"text": "The young master's study? Locked since the night he left. Her Ladyship kept the key on her chatelaine."
+									"text": "The young master's study? It's been locked since the night he left. Her Ladyship used to keep the key on her chatelaine."
 								},
 								{
 									"speaker": "The Intern",
-									"text": "Then she threw the chatelaine at a footman. He kept it. He keeps everything. Try the far rooms."
-								},
-								{
-									"speaker": "The System AI",
-									"text": "A member of staff is being helpful. I have logged this as an incident."
+									"text": "Then she threw the chatelaine at a footman, and he kept it. He keeps everything she throws at him. I'd try the far rooms."
 								}
 							]
 						},
@@ -177,7 +169,7 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The study key, still on its chatelaine. It smells faintly of an argument."
+									"text": "Here is the study key, still on the chatelaine she threw. There's a dent in it the shape of a footman."
 								}
 							]
 						},
@@ -195,7 +187,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Door unlocked. Dust inside: archival grade. Please do not breathe on the evidence."
+									"text": "The study is open. Nobody has dusted in here for twenty years, so try not to breathe on the evidence."
 								}
 							]
 						},
@@ -214,19 +206,19 @@
 					"title": "Episode 2: Portrait No. 14",
 					"set": "hollowmere_manor",
 					"objective": "Find portrait no. 14 and the restorer's solvent, and clean the paint off Edmund's face.",
-					"intro": "The gallery. Every painted eye follows you, except Edmund's: his mother painted over his face. Find the solvent and see what was underneath.",
+					"intro": "This is the gallery, where every painted eye follows you except Edmund's, because his mother painted over his face. Find the restorer's solvent and see what is underneath.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The gallery. Every painted eye in it follows you. Except Edmund's. Somebody painted over his."
+							"text": "They say every portrait in this gallery watches you as you pass. Every one but Edmund's, because somebody has painted over his face."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Portrait fourteen was unflattering. I corrected it. With a brush. And some feeling."
+							"text": "That was me. Portrait fourteen was unflattering, so I corrected it, with a brush and a certain amount of feeling."
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Art restoration is outside my remit. Art vandalism is filed under 'decor'."
+							"speaker": "Viktor Gravemark",
+							"text": "The restorer's solvent should still be somewhere on this floor. Let us find out what she was so keen to correct."
 						}
 					],
 					"npc": {
@@ -235,22 +227,22 @@
 						"lines": [
 							{
 								"speaker": "The Intern",
-								"text": "Please don't stare at portrait fourteen. Nobody does. That's rather the point of it."
+								"text": "Please don't stare at portrait fourteen. Nobody ever does, which I always thought was the nice thing about it."
 							},
 							{
 								"speaker": "The Intern",
-								"text": "A key? There are lots of keys in this house. I wind things. It's very dull. Could you stop looking at my hands?"
+								"text": "What, this? It's only a key. I wind the clocks, it's very dull. Would you mind not looking at my hands?"
 							},
 							{
 								"speaker": "The System AI",
-								"text": "He is holding a brass key. I mention it for no reason."
+								"text": "He is holding a large brass key and sweating. I'm sure it's nothing."
 							}
 						],
 						"after": {
 							"show": [
 								{
 									"speaker": "The Intern",
-									"text": "I've remembered some urgent dusting. Below stairs. A long way below stairs."
+									"text": "I've just remembered some dusting I have to do. It's below stairs. It's quite a long way below stairs."
 								}
 							]
 						}
@@ -260,19 +252,19 @@
 						"title": "Restoration Report",
 						"text": "Portrait no. 14, 'The Young Master Edmund Hollowmere'. Face overpainted by Lady Hollowmere herself, in a fit of pique. Beneath the paint the boy is holding a brass wind-up key."
 					},
-					"found": "Under the paint the boy holds the Curator's winding key. Somebody has wound it every season for twenty years. The staff will know who.",
+					"found": "Under the paint, the boy is holding the key that winds the Curator. Somebody has been winding it every season for twenty years, and the staff will know who.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Under the paint, the boy holds a brass winding key. It winds the Curator, the clockwork keeper of the crypt stair."
+							"text": "Under all that paint, the boy is holding a brass key. It's the one that winds the Curator, the clockwork keeper of the crypt stair."
 						},
 						{
-							"speaker": "The Ossuary Curator",
-							"text": "...tick. ...tick. ...tick."
+							"speaker": "Lady Hollowmere",
+							"text": "He wound it every season when he was small. It was the only job in this house he ever liked."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Somebody has wound it every season for twenty years. The staff will know who. Below stairs, then."
+							"text": "And yet it has been ticking for the twenty years since he left, my lady. Somebody is still winding it, and your staff will know who."
 						}
 					],
 					"cliffhanger": "somebody has wound the Curator every season for twenty years. The staff will know who.",
@@ -287,11 +279,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Turpentine, and something worse. The last restorer left it here when he left. Rather quickly."
+									"text": "Turpentine, with something worse mixed in. The last restorer left it behind when he fled the house."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Flammable. Toxic. Unlabelled. The house's three favourite qualities."
+									"text": "It's flammable, it's toxic and somebody has taken the label off. It should feel at home here."
 								}
 							]
 						},
@@ -308,11 +300,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The paint lifts. A boy of twelve, and in his hand, a brass key."
+									"text": "The paint is lifting. It's a boy of about twelve, and there is something in his hand. It looks like a brass key."
 								},
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "I painted that out for a reason. The reason was his expression."
+									"text": "I told you I had a reason for painting that out. Just look at his expression."
 								}
 							]
 						},
@@ -336,11 +328,11 @@
 							"dialogue": [
 								{
 									"speaker": "The Intern",
-									"text": "Oh. That's a very ordinary face. Could be anyone's. Could you stop looking at mine?"
+									"text": "Oh. Well, that's a very ordinary face, isn't it? It could be anyone's. Would you mind not looking at mine?"
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Facial match: 94 percent. I am contractually forbidden from saying with whom."
+									"text": "It's a ninety-four percent match for somebody in this room. I'm contractually forbidden from saying who."
 								}
 							]
 						}
@@ -350,23 +342,23 @@
 					"title": "Episode 3: The Staff Ledger",
 					"set": "hollowmere_manor",
 					"objective": "Find the butler's ledger below stairs, show it to the Intern, then get past the Curator at the crypt stair.",
-					"intro": "Below stairs. The staff see everything and write it down. Find the butler's ledger, ask the Intern about it, then get past the Curator.",
+					"intro": "Below stairs, the staff see everything and write it down. Find the butler's ledger, ask the Intern about it, and then get past the Curator.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Below stairs. The rich don't keep diaries. Their staff do, and the staff see everything."
+							"text": "We go below stairs tonight. The servants of a house like this see everything, and a good butler writes it all down in his ledger."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "The servants' quarters? Nobody goes down there. That is what servants are for."
+							"text": "I've never been down there. I always assumed it was mostly buckets."
+						},
+						{
+							"speaker": "Viktor Gravemark",
+							"text": "The way to the crypt is down there too, my lady, and your Curator is standing in front of it."
 						},
 						{
 							"speaker": "The Ossuary Curator",
 							"text": "Stair. To. Crypt. Is. Closed. Winder. Is. Overdue. ...tick."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Staff ledger: somewhere on this floor. Staff morale: nowhere on this floor."
 						}
 					],
 					"npc": {
@@ -375,22 +367,22 @@
 						"lines": [
 							{
 								"speaker": "The Intern",
-								"text": "The winding's overdue. I'm going down to the crypt tonight, and I'd rather go alone."
+								"text": "The winding's overdue, so I'll be going down to the crypt tonight. I'd rather go on my own, if it's all the same to you."
 							},
 							{
 								"speaker": "The Intern",
-								"text": "If you find the butler's ledger, there's a line in it with no name. Leave it that way. Please."
+								"text": "And if you do find the butler's ledger, there's one line in it with no name. I'd be grateful if you left it like that."
 							},
 							{
 								"speaker": "The System AI",
-								"text": "Unpaid for twenty years and still says please. Statistically, this man is a ghost."
+								"text": "He has gone twenty years without pay and he still says please. I'm beginning to think he's a ghost."
 							}
 						],
 						"after": {
 							"confront": [
 								{
 									"speaker": "The Intern",
-									"text": "Mind the Curator. It's very old, and it hasn't been wound, and it is in a mood."
+									"text": "Mind yourself with the Curator. It's very old, and it gets into a mood when it hasn't been wound."
 								}
 							]
 						}
@@ -400,22 +392,22 @@
 						"title": "The Butler's Ledger",
 						"text": "Wages paid: cook, maid, butler. Unpaid: one intern, engaged the night the young master left, who winds the Curator each season and asks no questions. Name left blank, at his request. Goes down to the crypt most nights. Has never said why. Has never been asked."
 					},
-					"found": "The intern. The heir hid in the one job nobody looks at. He's still on this floor. Show him the ledger.",
+					"found": "The missing heir has been hiding in the one job nobody ever looks at. He's still on this floor, so show him the ledger.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "An unpaid intern, hired the night Edmund left, who winds the Curator. The heir hid in the one job nobody looks at."
+							"text": "Here it is. An unpaid intern, taken on the very night Edmund left, who winds the Curator and asks for his name to be left out."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "We have an INTERN? Since when do we have an intern?"
+							"text": "We have an intern? Since when have we had an intern?"
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Twenty years, my lady. He winds the Curator, and the Curator guards the stair. He's still here. Show him the ledger."
+							"text": "For twenty years, my lady. I think he has been bringing you your tea. Show him this ledger, and let us see what he says."
 						}
 					],
-					"cliffhanger": "Edmund has gone down to the crypt ahead of you. He asked you not to tell his mother.",
+					"cliffhanger": "Edmund has gone down to the crypt ahead of you, and he asked you not to tell his mother.",
 					"boss_dialogue": [
 						{
 							"speaker": "The Ossuary Curator",
@@ -423,11 +415,11 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The keeper falls, and the stair to the crypt stands open. Edmund went down there. So do we."
+							"text": "The old keeper has stopped at last, and the stair behind it is open. Edmund went down that way, so we must follow him."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Clockwork guardian decommissioned. Its pension was a key. Nobody will claim it."
+							"text": "It guarded that stair for two hundred years without a day off. I'd like the rest of the staff to think about that."
 						}
 					],
 					"steps": [
@@ -449,15 +441,15 @@
 							"dialogue": [
 								{
 									"speaker": "The Intern",
-									"text": "That line has no name in it on purpose. I asked them to leave it blank."
+									"text": "That line hasn't got a name in it because I asked them to leave it blank. I was rather hoping nobody would ever read it."
 								},
 								{
 									"speaker": "The Intern",
-									"text": "Fine. Take the winding key. The Curator won't let anyone down the stair unless it's wound. I'll go first."
+									"text": "Oh, all right. Take the winding key. The Curator won't let anyone down the stair until it's been wound. I'll go on ahead."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Item transferred: one winding key. Wages transferred: still none."
+									"text": "He's handed over the only thing he owned. I'd call it generous if I weren't worried about where he's going."
 								}
 							]
 						},
@@ -472,7 +464,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "A tin marked 'INTERN: WAGES'. Twenty years of wages inside. It is one button."
+									"text": "This tin is marked 'INTERN: WAGES', and it holds everything he has earned in twenty years. It's a button."
 								}
 							]
 						}
@@ -482,19 +474,19 @@
 					"title": "Episode 4: The Family Crypt",
 					"set": "ossuary_set",
 					"objective": "Find Edmund in the family crypt, turn the mirrors to open his mother's empty tomb, and find her orders before she finds you.",
-					"intro": "The ossuary. Edmund has come down here to hide from his mother beside her own tomb. Find him, then find the orders she left for the day he came home.",
+					"intro": "This is the family ossuary. Edmund came down here to hide from his mother beside her own tomb. Find him, and then find the orders she left for the day he came home.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The ossuary. Lady Hollowmere had her own tomb built twenty years early, to be ready."
+							"text": "This is the ossuary, where Lady Hollowmere had her own tomb built twenty years ago, so that she would be ready when the time came."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "And I have been ready ever since. Do you know how dull it is, being undying in a damp crypt? There's no post."
+							"text": "And I've been ready ever since. Have you any idea how dull it is to be undying in a damp crypt? They won't even deliver the post."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Every coffin down here is labelled. One says 'NOT YET' in very cross handwriting."
+							"text": "The coffins are all labelled. Hers says 'NOT YET', and whoever wrote it was pressing very hard."
 						}
 					],
 					"npc": {
@@ -503,19 +495,24 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "That's hers. 'NOT YET'. It only opens when the lamp's on it; she wanted to be seen in the best light. I've polished those mirrors for twenty years.",
+								"text": "That's Mother's tomb, the one that says 'NOT YET'. It only opens when the lamp is shining on it, because she wanted to be seen in the best light.",
+								"look": "intern"
+							},
+							{
+								"speaker": "Edmund Hollowmere",
+								"text": "The mirrors are how you aim it. I should know, I've polished them for twenty years.",
 								"look": "intern"
 							},
 							{
 								"speaker": "The System AI",
-								"text": "He has dusted his own mother's tomb for twenty years, unpaid. I have met warmer families in the Sewers."
+								"text": "So you ran away from home and have been dusting your mother's grave ever since. I've met warmer families in the Sewers."
 							}
 						],
 						"after": {
 							"deliver": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Go on. Follow the footprints. I'll be right behind you. Some way behind you.",
+									"text": "You go on ahead and follow the footprints. I'll be right behind you. Well, I'll be some way behind you.",
 									"look": "intern"
 								}
 							]
@@ -526,19 +523,19 @@
 						"title": "Lady Hollowmere's Instructions",
 						"text": "TO THE STAFF. When Edmund returns, he is to be brought to the crypt, sat down, and handed a pen. He will sign for the house. I will then die, at last, with dignity, and not before luncheon. / P.S. Somebody wash the gravy boat."
 					},
-					"found": "She doesn't want her son back. She wants a signature. Take the orders to Edmund.",
+					"found": "She doesn't want her son back at all, only his signature. Take these orders to Edmund.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "She doesn't want her son back. She wants a signature. Tragedy is contract law with candles."
+							"text": "'He will sign for the house. I will then die, at last.' She never wanted her son back. All she wanted was his signature."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Don't be dramatic. It's a perfectly ordinary deed. And somebody wash the gravy boat."
+							"text": "Oh, don't be so dramatic. It's a perfectly ordinary deed, and somebody has to sign it."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Take them to Edmund. A son should see what his mother had planned for him."
+							"text": "Then let us take it to Edmund. A son ought to see what his mother has planned for him."
 						}
 					],
 					"cliffhanger": "Edmund's footprints lead deeper, to a clause he never dared read.",
@@ -550,17 +547,17 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "You read the ledger, then. Yes. Edmund. Twenty years winding a clock so nobody would look at my face.",
+									"text": "You've read the ledger, then. Yes, I'm Edmund. I've spent twenty years winding a clock so that nobody would look at my face.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Don't tell Mother I'm down here. She'll want a pen. There's an old deed further in, and I'm looking for a way out that isn't my signature.",
+									"text": "Please don't tell Mother I'm here, she'll only want me to sign. There must be some other way to end this curse, and I mean to find it.",
 									"look": "intern"
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Heir located. Heir requests not to be located. I have logged both and will act on neither."
+									"text": "I was asked to report it if the heir turned up. I was also asked not to, just now, and he said please."
 								}
 							]
 						},
@@ -582,11 +579,11 @@
 							"dialogue": [
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "Who is in my light? Nobody has turned those mirrors since I chose them. The left one was always unkind."
+									"text": "Who is standing in my light? Nobody has moved those mirrors since I chose them. I never did care for the left one."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Tomb open. Occupancy: zero. Label: 'NOT YET'. Handwriting: furious."
+									"text": "The tomb is open, and there's nobody in it. There are some papers, though, and a cushion."
 								}
 							]
 						},
@@ -609,17 +606,13 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "'Sat down and handed a pen.' Of course. Not 'welcomed'. Not 'forgiven'. Handed a pen.",
+									"text": "'Sat down, and handed a pen.' I've been gone for twenty years, and that's the whole welcome. She doesn't even say hello.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "There's an old deed further in, with a clause I've never dared read. The footprints are mine. Follow them.",
+									"text": "There's an old deed further in, with a clause in it I've never dared to read. I'll go and look. You can follow my footprints.",
 									"look": "intern"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "Heir has given directions. Heir has not offered to come. Noted."
 								}
 							]
 						}
@@ -629,19 +622,19 @@
 					"title": "Episode 5: Final Timesheet",
 					"set": "ossuary_set",
 					"objective": "Follow Edmund's footprints to his last timesheet, then wind the crypt gate open.",
-					"intro": "Deeper. The footprints run off into the dark, and at the end of them is a timesheet in Edmund's hand. Follow them.",
+					"intro": "Edmund's footprints lead off into the dark, and at the end of them is a timesheet in his handwriting. Follow them.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The footprints end here. The intern's last shift, by candlelight."
+							"text": "Edmund came this way last night, alone, with a candle and a very bad feeling. His footprints are still in the dust."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Is he down here? Edmund! Come out at once and bring a pen!"
+							"text": "Is he down here? Edmund! Come out this minute, and bring a pen!"
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Do not volunteer to wind anything. That is how this family recruits."
+							"text": "If he had any sense he'd stay hidden. She's been practising that shout for twenty years."
 						}
 					],
 					"prop": {
@@ -649,19 +642,19 @@
 						"title": "The Intern's Last Timesheet",
 						"text": "Wound the Curator one last time. Found the clause in the old deed: if no heir signs and the head of the family is laid to rest by force, the curse ends with her. I can't raise a hand to my own mother. Whoever comes after me: don't sign. Put her to rest. I'll wait by the gate. Edmund."
 					},
-					"found": "There's a way out: no signature, and Lady Hollowmere laid to rest. Edmund couldn't do it. That leaves you.",
+					"found": "There is a way out. Nobody signs, and Lady Hollowmere is laid to rest by force. Edmund couldn't do it, so it will have to be you.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'Laid to rest by force, the curse ends with her.' Edmund found the way out. He just couldn't take it."
+							"text": "So there is another way. If nobody signs, and she is laid to rest by force, the curse dies with her. He found it, and he couldn't bring himself to do it."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "My grandmother wrote that clause in 1806, in VERY small print, so that nobody would read it. I do not consent."
+							"text": "My grandmother put that clause in, in very small print, precisely so that nobody would read it. I do not consent to it."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "She waits in the deepest crypt with the deed and a pen. Wind the gate open. Don't sign. Lay her to rest."
+							"text": "She is waiting in the deepest crypt with the deed and a pen. Wind the gate open, go down to her, and whatever she says, don't sign."
 						}
 					],
 					"cliffhanger": "Lady Hollowmere waits in the deepest crypt with the deed and a pen. Don't sign.",
@@ -686,7 +679,7 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The winding key fits the gate. Of course it does. Everything in this family runs on clockwork and spite."
+									"text": "The Curator's winding key fits the gate as well. I suppose they only ever paid for the one lock."
 								}
 							]
 						},
@@ -701,11 +694,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The deed's missing page. One line, underlined twice: 'The heir may decline.'"
+									"text": "This is the page that was missing from the deed. There's only one line on it, underlined twice. 'The heir may decline.'"
 								},
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "Decorative. Purely decorative. Who underlined that?"
+									"text": "That page is purely decorative. Who underlined it?"
 								}
 							]
 						}
@@ -715,19 +708,19 @@
 					"title": "Episode 6: The Deed",
 					"set": "ossuary_set",
 					"objective": "Reach Lady Hollowmere in the deepest crypt, refuse the deed, and lay her to rest.",
-					"intro": "The deepest crypt. Lady Hollowmere waits with the deed and a fountain pen. She will make you an offer. Do not sign.",
+					"intro": "Lady Hollowmere is waiting in the deepest crypt with the deed and a fountain pen. She is going to make you an offer. Do not sign it.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The deepest crypt. Lady Hollowmere, the deed, and a fountain pen. She will not take no for an answer."
+							"text": "This is the deepest crypt of all. Lady Hollowmere is waiting here for you with the deed in one hand and a fountain pen in the other."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Advisory: signatures are binding. Fountain pens are worse. Do not touch the pen."
+							"text": "Before she starts, I should warn you that signatures down here are binding. If you sign that deed, you will be keeping the house."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Sign here, here and here, and initial the gravy boat. It is non-negotiable.",
+							"text": "There you are. If my son won't sign, then you will have to do. It's here, here and here, and then initial the gravy boat.",
 							"choice": [
 								{
 									"key": "refuse",
@@ -745,30 +738,30 @@
 						"title": "Deed of Inheritance (Unsigned)",
 						"text": "'I, the undersigned, accept the name Hollowmere, the house, its debts, its ghosts and the gravy boat, in perpetuity.' The signature line has been signed and rubbed out forty-one times."
 					},
-					"found": "Forty-one people nearly signed. Be the one who doesn't.",
+					"found": "Forty-one people have signed this deed and then thought better of it. Be the one who never signs at all.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Signed and rubbed out forty-one times. Forty-one people nearly took the house. Be the one who doesn't."
+							"text": "This line has been signed and rubbed out forty-one times. That's forty-one people who very nearly took the house."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Forty-two is a lovely number. Round. Hand me that pen, or I shall take your hand with it."
+							"text": "And you shall be the forty-second. Hand me that pen, or I shall take it, along with the hand that's holding it."
 						}
 					],
 					"cliffhanger": "",
 					"sign_dialogue": [
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "At LAST. Forty-two. A lovely round number. Goodbye, you dreadful, obliging person."
+							"text": "At last! You've no idea how long I've waited for that. Goodbye, you dreadful, obliging person."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "She is gone, smiling. The house is yours now. Its debts, its ghosts, its gravy boat. And its curse."
+							"text": "And she's gone, smiling. The house is yours now, with its debts and its ghosts and its gravy boat. I'm afraid the curse comes with it."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "New head of the Hollowmere family registered. Projected lifespan: indefinite. Projected happiness: none. Congratulations."
+							"text": "Congratulations. You are now the head of the Hollowmere family and you cannot die. I'll put you down for the gravy boat."
 						}
 					],
 					"steps": [
@@ -852,24 +845,24 @@
 				"kitchens",
 				"kitchens"
 			],
-			"finale": "Dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain.",
+			"finale": "It is dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain.",
 			"finale_dialogue": [
 				{
 					"speaker": "Viktor Gravemark",
-					"text": "Dawn. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain."
+					"text": "And so the dawn comes. The gravy boat is clean, the relatives are sticky but alive, and the curse has gone down the drain with the rest of it."
 				},
 				{
 					"speaker": "Lady Hollowmere",
-					"text": "Washed. By a stranger. By HAND. ...Very well. I shall rest. Do not touch my silver."
+					"text": "It's been washed by hand, and by a stranger. Well, I suppose it does look nice. Very well, I shall rest. Do not touch my silver."
 				},
 				{
 					"speaker": "Edmund Hollowmere",
-					"text": "That's me off the clock, then. Properly, this time.",
+					"text": "I'll clock out, then. I think I might actually mean it this time.",
 					"look": "intern"
 				},
 				{
 					"speaker": "The System AI",
-					"text": "The house now belongs to the holder of the gravy boat. Its debts fall due at nine. Congratulations, executor."
+					"text": "That leaves you holding the gravy boat, executor, which means you own the house. The debts are due at nine. Congratulations."
 				}
 			],
 			"chapters": [
@@ -877,23 +870,19 @@
 					"title": "Episode 1: The Gates",
 					"set": "grounds",
 					"objective": "Cross the estate grounds from the locked gates toward the house, and find the solicitor's summons in the boathouse.",
-					"intro": "Nightfall on the Hollowmere estate. The gates have locked behind you, the house is lit a long walk off, and your summons is waiting in the boathouse by the lake.",
+					"intro": "Night has fallen on the Hollowmere estate and the gates have locked behind you. The house is a long walk off, and your summons is waiting in the boathouse by the lake.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Night on the estate. The gates locked behind us. The house is lit, a long walk off. Walk softly."
+							"text": "It is night on the Hollowmere estate, and the gates have locked behind us. That light you can see is the house. It's a long walk, so tread softly."
 						},
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "Executor! Splendid. Your summons is in the boathouse. I bill from the gate, so do hurry."
+							"text": "Ah, the executor! Splendid. Your summons is waiting in the boathouse. I've been billing since you came through the gate, so do hurry."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "I am DEAD, and still nobody wipes their feet. Get off my gravel."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Forty acres of lawn, one lake, one grave. Only one of those is empty."
+							"text": "You again. I am dead, and you still haven't wiped your feet. Get off my gravel."
 						}
 					],
 					"prop": {
@@ -901,22 +890,22 @@
 						"title": "Summons to the Reading of the Will",
 						"text": "'You are named executor of the estate of Elspeth Hollowmere. Attendance compulsory. The reading begins at midnight in the dining hall. Billing commences at the gate. \u2014 A. Thrushwood, Thrushwood & Thrushwood.'"
 					},
-					"found": "Executor. She chose the one person who never signed. That isn't trust; it's revenge.",
+					"found": "She chose the one person who ever refused to sign for her. That is a kind of revenge.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Executor. She chose the one person who never signed. That isn't trust; it's revenge."
+							"text": "She has made you her executor. She had a whole family to choose from, and she picked the one person who ever refused her. That is a kind of revenge."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "It is good management. You refused my deed, so you can carry out my will. Nobody else in this family can carry a tray."
+							"text": "It's good management. You wouldn't sign my deed, so you can carry out my will. My relatives couldn't carry out a tray."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The grounds have a groundskeeper. He hasn't been paid since 1806, and he still trims the hedges. Into shapes."
+							"text": "The groundskeeper may have seen something tonight. He hasn't been paid in forty years, but he still clips the hedges, and lately the hedges have been moving."
 						}
 					],
-					"cliffhanger": "The grounds have a groundskeeper. He hasn't been paid since 1806, and he still trims the hedges. Into shapes.",
+					"cliffhanger": "The groundskeeper hasn't been paid in forty years, but he still clips the hedges, and lately the hedges have been moving.",
 					"steps": [
 						{
 							"kind": "timed",
@@ -933,15 +922,15 @@
 							"at": "far",
 							"hazards": 1,
 							"hazard_look": "mower",
-							"fail": "The sundial clicks back to midnight. Three plates, one day, twelve seconds. The estate's mower disagrees with all of it.",
+							"fail": "The sundial clicks back to midnight. You have twelve seconds to tread on all three plates, and the mower isn't going to wait for you.",
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "The sundial's base has slid open. And inside: the boathouse key. Her Ladyship's filing system extends to the garden."
+									"text": "Look at that, the base of the sundial has slid open and there's the boathouse key. I've known filing cabinets that were harder to find."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Key located. The mower has not been informed that you won."
+									"text": "Well done. Do keep moving, though. Nobody has told the mower that you've won."
 								}
 							],
 							"id": "key"
@@ -960,7 +949,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Boathouse unlocked. Contents: one summons, one rowing boat, one hole in the rowing boat."
+									"text": "The boathouse is open. Your summons is on the table, next to a rowing boat with a hole in it."
 								}
 							]
 						},
@@ -984,11 +973,11 @@
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "My umbrella! I shall bill the estate for its recovery. At the finder's rate, naturally. Which is mine."
+									"text": "My umbrella! How very kind. I shall bill the estate for finding it."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Umbrella returned. Gratitude: invoiced."
+									"text": "You found it. He's billing them for you finding it. I'm starting to see how he can afford the umbrella."
 								}
 							]
 						}
@@ -998,23 +987,23 @@
 					"title": "Episode 2: The Empty Grave",
 					"set": "grounds",
 					"objective": "Find the knot garden by the lake and Lady Hollowmere's grave at its centre, and see who has been at it.",
-					"intro": "Lady Hollowmere was buried in her knot garden by the lake, among the clipped yew. The groundskeeper says the earth moved last night, and so did his yew dragon. Find the grave.",
+					"intro": "Lady Hollowmere was buried in her knot garden by the lake, among the clipped yew. The groundskeeper says the earth moved last night, and that his yew dragon moved with it. Find the grave.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The knot garden, by the black lake. She asked to be buried among her clipped yew. The groundskeeper says the earth moved last night. So did his dragon."
+							"text": "She asked to be buried here, in her knot garden by the lake. The groundskeeper says the earth moved last night, and that his great yew dragon moved with it."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "I asked to be buried where nobody would walk on me. Somebody has walked on me."
+							"text": "I asked to be buried where nobody would walk on me. I have been walked on all evening."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Splendid lawn. Knock it all down, put up forty flats. My surveyor will take measurements. Where IS my surveyor?"
+							"text": "It's a splendid lawn, though. You could get forty flats on this. I'd have my surveyor measure it, if I knew where he'd got to."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Surveyor: last seen measuring the lake. Current status: unmeasured."
+							"text": "He was last seen measuring the lake. I believe he was going for the depth."
 						}
 					],
 					"prop": {
@@ -1023,22 +1012,22 @@
 						"title": "A Note Pinned to the Headstone",
 						"text": "'Back in five minutes. \u2014 E.H.'"
 					},
-					"found": "The grave is empty. Of course it is; she was never going to stay in it.",
+					"found": "The grave is empty, and the note says she'll be back in five minutes. She was never going to stay in it.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The grave is empty. 'Back in five minutes.' Of course; she was never going to stay in it."
+							"text": "The grave is empty, and she has left us a note. 'Back in five minutes.' I don't know why I expected her to stay in it."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "I have stepped out. It is my will being read. One does not miss one's own will."
+							"text": "They are reading my will tonight. You can't imagine I'd lie here and miss it."
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The lights are on in the house, and someone is laying twelve places for dinner."
+							"text": "Then we had better go up to the house. The lights are on, and somebody is laying the table for twelve."
 						}
 					],
-					"cliffhanger": "The lights are on in the house, and someone is laying twelve places for dinner.",
+					"cliffhanger": "The lights are on in the house, and somebody is laying the table for twelve.",
 					"boss_dialogue": [
 						{
 							"speaker": "The Topiary Dragon",
@@ -1046,11 +1035,11 @@
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Forty years of clipping, felled in one night. The Groundskeeper will be inconsolable. He was inconsolable already."
+							"text": "It took him forty years to clip that dragon, and it came down in a single night. I don't know how we are going to tell the groundskeeper."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Hedge removed. Garden waste: one dragon. The house is open."
+							"text": "I'd tell him it's compost now. The way to the house is clear."
 						}
 					],
 					"steps": [
@@ -1064,7 +1053,7 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The groundskeeper's lantern, still warm. He left in a hurry. People do, on reading nights."
+									"text": "The groundskeeper has left his lantern behind, and it's still warm. He didn't want to be here when they read the will, and I can't blame him."
 								}
 							]
 						},
@@ -1081,7 +1070,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Grave occupancy: zero. Yew: immaculate. Soil: recently vacated from the inside."
+									"text": "There's nobody in there. I'd suspect grave robbers, but the digging was done from the inside."
 								}
 							]
 						},
@@ -1105,11 +1094,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The order of service. Hymn, eulogy, a reading of the household accounts. She wrote it herself."
+									"text": "It's the order of service from her funeral. There's a hymn and a eulogy, and then a full reading of the household accounts. She wrote it herself."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Running time: four hours. Interval: none."
+									"text": "It ran for four hours. I'm told the accounts were the moving part."
 								}
 							]
 						}
@@ -1119,23 +1108,19 @@
 					"title": "Episode 3: The Reading",
 					"set": "hollowmere_manor",
 					"objective": "Find the will before midnight: the deed-box key is behind Lady Hollowmere's portrait in the gallery.",
-					"intro": "Midnight in Hollowmere Manor. Twelve relatives in the dining hall, one solicitor, one empty chair at the head of the table. The will is in the deed box, and the deed box is locked.",
+					"intro": "It is midnight in Hollowmere Manor. Twelve relatives have gathered in the dining hall to hear the will, but it is locked in the deed box and nobody can find the key.",
 					"dialogue": [
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "Midnight! The will is in the deed box. The key is with Her Ladyship. Which is to say, nobody knows where."
+							"text": "It's midnight, everyone, and time for the will! It's in this deed box, which is locked. Does anybody know where Her Ladyship kept the key?"
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "It is behind my portrait, you fool. Where I can watch everybody look for it."
+							"text": "It's behind my portrait, you fool. I put it there so that I could watch everybody look for it."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Let's hurry this along. Some of us have flats to build."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Twelve claimants, one house, one gravy boat. I have opened a book on it."
+							"text": "Can we hurry this along? Some of us have flats to build."
 						}
 					],
 					"prop": {
@@ -1144,22 +1129,22 @@
 						"title": "The Last Will and Testament of Elspeth Hollowmere",
 						"text": "'To whoever holds the gravy boat at dawn: the house, its debts, its ghosts and a new curse. I wrote it myself. To my executor: the washing up. I hope it hurts.'"
 					},
-					"found": "Twelve relatives, one gravy boat. Somebody has just picked it up.",
+					"found": "There are twelve relatives and only one gravy boat, and somebody has just picked it up.",
 					"found_dialogue": [
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "'To whoever holds the gravy boat at dawn.' Well! That's never happened in probate before. I shall bill it as novel."
+							"text": "'To whoever holds the gravy boat at dawn.' Well! In forty years I've never seen a will do that. I shall have to charge extra."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Then it's mine. Where's the gravy boat? Who had the gravy boat?"
+							"text": "Then I'll have it. Where is it? Who had the gravy boat?"
 						},
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The candles went out at midnight. When they came back, Percival's surveyor was gone. So was the gravy boat."
+							"text": "The candles went out as he said it. When we got them lit again the gravy boat was gone, and so was Percival's surveyor, who was still damp from the lake."
 						}
 					],
-					"cliffhanger": "The candles went out at midnight. When they came back, Percival's surveyor was gone. So was the gravy boat.",
+					"cliffhanger": "The candles went out at midnight. When they were lit again the gravy boat was gone, and so was Percival's surveyor, who was still damp from the lake.",
 					"steps": [
 						{
 							"id": "boxkey",
@@ -1171,7 +1156,7 @@
 							"dialogue": [
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "Yes, behind the portrait. No, don't straighten it. I like it crooked; it makes the relatives nervous."
+									"text": "Yes, it was behind the portrait. And don't straighten it. I like it crooked, it makes my relatives nervous."
 								}
 							]
 						},
@@ -1189,7 +1174,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Deed box opened. Contents: one will, one tooth, one receipt for a gravy boat dated 1804."
+									"text": "The deed box is open. The will is on top. Underneath there's a receipt for a gravy boat, and somebody's tooth."
 								}
 							]
 						},
@@ -1213,11 +1198,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "'One gravy boat, silver, with lid. Not to be washed under any circumstances.' Underlined three times."
+									"text": "'One gravy boat, silver, with lid. Not to be washed under any circumstances.' They have underlined it three times."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Warranty: void if rinsed."
+									"text": "I'd have asked about that before I bought it."
 								}
 							]
 						}
@@ -1227,24 +1212,20 @@
 					"title": "Episode 4: Eleven Relatives",
 					"set": "hollowmere_manor",
 					"objective": "Search the upstairs rooms for the missing relatives, find the solicitor's bill, and work out where the gravy boat went.",
-					"intro": "Four relatives gone and counting. Edmund has clocked in out of habit and is dusting the upstairs. He knows where everything in this house ends up.",
+					"intro": "Four relatives have vanished so far. Edmund is back, and out of habit he has started dusting upstairs. He knows where everything in this house ends up.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Four relatives gone. Mr. Thrushwood is taking notes. Edmund has clocked in out of habit and is dusting upstairs."
-						},
-						{
-							"speaker": "Mr. Thrushwood",
-							"text": "Disappearances are billable at the attendance rate. I do hope there are more. Professionally speaking."
+							"text": "Four of the relatives are gone now, and nobody saw them go. And I have just met Edmund upstairs, with a feather duster."
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "I only came back because he billed me for the invitation. And then someone left the upstairs filthy.",
+							"text": "I only came because Mr. Thrushwood billed me for the invitation. Then I saw the state of the landing, and, well.",
 							"look": "intern"
 						},
 						{
-							"speaker": "The System AI",
-							"text": "Heir on the premises. Heir holding a feather duster. I have logged it as a relapse."
+							"speaker": "Mr. Thrushwood",
+							"text": "I'm billing for the disappearances too, at the attendance rate. I do hope there are more. Speaking professionally, of course."
 						}
 					],
 					"npc": {
@@ -1253,26 +1234,26 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "Missing relatives? Ask me where the gravy boat went. It's always the gravy boat.",
+								"text": "If you're looking for my relatives, I'd start with the gravy boat. In this family it's always the gravy boat.",
 								"look": "intern"
 							},
 							{
 								"speaker": "The System AI",
-								"text": "Former intern. Current heir. Still dusting. Some people cannot be freed."
+								"text": "You were free to go, Edmund. You had a whole world to walk around in. And you came back here to dust."
 							}
 						],
 						"after": {
 							"tape": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Percival's surveyor's tape. Measured right to the top of the back stairs, and then nothing.",
+									"text": "That's the surveyor's tape, all right. He measured as far as the top of the back stairs, and then he stopped.",
 									"look": "intern"
 								}
 							],
 							"report": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Go on, then. The kitchens are down the back stairs, past the clock. I'm afraid I wound it again. Habit.",
+									"text": "The kitchens are down the back stairs, past the Curator. I'm afraid I wound it again on my way in. It's a hard habit to break.",
 									"look": "intern"
 								}
 							]
@@ -1283,22 +1264,22 @@
 						"title": "Thrushwood & Thrushwood: Invoice",
 						"text": "'Reading of will: 1 hour. Disappearances, attendance at (x4): 4 hours. Screaming, listening to: half an hour. Gravy boat, search for: not undertaken (outside remit).'"
 					},
-					"found": "He's billing for each disappearance. He doesn't care who's taking them; he's just pleased.",
+					"found": "He has been billing the family for every disappearance. He doesn't care who is taking them, so long as it continues.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "He's billing for each disappearance. He doesn't care who's taking them; he's just pleased."
+							"text": "He has billed the family for every disappearance, and half an hour for listening to the screams. I don't believe he took them. He's only enjoying it."
 						},
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "Pleased is a strong word. Gratified. Remunerated. Let's say remunerated."
+							"text": "I wouldn't say I was enjoying it. I'd say I was being paid for it, which is much the same."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Invoice total exceeds the value of the house. The solicitor will inherit by attrition."
+							"text": "His bill now comes to more than the house is worth. If this goes on until dawn, he'll inherit it himself."
 						}
 					],
-					"cliffhanger": "Every missing relative was holding the gravy boat, and the wet trail runs down the back stairs, past the Curator.",
+					"cliffhanger": "Every relative who vanished was holding the gravy boat, and the wet trail runs down the back stairs, past the Curator.",
 					"steps": [
 						{
 							"id": "edmund",
@@ -1307,17 +1288,13 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Every one of them was holding the gravy boat when the candles went out. Every one. It goes from hand to hand like a cold.",
+									"text": "Every one of them was holding the gravy boat when the candles went out. Then the next one picks it up, and it happens again.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Percival's surveyor had it last. He was measuring the back stairs. Find his tape.",
+									"text": "Percival's surveyor was the first, and he'd been measuring the back stairs. If you can find his tape, we'll know how far he got.",
 									"look": "intern"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "The heir has given a lead. It concerns tableware. Proceed."
 								}
 							]
 						},
@@ -1335,11 +1312,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The surveyor's tape, run out across the floor to the back stairs. Forty feet, six inches, and then a wet patch."
+									"text": "Here's the surveyor's tape. It runs all the way to the back stairs, and it stops at a puddle."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The wet patch is brown. It smells of Sunday."
+									"text": "The puddle is brown and it smells of Sunday lunch. I don't like where this is going."
 								}
 							]
 						},
@@ -1362,17 +1339,17 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "A wet brown patch at the top of the back stairs. That's not the boat, then. That's what's IN it.",
+									"text": "It was wet and brown, at the top of the back stairs? Then it isn't the boat that's taking them. It's whatever is in it.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "The back stairs go down to the kitchens. Past the Curator. Who I may have wound.",
+									"text": "Those stairs go down to the kitchens. You'll have to get past the Curator, though, and I may have wound it up again.",
 									"look": "intern"
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The heir has wound a hostile clockwork guardian. Again. I have no further comment. I have several."
+									"text": "It took a great deal of work to stop that thing last time, Edmund."
 								}
 							]
 						}
@@ -1382,24 +1359,20 @@
 					"title": "Episode 5: The Back Stairs",
 					"set": "hollowmere_manor",
 					"objective": "Follow the wet trail down the back stairs, bring noon to the Curator's cabinet, and find out who he has been cataloguing.",
-					"intro": "The back stairs: the servants' way down, steep, unlit, and lined with little brass labels. The wet trail goes down them. So, it seems, did four relatives.",
+					"intro": "The wet trail goes down the back stairs, which are steep and dark and covered in little brass labels. Four of the relatives seem to have gone the same way.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The back stairs. Every step has a little brass label. The wet trail goes down them, and so did four relatives."
+							"text": "These are the back stairs. The wet trail goes down them, and so did four of the relatives. And someone has put a little brass label on every step."
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "The Curator keeps the back stairs. He labels whatever's left on them. Coats, umbrellas, cousins.",
+							"text": "That'll be the Curator. It looks after these stairs now, and it labels whatever gets left on them. It used to be mostly umbrellas.",
 							"look": "intern"
 						},
 						{
 							"speaker": "The Ossuary Curator",
 							"text": "Item... four thousand... and... six. Relative... minor... slightly... damp. ...tick."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "A clockwork guardian is cataloguing the family. Its filing is better than mine. I resent that."
 						}
 					],
 					"npc": {
@@ -1408,19 +1381,20 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "He's not wicked. He's a filing system with legs. His cabinet opens at noon, when the light falls on it. There's no noon down here, so he keeps a lamp.",
+								"text": "It isn't wicked, you know. It just likes everything put away. Its cabinet opens at noon, when the light falls on the sundial.",
 								"look": "intern"
 							},
 							{
-								"speaker": "The System AI",
-								"text": "The heir is defending the guardian he keeps winding. I have noted the relationship."
+								"speaker": "Edmund Hollowmere",
+								"text": "There isn't any noon down here, of course, so it keeps a lamp. You'll have to turn the mirrors to bring the light round.",
+								"look": "intern"
 							}
 						],
 						"after": {
 							"key": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Noon, at last! He'll be furious. He's been waiting for that since the clock stopped, and he wanted to do it himself.",
+									"text": "It's noon at last! He'll be furious. He's been waiting for that since the clock stopped, and he wanted to do it himself.",
 									"look": "intern"
 								}
 							]
@@ -1446,11 +1420,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Noon, on the back stairs, at heaven knows what hour of the night. Somewhere below, a cabinet unlocks itself."
+									"text": "And so it is noon on the back stairs, whatever the hour may be outside. I heard a cabinet unlock itself somewhere below us."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "It is now officially noon. I have amended the clocks. Everyone in the building is late for lunch."
+									"text": "I've changed the clocks to match. Everyone in the building is now late for lunch."
 								}
 							]
 						},
@@ -1485,17 +1459,13 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Percival's filed under P. Between 'parasol' and 'pheasant, stuffed'. He'll hate that.",
+									"text": "Percival's in there? It'll have filed him under P, between the parasols and the stuffed pheasant. He'll hate that.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Only four were catalogued, though. The rest went further down. With the gravy boat.",
+									"text": "It only caught four of them, though. The others must have gone further down, after the gravy boat.",
 									"look": "intern"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "Four relatives recovered from the filing. The others have been misfiled. Below stairs."
 								}
 							]
 						},
@@ -1510,7 +1480,7 @@
 							"dialogue": [
 								{
 									"speaker": "Mr. Thrushwood",
-									"text": "My umbrella. Again. It is now labelled 'UMBRELLA, SOLICITOR, ONE'. I shall be billing the house for the label."
+									"text": "You've found my umbrella again! And it's been labelled. 'Umbrella, solicitor, one.' I shall bill the house for the label."
 								}
 							]
 						}
@@ -1520,22 +1490,22 @@
 						"title": "The Hollowmere Collection: Catalogue",
 						"text": "Item 4,003: Coat, hunting. Item 4,004: Cousin, minor, damp. Item 4,005: Cousin, minor, damper. Item 4,006: Percival (hat missing). Item 4,007: Gravy boat. STATUS: sent below stairs for washing."
 					},
-					"found": "The relatives are filed like coats, and the gravy boat was sent below stairs to be washed.",
+					"found": "The Curator has filed the relatives like coats, and it sent the gravy boat down to the kitchens to be washed.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'Gravy boat: sent below stairs for washing.' The Curator didn't take the boat. He just filed it, and sent it down."
+							"text": "So the Curator found them on the stairs and put them away, like lost property. And it sent the gravy boat down to the kitchens to be washed."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "Get me out of this cabinet! I am NOT a 'minor cousin'. I have a SURVEYOR."
+							"text": "Get me out of this cabinet! It says 'cousin, minor' on the door, and I am not a minor cousin. I have a surveyor!"
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Correction: Percival had a surveyor. The surveyor is item 4,002."
+							"text": "You do. He's two shelves down, under S."
 						}
 					],
-					"cliffhanger": "The gravy boat went below stairs to be washed, and something down there has been waiting twenty years for it.",
+					"cliffhanger": "The gravy boat was sent down to the kitchens to be washed, and something down there has been waiting twenty years for it.",
 					"boss_dialogue": [
 						{
 							"speaker": "The Ossuary Curator",
@@ -1543,16 +1513,16 @@
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "Sorry. I wound it on the way in. Twenty years of habit. It's not personal; it doesn't know how to be.",
+							"text": "I'm so sorry, that was me. I wound it on my way in, without even thinking. It never meant any harm by it.",
 							"look": "intern"
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Clockwork guardian decommissioned, again. The heir has been asked to stop winding things."
+							"text": "That's twice now that somebody has had to break it because you can't walk past a key. Please put your hands in your pockets."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Cousin Percival has been released from the cabinet. He asked which way the gravy boat went, and ran."
+							"text": "I've let Percival out of the cabinet, by the way. He asked which way the gravy boat went, and then he ran."
 						}
 					]
 				},
@@ -1560,24 +1530,20 @@
 					"title": "Episode 6: Below Stairs",
 					"set": "kitchens",
 					"objective": "Go down to the old kitchens, get into the scullery, and find the instructions for the gravy boat.",
-					"intro": "The kitchens, below stairs: the cold range, the copper pans, the great stone sink, ankle-deep in dishwater nobody has emptied since 1806. The scullery door is locked from the inside.",
+					"intro": "These are the old kitchens, ankle-deep in dishwater that nobody has emptied since 1806. The scullery door is locked from the inside.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "Below stairs. The cold range, the copper pans, and the great stone sink, full since 1806. Things move in the water."
+							"text": "Here are the kitchens at last. That great stone sink has been full since 1806, and I am almost certain I saw something move in the water."
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "I haven't been down here since I was nine. Cook chased me out with a cleaver. Cook was an ogre. Nobody ever said.",
+							"text": "I haven't been down here since I was nine. Cook chased me out with a cleaver. She was an ogre, you know. I only realised when I was older.",
 							"look": "intern"
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "We did not discuss the staff. It was vulgar."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Kitchen hygiene rating: historic."
+							"text": "We all knew, dear. We didn't like to mention it, because her pastry was so good."
 						}
 					],
 					"npc": {
@@ -1586,19 +1552,20 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "The scullery key used to hang by the range. Cook moved everything when she was cross, which was always.",
+								"text": "The scullery key used to hang by the range. Cook moved everything when she was cross, though, and she was always cross.",
 								"look": "intern"
 							},
 							{
-								"speaker": "The System AI",
-								"text": "Heir has become a tour guide. Rates: unknown. Probably nothing. It's a family tradition."
+								"speaker": "Edmund Hollowmere",
+								"text": "She chalked up the order for lighting that range, so I'd follow it if I were you. It's as bad-tempered as she was.",
+								"look": "intern"
 							}
 						],
 						"after": {
 							"scullery": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "The instructions are pinned up in there. Nobody ever read them. That's rather the problem.",
+									"text": "There are some instructions pinned up in there. I don't think any of us ever read them, which may be how we got here.",
 									"look": "intern"
 								}
 							]
@@ -1609,23 +1576,23 @@
 						"title": "Scullery Instructions, 1806",
 						"text": "'Do NOT wash the gravy boat. Do not look at it. If it moves it is not hungry, only restless. Top it up on Sundays. If it is not topped up it will come looking.'"
 					},
-					"found": "It isn't the gravy boat. It's the gravy.",
+					"found": "The gravy boat was never the trouble. It's what is in it.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'If it is not topped up it will come looking.' It isn't the gravy boat. It's the gravy."
+							"text": "'If it is not topped up, it will come looking.' The gravy boat was never the trouble. It's the gravy."
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "Nobody's topped it up since Cook left. That's twenty years of Sundays.",
+							"text": "Cook used to top it up every Sunday, but she left twenty years ago. Nobody told us we had to carry on.",
 							"look": "intern"
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Something in the great sink is breathing. It is wearing a hunting cap."
+							"text": "Then I expect it's hungry. Something in the great sink has started breathing, and it's wearing a hunting cap."
 						}
 					],
-					"cliffhanger": "Something in the great sink is breathing. The relatives it caught first are frozen in the cold store.",
+					"cliffhanger": "Something in the great sink is breathing, and the relatives it caught first are frozen in the cold store.",
 					"steps": [
 						{
 							"kind": "sequence",
@@ -1643,15 +1610,15 @@
 							"hazards": 1,
 							"hazard_look": "cleaver",
 							"clue": "Chalked over the range in Cook's hand: 'Warm it, boil it, brown it. Do it any other way and cook your own supper.'",
-							"fail": "The taps hiss shut. Cook's range refuses to be lit out of order. It has outlived Cook on that principle.",
+							"fail": "The taps hiss shut. Cook's range won't be lit out of order, and it has outlived Cook on that principle.",
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "The range is lit, and the warming drawer has dropped open. In it: the scullery key, kept warm for two hundred years."
+									"text": "The range is lit, and the warming drawer has dropped open. There's the scullery key. It must be the warmest thing in the house."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Key recovered. Range left on. Somebody else's problem, as is the house."
+									"text": "You've left the gas on, but I don't suppose it can make this house any worse."
 								}
 							],
 							"id": "key"
@@ -1670,7 +1637,7 @@
 							"dialogue": [
 								{
 									"speaker": "The System AI",
-									"text": "Scullery unlocked. Inside: one notice, pinned. Two hundred years of not reading it."
+									"text": "The scullery is open. There's a notice on the wall that has been up for two hundred years, and you'll be the first person to read it."
 								}
 							]
 						},
@@ -1694,11 +1661,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Carbolic soap, unopened since 1806. You'll want it at the end."
+									"text": "It's a bar of carbolic soap, and it has never been opened. Keep it with you. I have a feeling this will end in washing up."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "Soap located. First sighting on this estate."
+									"text": "That's the first soap I've seen on this estate. It explains a lot."
 								}
 							]
 						},
@@ -1713,17 +1680,17 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "She was kind, in her way. Fed me pastry and threatened to eat me, alternately. I think the threats were a joke.",
+									"text": "She was kind to me, in her way. She'd give me a bit of pastry, and then she'd threaten to eat me. I think it was a joke.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "I hope the threats were a joke.",
+									"text": "I do hope it was a joke.",
 									"look": "intern"
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The cook remains on the premises. The cook remains an ogre."
+									"text": "She still works down here, if you'd like to go and ask her."
 								}
 							]
 						}
@@ -1733,24 +1700,20 @@
 					"title": "Episode 7: The Cold Store",
 					"set": "kitchens",
 					"objective": "Put the cook's barrels back on the cold store's counterweight, find her ledger, and bring the frozen relatives round before dawn.",
-					"intro": "The cold store, off the old kitchens: ice to the rafters, hams on hooks, and three relatives standing very still beside the butter. The gravy put them here to keep.",
+					"intro": "The cold store is full of ice and hanging hams, and three of the relatives are standing very still beside the butter. The gravy put them here to keep.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The cold store. Ice to the rafters, hams on hooks, and three relatives standing very still beside the butter."
+							"text": "This is the cold store. There's ice up to the rafters, and if you look past the hams, three of the relatives are standing beside the butter."
 						},
 						{
 							"speaker": "Mr. Thrushwood",
-							"text": "Frozen relatives are billable at the attendance rate. Per relative. Per hour. They are attending."
+							"text": "They're frozen solid, poor things. I'm counting it as attendance."
 						},
 						{
 							"speaker": "Edmund Hollowmere",
-							"text": "Cook kept a ledger of everything in the cold store. If they're in there, she'll have written down how to get them out.",
+							"text": "Cook wrote down everything that went into this room. If we can find her ledger, it'll say how to get them out again.",
 							"look": "intern"
-						},
-						{
-							"speaker": "The System AI",
-							"text": "The house has been storing relatives the way I store floors. Badly, and for later."
 						}
 					],
 					"npc": {
@@ -1759,26 +1722,27 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "Cook hung the ice-house door on a counterweight. Put her three barrels back on their plates and it lifts. Percival moved them. For the leg room.",
+								"text": "The cold store door hangs on a counterweight. Put Cook's three barrels back on their plates and it'll lift.",
 								"look": "intern"
 							},
 							{
-								"speaker": "The System AI",
-								"text": "Information has been available for two hundred years. It has not been acted on. This is a family tradition."
+								"speaker": "Edmund Hollowmere",
+								"text": "Percival moved them, I'm afraid. He said he wanted the leg room.",
+								"look": "intern"
 							}
 						],
 						"after": {
 							"key": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Hear that clunk? That's the bolt. The door's at the back, behind the hams. Don't look the hams in the eye.",
+									"text": "Did you hear that clunk? That was the bolt. The door's at the back, behind the hams. I wouldn't look them in the eye.",
 									"look": "intern"
 								}
 							],
 							"thaw": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Warm hands, warm pans, and somebody tell Percival his hat's gone. Then we go to the sink.",
+									"text": "They're coming round nicely. Somebody will have to tell Percival about his hat, though. Then I think we have to go and look in the sink.",
 									"look": "intern"
 								}
 							]
@@ -1800,11 +1764,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Three barrels, three plates, and a clunk behind the hams. The bolt has not moved since 1806."
+									"text": "All three barrels are back in place, and something heavy just moved behind the hams. That bolt can't have shifted since Cook's day."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The door has been opened with groceries. My locks department has asked for the rest of the day off."
+									"text": "You've opened a locked door with groceries. I'm going to have to have a word with whoever fits my locks."
 								}
 							]
 						},
@@ -1839,17 +1803,13 @@
 							"dialogue": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "The ledger says 'warm slowly, never in the oven'. Someone underlined 'never'. Twice.",
+									"text": "The ledger says to warm them slowly, and never in the oven. She's underlined 'never', so I suppose somebody must have tried it.",
 									"look": "intern"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "They'll come round by dawn if we deal with what froze them. It's in the sink, and it's hungry.",
+									"text": "They should come round by dawn, as long as we deal with whatever froze them. It's in the sink, and it'll be getting hungry.",
 									"look": "intern"
-								},
-								{
-									"speaker": "The System AI",
-									"text": "Three relatives thawing. One is complaining. The complaining one is recovering fastest."
 								}
 							]
 						},
@@ -1864,7 +1824,7 @@
 							"dialogue": [
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "My mother's warming pan. Use it on the relatives. Then return it. Polished."
+									"text": "That was my mother's warming pan. You may use it on the relatives, and then I want it back. Polished."
 								}
 							]
 						}
@@ -1874,44 +1834,44 @@
 						"title": "The Cook's Ledger, 1806",
 						"text": "Hams: 12. Butter: 3 firkins. Ice: plenty. Gravy: DO NOT LET IT SET. If it sets it will want feeding, and it will not want ham. Relatives (if found in here): warm slowly, NEVER in the oven."
 					},
-					"found": "The cook knew. If the gravy sets, it goes looking for something better than ham. It's in the sink, and it's set.",
+					"found": "The cook warned them about this. If the gravy ever sets, it goes looking for something better than ham, and it has set.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'If it sets it will want feeding, and it will not want ham.' Two hundred years. It has set."
+							"text": "'If it sets it will want feeding, and it will not want ham.' She knew. She wrote it down two hundred years ago, and now it has set."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "I only came down for the boat! It was RIGHT THERE! Is there a reason I can't feel my feet? Both. Either."
+							"text": "It nearly had me! I only came down for the boat, and it was right there, and now I can't feel my feet."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "The gravy has been feeding on the family. It has better taste than I expected."
+							"text": "It has been working its way through the family. I had assumed it would be fussier."
 						}
 					],
-					"cliffhanger": "Percival thawed first and ran straight for the boat. The gravy has set, it's wearing his hat, and dawn is an hour off."
+					"cliffhanger": "Percival thawed first and ran straight for the boat. The gravy is wearing his hat now, and dawn is an hour off."
 				},
 				{
 					"title": "Episode 8: The Washing Up",
 					"set": "kitchens",
 					"objective": "Find out how to finish the gravy, get the hot tap running, then wash the boat and free the relatives before dawn.",
-					"intro": "The great stone sink. Two hundred and twenty years of gravy have risen out of it, wearing Cousin Percival's hat, and the missing relatives are inside. Dawn is an hour off.",
+					"intro": "Two hundred years of gravy have risen out of the great stone sink, wearing Cousin Percival's hat, with the missing relatives inside. Dawn is an hour off.",
 					"dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "The great sink. The gravy has risen, and it's wearing Percival's hat. The relatives are inside it. Dawn is an hour off."
+							"text": "Dawn is an hour off, and the gravy has risen. It's wearing Percival's hat, and the rest of the missing relatives are inside it."
 						},
 						{
 							"speaker": "Cousin Percival",
-							"text": "I had it by the HANDLE! Get me OUT of here! I'll give up the flats! I'll put it in writing! Some of the flats!"
+							"text": "So am I! I had the boat by the handle, and it got me again! Get me out and I'll give up the flats! Well, some of the flats!"
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Wash it. Wash my gravy boat, executor. Then perhaps I can lie down."
+							"text": "Wash it, executor. Wash my gravy boat, and then perhaps I can finally lie down."
 						},
 						{
 							"speaker": "The System AI",
-							"text": "Opponent: one sauce. I have checked the regulations. There are no regulations."
+							"text": "You're about to fight a sauce. I looked for a rule against it, and nobody had thought to write one."
 						}
 					],
 					"npc": {
@@ -1920,26 +1880,26 @@
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
-								"text": "Cold water only makes it angry. There's a hot tap, but nobody's turned it since the scullery maid left. She wrote a very firm letter.",
+								"text": "Don't use cold water, it only makes it angry. There is a hot tap, but nobody's turned it since the scullery maid left. She wrote a very firm letter about it.",
 								"look": "intern"
 							},
 							{
 								"speaker": "The System AI",
-								"text": "The heir knows where the washing-up is and has not done it. The bloodline is confirmed."
+								"text": "So you've always known how to do the washing up, Edmund, and you've never mentioned it. You really are a Hollowmere."
 							}
 						],
 						"after": {
 							"soap": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "Carbolic. That'll take the skin off anything. Mother washed me with it once.",
+									"text": "That's carbolic, that'll take the skin off anything. Mother washed me with it once.",
 									"look": "intern"
 								}
 							],
 							"tap": [
 								{
 									"speaker": "Edmund Hollowmere",
-									"text": "It's hot. It's soapy. It's looking at you. I'll dry.",
+									"text": "Well, the water's hot and you've got the soap. I'd go now, while it's looking at Percival. I'll dry.",
 									"look": "intern"
 								}
 							]
@@ -1956,11 +1916,11 @@
 							"dialogue": [
 								{
 									"speaker": "Lady Hollowmere",
-									"text": "Soap? In MY kitchen? Who let that in?"
+									"text": "Is that soap? In my kitchen? Who let that in?"
 								},
 								{
 									"speaker": "The System AI",
-									"text": "One bar, unopened, 1806. It is the only thing in this house without a curse on it. I checked twice."
+									"text": "It has been here since 1806. I've checked it twice, and it's the only thing in the house without a curse on it."
 								}
 							]
 						},
@@ -1984,11 +1944,11 @@
 							"dialogue": [
 								{
 									"speaker": "Viktor Gravemark",
-									"text": "Hot water. The first in this house for two hundred years. The pipes are screaming. So is the sauce."
+									"text": "That's the first hot water this house has seen in two hundred years. Listen to the pipes scream."
 								},
 								{
 									"speaker": "The System AI",
-									"text": "The gravy is loosening. It has noticed who did that."
+									"text": "That isn't the pipes. The gravy has started to loosen, and it knows it was you."
 								}
 							]
 						}
@@ -1998,19 +1958,15 @@
 						"title": "The Scullery Maid's Resignation, 1806",
 						"text": "'I will not wash it. Nobody can wash it. It would not let me. Cook says it only wants to be finished properly, like any meal. I am leaving for Bath.'"
 					},
-					"found": "Everyone who claimed the house went into the gravy. Do the washing up, and do it properly.",
+					"found": "The gravy only wants to be finished properly, like any meal. Do the washing up.",
 					"found_dialogue": [
 						{
 							"speaker": "Viktor Gravemark",
-							"text": "'It only wants to be finished properly.' Everyone who claimed the house went into the gravy."
+							"text": "'It only wants to be finished properly, like any meal.' Two hundred years of misery, and all because nobody would do the washing up."
 						},
 						{
 							"speaker": "Lady Hollowmere",
-							"text": "Then finish it. Properly. With soap."
-						},
-						{
-							"speaker": "The System AI",
-							"text": "Executor instructed to wash up. Executor's job description updated."
+							"text": "Well, don't look at me. Finish it properly, and use soap."
 						}
 					]
 				}
