@@ -1803,6 +1803,11 @@ func _dev() -> void:
 ## Idle enemies far out of sight cost nothing (EnemyBase.SLEEP_RANGE), and wake when hit or when someone comes near.
 func _sleepers(pc: PlayerCharacter) -> void:
 	await _frames(20)
+	# The Casting Call pauses the game, and comes back, until somebody signs: hold it off for this.
+	(game.get("director") as RunDirector).set("_casting_done", true)
+	_close_pickers()
+	get_tree().paused = false
+	await _frames(3)
 	var asleep: Array[EnemyBase] = []
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
@@ -1819,6 +1824,7 @@ func _sleepers(pc: PlayerCharacter) -> void:
 	asleep[1].global_position = pc.global_position + Vector2(60, 0)
 	await _frames(3)
 	_expect(not asleep[1].is_asleep(), "a sleeper wakes when a contestant is near")
+	(game.get("director") as RunDirector).set("_casting_done", false)
 
 
 ## The campaign (--campaign, automated: fresh and never saved): the Prologue (Vat room, service shaft), then the town (camp): no strike
@@ -1960,8 +1966,8 @@ func _campaign() -> void:
 	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
-	await _campaign_quest_holds(c)
 	await _sleepers(_player())
+	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
 	_expect(c.is_gate_open(&"wychwood_edge"), "clearing the Grounds opens the Wychwood gate")
