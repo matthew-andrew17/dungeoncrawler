@@ -592,7 +592,8 @@ Target: fun and accessible, not easy, with optional depth.
 - **Relaxed, not trivial** (M3 playtest): the player should still drink potions, run low on mana in
   long fights and have something worth saving gold for. As built, Velocorp has enemy HP ×1.25 and damage
   ×1.2, +20% HP / +10% damage per floor, loot ×1.15, and gear in the shop at 4× its sell value. Check
-  changes with `dev.gd -- bench` (levels, damage taken, potions, gold per floor) before and after.
+  changes with `dev.gd -- playtest` (human-like bots: deaths and causes, healing, gold, class gaps) and
+  `dev.gd -- bench` (levels, damage taken, potions, gold per floor) before and after.
 - **Early floors are generous:** a long timer, frequent healing and enemies that teach their attacks.
 - **Readable, not uniform** (2026-12-10): attack variety is what keeps fights fun, so enemies don't all
   share a long wind-up. Heavy hits get a tell to match their weight; quick jabs, bursts, area denial and
@@ -800,6 +801,7 @@ Summary: **M0** combat prototype → **M1** procgen floor → **M2** run loop �
 | 2026-12-29 | Playtest (Matt: "Flurry not obvious why it is good as monk class"): **a skill says when to press it.** Flurry is the button for being surrounded: it holds everyone it touches (not bosses) and ends by clearing the space. On one enemy it matches the main attack, and its worth grows with the crowd. |
 | 2026-12-30 | Playtest (Matt): **hits stagger enemies** (`Stagger`): a hit's power (its shove, the share of health it takes, crits, the class's knack and the attack type) against the enemy's poise (its size, +20% for constructs, +25% for pack leaders). A staggered enemy drops its wind-up or swing and reels for 0.2-0.5 s, then stands 2.2x firmer for 1.2 s so it can't be held in place. Bosses never stagger. Monks stagger best, rogues hardly; blunt and blast beat edges and points. **Knockback is an effect**: small enemies fly further, brutes barely move, and heavy hitters (ogre, golems, suit of armour, boar, foreman) throw you back. Attack and class cards say so. **Red attack warnings off** now also hides the landing rings of enemy lobs, leaps and hops. |
 | 2026-12-30 | Playtest (Matt: "Potions should be dropped - no way to heal in the first few levels", "Dead bodies should show on map"): **a health potion drops every so many kills, never by luck alone** (`PotionDrops`: every 9-13 kills on depths 1-2, 16-22 on 3-4, 24-32 deeper, in every mode; chests always hold one on depths 1-2, half of them later). It goes on the belt, not straight into you, and waits on the floor while the belt is full. **The map marks the dead** with a small red cross each, on explored ground; your own corpse is the big X in a ring of your colour, named on the full map and pinned to the radar's edge when it lies outside it, and at the camp the gate it lies behind says so. |
+| 2026-12-30 | Matt: the playtest AI doesn't "replicate how a human would play… and doesn't catch balance issues". **Balance is judged by a bot with a person's limits** (`HumanBrain`): it sees what the fog shows, reacts 0.2-0.4 s late, misses unfamiliar tells, aims a little off, backs off when hurt, explores and shops, in three skill levels. `dev.gd -- playtest` reports findings in plain words rather than averages. The old bot stays for the smoke suites, where the question is only whether a floor can be finished. |
 
 ### Still open
 - Multi-series structure (§3): launch formats, character carry-over between series, co-op campaign saves.

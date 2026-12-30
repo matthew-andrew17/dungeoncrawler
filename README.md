@@ -93,6 +93,7 @@ godot --headless -s res://tools/dev.gd -- smoke     # bot smoke suites: floor, f
 godot --headless -s res://tools/dev.gd -- scenario  # in-game scripted button/flow checks: menus, show, title, lot, dev
 godot --headless -s res://tools/dev.gd -- ci        # everything CI runs
 godot --headless -s res://tools/dev.gd -- bench 3   # difficulty benchmark: 3 bot seasons, averages per floor
+godot --headless -s res://tools/dev.gd -- playtest 4 # balance playtest: bots that play like people, and what stands out
 godot --headless -s res://tools/dev.gd -- balance 5 # paper balance: kit DPS and seconds-to-kill per class, enemy and depth
 godot --headless -s res://tools/dev.gd -- run --smoke-test --seed=7 --players=4   # any checked game run
 godot --headless -s res://tools/dev.gd -- dump --seed=42 --depth=1                # print a floor as ASCII

@@ -369,7 +369,7 @@ the saved one). Floors 1–4 end at the stairs; floor 5's stairs are the finale 
 - **The shop is consumables-only and pauses the game**, including in co-op.
 - **Boss minions don't despawn** when the boss dies, and they drop normal XP. This is harmless in a mini-season, but should be revisited before endless floors.
 - **No floor-start ad breaks or show-runner commentary yet**; the CANCELLED/RENEWED stamp is the only show-runner text (M4).
-- **The bench is bot-based**, so it measures the bot more than a human. The M3 balance simulator (DPS/EHP curves) complements it.
+- **The bench is bot-based**, so it measures the bot more than a human. The M3 balance simulator (DPS/EHP curves) complements it, and since 2026-12-30 `dev.gd -- playtest` plays with `HumanBrain`, a bot held to human sight, reactions and habits, and reports what stands out.
 
 ### M2 exit review (questions for the playtest)
 1. Does a 5-floor season land in the 30–45 min range for a human? Is the strike timer ever felt, and is overtime fair?

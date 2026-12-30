@@ -7,12 +7,17 @@ extends SceneTree
 ## Commands:
 ##   setup            import the project (the first command after cloning, and after adding class_name scripts)
 ##   test             unit tests
-##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign, prologue
+##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign, prologue, human
 ##                    (default: all)
 ##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev, campaign (default: all)
 ##   ci               setup + test + every scenario + every smoke suite (GitHub CI runs the same, split into jobs)
 ##   bench [N]        difficulty benchmark: the bot plays N full seasons (default 3) and prints the
 ##                    average damage taken, time and level per floor (should rise gently)
+##   playtest [N] [--skill=casual|regular|expert] [--class=A,B,..] [game args..]
+##                    balance playtest: bots that play like people (HumanBrain) play N seasons (default 4) per class
+##                    (default: all six bases), several at a time, and the report says what a playtester would
+##                    (PlaytestReport). e.g. playtest 4 --org=gravemark, or one campaign map:
+##                    playtest 4 --campaign --campaign-map=test_grounds --level=3 --ranks=1 --items=4 --floors=1
 ##   balance [N]      M3 balance table: expected level, kit DPS and seconds-to-kill per class and enemy
 ##                    for depths 1..N (default 5), from the data (no game run)
 ##   run <args..>     any game run, error-checked (e.g. run --seed=7 --smoke-test --players=4)
@@ -64,6 +69,10 @@ const SMOKE_SUITES := {
 		"\\[smoke\\] result=descended .*floors=1"],
 	"mirrors": [["--smoke-test", "--seed=5", "--org=gravemark", "--story-season=1", "--depth=4", "--floors=1", "--level=4", "--ranks=2", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
+	# The human-like playtest bot (HumanBrain): it explores, fights, shops and leaves, and every floor prints its
+	# [play] line for dev.gd playtest. --god: this checks the bot and the log, not whether it wins.
+	"human": [["--smoke-test", "--human", "--seed=7", "--floors=2", "--class=fighter", "--god"], 600.0,
+		"(?s)\\[play\\] \\{.*\\[play\\] \\{.*\\[smoke\\] result=descended .*floors=2"],
 	# Campaign Act 2: the swallowed fields in the dark (a bell, a cow, a light puzzle), and the station (its sluice
 	# wheels, its river and its own boss). Each is one map, played to its exit.
 	"lowfield": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=floor_31", "--level=12", "--ranks=2", "--items=8", "--class=fighter", "--god"], 600.0,
@@ -119,6 +128,8 @@ func _initialize() -> void:
 			ok = _setup() and _test() and _scenario(PackedStringArray()) and _smoke(PackedStringArray())
 		"bench":
 			ok = _bench(int(rest[0]) if not rest.is_empty() and rest[0].is_valid_int() else 3)
+		"playtest":
+			ok = _playtest(rest)
 		"balance":
 			_balance(int(rest[0]) if not rest.is_empty() and rest[0].is_valid_int() else 5)
 		"run":
@@ -217,6 +228,78 @@ func _bench(seasons: int) -> bool:
 		var t: Array = totals[depth]
 		print("[bench] %5d | %4d | %7.1fs | %16.1f | %17.1f | %6.0f" % [depth, t[0], t[1] / t[0], t[2] / t[0], t[3] / t[0], t[4] / t[0]])
 	return true
+
+
+const PLAYTEST_CLASSES := "fighter,pyromancer,hunter,bard,rogue,monk"
+const PLAYTEST_SEED := 100
+
+
+## Runs the seasons side by side (threads that each watch one child Godot), then adds them up. Only a script error
+## fails it: losing is what it is there to see.
+func _playtest(rest: PackedStringArray) -> bool:
+	var seeds := 4
+	var first_seed := PLAYTEST_SEED
+	var skill := "regular"
+	var classes := PLAYTEST_CLASSES
+	var extra := PackedStringArray()
+	for arg in rest:
+		if arg.is_valid_int():
+			seeds = maxi(1, int(arg))
+		elif arg.begins_with("--skill="):
+			skill = arg.get_slice("=", 1)
+		elif arg.begins_with("--class="):
+			classes = arg.get_slice("=", 1)
+		elif arg.begins_with("--seed="):
+			first_seed = int(arg.get_slice("=", 1))
+		else:
+			extra.append(arg)
+	if not skill in ["casual", "regular", "expert"]:
+		print("[dev] unknown skill '%s' (known: casual, regular, expert)" % skill)
+		return false
+	if not Array(extra).any(func(a: String) -> bool: return a.begins_with("--floors=")):
+		extra.append("--floors=99")
+	var jobs: Array[Dictionary] = []
+	for i in seeds:
+		for klass in classes.split(",", false):
+			jobs.append({"seed": first_seed + i, "class": klass, "output": "", "errors": PackedStringArray()})
+	var lanes := clampi(OS.get_processor_count() - 1, 1, 8)
+	print("[playtest] %d runs as a %s player, %d at a time" % [jobs.size(), skill, lanes])
+	var threads: Array[Thread] = []
+	for lane in lanes:
+		var thread := Thread.new()
+		thread.start(_playtest_lane.bind(jobs, lane, lanes, skill, extra))
+		threads.append(thread)
+	for thread in threads:
+		thread.wait_to_finish()
+	# Loaded here, not preloaded: dev.gd must parse on a fresh clone (see _balance).
+	var report: RefCounted = (load("res://systems/progress/playtest_report.gd") as Script).new()
+	var ok := true
+	for job in jobs:
+		report.call("add", job.output, job.seed, job["class"], skill)
+		ok = ok and (job.errors as PackedStringArray).is_empty()
+	print("")
+	for line: String in report.call("lines"):
+		print("[playtest] " + line)
+	var findings: PackedStringArray = report.call("findings")
+	print("[playtest]\n[playtest] WHAT STANDS OUT")
+	for line in findings:
+		print("[playtest] - " + line)
+	if findings.is_empty():
+		print("[playtest] nothing, by the limits in PlaytestReport")
+	return ok
+
+
+func _playtest_lane(jobs: Array[Dictionary], lane: int, lanes: int, skill: String, extra: PackedStringArray) -> void:
+	for i in range(lane, jobs.size(), lanes):
+		var job := jobs[i]
+		var game_args := PackedStringArray(HEADLESS_GAME)
+		game_args.append_array(["--smoke-test", "--human=" + skill, "--seed=%d" % job.seed, "--class=" + str(job["class"])])
+		game_args.append_array(extra)
+		var check := CheckedRun.new()
+		check.quiet = true
+		check.run("%s seed %d" % [job["class"], job.seed], game_args, 900.0)
+		job.output = check.output
+		job.errors = check.errors
 
 
 func _help() -> String:
