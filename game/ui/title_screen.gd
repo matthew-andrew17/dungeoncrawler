@@ -151,9 +151,11 @@ func _ready() -> void:
 	var line := _label("> SYSTEM: " + SYSTEM_LINES[Time.get_ticks_usec() % SYSTEM_LINES.size()], 8, GOLD)
 	line.position = Vector2(MENU_X, 330)
 	add_child(line)
+	UiUtil.fit_label(line, line.text, 640.0 - MENU_X - 8.0, UiUtil.font_size(8))
 	var hint := _label("Mouse, or W/S + Enter.  A/D: change show / species.  Esc: quit.  Pad: D-pad, A, left/right or LB/RB change, Y continue.", 7, DIM)
 	hint.position = Vector2(MENU_X, 344)
 	add_child(hint)
+	UiUtil.fit_label(hint, hint.text, 640.0 - MENU_X - 8.0, UiUtil.font_size(7))
 
 	_refresh_race()
 	_refresh_body()
@@ -519,7 +521,7 @@ static func airing_floors(org: OrgDefinition) -> int:
 ## What the show-runner changes, in plain numbers.
 static func org_summary(org: OrgDefinition) -> String:
 	var lines := PackedStringArray()
-	lines.append("%d floors, %d:%02d on the strike clock at floor 1." % [org.season_floors,
+	lines.append("%d floors, %d:%02d on the strike clock at floor 1." % [airing_floors(org),
 		int(org.strike_time(1)) / 60, int(org.strike_time(1)) % 60])
 	lines.append("Monsters: health x%.2f, damage x%.2f; %d%% of packs have a leader." % [
 		org.enemy_health_mult, org.enemy_damage_mult, roundi(org.elite_chance * 100)])

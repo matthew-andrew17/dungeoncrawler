@@ -54,6 +54,15 @@ static func font_size(base: int) -> int:
 	return maxi(4, roundi(base * Settings.text_scale()))
 
 
+## Keeps a one-line label inside max_width at any text size: its font shrinks back toward the unscaled size
+## first, then the text is trimmed. Call it after setting the text (`full` = the untrimmed text).
+static func fit_label(label: Label, full: String, max_width: float, size: int) -> void:
+	var smallest := mini(size, roundi(size / maxf(1.0, Settings.text_scale())))
+	var fitted := fit_text(label.get_theme_font("font"), full, max_width, size, smallest)
+	label.text = fitted.text
+	label.add_theme_font_size_override("font_size", fitted.size)
+
+
 ## Text that fits max_width: tries font sizes from size down to min_size, then trims with "..".
 ## Returns {text, size}.
 static func fit_text(font: Font, text: String, max_width: float, size: int, min_size: int) -> Dictionary:

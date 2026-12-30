@@ -61,6 +61,16 @@ func _label(size: int, color: Color, face: StringName = &"head") -> Label:
 	return l
 
 
+## Not across the pause menu, a shop or a card picker either: they stop this node, so it would hang there.
+func _notification(what: int) -> void:
+	if _box == null:
+		return
+	if what == NOTIFICATION_PAUSED:
+		_box.visible = false
+	elif what == NOTIFICATION_UNPAUSED:
+		_box.visible = true
+
+
 func _process(delta: float) -> void:
 	_tick -= delta
 	if _tick <= 0.0:

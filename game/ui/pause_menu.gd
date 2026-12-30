@@ -9,6 +9,8 @@ extends PanelContainer
 
 const PAGE_WIDTH := 420.0
 const PAGE_HEIGHT := 262.0
+## The most the whole menu may take of the 360 px high canvas.
+const SCREEN_HEIGHT := 354.0
 const CONFIRM_TIME := 3.0
 const GOLD := Term.AMBER
 const DIM := Term.DIM
@@ -39,6 +41,7 @@ var _page_box: VBoxContainer
 var _scroll: ScrollContainer
 ## The sidebar column (section buttons).
 var _side: VBoxContainer
+var _column: VBoxContainer
 var _info: Label
 var _status: Label
 var _buttons := {}
@@ -88,7 +91,7 @@ func _ready() -> void:
 	outer.add_child(row)
 	var side := VBoxContainer.new()
 	_side = side
-	side.add_theme_constant_override("separation", 2)
+	side.add_theme_constant_override("separation", 2 if Settings.text_scale() < 1.3 else 0)
 	side.custom_minimum_size = Vector2(104, 0)
 	row.add_child(side)
 	var in_campaign := not LotHub.pending and CampaignState.current != null
@@ -131,6 +134,7 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	column.custom_minimum_size = Vector2(PAGE_WIDTH + 12, PAGE_HEIGHT)
+	_column = column
 	row.add_child(column)
 	_page_head = VBoxContainer.new()
 	_page_head.add_theme_constant_override("separation", 3)
@@ -151,6 +155,27 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 
 
+## The status line under the title, kept as wide as the menu: a long one at a large text size used to push
+## the sidebar off the screen.
+func _set_info(text: String) -> void:
+	UiUtil.fit_label(_info, text, _inner_width(), Term.size(8))
+
+
+func _set_status(text: String) -> void:
+	UiUtil.fit_label(_status, text, _inner_width(), Term.size(8))
+
+
+func _inner_width() -> float:
+	return PAGE_WIDTH + 12.0 + 10.0 + _side.get_combined_minimum_size().x
+
+
+## Big text makes everything round the page taller: the page gives that height back, so the menu stays on screen.
+func _fit_height() -> void:
+	_column.custom_minimum_size.y = 0.0
+	var chrome := get_combined_minimum_size().y - maxf(_column.get_combined_minimum_size().y, _side.get_combined_minimum_size().y)
+	_column.custom_minimum_size.y = minf(PAGE_HEIGHT, SCREEN_HEIGHT - chrome)
+
+
 func is_capturing() -> bool:
 	return is_instance_valid(_controls) and _controls.is_capturing()
 
@@ -163,6 +188,7 @@ func _on_visibility_changed() -> void:
 		owner_input = null
 		return
 	_refresh_info()
+	_fit_height()
 	_show_page(_page)
 	if _enter_page:
 		_focus_page_start.call_deferred()
@@ -332,7 +358,7 @@ func _on_section(id: String) -> void:
 	if section.has("confirm") and _confirm_id != id:
 		_confirm_id = id
 		_confirm_left = CONFIRM_TIME
-		_status.text = "%s Press again to confirm." % section.confirm
+		_set_status("%s Press again to confirm." % section.confirm)
 		_refresh_labels()
 		return
 	_confirm_id = ""
@@ -370,22 +396,22 @@ func _refresh_labels() -> void:
 func _refresh_info() -> void:
 	var run := RunState.current
 	if run == null and LotHub.pending and Profile.active:
-		_info.text = "The Lot, between seasons. Residuals R%d, Fame %d (%s). New Season starts the show picked at the Stage Door." % [
-			Profile.active.residuals, Profile.active.fame(), Profile.active.fame_title()]
+		_set_info("The Lot, between seasons. Residuals R%d, Fame %d (%s). New Season starts the show picked at the Stage Door." % [
+			Profile.active.residuals, Profile.active.fame(), Profile.active.fame_title()])
 		return
 	if run == null:
-		_info.text = "Trial arena. Nothing here is saved, which is a mercy."
+		_set_info("Trial arena. Nothing here is saved, which is a mercy.")
 		return
 	var level := 1
 	for p in PlayerRegistry.get_players():
 		level = maxi(level, (p as PlayerCharacter).experience.level)
 	if CampaignState.current:
 		var here := CampaignState.map(CampaignState.current.map_id)
-		_info.text = "%s   |   Level %d   |   %s played   |   Progress saves at the Pod, at exits, on quest steps and when you quit" % [
-			here.display_name if here else "Campaign", level, StrikeClock.format(run.elapsed)]
+		_set_info("%s   |   Level %d   |   %s played   |   Saves at Pods, exits, quest steps and when you quit" % [
+			here.display_name if here else "Campaign", level, StrikeClock.format(run.elapsed)])
 		return
-	_info.text = "Floor %d/%d   |   Level %d   |   %s on the clock   |   Progress saves at each floor start and Green Room" % [
-		run.depth, run.season_floors, level, StrikeClock.format(run.elapsed)]
+	_set_info("Floor %d/%d   |   Level %d   |   %s on the clock   |   Progress saves at each floor start and Green Room" % [
+		run.depth, run.season_floors, level, StrikeClock.format(run.elapsed)])
 
 
 func _show_page(id: String) -> void:
@@ -490,7 +516,7 @@ func _first_focusable(node: Node) -> Control:
 
 func _build_controls_page() -> void:
 	_controls = ControlsPanel.new()
-	_controls.status.connect(func(text: String) -> void: _status.text = text)
+	_controls.status.connect(_set_status)
 	_page_box.add_child(_controls)
 
 
@@ -500,7 +526,7 @@ func _build_settings_page() -> void:
 	for id: String in ["play", "sound", "video"]:
 		var panel := SettingsPanel.new()
 		panel.section = id
-		panel.status.connect(func(text: String) -> void: _status.text = text)
+		panel.status.connect(_set_status)
 		_page_box.add_child(panel)
 	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
 	_page_box.add_child(_text("ADMIN SETTINGS", 9, GOLD))
@@ -640,7 +666,7 @@ func _dev_button(parent: Control, label: String, action: Callable) -> void:
 	b.pressed.connect(func() -> void:
 		var line: String = action.call()
 		if visible:
-			_status.text = line
+			_set_status(line)
 			_show_page("dev"))
 	parent.add_child(b)
 
@@ -707,6 +733,7 @@ func _build_character_page() -> void:
 	var who := _text("", 9, GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.clip_text = true
+	who.custom_minimum_size.x = 110
 	var refresh_who := func() -> void:
 		who.text = "%s%s %s   $%d" % ["P%d  " % (pc.player_index + 1) if PlayerRegistry.count() > 1 else "",
 			pc.build.race_def().display_name, pc.build.class_def().display_name, pc.gold]
@@ -728,7 +755,7 @@ func _build_character_page() -> void:
 	if _loadout:
 		_loadout.owner_input = owner_input
 		_loadout.changed.connect(refresh_who)
-		_loadout.status.connect(func(text: String) -> void: _status.text = text)
+		_loadout.status.connect(_set_status)
 		_page_box.add_child(_loadout)
 
 
@@ -885,8 +912,8 @@ func _build_show_page() -> void:
 	if _show_tab == "cast":
 		_build_cast(org, run)
 		return
-	_page_head.add_child(_text(org.display_name.to_upper(), 11, org.accent))
-	_page_head.add_child(_text("Show-runner: %s   |   %s   |   Floor %d of %d" % [org.showrunner_name, org.genre, run.depth, run.season_floors], 8, DIM))
+	_page_head.add_child(_wrapped(org.display_name.to_upper(), 11, org.accent))
+	_page_head.add_child(_wrapped("Show-runner: %s   |   %s   |   Floor %d of %d" % [org.showrunner_name, org.genre, run.depth, run.season_floors], 8, DIM))
 	_page_box.add_child(_wrapped(org.tagline, 8, Color(0.85, 0.85, 0.9)))
 	_page_box.add_child(_text("OBJECTIVES", 9, GOLD))
 	for row: Dictionary in ShowObjectives.rows(org, run, director.floor_ambushes, director.clock.left, director.clock.duration, director.clean_exit_xp()):
@@ -961,7 +988,7 @@ func _build_quests(org: OrgDefinition, run: RunState) -> void:
 	if story.is_empty():
 		_page_box.add_child(_wrapped("This show has no storyline. Just violence, which is cheaper to write.", 8, Color.WHITE))
 		return
-	_page_head.add_child(_text("%s  -  %s" % [org.display_name.to_upper(), story.season_label().to_upper()], 10, org.accent))
+	_page_head.add_child(_wrapped("%s  -  %s" % [org.display_name.to_upper(), story.season_label().to_upper()], 10, org.accent))
 	_page_box.add_child(_wrapped(story.blurb, 8, Color(0.85, 0.85, 0.9)))
 	if story.is_rerun():
 		_page_box.add_child(_wrapped("Rerun %d: same story, and the locals have been told to try harder. XP and Residuals x%.2f." % [
@@ -1008,7 +1035,7 @@ func _build_cast(org: OrgDefinition, run: RunState) -> void:
 	if story.is_empty():
 		_page_box.add_child(_wrapped("This show has no storyline, so no cast. Just you. Sorry.", 8, Color.WHITE))
 		return
-	_page_head.add_child(_text("%s  -  %s" % [org.display_name.to_upper(), story.season_label().to_upper()], 10, org.accent))
+	_page_head.add_child(_wrapped("%s  -  %s" % [org.display_name.to_upper(), story.season_label().to_upper()], 10, org.accent))
 	_page_box.add_child(_wrapped(story.premise if story.premise != "" else story.blurb, 7, Color(0.85, 0.85, 0.9)))
 	_page_box.add_child(_section_head("THE CAST", "%d" % story.cast.size()))
 	for c: Dictionary in story.cast:
@@ -1029,7 +1056,9 @@ func _build_cast(org: OrgDefinition, run: RunState) -> void:
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(col)
 		col.add_child(_text(str(c.get("name", "")).to_upper(), 10, Color.WHITE))
-		col.add_child(_text(str(c.get("role", "")).to_upper(), 7, org.accent))
+		var role := _wrapped(str(c.get("role", "")).to_upper(), 7, org.accent)
+		role.custom_minimum_size.x = PAGE_WIDTH - CAST_PORTRAIT.x - 30
+		col.add_child(role)
 		var line := _text(str(c.get("line", "")), 7, Color(0.8, 0.84, 0.9))
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size.x = PAGE_WIDTH - CAST_PORTRAIT.x - 30
@@ -1065,6 +1094,7 @@ func _objective_card(row: Dictionary) -> PanelContainer:
 		head.add_child(QuestIcon.create(row.icon, QuestItemArtMeta.SIZE))
 	var title := _text(String(row.title), 9, Color.WHITE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(title)
 	if String(row.status) != "":
 		head.add_child(_text(String(row.status), 8, color, HORIZONTAL_ALIGNMENT_RIGHT))
@@ -1118,11 +1148,11 @@ func _build_skills_tab() -> void:
 		if not b.knows(id) and not tree.has(id):
 			general.append(id)
 	if not tree.is_empty():
-		_page_box.add_child(_text("%s TREE, NOT YET LEARNED (level-up cards)" % b.class_def().display_name.to_upper(), 9, GOLD))
+		_page_box.add_child(_wrapped("%s TREE, NOT YET LEARNED (level-up cards)" % b.class_def().display_name.to_upper(), 9, GOLD))
 		for id in tree:
 			_skill_entry(pc, GameContent.skill(id), false)
 	if not general.is_empty():
-		_page_box.add_child(_text("GENERAL SKILLS, NOT YET LEARNED (level-up cards, licenses)", 9, GOLD))
+		_page_box.add_child(_wrapped("GENERAL SKILLS, NOT YET LEARNED (level-up cards, licenses)", 9, GOLD))
 		for id in general:
 			_skill_entry(pc, GameContent.skill(id), false)
 
@@ -1176,7 +1206,7 @@ func _skill_entry(pc: PlayerCharacter, def: SkillDefinition, known: bool) -> voi
 	var fit := func(label: Label) -> Label:
 		label.custom_minimum_size.x = PAGE_WIDTH - 40
 		return label
-	body.add_child(_text(head, 9, def.color if known else def.color.darkened(0.45)))
+	body.add_child(fit.call(_wrapped(head, 9, def.color if known else def.color.darkened(0.45))))
 	if not known:
 		body.add_child(fit.call(_wrapped(def.description, 7, DIM)))
 		return
@@ -1193,7 +1223,7 @@ func _skill_entry(pc: PlayerCharacter, def: SkillDefinition, known: bool) -> voi
 	if def.noise > 0.0:
 		facts.append("noise %d px" % int(def.noise))
 	if not facts.is_empty():
-		body.add_child(_text("   ".join(facts), 8, Color(0.75, 0.85, 1.0)))
+		body.add_child(fit.call(_wrapped("   ".join(facts), 8, Color(0.75, 0.85, 1.0))))
 	body.add_child(fit.call(_wrapped(def.summary(rank), 7, Color(0.8, 0.8, 0.85))))
 
 
@@ -1228,8 +1258,10 @@ func _build_tree_tab() -> void:
 		_tree_group = groups[0].id if not groups.is_empty() else &""
 	var seen := 0
 	var total := 0
-	var picker := HBoxContainer.new()
-	picker.add_theme_constant_override("separation", 3)
+	var picker := HFlowContainer.new()
+	picker.custom_minimum_size.x = PAGE_WIDTH
+	picker.add_theme_constant_override("h_separation", 3)
+	picker.add_theme_constant_override("v_separation", 1)
 	_page_head.add_child(picker)
 	var current: Dictionary = {}
 	for group: Dictionary in groups:
@@ -1271,7 +1303,7 @@ func _build_tree_tab() -> void:
 			break
 	if first != &"":
 		show_detail.call(first)
-	_page_box.add_child(_text("Skills on file: %d / %d.   Gold frame: yours.   Green: you can learn it now.   Lines: what unlocks what." % [seen, total], 6, DIM))
+	_page_box.add_child(_wrapped("Skills on file: %d / %d.   Gold frame: yours.   Green: you can learn it now.   Lines: what unlocks what." % [seen, total], 6, DIM))
 
 
 ## {known, held, available, rank, max_rank} for one skill node.
@@ -1539,7 +1571,7 @@ func _build_bestiary_tab() -> void:
 	if first:
 		show_entry.call(first)
 	var seen := all.filter(func(d: EnemyDefinition) -> bool: return notes != null and notes.has_seen(d.id)).size()
-	_page_box.add_child(_text("Species on file: %d / %d.   Numbers are base values; shows and deeper floors scale them up." % [seen, all.size()], 6, DIM))
+	_page_box.add_child(_wrapped("Species on file: %d / %d.   Numbers are base values; shows and deeper floors scale them up." % [seen, all.size()], 6, DIM))
 
 
 func _bestiary_detail(box: VBoxContainer, def: EnemyDefinition, sets: Array) -> void:
@@ -1713,7 +1745,7 @@ func _build_incidents() -> void:
 	var status := "Stage %d: %s" % [stage, SystemArc.stage_name(stage)]
 	if mood != "":
 		status += "   Today's temperament: %s" % SystemArc.MOOD_NAMES.get(mood, mood)
-	_page_box.add_child(_text(status, 7, Color(0.55, 0.95, 0.85)))
+	_page_box.add_child(_wrapped(status, 7, Color(0.55, 0.95, 0.85)))
 	var reports := SystemArc.reports(stage)
 	_page_box.add_child(_section_head("INCIDENT REPORTS", "%d / %d" % [reports.size(), SystemArc.STAGE_COUNT]))
 	for r in reports:
@@ -1822,9 +1854,12 @@ func _head_title(title: String, sub: String = "") -> void:
 
 
 ## A row of tabs in the header. tabs: [id, label, colour]; picking one calls on_pick(id).
-func _tab_row(tabs: Array, current: String, on_pick: Callable, prefix: String, font_size := 8) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 3)
+func _tab_row(tabs: Array, current: String, on_pick: Callable, prefix: String, font_size := 8) -> HFlowContainer:
+	# Tabs that don't fit beside each other (thirteen Bestiary families, large text) go on another line.
+	var row := HFlowContainer.new()
+	row.custom_minimum_size.x = PAGE_WIDTH
+	row.add_theme_constant_override("h_separation", 3)
+	row.add_theme_constant_override("v_separation", 1)
 	for tab: Array in tabs:
 		var id: String = tab[0]
 		var b := _tab_button(tab[1], id == current, tab[2], prefix + id, font_size)
@@ -1859,6 +1894,7 @@ func _section_head(title: String, count: String) -> Control:
 	var row := HBoxContainer.new()
 	var label := _text(title, 9, GOLD)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
 	row.add_child(_text(count, 8, DIM, HORIZONTAL_ALIGNMENT_RIGHT))
 	row.custom_minimum_size.x = PAGE_WIDTH
