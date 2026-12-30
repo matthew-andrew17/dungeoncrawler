@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"secateurs"
+display_name = "The Head Gardener's Secateurs"
+description = "They're for taking off anything that's past its best. The gardener was very strict about it, and he started with the staff."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +10%", "crit_multiplier +0.1")
+attack_speed = 1.2
+basic_attack = &"sickening_steel"
+color = Color(0.247, 0.561, 0.353, 1)
+home_biomes = Array[StringName]([&"grounds"])
+trick = {"execute": 0.35}

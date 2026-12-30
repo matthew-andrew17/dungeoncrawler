@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cargo_hooks"
+display_name = "Cargo Hooks"
+description = "The dockers used these before there were machines. You put them into something heavy and bring it to where you're standing."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +12%", "might +1")
+attack_speed = 0.95
+basic_attack = &"open_hand"
+color = Color(0.553, 0.592, 0.651, 1)
+home_biomes = Array[StringName]([&"loading_docks"])
+trick = {"pull": 0.6}

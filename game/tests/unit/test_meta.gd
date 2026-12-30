@@ -22,7 +22,7 @@ func _retiree(p: Profile, klass: StringName, org: StringName = &"velocorp", bail
 	var build := CharacterBuild.new()
 	if klass != &"":
 		build.set_class(klass)
-	var item := LootRoller.make_basic(GameContent.item_bases().values()[0], 4)
+	var item := LootRoller.make_basic(GameContent.item_bases()[&"arcade_token_ring"], 4)
 	item.rarity = Item.Rarity.EPIC
 	item.mods = PackedStringArray(Array(item.mods) + ["might +5", "agility +5", "vitality +5"])
 	build.take(item)

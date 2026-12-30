@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"badger_mitts"
+display_name = "Badger Mitts"
+description = "They're not made of badger. The badger lent them to you, and his only advice was to skip the part where you growl first."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +11%", "move_speed +3%")
+attack_speed = 1.1
+basic_attack = &"open_hand"
+color = Color(0.416, 0.416, 0.447, 1)
+home_biomes = Array[StringName]([&"wychwood"])
+trick = {"fresh": 0.4}

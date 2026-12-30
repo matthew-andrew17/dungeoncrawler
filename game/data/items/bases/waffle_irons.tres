@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"waffle_irons"
+display_name = "Pair of Waffle Irons"
+description = "You put one on each hand and close them on somebody. They come out with a neat square pattern and very little to say."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +12%", "vitality +1")
+attack_speed = 0.9
+basic_attack = &"open_hand"
+color = Color(0.290, 0.275, 0.314, 1)
+home_biomes = Array[StringName]([&"kitchens"])
+trick = {"burn_dps": 2.0, "burn_time": 2.0, "kindle": 0.25}

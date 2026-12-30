@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"grandmothers_skull"
+display_name = "Grandmother's Skull"
+description = "She's on a stick because that's what she asked for. She always knew which of the relatives would go next, and she liked to help."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +10%", "max_mana +8")
+attack_speed = 0.95
+basic_attack = &"staff_zap"
+color = Color(0.925, 0.902, 0.824, 1)
+home_biomes = Array[StringName]([&"ossuary_set"])
+trick = {"execute": 0.35}

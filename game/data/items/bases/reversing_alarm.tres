@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"reversing_alarm"
+display_name = "Reversing Alarm"
+description = "It beeps so that people know to get out of the way. They never do, so now they get backed into each other."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+implicits = PackedStringArray("damage +11%", "armor +1")
+basic_attack = &"power_chord"
+color = Color(0.910, 0.631, 0.227, 1)
+home_biomes = Array[StringName]([&"loading_docks"])
+trick = {"carom": 0.5}

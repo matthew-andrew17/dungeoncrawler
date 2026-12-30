@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hall_gauntlets"
+display_name = "Gauntlets From the Hall"
+description = "They came off the suit by the front door. Its owner once held a bridge on his own, and these get livelier when you're outnumbered."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +8%", "armor +3")
+attack_speed = 0.9
+basic_attack = &"open_hand"
+color = Color(0.604, 0.643, 0.698, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])
+trick = {"crowd_bonus": 0.08}

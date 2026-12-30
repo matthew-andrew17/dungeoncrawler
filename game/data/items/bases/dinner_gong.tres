@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"dinner_gong"
+display_name = "Dinner Gong"
+description = "When it's struck, everybody comes to the table. The family have been dead for some time and they're still very punctual."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+implicits = PackedStringArray("damage +10%", "max_health +8")
+attack_speed = 0.85
+basic_attack = &"power_chord"
+color = Color(0.788, 0.561, 0.165, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])
+trick = {"pull": 0.6}

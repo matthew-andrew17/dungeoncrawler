@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"burial_sword"
+display_name = "Burial Sword"
+description = "They buried it with its owner, who had plenty of time to think about it. It takes a little back from everybody it meets."
+slot = &"weapon"
+family = &"sword"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +11%", "max_health +8")
+attack_speed = 0.95
+basic_attack = &"sword_slash"
+color = Color(0.498, 0.604, 0.541, 1)
+home_biomes = Array[StringName]([&"ossuary_set"])
+trick = {"heal_per_hit": 0.01}

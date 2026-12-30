@@ -1256,7 +1256,7 @@ if __name__ == "__main__":
         import biome_weapon_art
         ids = [n[2:] for n in vars(biome_weapon_art) if n.startswith("i_")]
         ICONS, HELD = painters("i_"), painters("h_")
-        look = Image.new("RGBA", (12 * 34, 6 * 34), (52, 50, 62, 255))
+        look = Image.new("RGBA", (12 * 34, (len(ids) + 11) // 12 * 68), (52, 50, 62, 255))
         for n, iid in enumerate(ids):
             for k, fn in enumerate((ICONS[iid], HELD.get(iid))):
                 if fn:

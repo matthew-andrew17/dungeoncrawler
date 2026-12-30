@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"standard_lamp"
+display_name = "Standard Lamp"
+description = "It comes with a shade, a cord and nowhere to plug it in. It runs off the people you hit with it, and they do seem dimmer afterwards."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +9%", "intellect +1")
+attack_speed = 0.95
+basic_attack = &"staff_zap"
+color = Color(0.941, 0.831, 0.541, 1)
+home_biomes = Array[StringName]([&"showroom"])
+trick = {"mana_per_hit": 1.5}

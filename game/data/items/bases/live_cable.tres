@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"live_cable"
+display_name = "Live Cable"
+description = "This wing was condemned before anybody had electricity, and the cable has never explained itself. It goes from one person to the next without being introduced."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +9%", "cooldown_rate +0.03")
+attack_speed = 1.05
+basic_attack = &"staff_zap"
+color = Color(0.910, 0.824, 0.227, 1)
+home_biomes = Array[StringName]([&"condemned_wing"])
+trick = {"chain": 1}

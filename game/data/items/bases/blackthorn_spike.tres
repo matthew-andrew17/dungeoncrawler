@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blackthorn_spike"
+display_name = "Blackthorn Spike"
+description = "The wood grew it on purpose and it's always thirsty. It gives you a share of whatever it drinks, and I wouldn't ask why."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +10%", "vitality +1")
+attack_speed = 1.15
+basic_attack = &"sickening_steel"
+color = Color(0.239, 0.227, 0.290, 1)
+home_biomes = Array[StringName]([&"wychwood"])
+trick = {"heal_per_hit": 0.01}
