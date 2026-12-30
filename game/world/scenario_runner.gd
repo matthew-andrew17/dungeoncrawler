@@ -1765,6 +1765,17 @@ func _dev() -> void:
 	hud.open_pause_page("dev")
 	await _frames(2)
 	var gold := pc.gold
+	var fps_on := PerfOverlay.wanted()
+	var fps_button := _find_button(pause.get("_page_box") as Node, "FPS overview")
+	_expect(fps_button != null, "the Dev Tools page has the FPS overview")
+	if fps_button:
+		fps_button.pressed.emit()
+		await _frames(2)
+		var readout := game.get_node("PerfOverlay").get("_label") as Label
+		_expect(PerfOverlay.wanted() != fps_on and readout.visible != fps_on, "FPS overview shows and hides the readout, menu open or not")
+		_find_button(pause.get("_page_box") as Node, "FPS overview").pressed.emit()
+		await _frames(2)
+		_expect(PerfOverlay.wanted() == fps_on and readout.visible == fps_on, "pressing it again puts it back")
 	await _press_all(pause.get("_page_box") as Node, "pause dev")
 	_expect(pc.experience.level >= 7 and pc.gold >= gold + 500, "+1 level and +$500 work")
 	var go := _find_button(pause.get("_page_box") as Node, "Go to floor")
@@ -1787,6 +1798,33 @@ func _dev() -> void:
 	DevTools.corpse_runs = false
 	Settings.set_value("dev_tools", false)
 	get_tree().paused = false
+
+
+## Idle enemies far out of sight cost nothing (EnemyBase.SLEEP_RANGE), and wake when hit or when someone comes near.
+func _sleepers(pc: PlayerCharacter) -> void:
+	await _frames(20)
+	# The Casting Call pauses the game, and comes back, until somebody signs: hold it off for this.
+	(game.get("director") as RunDirector).set("_casting_done", true)
+	_close_pickers()
+	get_tree().paused = false
+	await _frames(3)
+	var asleep: Array[EnemyBase] = []
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e.is_asleep() and e.definition.behavior != &"boss" and asleep.all(func(o: EnemyBase) -> bool: return o.pack_id != e.pack_id):
+			asleep.append(e)
+	_expect(asleep.size() >= 2, "packs across the Grounds are asleep (%d)" % asleep.size())
+	if asleep.size() < 2:
+		return
+	var hit := DamageResult.new()
+	hit.amount = 1
+	asleep[0].health.apply_damage(hit)
+	await _frames(3)
+	_expect(not asleep[0].is_asleep() and asleep[0].is_hunting(), "a hit wakes a sleeper, however far away")
+	asleep[1].global_position = pc.global_position + Vector2(60, 0)
+	await _frames(3)
+	_expect(not asleep[1].is_asleep(), "a sleeper wakes when a contestant is near")
+	(game.get("director") as RunDirector).set("_casting_done", false)
 
 
 ## The campaign (--campaign, automated: fresh and never saved): the Prologue (Vat room, service shaft), then the town (camp): no strike
@@ -1928,6 +1966,7 @@ func _campaign() -> void:
 	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _sleepers(_player())
 	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)

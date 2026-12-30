@@ -75,6 +75,7 @@ dodge / sneak / health potion / mana potion. The whole UI works from a controlle
 | Run summary: Enter / A to The Lot, Esc / B to the title; after a death R / Y restarts the run (same show, floor 1); after a win R / Y retires player 1 (R re-rolls the name, Enter confirms) | Keys | A / B / Y |
 | Title screen: Continue, New Season (asks before replacing a save), The Lot, Show (org), Species (only unlocked ones), Options (Play (difficulty, aim assist) / Sound / Video / Controls / Game tabs; Q / E or LB / RB switch), Quit. Mouse, or W/S + Enter; show / species with A/D or left/right (right-click: back). The Lot's Stage Door rows cycle the same way. Pause menu: Q/E or LB/RB switch Field Guide and Notebook tabs; right from the sidebar enters the page at its top | Mouse / keys | D-pad (left/right change), A, B, LB / RB |
 | Debug overlay + hitboxes | F3 | — |
+| FPS overview: frame rate, slowest frame, time per part, awake enemies (needs Options > Game > Dev tools; remembered) | Pause > Dev Tools | Pause > Dev Tools |
 | Cycle fog of war (radius → hybrid → line of sight → off) | F4 | — |
 | Fog vision radius bigger / smaller (admin setting) | PageUp / PageDown | — |
 | Add a bot player (co-op test) | F2 | — |
