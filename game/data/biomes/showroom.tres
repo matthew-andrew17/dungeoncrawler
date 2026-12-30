@@ -122,7 +122,7 @@ scenes = Array[Dictionary]([{"id": "bedroom", "rows": ["1221", "....", "3..3"], 
 arena = Array[StringName]([&"pallet_rack", &"s_trolley", &"pallet_stack"])
 tile_art = &"showroom"
 floor_decor = &"route_arrows"
-blurb = "Welcome to the Showroom, the dungeon's flat-pack furniture warehouse, where lairs are furnished one model room at a time. Follow the arrows. There is no other way out. There has never been another way out."
+blurb = "Welcome to the Showroom, where the dungeon's monsters come to furnish their lairs. Please follow the arrows. There isn't any other way out, and people have looked."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_entrance"), SubResource("start_trolley_park"), SubResource("stairs_goods_lift"), SubResource("stairs_exit_ramp"), SubResource("vault_as_is"), SubResource("vault_stockroom"), SubResource("combat_model_kitchen"), SubResource("combat_model_bedroom"), SubResource("combat_model_office"), SubResource("combat_canteen"), SubResource("combat_self_serve"), SubResource("combat_bargain_bins")])
 enemies = {
 &"grunt": ExtResource("e0_flat_pack_golem"),

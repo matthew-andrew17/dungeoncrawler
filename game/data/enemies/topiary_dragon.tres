@@ -32,4 +32,4 @@ creature_type = &"wood"
 boss_moves = Array[StringName]([&"tail_lash", &"thorn_breath", &"pounce"])
 signature = &"hedge_rings"
 phase_title = "GONE TO SEED"
-phase_bark = "It has put roots down. The roots have thorns. Forty years of pruning, undone in one afternoon."
+phase_bark = "It's put down roots, and the roots have thorns. That's forty years of pruning wasted in one night."

@@ -14,10 +14,10 @@ const GAME_SCENE := "res://world/main.tscn"
 const GOLD := Term.AMBER
 const DIM := Term.DIM
 const SYSTEM_LINES := [
-	"Welcome, contestant. Your consent was implied by your continued existence.",
-	"Please remain calm. Calm contestants are easier to process.",
-	"Reminder: the dungeon is not responsible for you. Nobody is.",
-	"Your participation is mandatory. Your enjoyment is optional and untracked.",
+	"Welcome, contestant. You're still here, so I've taken that as your consent.",
+	"Please stay calm. It makes you much easier to process.",
+	"I'd like to remind you that the dungeon is not responsible for you. I've looked into it, and nobody is.",
+	"You have to take part, but you don't have to enjoy it. Nobody will be checking.",
 ]
 const MENU_X := 36.0
 ## Top of the menu column, under the logo.

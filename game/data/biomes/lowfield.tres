@@ -122,7 +122,7 @@ lamp_style = &"candles"
 trap_style = &"garden_rake"
 hazard_look = "bale"
 hazards_per_floor = 1
-blurb = "This is Lowfield: wheat, hedges, a village and a great deal of sky. It is above me, which I am told is temporary. The holes are new. The farmers want to know whose they are. Do not look at me."
+blurb = "This is Lowfield. It's mostly wheat and hedges, with a village in the middle, and it sits right on top of me. The holes are new. The farmers would like to know whose fault they are, and I'd be grateful if you didn't look at me."
 prefabs = Array[ExtResource("2_room")]([SubResource("start_five_bar_gate"), SubResource("start_cart_track"), SubResource("stairs_dry_well"), SubResource("stairs_new_sinkhole"), SubResource("vault_root_cellar"), SubResource("vault_tithe_barn"), SubResource("combat_stubble_field"), SubResource("combat_cabbage_rows"), SubResource("combat_sheep_fold"), SubResource("combat_subsidence"), SubResource("combat_survey_line"), SubResource("combat_cowshed")])
 enemies = {
 &"grunt": ExtResource("e0_giant_mole"),
