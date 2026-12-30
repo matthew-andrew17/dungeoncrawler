@@ -6,9 +6,11 @@ extends AttackChecks
 
 const CELL := Vector2i(120, 84)
 const COLUMNS := 12
-## Physics frames between pictures.
-const EVERY := 3
 
+## Physics frames between pictures (`--film-every=N`: a slow skill needs more than 3 to fit on its strip).
+var every := 3
+## `--film-crowd`: four of them standing about, for skills that want more than one.
+var crowd := false
 var folder := ""
 var only := PackedStringArray()
 var _strip: Array[Image] = []
@@ -58,6 +60,9 @@ func _film_class(base: StringName, sub: StringName) -> void:
 			# One that hits all round needs a crowd to show it.
 			for o: Vector2 in [Vector2(-20, 4), Vector2(2, 22), Vector2(4, -20)]:
 				await dummy(o.x, o.y)
+		if crowd:
+			for o: Vector2 in [Vector2(60, 24), Vector2(68, -22), Vector2(34, -26)]:
+				await dummy(o.x, o.y)
 		if skill.delivery == &"dodge":
 			hands.move = Vector2.RIGHT
 			await dodge()
@@ -96,10 +101,10 @@ func _film_mob(def: EnemyDefinition) -> void:
 
 func _roll(pictures: int) -> void:
 	_strip.clear()
-	for i in pictures * EVERY:
+	for i in pictures * every:
 		pc.health.set_max(100000, true)
 		await get_tree().physics_frame
-		if i % EVERY != 0:
+		if i % every != 0:
 			continue
 		await RenderingServer.frame_post_draw
 		var view := get_viewport()

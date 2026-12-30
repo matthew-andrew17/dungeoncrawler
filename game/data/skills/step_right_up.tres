@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"step_right_up"
+display_name = "Step Right Up"
+description = "You shout, and everyone within reach is hauled in and dumped at your feet, too dazed to stand. What happens to them next is up to you, but you do have that very large swing."
+tags = PackedStringArray("melee", "shout", "blunt")
+delivery = &"nova"
+scaling = &"might"
+category = &"combat"
+requires = &"grand_finale"
+mana_cost = 20.0
+cooldown = 14.0
+damage = 18.0
+params = {"pose": "shout", "radius": 96.0, "knockback": -330.0, "stun_time": 0.9, "explosion_noise": 180.0, "look": "impact"}
+breakpoints = {3: {"radius": 120.0, "stun_time": 1.4}}
+breakpoint_text = {3: "heard from further away, and they stay down longer."}
+color = Color(1.0, 0.8, 0.35, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"arrow_rain"
+display_name = "Arrow Rain"
+description = "Fire a whole quiver at the ceiling and let gravity do the aiming. Fourteen arrows come down over the spot you picked, and anyone they hit is slowed."
+tags = PackedStringArray("ranged", "bow")
+delivery = &"barrage"
+scaling = &"agility"
+category = &"ranged"
+requires = &"volley"
+requires_rank = 3
+mana_cost = 24.0
+cooldown = 12.0
+damage = 13.0
+params = {"sky": "arrow", "pose": "attack", "radius": 15.0, "count": 14, "scatter": 46.0, "over": 1.3, "fall": 0.4, "max_range": 190.0, "knockback": 20.0, "slow": 0.35, "slow_time": 1.5, "stagger": 0.8}
+breakpoints = {3: {"count": 20, "over": 1.6}}
+breakpoint_text = {3: "twenty arrows instead of fourteen."}
+color = Color(0.95, 0.75, 0.4, 1)

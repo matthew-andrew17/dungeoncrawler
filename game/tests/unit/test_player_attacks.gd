@@ -85,6 +85,33 @@ func test_paper_damage_counts_every_hit() -> void:
 	assert_almost(HitRiders.hits_share({"swings": 5, "swing_share": 0.3, "finish": {"share": 0.8}}), 2.0)
 	assert_almost(HitRiders.hits_share({"echo": {"share": 0.3}}), 1.3)
 	assert_almost(HitRiders.hits_share({"pulses": [{"share": 0.5}, {"share": 0.5}, {"share": 0.5}]}), 1.5)
+	assert_almost(HitRiders.hits_share({"beat": {"every": 1.0, "share": 0.5}, "duration": 10.0}), 5.0)
+	assert_almost(HitRiders.hits_share({"collapse": {"share": 6.0}}), 7.0)
+	assert_almost(HitRiders.hits_share({"hops": 5}), 5.0)
+
+
+func test_every_class_has_a_top_skill_of_its_own() -> void:
+	var seen: Array[StringName] = []
+	for klass in GameContent.selectable_classes():
+		assert_true(klass.skill_pool.size() >= 5, "%s has skills to grow into" % klass.id)
+		for sub in Promotion.subclasses_of(klass.id):
+			var top := GameContent.skill(sub.skill_pool.back())
+			assert_true(not seen.has(top.id), "%s belongs to one subclass" % top.id)
+			seen.append(top.id)
+			assert_true(top.requires != &"", "%s stands at the top of its branch" % top.id)
+			assert_true(top.breakpoints.has(3), "%s changes at rank 3" % top.id)
+
+
+func test_new_tricks_are_kept_where_they_work() -> void:
+	var nova := GameContent.skill(&"step_right_up").duplicate(true) as SkillDefinition
+	nova.params["undying"] = true
+	assert_true(not nova.validate().is_empty(), "only a buff keeps you alive")
+	var drums := GameContent.skill(&"war_drums").duplicate(true) as SkillDefinition
+	drums.params["beat"] = {"every": 0.05, "radius": 60.0}
+	assert_true(not drums.validate().is_empty(), "a drum has a slowest beat")
+	var rocks := GameContent.skill(&"rockslide").duplicate(true) as SkillDefinition
+	rocks.params["sky"] = "piano"
+	assert_true(not rocks.validate().is_empty(), "nobody has painted a piano")
 
 
 func test_the_damage_line_counts_the_blows() -> void:

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rockslide"
+display_name = "Rockslide"
+description = "You ask the ceiling to come down, and it has been waiting for somebody to ask. Nine boulders drop over a wide area, and each one stuns whoever it lands on."
+tags = PackedStringArray("spell", "earth", "blunt")
+delivery = &"barrage"
+scaling = &"intellect"
+category = &"magic"
+requires = &"quake"
+mana_cost = 36.0
+cooldown = 18.0
+damage = 30.0
+params = {"sky": "rock", "pose": "ground", "radius": 24.0, "count": 9, "scatter": 62.0, "over": 1.6, "fall": 0.5, "max_range": 160.0, "knockback": 90.0, "stun_time": 0.8, "shake": 2.5, "explosion_noise": 160.0, "stagger": 1.8}
+breakpoints = {3: {"count": 13, "over": 2.0}}
+breakpoint_text = {3: "thirteen boulders instead of nine."}
+color = Color(0.68, 0.56, 0.4, 1)

@@ -1425,6 +1425,9 @@ Done. See the detailed plan above. Original scope:
   Season 2. `scenario menus` now measures every pause page at 100% and 150% text and the level-up cards at 150%. The 2026-12-29
   notes were checked once merged; also fixed: place names drew over the pause menu. Boss set pieces still mark the
   floor with red attack warnings off, because the floor picture is the attack.
+- ✅ 2026-12-30 **Top skills** (Matt: more skills per class for higher levels): 27 new skills, one or two per base class and
+  one per subclass, opening at campaign levels 11 to 15. New ways to hit: things falling from the sky (`barrage`), buffs that
+  drum, bite back or keep you alive, arrows that bank off walls. Not playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

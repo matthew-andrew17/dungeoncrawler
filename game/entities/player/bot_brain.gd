@@ -211,7 +211,7 @@ func _worth_casting(player: PlayerCharacter, def: SkillDefinition, enemy: EnemyB
 		&"strike":
 			return distance <= float(p.reach) + float(p.radius) * 0.8
 		&"dash":
-			return distance <= float(p.distance) and distance > 30.0 and _has_clear_shot(player, enemy.global_position)
+			return distance <= float(p.distance) and (distance > 30.0 or p.has("hops")) and _has_clear_shot(player, enemy.global_position)
 		&"fissure":
 			return distance <= float(p.length) * 0.85 and _has_clear_shot(player, enemy.global_position)
 		&"projectile":
@@ -221,6 +221,10 @@ func _worth_casting(player: PlayerCharacter, def: SkillDefinition, enemy: EnemyB
 				and _has_clear_shot(player, enemy.global_position)
 		&"summon":
 			return distance <= 160.0
+		&"barrage":
+			# Worth calling down on a crowd, or on one enemy that will still be there when it lands.
+			return distance <= float(p.max_range) and (crowd >= 3 or enemy.definition.max_health >= 150) \
+				and _has_clear_shot(player, enemy.global_position)
 		&"zone", &"trap", &"remote_charge":
 			return distance <= float(p.max_range) and crowd >= 2 and _has_clear_shot(player, enemy.global_position)
 	return false

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"golden_handshake"
+display_name = "Golden Handshake"
+description = "Throw fifteen dollars in small change at somebody's face, very hard. It hurts far more than it should and staggers most people. You don't get the money back, but you do get everything else they had."
+tags = PackedStringArray("ranged", "thrown", "blunt")
+delivery = &"projectile"
+scaling = &"agility"
+category = &"ranged"
+requires = &"midas_touch"
+mana_cost = 6.0
+cooldown = 9.0
+damage = 7.0
+params = {"pose": "stab", "speed": 390.0, "range": 170.0, "radius": 4.0, "interval": 0.3, "count": 9, "spread": 0.45, "knockback": 90.0, "style": "coin", "stagger": 1.5, "gold_cost": 15}
+breakpoints = {3: {"count": 13, "spread": 0.6}}
+breakpoint_text = {3: "more change for the same fifteen dollars."}
+color = Color(1.0, 0.82, 0.25, 1)

@@ -18,9 +18,11 @@ extends RefCounted
 ##   pop           bursts whatever pressure is there, per point   mark           seconds your animals favour it
 ##   kindle        share, as a burst, if the target is already burning
 ##   pin           seconds it can't move or hit back (bosses don't care)
+##   rupture       everything a bleed or a poison had left to do, at once, times this (Side Effects)
+##   kill_reset    a kill with it takes the skill off cooldown (Final Notice, Exit Wound)
 
 const DAMAGE: Array[String] = ["wounded", "crowd_bonus", "far_bonus", "held_bonus", "execute", "flank"]
-const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle", "pin"]
+const LANDING: Array[String] = ["steal", "mana_per_hit", "heal_per_hit", "wall_slam", "carom", "pressure", "pop", "mark", "kindle", "pin", "rupture", "kill_reset"]
 const CROWD_RADIUS := 46.0
 const CROWD_MAX := 4
 const FAR_FROM := 60.0
@@ -94,6 +96,13 @@ static func hits_share(p: Dictionary) -> float:
 		share *= float(p.get("swing_share", 1.0)) * swings
 	if p.has("echo"):
 		share += float((p.echo as Dictionary).get("share", 0.0))
+	if p.has("beat"):
+		# A buff that hits on its own, for as long as it lasts (War Drums).
+		share = float((p.beat as Dictionary).get("share", 1.0)) * floorf(float(p.get("duration", 0.0)) / float((p.beat as Dictionary).every))
+	if p.has("collapse"):
+		share += float((p.collapse as Dictionary).share)
+	if p.has("hops"):
+		share *= float(p.hops)
 	if bool(p.get("returns", false)):
 		share *= 2.0
 	return share

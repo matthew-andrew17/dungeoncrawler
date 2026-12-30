@@ -226,6 +226,9 @@ var _countered := false
 var _evading := false
 ## A drumbeat rallies the party once per swing, however many it hits.
 var _rallied := false
+## Steps left in a chain of them, and who it has been to (Roll Call).
+var _hops_left := 0
+var _hopped: Dictionary = {}
 ## Skills whose second use is free for a moment (Roll Through): id -> seconds left.
 var _recast: Dictionary = {}
 var _dash_free := false
@@ -363,7 +366,8 @@ func has_charge_out(skill_id: StringName) -> bool:
 func can_cast(def: SkillDefinition) -> bool:
 	if def != null and _recast.has(def.id):
 		return true
-	return def != null and cooldown_left(def.id) <= 0.0 and mana.can_spend(def.mana_cost)
+	return def != null and cooldown_left(def.id) <= 0.0 and mana.can_spend(def.mana_cost) \
+		and gold >= int(def.params.get("gold_cost", 0))
 
 
 ## The skill being aimed (AIM state), or null.
@@ -1225,6 +1229,8 @@ func _process_attack(delta: float) -> Vector2:
 				_start_attack(_attack_def, _attack_params, _combo, _combo_index + 1, false)
 				return Vector2.ZERO
 			if _phase_time >= float(step.recovery):
+				if _hops_left > 0 and _attack_def == _dash_def and _next_hop():
+					return Vector2.ZERO
 				_combo_window = COMBO_WINDOW if _attack_chains else 0.0
 				_set_state(State.IDLE)
 			return _attack_walk() if _attack_params.has("mobile") else input.move * _speed() * ATTACK_MOVE_FACTOR
@@ -1460,6 +1466,7 @@ func _pay(def: SkillDefinition) -> void:
 		EventBus.skill_cast.emit(self, def.id)
 		return
 	mana.spend(def.mana_cost)
+	gold -= int(def.params.get("gold_cost", 0))
 	if def.cooldown > 0.0:
 		cooldowns[def.id] = cooldown_total(def)
 	EventBus.skill_cast.emit(self, def.id)
@@ -1470,7 +1477,9 @@ func _deny(def: SkillDefinition) -> void:
 	if _deny_timer > 0.0 or world == null:
 		return
 	_deny_timer = DENY_COOLDOWN
-	var text := "NO MANA" if cooldown_left(def.id) <= 0.0 else "COOLDOWN"
+	var text := "COOLDOWN"
+	if cooldown_left(def.id) <= 0.0:
+		text = "NO MANA" if not mana.can_spend(def.mana_cost) else "NO MONEY"
 	world.add_child(FloatingText.new().setup(global_position + Vector2(0, -28), text, Color(0.6, 0.7, 1.0), 8, 0.6))
 
 
@@ -1512,7 +1521,10 @@ func _start_dash(def: SkillDefinition, p: Dictionary) -> void:
 	_dash_params = p
 	_dash_dir = input.move.normalized() if input.move.length() > 0.1 else facing
 	_carried.clear()
-	if bool(p.get("behind", false)) and _step_behind(def, p):
+	_hopped.clear()
+	_hops_left = 0
+	if bool(p.get("behind", false)) and _step_behind(def, p, p.has("hops")):
+		_hops_left = int(p.get("hops", 1)) - 1
 		return
 	facing = _dash_dir
 	_dash_spec = SkillCaster.make_spec(self, def, p, float(p.damage))
@@ -1528,26 +1540,42 @@ func _start_dash(def: SkillDefinition, p: Dictionary) -> void:
 	DashFx.make(self, StringName(str(p.wake)), def.color, float(p.distance) / float(p.get("speed", 400.0)))
 
 
+## Roll Call: on to the nearest one it hasn't been to; with nobody new in reach, back to the last. False when there's
+## no one left standing.
+func _next_hop() -> bool:
+	_hops_left -= 1
+	if _step_behind(_dash_def, _dash_params, true):
+		return true
+	_hopped.clear()
+	return _step_behind(_dash_def, _dash_params, true)
+
+
 ## Shadow Step: out of the floor behind the nearest enemy you're facing, knife first. False if there's nobody
-## there, or no room behind them (then it's a plain slide).
-func _step_behind(def: SkillDefinition, p: Dictionary) -> bool:
+## there, or no room behind them (then it's a plain slide). `around`: any enemy in reach, faced or not.
+func _step_behind(def: SkillDefinition, p: Dictionary, around: bool = false) -> bool:
 	var best: EnemyBase = null
 	var best_d := float(p.distance)
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
-		if e == null or not e.is_alive() or e.fog_visibility < 0.5:
+		if e == null or not e.is_alive() or e.fog_visibility < 0.5 or _hopped.has(e.get_instance_id()):
 			continue
 		var to := e.global_position - global_position
-		if to.length() < best_d and absf(facing.angle_to(to)) < 0.9:
+		if to.length() < best_d and (around or absf(facing.angle_to(to)) < 0.9):
 			best = e
 			best_d = to.length()
 	if best == null:
 		return false
 	var dir := (best.global_position - global_position).normalized()
-	var spot := best.global_position + dir * (best.body_radius + body_radius + 5.0)
-	var query := PhysicsRayQueryParameters2D.create(global_position, spot + dir * body_radius, Layers.WORLD | Layers.PITS)
-	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty() or _in_furniture(spot):
-		return false
+	var beside := dir * (best.body_radius + body_radius + 5.0)
+	var spot := best.global_position + beside
+	if not _can_step_to(spot, dir):
+		# Somebody with a wall at their back still gets a visit on the way round, from the front.
+		spot = best.global_position - beside
+		if not around or not _can_step_to(spot, dir) or not _can_step_to(best.global_position, Vector2.ZERO):
+			_hopped[best.get_instance_id()] = true
+			return around and _step_behind(def, p, true)
+		dir = -dir
+	_hopped[best.get_instance_id()] = true
 	var from := global_position
 	global_position = spot
 	reset_physics_interpolation()
@@ -1560,6 +1588,11 @@ func _step_behind(def: SkillDefinition, p: Dictionary) -> bool:
 	facing = -dir
 	_swing_dir = -dir
 	return true
+
+
+func _can_step_to(spot: Vector2, dir: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(global_position, spot + dir * body_radius, Layers.WORLD | Layers.PITS)
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty() and not _in_furniture(spot)
 
 
 ## How high a leap has you off the floor just now (Stage Dive, Body Slam).
@@ -1613,10 +1646,44 @@ func apply_buff(def: SkillDefinition, p: Dictionary) -> void:
 		"name": def.display_name, "color": def.color, "steady": bool(p.get("steady", false)), "imbue": {}}
 	if p.has("imbue"):
 		_buffs[def.id].imbue = SkillCaster.make_spec(self, def, p.imbue, 0.0).status
+	if p.has("thorns"):
+		_buffs[def.id]["thorns"] = SkillCaster.make_spec(self, def, p, float(p.damage) * float(p.thorns))
+	if p.has("beat"):
+		_buffs[def.id]["beat"] = p.beat
+		_buffs[def.id]["beat_left"] = 0.0
+		_buffs[def.id]["blow"] = SkillCaster.make_spec(self, def, p, float(p.damage) * float(p.beat.share))
+		_buffs[def.id]["look"] = SkillCaster.nova_look(def, p)
+	_buffs[def.id]["undying"] = bool(p.get("undying", false))
+	_refresh_undying()
 	_refresh_pools()
 	if world and not bool(p.get("quiet", false)):
 		world.add_child(FloatingText.new().setup(global_position + Vector2(0, -30), def.display_name.to_upper(),
 			def.color, 9, 1.0))
+
+
+## Too Angry to Die: while it lasts, nothing takes the last point of health.
+func _refresh_undying() -> void:
+	health.undying = _buffs.values().any(func(b: Dictionary) -> bool: return bool(b.get("undying", false)))
+
+
+## A blow got through. Hit Me: whoever threw it, if they're close enough to have used their hands, gets it back.
+const THORNS_REACH := 60.0
+
+
+func on_struck(blow: DamageSpec) -> void:
+	var foe := blow.source as EnemyBase if is_instance_valid(blow.source) else null
+	if foe == null or not foe.is_alive() or not is_alive() or foe.global_position.distance_to(global_position) > THORNS_REACH + foe.body_radius:
+		return
+	for id: StringName in _buffs:
+		var answer: DamageSpec = (_buffs[id] as Dictionary).get("thorns")
+		if answer == null or not foe.is_alive():
+			continue
+		var away := (foe.global_position - global_position).normalized()
+		HitFx.make(world, &"crack", foe.global_position + Vector2(0, -8), away, _buffs[id].color, true)
+		var result := Combat.apply_direct(foe, answer)
+		if result and foe.is_alive() and foe.definition.behavior != &"boss":
+			foe.apply_status(answer.status, self)
+			foe.apply_knockback(away * answer.knockback * Stagger.shove_taken(foe.definition))
 
 
 static func clear_line(from: PlayerCharacter, to: Vector2) -> bool:
@@ -1661,9 +1728,17 @@ func _tick_buffs(delta: float) -> void:
 			if float(b.acc) >= 1.0:
 				health.heal(int(b.acc))
 				b.acc = float(b.acc) - floorf(float(b.acc))
+		if b.has("beat") and is_alive() and world and not safe:
+			b.beat_left = float(b.beat_left) - delta
+			if float(b.beat_left) <= 0.0:
+				b.beat_left = float(b.beat_left) + float(b.beat.every)
+				var ring := FlameNova.new().setup(Faction.PLAYER, global_position, float(b.beat.radius), b.blow, b.color)
+				ring.look = b.look
+				world.add_child(ring)
 		if float(b.time) <= 0.0:
 			stats.remove_modifiers_from(StringName("buff:" + String(id)))
 			_buffs.erase(id)
+			_refresh_undying()
 			_refresh_pools()
 
 
@@ -2334,6 +2409,8 @@ func _draw_aim_guide() -> void:
 	var radius := float(p.get("radius", p.get("vision_radius", 12.0)))
 	if def.delivery == &"remote_view":
 		radius = float(p.vision_radius)
+	if def.delivery == &"barrage":
+		radius += float(p.scatter)
 	var centers := PackedVector2Array([Vector2.ZERO])
 	if def.delivery == &"zone":
 		centers = SkillCaster.zone_offsets(self, target + global_position, p)

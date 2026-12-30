@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"acupuncture"
+display_name = "Acupuncture"
+description = "Nine needles in a fan, two pressure points each, and they go through the first few people they meet. Stand close enough and one patient gets the full course, which ends the way your courses usually do."
+tags = PackedStringArray("ranged", "thrown")
+delivery = &"projectile"
+scaling = &"might"
+category = &"ranged"
+requires = &"pressure_wave"
+mana_cost = 20.0
+cooldown = 11.0
+damage = 9.0
+params = {"pose": "stab", "speed": 420.0, "range": 180.0, "radius": 4.0, "interval": 0.3, "count": 9, "spread": 0.7, "knockback": 10.0, "pierce": 3, "style": "needle", "pressure": 2}
+breakpoints = {3: {"count": 13, "spread": 0.9}}
+breakpoint_text = {3: "thirteen needles."}
+color = Color(0.75, 0.95, 1.0, 1)

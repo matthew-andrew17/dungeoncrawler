@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"the_bell"
+display_name = "The Bell"
+description = "A bronze temple bell weighs about four tons, and you know how to ask for one. It lands on the spot you choose and stuns whoever is under it. The ringing knocks back the people who thought they were clear."
+tags = PackedStringArray("blunt", "sound")
+delivery = &"barrage"
+scaling = &"might"
+category = &"magic"
+requires = &"chi_blast"
+requires_rank = 2
+mana_cost = 30.0
+cooldown = 18.0
+damage = 64.0
+params = {"sky": "bell", "pose": "palm", "radius": 34.0, "count": 1, "scatter": 0.0, "over": 0.0, "fall": 0.6, "max_range": 150.0, "knockback": 120.0, "stun_time": 1.4, "hitstop": 0.06, "shake": 6.0, "explosion_noise": 240.0, "stagger": 1.8, "ring": {"radius": 86.0, "share": 0.4}}
+breakpoints = {3: {"stun_time": 2.0, "ring": {"radius": 110.0, "share": 0.5}}}
+breakpoint_text = {3: "a longer stun, and the ringing carries further."}
+color = Color(0.86, 0.66, 0.28, 1)

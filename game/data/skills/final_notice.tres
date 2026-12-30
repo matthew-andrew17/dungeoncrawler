@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"final_notice"
+display_name = "Final Notice"
+description = "One heavy blow from overhead, and it lands twice as hard on anyone already below a third of their health. If it kills them, you may send another one straight away."
+tags = PackedStringArray("melee")
+delivery = &"strike"
+scaling = &"might"
+category = &"combat"
+requires = &"whirlwind"
+requires_rank = 2
+mana_cost = 16.0
+cooldown = 12.0
+damage = 46.0
+params = {"fx": "backstab", "reach": 17.0, "radius": 18.0, "windup": 0.26, "active": 0.12, "recovery": 0.22, "knockback": 160.0, "lunge": 140.0, "hitstop": 0.1, "shake": 3.5, "stagger": 1.4, "execute": 1.0, "kill_reset": 1.0}
+breakpoints = {3: {"execute": 1.6}}
+breakpoint_text = {3: "even harder on the nearly dead."}
+color = Color(0.95, 0.35, 0.3, 1)

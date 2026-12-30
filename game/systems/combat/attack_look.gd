@@ -45,14 +45,15 @@ const KINDS := {
 
 ## Marks left by things that aren't swings: a projectile's style or an element. Same drawings (HitFx).
 const SHOT_HITS := {&"arrow": &"pierce", &"missile": &"arcane", &"orb": &"arcane", &"wisp": &"grave", &"rock": &"crack", &"shard": &"crack",
-	&"note": &"note", &"page": &"paper", &"knife": &"slit"}
+	&"note": &"note", &"page": &"paper", &"knife": &"slit",
+	&"coin": &"coins", &"needle": &"points"}
 ## What gathers at the hand as a spell or a shot leaves it (CastFx).
 const SHOT_CASTS := {&"missile": &"arcane", &"orb": &"arcane", &"wisp": &"grave", &"rock": &"rubble", &"note": &"note", &"page": &"paper",
 	&"ball": &"fire"}
 
 ## The body behind a skill that isn't a swing, by delivery, unless its params name a `pose`.
 const DELIVERY_POSES := {&"buff": &"shout", &"nova": &"ground", &"fissure": &"ground", &"summon": &"ground", &"lob": &"attack",
-	&"zone": &"ground", &"trap": &"ground"}
+	&"zone": &"ground", &"trap": &"ground", &"barrage": &"shout"}
 
 ## What rises round someone who buffs themselves (AuraFx): `params.aura`.
 const AURAS: Array[StringName] = [&"roar", &"water", &"scope", &"blood", &"stone", &"ward", &"petals", &"spotlight", &"smoke", &"wind", &"pulse",
@@ -61,6 +62,8 @@ const AURAS: Array[StringName] = [&"roar", &"water", &"scope", &"blood", &"stone
 const WAKES: Array[StringName] = [&"dust", &"ghost", &"shade", &"arcane", &"fire", &"grave", &"rock", &"gold", &"coins", &"notes", &"paper", &"steel",
 	&"wind", &"slosh", &"leaves", &"chi", &"blood"]
 
+## What a barrage brings down (SkyStrike): `params.sky`. Arrow Rain, Arcane Storm, Meteor, Rockslide, The Bell.
+const SKIES: Array[StringName] = [&"arrow", &"star", &"meteor", &"rock", &"bell"]
 
 static func of(params: Dictionary) -> Dictionary:
 	return KINDS.get(StringName(str(params.get("fx", ""))), KINDS[&"steel"])

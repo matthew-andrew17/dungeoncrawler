@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"singularity"
+display_name = "Singularity"
+description = "Open a small hole in the room. Everything near it is dragged to the middle for three seconds, and then the hole closes with a bang. Nobody has found out where the other end is."
+tags = PackedStringArray("spell", "explosive")
+delivery = &"zone"
+scaling = &"intellect"
+category = &"magic"
+requires = &"arcane_storm"
+requires_rank = 2
+mana_cost = 40.0
+cooldown = 22.0
+damage = 8.0
+params = {"damage_type": "magic", "radius": 62.0, "duration": 3.0, "tick": 0.4, "max_range": 160.0, "slow": 0.5, "slow_time": 0.6, "pull": 150.0, "look": "void", "collapse": {"radius": 56.0, "share": 6.0, "knockback": 260.0}}
+breakpoints = {3: {"radius": 76.0, "collapse": {"radius": 70.0, "share": 7.5, "knockback": 300.0}}}
+breakpoint_text = {3: "a wider hole and a bigger bang."}
+color = Color(0.55, 0.35, 0.95, 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"side_effects"
+display_name = "Side Effects"
+description = "Everything poisoned or bleeding within reach takes all of the damage it had coming, now, and half as much again. Do the poisoning first. This on its own is just a loud whistle."
+tags = PackedStringArray("poison")
+delivery = &"nova"
+scaling = &"agility"
+category = &"utility"
+requires = &"toxic_quiver"
+mana_cost = 16.0
+cooldown = 10.0
+damage = 12.0
+params = {"pose": "shout", "radius": 120.0, "knockback": 30.0, "damage_type": "acid", "look": "arcane", "explosion_noise": 80.0, "rupture": 1.5}
+breakpoints = {3: {"radius": 150.0, "rupture": 2.0}}
+breakpoint_text = {3: "heard further off, and twice what they were owed."}
+color = Color(0.6, 0.95, 0.25, 1)

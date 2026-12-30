@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/skill_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"hit_me"
+display_name = "Hit Me"
+description = "For eight seconds nothing can move you, and anyone who hits you by hand gets the worst of it: hurt, shoved back and dazed. The skill works best if you're unpopular."
+tags = PackedStringArray("buff", "blunt")
+delivery = &"buff"
+scaling = &"might"
+category = &"combat"
+requires = &"body_slam"
+mana_cost = 20.0
+cooldown = 26.0
+damage = 26.0
+params = {"aura": "stone", "pose": "guard", "duration": 8.0, "modifiers": ["armor +12"], "steady": true, "thorns": 1.0, "knockback": 260.0, "stun_time": 0.6}
+breakpoints = {3: {"duration": 11.0, "thorns": 1.4}}
+breakpoint_text = {3: "three more seconds, and it hurts them more."}
+color = Color(0.75, 0.72, 0.65, 1)

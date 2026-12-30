@@ -47,7 +47,17 @@ static func landed(attacker: PlayerCharacter, target: Node2D, spec: DamageSpec, 
 		burst.status = {}
 		attacker.world.add_child(Explosion.new().setup(Faction.PLAYER, foe.global_position, KINDLE_RADIUS, burst, Color(1.0, 0.5, 0.15)))
 	if not foe.is_alive():
+		if r.has("kill_reset") and spec.skill != &"" and attacker.cooldown_left(spec.skill) > 0.0:
+			attacker.cooldowns.erase(spec.skill)
+			say(attacker, attacker, "AGAIN", Color(1.0, 0.85, 0.4))
 		return
+	if r.has("rupture") and foe.is_bleeding():
+		var owed := foe.drain_bleed() * float(r.rupture)
+		attacker.world.add_child(Puff.new().setup(foe.global_position + Vector2(0, -8), Color(0.55, 0.9, 0.2)))
+		say(attacker, foe, "BURST", Color(0.7, 1.0, 0.35))
+		Combat.apply_dot(foe, owed, &"physical", attacker)
+		if not foe.is_alive():
+			return
 	if r.has("pin") and foe.definition.behavior != &"boss":
 		foe.apply_status({"stun_time": float(r.pin)}, attacker)
 	if r.has("mark"):
