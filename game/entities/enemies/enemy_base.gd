@@ -344,16 +344,23 @@ func investigate(point: Vector2) -> void:
 
 ## Knocked off its stride: a hard enough hit breaks off whatever it was doing. Pools and burns (no shove) don't.
 func _take_stagger(result: DamageResult) -> void:
-	if is_stunned() or result.knockback.length_squared() < 1.0:
+	var shove := result.knockback.length()
+	# A short hold (Flurry's pin) gives way to a proper throw; anything longer just goes on.
+	var thrown := is_stunned() and _stun_time <= Stagger.TIME_MAX and shove >= Stagger.KNOCKBACK
+	if shove < 1.0 or (is_stunned() and not thrown):
 		return
 	var firm := Stagger.poise(definition, is_leader)
 	if _steady_left > 0.0:
 		firm *= Stagger.STEADY
 	if ai == AI.ATTACK:
 		firm *= Stagger.COMMITTED
-	var time := Stagger.seconds(Stagger.power(result.knockback.length(), result.amount, health.max_health, result.is_crit, result.stagger), firm)
+	var time := Stagger.seconds(Stagger.power(shove, result.amount, health.max_health, result.is_crit, result.stagger), firm)
 	if time <= _stagger_left:
 		return
+	if thrown:
+		time = maxf(time, _stun_time)
+		_stun_time = 0.0
+		_refresh_status_modifiers()
 	if ai == AI.TELEGRAPH:
 		# A lost wind-up only has to be started again.
 		_break_off()

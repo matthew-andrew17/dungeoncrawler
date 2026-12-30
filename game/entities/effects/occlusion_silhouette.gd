@@ -60,10 +60,13 @@ func _compute_occluded() -> bool:
 		feet + Vector2(-half_width + 1.0, -3.0),
 		feet + Vector2(half_width - 1.0, -3.0),
 	]
+	# One heel behind a corner hides nothing of a contestant, and the outline blinking on and off along a wall reads
+	# as a ghost of them (Matt, 2026-12-29). An enemy's comes on at once: it carries the danger ring.
+	var hidden := 0
 	for p in samples:
 		if _map.is_point_behind_wall(p, feet.y):
-			return true
-	return false
+			hidden += 1
+	return hidden >= (2 if actor is PlayerCharacter else 1)
 
 
 func _draw() -> void:

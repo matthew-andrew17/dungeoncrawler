@@ -1263,6 +1263,10 @@ func _stagger(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
 			_expect(not mob.is_staggered(), "the same hit again doesn't hold it there")
 			_shove(pc, mob, 320.0)
 			_expect(mob.is_staggered(), "a much harder one does")
+			mob.set("_stagger_left", 0.0)
+			mob.apply_status({"stun_time": 0.3})
+			_shove(pc, mob, 320.0)
+			_expect(mob.is_staggered() and not mob.is_stunned(), "and it throws one that was being held")
 		mob.queue_free()
 		await get_tree().physics_frame
 

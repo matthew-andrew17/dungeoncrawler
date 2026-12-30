@@ -126,11 +126,14 @@ func _draw() -> void:
 				var half := 0.75 - 0.12 * i
 				_bow(far, base, half, Color(color.lightened(0.3), a * (1.0 - 0.25 * i)), 2 if i == 0 else 1)
 		&"fists":
-			for i in 4:
-				var off := dir.orthogonal() * (float((i * 5 + step * 3) % 7) - 3.0) * 3.0
-				var p := dir * reach * clampf(k * 1.3 - i * 0.12, 0.2, 1.0) + off
-				PixelBrush.line(self, p - dir * 10.0, p - dir * 3.0, Color(color, 0.5 * a), 2)
-				PixelBrush.blob(self, p, 2.5, Color(0.95, 0.78, 0.6, a))
+			# On every side at once, out to where it hurts; the last one is the shove that clears the space.
+			var out := 7 if last else 5
+			for i in out:
+				var d := Vector2.from_angle(base + TAU * i / out)
+				var p := d * reach * clampf(k * 1.3 - (i % 3) * 0.12, 0.2, 1.0) * Vector2(1, 0.8)
+				PixelBrush.line(self, p - d * (16.0 if last else 10.0), p - d * 3.0, Color(color, 0.6 * a), 3 if last else 2)
+				PixelBrush.blob(self, p, 3.5 if last else 2.5, Color(0.95, 0.78, 0.6, a))
+			crescent(reach, 9.0 if last else 5.0, base + TAU * 0.55 * k, base + TAU * 0.55 * k + (TAU if last else 2.4), color, a * (0.8 if last else 0.6), 0.8)
 		&"piston":
 			var p := dir * reach * k
 			for i: int in [-1, 0, 1]:

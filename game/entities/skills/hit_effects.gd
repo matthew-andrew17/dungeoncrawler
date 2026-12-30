@@ -48,6 +48,8 @@ static func landed(attacker: PlayerCharacter, target: Node2D, spec: DamageSpec, 
 		attacker.world.add_child(Explosion.new().setup(Faction.PLAYER, foe.global_position, KINDLE_RADIUS, burst, Color(1.0, 0.5, 0.15)))
 	if not foe.is_alive():
 		return
+	if r.has("pin") and foe.definition.behavior != &"boss":
+		foe.apply_status({"stun_time": float(r.pin)}, attacker)
 	if r.has("mark"):
 		foe.mark(float(r.mark))
 	if r.has("pressure") or r.has("pop"):

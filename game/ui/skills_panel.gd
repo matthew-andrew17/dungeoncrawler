@@ -527,7 +527,7 @@ func _show_detail(sel: Dictionary) -> void:
 		_detail.add_child(_fact("Per second", "~%d" % roundi(report.dps), width))
 	elif def.damage > 0.0:
 		var p := def.params_at(rank)
-		_detail.add_child(_fact("Damage", "~%d %s" % [roundi(SkillCaster.make_spec(player, def, p, float(p.damage)).amount),
+		_detail.add_child(_fact("Damage", "%s %s" % [HitRiders.damage_text(p, SkillCaster.make_spec(player, def, p, float(p.damage)).amount),
 			String(def.damage_type_in(p))], width))
 	var full := def.params_at(rank)
 	var staggers := Stagger.rating(full, def.damage_type_in(full), player.build.stagger_force())
