@@ -133,7 +133,7 @@ func _draw_weapon() -> void:
 	elif t >= 0.0:
 		kick = 1.0 - absf(t * 2.0 - 1.0)
 		_draw_shot(hand, s, t)
-	if _weapon in ["wraps", "tape", "mitts", "fists"]:
+	if WeaponArt.FIST_LOOKS.has(_weapon):
 		reach = -5.0  # a wrapped fist is drawn 5 px out: over the hand, not beyond it
 	_weapon_layer.draw_set_transform(hand + Vector2.from_angle(angle) * reach * s, angle, Vector2(s, s))
 	WeaponArt.draw_held(_weapon_layer, _weapon, kick, _glow)
@@ -147,8 +147,8 @@ func _draw_bow(hand: Vector2, s: float, t: float) -> void:
 	var a := 0.0 if t >= 0.0 else 0.75
 	var xf := Transform2D(a, Vector2(s, s), 0.0, hand - Vector2.from_angle(a) * 4.0 * s)
 	var pull := 2.0 + 6.0 * charge if drawing else 0.0
-	if _weapon == "crossbow":
-		WeaponArt.draw_crossbow(_weapon_layer, xf, charge)
+	if WeaponArt.CROSSBOW_LOOKS.has(_weapon):
+		WeaponArt.draw_crossbow(_weapon_layer, xf, charge, _weapon)
 	else:
 		WeaponArt.draw_bow(_weapon_layer, _weapon, xf, charge, drawing, pull)
 	if t >= 0.0:

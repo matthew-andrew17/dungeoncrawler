@@ -75,8 +75,8 @@ func _draw_weapon() -> void:
 		# Held at the side, limbs upright, so its whole shape shows (in play it tips toward the floor).
 		var a := 0.15
 		var xf := Transform2D(a, Vector2(s, s), 0.0, hand - Vector2.from_angle(a) * 4.0 * s)
-		if weapon == "crossbow":
-			WeaponArt.draw_crossbow(_weapon, xf, 0.0)
+		if WeaponArt.CROSSBOW_LOOKS.has(weapon):
+			WeaponArt.draw_crossbow(_weapon, xf, 0.0, weapon)
 		else:
 			WeaponArt.draw_bow(_weapon, weapon, xf, 0.0, false, 0.0)
 		_weapon.draw_set_transform(Vector2.ZERO)

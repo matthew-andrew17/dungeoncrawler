@@ -317,12 +317,16 @@ func _show_gear_detail() -> void:
 				6, worn.color() if worn else DIM, DETAIL_WIDTH))
 		return
 	_detail.add_child(InventoryPanel.detail_label(", ".join(item.describe_lines()), 7, Color.WHITE, DETAIL_WIDTH))
+	if item.trick_text() != "":
+		_detail.add_child(InventoryPanel.detail_label(item.trick_text(), 7, Item.TRICK_COLOR, DETAIL_WIDTH))
 	if item.slot == &"weapon":
 		_detail.add_child(InventoryPanel.weapon_line(player, item, DETAIL_WIDTH))
 	var current := player.build.equipped(item.slot)
 	if current:
 		_detail.add_child(InventoryPanel.detail_label("WORN: %s  (%s)" % [current.name, current.rarity_name()], 7, current.color(), DETAIL_WIDTH))
 		_detail.add_child(InventoryPanel.detail_label(", ".join(current.describe_lines()), 6, Color(0.8, 0.8, 0.85), DETAIL_WIDTH))
+		if current.trick_text() != "":
+			_detail.add_child(InventoryPanel.detail_label(current.trick_text(), 6, Color(0.8, 0.8, 0.85), DETAIL_WIDTH))
 	_detail.add_child(InventoryPanel.compare_row(item, current))
 	_detail.add_child(InventoryPanel.detail_label(item.flavor_text(player.build.class_def()), 6, Color(0.75, 0.75, 0.8), DETAIL_WIDTH))
 	var price := director.gear_price(item, player)

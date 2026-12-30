@@ -22,6 +22,7 @@ const UNARMED := &"fists"
 const DEFAULT_DODGE := &"dodge_roll"
 
 static var _cache := {}
+static var _biome_names := {}
 
 
 static func races() -> Dictionary:
@@ -38,6 +39,15 @@ static func skills() -> Dictionary:
 
 static func item_bases() -> Dictionary:
 	return _load(ITEM_DIR)
+
+
+## A set's name as it reads in a sentence: "the Sewers", "Hollowmere Manor".
+static func biome_name(id: StringName) -> String:
+	if not _biome_names.has(id):
+		var def := load("res://data/biomes/%s.tres" % id) as BiomeDefinition
+		var shown := def.display_name if def else String(id).capitalize()
+		_biome_names[id] = "the " + shown.trim_prefix("The ") if shown.begins_with("The ") else shown
+	return _biome_names[id]
 
 
 static func affixes() -> Dictionary:

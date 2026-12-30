@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wrecking_bar"
+display_name = "Wrecking Bar"
+description = "The wing was condemned in 1712 and this is as far as anybody got with it. It's good on masonry, and on anything that ought to have been taken down already."
+slot = &"weapon"
+family = &"blunt"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +14%")
+basic_attack = &"bludgeon"
+color = Color(0.247, 0.498, 0.722, 1)
+home_biomes = Array[StringName]([&"condemned_wing"])
+trick = {"against_construct": 0.3, "against_undead": 0.3}

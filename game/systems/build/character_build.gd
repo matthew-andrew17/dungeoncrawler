@@ -161,6 +161,13 @@ func plain_attack() -> StringName:
 	return GameContent.UNARMED
 
 
+## What the equipped weapon adds to every main attack (WeaponTrick); {} for most.
+func weapon_trick() -> Dictionary:
+	var weapon := equipped(&"weapon")
+	var base := GameContent.item_bases().get(weapon.base) as ItemBaseDefinition if weapon else null
+	return base.trick if base else {}
+
+
 func dodge_skill() -> StringName:
 	var id := class_def().dodge_skill
 	return id if GameContent.skill(id) != null else GameContent.DEFAULT_DODGE

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"baling_twine"
+display_name = "Baling Twine"
+description = "Every farm is held together with this, and now so are your hands. It comes off on whatever you punch and it doesn't let go."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +12%", "vitality +1")
+attack_speed = 1.15
+basic_attack = &"open_hand"
+color = Color(0.878, 0.482, 0.165, 1)
+home_biomes = Array[StringName]([&"lowfield"])
+trick = {"slow": 0.35, "slow_time": 1.5}

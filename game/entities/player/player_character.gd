@@ -31,14 +31,31 @@ const WEAPON_LOOKS := {&"folding_chair": "chair", &"claw_hammer": "hammer", &"ru
 	&"repo_crossbow": "crossbow", &"sword": "sword", &"blunt": "hammer", &"staff": "staff", &"bow": "bow",
 	&"rented_lute": "lute", &"battered_banjo": "banjo", &"kazoo_of_war": "kazoo", &"lute": "lute",
 	&"prop_dagger": "dagger", &"letter_opener": "opener", &"shiv": "shiv", &"dagger": "dagger",
-	&"hand_wraps": "wraps", &"knuckle_tape": "tape", &"oven_mitts_of_violence": "mitts", &"fists": "wraps"}
+	&"hand_wraps": "wraps", &"knuckle_tape": "tape", &"oven_mitts_of_violence": "mitts", &"fists": "wraps",
+	# The biome weapons are painted (or, the bows, listed in WeaponArt.BOWS) under their own ids.
+	&"golden_plunger": "golden_plunger", &"toadstool_staff": "toadstool_staff", &"rat_traps": "rat_traps", &"rubber_band_bow": "rubber_band_bow",
+	&"staple_remover": "staple_remover", &"conference_phone": "conference_phone", &"pallet_truck_handle": "pallet_truck_handle", &"barcode_wand": "barcode_wand",
+	&"strapping_gun": "strapping_gun", &"hex_key": "hex_key", &"flat_pack_ukulele": "flat_pack_ukulele", &"throw_cushions": "throw_cushions",
+	&"fireplace_sabre": "fireplace_sabre", &"candelabra": "candelabra", &"family_silver": "family_silver", &"rib_bow": "rib_bow",
+	&"coffin_fiddle": "coffin_fiddle", &"knucklebones": "knucklebones", &"family_cleaver": "family_cleaver", &"toasting_fork": "toasting_fork",
+	&"boning_knife": "boning_knife", &"espalier_bow": "espalier_bow", &"chapel_handbell": "chapel_handbell", &"rose_gauntlets": "rose_gauntlets",
+	&"requisition_stamp": "requisition_stamp", &"index_spike": "index_spike", &"brass_bookends": "brass_bookends", &"wrecking_bar": "wrecking_bar",
+	&"nail_gun": "nail_gun", &"musical_saw": "musical_saw", &"hedgers_billhook": "hedgers_billhook", &"yew_longbow": "yew_longbow",
+	&"wasp_staff": "wasp_staff", &"sheep_shears": "sheep_shears", &"cowbell": "cowbell", &"baling_twine": "baling_twine"}
 ## Half-arc (radians) each weapon sweeps through a melee swing: heavy things swing wide.
 const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iron": 1.3, "sword": 1.1,
 	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5,
-	"lute": 1.3, "banjo": 1.3, "kazoo": 1.2, "dagger": 0.8, "opener": 0.8, "shiv": 0.8, "wraps": 0.5, "tape": 0.5, "mitts": 0.6}
+	"lute": 1.3, "banjo": 1.3, "kazoo": 1.2, "dagger": 0.8, "opener": 0.8, "shiv": 0.8, "wraps": 0.5, "tape": 0.5, "mitts": 0.6,
+	"golden_plunger": 1.5, "toadstool_staff": 0.7, "rat_traps": 0.5, "rubber_band_bow": 0.5, "staple_remover": 0.8, "conference_phone": 1.3,
+	"pallet_truck_handle": 1.5, "barcode_wand": 0.7, "strapping_gun": 0.5, "hex_key": 0.8, "flat_pack_ukulele": 1.3, "throw_cushions": 0.5,
+	"fireplace_sabre": 1.2, "candelabra": 0.7, "family_silver": 0.8, "rib_bow": 0.5, "coffin_fiddle": 1.3, "knucklebones": 0.5,
+	"family_cleaver": 1.2, "toasting_fork": 0.7, "boning_knife": 0.8, "espalier_bow": 0.5, "chapel_handbell": 1.3, "rose_gauntlets": 0.5,
+	"requisition_stamp": 0.7, "index_spike": 0.8, "brass_bookends": 0.5, "wrecking_bar": 1.5, "nail_gun": 0.5, "musical_saw": 1.3,
+	"hedgers_billhook": 1.2, "yew_longbow": 0.5, "wasp_staff": 0.7, "sheep_shears": 0.8, "cowbell": 1.3, "baling_twine": 0.5}
 ## Weapon looks drawn by _draw_bow, and the ones held upright at rest like a walking stick.
-const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow"]
-const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick"]
+const BOW_LOOKS := WeaponArt.BOW_LOOKS
+const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick", "toadstool_staff", "barcode_wand", "candelabra", "toasting_fork",
+	"requisition_stamp", "wasp_staff"]
 ## A swing pulls back this much (fraction of its arc) past the wind-up angle before the sweep, and
 ## overshoots the end by SWING_OVERSHOOT before settling in recovery.
 const SWING_PULLBACK := 0.25
@@ -137,6 +154,8 @@ var safe: bool = false
 var dodge_cooldown: float = 0.0
 ## Celebrity unique state (ItemPowers): hits landed (screech counts them), the floor's first hit taken.
 var power_hits: int = 0
+## Landed hits with a biome weapon that does something every few (WeaponTrick fourth_*).
+var trick_hits: int = 0
 var first_hit_spent: bool = false
 ## Set before the node enters the tree to override the default (title-screen race, unclassed).
 var build: CharacterBuild
@@ -2241,8 +2260,8 @@ func _draw_bow(angle: float, look_id: String = "bow", raised: bool = false) -> v
 	if drawing and c >= 1.0:
 		at += Vector2(0, sin(_state_time * 55.0) * 0.6)
 	at -= Vector2.from_angle(angle) * 2.5 * r
-	if look_id == "crossbow":
-		_draw_crossbow(at, angle, c, drawing, r)
+	if WeaponArt.CROSSBOW_LOOKS.has(look_id):
+		_draw_crossbow(at, angle, c, drawing, r, look_id)
 		_weapon_layer.draw_set_transform(Vector2.ZERO)
 		return
 	var pull := 2.0 + 6.0 * c if drawing else sin(r * 26.0) * 2.5 * r
@@ -2256,15 +2275,15 @@ func _draw_bow(angle: float, look_id: String = "bow", raised: bool = false) -> v
 	_weapon_layer.draw_set_transform(Vector2.ZERO)
 
 
-func _draw_crossbow(at: Vector2, angle: float, c: float, drawing: bool, r: float) -> void:
+func _draw_crossbow(at: Vector2, angle: float, c: float, drawing: bool, r: float, look_id: String) -> void:
 	# The string sits forward when slack and is cranked back to the latch as the draw charges.
 	var back := lerpf(0.0, 7.0, c) if drawing else (7.0 * (1.0 - r * 3.0) if r > 0.66 else sin(r * 30.0) * r)
-	var nock := WeaponArt.draw_crossbow(_weapon_layer, Transform2D(angle, at), back)
+	var nock := WeaponArt.draw_crossbow(_weapon_layer, Transform2D(angle, at), back, look_id)
 	if drawing and c > 0.25:
 		_draw_nocked_arrow(nock, 11.0, c)
 	elif r > 0.0:
 		_draw_release_streak(r, 12.0)
-	if drawing and c < 1.0:
+	if drawing and c < 1.0 and look_id == "crossbow":
 		# The crank turning on the stock.
 		var spin := Vector2.from_angle(_state_time * 25.0) * 2.0
 		_weapon_layer.draw_line(Vector2(3, 3), Vector2(3, 3) + spin, Color("cfd8dc"), 1.0)

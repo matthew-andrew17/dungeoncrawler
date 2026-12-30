@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"candelabra"
+display_name = "Three-Armed Candelabra"
+description = "The household uses it to look for intruders. All three candles are lit, and none of them have ever been put out by accident."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +8%", "intellect +1")
+attack_speed = 0.95
+basic_attack = &"staff_zap"
+color = Color(0.788, 0.635, 0.290, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])
+trick = {"burn_dps": 3.0, "burn_time": 3.0}

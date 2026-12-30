@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"boning_knife"
+display_name = "Boning Knife"
+description = "It's thin, it bends, and it goes in where the joints are. The cook has asked for it back, but only from a distance."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +9%", "crit_multiplier +0.1")
+attack_speed = 1.25
+basic_attack = &"sickening_steel"
+color = Color(0.875, 0.898, 0.918, 1)
+home_biomes = Array[StringName]([&"kitchens"])
+trick = {"bleed_dps": 5.0, "bleed_time": 3.0}

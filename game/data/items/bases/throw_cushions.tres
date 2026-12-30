@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"throw_cushions"
+display_name = "Throw Cushions"
+description = "They're called throw cushions, so you've tied one to each hand and started throwing people. The label says spot clean only."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +9%", "armor +2")
+basic_attack = &"open_hand"
+color = Color(0.353, 0.651, 0.627, 1)
+home_biomes = Array[StringName]([&"showroom"])
+trick = {"carom": 0.5}

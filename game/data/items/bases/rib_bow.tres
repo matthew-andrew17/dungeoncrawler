@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rib_bow"
+display_name = "Rib Bow"
+description = "It was made from a cousin nobody liked. He could always tell when somebody was nearly finished, and he always joined in."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +14%", "crit_chance +0.02")
+attack_speed = 0.95
+basic_attack = &"bow_shot"
+color = Color(0.910, 0.878, 0.784, 1)
+home_biomes = Array[StringName]([&"ossuary_set"])
+trick = {"execute": 0.35}

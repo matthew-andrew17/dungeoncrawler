@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pallet_truck_handle"
+display_name = "Pallet Truck Handle"
+description = "The pallet truck it came from is still down there, going in circles. It was built for moving things until they hit a wall."
+slot = &"weapon"
+family = &"blunt"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +15%", "might +1")
+attack_speed = 0.85
+basic_attack = &"bludgeon"
+color = Color(0.839, 0.251, 0.227, 1)
+home_biomes = Array[StringName]([&"loading_docks"])
+trick = {"wall_slam": 0.5}
