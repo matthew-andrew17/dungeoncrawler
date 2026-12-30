@@ -77,6 +77,12 @@ func race_def() -> RaceDefinition:
 	return GameContent.race(race)
 
 
+## How well this class staggers (Stagger): a subclass without a value of its own keeps its base's.
+func stagger_force() -> float:
+	var c := class_def()
+	return c.stagger_force() if c else 1.0
+
+
 func class_def() -> ClassDefinition:
 	return GameContent.get_class_def(klass)
 

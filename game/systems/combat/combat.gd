@@ -29,10 +29,15 @@ static func apply_hit(hitbox: Hitbox, hurtbox: Hurtbox) -> DamageResult:
 	if direction.length_squared() < 0.01:
 		direction = Vector2.RIGHT
 	result.knockback = direction.normalized() * spec.knockback
+	result.stagger = spec.stagger
 	result.position = hurtbox.global_position
 	if not health.apply_damage(result):
 		return null
 
+	# The stagger went by the full shove; how far it carries depends on who is being shoved.
+	var foe := target as EnemyBase
+	if foe:
+		result.knockback *= Stagger.shove_taken(foe.definition)
 	if target.has_method("apply_knockback"):
 		target.apply_knockback(result.knockback)
 	var source: Node = spec.source if is_instance_valid(spec.source) else null

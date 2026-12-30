@@ -366,6 +366,7 @@ func _ready() -> void:
 		camera.frame_map(map, Vector2i(plan.width, plan.height), float(_options.overview) if str(_options.overview).is_valid_float() else 0.0)
 		hud.visible = false
 
+	add_child(PerfOverlay.new())
 	var overlay := DebugOverlay.new()
 	if _is_lot():
 		add_child(LotHub.new().setup(self, map, world))

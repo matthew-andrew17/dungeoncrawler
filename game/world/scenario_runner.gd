@@ -1231,7 +1231,55 @@ func _attack_styles(pc: PlayerCharacter) -> void:
 			enemy.queue_free()
 		await get_tree().physics_frame
 	await _pack_whistle(pc, world, map)
+	await _stagger(pc, world, map)
 	await _hook_and_charge(pc, world, map)
+
+
+## A solid hit breaks a wind-up off and leaves the mob reeling for a moment, the next one doesn't hold it there, and
+## neither a brute nor a boss minds a light blow.
+func _stagger(pc: PlayerCharacter, world: Node2D, map: ArenaMap) -> void:
+	for row: Array in [[&"unpaid_intern", true], [&"ogre_cook", false], [&"regional_manager", false]]:
+		var mob := EnemyFactory.create(load("res://data/enemies/%s.tres" % row[0]) as EnemyDefinition, world, map, pc.global_position + Vector2(24, 0))
+		mob.always_aggro = true
+		world.add_child(mob)
+		mob.health.set_max(1000, true)
+		mob.alert()
+		var boss := mob as Boss
+		if boss:
+			boss.begin_move(Boss.SWIPE)
+		else:
+			mob.call("_set_ai", EnemyBase.AI.TELEGRAPH)
+		_shove(pc, mob, 150.0)
+		_expect(mob.is_staggered() == row[1], "%s: a solid hit %s it" % [row[0], "staggers" if row[1] else "doesn't stagger"])
+		_expect(mob.is_telegraphing() != row[1], "%s: and its wind-up is %s" % [row[0], "off" if row[1] else "still on"])
+		if row[1]:
+			var reeled := 0
+			while mob.is_staggered() and reeled < 60:
+				reeled += 1
+				_expect(mob.ai != EnemyBase.AI.TELEGRAPH and mob.ai != EnemyBase.AI.ATTACK, "nothing attacks while it reels")
+				await get_tree().physics_frame
+			_expect(reeled > 5 and reeled < 40, "it reels for a moment (%d frames)" % reeled)
+			_shove(pc, mob, 150.0)
+			_expect(not mob.is_staggered(), "the same hit again doesn't hold it there")
+			_shove(pc, mob, 320.0)
+			_expect(mob.is_staggered(), "a much harder one does")
+			mob.set("_stagger_left", 0.0)
+			mob.apply_status({"stun_time": 0.3})
+			_shove(pc, mob, 320.0)
+			_expect(mob.is_staggered() and not mob.is_stunned(), "and it throws one that was being held")
+		mob.queue_free()
+		await get_tree().physics_frame
+
+
+func _shove(pc: PlayerCharacter, mob: EnemyBase, knockback: float) -> void:
+	var blow := Hitbox.new()
+	mob.get_parent().add_child(blow)
+	blow.setup(Faction.PLAYER, 4.0)
+	blow.global_position = mob.global_position - Vector2(10, 0)
+	blow.spec = DamageSpec.new(5.0, knockback)
+	blow.spec.source = pc
+	Combat.apply_hit(blow, mob.hurtbox)
+	blow.queue_free()
 
 
 ## The Huntsman's hook brings you to his feet, and a wall at the end of a charge dazes the boar.
@@ -1765,6 +1813,17 @@ func _dev() -> void:
 	hud.open_pause_page("dev")
 	await _frames(2)
 	var gold := pc.gold
+	var fps_on := PerfOverlay.wanted()
+	var fps_button := _find_button(pause.get("_page_box") as Node, "FPS overview")
+	_expect(fps_button != null, "the Dev Tools page has the FPS overview")
+	if fps_button:
+		fps_button.pressed.emit()
+		await _frames(2)
+		var readout := game.get_node("PerfOverlay").get("_label") as Label
+		_expect(PerfOverlay.wanted() != fps_on and readout.visible != fps_on, "FPS overview shows and hides the readout, menu open or not")
+		_find_button(pause.get("_page_box") as Node, "FPS overview").pressed.emit()
+		await _frames(2)
+		_expect(PerfOverlay.wanted() == fps_on and readout.visible == fps_on, "pressing it again puts it back")
 	await _press_all(pause.get("_page_box") as Node, "pause dev")
 	_expect(pc.experience.level >= 7 and pc.gold >= gold + 500, "+1 level and +$500 work")
 	var go := _find_button(pause.get("_page_box") as Node, "Go to floor")
@@ -1787,6 +1846,33 @@ func _dev() -> void:
 	DevTools.corpse_runs = false
 	Settings.set_value("dev_tools", false)
 	get_tree().paused = false
+
+
+## Idle enemies far out of sight cost nothing (EnemyBase.SLEEP_RANGE), and wake when hit or when someone comes near.
+func _sleepers(pc: PlayerCharacter) -> void:
+	await _frames(20)
+	# The Casting Call pauses the game, and comes back, until somebody signs: hold it off for this.
+	(game.get("director") as RunDirector).set("_casting_done", true)
+	_close_pickers()
+	get_tree().paused = false
+	await _frames(3)
+	var asleep: Array[EnemyBase] = []
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as EnemyBase
+		if e.is_asleep() and e.definition.behavior != &"boss" and asleep.all(func(o: EnemyBase) -> bool: return o.pack_id != e.pack_id):
+			asleep.append(e)
+	_expect(asleep.size() >= 2, "packs across the Grounds are asleep (%d)" % asleep.size())
+	if asleep.size() < 2:
+		return
+	var hit := DamageResult.new()
+	hit.amount = 1
+	asleep[0].health.apply_damage(hit)
+	await _frames(3)
+	_expect(not asleep[0].is_asleep() and asleep[0].is_hunting(), "a hit wakes a sleeper, however far away")
+	asleep[1].global_position = pc.global_position + Vector2(60, 0)
+	await _frames(3)
+	_expect(not asleep[1].is_asleep(), "a sleeper wakes when a contestant is near")
+	(game.get("director") as RunDirector).set("_casting_done", false)
 
 
 ## The campaign (--campaign, automated: fresh and never saved): the Prologue (Vat room, service shaft), then the town (camp): no strike
@@ -1928,6 +2014,7 @@ func _campaign() -> void:
 	_expect(get_tree().get_nodes_in_group("continuity_pods").is_empty(), "no Pods out in the levels")
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
+	await _sleepers(_player())
 	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
@@ -1983,6 +2070,12 @@ func _campaign() -> void:
 		_expect(c.map_id == town, "a death in Wychwood wakes the party at the camp (%s)" % c.map_id)
 		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
 			"the corpse stays in Wychwood for a corpse run")
+		await _frames(2)
+		var marked: Array = []
+		for n in get_tree().get_nodes_in_group("campaign_gates"):
+			if (n as CampaignGate).body_text() != "":
+				marked.append((n as CampaignGate).target.id)
+		_expect(marked == [&"wychwood_edge"], "and only Wychwood's gate says so (%s)" % [marked])
 	await _campaign_act_two(c)
 	CampaignState.current = null
 

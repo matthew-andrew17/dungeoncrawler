@@ -24,4 +24,5 @@ vitality_growth = 0.15
 agility_growth = 0.1
 might_growth = 0.05
 modifiers = PackedStringArray("cooldown_rate +12%", "max_mana +10", "damage -8%")
+stagger = 1.25
 accent = Color(0.9, 0.55, 0.45, 1)

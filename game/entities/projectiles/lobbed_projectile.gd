@@ -1,8 +1,8 @@
 class_name LobbedProjectile
 extends Node2D
 ## Arcing projectile (grenades, globs). Walls and pillars are cover: if one is in the way, the
-## projectile is cut short and bursts against it. The landing marker always shows the real impact
-## point, so the attack stays readable. Pits don't block.
+## projectile is cut short and bursts against it. The landing marker shows the real impact point (a
+## mob's only while Settings.show_telegraphs). Pits don't block.
 
 const WALL_STANDOFF := 4.0
 
@@ -150,9 +150,11 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 		FastDraw.disc(self, Vector2(0, -4.0 * arc_height * _t * (1.0 - _t) - 2.0), 2.0, color)
 		return
-	FastDraw.disc(self, marker, radius, Color(color, 0.1 + 0.2 * _t))
-	FastDraw.disc(self, marker, radius * _t, Color(color, 0.25))
-	FastDraw.ring(self, marker, radius, Color(color, 0.9), 1.0)
+	# A contestant always sees where their own throw lands; a mob's is one of the attack warnings.
+	if faction == Faction.PLAYER or Settings.show_telegraphs():
+		FastDraw.disc(self, marker, radius, Color(color, 0.1 + 0.2 * _t))
+		FastDraw.disc(self, marker, radius * _t, Color(color, 0.25))
+		FastDraw.ring(self, marker, radius, Color(color, 0.9), 1.0)
 	var height := 4.0 * arc_height * _t * (1.0 - _t)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	FastDraw.disc(self, Vector2.ZERO, 2.0 if bomblet else 3.0, Color(0, 0, 0, 0.35))

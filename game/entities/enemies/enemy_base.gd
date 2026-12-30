@@ -58,6 +58,14 @@ const FEAR_SPEED := 1.15
 const SKIRMISH_TIME := 0.6
 const SKIRMISH_SPEED := 1.25
 const HURRY_SPEED := 0.4
+## Out of sight and at least this far from every contestant (past the outdoor view, FogOfWar.OUTDOOR_VISION_RADIUS), an
+## idle enemy stands still and costs nothing: on the big campaign maps 60-90 of them ambled about where nobody could see.
+const SLEEP_RANGE := 640.0
+## Only on maps with at least this many cells (the open campaign levels have 10,000 to 23,000, a season floor about
+## 5,000): a season's few enemies are cheap, and its balance and bot seeds were tuned with everyone moving.
+const SLEEP_MAP_CELLS := 10000
+
+var _asleep := false
 
 ## Standing frozen in light (freeze_in_light) since the last frame.
 var _light_frozen := false
@@ -128,6 +136,11 @@ var times_picked := 0
 var _pressure := 0
 var _pressure_left := 0.0
 var _mark_left := 0.0
+## Reeling from a hit (Stagger): seconds left, how long it was, which way it was knocked, and how long it stands firmer.
+var _stagger_left := 0.0
+var _stagger_time := 0.0
+var _stagger_dir := Vector2.ZERO
+var _steady_left := 0.0
 var _last_damage_type: StringName = &"physical"
 ## Set when the definition has a sprite sheet (ActorSprite); otherwise the script draws the body.
 var sprite: ActorSprite
@@ -307,6 +320,8 @@ func _on_damaged(result: DamageResult) -> void:
 	_last_damage_type = result.damage_type
 	_blind_time = 0.0
 	alert()
+	if not result.killed:
+		_take_stagger(result)
 
 
 ## Shouts after spotting a contestant first-hand (StealthRules.alarm_radius, e.g. Gravemark): unaware
@@ -333,6 +348,67 @@ func investigate(point: Vector2) -> void:
 		return
 	_last_seen = point
 	_search_time = SEARCH_TIME
+
+
+## Knocked off its stride: a hard enough hit breaks off whatever it was doing. Pools and burns (no shove) don't.
+func _take_stagger(result: DamageResult) -> void:
+	var shove := result.knockback.length()
+	# A short hold (Flurry's pin) gives way to a proper throw; anything longer just goes on.
+	var thrown := is_stunned() and _stun_time <= Stagger.TIME_MAX and shove >= Stagger.KNOCKBACK
+	if shove < 1.0 or (is_stunned() and not thrown):
+		return
+	var firm := Stagger.poise(definition, is_leader)
+	if _steady_left > 0.0:
+		firm *= Stagger.STEADY
+	if ai == AI.ATTACK:
+		firm *= Stagger.COMMITTED
+	var time := Stagger.seconds(Stagger.power(shove, result.amount, health.max_health, result.is_crit, result.stagger), firm)
+	if time <= _stagger_left:
+		return
+	if thrown:
+		time = maxf(time, _stun_time)
+		_stun_time = 0.0
+		_refresh_status_modifiers()
+	if ai == AI.TELEGRAPH:
+		# A lost wind-up only has to be started again.
+		_break_off()
+		_set_ai(AI.CHASE)
+		_attack_cooldown = maxf(_attack_cooldown, time + REEL_REST)
+	elif ai == AI.ATTACK:
+		_break_off()
+	_stagger_left = time
+	_stagger_time = time
+	_stagger_dir = result.knockback.normalized()
+	_steady_left = Stagger.STEADY_TIME + time
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
+
+
+## Reeling: thrown back off its feet, then upright again; the shove carries it.
+func _reel(delta: float) -> void:
+	_stagger_left -= delta
+	velocity = _tick_knockback(delta)
+	move_and_slide()
+	if sprite:
+		var k := 1.0 - clampf(_stagger_left / _stagger_time, 0.0, 1.0)
+		# Quick to go over, slower to come back; harder hits throw it further.
+		var over := k / REEL_PEAK if k < REEL_PEAK else 1.0 - smoothstep(REEL_PEAK, 1.0, k)
+		var force := _stagger_time / Stagger.TIME_MAX
+		var way := _stagger_dir.x if absf(_stagger_dir.x) > 0.2 else (0.5 if sprite.flip_h else -0.5)
+		sprite.set_facing(facing)
+		sprite.show_progress(&"hurt", 0.0)
+		_place_body(Vector2(0, -REEL_HOP * force * sin(minf(k * 2.0, 1.0) * PI)), signf(way) * lerpf(0.5, 1.0, absf(way)) * REEL_TURN * (0.5 + 0.5 * force) * over)
+		sprite.set_flash(0.0 if _flash <= 0.0 else (1.0 if _flash > FLASH_TIME - FLASH_WHITE else FLASH_THIN))
+		sprite.show_status(self)
+	_redraw_if_needed()
+
+
+const REEL_REST := 0.15
+const REEL_PEAK := 0.25
+const REEL_TURN := 0.5
+const REEL_HOP := 6.0
 
 
 func is_telegraphing() -> bool:
@@ -382,6 +458,9 @@ func _physics_process(delta: float) -> void:
 		_seen_reported = true
 		EventBus.enemy_seen.emit(self)
 	_tick_flash(delta)
+	_asleep = _may_sleep()
+	if _asleep:
+		return
 	if is_stunned():
 		# Stunned (a finisher): frozen in place, knockback still carries it.
 		velocity = _tick_knockback(delta)
@@ -391,6 +470,10 @@ func _physics_process(delta: float) -> void:
 			sprite.show_progress(&"hurt", 0.0)
 			sprite.set_flash(1.0 if _flash > 0.0 else 0.0)
 		_redraw_if_needed()
+		return
+	_steady_left = maxf(0.0, _steady_left - delta)
+	if _stagger_left > 0.0:
+		_reel(delta)
 		return
 	if _frozen_by_light():
 		velocity = _tick_knockback(delta)
@@ -444,6 +527,24 @@ func _physics_process(delta: float) -> void:
 	if sprite:
 		_update_sprite(delta)
 	_redraw_if_needed()
+
+
+## Too far away to matter this frame (SLEEP_RANGE).
+func is_asleep() -> bool:
+	return _asleep
+
+
+## Nothing going on (not hunting, searching, shoved or stunned), hidden by the fog, and nobody near.
+func _may_sleep() -> bool:
+	if ai != AI.IDLE or target != null or always_aggro or fog_visibility > 0.0 or _search_time > 0.0 or _blind_time > 0.0 \
+			or is_stunned() or _knockback != Vector2.ZERO:
+		return false
+	if map == null or map.layout.width * map.layout.height < SLEEP_MAP_CELLS:
+		return false
+	for p in PlayerRegistry.get_alive_players():
+		if global_position.distance_squared_to(p.global_position) < SLEEP_RANGE * SLEEP_RANGE:
+			return false
+	return true
 
 
 ## Redraws only while the drawing changes (plus once after, to clear a marker): a crowd of enemies
@@ -673,9 +774,18 @@ func _pick_wander_goal() -> Vector2:
 func _on_stunned() -> void:
 	if definition and definition.behavior == &"boss":
 		_stun_time *= BOSS_STUN_SCALE
+	if _stagger_left > 0.0:
+		_stagger_left = 0.0
+		if sprite:
+			_place_body(Vector2.ZERO)
 	if ai in [AI.TELEGRAPH, AI.ATTACK]:
-		attack_hitbox.deactivate()
-		_set_ai(AI.RECOVER)
+		_break_off()
+
+
+## Drops the wind-up or swing in progress and has to recover from it.
+func _break_off() -> void:
+	attack_hitbox.deactivate()
+	_set_ai(AI.RECOVER)
 
 
 func _set_ai(new_state: AI) -> void:
@@ -748,6 +858,8 @@ func _watched() -> bool:
 
 
 func _on_died() -> void:
+	if _stagger_left > 0.0 and sprite:
+		_place_body(Vector2.ZERO)
 	ai = AI.DEAD
 	_state_time = 0.0
 	attack_hitbox.deactivate()

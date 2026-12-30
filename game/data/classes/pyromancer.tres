@@ -22,6 +22,7 @@ vitality_growth = 0.2
 agility_growth = 0.1
 charisma_growth = 0
 modifiers = PackedStringArray("max_mana +15", "mana_regen +0.25")
+stagger = 0.9
 accent = Color(0.68, 0.55, 1, 1)
 retire_facility = &"training_guild"
 guild_name = "The Burn Ward"
