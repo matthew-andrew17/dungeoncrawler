@@ -7,17 +7,22 @@ extends RefCounted
 ## grip with the string behind (negative x).
 
 const BOW_LOOKS: Array[String] = ["bow", "compound_bow", "crossbow", "rubber_band_bow", "rib_bow", "espalier_bow", "yew_longbow",
-	"strapping_gun", "nail_gun"]
+	"strapping_gun", "nail_gun", "drain_bow", "coat_hanger_bow", "antler_bow", "red_tape_bow", "barbed_wire_bow", "roasting_spit"]
 ## Bows with a stock: a string that is cranked back, no drawing hand.
-const CROSSBOW_LOOKS: Array[String] = ["crossbow", "strapping_gun", "nail_gun"]
+const CROSSBOW_LOOKS: Array[String] = ["crossbow", "strapping_gun", "nail_gun", "roasting_spit"]
 const FIST_LOOKS: Array[String] = ["fists", "wraps", "tape", "mitts", "rat_traps", "throw_cushions", "knucklebones", "rose_gauntlets",
-	"brass_bookends", "baling_twine"]
+	"brass_bookends", "baling_twine", "stress_balls", "cargo_hooks", "hall_gauntlets", "half_bricks", "badger_mitts", "waffle_irons"]
 ## The biome bows: limb colour, how far the limbs reach (1 = the hobby bow) and the string.
 const BOWS := {
 	"rubber_band_bow": {"limb": Color("7d8996"), "size": 1.0, "string": Color("ff8a64")},
 	"rib_bow": {"limb": Color("ece4cc"), "size": 1.15, "string": Color("d8c890")},
 	"espalier_bow": {"limb": Color("8f6c40"), "size": 1.15, "string": Color("d4e4a8")},
 	"yew_longbow": {"limb": Color("b0583a"), "size": 1.5, "string": Color("ffffff")},
+	"drain_bow": {"limb": Color("a4b2bd"), "size": 1.05, "string": Color("c8d0d8")},
+	"coat_hanger_bow": {"limb": Color("d29a5a"), "size": 1.0, "string": Color("f2ead8")},
+	"antler_bow": {"limb": Color("c8aa78"), "size": 1.2, "string": Color("efe4c8")},
+	"red_tape_bow": {"limb": Color("d84e4e"), "size": 1.1, "string": Color("ff9a94")},
+	"barbed_wire_bow": {"limb": Color("8f6e4c"), "size": 1.2, "string": Color("b4bcc6")},
 }
 static var _held_sheet: Texture2D
 ## How far each held look reaches from the grip, in pixels (fitting an icon; the smear uses it too).
@@ -244,6 +249,25 @@ static func _dress_bow(ci: CanvasItem, look: String, bend: float, span: float) -
 			"yew_longbow":
 				if i == 2:
 					ci.draw_rect(Rect2(at - Vector2(1, 2), Vector2(2, 4)), Color("5a3a24"))
+			"drain_bow":
+				if i != 2:
+					ci.draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3, 3)), Color("e8eef2") if i % 2 == 1 else Color("5a6670"))
+			"coat_hanger_bow":
+				if i == 2:
+					ci.draw_line(at, at + Vector2(3, 0), Color("d5dbe2"), 1.0)
+					ci.draw_arc(at + Vector2(3, -3), 3.0, -2.6, 1.6, 8, Color("d5dbe2"), 1.5)
+			"antler_bow":
+				if i != 2:
+					ci.draw_line(at, at + Vector2(4, 2.5 * signf(a)), Color("c8aa78"), 1.5)
+					ci.draw_line(at + Vector2(2, 1.2 * signf(a)), at + Vector2(4.5, 0), Color("efe4c8"), 1.0)
+			"red_tape_bow":
+				ci.draw_line(at + Vector2(-1.5, -1), at + Vector2(1.5, 1), Color("ffb4ae"), 1.0)
+				if i == 4:
+					ci.draw_line(at, at + Vector2(3, 3), Color("d84e4e"), 1.0)
+			"barbed_wire_bow":
+				if i != 2:
+					ci.draw_line(at + Vector2(-2, -2), at + Vector2(2, 2), Color("b4bcc6"), 1.0)
+					ci.draw_line(at + Vector2(-2, 2), at + Vector2(2, -2), Color("b4bcc6"), 1.0)
 
 
 ## The crossbow around the grip at xf: a stock, a prod across it and the string cranked back by back.
@@ -264,8 +288,10 @@ static func draw_crossbow(ci: CanvasItem, xf: Transform2D, back: float, look: St
 	return nock
 
 
-## The two site tools that shoot like a crossbow: a body, a handle and a nose that kicks back as it fires.
+## The biome tools that shoot like a crossbow: a body, a handle and a nose that kicks back as it fires.
 static func _draw_gun(ci: CanvasItem, look: String, back: float) -> Vector2:
+	if look == "roasting_spit":
+		return _draw_spit(ci, back)
 	var nail := look == "nail_gun"
 	var body := Color("e8a13a") if nail else Color("e8c93a")
 	var dark := Color("2c2a33")
@@ -280,6 +306,21 @@ static func _draw_gun(ci: CanvasItem, look: String, back: float) -> Vector2:
 	var nose := 15.0 - minf(back, 7.0) * 0.3
 	ci.draw_rect(Rect2(12, -2, nose - 12.0, 2), Color("8d97a6"))
 	return Vector2(6, -1)
+
+
+## The Roasting Spit: an iron prod on a kitchen stock, with a red-hot skewer and what's left of dinner on it.
+static func _draw_spit(ci: CanvasItem, back: float) -> Vector2:
+	var iron := Color("7a808c")
+	ci.draw_line(Vector2(1, 1), Vector2(12, 1), Color("6b4630"), 3.0)
+	ci.draw_arc(Vector2(8, 0), 6.0, -1.15, 1.15, 8, iron, 2.0)
+	var top := Vector2(8, 0) + Vector2.from_angle(-1.15) * 6.0
+	var nock := Vector2(top.x - back, 0)
+	ci.draw_line(top, nock, Color("d8d0c0"), 1.0)
+	ci.draw_line(nock, Vector2(top.x, -top.y), Color("d8d0c0"), 1.0)
+	ci.draw_line(nock, Vector2(13, 0), iron, 1.0)
+	ci.draw_line(Vector2(13, 0), Vector2(18, 0), Color("ff8a3a"), 1.5)
+	ci.draw_rect(Rect2(9, -2, 3, 4), Color("a85a32"))
+	return nock
 
 
 ## Draws a weapon look to fit rect (an item icon, the paper doll): the same shapes as in the hand,

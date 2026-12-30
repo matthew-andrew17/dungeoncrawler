@@ -1,5 +1,5 @@
 extends TestCase
-## The biome weapons (2026-12-30): three on every set, found nowhere else, each with a trick of its own.
+## The biome weapons (2026-12-30): one for each base class on every set, found nowhere else, each with a trick of its own.
 
 
 func _local() -> Array:
@@ -10,25 +10,15 @@ func _on(biome: StringName) -> Array:
 	return _local().filter(func(b: ItemBaseDefinition) -> bool: return b.home_biomes.has(biome))
 
 
-func test_every_set_has_three_for_three_classes() -> void:
+func test_every_set_has_one_for_every_class() -> void:
 	for file in DirAccess.get_files_at("res://data/biomes"):
 		var here := _on(StringName(file.get_basename()))
-		assert_eq(here.size(), 3, "%s: three weapons of its own" % file)
+		assert_eq(here.size(), 6, "%s: six weapons of its own" % file)
 		var classes := {}
 		for b: ItemBaseDefinition in here:
 			for k in b.class_affinity:
 				classes[k] = true
-		assert_eq(classes.size(), 3, "%s: for three different classes" % file)
-
-
-func test_every_season_opener_has_one_for_everyone() -> void:
-	for pair: Array in [[&"sewers", &"cubicle_farm"], [&"loading_docks", &"showroom"], [&"hollowmere_manor", &"ossuary_set"],
-			[&"grounds", &"kitchens"], [&"archive", &"condemned_wing"], [&"wychwood", &"lowfield"]]:
-		var classes := {}
-		for b: ItemBaseDefinition in _on(pair[0]) + _on(pair[1]):
-			for k in b.class_affinity:
-				classes[k] = true
-		assert_eq(classes.size(), 6, "%s: every base class has a weapon there" % str(pair))
+		assert_eq(classes.size(), 6, "%s: one for each base class" % file)
 
 
 func test_no_two_in_a_family_do_the_same_thing() -> void:
@@ -58,7 +48,7 @@ func test_they_only_turn_up_at_home() -> void:
 			assert_true(b.home_biomes.has(&"sewers"), "%s in the Sewers" % b.id)
 			found[b.id] = int(found.get(b.id, 0)) + 1
 		assert_false(LootRoller.pick_base(rng, 9, bases, [], []).is_local(), "nowhere in particular has none")
-	assert_eq(found.size(), 3, "all three turn up")
+	assert_eq(found.size(), 6, "all six turn up")
 	# Smart loot leans on a Monk's few weapons on floor 1 (half of all drops are fists), so this is the most of any.
 	var share := float(found.get(&"rat_traps", 0)) / 6000.0
 	assert_true(share > 0.1 and share < 0.45, "a Monk's share of rat traps: %.2f" % share)

@@ -1437,6 +1437,7 @@ func _attacks(film: bool = false) -> void:
 		add_child(reel)
 		await reel.shoot(self, pc, map, at)
 		return
+	(game.get("director") as RunDirector).clock.extend(36000.0)  # No overtime rigs: every skill and weapon takes longer than a floor.
 	var checks := AttackChecks.new()
 	add_child(checks)
 	await checks.run(self, pc, map, at)

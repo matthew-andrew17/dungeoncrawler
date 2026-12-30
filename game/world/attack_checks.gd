@@ -195,6 +195,13 @@ func _biome_weapons() -> void:
 	var from := foe.global_position.x
 	await attack(0.3)
 	runner._expect(foe.global_position.x < from - 1.0, "the plunger pulls (%.1f px)" % (foe.global_position.x - from))
+	for id: StringName in [&"cargo_hooks", &"dinner_gong"]:
+		_arm(id)
+		await clear()
+		foe = await dummy(24.0)
+		from = foe.global_position.x
+		await attack(0.3)
+		runner._expect(foe.global_position.x < from - 1.0, "%s pulls (%.1f px)" % [id, foe.global_position.x - from])
 	_arm(&"wasp_staff")
 	await clear()
 	await dummy(50.0)

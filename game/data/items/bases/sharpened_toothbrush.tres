@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sharpened_toothbrush"
+display_name = "Sharpened Toothbrush"
+description = "Somebody was down here long enough to file it to a point. It does its best work when you look the way they must have looked."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +7%", "max_health +5")
+attack_speed = 1.2
+basic_attack = &"sickening_steel"
+color = Color(0.353, 0.690, 0.784, 1)
+home_biomes = Array[StringName]([&"sewers"])
+trick = {"wounded": 0.4}

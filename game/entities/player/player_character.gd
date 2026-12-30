@@ -41,7 +41,16 @@ const WEAPON_LOOKS := {&"folding_chair": "chair", &"claw_hammer": "hammer", &"ru
 	&"boning_knife": "boning_knife", &"espalier_bow": "espalier_bow", &"chapel_handbell": "chapel_handbell", &"rose_gauntlets": "rose_gauntlets",
 	&"requisition_stamp": "requisition_stamp", &"index_spike": "index_spike", &"brass_bookends": "brass_bookends", &"wrecking_bar": "wrecking_bar",
 	&"nail_gun": "nail_gun", &"musical_saw": "musical_saw", &"hedgers_billhook": "hedgers_billhook", &"yew_longbow": "yew_longbow",
-	&"wasp_staff": "wasp_staff", &"sheep_shears": "sheep_shears", &"cowbell": "cowbell", &"baling_twine": "baling_twine"}
+	&"wasp_staff": "wasp_staff", &"sheep_shears": "sheep_shears", &"cowbell": "cowbell", &"baling_twine": "baling_twine",
+	&"drain_bow": "drain_bow", &"sharpened_toothbrush": "sharpened_toothbrush", &"drainpipe_didgeridoo": "drainpipe_didgeridoo", &"full_size_keyboard": "full_size_keyboard",
+	&"laser_pointer": "laser_pointer", &"stress_balls": "stress_balls", &"box_cutter": "box_cutter", &"reversing_alarm": "reversing_alarm",
+	&"cargo_hooks": "cargo_hooks", &"table_leg": "table_leg", &"standard_lamp": "standard_lamp", &"coat_hanger_bow": "coat_hanger_bow",
+	&"antler_bow": "antler_bow", &"dinner_gong": "dinner_gong", &"hall_gauntlets": "hall_gauntlets", &"burial_sword": "burial_sword",
+	&"grandmothers_skull": "grandmothers_skull", &"coffin_nail": "coffin_nail", &"croquet_mallet": "croquet_mallet", &"garden_sprayer": "garden_sprayer",
+	&"secateurs": "secateurs", &"guillotine_arm": "guillotine_arm", &"red_tape_bow": "red_tape_bow", &"concertina_file": "concertina_file",
+	&"live_cable": "live_cable", &"putty_knife": "putty_knife", &"half_bricks": "half_bricks", &"blackthorn_spike": "blackthorn_spike",
+	&"fairy_harp": "fairy_harp", &"badger_mitts": "badger_mitts", &"pitchfork": "pitchfork", &"weathervane": "weathervane",
+	&"barbed_wire_bow": "barbed_wire_bow", &"roasting_spit": "roasting_spit", &"frying_pan_banjo": "frying_pan_banjo", &"waffle_irons": "waffle_irons"}
 ## Half-arc (radians) each weapon sweeps through a melee swing: heavy things swing wide.
 const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iron": 1.3, "sword": 1.1,
 	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5,
@@ -51,11 +60,17 @@ const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iro
 	"fireplace_sabre": 1.2, "candelabra": 0.7, "family_silver": 0.8, "rib_bow": 0.5, "coffin_fiddle": 1.3, "knucklebones": 0.5,
 	"family_cleaver": 1.2, "toasting_fork": 0.7, "boning_knife": 0.8, "espalier_bow": 0.5, "chapel_handbell": 1.3, "rose_gauntlets": 0.5,
 	"requisition_stamp": 0.7, "index_spike": 0.8, "brass_bookends": 0.5, "wrecking_bar": 1.5, "nail_gun": 0.5, "musical_saw": 1.3,
-	"hedgers_billhook": 1.2, "yew_longbow": 0.5, "wasp_staff": 0.7, "sheep_shears": 0.8, "cowbell": 1.3, "baling_twine": 0.5}
+	"hedgers_billhook": 1.2, "yew_longbow": 0.5, "wasp_staff": 0.7, "sheep_shears": 0.8, "cowbell": 1.3, "baling_twine": 0.5,
+	"drain_bow": 0.5, "sharpened_toothbrush": 0.8, "drainpipe_didgeridoo": 1.3, "full_size_keyboard": 1.5, "laser_pointer": 0.7, "stress_balls": 0.5,
+	"box_cutter": 0.8, "reversing_alarm": 1.3, "cargo_hooks": 0.5, "table_leg": 1.5, "standard_lamp": 0.7, "coat_hanger_bow": 0.5,
+	"antler_bow": 0.5, "dinner_gong": 1.3, "hall_gauntlets": 0.5, "burial_sword": 1.2, "grandmothers_skull": 0.7, "coffin_nail": 0.8,
+	"croquet_mallet": 1.5, "garden_sprayer": 0.7, "secateurs": 0.8, "guillotine_arm": 1.2, "red_tape_bow": 0.5, "concertina_file": 1.3,
+	"live_cable": 0.7, "putty_knife": 0.8, "half_bricks": 0.5, "blackthorn_spike": 0.8, "fairy_harp": 1.3, "badger_mitts": 0.5,
+	"pitchfork": 1.2, "weathervane": 0.7, "barbed_wire_bow": 0.5, "roasting_spit": 0.5, "frying_pan_banjo": 1.3, "waffle_irons": 0.5}
 ## Weapon looks drawn by _draw_bow, and the ones held upright at rest like a walking stick.
 const BOW_LOOKS := WeaponArt.BOW_LOOKS
 const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick", "toadstool_staff", "barcode_wand", "candelabra", "toasting_fork",
-	"requisition_stamp", "wasp_staff"]
+	"requisition_stamp", "wasp_staff", "laser_pointer", "standard_lamp", "grandmothers_skull", "garden_sprayer", "live_cable", "weathervane"]
 ## A swing pulls back this much (fraction of its arc) past the wind-up angle before the sweep, and
 ## overshoots the end by SWING_OVERSHOOT before settling in recovery.
 const SWING_PULLBACK := 0.25

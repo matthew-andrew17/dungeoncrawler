@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"laser_pointer"
+display_name = "Laser Pointer"
+description = "It was made for slide one of ninety. It goes straight through whoever is presenting and carries on into the front row."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +8%", "crit_chance +0.02")
+attack_speed = 1.1
+basic_attack = &"staff_zap"
+color = Color(0.839, 0.251, 0.227, 1)
+home_biomes = Array[StringName]([&"cubicle_farm"])
+trick = {"pierce": 1}

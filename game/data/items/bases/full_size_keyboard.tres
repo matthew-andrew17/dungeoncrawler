@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"full_size_keyboard"
+display_name = "Full-Size Keyboard"
+description = "The number pad is there for reach. If you hit somebody with it often enough you get the Escape key, and they stop responding."
+slot = &"weapon"
+family = &"blunt"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +11%", "intellect +1")
+attack_speed = 0.95
+basic_attack = &"bludgeon"
+color = Color(0.847, 0.831, 0.769, 1)
+home_biomes = Array[StringName]([&"cubicle_farm"])
+trick = {"fourth_stun": 0.5}

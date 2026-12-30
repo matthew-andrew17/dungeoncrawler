@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fairy_harp"
+display_name = "Fairy-Ring Harp"
+description = "It grew in a ring of mushrooms overnight and it was in tune by morning. Anybody who can't get away from it has to hear all of the verses."
+slot = &"weapon"
+family = &"lute"
+class_affinity = Array[StringName]([&"bard"])
+implicits = PackedStringArray("damage +10%", "max_mana +10")
+attack_speed = 1.05
+basic_attack = &"power_chord"
+color = Color(0.498, 0.690, 0.416, 1)
+home_biomes = Array[StringName]([&"wychwood"])
+trick = {"held_bonus": 0.35}

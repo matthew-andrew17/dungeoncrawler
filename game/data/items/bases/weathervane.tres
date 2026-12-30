@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"weathervane"
+display_name = "Weathervane"
+description = "It's an iron cockerel on a pole, and it always points at trouble. The further off the trouble is, the more pleased with itself it gets."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +12%", "agility +1")
+basic_attack = &"staff_zap"
+color = Color(0.290, 0.310, 0.353, 1)
+home_biomes = Array[StringName]([&"lowfield"])
+trick = {"far_bonus": 0.4}

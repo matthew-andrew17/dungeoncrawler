@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"box_cutter"
+display_name = "Box Cutter"
+description = "It's rated for four hundred boxes an hour. It gets bored with one at a time, so try to stand where the deliveries are."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +10%", "agility +1")
+attack_speed = 1.25
+basic_attack = &"sickening_steel"
+color = Color(0.878, 0.482, 0.165, 1)
+home_biomes = Array[StringName]([&"loading_docks"])
+trick = {"crowd_bonus": 0.08}

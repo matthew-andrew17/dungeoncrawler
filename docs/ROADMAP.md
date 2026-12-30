@@ -1429,7 +1429,8 @@ Done. See the detailed plan above. Original scope:
   one per subclass, opening at campaign levels 11 to 15. New ways to hit: things falling from the sky (`barrage`), buffs that
   drum, bite back or keep you alive, arrows that bank off walls. Not playtested by Matt yet.
 - ✅ 2026-12-30 **Weapons that belong to their biome** (Matt: "Continue working on the biome specific weapons"; until now only
-  armour had a home set). 36 new weapons, three on each of the 12 sets, found and sold only there. Each adds a trick of its own
+  armour had a home set). 72 new weapons, one for each base class on each of the 12 sets
+  (Matt: "There should be one biome specific weapon per class"), found and sold only there. Each adds a trick of its own
   to the main attack: the Golden Plunger drags enemies in, the Wasps on a Stick burst into three, the Hex Key takes wood and
   machinery apart. Item cards say what the trick is and where the weapon comes from, and the Armory hints where to look.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,

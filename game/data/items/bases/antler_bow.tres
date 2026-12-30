@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"antler_bow"
+display_name = "Antler Bow"
+description = "The stag hung over the staircase for ninety years. He was shot from behind, and he'd like other people to know how that feels."
+slot = &"weapon"
+family = &"bow"
+class_affinity = Array[StringName]([&"hunter"])
+implicits = PackedStringArray("damage +11%", "vitality +1")
+attack_speed = 0.95
+basic_attack = &"bow_shot"
+color = Color(0.722, 0.604, 0.416, 1)
+home_biomes = Array[StringName]([&"hollowmere_manor"])
+trick = {"flank": 0.35}

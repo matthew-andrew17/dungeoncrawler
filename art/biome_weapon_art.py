@@ -628,3 +628,693 @@ def h_baling_twine(c):
     c.line((8, 12), (8, 20), "ffb060")
     c.line((4, 17), (11, 14), "a8501a")
     c.rect(2, 20, 4, 22, "e07b2a", False)
+
+
+# ==================================================================================================
+# One for every class (Matt, 2026-12-30): the other three of each set, in the same order.
+# ==================================================================================================
+
+def _strings(c, pts, colour):
+    """A bow's string again, over whatever was hung on its limbs."""
+    c.line((pts[0][0], pts[0][1] + 2), (pts[-1][0], 14), colour, over=True)
+    c.line((pts[0][0], 18), (pts[-1][0], pts[-1][1] - 2), colour, over=True)
+
+
+# --- the Sewers -----------------------------------------------------------------------------------
+def i_drain_bow(c):
+    pts = bow_frame(c, "9fb0bc", 5, "5a6670", 1.0, "c8d0d8")
+    for i in (0, 4, 10, 14):
+        x, y = round(pts[i][0]), round(pts[i][1])
+        c.rect(x - 3, y - 2, x + 3, y + 1, "e8eef2" if i in (4, 10) else "5a6670")
+    c.rect(4, 18, 9, 21, BLACK)
+    _strings(c, pts, "c8d0d8")
+
+
+def i_sharpened_toothbrush(c):
+    c.stick((12, 20), (3, 29), 3.4, 1.0, "bfe6ee")
+    c.stick((11, 21), (27, 5), 4, 4, "3f9fc0")
+    c.line((12, 19), (26, 5), "a8e4f4")
+    c.poly([(16, 9), (23, 2), (26, 5), (19, 12)], WHITE)
+    for k in range(4):
+        c.line((16 + 2 * k, 9 - 2 * k), (18 + 2 * k, 11 - 2 * k), "e0503c" if k % 2 else "8fd0e0")
+    c.px(4, 28, "ffffff")
+
+
+def h_sharpened_toothbrush(c):
+    # Held by the brush: the filed end is the business end.
+    c.rect(2, 15, 11, 17, "3f9fc0")
+    c.rect(2, 12, 6, 14, WHITE)
+    c.vline(4, 12, 14, "e0503c")
+    c.poly([(11, 15), (18, 16), (11, 18)], "d8f4fa")
+    c.hline(3, 10, 15, "a8e4f4")
+
+
+def i_drainpipe_didgeridoo(c):
+    c.stick((4, 28), (23, 9), 5, 7, "8a5a3a")
+    c.line((5, 26), (21, 9), "c8926a")
+    c.stick((20, 5), (28, 13), 4, 4, "a8714a")
+    c.ell(22, 3, 29, 10, BLACK, False)
+    for t, col in ((0.2, "e8d29a"), (0.45, "4aa86a"), (0.7, "e8d29a")):
+        x, y = along((4, 28), (23, 9), t)
+        c.stick((x - 3, y - 3), (x + 3, y + 3), 2, 2, col)
+
+
+def h_drainpipe_didgeridoo(c):
+    c.poly([(2, 14), (20, 12), (20, 20), (2, 18)], "8a5a3a")
+    c.hline(3, 18, 14, "c8926a")
+    c.rect(20, 11, 22, 21, "a8714a")
+    c.vline(22, 13, 19, BLACK)
+    for x, col in ((7, "e8d29a"), (12, "4aa86a"), (16, "e8d29a")):
+        c.vline(x, 12, 20, col)
+
+
+# --- the Cubicle Farm -------------------------------------------------------------------------------
+def i_full_size_keyboard(c):
+    c.stick((5, 27), (26, 6), 11, 11, "d8d4c4")
+    for r in (-3, 0, 3):
+        for k in range(9):
+            x, y = along((6.5, 25.5), (24.5, 7.5), k / 8)
+            c.stick((x + r * 0.7 - 0.5, y + r * 0.7), (x + r * 0.7 + 0.5, y + r * 0.7), 1.4, 1.4,
+                    "d6403a" if (r, k) == (-3, 8) else "8f8a7a", False)
+    c.curve([(4, 26), (2, 28), (3, 31), (8, 30)], 1, BLACK)
+
+
+def h_full_size_keyboard(c):
+    c.rect(3, 12, 25, 20, "d8d4c4")
+    for y in (14, 16, 18):
+        for x in range(5, 24, 2):
+            c.px(x, y, "8f8a7a")
+    c.px(23, 14, "d6403a")
+    c.rect(1, 15, 2, 16, BLACK, False)
+
+
+def i_laser_pointer(c):
+    c.stick((3, 29), (15, 17), 5, 5, "3a3844")
+    c.line((4, 27), (14, 17), "8a88a0")
+    c.stick((14, 18), (17, 15), 6, 6, STEEL)
+    c.line((18, 14), (30, 2), "ff3a3a", 2, over=True)
+    c.line((18, 13), (29, 2), "ffc0b8", over=True)
+    c.sparkle(29, 3, "ff8a7a")
+    c.rect(8, 21, 10, 23, "d6403a")
+
+
+def h_laser_pointer(c):
+    c.rect(3, 14, 13, 18, "3a3844")
+    c.hline(4, 12, 15, "8a88a0")
+    c.rect(14, 13, 16, 19, STEEL)
+    c.rect(7, 14, 8, 15, "d6403a", False)
+    for x in range(17, 24):
+        c.dot(x, 16, "ff4a42" if x < 22 else "ffb0a8")
+
+
+def i_stress_balls(c):
+    c.ell(2, 11, 18, 27, "f2c33a")
+    c.ell(15, 4, 30, 19, "4aa8d8")
+    for x, y in ((7, 17), (12, 17)):
+        c.rect(x, y, x + 1, y + 1, BLACK, False)
+    c.hline(7, 13, 22, BLACK)
+    c.px(6, 21, BLACK)
+    c.px(14, 21, BLACK)
+    # The other one has been squeezed out of shape.
+    c.line((19, 8), (21, 10), BLACK)
+    c.line((26, 8), (24, 10), BLACK)
+    c.curve([(19, 15), (22, 13), (26, 15)], 1, BLACK, False)
+
+
+def h_stress_balls(c):
+    c.ell(3, 11, 13, 21, "f2c33a")
+    c.px(9, 14, BLACK)
+    c.px(9, 18, BLACK)
+    c.vline(11, 14, 18, BLACK)
+
+
+# --- the Loading Docks ------------------------------------------------------------------------------
+def i_box_cutter(c):
+    c.poly([(18, 9), (27, 2), (29, 4), (22, 13)], "e6ebf2")
+    c.line((20, 11), (28, 4), "ffffff")
+    c.line((23, 6), (25, 8), STEEL_D)
+    c.stick((5, 27), (20, 12), 7, 6, "e07b2a")
+    c.line((5, 24), (17, 12), "ffc08a")
+    c.stick((11, 20), (16, 15), 2, 2, BLACK)
+    c.stick((4, 28), (8, 24), 7, 7, BLACK)
+
+
+def h_box_cutter(c):
+    c.rect(2, 14, 11, 18, "e07b2a")
+    c.rect(2, 14, 4, 18, BLACK)
+    c.hline(6, 9, 16, BLACK)
+    c.poly([(12, 14), (17, 14), (15, 18), (12, 18)], "e6ebf2")
+
+
+def i_reversing_alarm(c):
+    c.rect(2, 13, 9, 22, BLACK)
+    c.poly([(9, 14), (20, 6), (20, 29), (9, 21)], "e8a13a")
+    for y0 in (9, 16, 23):
+        c.line((13, y0 + 3), (18, y0 - 1), BLACK, 2)
+    c.rect(20, 5, 22, 30, STEEL_D)
+    for r, col in ((4, "ffe08a"), (8, "ffc04a")):
+        c.curve([(23 + r // 2, 17 - r), (24 + r, 17), (23 + r // 2, 17 + r)], 1, col, False)
+    c.ell(3, 8, 8, 13, "ff5a4a")
+
+
+def h_reversing_alarm(c):
+    c.rect(2, 14, 7, 18, BLACK)
+    c.poly([(8, 13), (17, 9), (17, 23), (8, 19)], "e8a13a")
+    c.line((11, 18), (14, 12), BLACK)
+    c.line((14, 20), (17, 14), BLACK)
+    c.rect(18, 8, 19, 24, STEEL_D)
+    c.rect(4, 12, 6, 13, "ff5a4a", False)
+
+
+def i_cargo_hooks(c):
+    for ox, oy, wood in ((0, 0, "c08b52"), (14, 6, "9a6a3c")):
+        c.curve([(ox + 8, oy + 8), (ox + 9, oy + 15), (ox + 14, oy + 18), (ox + 12, oy + 23), (ox + 6, oy + 23), (ox + 4, oy + 19)],
+                3, STEEL)
+        c.poly([(ox + 3, oy + 21), (ox + 3, oy + 16), (ox + 7, oy + 20)], "e6ebf2")
+        c.stick((ox + 2, oy + 7), (ox + 14, oy + 7), 4.4, 4.4, wood)
+
+
+def h_cargo_hooks(c):
+    c.rect(3, 11, 6, 21, "c08b52")
+    c.curve([(6, 16), (11, 16), (15, 13), (14, 9), (10, 9)], 2, STEEL)
+    c.dot(9, 10, "ffffff")
+
+
+# --- the Showroom -----------------------------------------------------------------------------------
+def i_table_leg(c):
+    c.stick((5, 28), (15, 18), 3.6, 5, "c08a52")
+    c.ell(12, 12, 20, 20, "d8a46a")
+    c.stick((17, 15), (24, 8), 5, 6, "c08a52")
+    c.poly([(19, 7), (25, 1), (31, 7), (25, 13)], "d8a46a")
+    c.stick((26, 4), (29, 1), 1.6, 1.6, STEEL)
+    c.ell(2, 26, 8, 31, BLACK)
+    c.line((8, 23), (13, 18), "f2d0a0")
+
+
+def h_table_leg(c):
+    c.rect(1, 14, 3, 18, BLACK)
+    c.poly([(4, 15), (13, 14), (13, 18), (4, 17)], "c08a52")
+    c.ell(12, 12, 17, 20, "d8a46a")
+    c.rect(17, 13, 20, 19, "c08a52")
+    c.rect(20, 12, 25, 20, "d8a46a")
+    c.rect(26, 15, 27, 16, STEEL, False)
+
+
+def i_standard_lamp(c):
+    c.stick((4, 29), (17, 14), 2.6, 2.6, GOLD_D)
+    c.ell(1, 26, 9, 31, IRON)
+    c.poly([(9, 13), (18, 20), (28, 13), (22, 2), (16, 1)], "f4dfa0")
+    c.line((10, 13), (18, 19), "ffffff", 2)
+    c.line((19, 19), (27, 13), "e0a84a", 2)
+    c.curve([(6, 28), (12, 30), (18, 27), (24, 29)], 1, BLACK)
+    c.rect(25, 27, 28, 30, BLACK)
+
+
+def h_standard_lamp(c):
+    c.rect(2, 15, 16, 17, GOLD_D)
+    c.poly([(17, 9), (24, 12), (24, 20), (17, 23)], "f4dfa0")
+    c.vline(17, 10, 22, "ffffff")
+    c.vline(18, 10, 22, "ffffff")
+    c.rect(24, 13, 25, 19, "e0a84a", False)
+
+
+def i_coat_hanger_bow(c):
+    # Shoulders to the right, the hook where a quiver-hand would never want it.
+    c.poly([(9, 1), (13, 1), (24, 13), (24, 19), (13, 31), (9, 31), (18, 16)], "d29a5a")
+    c.line((12, 2), (23, 13), "f4d0a0")
+    c.curve([(24, 16), (28, 16), (30, 13), (28, 10), (26, 11)], 2, STEEL)
+    c.line((10, 2), (10, 30), "f2ead8", over=True)
+    c.stick((5, 16), (22, 16), 1.6, 1.6, "d9c9a0")
+    c.poly([(5, 16), (2, 13), (4, 16), (2, 19)], "4aa8a0")
+
+
+# --- Hollowmere Manor -------------------------------------------------------------------------------
+def i_antler_bow(c):
+    pts = bow_frame(c, "c8aa78", 3, "6b4426", 0.72, "efe4c8")
+    for i, dx, dy in ((2, 11, -2), (5, 9, -5), (9, 9, 5), (12, 11, 2)):
+        x, y = pts[i]
+        c.stick((x, y), (x + dx, y + dy), 3, 1.4, "c8aa78")
+        c.line((x + dx - 1, y + dy), (x + dx, y + dy), "fff4d8", over=True)
+    _strings(c, pts, "efe4c8")
+
+
+def i_dinner_gong(c):
+    c.ell(3, 3, 25, 25, "c98f2a")
+    c.ell(7, 7, 21, 21, "e0ac42")
+    c.ell(11, 11, 17, 17, "f6d67a")
+    c.line((7, 3), (4, 0), "8a2a3a", 1, over=True)
+    c.line((21, 3), (24, 0), "8a2a3a", 1, over=True)
+    c.stick((29, 30), (22, 21), 2.4, 2.4, WOOD)
+    c.ell(17, 16, 24, 23, "b32d3d")
+
+
+def h_dinner_gong(c):
+    c.rect(2, 15, 7, 17, WOOD_D)
+    c.ell(7, 9, 21, 23, "c98f2a")
+    c.ell(10, 12, 18, 20, "e0ac42")
+    c.rect(13, 15, 15, 17, "f6d67a", False)
+
+
+def i_hall_gauntlets(c):
+    # A pair, palms out: flared cuff, plated hand, four jointed fingers and a thumb.
+    for ox, oy, side in ((1, 8, 1), (15, 1, 0)):
+        c.poly([(ox + 1, oy + 22), (ox + 4, oy + 14), (ox + 11, oy + 14), (ox + 14, oy + 22)], "7f8a9a")
+        c.rect(ox + 3, oy + 7, ox + 12, oy + 15, "aab4c2")
+        for k in range(4):
+            c.rect(ox + 3 + k * 5 // 2, oy + (1 if k in (1, 2) else 2), ox + 4 + k * 5 // 2, oy + 7, "c9d1dc")
+        thumb = ox + (0 if side else 13)
+        c.rect(thumb, oy + 7, thumb + 1, oy + 12, "c9d1dc")
+        c.hline(ox + 4, ox + 11, oy + 10, "5f6878")
+        c.hline(ox + 4, ox + 11, oy + 13, "5f6878")
+        c.hline(ox + 3, ox + 12, oy + 19, GOLD)
+
+
+def h_hall_gauntlets(c):
+    c.poly([(1, 11), (6, 13), (6, 19), (1, 21)], "7f8a9a")
+    c.vline(5, 13, 19, GOLD)
+    c.rect(7, 12, 13, 20, "aab4c2")
+    for y in (14, 16, 18):
+        c.hline(9, 13, y, "5f6878")
+
+
+# --- the Ossuary -------------------------------------------------------------------------------------
+def i_burial_sword(c):
+    c.stick((10, 22), (28, 4), 5, 4, "8fae9c")
+    c.poly([(26, 3), (31, 1), (29, 6)], "8fae9c")
+    c.line((12, 20), (27, 5), "3f5f54")
+    c.pts([(15, 15), (19, 13), (22, 8), (17, 19), (25, 9)], "b8583a")
+    c.stick((6, 18), (14, 26), 3.4, 3.4, GOLD_D)
+    c.stick((3, 29), (9, 23), 3.4, 3.4, "6a4a6a")
+    c.ell(1, 26, 6, 31, GOLD_D)
+    c.px(3, 28, "d6403a")
+
+
+def h_burial_sword(c):
+    c.rect(2, 15, 7, 17, "6a4a6a")
+    c.rect(0, 14, 2, 18, GOLD_D)
+    c.rect(8, 11, 9, 21, GOLD_D)
+    c.poly([(10, 14), (23, 14), (26, 16), (23, 18), (10, 18)], "8fae9c")
+    c.hline(11, 22, 16, "3f5f54")
+    c.pts([(14, 17), (18, 15), (21, 17)], "b8583a")
+
+
+def i_grandmothers_skull(c):
+    c.stick((3, 30), (15, 18), 3, 3, WOOD_D)
+    c.ell(9, 2, 27, 18, "ece6d2")
+    c.rect(13, 15, 23, 22, "ece6d2")
+    c.ell(12, 9, 17, 14, BLACK, False)
+    c.ell(20, 9, 25, 14, BLACK, False)
+    c.px(14, 11, "8affc0")
+    c.px(22, 11, "8affc0")
+    for x in (15, 18, 21):
+        c.vline(x, 18, 21, "8a8068")
+    # Her lace cap, with a bow.
+    c.poly([(8, 7), (12, 1), (24, 1), (28, 7)], "b8a0c8")
+    for x in range(9, 28, 3):
+        c.dot(x, 7, "f4ecff")
+    c.poly([(9, 20), (15, 23), (21, 20), (21, 26), (15, 23), (9, 26)], "8e3b6a")
+
+
+def h_grandmothers_skull(c):
+    c.rect(2, 15, 14, 17, WOOD_D)
+    c.rect(14, 12, 18, 20, "ece6d2")
+    c.ell(16, 9, 26, 22, "ece6d2")
+    c.rect(20, 11, 21, 13, BLACK, False)
+    c.rect(20, 18, 21, 20, BLACK, False)
+    c.vline(24, 10, 21, "b8a0c8")
+    c.vline(25, 11, 20, "b8a0c8")
+
+
+def i_coffin_nail(c):
+    c.stick((9, 23), (29, 3), 5, 1.4, "6f7682")
+    c.line((11, 20), (27, 4), "c0c8d4")
+    c.poly([(3, 20), (6, 17), (15, 26), (12, 29)], "4a505c")
+    c.line((5, 18), (13, 27), "8d97a6")
+    c.pts([(15, 18), (19, 14), (13, 21)], "a8583a")
+
+
+def h_coffin_nail(c):
+    c.rect(1, 12, 3, 20, "4a505c")
+    c.poly([(4, 14), (10, 14), (19, 16), (10, 18), (4, 18)], "6f7682")
+    c.hline(5, 14, 15, "c0c8d4")
+    c.px(9, 17, "a8583a")
+
+
+# --- the Kitchens ------------------------------------------------------------------------------------
+def i_roasting_spit(c):
+    c.stick((3, 27), (14, 18), 5, 4, WOOD_D)
+    c.curve([(9, 6), (17, 8), (22, 14), (24, 22), (25, 25)], 3, IRON)
+    c.line((9, 7), (8, 22), "d8d0c0", 1, over=True)
+    c.line((8, 22), (24, 25), "d8d0c0", 1, over=True)
+    c.stick((8, 22), (25, 6), 2, 2, STEEL_D)
+    c.line((25, 6), (30, 1), "ff7a3a", 2, over=True)
+    c.dot(30, 1, "ffe89a")
+    c.ell(14, 10, 21, 17, "a85a32")
+    c.px(16, 12, "e0a070")
+    c.ell(20, 6, 25, 11, "d6403a")
+
+
+def i_frying_pan_banjo(c):
+    c.stick((16, 16), (28, 4), 3.4, 3.4, "5a4030")
+    c.stick((26, 2), (30, 6), 3, 3, WOOD)
+    c.ell(2, 11, 21, 30, "3a3f4a")
+    c.ell(5, 14, 18, 27, "565c6a")
+    # An egg, still cooking.
+    c.ell(6, 18, 14, 25, WHITE, False)
+    c.ell(8, 20, 11, 23, "f2b83a", False)
+    c.line((8, 24), (28, 4), "f3e9d0")
+    c.line((10, 26), (29, 6), "f3e9d0")
+    for x, y in ((4, 31), (12, 31), (19, 30)):
+        c.dot(x, y, "ff9a3a")
+        c.dot(x, y - 1, "ff7a3a")
+
+
+def h_frying_pan_banjo(c):
+    c.rect(13, 15, 22, 17, "5a4030")
+    c.rect(22, 14, 24, 18, WOOD)
+    c.ell(2, 10, 14, 22, "3a3f4a")
+    c.ell(5, 13, 11, 19, WHITE, False)
+    c.rect(7, 15, 9, 17, "f2b83a", False)
+    c.hline(10, 23, 16, "f3e9d0")
+    c.hline(4, 11, 22, "ff7a3a")
+
+
+def i_waffle_irons(c):
+    for ox, oy in ((1, 11), (14, 2)):
+        c.rect(ox, oy, ox + 14, oy + 13, "4a4650")
+        c.rect(ox + 2, oy + 2, ox + 12, oy + 11, "e0a04a")
+        for k in (4, 7, 10):
+            c.vline(ox + k, oy + 2, oy + 11, "a8642a")
+        for k in (4, 7, 9):
+            c.hline(ox + 2, ox + 12, oy + k, "a8642a")
+        c.rect(ox + 5, oy + 14, ox + 9, oy + 17, WOOD_D)
+    c.dot(6, 8, "e8e8f0")
+    c.dot(7, 7, "c0c0d0")
+    c.dot(6, 6, "e8e8f0")
+
+
+def h_waffle_irons(c):
+    c.rect(1, 15, 3, 17, WOOD_D)
+    c.rect(4, 11, 13, 21, "4a4650")
+    c.rect(6, 12, 12, 20, "e0a04a", False)
+    for y in (14, 16, 18):
+        c.hline(6, 12, y, "a8642a")
+    c.vline(9, 12, 20, "a8642a")
+
+
+# --- the Grounds -------------------------------------------------------------------------------------
+def i_croquet_mallet(c):
+    c.stick((3, 30), (19, 12), 2.8, 2.8, WOOD_L)
+    c.stick((12, 4), (28, 18), 8, 8, "b8763a")
+    c.stick((14, 6), (16, 7.8), 8, 8, "d6403a", False)
+    c.stick((24, 14.5), (26, 16.2), 8, 8, "d6403a", False)
+    c.line((15, 3), (29, 15), "f0c080")
+    c.ell(22, 22, 30, 30, "4a86c8")
+    c.px(24, 24, "ffffff")
+
+
+def h_croquet_mallet(c):
+    c.rect(2, 15, 18, 17, WOOD_L)
+    c.rect(18, 8, 24, 24, "b8763a")
+    c.rect(18, 10, 24, 11, "d6403a", False)
+    c.rect(18, 21, 24, 22, "d6403a", False)
+    c.vline(18, 9, 23, "f0c080")
+
+
+def i_garden_sprayer(c):
+    c.stick((4, 28), (19, 13), 7, 7, "d0a84a")
+    c.line((4, 25), (17, 12), "fbe6a0")
+    c.stick((2, 25), (7, 30), 3, 3, WOOD_D)
+    c.stick((19, 13), (23, 9), 3, 3, GOLD_D)
+    c.stick((21, 7), (25, 11), 3, 3, GOLD_D)
+    c.ell(14, 19, 22, 27, "4f8f5a")
+    for x, y in ((27, 6), (29, 3), (25, 3), (30, 7), (28, 9), (31, 1), (27, 1)):
+        c.dot(x, y, "a8f0c0")
+
+
+def h_garden_sprayer(c):
+    c.rect(1, 13, 2, 19, WOOD_D)
+    c.rect(3, 13, 15, 19, "d0a84a")
+    c.hline(4, 14, 14, "fbe6a0")
+    c.rect(9, 19, 13, 23, "4f8f5a")
+    c.rect(16, 15, 19, 17, GOLD_D)
+    c.rect(20, 13, 21, 19, GOLD_D)
+    for x, y in ((23, 13), (24, 16), (23, 19)):
+        c.dot(x, y, "a8f0c0")
+
+
+def i_secateurs(c):
+    c.curve([(5, 29), (6, 21), (14, 16)], 4, "3f8f5a")
+    c.curve([(13, 30), (18, 25), (17, 17)], 4, "d6403a")
+    c.poly([(13, 17), (17, 6), (25, 1), (23, 11), (18, 18)], STEEL)
+    c.poly([(17, 19), (25, 16), (29, 9), (30, 15), (24, 21)], STEEL_D)
+    c.line((16, 13), (23, 3), "ffffff")
+    c.ell(13, 14, 19, 20, IRON)
+    c.px(15, 16, "ffffff")
+
+
+def h_secateurs(c):
+    c.curve([(2, 13), (6, 13), (9, 16)], 2, "3f8f5a")
+    c.curve([(2, 19), (6, 19), (9, 16)], 2, "d6403a")
+    c.ell(8, 14, 11, 18, IRON)
+    c.poly([(11, 15), (14, 11), (19, 11), (16, 15)], STEEL)
+    c.poly([(11, 17), (17, 17), (19, 14), (18, 19), (12, 19)], STEEL_D)
+
+
+# --- the Archive ---------------------------------------------------------------------------------------
+def i_guillotine_arm(c):
+    c.stick((3, 29), (10, 22), 5, 5, BLACK)
+    c.poly([(8, 20), (25, 3), (30, 2), (30, 8), (13, 25)], "8a9ab0")
+    c.line((13, 24), (30, 7), "ffffff")
+    c.line((9, 19), (25, 3), "4f5f74", 2)
+    c.ell(25, 2, 29, 6, BLACK, False)
+    c.poly([(18, 24), (24, 18), (29, 22), (23, 29)], "f3ead0")
+    c.line((21, 24), (25, 20), "b8a888")
+    c.line((23, 26), (27, 22), "b8a888")
+
+
+def h_guillotine_arm(c):
+    c.rect(1, 14, 7, 18, BLACK)
+    c.poly([(8, 13), (26, 13), (26, 16), (22, 19), (8, 19)], "8a9ab0")
+    c.hline(9, 25, 13, "4f5f74")
+    c.hline(9, 21, 19, "ffffff")
+    c.rect(23, 14, 24, 15, BLACK, False)
+
+
+def i_red_tape_bow(c):
+    pts = bow_frame(c, "d84e4e", 4, "f3ead0", 1.0, "ff9a94")
+    for i in (1, 3, 5, 9, 11, 13):
+        x, y = pts[i]
+        c.line((x - 3, y - 2), (x + 3, y + 1), "ffb4ae")
+    c.curve([(pts[-1][0], pts[-1][1]), (14, 27), (19, 30), (25, 27)], 2, "d84e4e")
+    c.ell(9, 0, 14, 5, "8e2a34")
+    _strings(c, pts, "ff9a94")
+
+
+def i_concertina_file(c):
+    c.poly([(2, 10), (8, 7), (11, 27), (5, 30)], "2f5672")
+    c.poly([(23, 5), (29, 2), (31, 22), (26, 25)], "2f5672")
+    for k in range(6):
+        x = 9 + k * 2.6
+        c.poly([(x, 9 - k * 0.7), (x + 2.4, 6 - k * 0.7), (x + 4.4, 25 - k * 0.7), (x + 2, 28 - k * 0.7)],
+               "e8cfa0" if k % 2 else "c8a870")
+    for k, col in enumerate(("d6403a", "f2cf4a", "4aa86a", "4a86c8")):
+        c.rect(11 + k * 3, 3 - k // 2, 13 + k * 3, 6 - k // 2, col)
+    c.ell(5, 16, 8, 19, GOLD)
+    c.ell(26, 12, 29, 15, GOLD)
+
+
+def h_concertina_file(c):
+    c.rect(2, 11, 5, 21, "2f5672")
+    for k in range(6):
+        c.rect(6 + k * 2, 12 - k % 2, 7 + k * 2, 20 + k % 2, "e8cfa0" if k % 2 else "c8a870")
+    c.rect(18, 10, 21, 22, "2f5672")
+    for x, col in ((8, "d6403a"), (12, "f2cf4a"), (16, "4aa86a")):
+        c.rect(x, 9, x + 1, 10, col, False)
+
+
+# --- the Condemned Wing --------------------------------------------------------------------------------
+def i_live_cable(c):
+    c.stick((3, 30), (15, 18), 4, 4, WOOD)
+    c.curve([(7, 30), (13, 26), (9, 20), (16, 17), (13, 11), (20, 9)], 3, BLACK)
+    for x, y, col in ((24, 9, "e07b2a"), (24, 6, "e07b2a"), (21, 4, "e07b2a")):
+        c.line((20, 9), (x, y), col, 1, over=True)
+    c.line((22, 7), (27, 7), "f2ec5a", 2, over=True)
+    c.line((27, 7), (25, 3), "f2ec5a", 2, over=True)
+    c.line((25, 3), (31, 1), "f2ec5a", 2, over=True)
+    c.line((23, 11), (27, 14), "f2ec5a", over=True)
+    c.line((27, 14), (30, 12), "f2ec5a", over=True)
+    c.dot(25, 5, "ffffff")
+    c.dot(28, 2, "ffffff")
+
+
+def h_live_cable(c):
+    c.rect(2, 15, 14, 17, WOOD)
+    for x in (4, 7, 10, 13):
+        c.vline(x, 15, 17, BLACK)
+    c.curve([(13, 16), (16, 13), (19, 15)], 2, BLACK)
+    for x, y in ((20, 14), (21, 13), (20, 16), (21, 17)):
+        c.dot(x, y, "e07b2a")
+    for x, y in ((22, 12), (23, 13), (24, 11), (25, 12), (22, 18), (23, 17), (24, 19)):
+        c.dot(x, y, "f2ec5a")
+    c.dot(24, 12, "ffffff")
+
+
+def i_putty_knife(c):
+    c.stick((3, 29), (13, 19), 5, 5, "c23a3a")
+    c.line((3, 27), (11, 19), "ff9a8a")
+    c.stick((12, 20), (15, 17), 4, 4, STEEL_D)
+    c.poly([(13, 15), (22, 2), (30, 10), (17, 19)], STEEL)
+    c.poly([(20, 4), (22, 1), (31, 10), (28, 13), (25, 10), (23, 12), (21, 8)], "e8dfc8")
+    c.ell(24, 13, 28, 18, "e8dfc8")
+    c.px(5, 27, BLACK)
+
+
+def h_putty_knife(c):
+    c.rect(2, 15, 8, 17, "c23a3a")
+    c.poly([(9, 15), (16, 11), (16, 21), (9, 17)], STEEL)
+    c.rect(16, 11, 18, 21, "e8dfc8")
+    c.dot(18, 22, "e8dfc8")
+    c.dot(18, 23, "e8dfc8")
+
+
+def i_half_bricks(c):
+    c.poly([(2, 14), (13, 14), (16, 17), (13, 20), (17, 23), (14, 27), (2, 27)], "b5563a")
+    c.poly([(30, 4), (19, 4), (16, 7), (20, 10), (15, 13), (18, 17), (30, 17)], "c8674a")
+    c.hline(3, 12, 25, "d8cbb8")
+    c.hline(19, 29, 15, "d8cbb8")
+    for x, y in ((5, 17), (9, 21), (23, 8), (27, 12), (21, 13), (6, 23)):
+        c.px(x, y, "7a3424")
+    for x, y in ((17, 20), (19, 25), (13, 9), (12, 5)):
+        c.dot(x, y, "c8674a")
+
+
+def h_half_bricks(c):
+    c.poly([(3, 11), (12, 11), (13, 14), (11, 16), (13, 19), (12, 21), (3, 21)], "b5563a")
+    c.vline(4, 12, 20, "d8cbb8")
+    c.pts([(7, 14), (9, 18), (6, 19)], "7a3424")
+
+
+# --- Wychwood ------------------------------------------------------------------------------------------
+def i_blackthorn_spike(c):
+    c.poly([(3, 26), (8, 31), (20, 17), (31, 1), (15, 12)], "4f4a62")
+    c.line((9, 22), (28, 4), "a8a0c8")
+    c.stick((12, 14), (7, 9), 3, 1, "4f4a62")
+    c.stick((20, 18), (26, 20), 3, 1, "4f4a62")
+    for k in (0, 3, 6):
+        c.line((5 + k, 23 - k), (10 + k, 28 - k), "8a6a4a", 2)
+    c.pts([(29, 3), (28, 4), (27, 6), (26, 6)], "e0405a")
+    c.ell(22, 24, 27, 29, "4a5aa8")
+    c.px(24, 25, "c0d0ff")
+
+
+def h_blackthorn_spike(c):
+    c.rect(2, 14, 7, 18, "8a6a4a")
+    c.vline(4, 14, 18, "5a4030")
+    c.poly([(8, 13), (18, 16), (8, 18)], "4f4a62")
+    c.hline(9, 14, 15, "a8a0c8")
+    c.dot(11, 12, "4f4a62")
+    c.dot(10, 11, "4f4a62")
+    c.dot(18, 16, "e0405a")
+    c.dot(17, 16, "e0405a")
+
+
+def i_fairy_harp(c):
+    c.curve([(6, 28), (5, 14), (9, 5), (16, 4), (22, 8), (28, 5)], 4, "7a5a34")
+    c.stick((6, 28), (27, 7), 4.4, 3, "8f6c40")
+    for k in range(5):
+        x, y = along((9, 24), (23, 10), k / 4)
+        c.line((x, y), (8 + k * 3.4, 8 - (1 if k in (1, 2) else -1)), "f4f0c8", over=True)
+    for x, y, col in ((5, 19, "6fae3c"), (9, 3, "6fae3c"), (25, 3, "6fae3c")):
+        c.ell(x - 2, y - 1, x + 2, y + 2, col)
+    for x, y in ((15, 27), (22, 25), (28, 28)):
+        c.rect(x - 1, y, x, y + 3, "f0e6cf")
+        c.fill(lambda d, x=x, y=y: d.pieslice([x - 4, y - 4, x + 3, y + 4], 180, 360, fill=255), "d6403a")
+
+
+def h_fairy_harp(c):
+    c.poly([(2, 15), (18, 19), (20, 22), (2, 18)], "8f6c40")
+    c.curve([(3, 16), (5, 9), (11, 9), (15, 11), (20, 8)], 2, "7a5a34")
+    c.curve([(20, 9), (20, 20)], 2, "7a5a34")
+    for x in (8, 11, 14, 17):
+        c.line((x, 11), (x, 16 + (x - 8) // 4), "f4f0c8", over=True)
+    c.rect(4, 8, 6, 9, "6fae3c")
+    c.rect(19, 6, 22, 8, "d6403a")
+
+
+def i_badger_mitts(c):
+    for ox, oy in ((1, 10), (15, 2)):
+        c.poly([(ox + 2, oy + 19), (ox + 1, oy + 8), (ox + 5, oy + 3), (ox + 11, oy + 3), (ox + 15, oy + 8), (ox + 13, oy + 19)],
+               "4a4a54")
+        c.poly([(ox + 6, oy + 3), (ox + 10, oy + 3), (ox + 9, oy + 15), (ox + 7, oy + 15)], WHITE)
+        c.rect(ox + 2, oy + 16, ox + 13, oy + 19, "8a8a94")
+        for k in (2, 6, 10, 14):
+            c.line((ox + k, oy + 3), (ox + k + 1, oy - 1), "f4ecd8", 1, over=True)
+
+
+def h_badger_mitts(c):
+    c.rect(2, 12, 5, 20, "8a8a94")
+    c.poly([(5, 11), (11, 12), (12, 16), (11, 20), (5, 21)], "4a4a54")
+    c.rect(5, 15, 11, 17, WHITE, False)
+    for y in (12, 15, 17, 20):
+        c.dot(13, y, "f4ecd8")
+        c.dot(14, y, "f4ecd8")
+
+
+# --- Lowfield ------------------------------------------------------------------------------------------
+def i_pitchfork(c):
+    c.stick((3, 30), (18, 14), 3, 3, WOOD_L)
+    c.curve([(11, 9), (14, 16), (17, 15), (18, 18), (24, 20)], 3, IRON)
+    for x0, y0, x1, y1 in ((11, 9, 19, 1), (17, 14, 27, 4), (23, 19, 31, 11)):
+        c.line((x0, y0), (x1, y1), STEEL_D, 2, over=True)
+        c.line((x0 + 1, y0 - 1), (x1, y1), "f0f4f8", 1, over=True)
+    for x, y in ((21, 9), (23, 11), (20, 6), (14, 11)):
+        c.line((x, y), (x + 4, y + 1), "f2cf5a", over=True)
+
+
+def h_pitchfork(c):
+    c.rect(1, 15, 16, 17, WOOD_L)
+    c.rect(16, 10, 18, 22, IRON)
+    for y in (10, 16, 22):
+        c.hline(18, 18, y, IRON)
+        for x in range(19, 28):
+            c.dot(x, y, STEEL if x < 26 else "ffffff")
+            if x < 25:
+                c.dot(x, y - 1 if y > 16 else y + 1, STEEL_D)
+    c.dot(21, 13, "f2cf5a")
+    c.dot(22, 13, "f2cf5a")
+
+
+def i_weathervane(c):
+    c.stick((3, 30), (14, 18), 3, 3, IRON)
+    c.stick((7, 15), (23, 21), 2, 2, IRON)
+    c.poly([(22, 18), (28, 23), (20, 24)], GOLD)
+    c.ell(5, 12, 9, 16, GOLD)
+    # The cockerel.
+    c.poly([(12, 8), (17, 12), (21, 11), (24, 5), (27, 6), (26, 13), (21, 18), (15, 17), (11, 13)], "4a4f5a")
+    c.poly([(12, 8), (8, 5), (7, 10), (11, 14)], "4a4f5a")
+    c.ell(22, 2, 28, 8, "4a4f5a")
+    c.poly([(22, 3), (23, 0), (25, 2), (27, 0), (28, 3)], "d6403a")
+    c.poly([(28, 4), (31, 6), (28, 7)], GOLD)
+    c.px(26, 4, "ffffff")
+    c.line((14, 11), (20, 14), "9aa2b0")
+
+
+def h_weathervane(c):
+    c.rect(2, 15, 17, 17, IRON)
+    c.rect(14, 10, 15, 22, GOLD_D)
+    c.poly([(17, 12), (21, 14), (25, 11), (27, 13), (25, 18), (21, 21), (17, 20)], "4a4f5a")
+    c.rect(26, 10, 28, 12, "d6403a", False)
+    c.dot(28, 13, GOLD)
+    c.dot(29, 13, GOLD)
+    c.px(25, 13, "ffffff")
+
+
+def i_barbed_wire_bow(c):
+    pts = bow_frame(c, "9a744c", 5, "5a4030", 1.0, "b4bcc6")
+    for i in (2, 5, 9, 12):
+        x, y = round(pts[i][0]), round(pts[i][1])
+        c.line((x - 3, y - 2), (x + 3, y + 1), "dfe5ec")
+        c.line((x + 3, y - 3), (x + 5, y - 4), "dfe5ec", over=True)
+        c.line((x + 3, y + 3), (x + 5, y + 4), "dfe5ec", over=True)
+    _strings(c, pts, "b4bcc6")

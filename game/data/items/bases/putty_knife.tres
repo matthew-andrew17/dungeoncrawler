@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"putty_knife"
+display_name = "Putty Knife"
+description = "It still has putty on it, and the putty still hasn't set. Everybody you stab with it has to finish the day at that speed."
+slot = &"weapon"
+family = &"dagger"
+class_affinity = Array[StringName]([&"rogue"])
+implicits = PackedStringArray("damage +10%", "armor +1")
+attack_speed = 1.2
+basic_attack = &"sickening_steel"
+color = Color(0.851, 0.812, 0.722, 1)
+home_biomes = Array[StringName]([&"condemned_wing"])
+trick = {"slow": 0.35, "slow_time": 1.5}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"half_bricks"
+display_name = "Pair of Half-Bricks"
+description = "Together they make one brick, which is more than the wall can say. They're at their best on anything that's about to fall down anyway."
+slot = &"weapon"
+family = &"fists"
+class_affinity = Array[StringName]([&"monk"])
+implicits = PackedStringArray("damage +14%")
+attack_speed = 0.9
+basic_attack = &"open_hand"
+color = Color(0.710, 0.337, 0.227, 1)
+home_biomes = Array[StringName]([&"condemned_wing"])
+trick = {"execute": 0.35}
