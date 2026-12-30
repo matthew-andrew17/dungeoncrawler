@@ -10,7 +10,9 @@ signal status(text: String)
 const GOLD := Term.AMBER
 const DIM := Term.DIM
 const TEXT := Term.TEXT
-const NAME_WIDTH := 150.0
+const NAME_WIDTH := 130.0
+## The most a slot's words may take, so four of them and the name fit the pause page at any text size.
+const SLOT_WIDTH := 58.0
 ## Ignore input this soon after a capture starts (the A / click that started it).
 const CAPTURE_GRACE := 0.12
 ## Fixed (not rebindable) controls: [action, keyboard, gamepad].
@@ -140,12 +142,20 @@ func _build() -> void:
 				b.set_meta(&"slot", [action, slot, pad])
 				b.pressed.connect(_start_capture.bind(action, slot, pad, b))
 				grid.add_child(b)
+				_fit_slot(b)
+	# The fixed ones have longer words and no second slot: three columns of their own.
+	var fixed := GridContainer.new()
+	fixed.columns = 3
+	fixed.add_theme_constant_override("h_separation", 6)
+	fixed.add_theme_constant_override("v_separation", 1)
+	add_child(fixed)
 	for row: Array in FIXED_CONTROLS:
-		grid.add_child(_name(row[0]))
-		grid.add_child(_text(row[1], 8, DIM))
-		grid.add_child(_text("", 8, DIM))
-		grid.add_child(_text(row[2], 8, DIM))
-		grid.add_child(_text("", 8, DIM))
+		fixed.add_child(_name(row[0]))
+		for i in [1, 2]:
+			var cell := _text(row[i], 8, DIM)
+			cell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cell.custom_minimum_size.x = SLOT_WIDTH * 2.0
+			fixed.add_child(cell)
 	var reset := _button("Reset to defaults", 8)
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	reset.pressed.connect(func() -> void:
@@ -206,6 +216,13 @@ func _button(label: String, font_size: int) -> Button:
 	b.add_theme_font_size_override("font_size", Term.size(font_size))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return b
+
+
+func _fit_slot(button: Button) -> void:
+	var size := Term.size(8)
+	var fitted := UiUtil.fit_text(button.get_theme_font("font"), button.text, SLOT_WIDTH, size, mini(size, 8))
+	button.text = fitted.text
+	button.add_theme_font_size_override("font_size", fitted.size)
 
 
 ## Action names wrap in a fixed column so the grid fits the pause page.

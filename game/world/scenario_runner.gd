@@ -268,6 +268,7 @@ func _menus() -> void:
 				(pause.get("_controls") as ControlsPanel).cancel_capture()
 		pause.resume()
 		await _frames(2)
+		await _large_text(hud)
 	while pc.build.picks == 0:
 		pc.gain_xp(50)
 	# Steam Deck playtest: War Cry shows on the panel with its time left, like a status.
@@ -283,12 +284,17 @@ func _menus() -> void:
 	pc.build.rerolls_left = 1
 	var was_pad: bool = pc.input.get("_using_gamepad")
 	pc.input.set("_using_gamepad", true)
+	var was_size: Variant = Settings.get_value("text_size")
+	Settings.set_value("text_size", 1.5)
 	EventBus.level_up_requested.emit(pc)
-	await _frames(2)
+	await _frames(3)
+	Settings.set_value("text_size", was_size)
 	var first := get_tree().get_first_node_in_group("card_pickers") as CardPicker
 	if first != null:
 		_expect(str(first._extra_labels().get("reroll", "")).begins_with("[Y]"), "on a pad the reroll prompt names Y")
 		_expect((first.get("_hint_label") as Label).text.contains("[A]"), "on a pad the picker hint names pad buttons")
+		var cards_box := ((first.get("_row") as Control).get_parent() as Control).get_global_rect()
+		_expect(get_viewport().get_visible_rect().encloses(cards_box), "at 150%% text the level-up cards stay on the screen (%s)" % cards_box)
 	pc.input.set("_using_gamepad", was_pad)
 	var guard := 0
 	while get_tree().get_first_node_in_group("card_pickers") != null and guard < 20:
@@ -303,6 +309,38 @@ func _menus() -> void:
 	_expect(get_tree().get_first_node_in_group("card_pickers") == null, "the level-up picker closes after its picks")
 	get_tree().paused = false
 	await _orientation()
+
+
+## Every pause page stays on the screen, at normal and at the largest text size
+## (playtest 2026-12-04; the Bestiary's thirteen families had pushed the menu off both sides again).
+func _large_text(hud: Hud) -> void:
+	var screen := get_viewport().get_visible_rect()
+	var was: Variant = Settings.get_value("text_size")
+	var pages: Array[String] = ["inventory", "skills", "stats", "show_overview", "show_quests", "show_cast", "controls", "settings"]
+	for tab: Array in PauseMenu.GUIDE_TABS:
+		pages.append("guide_" + str(tab[0]))
+	for tab: Array in PauseMenu.NOTEBOOK_TABS:
+		pages.append("notebook_" + str(tab[0]))
+	if FieldNotes.active:
+		FieldNotes.active.record_discovery("skill_tree")
+	for text_size: float in [1.0, 1.5]:
+		Settings.set_value("text_size", text_size)
+		# A menu of its own: the sidebar and title take their text size when they are built.
+		var menu := PauseMenu.new()
+		menu.visible = false
+		menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+		menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+		(hud.get("_root") as Control).add_child(menu)
+		menu.visible = true
+		for page in pages:
+			menu.open_page(page)
+			await _frames(3)
+			_expect(screen.encloses(menu.get_global_rect()), "at %d%% text the %s page stays on the screen (%s)" % [
+				roundi(text_size * 100.0), page, menu.get_global_rect()])
+		menu.queue_free()
+		await _frames(1)
+	Settings.set_value("text_size", was)
 
 
 ## Contestant Orientation (off in automated runs): switched on, a fresh career's tip shows on the card

@@ -109,14 +109,17 @@ func _ready() -> void:
 	_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_row.offset_left = 12
 	_row.offset_right = -12
-	_row.offset_top = -PORTRAIT.y - 26
-	_row.offset_bottom = -22
+	# The hint line under the bubble grows with the text size.
+	var hint_height := maxf(18.0, 6.0 + UiUtil.font_size(8) * 1.4)
+	_row.offset_top = -PORTRAIT.y - 8 - hint_height
+	_row.offset_bottom = -4 - hint_height
+	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_row)
 
 	_hint = Broadcast.label("", 8, Broadcast.ORANGE, &"bold", HORIZONTAL_ALIGNMENT_RIGHT)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint.offset_top = -18
+	_hint.offset_top = -hint_height
 	_hint.offset_bottom = -4
 	_hint.offset_right = -14
 	root.add_child(_hint)

@@ -122,6 +122,16 @@ func _build_frame() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	root.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	root.grow_vertical = Control.GROW_DIRECTION_BOTH
+	root.resized.connect(_fit_to_screen.bind(root))
+
+
+## Two rows of cards in large text are taller than the screen: the whole picker shrinks to fit instead of
+## losing its headline off the top and the last row off the bottom.
+func _fit_to_screen(root: Control) -> void:
+	var room := get_viewport().get_visible_rect().size - Vector2(8, 8)
+	var fit := minf(1.0, minf(room.x / maxf(1.0, root.size.x), room.y / maxf(1.0, root.size.y)))
+	root.pivot_offset = root.size * 0.5
+	root.scale = Vector2(fit, fit)
 
 
 func _grouped() -> bool:

@@ -505,6 +505,8 @@ func _show_patron(def: PatronDefinition) -> void:
 		return
 	UiUtil.clear(_detail)
 	_detail.add_child(InventoryPanel.detail_label(def.title, 8, def.color, DETAIL_WIDTH))
+	# In full here: the list's row cuts it short in large text.
+	_detail.add_child(InventoryPanel.detail_label("For: %s" % def.suits, 7, Color.WHITE, DETAIL_WIDTH))
 	_detail.add_child(InventoryPanel.detail_label(def.description, 7, Color(0.85, 0.85, 0.9), DETAIL_WIDTH))
 	_detail.add_child(InventoryPanel.detail_label("Likes: %s" % PatronDefinition.describe_tags(def.likes, "+"), 7, Color(0.6, 1.0, 0.6), DETAIL_WIDTH))
 	_detail.add_child(InventoryPanel.detail_label("Hates: %s" % PatronDefinition.describe_tags(def.dislikes, "-"), 7, Color(1.0, 0.55, 0.5), DETAIL_WIDTH))

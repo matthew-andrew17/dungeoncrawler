@@ -1403,6 +1403,11 @@ Done. See the detailed plan above. Original scope:
   dashing"). Flurry did less damage per second than plain punches on one enemy and its fists were only drawn in front. Now it pins
   everyone around you, lands on every side, and the last kick throws them off; the skill screens list its blows. After-images no longer
   flash across the room, a slide faces the way it goes, and the behind-a-wall outline stops blinking on contestants in plain view.
+- ✅ 2026-12-30 **Every playtest note checked again** (Matt: "review all of my playtest comments to make sure they are
+  addressed"): the notes from 2026-12-04 to 2026-12-28 were compared with the running game. What had slipped and is
+  fixed: the Bestiary's thirteen families pushed the pause menu off both sides (tabs now wrap), 150% text ran the pause
+  menu, level-up cards, dialogue hint and title lines off the screen, and the Stage Door said 5 floors for an 8-floor
+  Season 2. `scenario menus` now measures every pause page at 100% and 150% text and the level-up cards at 150%.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):
