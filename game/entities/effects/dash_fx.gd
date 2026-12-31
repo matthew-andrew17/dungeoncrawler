@@ -16,6 +16,8 @@ var _last := Vector2.ZERO
 ## (which physics interpolation keeps up to a step behind the real one).
 var _behind := Vector2.ZERO
 var _ghosts: Array[ActorSprite] = []
+## A somersault: the body leaves its outline in the air without going anywhere.
+var _tumbling := false
 
 
 func _init() -> void:
@@ -37,6 +39,23 @@ static func make(player: PlayerCharacter, p_kind: StringName, p_color: Color, se
 	fx.life = seconds + GHOST_FADE
 	player.world.add_child(fx)
 	fx.shed(player.global_position)
+
+
+## The wake of a somersault (Flurry): sheds for as long as they are in the air, moving or not.
+static func tumble(player: PlayerCharacter, p_kind: StringName, p_color: Color, seconds: float) -> void:
+	if player.world == null:
+		return
+	var fx := DashFx.new()
+	fx.kind = p_kind
+	fx.color = p_color
+	fx.who = player
+	fx._tumbling = true
+	fx._moving = seconds
+	fx._next = EVERY
+	fx._behind = player.global_position
+	fx.life = seconds + GHOST_FADE
+	fx.z_index = PlayerCharacter.FLIP_Z - 1
+	player.world.add_child(fx)
 
 
 ## A blink has no in-between: sheds at both ends and along the line.
@@ -63,7 +82,10 @@ func _physics_process(delta: float) -> void:
 	if _t > _moving or not is_instance_valid(who):
 		return
 	_next -= delta
-	if _next <= 0.0 and _behind.distance_to(_last) > 3.0:
+	if _tumbling and not who.is_flipping():
+		_moving = 0.0
+		return
+	if _next <= 0.0 and (_tumbling or _behind.distance_to(_last) > 3.0):
 		_next = EVERY
 		_last = _behind
 		shed(_last)
@@ -104,7 +126,13 @@ func shed(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	if kind == &"notes":
+	if _tumbling:
+		if is_instance_valid(who) and who.is_flipping():
+			# The heels' path round the body.
+			var turn := who.flip_turn()
+			var trail := clampf(absf(turn), 0.0, 3.6) * signf(turn)
+			crescent(19.0, 7.0, turn + PI * 0.5 - trail, turn + PI * 0.5, color, 0.85, 1.0, who.flip_centre() - position)
+	elif kind == &"notes":
 		for i in 4:
 			var a := 1.0 - progress()
 			note(_last - position + Vector2(-10 + i * 7, -6.0 - 18.0 * progress() - 4.0 * (i % 2)), Color(color.lightened(0.3), a), i % 2 == 0)

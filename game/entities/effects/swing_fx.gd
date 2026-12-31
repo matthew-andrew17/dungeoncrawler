@@ -4,6 +4,7 @@ extends LookFx
 ## "trail"). It rides along with whoever swings, reaches as far as the hit does, and is gone soon after it.
 
 const AFTER := 0.14
+const LANDING_AFTER := 0.34
 
 var dir := Vector2.RIGHT
 var side := 1.0
@@ -14,6 +15,8 @@ var step := 0
 var spin := false
 ## The last blow of a combo is drawn bigger.
 var last := false
+## The last blow comes down out of the air (AttackLook "flip"): it breaks the floor.
+var landing := false
 
 
 func setup(p_kind: StringName, p_dir: Vector2, p_color: Color, p_reach: float, p_active: float) -> SwingFx:
@@ -29,6 +32,22 @@ func setup(p_kind: StringName, p_dir: Vector2, p_color: Color, p_reach: float, p
 
 func _begin() -> void:
 	z_index = 1
+	if landing:
+		# On the floor, so under whoever landed. Dust all the way round and bits of floor out of the middle.
+		z_index = 0
+		show_behind_parent = true
+		life = active + LANDING_AFTER
+		for i in 10:
+			var d := Vector2.from_angle(TAU * i / 10.0)
+			spray(Vector2(0, 8) + d * reach * 0.45 * Vector2(1, 0.6), d, 1, 0.3, 110.0, FxParticles.DUST, {"size": 4.0, "end": 8.0,
+				"gravity": 10.0, "vz": 8.0, "shape": FxParticles.Shape.PUFF})
+		spray(Vector2(0, 6), Vector2.UP, 14, PI, 90.0, [Color(0.62, 0.58, 0.52), Color(0.42, 0.4, 0.38), Color(0.2, 0.2, 0.2, 0.0)],
+			{"size": 3.0, "vz": 110.0, "gravity": 320.0, "time": 0.55})
+		for i in 8:
+			# Sparks off the edge of the shove, not over the one who landed.
+			var d := Vector2.from_angle(TAU * i / 8.0 + 0.2)
+			spray(d * reach * 0.7 * Vector2(1, 0.8), d, 1, 0.4, 130.0, ramp(color), {"glow": true, "vz": 30.0, "time": 0.3})
+		return
 	match kind:
 		&"claws":
 			spray(dir * reach * 0.6, dir.rotated(side * 1.2), 9, 0.7, 130.0, ramp(Color(0.75, 0.05, 0.08)), {"size": 2.0, "time": 0.45})
@@ -45,6 +64,9 @@ func _begin() -> void:
 
 
 func _draw() -> void:
+	if landing:
+		_draw_landing()
+		return
 	var k := ease_out(_t / active)
 	# The tail catches the head up once the blow is spent.
 	var gone := clampf((_t - active * 0.5) / (life - active * 0.5), 0.0, 1.0)
@@ -185,6 +207,30 @@ func _draw() -> void:
 				draw_rect(Rect2((at + Vector2(x, -tall)).floor(), Vector2(2, tall)), Color(color.lightened(0.6 * (1.0 - absf(x) / w)), 0.55 * a))
 			for i in 3:
 				PixelBrush.ring(self, at, reach * (0.4 + 0.35 * i) * ease_out(_t / life), Color(color.lightened(0.2 * i), a), 2)
+
+
+## Where a somersault comes down: the floor cracks, and the shove runs out to where it hurts.
+func _draw_landing() -> void:
+	var k := ease_out(_t / active)
+	var a := 1.0 - progress() * progress()
+	var at := Vector2(0, 8)
+	var floor_squash := Vector2(1, 0.6)
+	for i in 7:
+		var d := Vector2.from_angle(TAU * i / 7.0 + 0.3) * floor_squash
+		var far := reach * (0.62 if i % 2 == 0 else 0.42) * minf(1.0, k * 1.5)
+		jagged(at, at + d * far, 2.5, 4, Color(0.07, 0.06, 0.08, a * 0.8), 1)
+		jagged(at, at + d * far * 0.45, 1.5, 2, Color(0.07, 0.06, 0.08, a), 2)
+		jagged(at, at + d * far * 0.6, 2.5, 4, Color(color.lightened(0.3), a * (1.0 - k)), 1)
+	# The ring is where it reaches: level with the hitbox, not the feet.
+	crescent(reach * (0.35 + 0.65 * k), 11.0 * (1.0 - 0.6 * progress()), base_turn(), base_turn() + TAU, color, a, 0.8)
+	if _t < active:
+		# The heel's own path, straight down.
+		var side_x := 6.0 if dir.x >= 0.0 else -6.0
+		stroke(Vector2(side_x, -44.0 + 30.0 * k), Vector2(side_x * 1.6, 8.0), 9.0 * (1.0 - k * 0.7), Color(color, 0.8 * (1.0 - k * 0.6)))
+
+
+func base_turn() -> float:
+	return dir.angle() + _t * 6.0
 
 
 func _streaks(k: float, a: float, count: int, gap: float, c: Color) -> void:

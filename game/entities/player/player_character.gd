@@ -86,6 +86,9 @@ const SHOT_POSE_RUN := 0.17
 ## Seconds a skill's pose lasts (weapon raised for a shout, pointed for a spell).
 const POSE_TIME := 0.35
 ## Where the body turns about in a somersault, from the feet.
+## How long a contestant stays down on one knee after a somersault, unless they walk off.
+const LANDING_HOLD := 0.18
+const FLIP_Z := 2
 const HIPS := Vector2(0, -12)
 ## Seconds the swing smear lingers after the active window.
 const SPRITE_SHEET := &"contestant"
@@ -207,6 +210,12 @@ var _pose_time: float = 0.0
 var _pose_color: Color = Color.WHITE
 ## The painted pose of the skill being cast (AttackLook.POSES), none for the plain cast.
 var _body_pose: StringName = &""
+## The somersault this attack ends in (AttackLook.flip; {} for none), seconds since it left the ground (-1: hasn't),
+## which way it goes, and how long the landing is still held once the attack is over. Drawing only.
+var _flip := {}
+var _flip_time := -1.0
+var _flip_dir := Vector2.RIGHT
+var _landing := 0.0
 ## The swing smear: from the angle the sweep started at to the weapon's latest, fading after.
 var _active_start: float = 0.0
 var _state_time: float = 0.0
@@ -1208,6 +1217,9 @@ func _start_attack(def: SkillDefinition, p: Dictionary, steps: Array, index: int
 	_attack_speed = _attack_speed_stat() if chains else 1.0
 	_rallied = false
 	if index == 0:
+		_flip = AttackLook.flip(p, steps)
+		_flip_time = -1.0
+		_landing = 0.0
 		_countered = false
 		_parry_left = float(p.get("parry", 0.0))
 	_phase = Phase.WINDUP
@@ -1224,6 +1236,8 @@ func _start_attack(def: SkillDefinition, p: Dictionary, steps: Array, index: int
 
 func _process_attack(delta: float) -> Vector2:
 	_phase_time += delta * _attack_speed
+	if _flip_time >= 0.0:
+		_flip_time += delta * _attack_speed
 	var step: Dictionary = _combo[_combo_index]
 	match _phase:
 		Phase.WINDUP:
@@ -1297,6 +1311,10 @@ func _activate_melee(step: Dictionary) -> void:
 		melee_hitbox.position = _swing_dir * float(step.reach) + Vector2(0, -6)
 		melee_hitbox.set_radius(float(step.radius))
 	melee_hitbox.activate(spec)
+	if not _flip.is_empty() and _combo_index == int(_flip.from):
+		_flip_time = 0.0
+		_flip_dir = facing
+		DashFx.tumble(self, &"chi", _attack_def.color, float(_flip.time))
 	_show_swing(step)
 	if p.has("echo"):
 		_echo(p.echo, spec, global_position + _swing_dir * float(step.reach))
@@ -1313,6 +1331,9 @@ func _show_swing(step: Dictionary) -> void:
 	fx.step = _combo_index
 	fx.last = _combo_index == _combo.size() - 1
 	fx.spin = _is_spin_step() and not _evading
+	fx.landing = fx.last and _flip_time >= 0.0
+	if fx.landing:
+		_landing = LANDING_HOLD
 	add_child(fx)
 
 
@@ -2061,13 +2082,21 @@ func _update_sprite(delta: float) -> void:
 			else:
 				_sprite.show_progress(pose, 0.5)
 		State.ATTACK:
-			_sprite.show_progress(AttackLook.pose(_attack_params, _combo_index), _attack_progress())
+			if is_flipping():
+				_sprite.show_progress(&"flip", _flip_part())
+			elif _flip_time >= 0.0:
+				_sprite.show_progress(&"land", _attack_progress() * 0.8)
+			else:
+				_sprite.show_progress(AttackLook.pose(_attack_params, _combo_index), _attack_progress())
 		State.SKILL, State.AIM, State.DRAW:
 			if state == State.SKILL and _body_pose != &"":
 				_sprite.show_progress(_body_pose, 0.3 + 0.69 * clampf(1.0 - _pose_time / POSE_TIME, 0.0, 1.0))
 			else:
 				_sprite.play(&"cast")
 				_sprite.advance(delta)
+		State.IDLE when _landing > 0.0:
+			_landing -= delta
+			_sprite.show_progress(&"land", 0.6 if _landing > LANDING_HOLD * 0.4 else 0.9)
 		State.IDLE, State.MOVE when _shot_pose != &"" and _shot_time < (SHOT_POSE_RUN if state == State.MOVE else SHOT_POSE_TIME):
 			_sprite.show_progress(_shot_pose, 0.3 + 0.69 * _shot_time / SHOT_POSE_TIME)
 		State.MOVE:
@@ -2080,10 +2109,13 @@ func _update_sprite(delta: float) -> void:
 		_sprite.play(&"cast")
 	# The finisher's jump (the shadow stays on the floor).
 	var lift := _finisher.lift() if is_instance_valid(_finisher) else 0.0
-	lift += _leap_lift()
+	lift += _leap_lift() + _flip_lift()
 	_sprite.rotation = _body_turn()
 	# Turning about the hips, not the feet.
 	_sprite.position = (HIPS - HIPS.rotated(_sprite.rotation) + _body_shift() + Vector2(0, -lift)).round()
+	# Over the heads of whoever is standing round, not behind the one at the back.
+	_sprite.z_index = FLIP_Z if is_flipping() else 0
+	_weapon_layer.z_index = _sprite.z_index
 	_weapon_layer.position = _sprite.position
 	_weapon_layer.rotation = _sprite.rotation
 	if _flash > 0.0 and state in [State.IDLE, State.MOVE]:
@@ -2106,7 +2138,7 @@ func _update_sprite(delta: float) -> void:
 ## wherever the aim is.
 func _body_facing() -> Vector2:
 	if state == State.ATTACK:
-		return _swing_dir
+		return _flip_dir if _flip_time >= 0.0 else _swing_dir
 	if state == State.DODGE and _dodge_params.has("radius"):
 		return _dodge_dir
 	return facing
@@ -2135,9 +2167,40 @@ func _attack_progress() -> float:
 
 ## The somersault out of a Flip Kick: once round, backwards, while it can't be hit.
 func _body_turn() -> float:
+	if is_flipping():
+		# Over forwards, fastest in the tuck, and all the way round just before it lands.
+		var side := 1.0 if _flip_dir.x >= 0.0 else -1.0
+		return side * TAU * float(_flip.turns) * smoothstep(0.08, 0.86, _flip_part())
 	if not _evading or state != State.ATTACK or _phase != Phase.ACTIVE:
 		return 0.0
 	return -TAU * _facing_side() * clampf(_phase_time / maxf(0.01, float(_combo[_combo_index].active)), 0.0, 1.0)
+
+
+## In the air, in the somersault a Flurry ends in. Only the picture leaves the floor.
+func is_flipping() -> bool:
+	return state == State.ATTACK and _flip_time >= 0.0 and not (_combo_index == _combo.size() - 1 and _phase != Phase.WINDUP)
+
+
+## Where the middle of a somersaulting body is drawn (in the world), and how far round it is.
+func flip_centre() -> Vector2:
+	return global_position + HIPS + Vector2(0, -_flip_lift())
+
+
+func flip_turn() -> float:
+	return _body_turn()
+
+
+## 0..1 through the somersault.
+func _flip_part() -> float:
+	return clampf(_flip_time / maxf(0.01, float(_flip.time)), 0.0, 0.999)
+
+
+## Up quickly, a hang at the top, and down hard.
+func _flip_lift() -> float:
+	if not is_flipping():
+		return 0.0
+	var u := _flip_part()
+	return float(_flip.height) * (_ease_out(u / 0.5) if u < 0.5 else 1.0 - pow((u - 0.5) / 0.5, 3.0))
 
 
 ## The body behind the blow: back a little on the wind-up, thrown forward as it lands, up off the floor for the last
@@ -2149,6 +2212,8 @@ func _body_shift() -> Vector2:
 	if state != State.ATTACK:
 		# A spell is pushed out; a bow pushes back.
 		return facing * 2.5 * _cast_kick / CAST_KICK_TIME - facing * 3.0 * _loosed_power * maxf(_loosed, 0.0) / LOOSE_TIME
+	if _flip_time >= 0.0:
+		return Vector2.ZERO
 	var step: Dictionary = _combo[_combo_index]
 	match _phase:
 		Phase.WINDUP:

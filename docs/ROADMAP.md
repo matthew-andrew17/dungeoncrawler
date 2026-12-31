@@ -1438,6 +1438,10 @@ Done. See the detailed plan above. Original scope:
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
   over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
   clutch and ticket desk were drawn as a portrait or a gate.
+- ✅ 2026-12-31 **Flurry ends in a somersault** (Matt's playtest: "i like monk flurry now - animation could be even more badass. Maybe
+  he does a flip?"). The third blow takes the monk off the floor, over the heads of whoever is round them, and the last one is the
+  landing: down on one knee, fist to a cracked floor, with the shove running out to where it hurts. Twice round at rank 3. Only the
+  picture changed: same blows, same times, same reach (`AttackLook.flip`, poses `flip` and `land`).
 - ✅ 2026-12-29 **Monk: Flurry and the dash** (Matt's playtest: "Flurry not obvious why it is good", "weird character ghosting when
   dashing"). Flurry did less damage per second than plain punches on one enemy and its fists were only drawn in front. Now it pins
   everyone around you, lands on every side, and the last kick throws them off; the skill screens list its blows. After-images no longer

@@ -11,6 +11,9 @@ const COLUMNS := 12
 var every := 3
 ## `--film-crowd`: four of them standing about, for skills that want more than one.
 var crowd := false
+## `--film-pictures=N`, `--film-rank=N`: how many pictures of a skill, and at which rank.
+var pictures := 24
+var rank := 1
 var folder := ""
 var only := PackedStringArray()
 var _strip: Array[Image] = []
@@ -58,7 +61,7 @@ func _film_class(base: StringName, sub: StringName) -> void:
 		await dummy(MELEE_GAP if skill.delivery in [&"strike", &"nova"] else 45.0)
 		if skill.delivery == &"strike" and float(skill.params.reach) <= 0.0:
 			# One that hits all round needs a crowd to show it.
-			for o: Vector2 in [Vector2(-20, 4), Vector2(2, 22), Vector2(4, -20)]:
+			for o: Vector2 in [Vector2(-24, 2), Vector2(4, 22), Vector2(-20, -20)]:
 				await dummy(o.x, o.y)
 		if crowd:
 			for o: Vector2 in [Vector2(60, 24), Vector2(68, -22), Vector2(34, -26)]:
@@ -67,8 +70,8 @@ func _film_class(base: StringName, sub: StringName) -> void:
 			hands.move = Vector2.RIGHT
 			await dodge()
 		else:
-			await cast(skill_id, 1, 45.0)
-		await _roll(24)
+			await cast(skill_id, rank, 45.0)
+		await _roll(pictures)
 		hands.move = Vector2.ZERO
 		_save("skill_%s" % skill_id)
 
@@ -99,9 +102,9 @@ func _film_mob(def: EnemyDefinition) -> void:
 	mob.queue_free()
 
 
-func _roll(pictures: int) -> void:
+func _roll(count: int) -> void:
 	_strip.clear()
-	for i in pictures * every:
+	for i in count * every:
 		pc.health.set_max(100000, true)
 		await get_tree().physics_frame
 		if i % every != 0:
