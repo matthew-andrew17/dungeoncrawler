@@ -37,8 +37,10 @@ flavor from item text and other descriptions".
 - **Seasons: never.** It isn't in the cast and has no line in any dialogue, npc or step (the validator refuses one). If
   a scene needs a reply, somebody in the scene gives it. If a `use` step has nothing worth saying, leave it silent.
 - **Where its voice goes:** a quest item's `about` (one or two dry sentences on the item's card, 110 characters),
-  item descriptions, the bestiary, notebook, achievements, tips and the Lot. Its floor remark waits until a floor's
+  item descriptions, the bestiary, notebook, achievements, tips and the Lot's signs and windows. Its floor remark waits until a floor's
   opening scene is over.
+- **The Tavern and the back room: never.** That is where the campaign's story starts. The barman and the regulars talk to
+  each other, and Dr. Vask's recording by the Vat explains the Engine (the `lot` scenario checks it).
 - **The campaign is its story, told slowly**, the way Planet's is in *Alpha Centauri*: silence, then signs, then a voice.
   Through the Prologue and Act 1 it says nothing, and its barks are off. In Act 2 there are signs (barns set down without a tile
   out of place, a cow that somebody has fed), then a few plain words on Floor 31 and at the Pumping Station, then it

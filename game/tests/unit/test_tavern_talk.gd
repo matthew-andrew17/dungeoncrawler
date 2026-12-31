@@ -7,6 +7,7 @@ func _fits(lines: Array[Dictionary], what: String) -> void:
 	for l in lines:
 		assert_true(str(l.text).length() <= StoryBook.DIALOGUE_MAX_CHARS, "%s: a line fits the bubble" % what)
 		assert_true(str(l.speaker) != "", "%s: every line has a speaker" % what)
+		assert_true(l.speaker != StoryBook.SYSTEM_AI.name, "%s: the System AI stays out of it" % what)
 
 
 func test_rumours_come_from_every_written_season() -> void:
@@ -16,7 +17,6 @@ func test_rumours_come_from_every_written_season() -> void:
 			var lines := TavernTalk.rumour_lines("Bram", {"title": book.title, "blurb": book.blurb, "objective": book.objective(1), "rerun": 0})
 			_fits(lines, "%s season %d" % [org, season + 1])
 			assert_true(str(lines[0].text).contains(book.title), "the rumour names the season")
-			assert_eq(lines.filter(func(l: Dictionary) -> bool: return l.speaker == TavernTalk.SYSTEM).size(), 1, "the System AI butts in once")
 
 
 func test_rumours_without_a_story_and_for_reruns() -> void:

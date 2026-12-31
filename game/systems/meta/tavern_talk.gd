@@ -4,9 +4,8 @@ extends RefCounted
 ## about the season the player will play next, and the lounge's gossip. Pure: the caller hands over the
 ## facts (StoryBook fields, retiree names) and gets StoryDialogue lines back ({speaker, text}); the hub
 ## dresses each speaker as their retiree. The barman is a retiree: dry, friendly, tired. The System AI
-## butts in once per exchange. Show self-reference stays low (docs/STORY_GUIDE.md "Tone").
+## stays out of it: people talking to people (docs/STORY_GUIDE.md "The System AI in stories"). Show self-reference stays low (docs/STORY_GUIDE.md "Tone").
 
-const SYSTEM := "The System AI"
 const MAX_CHARS := 200
 
 
@@ -17,7 +16,7 @@ static func rumour_lines(barman: String, info: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if title == "":
 		out.append(_line(barman, "I haven't heard any rumours. Whoever you're working for hasn't told anybody anything, and that's how you know it's bad."))
-		out.append(_line(SYSTEM, "You'll be told what you need to know when it's about to kill you."))
+		out.append(_line(barman, "Have one before you go, then. You can tell me what it was when you get back."))
 		return out
 	var again := int(info.get("rerun", 0)) > 0
 	out.append(_line(barman, "Heard it from three drunks and a delivery drone, so it's gospel. Next up: \"%s\"%s" % [title,
@@ -28,7 +27,7 @@ static func rumour_lines(barman: String, info: Dictionary) -> Array[Dictionary]:
 	var objective := str(info.get("objective", ""))
 	if objective != "":
 		out.append(_line(barman, "First job on the board: %s" % objective))
-	out.append(_line(SYSTEM, "I'm not going to confirm any of that. I'm not going to deny it either, and I'd rather you didn't read anything into it."))
+	out.append(_line(barman, "That's only what I hear, mind. Come back after and tell me how it really went."))
 	return out
 
 
@@ -38,7 +37,7 @@ static func gossip_lines(barman: String, regulars: Array, staff: Array, pick: in
 	var out: Array[Dictionary] = []
 	if regulars.is_empty() and staff.is_empty():
 		out.append(_line(barman, "There's nobody in tonight. It's just me and the jukebox and a very full barrel. It's quite restful, as long as I don't think about it."))
-		out.append(_line(SYSTEM, "Hardly anybody lives long enough to retire. I'm told that it's nice when they do."))
+		out.append(_line(barman, "Hardly anybody lives long enough to retire. I did, and I still look up every time that door opens."))
 		return out
 	if not regulars.is_empty():
 		var who: Dictionary = regulars[posmod(pick, regulars.size())]
@@ -52,7 +51,6 @@ static func gossip_lines(barman: String, regulars: Array, staff: Array, pick: in
 	if not staff.is_empty():
 		var worker: Dictionary = staff[posmod(pick, staff.size())]
 		out.append(_line(barman, "%s is working at %s now. They send their regards. Well, they shout them across the Plaza." % [worker.name, worker.post]))
-	out.append(_line(SYSTEM, "I keep a record of who has a job. Nobody has ever asked me to keep one of who's happy."))
 	return out
 
 
