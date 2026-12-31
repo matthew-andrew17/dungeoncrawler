@@ -2519,6 +2519,8 @@ func _lot() -> void:
 		var chat := hub.barman_talk()
 		await _frames(3)
 		_expect(chat != null and chat.lines.size() == (LotHub.VAT_TALK_LINES[talk] as Array).size(), "the barman's talk %d plays" % (talk + 1))
+		_expect(chat != null and not chat.lines.any(func(l: Dictionary) -> bool: return l.speaker == "The System AI"),
+			"the System AI stays out of the barman's talk %d" % (talk + 1))
 		if chat:
 			chat.close()
 			await _frames(2)
@@ -2532,8 +2534,9 @@ func _lot() -> void:
 	_expect(hub.open_booth("vat") == null and p.campaign_found, "finding the Vat opens the campaign")
 	await _frames(3)
 	var vat_talk := get_tree().get_first_node_in_group("story_dialogue") as StoryDialogue
-	_expect(vat_talk != null and vat_talk.lines.size() == LotHub.VAT_LINES.size(),
-		"the System AI explains the Continuity Engine")
+	_expect(vat_talk != null and vat_talk.lines.size() == LotHub.VAT_LINES.size()
+		and vat_talk.lines.all(func(l: Dictionary) -> bool: return l.speaker == "Dr. Vask"),
+		"Dr. Vask's recording explains the Continuity Engine")
 	if vat_talk:
 		vat_talk.close()
 		await _frames(3)

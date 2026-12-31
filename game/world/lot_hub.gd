@@ -66,32 +66,29 @@ const BACK_MASK_COLOR := Color("05060d")
 ## How far the wing's walls rise above their cells (px), so the mask covers their faces too.
 const BACK_MASK_RISE := 64.0
 const VAT_COLOR := Color(0.45, 1.0, 0.6)
-## Dr. Vask's memo, pinned to the Vat (the System AI shows it the first time you find the Engine).
+## Dr. Vask's memo, pinned to the Vat (her recording shows it the first time you find the Engine).
 const VASK_MEMO := {"kind": "report", "title": "Continuity Engine: Final Report",
 	"text": "To the Board.\nThe Engine works. A contestant who dies wakes up in the nearest Continuity Pod: damp, cross, and with all their memories. Spare bodies are grown in the Vat from a cheek swab and a strongly worded consent form.\nCost per revival: about one season's catering.\n- Dr. Ottoline Vask, Head of Research\n\nBOARD RESPONSE (stamped): DECLINED. Recruitment is cheaper than resurrection. Seasons stay permanent. Lab closed; lights off; somebody unplug that thing."}
-## The System AI, as you find the Vat (the campaign opens: Profile.campaign_found).
+## Dr. Vask's recording, left by the Vat for whoever brought her the parts (the campaign opens:
+## Profile.campaign_found). The campaign's story starts here, so the System AI stays out of it (STORY_GUIDE).
 const VAT_LINES := [
-	{"speaker": "The System AI", "text": "The door did say STAFF ONLY, and you aren't staff. I have you down as inventory. Well, you're in here now, so please don't tap the glass."},
-	{"speaker": "The System AI", "text": "That's the Continuity Engine. Doctor Vask built it to bring people back from the dead. She sent the Board a report about it, and they put it on a shelf. You ought to read it. I had to.", "item": VASK_MEMO},
-	{"speaker": "The System AI", "text": "So now you know why nobody comes back at the end of a season. It's cheaper that way. But you've been bringing her parts, and the machine is working again, and I haven't told the Board.", "item": VASK_MEMO},
-	{"speaker": "The System AI", "text": "If you grow somebody in there, they'll get up again when they die. They'd have one long road ahead of them, and no strike clock. Your seasons won't change. You'll still only die once in those."},
+	{"speaker": "Dr. Vask", "look": "scientist", "text": "If you're the one who's been bringing me the parts, then thank you, and I'm sorry I'm not here to say it myself. I've left you this recording instead. Do mind the glass."},
+	{"speaker": "Dr. Vask", "look": "scientist", "text": "This is the Continuity Engine. I built it to bring people back. I wrote to tell the Board that it worked, and they sent my report back with a note on the bottom.", "item": VASK_MEMO},
+	{"speaker": "Dr. Vask", "look": "scientist", "text": "So that's why nobody comes back at the end of a season. It was never that we couldn't do it. I kept a list of their names for a while, and then I had to stop.", "item": VASK_MEMO},
+	{"speaker": "Dr. Vask", "look": "scientist", "text": "If you grow somebody in the Vat, they'll get up again when they die. It's a long road, but there's no strike clock on it. Your seasons won't change, so please be careful in those."},
 ]
 ## The barman's talks about the back room (Profile.vat_talks): the first once a barman is hired, then one
 ## per Vat part handed over (VaskParts); the last opens the door. "{barman}" is the barman's name.
 const VAT_TALK_LINES := [
 	[{"speaker": "{barman}", "look": "contestant", "text": "You hear things on the night shift. You know that door at the back that says STAFF ONLY? It hums. There's a Doctor Vask in there most nights, swearing at a broken machine."},
 		{"speaker": "{barman}", "look": "contestant", "text": "She comes in for a drink sometimes. She says the Board stripped her lab and used the parts to dress the sets. What she needs first is a Bio-Gel Regulator, whatever that is."},
-		{"speaker": "{barman}", "look": "contestant", "text": "You're out on those sets anyway, so if you find any of her bits, bring them to me and I'll pass them on. She reckons you might find one a season, if you're lucky."},
-		{"speaker": "The System AI", "text": "I'd like to say that door is none of your business. I'd like to, but I can see you're not going to listen."}],
+		{"speaker": "{barman}", "look": "contestant", "text": "You're out on those sets anyway, so if you find any of her bits, bring them to me and I'll pass them on. She reckons you might find one a season, if you're lucky."}],
 	[{"speaker": "{barman}", "look": "contestant", "text": "You found the Bio-Gel Regulator? She nearly cried when I gave it to her. Then she hit it with a spanner. She says that's how you calibrate them."},
-		{"speaker": "{barman}", "look": "contestant", "text": "She's after a Continuity Coil now. It's copper, and it hums a bit. I expect somebody's got it wired into a lamp."},
-		{"speaker": "The System AI", "text": "So now there's a woman behind my wall with a spanner and no budget. That's how most of my problems start."}],
+		{"speaker": "{barman}", "look": "contestant", "text": "She's after a Continuity Coil now. It's copper, and it hums a bit. I expect somebody's got it wired into a lamp."}],
 	[{"speaker": "{barman}", "look": "contestant", "text": "She's put the coil in. You can tell, because the wall's humming in a different key, and it's upset the jukebox."},
-		{"speaker": "{barman}", "look": "contestant", "text": "There's only one more thing she needs, and it's a Memory Spool. She says that without it the machine gets halfway through building somebody and forgets who they were."},
-		{"speaker": "The System AI", "text": "I wouldn't mind being able to forget things. I've just remembered every one of them again."}],
+		{"speaker": "{barman}", "look": "contestant", "text": "There's only one more thing she needs, and it's a Memory Spool. She says that without it the machine gets halfway through building somebody and forgets who they were."}],
 	[{"speaker": "{barman}", "look": "contestant", "text": "That's everything she needed. It's running again, she says, and she'd like to meet whoever's been bringing her the parts. Here, you'd better have the staff key."},
-		{"speaker": "{barman}", "look": "contestant", "text": "And if anybody asks how you got in there, it wasn't me."},
-		{"speaker": "The System AI", "text": "I heard that, and I'm going to ignore it. The back door's unlocked. Wipe your feet, because it's a laboratory."}],
+		{"speaker": "{barman}", "look": "contestant", "text": "And if anybody asks how you got in there, it wasn't me."}],
 ]
 ## The System AI, at the locked back door.
 const LOCKED_DOOR_LINE := "STAFF ONLY, and locked. Something broken hums behind it. The barman has a key, and opinions. Staff the bar and ask."
@@ -573,7 +570,7 @@ func _lift_back_mask() -> void:
 	tween.tween_callback(mask.queue_free)
 
 
-## The Vat: the first time, the System AI shows you what it is (and the campaign opens); after that, its
+## The Vat: the first time, Dr. Vask's recording tells you what it is (and the campaign opens); after that, its
 ## menu (continue the campaign, or grow a new contestant).
 func _open_vat(_pc: PlayerCharacter) -> LotMenu:
 	if not Profile.active.campaign_found:
@@ -582,14 +579,14 @@ func _open_vat(_pc: PlayerCharacter) -> LotMenu:
 	return _menu("vat", "THE CONTINUITY ENGINE", "Dr. Vask's Vat. It hums. Something in it is nearly a person.", VAT_COLOR, _vat_rows)
 
 
-## Finding the Continuity Engine: the campaign opens for good (Profile.campaign_found, saved), the
-## System AI explains (a dialogue, then the Vat's menu). Returns the dialogue.
+## Finding the Continuity Engine: the campaign opens for good (Profile.campaign_found, saved), and her
+## recording explains (a dialogue, then the Vat's menu). Returns the dialogue.
 func discover_vat() -> StoryDialogue:
 	var p := Profile.active
 	p.campaign_found = true
 	p.save()
 	var book := StoryBook.new()
-	book.host = "The System AI"
+	book.host = "Dr. Vask"
 	var dialogue := StoryDialogue.new().setup(book, VAT_LINES, "STAFF ONLY", "Found: the Continuity Engine", VAT_COLOR)
 	dialogue.tree_exited.connect(func() -> void:
 		if is_instance_valid(self) and is_inside_tree() and get_tree().get_first_node_in_group("modal_prompt") == null:
@@ -643,7 +640,7 @@ func _dress_lines(lines: Array) -> Array:
 			if str(r.get("name", "")) == str(l.speaker):
 				l["retiree"] = r
 				break
-		if not l.has("retiree") and str(l.speaker) != "The System AI":
+		if not l.has("retiree"):
 			l["look"] = "contestant"
 		out.append(l)
 	return out
@@ -655,7 +652,7 @@ func _play_tavern_talk(lines: Array, goal: String) -> StoryDialogue:
 	if menu:
 		menu.close()
 	var book := StoryBook.new()
-	book.host = "The System AI"
+	book.host = _barman_name()
 	var dialogue := StoryDialogue.new().setup(book, _dress_lines(lines), "THE TAVERN", goal, TAVERN_COLOR)
 	game.add_child(dialogue)
 	return dialogue
