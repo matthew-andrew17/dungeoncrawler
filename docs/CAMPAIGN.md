@@ -200,8 +200,8 @@ Diablo II's rules, softened for the relaxed-difficulty pillar:
 3. The corpse shows on the minimap and through the fog as an `OwnedMarker`. Walk over it and interact to put
    everything back on.
 4. If you die again before you reach it, the penalty doesn't stack and no second corpse is made; the first stays
-   put.
-5. The Pod's **Retrieval Service** fetches the corpse for gold, scaled by depth. It's never free, and never so
+   put, also when the second death is on another map.
+5. The Pod's **Retrieval Service** fetches the corpse for gold, from whichever map it lies on, scaled by depth. It's never free, and never so
    expensive that you're stuck.
 6. Co-op: each player has their own corpse. A downed partner can be revived before they die (M7), and partners
    can hand gear to a player in a gown.
