@@ -18,16 +18,19 @@ def thresh_farm():
     for cx, cy, rx, ry in [(9, 9, 16, 12), (141, 9, 14, 16), (9, 129, 18, 11), (141, 129, 16, 14), (9, 60, 6, 16), (141, 70, 7, 18),
                            (45, 9, 14, 5), (110, 7, 16, 5), (40, 130, 16, 5), (112, 130, 18, 6), (8, 96, 5, 10), (142, 38, 5, 9)]:
         m.blob(cx, cy, rx, ry, "#", 0.5, 2)
+    # The farm stops at the lane on this side, and at the pond on that one.
+    m.box(100, 57, 46, 78, "#")
+    m.blob(101, 96, 5, 38, "#", 0.4, 2)
+    m.blob(14, 60, 14, 15, "#", 0.4, 2)
     # Hole 3: where Barn 7 stood. Then holes 1 and 2, in the top field and the orchard.
     m.blob(74, 24, 11, 7, "~", 0.35)
     m.blob(33, 27, 6, 5, "~", 0.4)
     m.blob(119, 38, 5, 5, "~", 0.4)
-    m.pond(38, 60, 7, 4.5)
+    m.pond(43, 61, 7, 4.5)
     # Lanes.
     m.road([(74, 124), (73, 112), (76, 100), (75, 92)], 2.4, 3)
     m.road([(75, 92), (76, 78), (80, 62), (92, 48), (93, 30), (84, 14)], 2.0, 3)
-    m.road([(75, 88), (60, 86), (46, 74), (22, 72)], 1.5)
-    m.road([(76, 82), (96, 84), (112, 80), (128, 82)], 1.5)
+    m.road([(75, 88), (60, 86), (50, 91), (43, 95), (34, 102)], 1.5)
     m.road([(80, 62), (62, 52), (50, 42), (44, 28)], 1.3)
     m.road([(92, 48), (108, 50), (112, 44)], 1.3)
     # The yard: farmhouse, big barn, cowshed, all round a square of trodden earth.
@@ -54,13 +57,7 @@ def thresh_farm():
     m.fence(44, 80, 44, 102, [95])
     m.ground(18, 104, 44, 18, "s")
     m.dress("f_haystack", (24, 108), (32, 112), (40, 107), (48, 113), (55, 108), (28, 118), (44, 119))
-    m.ground(88, 102, 46, 20, "c")
-    m.fence(87, 101, 134, 101, [95, 122])
-    m.ground(100, 86, 32, 13, "K")
-    m.ground(98, 58, 36, 20, "P")
-    m.fence(97, 57, 134, 57, [104])
-    m.fence(97, 58, 97, 78, [68])
-    m.ground(14, 38, 20, 14, "S")
+    m.fence(97, 56, 134, 56, [])
     m.ground(16, 18, 34, 18, "p")
     m.fence(15, 37, 50, 37, [44, 24])
     m.fence(51, 17, 51, 36, [30])
@@ -68,8 +65,8 @@ def thresh_farm():
     m.patch(118, 34, 22, 18, "m", 0.3)
     m.rows_of("&", 101, 17, 34, 34, 5, 5)
     # Sheep pasture and pond.
-    m.patch(40, 60, 24, 11, "m", 0.4)
-    m.dress("f_cow", (52, 62), (57, 66), (30, 66))
+    m.patch(42, 60, 20, 11, "m", 0.4)
+    m.dress("f_cow", (53, 62), (52, 68), (40, 70))
     m.scatter("^", 0.5, (12, 50, 50, 20), 8)
     m.dress("f_trough", 50, 56)
     # The picket by the big hole.
@@ -96,17 +93,18 @@ def thresh_farm():
     m.put(84, 14, "X")
     m.put(70, 86, "n")
     m.put(79, 114, "f")
-    m.step("handle", 65, 92)
+    m.step("handle", 30, 109)
+    m.dress("y_stone", (28, 110))
     m.step("pump", 76, 85)
     m.step("ledger", 85, 75)
     m.step("stake1", 41, 31)
     m.step("stake2", 111, 36)
     m.step("plan", 86, 25)
-    # Six parts, divided the way a farm is: by hedges, fences and whose turn it is to mend them.
+    m.trim("n", "handle", "pump", "ledger", "stake1", "stake2", "plan", "soft", reach=22)
+    # Five parts, divided the way a farm is: by hedges, fences and whose turn it is to mend them.
     m.region("home", "The Home Farm", (70, 106), "Mabel's house, barn and cowshed, with Hob looking after all three.", ["ash", "ash_wide"], "", 0)
     m.region("west", "The Long Fields", (30, 100), "The moles got to these fields before the harvest did.", ["poplar"], "s", 0.35)
     m.region("top", "The Top Pasture", (40, 70), "Mabel's cows graze here, though they look where they tread now.", ["ash_wide", "ash"], "m", 0.7)
-    m.region("east", "The Bottom Fields", (110, 90), "This is the best soil in the parish, and the Board has noticed.", ["poplar", "ash"], "k", 0.12)
     m.region("orchard", "The Orchard", (120, 20), "The trees were planted in straight rows, and then there was a hole in them.", ["ash"], "m", 0.6)
     m.region("sink", "The Sinking Ground", (72, 50), "Barn 7 stood here until the 19th, when the ground went from under it.", ["dead"], "u", 0.45)
     m.border("home", "west", [(44, 78), (44, 103)], "Through the field gate", "none", sign=False)
@@ -115,28 +113,26 @@ def thresh_farm():
     m.border("home", "top", [(44, 78), (48, 71), (58, 66)], "Through the pasture gate", "hedge")
     m.border("top", "sink", [(58, 66), (57, 38), (54, 0)], "Past the Board's stakes", "bank", "f_stake")
     m.border("home", "sink", [(58, 66), (80, 68), (96, 56)], "Past the Board's stakes", "bank", "f_stake")
-    m.border("home", "east", [(96, 56), (94, 84), (94, 99), (86, 101), (86, 138)], "Through the field gate", "hedge")
-    m.border("sink", "orchard", [(96, 56), (98, 40), (97, 0)], "Through the orchard hedge", "hedge", "f_trough")
-    m.border("east", "orchard", [(96, 56), (150, 57)], "Through the orchard fence", "none", sign=False)
+    m.border("sink", "orchard", [(96, 56), (96, 40), (95, 0)], "Through the orchard hedge", "hedge", "f_trough")
+    m.border("home", "orchard", [(96, 56), (150, 57)], "Through the orchard fence", "none", sign=False)
     # Trees along the lanes and out in the corners.
     m.scatter("^", 0.05, (12, 12, 126, 114), 7, where=lambda x, y: m.cover[y][x] in " m")
     m.scatter("c", 0.004, None, 6, where=lambda x, y: m.cover[y][x] in " y")
     m.grass(56, 72, 5, 3)
-    m.grass(126, 62, 5, 4)
-    m.grass(94, 118, 6, 4)
-    m.grass(22, 46, 5, 4)
-    m.chest((12, 12), (134, 124), (14, 122), (132, 14), (57, 40))
+    m.grass(88, 116, 5, 4)
+    m.grass(40, 46, 5, 4)
+    m.chest((24, 20), (90, 112), (24, 118), (128, 22), (57, 40))
     g = ["ggg", "gsg", "eeg", "kkg"]
-    m.spread((14, 80, 48, 42), 6, ["gg", "kkk", "ge", "ggs", "ee", "gkk"], 10)
-    m.spread((88, 84, 46, 40), 7, ["ee", "gg", "kke", "eeg", "ggs", "kkk", "ge"], 10)
-    m.spread((97, 14, 38, 64), 6, ["kkk", "ggs", "ee", "gsg", "kke", "vee"], 10)
-    m.spread((14, 14, 46, 60), 7, ["gg", "ggs", "kkk", "gsg", "ee", "vgg", "gge"], 10)
+    m.spread((14, 80, 52, 44), 8, ["gg", "kkk", "ge", "ggs", "ee", "gkk", "kke", "ggs"], 9)
+    m.spread((78, 70, 24, 54), 3, ["ee", "kke", "ggs"], 9)
+    m.spread((97, 14, 38, 42), 6, ["kkk", "ggs", "ee", "gsg", "kke", "vee"], 9)
+    m.spread((18, 14, 42, 62), 8, ["gg", "ggs", "kkk", "gsg", "ee", "vgg", "gge", "kkg"], 9)
     m.spread((56, 14, 36, 22), 3, ["vee", "sge", "vgg"], 8)
     m.spread((56, 40, 36, 30), 2, g, 10)
     m.spot("The Farm Lane", 66, 98, 18, 30)
     m.spot("Thresh's Yard", 58, 72, 34, 25)
     m.spot("The Stubble Field", 14, 103, 48, 22)
-    m.spot("The Pond Pasture", 14, 50, 46, 24)
+    m.spot("The Pond Pasture", 28, 50, 32, 24)
     m.spot("The Top Field", 14, 14, 38, 24)
     m.spot("Where Barn 7 Was", 58, 12, 34, 24)
     m.save(
@@ -160,8 +156,8 @@ def thresh_farm():
         steps=[
             {"id": "hob", "kind": "talk", "who": "Hob, farmhand", "stage": "A day's work", "label": "Find Hob, the farmhand, in the yard up the lane", "dialogue": [
                 say("Hob", "Did Mrs Thresh send you? Oh, thank goodness. There's about forty moles out there, and there's only one of me.", "hob"),
-                say("Hob", "We'd best start with the yard pump. It's dry, and I can't even try it because the handle's gone. I think one of them had it for a chew. Have a look in the cowshed.", "hob")]},
-            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the cowshed, across the yard", "item": "Pump Handle", "icon": "pump_handle", "about": "Pump handle. Chewed by something with shoulders."},
+                say("Hob", "We'd best start with the yard pump. It's dry, and I can't even try it because the handle's gone. One of them went off across the Long Fields with it, chewing.", "hob")]},
+            {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the stubble of the Long Fields, west of the yard", "item": "Pump Handle", "icon": "pump_handle", "about": "Pump handle. Chewed by something with shoulders."},
             {"id": "pump", "kind": "use", "requires": ["handle"], "stage": "A day's work", "label": "Fit the handle and work the yard pump", "look": "valve", "verb": "WORK THE PUMP", "dialogue": [
                 say("Hob", "There's nothing. There's not even a cupful. That well's fed off the river, and it's never once been dry, not even in my gran's time.", "hob"),
                 say("Hob", "It's dropped four foot since the spring, that river. I taught my little sister to swim in it, and now you couldn't wet your knees.", "hob")]},
@@ -192,24 +188,25 @@ def lowfield():
     """The village: a green with a well, lanes off it to every gate, and the river along the bottom, lower than it should be."""
     m = Map("lowfield", 108, 98, 2)
     m.box(9, 9, 90, 80)
-    for cx, cy, rx, ry in [(99, 9, 10, 8), (99, 40, 5, 12), (99, 88, 12, 6), (40, 89, 16, 4), (9, 88, 8, 5)]:
+    for cx, cy, rx, ry in [(99, 9, 10, 8)]:
         m.blob(cx, cy, rx, ry, "#", 0.45, 2)
-    # The River Marrow, with bare mud where there used to be water, and the bridge.
-    m.ground(4, 73, 100, 12, "u")
-    for x in range(1, 107):
+    # Nobody lives east of the lane any more, or over the river.
+    m.box(76, 28, 28, 49, "#")
+    m.blob(77, 54, 5, 24, "#", 0.4, 2)
+    m.box(4, 81, 100, 12, "#")
+    m.box(82, 70, 24, 20, "#")
+    # The River Marrow, with bare mud where there used to be water.
+    m.ground(4, 73, 76, 12, "u")
+    for x in range(1, 84):
         for y in range(77, 81):
             m.g[y][x] = "~"
-    m.road([(56, 58), (57, 70), (57, 86)], 2.0, 3)
-    for y in range(77, 81):
-        for x in range(1, 107):
-            m.g[y][x] = "=" if 55 <= x <= 59 else "~"
+    m.road([(56, 58), (57, 72)], 2.0, 3)
     # Lanes: the camp road in from the west, then one to each gate.
     m.road([(11, 68), (28, 64), (44, 52)], 2.0, 3)
     m.road([(44, 44), (32, 30), (24, 12)], 1.8, 3)
     m.road([(52, 40), (54, 26), (54, 12)], 1.8, 3)
     m.road([(62, 46), (76, 32), (84, 12)], 1.8, 3)
     m.road([(42, 48), (26, 42), (11, 38)], 1.8, 3)
-    m.road([(62, 52), (78, 56), (92, 60)], 1.3)
     # The green.
     m.clear(42, 40, 22, 18)
     m.patch(53, 49, 13, 10, "m", 0.3)
@@ -227,31 +224,24 @@ def lowfield():
     m.hut(12, 48, 6, 5)
     m.hut(34, 16, 7, 5, ("s", 2))
     m.hut(64, 18, 6, 5)
-    m.hut(70, 42, 7, 5, ("w", 1))
-    m.hut(82, 44, 6, 5)
     m.hut(40, 64, 8, 5, ("n", 3))
-    m.hut(68, 62, 6, 5)
-    m.hut(84, 66, 5, 5)
+    m.hut(66, 61, 6, 5)
     m.hut(14, 20, 5, 6)
     m.dress("s_bed", (40, 16))
-    m.dress("m_table", (37, 18), (74, 44))
-    m.dress("t_bed", (76, 42))
+    m.dress("m_table", (37, 18))
     m.dress("k_barrel", (40, 67), (42, 68), (47, 68), (47, 64))
     m.dress("m_table", (44, 67))
-    for x, y in [(30, 57), (12, 56), (64, 26), (82, 52), (68, 70)]:
+    for x, y in [(30, 57), (12, 56), (64, 26), (65, 69)]:
         m.ground(x, y, 7, 3, "k")
         m.dress("f_cabbages", (x + 1, y + 1), (x + 3, y + 1), (x + 5, y + 1))
     m.ground(74, 14, 5, 14, "p")
-    m.ground(88, 22, 9, 16, "c")
     m.ground(14, 28, 8, 7, "s")
-    m.dress("f_haystack", (16, 30), (19, 33), (92, 40))
-    m.fence(87, 21, 97, 21, [90])
-    m.fence(87, 22, 87, 38, [30])
+    m.dress("f_haystack", (16, 30), (19, 33))
     # Cobb's front step went on Tuesday.
     m.blob(33, 38, 2.6, 2.2, "~", 0.2)
     m.dress("f_stake", (29, 36), (36, 41), (38, 38))
     m.dress("f_theodolite", 38, 34)
-    m.dress("w_junk", (70, 74), (24, 74), (88, 75))
+    m.dress("w_junk", (70, 74), (24, 74))
     m.dress("w_barrel", (52, 74), (62, 74))
     m.put(24, 11, "G")
     m.put(54, 11, "G")
@@ -266,7 +256,7 @@ def lowfield():
     m.put(48, 52, "f")
     m.scatter("^", 0.2, None, 6, where=lambda x, y: m.cover[y][x] in " m" and not (42 <= x < 64 and 40 <= y < 58))
     m.place("The Green", 42, 40, 22, 18)
-    m.place("The Marrow Bridge", 50, 71, 16, 16)
+    m.place("The Marrow Bank", 44, 70, 32, 7)
     m.save(
         display_name="Lowfield Village", biome="lowfield", gate_style="road", depth=6, level_min=9, level_max=9,
         goal="Talk to Mabel Thresh on the green, then start with her farm: the first gate, up the north lane.",
@@ -378,6 +368,7 @@ def mill_hill():
     m.dress("f_sign", (78, 124), (80, 44))
     m.clear(70, 122, 9, 9)
     m.put(74, 127, "S")
+    m.trim("n", "pin", "pin2", "lever", "brake", "orders", "clutch", "B", "shaft", reach=22)
     # Five parts, one above another: each bank you climb is the next one's edge.
     m.region("bottom", "The Low Stubble", (60, 120), "It's flat down here, and the hill starts at the first bank.", ["poplar", "ash"], "s", 0.35)
     m.region("mill", "The Mill Bank", (90, 74), "This is Pell's ground, and everything on it leans the way the wind goes.", ["ash_wide", "ash"], "m", 0.6)
@@ -385,11 +376,11 @@ def mill_hill():
     m.region("survey", "The Board's Side", (124, 30), "The surveyors have pegged out all of it, and they'd like the rest of the hill.", ["dead", "poplar"], "u", 0.4)
     m.region("top", "The Hilltop", (84, 50), "There's nothing left up here except the Engine and what it hasn't eaten yet.", ["dead"], "s", 0.6)
     m.border("bottom", "mill", [(0, 90), (16, 88), (36, 88), (60, 90), (128, 90), (148, 92)], "Up the first bank", "hedge", "y_stone")
-    m.border("mill", "pell", [(0, 64), (38, 62), (50, 62)], "Round out of the wind", "hedge", "f_trough")
+    m.border("mill", "pell", [(0, 67), (34, 67), (50, 62)], "Round out of the wind", "hedge", "f_trough")
     m.border("mill", "top", [(50, 62), (90, 62), (107, 62)], "Up the last bank", "hedge", "y_stone")
-    m.border("mill", "survey", [(107, 62), (120, 62), (148, 66)], "Past the Board's pegs", "hedge", "f_stake")
+    m.border("mill", "survey", [(107, 62), (120, 64), (148, 68)], "Past the Board's pegs", "hedge", "f_stake")
     m.border("pell", "top", [(50, 62), (48, 46), (48, 0)], "Up the last bank", "bank", "y_stone")
-    m.border("top", "survey", [(107, 62), (103, 44), (100, 0)], "Past the Board's pegs", "bank", "f_stake")
+    m.border("top", "survey", [(107, 62), (98, 48), (97, 0)], "Past the Board's pegs", "bank", "f_stake")
     for a in [(40, 116, 16, 8), (100, 100, 14, 6), (30, 38, 12, 8), (118, 26, 10, 7), (86, 70, 12, 6)]:
         m.patch(*a, "m")
     m.ground(84, 94, 24, 8, "c")
@@ -397,7 +388,7 @@ def mill_hill():
     for a in [(56, 116, 5, 3), (90, 74, 5, 3), (24, 78, 4, 3), (110, 86, 4, 3)]:
         m.grass(*a)
     m.scatter("c", 0.003, None, 9)
-    m.chest((14, 122), (130, 126), (130, 28), (20, 32), (128, 84))
+    m.chest((14, 122), (126, 122), (130, 36), (20, 36), (116, 84))
     m.spread((84, 98, 48, 32), 5, ["eee", "kkk", "ge", "eek", "gg"], 10)
     m.spread((14, 94, 50, 36), 5, ["gg", "kkk", "eeg", "ggs", "ee"], 10)
     m.spread((60, 91, 70, 8), 3, ["vee", "eek", "gge"], 10)
@@ -409,8 +400,8 @@ def mill_hill():
     m.pack(114, 57, "vee")
     m.spread((42, 45, 62, 16), 4, ["eee", "vke", "gge", "hee"], 10)
     m.spread((108, 60, 26, 14), 2, ["ee", "kke"], 9)
-    m.spread((108, 16, 24, 22), 2, ["vgg", "kkk"], 9)
-    m.spread((16, 24, 26, 22), 2, ["gsg", "eeg"], 9)
+    m.spread((104, 22, 30, 24), 2, ["vgg", "kkk"], 9)
+    m.spread((12, 26, 34, 22), 2, ["gsg", "eeg"], 9)
     m.spot("The Windmill", 52, 66, 22, 15)
     m.spot("Pell's Cottage", 20, 44, 24, 16)
     m.spot("The Survey Camp", 111, 38, 24, 21)
@@ -462,15 +453,20 @@ def floor_31():
     m.box(9, 9, 128, 110)
     for cx, cy, rx, ry in [(9, 9, 16, 12), (137, 9, 14, 14), (9, 119, 16, 14), (137, 119, 16, 12), (9, 60, 5, 14), (137, 62, 5, 16)]:
         m.blob(cx, cy, rx, ry, "#", 0.35, 2)
+    # Three drawers nobody has filled: solid cabinets, corner to corner.
+    m.box(98, 86, 44, 38, "#")
+    m.box(98, 6, 44, 30, "#")
+    m.box(6, 6, 39, 38, "#")
+    m.box(6, 96, 47, 28, "#")
     # Filing drawers: long straight banks of them, where the hedges would be.
-    for x, y, w, h in [(44, 24, 3, 28), (44, 66, 3, 22), (96, 30, 3, 26), (96, 72, 3, 24), (60, 44, 22, 3), (62, 84, 20, 3), (14, 50, 18, 3), (112, 58, 18, 3)]:
+    for x, y, w, h in [(44, 24, 3, 28), (44, 66, 3, 22), (96, 30, 3, 26), (96, 72, 3, 24), (60, 44, 22, 3), (62, 84, 20, 3)]:
         m.box(x, y, w, h, "#")
-    m.pond(28, 34, 8, 5)
-    m.blob(120, 88, 6, 4, "~", 0.4)
+    m.pond(22, 56, 6, 4)
+    m.blob(126, 78, 5, 3.5, "~", 0.4)
     m.road([(72, 114), (72, 100), (56, 92), (54, 74), (70, 64)], 1.8, 3)
-    m.road([(70, 64), (90, 64), (104, 50), (108, 34)], 1.6, 3)
+    m.road([(70, 64), (90, 64), (104, 60), (113, 57)], 1.6, 3)
     m.road([(70, 64), (54, 58), (36, 60), (22, 72)], 1.3, 2.6)
-    m.road([(72, 100), (92, 104), (118, 102)], 1.3, 2.6)
+    m.road([(72, 100), (92, 92), (97, 80), (104, 60)], 1.3, 2.6)
     m.road([(70, 64), (70, 34), (72, 20)], 1.6, 3)
     # Barn 7, put down more or less the right way up.
     m.hut(16, 72, 14, 9, ("e", 3), wide=3)
@@ -480,23 +476,23 @@ def floor_31():
     m.dress("f_haystack", (17, 79), (20, 79), (28, 73))
     m.dress("f_cart", (36, 72))
     # The other barn: the moles' office, with the lamp oil in it.
-    m.hut(114, 98, 10, 7, ("w", 2), wide=3)
-    m.step("oil", 121, 101)
-    m.dress("a_cabinet", (115, 98), (117, 98), (119, 98), (121, 98))
-    m.put(118, 102, "d")
-    m.dress("k_barrel", (123, 104), (122, 104))
+    m.hut(116, 54, 10, 7, ("w", 2), wide=3)
+    m.step("oil", 123, 57)
+    m.dress("a_cabinet", (117, 54), (119, 54), (121, 54), (123, 54))
+    m.put(120, 58, "d")
+    m.dress("k_barrel", (125, 60), (124, 60))
     # Fields.
-    m.ground(100, 72, 34, 12, "P")
+    m.ground(100, 68, 34, 16, "P")
     m.ground(52, 98, 14, 14, "s")
     m.dress("f_haystack", (54, 100), (60, 106), (64, 99))
     m.ground(50, 28, 15, 14, "k")
     m.dress("f_cabbages", *[(x, y) for x in (52, 55, 58, 61) for y in (30, 34, 38)])
     m.step("bell", 60, 36)
-    m.ground(102, 14, 30, 14, "c")
-    m.ground(16, 86, 24, 16, "p")
+    m.ground(100, 38, 34, 12, "c")
+    m.ground(16, 86, 24, 10, "p")
     m.fence(15, 85, 40, 85, [32])
     m.fence(49, 27, 65, 27, [56])
-    m.fence(101, 29, 132, 29, [108, 122])
+    m.fence(100, 51, 134, 51, [108, 122])
     m.dress("f_sign", (76, 110), (36, 78), (74, 60))
     m.dress("f_well", (84, 72))
     # The moles' camp at the crossroads, and the light over it.
@@ -535,22 +531,20 @@ def floor_31():
     m.border("cross", "east", [(97, 45), (97, 85)], "Into the next drawer", "hedge", "a_cabinet")
     m.border("south", "east", [(97, 85), (97, 128)], "Into the next drawer", "hedge", "a_cabinet")
     m.scatter("^", 0.12, None, 7, where=lambda x, y: m.cover[y][x] in " " and y > 26)
-    for a in [(88, 88, 5, 3), (34, 46, 5, 3), (112, 44, 5, 4), (86, 36, 4, 4)]:
+    for a in [(88, 90, 5, 3), (36, 50, 5, 3), (112, 72, 5, 4), (86, 36, 4, 4)]:
         m.grass(*a)
     m.scatter("c", 0.003, None, 9)
-    m.chest((14, 110), (130, 112), (130, 34), (14, 20), (104, 92))
-    m.spread((76, 88, 60, 28), 5, ["ggs", "kkk", "ggg", "ssg", "gg"], 10)
-    m.spread((14, 84, 48, 30), 4, ["ggg", "kkk", "gsg", "ee"], 10)
-    m.spread((99, 32, 36, 52), 6, ["ss", "ggg", "eek", "ggs", "kkk", "vgg"], 10)
+    m.chest((14, 92), (90, 112), (130, 42), (14, 48), (130, 82))
+    m.spread((47, 86, 50, 32), 6, ["ggs", "kkk", "ggg", "ssg", "gg", "gsg"], 9)
+    m.spread((12, 83, 32, 14), 2, ["ggg", "kkk"], 9)
+    m.spread((99, 37, 36, 48), 8, ["ss", "ggg", "eek", "ggs", "kkk", "vgg", "ee", "sgs"], 9)
     m.spread((48, 48, 48, 34), 5, ["ggg", "gsg", "ss", "ggs", "hgg"], 10)
-    m.spread((14, 14, 30, 34), 4, ["ss", "ggs", "kkk", "ggg"], 10)
-    m.spread((12, 54, 32, 16), 2, ["ggg", "ggs"], 9)
-    m.spread((48, 25, 46, 18), 3, ["kkk", "ggg", "vss"], 9)
-    m.spread((99, 14, 34, 16), 3, ["ggs", "ee", "sgs"], 9)
+    m.spread((10, 45, 34, 25), 3, ["ggg", "ggs", "ss"], 9)
+    m.spread((48, 25, 46, 18), 4, ["kkk", "ggg", "vss", "ggs"], 9)
     m.spot("The Cabbage Rows", 49, 27, 17, 16)
     m.spot("Barn 7", 13, 69, 24, 15)
-    m.spot("The Duck Pond", 16, 24, 24, 20)
-    m.spot("The Moles' Office", 110, 95, 18, 14)
+    m.spot("The Duck Pond", 12, 48, 20, 16)
+    m.spot("The Moles' Office", 112, 51, 18, 14)
     m.spot("The Intake", 58, 10, 32, 16)
     m.save(
         display_name="Floor 31, Feature: Rustic", biome="lowfield", gate_style="drawer", depth=7, level_min=11, level_max=12,
@@ -588,22 +582,16 @@ def pumping_station():
     # Bottom to top: the yard door, the turbine hall, the river, the pump gallery, the keeper's office, the great pump.
     room(48, 96, 34, 16)
     room(6, 90, 34, 22)
-    room(90, 90, 34, 22)
     room(40, 100, 8, 3)
-    room(82, 100, 8, 3)
-    room(63, 88, 4, 8)
-    room(6, 66, 118, 22)
+    room(6, 66, 80, 22)
     room(20, 88, 3, 2)
-    room(106, 88, 3, 2)
-    m.box(6, 73, 118, 7, "~")
-    for x in (20, 63, 106):
-        m.box(x, 73, 4, 7, "=")
+    m.box(6, 73, 80, 7, "~")
+    m.box(63, 73, 4, 7, "=")
     # Three mill races run up from the river between the galleries.
     room(6, 40, 34, 22)
     room(46, 40, 38, 22)
     room(90, 40, 34, 22)
-    for x in (22, 64, 106):
-        room(x - 1, 62, 4, 4)
+    room(63, 62, 4, 4)
     for x in (12, 53, 114):
         m.box(x, 42, 3, 20, "~")
         m.box(x, 51, 3, 3, "=")
@@ -631,13 +619,9 @@ def pumping_station():
     m.dress("w_pipe", *[(x, 90) for x in range(8, 40, 4) if x != 20])
     m.dress("l_turbine", *[(x, y) for x in (10, 18, 26, 34) for y in (96, 104)])
     m.step("grease", 36, 109)
-    m.dress("p_locker", *[(x, 90) for x in range(92, 124, 4) if x != 108])
-    m.dress("a_papers", (96, 98), (110, 104), (118, 96))
-    m.dress("l_console", (94, 108), (100, 108))
-    m.dress("t_bed", (120, 108), (116, 108))
     # The turbine hall along the river.
-    m.dress("l_turbine", *[(x, y) for x in (12, 32, 44, 52, 76, 86, 96, 116) for y in (69, 83)])
-    m.dress("p_gauges", *[(x, 66) for x in (10, 30, 40, 50, 78, 88, 98, 118)])
+    m.dress("l_turbine", *[(x, y) for x in (12, 32, 44, 52, 76) for y in (69, 83)])
+    m.dress("p_gauges", *[(x, 66) for x in (10, 20, 30, 40, 50, 78)])
     # The three galleries: a wheel at the head of each race.
     m.step("sluices", 58, 45)
     m.step("sluices#1", 17, 45)
@@ -654,11 +638,10 @@ def pumping_station():
     m.step("key", 119, 20)
     m.dress("w_barrel", (93, 33), (122, 32), (122, 13))
     m.scatter("c", 0.06, None, 9)
-    m.chest((7, 110), (122, 100), (7, 14), (122, 26))
+    m.chest((7, 110), (80, 98), (7, 14), (122, 26))
     m.spread((8, 92, 30, 18), 3, ["ggg", "gsg", "ubg"], 9)
-    m.spread((92, 92, 30, 18), 3, ["ggs", "rrrr", "vgg"], 9)
-    m.spread((8, 66, 112, 7), 4, ["ggg", "sgg", "rrrr", "ugg"], 11)
-    m.spread((8, 81, 112, 6), 4, ["gsg", "vgg", "bg", "rrrg"], 11)
+    m.spread((8, 66, 76, 7), 4, ["ggg", "sgg", "rrrr", "ugg"], 11)
+    m.spread((8, 81, 76, 6), 5, ["gsg", "vgg", "bg", "rrrg", "ggs"], 11)
     m.spread((16, 47, 24, 15), 2, ["vgg", "gsg"], 8)
     m.spread((57, 48, 26, 14), 2, ["ubg", "ggs"], 8)
     m.spread((90, 47, 24, 15), 2, ["vsg", "ggg"], 8)
@@ -666,8 +649,7 @@ def pumping_station():
     m.spread((94, 14, 28, 19), 3, ["ubb", "gsg", "vgg"], 8)
     m.place("The Yard Door", 48, 96, 34, 16)
     m.place("The Boiler House", 6, 90, 34, 22)
-    m.place("The Night Shift", 90, 90, 34, 22)
-    m.place("The Turbine Hall", 6, 66, 118, 22)
+    m.place("The Turbine Hall", 6, 66, 80, 22)
     m.place("The Middle Race", 46, 40, 38, 22)
     m.place("The Left Race", 6, 40, 34, 22)
     m.place("The Right Race", 90, 40, 34, 22)

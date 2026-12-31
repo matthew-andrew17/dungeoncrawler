@@ -1481,6 +1481,11 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-31 **Hollowmere's lamps and winch** (Matt's playtest: "how am I meant to know the order", and "winch should look more
   visually compelling"): a sundial on the North Lawn shows the order, each lamp wears its sign, and every puzzle's clue now stays on the
   HUD. The winch is a painted machine whose crank turns and lifts a real gate.
+- ✅ 2026-12-31 **No unused ground** (Matt: "There shouldn't be any portion of a map unused"; the Shrine Oaks were the example):
+  the campaign's maps are cut to what their stories use. Gone: the Shrine Oaks, the Grounds' maze and orchard corner, the farm's
+  Bottom Fields, the Pumping Station's Night Shift, three empty corners of Floor 31, Lowfield's far bank and east end, the lab's west
+  corridor. Made part of the story: the farm's Long Fields (the pump handle is there now), the Snare Wood's south, Floor 31's east
+  drawer, the Rat Run and the drain's side rooms (the way leads through them). `test_every_part_of_a_map_is_used` keeps it so.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

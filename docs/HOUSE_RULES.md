@@ -49,6 +49,7 @@ so new content is covered without registering it. `test_house_rules` fails if a 
 | When you die, your body stays where you fell with your gear on it, the map shows it, and you can always get it back. | 2026-12-31 | `scenario campaign`, `test_campaign_state::test_a_body_waits_only_where_there_is_one` |
 | Continuity Pods stand only in hubs. | 2026-12-27 | `test_campaign_map::test_only_hubs_have_pods` |
 | Outdoor levels are big, open and divided into a few large named regions. | 2026-12-29 | `test_campaign_map::test_levels_are_big_and_have_a_quest_in_stages`, `test_campaign_map::test_outdoor_levels_are_divided_into_large_regions` |
+| No part of a campaign map is unused: the story goes to every named place and near every bit of ground. What it doesn't need is cut, or another part grows into it. | 2026-12-31 | `test_campaign_map::test_every_part_of_a_map_is_used` |
 | A bigger floor pays no more levels. | 2026-12-30 | `test_show_shop::test_a_bigger_floor_pays_no_more_levels` |
 | No two sets share a room, and rooms look like what they are. | 2026-12-22 | `test_dressing::test_no_two_sets_share_a_room`, `test_dressing::test_every_set_has_themes_and_dressed_rooms` |
 
