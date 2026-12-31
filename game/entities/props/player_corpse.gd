@@ -65,11 +65,12 @@ func recover() -> bool:
 	held = CorpseRules.restore(owner_player.build, held)
 	owner_player.refresh_build()
 	if CorpseRules.is_empty(held):
-		EventBus.player_corpse_recovered.emit(owner_player)
 		EventBus.announcer_line.emit("You've got your things back. I've filed the old you under 'returns'.")
 		if owner_player.corpse == self:
 			owner_player.corpse = null
 		queue_free()
+		# Last: the campaign saves on this, and by now the gear is on the contestant and nowhere else.
+		EventBus.player_corpse_recovered.emit(owner_player)
 		return true
 	if _t - _last_nag >= NAG_COOLDOWN:
 		_last_nag = _t

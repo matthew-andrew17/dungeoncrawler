@@ -49,6 +49,20 @@ func test_save_round_trip() -> void:
 	assert_false(CampaignState.has_save(PATH))
 
 
+func test_a_body_waits_only_where_there_is_one() -> void:
+	var c := _campaign()
+	assert_false(c.body_waiting(0), "nobody has died")
+	var item := LootRoller.make_basic(GameContent.item_bases().values()[0])
+	var held := CorpseRules.held_to_dict({"equipment": {}, "bag": [item]})
+	c.corpses = {"0": {"map": "test_grounds", "x": 1.0, "y": 2.0, "held": held}}
+	assert_true(c.body_waiting(0), "gear on another map")
+	assert_false(c.body_waiting(1), "somebody else's")
+	c.corpses["0"].map = "a_map_since_removed"
+	assert_false(c.body_waiting(0), "a place nobody can go back to doesn't stop the next body")
+	c.corpses["0"] = {"map": "test_grounds", "held": {"equipment": {}, "bag": []}}
+	assert_false(c.body_waiting(0), "nothing on it")
+
+
 func test_old_or_broken_saves_are_ignored() -> void:
 	assert_true(CampaignState.from_dict({"version": 0}) == null)
 	assert_true(CampaignState.from_dict({"version": CampaignState.VERSION, "run": "nope"}) == null)

@@ -2052,17 +2052,8 @@ func _campaign() -> void:
 	_expect(pc.corpse != null and pc.corpse.global_position.distance_to(fell_at) < 1.0 and pc.build.equipment.size() <= worn,
 		"the corpse keeps the gear where the contestant fell")
 	_expect(pc.global_position.distance_to(pod.global_position) < 40.0, "the contestant wakes at the Pod")
-	# A quit before the corpse is reached keeps it: the save holds it, and the map lays it back down.
 	director.write_players()
 	_expect(c.corpses.has(str(pc.player_index)), "an unrecovered corpse goes into the campaign save")
-	var saved_corpse := pc.corpse
-	saved_corpse.queue_free()
-	pc.corpse = null
-	await _frames(2)
-	director.call("_restore_corpses")
-	await _frames(2)
-	_expect(pc.corpse != null and pc.corpse != saved_corpse and pc.corpse.global_position.distance_to(fell_at) < 1.0
-		and not CorpseRules.is_empty((pc.corpse as PlayerCorpse).held), "a saved corpse is laid back where it fell, gear and all")
 	(pc.corpse as PlayerCorpse).recover()
 	await _frames(2)
 	var level := pc.experience.level
@@ -2136,12 +2127,8 @@ func _campaign() -> void:
 	if pc:
 		var old := get_tree().current_scene
 		var index := str(pc.player_index)
-		pc.health.invulnerable = false
-		pc.health.shielded = false
-		pc.health.set_current(0)
-		pc.health.died.emit()
-		await _frames(2)
-		pc.respawn()
+		var gear := _gear_of(pc)
+		var body_at := await _die(pc)
 		await _wait_scene(old)
 		_expect(c.map_id == town, "a death in Wychwood wakes the party at the camp (%s)" % c.map_id)
 		_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge",
@@ -2152,8 +2139,114 @@ func _campaign() -> void:
 			if (n as CampaignGate).body_text() != "":
 				marked.append((n as CampaignGate).target.id)
 		_expect(marked == [&"wychwood_edge"], "and only Wychwood's gate says so (%s)" % [marked])
+		c = await _body_refound(c, gear, body_at)
 	await _campaign_act_two(c)
 	CampaignState.current = null
+
+
+## Kills a contestant where they stand and gets them up again. Returns where they fell.
+func _die(pc: PlayerCharacter) -> Vector2:
+	var fell_at := pc.global_position
+	pc.health.invulnerable = false
+	pc.health.shielded = false
+	pc.health.set_current(0)
+	pc.health.died.emit()
+	await _frames(2)
+	pc.respawn()
+	return fell_at
+
+
+## The names of everything worn and carried, sorted: what a body has to give back.
+func _gear_of(pc: PlayerCharacter) -> Array[String]:
+	var out: Array[String] = []
+	for item: Item in pc.build.equipment.values() + pc.build.bag:
+		out.append(item.name)
+	out.sort()
+	return out
+
+
+## Whether everything in `gear` is on the contestant (the gown weapon may have come along too).
+func _has_gear(pc: PlayerCharacter, gear: Array[String]) -> bool:
+	var has := _gear_of(pc)
+	for item_name in gear:
+		if not has.has(item_name):
+			return false
+		has.erase(item_name)
+	return true
+
+
+## One body lies on this map, where the contestant fell, with the gear on it, and the map marks it.
+func _expect_body(at: Vector2, gear: Array[String], when: String) -> void:
+	var pc := _player()
+	var body := pc.corpse as PlayerCorpse if is_instance_valid(pc.corpse) else null
+	_expect(body != null and body.global_position.distance_to(at) < 1.0, "%s: the body lies where it fell" % when)
+	if body:
+		var held: Array[String] = []
+		for item: Item in (body.held.equipment as Dictionary).values() + (body.held.bag as Array):
+			held.append(item.name)
+		held.sort()
+		_expect(held == gear, "%s: everything is still on it (%s, was %s)" % [when, held, gear])
+	var marks := (get_tree().get_first_node_in_group("minimap") as Minimap).player_bodies()
+	_expect(marks.size() == 1 and (marks[0].at as Vector2).distance_to(at) < 1.0 and marks[0].label == "YOUR BODY",
+		"%s: the map marks it (%s)" % [when, marks])
+
+
+## After a death in Wychwood sent the party home: the body waits there through another death elsewhere, the walk
+## back and a quit; Interact puts the gear on again; and the camp's Retrieval Service can fetch it instead (Matt, 2026-12-31:
+## the body wasn't on the map, because arriving on its map threw it away). Returns the campaign as loaded back.
+func _body_refound(c: CampaignState, gear: Array[String], fell_at: Vector2) -> CampaignState:
+	var index := str(_player().player_index)
+	var gold := _player().gold
+	# Another death on another map: the first body stays where it is, and no second one is made.
+	var old := get_tree().current_scene
+	game.call("campaign_travel", &"hollow_hill")
+	await _wait_scene(old)
+	old = get_tree().current_scene
+	await _die(_player())
+	await _wait_scene(old)
+	_expect(str((c.corpses.get(index, {}) as Dictionary).get("map", "")) == "wychwood_edge" and _player().gold == gold,
+		"a second death elsewhere leaves the first body where it is, and costs nothing")
+	await _use_gate(&"wychwood_edge", c)
+	_expect_body(fell_at, gear, "back through the gate")
+	# A quit on the way to it.
+	(game.get("director") as RunDirector).write_players()
+	c.save("user://scenario_body.json")
+	var back := CampaignState.load_from("user://scenario_body.json")
+	CampaignState.delete_save("user://scenario_body.json")
+	_expect(back != null, "the campaign loads back")
+	if back == null:
+		return c
+	c = back
+	CampaignState.current = c
+	old = get_tree().current_scene
+	get_tree().reload_current_scene()
+	await _wait_scene(old)
+	_expect_body(fell_at, gear, "after a quit")
+	var pc := _player()
+	pc.health.invulnerable = true
+	pc.global_position = fell_at + Vector2(6, 0)
+	_close_pickers()
+	get_tree().paused = false
+	await _frames(3)
+	await _press_key(KEY_E)
+	_expect(_has_gear(pc, gear) and pc.corpse == null, "Interact puts it all back on (%s)" % [_gear_of(pc)])
+	_expect((get_tree().get_first_node_in_group("minimap") as Minimap).player_bodies().is_empty(), "and the mark leaves the map")
+	(game.get("director") as RunDirector).write_players()
+	_expect(c.corpses.is_empty(), "and the save")
+	# Once more, and this time the camp fetches it.
+	gear = _gear_of(pc)
+	old = get_tree().current_scene
+	await _die(pc)
+	await _wait_scene(old)
+	pc = _player()
+	pc.gold += 500
+	gold = pc.gold
+	var director := game.get("director") as RunDirector
+	var said := director.buy(pc, "retrieval")
+	_expect(said == "" and _has_gear(pc, gear) and c.corpses.is_empty() and pc.gold < gold,
+		"the camp's Retrieval Service fetches a body from another map (%s)" % said)
+	_expect(director.buy(pc, "retrieval") != "", "and has nothing to fetch after that")
+	return c
 
 
 ## On the Grounds: the exit waits for the quest and for the tickets that come with the place, and a closed ticket pays.
