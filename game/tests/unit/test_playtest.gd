@@ -120,3 +120,14 @@ func test_season_length_is_checked_against_the_billing() -> void:
 	row.billed = 7
 	assert_false(_says(_report(_times(4, row)), "WRONG LENGTH"))
 	assert_true(_report(_times(4, row), "run_over").lengths().is_empty(), "only a win shows the whole length")
+
+
+## The bot walked into every straight and homing shot (2026-12-30: half of all damage on the test grounds was marsh lights).
+func test_a_shot_on_its_way_is_seen_coming() -> void:
+	var right := Vector2.RIGHT
+	assert_almost(HumanBrain.shot_due(Vector2(85, 0), right, 170.0, 4.0, false), 0.5, 0.01, "straight at you")
+	assert_almost(HumanBrain.shot_due(Vector2(85, 12), right, 170.0, 4.0, false), 0.5, 0.01, "near enough to clip you")
+	assert_eq(HumanBrain.shot_due(Vector2(85, 30), right, 170.0, 4.0, false), INF, "it will miss")
+	assert_eq(HumanBrain.shot_due(Vector2(-20, 0), right, 170.0, 4.0, false), INF, "it has gone by")
+	assert_almost(HumanBrain.shot_due(Vector2(60, 60), right, 78.0, 5.0, true), 1.09, 0.01, "one that follows turns towards you")
+	assert_eq(HumanBrain.shot_due(Vector2(2, 60), right, 78.0, 5.0, true), INF, "but not all the way round")
