@@ -11,7 +11,7 @@ so new content is covered without registering it. `test_house_rules` fails if a 
 ## Story and voices
 | Rule | Since | Check |
 |---|---|---|
-| The System AI has no line in any season, ticket or Tavern talk. In the campaign it speaks only where Act 2 says so. | 2026-12-30 | `test_house_rules::test_the_system_ai_speaks_only_where_the_story_has_it_speak`, `test_story::test_the_system_ai_never_speaks_in_a_season`, `scenario lot` |
+| The System AI has no line in any season, ticket or Tavern talk. In the campaign it speaks only where Acts 2 and 3 say so. | 2026-12-30 | `test_house_rules::test_the_system_ai_speaks_only_where_the_story_has_it_speak`, `test_story::test_the_system_ai_never_speaks_in_a_season`, `scenario lot` |
 | Stories and their documents don't talk about the show (Velocorp season 1 is the exception). | 2026-12-08 | `test_house_rules::test_stories_dont_talk_about_the_show` |
 | People speak in whole sentences: no form-filling, no three fragments in a row. | 2026-12-30 | `test_house_rules::test_people_talk_in_whole_sentences`. By eye: whether each line answers the last one. |
 | The heart comes first: no joke straight after a sincere line. | 2026-12-30 | By eye: read each exchange aloud. |

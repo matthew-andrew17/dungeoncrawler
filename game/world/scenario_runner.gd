@@ -2143,6 +2143,7 @@ func _campaign() -> void:
 		_expect(marked == [&"wychwood_edge"], "and only Wychwood's gate says so (%s)" % [marked])
 		c = await _body_refound(c, gear, body_at)
 	await _campaign_act_two(c)
+	await _campaign_act_three(c)
 	CampaignState.current = null
 
 
@@ -2439,8 +2440,8 @@ func _campaign_act_two(c: CampaignState) -> void:
 	var gates := {}
 	for n in get_tree().get_nodes_in_group("campaign_gates"):
 		gates[(n as CampaignGate).target.id] = n
-	_expect(gates.size() == 5 and c.is_gate_open(&"thresh_farm") and c.is_gate_open(&"camp") and not c.is_gate_open(&"mill_hill"),
-		"the village has its own gates: the farm, the way back, and three to earn")
+	_expect(gates.size() == 6 and c.is_gate_open(&"thresh_farm") and c.is_gate_open(&"camp") and not c.is_gate_open(&"mill_hill"),
+		"the village has its own gates: the farm, the way back, and four to earn")
 	var people := get_tree().get_nodes_in_group("story_npcs")
 	_expect(people.size() == 3, "Mabel, Nell and Cobb are in; Duchess isn't back yet (%d)" % people.size())
 	for n in people:
@@ -2476,6 +2477,36 @@ func _campaign_act_two(c: CampaignState) -> void:
 	game.call("campaign_travel", &"lowfield")
 	await _wait_scene(old)
 	_expect(get_tree().get_nodes_in_group("story_npcs").size() == 4, "Duchess is home")
+
+
+## Act 3: the station's exit opens the city road; the Old Quarter fills up as people are found, and the boats cast off.
+func _campaign_act_three(c: CampaignState) -> void:
+	c.clear_map(&"pumping_station")
+	var old := get_tree().current_scene
+	game.call("campaign_travel", &"lowfield")
+	await _wait_scene(old)
+	await _use_gate(&"ashgate", c)
+	_expect(c.map_id == &"ashgate" and c.is_gate_open(&"canal_quays") and not c.is_gate_open(&"market_ward"), "the city road leads to Lamp Square, and its first street is open (%s)" % c.map_id)
+	var people := get_tree().get_nodes_in_group("story_npcs")
+	_expect(people.size() == 3, "Wren, Mrs Abara and Pip are there (%d)" % people.size())
+	for n in people:
+		(n as StoryNpc).talk()
+	await _frames(2)
+	await _use_gate(&"canal_quays", c)
+	_expect(c.map_id == &"canal_quays", "through to the canal (%s)" % c.map_id)
+	var quest := QuestTracker.of(get_tree())
+	var boats := get_tree().get_nodes_in_group("moored_boats")
+	_expect(boats.size() == CampaignState.map(c.map_id).boats.size() and boats.size() > 10, "the boats are waiting (%d)" % boats.size())
+	for id in ["quill", "handle", "paddles", "mantles", "lamp1"]:
+		quest.complete(id)
+	await _frames(2)
+	_expect(boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and (b as MooredBoat).under_way).size() > 2, "the first lamp sends the first of them off")
+	c.clear_map(&"canal_quays")
+	c.clear_map(&"market_ward")
+	old = get_tree().current_scene
+	game.call("campaign_travel", &"ashgate")
+	await _wait_scene(old)
+	_expect(get_tree().get_nodes_in_group("story_npcs").size() == 5, "Nell has come up, and Pip has her dad back (%d)" % get_tree().get_nodes_in_group("story_npcs").size())
 
 
 func _press_key(code: Key) -> void:
