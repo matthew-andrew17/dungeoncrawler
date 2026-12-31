@@ -192,7 +192,7 @@ func _begin_attack() -> void:
 				spec.amount *= FAN_DAMAGE
 				_shoot(_shot_dir.rotated(BOOMERANG_SPREAD * (i - 1)), spec, {"speed": 155.0, "range": 125.0, "returns": true, "style": "pan"})
 		&"seeker":
-			_shoot(_shot_dir, _make_spec(), {"speed": 78.0, "range": 330.0, "homing": 1.9, "radius": 5.0, "style": "wisp"})
+			_shoot(_shot_dir, _make_spec(), {"speed": 78.0, "range": 330.0, "homing": 1.4, "radius": 5.0, "style": "wisp"})
 		&"weave":
 			for side: float in [-1.0, 1.0]:
 				var spec := _make_spec()

@@ -22,6 +22,9 @@ var ticket_map: StringName = &""
 ## Puzzles whose next move changes as you go: step id -> Callable(from: Vector2) -> {position, interact, push?
 ## (walk this way: lean on a crate)}.
 var guides := {}
+## Puzzles in several places: step id -> Callable() -> Array[Vector2], the parts still to work. The map marks them all
+## alike, so it never gives a puzzle's order away (playtest 2026-12-31: the map was the only way to know it).
+var spots := {}
 
 
 static func of(tree: SceneTree) -> QuestTracker:
@@ -77,6 +80,26 @@ func _ready() -> void:
 		for s in log.steps:
 			if str(s.get("kind", "")) == "read":
 				complete(str(s.id), player))
+
+
+## Where the map marks a step.
+func places(id: String) -> Array[Vector2]:
+	if spots.has(id):
+		return (spots[id] as Callable).call()
+	var out: Array[Vector2] = []
+	if positions.has(id):
+		out.append(positions[id])
+	return out
+
+
+## Somebody read a puzzle's clue: said once, then kept with its step. False when it was known already.
+func read_clue(id: String) -> bool:
+	if log.clues.has(id) or str(log.step(id).get("clue", "")) == "":
+		return false
+	log.clues[id] = true
+	EventBus.announcer_line.emit(str(log.step(id).clue))
+	EventBus.campaign_quest_changed.emit("")
+	return true
 
 
 func is_revealed(id: String) -> bool:
@@ -191,7 +214,7 @@ func bot_goal(from: Vector2 = Vector2.ZERO) -> Dictionary:
 		var guided: Dictionary = (guides[str(next.id)] as Callable).call(from)
 		if not guided.is_empty():
 			guided["id"] = str(next.id)
-			if not guided.has("push"):
+			if not guided.has("push") and not spots.has(str(next.id)):
 				positions[str(next.id)] = guided.position
 		return guided
 	if next.is_empty() or not positions.has(str(next.id)):

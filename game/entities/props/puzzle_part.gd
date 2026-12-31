@@ -12,7 +12,6 @@ var part_name := ""
 ## The puzzle every part of this step shares (made by part 0, found by the rest through the group).
 var puzzle: QuestPuzzle
 var _was_on := false
-var _clue_said := false
 
 
 func setup_part(p_position: Vector2, p_step: Dictionary, p_index: int) -> PuzzlePart:
@@ -31,7 +30,9 @@ func _ready() -> void:
 		puzzle = QuestPuzzle.from_step(step)
 		if is_done():
 			puzzle.solved = true
-	_point_bots.call_deferred()
+		if tracker:
+			tracker.guides[step_id] = bot_goal
+			tracker.spots[step_id] = places_left
 
 
 func _siblings() -> Array[PuzzlePart]:
@@ -69,7 +70,6 @@ func _physics_process(delta: float) -> void:
 	if index == 0 and p.tick(delta) == QuestPuzzle.Result.RESET:
 		EventBus.prop_sounded.emit(&"puzzle_fail", global_position)
 		_nag(str(step.get("fail", "Too slow. The plates have reset. They are very patient. You are being timed.")))
-		_point_bots()
 	_prompt.icon = &""
 	var near := _player_near(LABEL_RADIUS)
 	var lit := p.is_lit(index)
@@ -93,11 +93,8 @@ func _physics_process(delta: float) -> void:
 				press(close)
 		else:
 			_prompt.text = part_name.to_upper() if near else ""
-	if near and not _clue_said and is_available() and str(step.get("clue", "")) != "":
-		_clue_said = true
-		for s in _siblings():
-			s._clue_said = true
-		_nag(str(step.clue))
+	if near and is_available() and not is_done():
+		tracker.read_clue(step_id)
 	queue_redraw()
 
 
@@ -108,7 +105,6 @@ func press(by: Node) -> bool:
 		return false
 	match p.press(index):
 		QuestPuzzle.Result.SOLVED:
-			_point_bots()
 			return tracker.complete(step_id, by)
 		QuestPuzzle.Result.RESET:
 			EventBus.prop_sounded.emit(&"puzzle_fail", global_position)
@@ -117,29 +113,36 @@ func press(by: Node) -> bool:
 		QuestPuzzle.Result.PROGRESS:
 			EventBus.prop_sounded.emit(&"puzzle_step", global_position)
 			EventBus.announcer_line.emit("%s: done. %d of %d." % [part_name, p.lit.size(), p.count])
-	_point_bots()
 	return false
 
 
-## Bots and the "go here" hint head for the part to work next.
-func _point_bots() -> void:
-	if tracker == null or not is_inside_tree():
-		return
-	var p := state()
-	var next := p.next_part() if p else -1
+## Where a bot goes next (QuestTracker.guides): the part to work next. Bots know the order; the map doesn't say.
+func bot_goal(_from: Vector2) -> Dictionary:
+	var next := puzzle.next_part()
 	for s in _siblings():
 		if s.index == maxi(next, 0):
-			tracker.positions[step_id] = s.global_position
+			return {"position": s.global_position, "interact": not is_timed()}
+	return {}
+
+
+## The parts still to work, for the map (QuestTracker.spots), top of the screen first.
+func places_left() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for s in _siblings():
+		if not puzzle.is_lit(s.index):
+			out.append(s.global_position)
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
+	return out
 
 
 func _draw() -> void:
 	var p := state()
-	var lit := p != null and p.is_lit(index)
+	var lit := is_done() or (p != null and p.is_lit(index))
 	var live := is_available() and not lit
 	if live:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 		FastDraw.disc(self, Vector2.ZERO, 14.0, Color(GLOW, 0.08 + 0.06 * sin(_t * 2.5)))
 		draw_set_transform(Vector2.ZERO)
 	_draw_fixture(str(step.get("look", "lever")), lit, index)
-	if lit:
+	if lit and str(step.get("look", "")) != "sun_lamp":
 		FastDraw.disc(self, Vector2(0, -24), 1.5, Color(GLOW, 0.9))

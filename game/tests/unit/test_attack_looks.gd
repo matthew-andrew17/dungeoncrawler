@@ -32,6 +32,25 @@ func test_looks_name_poses_the_contestant_has() -> void:
 			assert_true(pose == "" or anims.has(pose), "%s: no pose %s on %s" % [id, pose, sheet])
 
 
+## Flurry ends in a somersault: up on a blow that lands, down on the last one, never in the air for longer than the
+## attack itself takes (it is only a picture, so it has no time of its own). At rank 3 it goes twice round.
+func test_a_flurry_comes_down_on_its_last_blow() -> void:
+	var def := GameContent.skill(&"flurry")
+	for rank: int in [1, 3]:
+		var p := def.params_at(rank)
+		var steps: Array = []
+		for i in int(p.swings):
+			steps.append({"windup": p.windup, "active": p.active, "recovery": p.recovery})
+		var flip := AttackLook.flip(p, steps)
+		assert_false(flip.is_empty(), "rank %d somersaults" % rank)
+		assert_true(int(flip.from) >= 1 and int(flip.from) < steps.size() - 1, "rank %d starts on its feet and lands on the last blow" % rank)
+		assert_eq(int(flip.turns), 2 if rank == 3 else 1, "rank %d: times round" % rank)
+		var one := float(p.windup) + float(p.active) + float(p.recovery)
+		assert_almost(float(flip.time), one * (steps.size() - 1 - int(flip.from)), 0.001, "rank %d: in the air from blow to blow" % rank)
+		assert_true(float(flip.time) / int(flip.turns) >= 0.2, "rank %d: slow enough to see" % rank)
+	assert_true(AttackLook.flip(GameContent.skill(&"palm_strike").params, [{}, {}, {}]).is_empty(), "nobody else does")
+
+
 ## A main attack that shoots moves the body too, each its own way (review 2026-12-23). Bows have the draw.
 func test_every_shot_has_a_body_behind_it() -> void:
 	var seen := {}

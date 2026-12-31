@@ -4,7 +4,7 @@ extends VBoxContainer
 ## steps (QuestTracker), ticked as they're done, with the step to do next lit. Hidden on floors without a
 ## quest. A quest told in stages shows the one you're on, not everything to come. In a campaign hub, where the
 ## story goes next. A step that gives you something shows its picture (what to look for), and what you're carrying sits
-## under the list. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
+## under the list. A puzzle's clue stays under its step once you've read it. "EXIT LOCKED" until the main steps are done. Under it, the Bureau's Form 7B (Contracts), with
 ## live progress.
 
 const WIDTH := 150.0
@@ -14,6 +14,7 @@ const GOLD := Color(1.0, 0.86, 0.45)
 const OPEN := Color(1.0, 0.96, 0.85)
 const DONE := Color(0.55, 0.8, 0.55)
 const LOCKED := Color(0.55, 0.55, 0.6)
+const CLUE := Color(0.72, 0.86, 1.0)
 const FORM := Color(0.75, 0.9, 1.0)
 
 var _tick := 0.0
@@ -76,6 +77,8 @@ func refresh() -> void:
 		if str(row.id) == next:
 			label.add_theme_color_override("font_color", GOLD)
 		add_child(_with_icon(label, row.icon, state == &"done"))
+		if row.clue != "":
+			add_child(_line(row.clue, 7, CLUE))
 	_add_carried(quest.log)
 
 

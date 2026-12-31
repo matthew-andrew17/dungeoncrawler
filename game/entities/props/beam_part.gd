@@ -21,7 +21,6 @@ var _turned := 0.0
 var _beam: Node2D
 ## The light as last traced: world points and whether it reached the target.
 var _points := PackedVector2Array()
-var _clue_said := false
 
 
 func setup_part(p_step: Dictionary, p_index: int, p_puzzle: BeamPuzzle, p_map: ArenaMap) -> BeamPart:
@@ -92,10 +91,8 @@ func _physics_process(delta: float) -> void:
 		_prompt.text = "NEEDS: %s" % needs_text().to_upper()
 	else:
 		_prompt.text = part_name.to_upper()
-	if is_available() and not _clue_said and str(step.get("clue", "")) != "":
-		for p in _pieces():
-			p._clue_said = true
-		_nag(str(step.clue))
+	if is_available():
+		tracker.read_clue(step_id)
 
 
 func _pieces() -> Array[BeamPart]:

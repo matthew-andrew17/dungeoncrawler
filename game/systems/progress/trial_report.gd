@@ -11,6 +11,10 @@ const SPONGE := 2.0
 ## Share of all damage or deaths that one ordinary enemy may take before it is named.
 const HOG := 0.35
 const FEW_KILLS := 5
+## One blow that takes this much of a full health bar: two of them and it's over.
+const HEAVY := PLAYTEST.HEAVY_BLOW
+## Share of the runs without gear that die there, and how many more than with it, before the walk back is called hopeless.
+const NO_WAY_BACK := 0.75
 ## A change this big between before and after is worth a line of its own.
 const SHIFT := 0.25
 const SLOWER := 0.25
@@ -31,7 +35,7 @@ static func lines(thing: Dictionary, after: Dictionary, before: Dictionary = {})
 	var out := PackedStringArray()
 	var now := _numbers(after)
 	var was := _numbers(before) if not before.is_empty() else {}
-	out.append("%s %s (%s): %d runs%s" % [thing.kind, thing.id, "new" if thing.isnew else "changed", int(after.jobs), ", and as many before the change" if not was.is_empty() else ""])
+	out.append("%s %s (%s): %d runs%s" % [thing.kind, thing.id, "new" if thing.isnew else ("asked for" if thing.get("asked", false) else "changed"), int(after.jobs), ", and as many before the change" if not was.is_empty() else ""])
 	if thing.kind == "enemy":
 		_enemy(str(thing.id), after, before, out)
 	for row: Array in [["died in", "died", "%.0f%%", 100.0], ["health bars lost", "bars", "%.1f", 1.0], ["minutes", "minutes", "%.1f", 1.0], ["ms a frame", "ms", "%.2f", 1.0]]:
@@ -52,6 +56,21 @@ static func lines(thing: Dictionary, after: Dictionary, before: Dictionary = {})
 			out.append("- SLOWER: %.2f ms a frame, %.2f before (this machine, no graphics)" % [now.ms, was.ms])
 	for line: String in (after.frames as RefCounted).call("findings"):
 		out.append("- " + line)
+	return out
+
+
+## Lines about the same place with and without gear: the walk back to a body.
+static func gown_lines(thing: Dictionary, geared: Dictionary, bare: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var a := _numbers(geared)
+	var b := _numbers(bare)
+	out.append("  without gear       %.0f%% died, %.1f health bars lost   with gear %.0f%%, %.1f (%d runs each, campaign only)" % [b.died * 100.0, b.bars, a.died * 100.0, a.bars, int(bare.jobs)])
+	if b.died >= NO_WAY_BACK and b.died - a.died >= SHIFT:
+		out.append("- NO WAY BACK: someone who has lost their gear dies there %.0f%% of the time, %.0f%% with it" % [b.died * 100.0, a.died * 100.0])
+	if thing.kind == "enemy":
+		var it: Dictionary = ((bare.play as RefCounted).call("enemies") as Dictionary).get(str(thing.id), {})
+		if not it.is_empty():
+			out.append("  without gear       %d killed, %.1f s to kill, one blow is worth up to %.0f%% of a health bar, main cause of %d deaths" % [it.kills, it.ttk, it.worst * 100.0, it.deaths])
 	return out
 
 
@@ -76,6 +95,10 @@ static func _enemy(id: String, after: Dictionary, before: Dictionary, out: Packe
 	if not old.is_empty():
 		text += "; before: %.0f and %.1f s" % [float(old.damage) / maxi(1, int(old.kills)), old.ttk]
 	out.append(text)
+	if int(it.thrown) > 0:
+		out.append("  %d of %d blows landed, the heaviest is worth %.0f%% of a health bar; up to %d at once" % [it.landed, it.thrown, it.worst * 100.0, it.at_once])
+	if it.worst >= HEAVY:
+		out.append("- HEAVY BLOWS: one is worth %.0f%% of a full health bar, so two of them end a run. Damage totals hide it while the bots dodge them" % (it.worst * 100.0))
 	if bool(it.boss):
 		return
 	if int(it.kills) < FEW_KILLS:

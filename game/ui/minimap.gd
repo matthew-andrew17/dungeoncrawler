@@ -297,7 +297,7 @@ func _draw_places(to_view: Callable) -> void:
 		for id in _quest_seen(quest):
 			var label := str(quest.log.step(id).get("label", id))
 			var length := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-			taken.append(Rect2(to_view.call(quest.positions[id]) + Vector2(-6, -6), Vector2(length + 16.0, 12)))
+			taken.append(Rect2(to_view.call(_quest_places(quest, id)[0]) + Vector2(-6, -6), Vector2(length + 16.0, 12)))
 	var head := Broadcast.font(&"head")
 	var fs := mini(UiUtil.font_size(13), 17)
 	var wanted := places_wanted()
@@ -391,9 +391,14 @@ func _draw_room_marker(row: Array, at: Vector2, dot: float) -> void:
 func _quest_seen(quest: QuestTracker) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in quest.positions:
-		if not quest.log.is_done(id) and quest.is_revealed(id) and fog.grid.is_explored(map.world_to_cell(quest.positions[id])):
+		if not quest.log.is_done(id) and quest.is_revealed(id) and not _quest_places(quest, id).is_empty():
 			out.append(id)
 	return out
+
+
+## Where a step is marked: a puzzle's parts still to work, all alike, or the one place; only what you've laid eyes on.
+func _quest_places(quest: QuestTracker, id: String) -> Array[Vector2]:
+	return quest.places(id).filter(func(at: Vector2) -> bool: return fog.grid.is_explored(map.world_to_cell(at)))
 
 
 ## Quest objects (QuestTracker) you have already laid eyes on and not yet dealt with: a gold "!" badge
@@ -405,26 +410,29 @@ func _draw_quest_marks(to_view: Callable, screen: Rect2, dot: float) -> void:
 		return
 	var next := str(quest.log.next_main().get("id", ""))
 	for id in _quest_seen(quest):
-		var m: Vector2 = to_view.call(quest.positions[id])
-		if not screen.has_point(m):
-			continue
-		var s := quest.log.step(id)
-		var col := QUEST_MAIN if QuestLog.is_main(s) else QUEST_SIDE
-		var r := dot * 1.5
-		if id == next:
-			r *= 1.0 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
-		var diamond := PackedVector2Array([m + Vector2(0, -r - 1), m + Vector2(r + 1, 0), m + Vector2(0, r + 1), m + Vector2(-r - 1, 0)])
-		_view.draw_colored_polygon(diamond, Color(0.03, 0.02, 0.06, 0.9))
-		_view.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r), m + Vector2(r, 0), m + Vector2(0, r), m + Vector2(-r, 0)]), col)
-		var w := maxf(1.0, r * 0.3)
-		_view.draw_rect(Rect2(m + Vector2(-w * 0.5, -r * 0.6), Vector2(w, r * 0.7)), Color(0.05, 0.03, 0.02))
-		_view.draw_rect(Rect2(m + Vector2(-w * 0.5, r * 0.25), Vector2(w, w)), Color(0.05, 0.03, 0.02))
-		if big:
-			var font := ThemeDB.fallback_font
-			var at := m + Vector2(r + 3.0, 3.0)
-			var label := str(s.get("label", id))
-			_view.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
-			_view.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+		var named := false
+		for place in _quest_places(quest, id):
+			var m: Vector2 = to_view.call(place)
+			if not screen.has_point(m):
+				continue
+			var s := quest.log.step(id)
+			var col := QUEST_MAIN if QuestLog.is_main(s) else QUEST_SIDE
+			var r := dot * 1.5
+			if id == next:
+				r *= 1.0 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
+			var diamond := PackedVector2Array([m + Vector2(0, -r - 1), m + Vector2(r + 1, 0), m + Vector2(0, r + 1), m + Vector2(-r - 1, 0)])
+			_view.draw_colored_polygon(diamond, Color(0.03, 0.02, 0.06, 0.9))
+			_view.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r), m + Vector2(r, 0), m + Vector2(0, r), m + Vector2(-r, 0)]), col)
+			var w := maxf(1.0, r * 0.3)
+			_view.draw_rect(Rect2(m + Vector2(-w * 0.5, -r * 0.6), Vector2(w, r * 0.7)), Color(0.05, 0.03, 0.02))
+			_view.draw_rect(Rect2(m + Vector2(-w * 0.5, r * 0.25), Vector2(w, w)), Color(0.05, 0.03, 0.02))
+			if big and not named:
+				named = true
+				var font := ThemeDB.fallback_font
+				var at := m + Vector2(r + 3.0, 3.0)
+				var label := str(s.get("label", id))
+				_view.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color.BLACK)
+				_view.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 
 
 ## Where enemies died, one small cross each: where you've already been, and what's left to raise or burst.
@@ -437,6 +445,18 @@ func _draw_bodies(to_view: Callable, screen: Rect2, dot: float) -> void:
 			lines.append_array([at - Vector2(r, r), at + Vector2(r, r), at + Vector2(-r, r), at + Vector2(r, -r)])
 	if not lines.is_empty():
 		_view.draw_multiline(lines, BODY, 1.0)
+
+
+## The contestants' own bodies lying on this floor, as the map marks them: {at (world position), color, label}.
+func player_bodies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c in get_tree().get_nodes_in_group("player_corpses"):
+		var corpse := c as PlayerCorpse
+		if corpse == null or corpse.is_queued_for_deletion() or not is_instance_valid(corpse.owner_player):
+			continue
+		out.append({"at": corpse.global_position, "color": corpse.owner_player.color,
+			"label": "YOUR BODY" if PlayerRegistry.count() == 1 else "P%d'S BODY" % (corpse.owner_player.player_index + 1)})
+	return out
 
 
 ## A contestant's own corpse, with their gear on it: a big pulsing X on a dark badge, named on the big map.
@@ -578,12 +598,8 @@ func _draw_view() -> void:
 		_view.draw_circle(p, dot + 0.5, Color(0.1, 0.0, 0.0, 0.9))
 		_view.draw_circle(p, dot, Color(1.0, 0.15, 0.1))
 	# Corpse runs: your own corpse is always on the map, an X in your colour (on the radar's edge when it's further off).
-	for c in get_tree().get_nodes_in_group("player_corpses"):
-		var corpse := c as PlayerCorpse
-		if corpse == null or not is_instance_valid(corpse.owner_player):
-			continue
-		_draw_player_body(pinned(to_view.call(corpse.global_position), screen), dot, corpse.owner_player.color,
-			"YOUR BODY" if PlayerRegistry.count() == 1 else "P%d'S BODY" % (corpse.owner_player.player_index + 1))
+	for body: Dictionary in player_bodies():
+		_draw_player_body(pinned(to_view.call(body.at), screen), dot, body.color, body.label)
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
 		if pc:

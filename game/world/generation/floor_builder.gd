@@ -244,8 +244,15 @@ static func add_steps(plan: FloorPlan, steps: Array, tracker: QuestTracker, map:
 				if not tracker.log.is_done(id):
 					world.add_child(QuestItem.new().setup_step(at, st))
 			"use":
-				world.add_child(QuestTarget.new().setup_step(at, st))
+				var target := QuestTarget.new()
+				target.setup_step(at, st)
+				if plan.quest_cells.has("%s@gate" % id):
+					target.gate = WinchGate.new().setup(CampaignGate.stand(map, plan.quest_cells["%s@gate" % id]).at)
+					world.add_child(target.gate)
+				world.add_child(target)
 			"sequence", "timed":
+				if plan.quest_cells.has("%s@clue" % id):
+					world.add_child(ClueStone.new().setup_step(map.cell_to_world(plan.quest_cells["%s@clue" % id]), st))
 				var count := (st.get("parts", []) as Array).size()
 				for i in count:
 					var pc: Vector2i = cell if i == 0 else plan.quest_cells.get("%s#%d" % [id, i], Vector2i(-1, -1))

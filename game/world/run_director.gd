@@ -67,6 +67,9 @@ var _showcase: Array[Item] = []
 var _restocks := 0
 var _orders := {}
 var _shelf_places := {}
+## Campaign: the contestants (player index) whose saved body has been laid down on this map, if they had one here.
+## Until then the record in CampaignState.corpses is all there is of it.
+var _bodies_laid := {}
 ## Seconds into a floor before the Casting Call opens (let the floor title land first).
 const CASTING_DELAY := 0.0
 
@@ -151,6 +154,11 @@ func _ready() -> void:
 			ShowTracker.award_box(p as PlayerCharacter, LootBox.Tier.BRONZE, "Achievement: %s" % title))
 	if campaign:
 		_restore_corpses.call_deferred()
+		# Someone who joins later may have a body here too.
+		EventBus.player_spawned.connect(func(_p: Node) -> void: _restore_corpses.call_deferred())
+		EventBus.player_corpse_recovered.connect(func(_p: Node) -> void:
+			write_players()
+			autosave())
 		_file_tickets.call_deferred()
 	if run.checkpoint.spawn == "start":
 		_save("stairs")
@@ -624,12 +632,13 @@ func _notification(what: int) -> void:
 
 
 ## Campaign: every unrecovered corpse, so a quit after a death doesn't lose the gear on it. Corpses left on
-## other maps (a death on a gate map sends you home) keep their records until that map lays them down.
+## other maps (a death on a gate map sends you home) keep their records until that map lays them down, and so do this
+## map's own until then: the party is saved on arrival, before anything is laid (which used to throw the gear away).
 func _corpse_records() -> Dictionary:
 	var out := {}
 	for key: String in campaign.corpses:
 		var rec: Variant = campaign.corpses[key]
-		if rec is Dictionary and str(rec.get("map", "")) != String(campaign.map_id):
+		if rec is Dictionary and (str(rec.get("map", "")) != String(campaign.map_id) or not _bodies_laid.has(key)):
 			out[key] = rec
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
@@ -644,7 +653,11 @@ func _corpse_records() -> Dictionary:
 func _restore_corpses() -> void:
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
-		var rec: Variant = campaign.corpses.get(str(pc.player_index))
+		var key := str(pc.player_index)
+		if _bodies_laid.has(key):
+			continue
+		_bodies_laid[key] = true
+		var rec: Variant = campaign.corpses.get(key)
 		if not rec is Dictionary or str(rec.get("map", "")) != String(campaign.map_id) or is_instance_valid(pc.corpse):
 			continue
 		var held := CorpseRules.held_from_dict(rec.get("held", {}) if rec.get("held", {}) is Dictionary else {})
@@ -656,6 +669,21 @@ func _restore_corpses() -> void:
 			at = map.spawn_position(1)
 		pc.corpse = PlayerCorpse.new().setup(pc, held, at, pc.look())
 		world.add_child(pc.corpse)
+
+
+## Campaign: the Retrieval Service brings a body in from another map. What doesn't fit stays on it, over there.
+## Returns true when that was everything.
+func _fetch_body(player: PlayerCharacter) -> bool:
+	var key := str(player.player_index)
+	var rec: Dictionary = campaign.corpses[key]
+	var left := CorpseRules.restore(player.build, CorpseRules.held_from_dict(rec.held))
+	player.refresh_build()
+	if not CorpseRules.is_empty(left):
+		rec["held"] = CorpseRules.held_to_dict(left)
+		return false
+	campaign.corpses.erase(key)
+	EventBus.player_corpse_recovered.emit(player)
+	return true
 
 
 func _save(reason: String) -> void:
@@ -1025,10 +1053,12 @@ func buy(player: PlayerCharacter, id: String) -> String:
 				return "Coverage limit reached. Even we have standards."
 			player.bailouts += 1
 		"retrieval":
-			if not is_instance_valid(player.corpse):
+			var lies_here := is_instance_valid(player.corpse)
+			if not lies_here and not (campaign and campaign.body_waiting(player.player_index)):
 				return "No corpse on file for you. Check back after your next tragedy."
-			if not (player.corpse as PlayerCorpse).recover():
+			if not ((player.corpse as PlayerCorpse).recover() if lies_here else _fetch_body(player)):
 				player.gold -= cost
+				_save_purchase()
 				return "Partial delivery: your bag is full, so the rest of you is still out there. Fee charged anyway."
 		"reroll":
 			if player.build.rerolls_left >= int(item.max):
@@ -1051,6 +1081,8 @@ func buy(player: PlayerCharacter, id: String) -> String:
 	if item.get("doubles", false):
 		_orders["%d:%s" % [player.player_index, id]] = _ordered(player, id) + 1
 	player.gold -= cost
+	if id == "retrieval":
+		_save_purchase()
 	run.add_stat("items_bought")
 	if id == "reroll" or id == "banish":
 		EventBus.build_changed.emit(player)

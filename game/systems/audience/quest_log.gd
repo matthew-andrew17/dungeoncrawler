@@ -24,6 +24,8 @@ extends RefCounted
 ## a later stage than it happen after the fight.
 ## `stage` (a short title) groups a longer quest: a step only opens once every main step of the stages before its
 ## own is done, and the HUD shows one stage at a time.
+## A `clue` is said once and then stays under its step on the HUD and in the pause menu (`clues`). A `windlass` step on a
+## campaign map can have a `gate` (true): an arch in the wall at `<id>@gate` whose hurdle it lifts (WinchGate).
 
 const KINDS: Array[String] = ["find", "use", "talk", "read", "sequence", "timed", "push", "beam", "boss"]
 const PUZZLE_KINDS: Array[String] = ["sequence", "timed", "push", "beam"]
@@ -37,13 +39,17 @@ const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mo
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 ## How the things you work are drawn (QuestTarget, PuzzlePart). What you pick up has an `icon` instead.
 const LOOKS: Array[String] = ["portrait", "lock", "tomb", "gate", "lift", "counter",
-	"lever", "brazier", "stamp", "valve", "plate", "reader", "panel"]
+	"lever", "brazier", "stamp", "valve", "plate", "reader", "panel", "windlass", "sun_lamp"]
+## Something in the world that shows a sequence's order (`clue_look`, on a campaign map, at `<id>@clue`; ClueStone).
+const CLUE_LOOKS: Array[String] = ["sundial"]
 const MAX_STEPS := 6
 ## A campaign map is a longer stay than a floor: more steps, in stages.
 const MAX_MAP_STEPS := 14
 
 var steps: Array[Dictionary] = []
 var done := {}
+## Puzzle clues read so far: step ids. Not saved: walking up to the puzzle again reads it again.
+var clues := {}
 ## The chapter's story prop: what a `read` step without a document of its own reads.
 var prop := {}
 
@@ -130,7 +136,8 @@ func _wanted_by(id: String) -> Array[Dictionary]:
 
 
 ## Every key a step uses in FloorPlan.quest_cells: its own id, a puzzle's further parts ("<id>#1"...), a push
-## puzzle's plates ("<id>@0"...) and a beam puzzle's lamp, target and blocker ("<id>@lamp", "<id>@eye", "<id>@blocker").
+## puzzle's plates ("<id>@0"...) and a beam puzzle's lamp, target and blocker ("<id>@lamp", "<id>@eye", "<id>@blocker"),
+## what shows a sequence's order ("<id>@clue") and the gate a windlass lifts ("<id>@gate").
 static func cell_keys(s: Dictionary) -> Array[String]:
 	var id := str(s.get("id", ""))
 	var kind := str(s.get("kind", ""))
@@ -147,6 +154,10 @@ static func cell_keys(s: Dictionary) -> Array[String]:
 			out.append("%s@eye" % id)
 			if s.get("blocker", null) is Dictionary:
 				out.append("%s@blocker" % id)
+	if s.has("clue_look"):
+		out.append("%s@clue" % id)
+	if bool(s.get("gate", false)):
+		out.append("%s@gate" % id)
 	return out
 
 
@@ -261,8 +272,14 @@ func rows() -> Array[Dictionary]:
 	for s in steps:
 		var id := str(s.id)
 		var state := &"done" if is_done(id) else (&"open" if is_available(id) else &"locked")
-		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s), "icon": icon(id), "stage": str(s.get("stage", ""))})
+		out.append({"id": id, "label": str(s.get("label", id)), "state": state, "main": is_main(s), "icon": icon(id), "stage": str(s.get("stage", "")),
+			"clue": known_clue(id)})
 	return out
+
+
+## A puzzle's clue, once somebody has read it and until the puzzle is done; "" otherwise.
+func known_clue(id: String) -> String:
+	return str(step(id).get("clue", "")) if clues.has(id) and not is_done(id) else ""
 
 
 ## Done step ids, in order (what the floor checkpoint saves).
@@ -347,6 +364,8 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 			errors.append("%s: an item needs its icon (art/quest_item_art.py)" % where)
 		if s.get("prop", null) is Dictionary:
 			errors.append_array(validate_doc_icon(s.prop, where))
+		if s.has("gate") and (look != "windlass" or not own_props):
+			errors.append("%s: only a campaign map's windlass lifts a gate" % where)
 		match kind:
 			"find":
 				if str(s.get("item", "")) == "":
@@ -382,6 +401,8 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 						errors.append("%s: only a beam puzzle has a blocker" % where)
 					elif not blocker is Dictionary or str(blocker.get("name", "")) == "" or not SpriteMeta.PROPS.has(StringName(str(blocker.get("look", "")))):
 						errors.append("%s: a blocker needs a name and a look (a SpriteMeta.PROPS sprite)" % where)
+				if s.has("clue_look") and (kind != "sequence" or not own_props or not CLUE_LOOKS.has(str(s.clue_look))):
+					errors.append("%s: clue_look is for a campaign map's sequence, one of %s" % [where, CLUE_LOOKS])
 				if kind == "sequence" and str(s.get("clue", "")) == "":
 					errors.append("%s: a sequence needs a clue (the order, hinted)" % where)
 				if kind == "timed" and (float(s.get("time", 0)) < 4.0 or float(s.get("time", 0)) > 30.0):

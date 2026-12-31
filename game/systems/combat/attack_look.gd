@@ -8,9 +8,11 @@ extends RefCounted
 ## motion  how the held weapon travels, per step: swing (side to side), chop (overhead, down), thrust, hold
 ## trail   what the blow leaves in the air (SwingFx)
 ## hit     what it leaves on the target (HitFx)
+## flip    optional: the last blows are thrown in the air (Flurry). A somersault starting `blows` before the last one,
+##         `height` pixels up, coming down on the last one. LONG_FLURRY blows or more: a blow earlier, twice round.
 
 const POSES: Array[StringName] = [&"attack", &"stab", &"smash", &"low", &"punch", &"cross", &"palm", &"kick", &"strum",
-	&"shout", &"ground", &"guard"]
+	&"shout", &"ground", &"guard", &"flip", &"land"]
 const MOTIONS: Array[StringName] = [&"swing", &"chop", &"thrust", &"hold"]
 
 const KINDS := {
@@ -34,7 +36,8 @@ const KINDS := {
 	&"flip": {"poses": [&"kick", &"low", &"kick"], "motion": [&"hold", &"swing", &"hold"], "trail": &"arc_kick", "hit": &"ring"},
 	# Monk.
 	&"palm": {"poses": [&"palm", &"punch", &"palm"], "motion": [&"hold"], "trail": &"gust", "hit": &"ring"},
-	&"flurry": {"poses": [&"kick", &"cross", &"kick", &"punch", &"kick", &"cross", &"kick"], "motion": [&"hold"], "trail": &"fists", "hit": &"thump"},
+	&"flurry": {"poses": [&"kick", &"cross", &"kick", &"punch", &"kick", &"cross", &"kick"], "motion": [&"hold"], "trail": &"fists", "hit": &"thump",
+		"flip": {"blows": 2, "height": 26.0}},
 	&"iron": {"poses": [&"punch", &"cross", &"smash"], "motion": [&"hold"], "trail": &"piston", "hit": &"crack"},
 	&"sway": {"poses": [&"cross", &"punch", &"smash"], "motion": [&"hold"], "trail": &"slosh", "hit": &"splash"},
 	&"needle": {"poses": [&"stab", &"cross", &"stab"], "motion": [&"hold"], "trail": &"needles", "hit": &"points"},
@@ -42,6 +45,8 @@ const KINDS := {
 	&"chord": {"poses": [&"strum", &"strum", &"smash"], "motion": [&"swing", &"swing", &"chop"], "trail": &"waves", "hit": &"note"},
 	&"drum": {"poses": [&"smash"], "motion": [&"chop"], "trail": &"pound", "hit": &"thump"},
 }
+
+const LONG_FLURRY := 7
 
 ## Marks left by things that aren't swings: a projectile's style or an element. Same drawings (HitFx).
 const SHOT_HITS := {&"arrow": &"pierce", &"missile": &"arcane", &"orb": &"arcane", &"wisp": &"grave", &"rock": &"crack", &"shard": &"crack",
@@ -75,6 +80,20 @@ static func pose(params: Dictionary, step: int) -> StringName:
 
 static func motion(params: Dictionary, step: int) -> StringName:
 	return _at(of(params).motion, step)
+
+
+## How the somersault in this attack goes, if it has one: {} or `from` (the blow it leaves the ground on, as that one
+## lands), `turns`, `height` and `time` (seconds in the air, until the last blow lands).
+static func flip(params: Dictionary, steps: Array) -> Dictionary:
+	var row: Dictionary = of(params).get("flip", {})
+	if row.is_empty():
+		return {}
+	var twice := steps.size() >= LONG_FLURRY
+	var from := maxi(0, steps.size() - 1 - int(row.blows) - (1 if twice else 0))
+	var time := 0.0
+	for i in range(from, steps.size() - 1):
+		time += float(steps[i].active) + float(steps[i].recovery) + float(steps[i + 1].windup)
+	return {"from": from, "turns": 2 if twice else 1, "height": float(row.height) * (1.25 if twice else 1.0), "time": time}
 
 
 static func _at(list: Array, step: int) -> StringName:

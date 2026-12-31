@@ -32,7 +32,7 @@ func test_every_mob_map_and_class_has_somewhere_to_be_tried() -> void:
 
 
 func test_the_bots_can_die_and_bring_the_thing_along() -> void:
-	var runs := PLAN.runs({"kind": "enemy", "id": "marsh_wisp", "isnew": false}, 2)
+	var runs := PLAN.runs({"kind": "enemy", "id": "marsh_wisp", "isnew": false}, 2).filter(func(r: Dictionary) -> bool: return not r.gown)
 	assert_true(runs.size() >= 2 and runs.size() <= 4, "two seeds in at most two places (%d)" % runs.size())
 	assert_false("--god" in runs[0].args, "a trial can be lost")
 	var weapon := ""
@@ -70,3 +70,34 @@ func test_before_and_after() -> void:
 	assert_true("\n".join(REPORT.lines(thing, _side(kills, {"rat": 20}, [], 3.0), _side(kills, {"rat": 20}, [], 1.0))).contains("HARDER"))
 	assert_true("\n".join(REPORT.lines(thing, _side(kills, {"rat": 20}, [{"by": {"rat": 9}, "last": "rat"}]), _side(kills, {"rat": 20}))).contains("DEADLIER"))
 	assert_false("\n".join(REPORT.lines(thing, _side(kills, {"rat": 20}), _side(kills, {"rat": 20}))).contains("- "))
+
+
+func test_things_can_be_tried_by_name() -> void:
+	assert_eq(PLAN.named(PackedStringArray(["groundskeeper", "test_grounds", "nobody"])), [{"kind": "enemy", "id": "groundskeeper", "isnew": false, "asked": true},
+		{"kind": "map", "id": "test_grounds", "isnew": false, "asked": true}] as Array[Dictionary])
+
+
+## Matt, 2026-12-31: the groundskeepers felt overpowered to someone whose gear was still on the body.
+func test_the_campaign_is_also_tried_without_gear() -> void:
+	var runs := PLAN.runs({"kind": "map", "id": "test_grounds", "isnew": false}, 2)
+	assert_eq(runs.filter(func(r: Dictionary) -> bool: return r.gown and "--gown" in r.args).size(), 2, "each run again without gear")
+	assert_eq(runs.filter(func(r: Dictionary) -> bool: return not r.gown and not "--gown" in r.args).size(), 2)
+	assert_false(PLAN.runs({"kind": "season", "id": "velocorp s1", "isnew": false}, 1).any(func(r: Dictionary) -> bool: return r.gown), "a season has no bodies to walk back to")
+
+
+func test_the_walk_back_is_compared_with_having_gear() -> void:
+	var thing := {"kind": "map", "id": "x", "isnew": false}
+	var kills := {"rat": _kills(10, 2.0)}
+	var dead := [{"by": {"rat": 9}, "last": "rat"}]
+	assert_true("\n".join(REPORT.gown_lines(thing, _side(kills, {"rat": 20}), _side(kills, {"rat": 20}, dead))).contains("NO WAY BACK"))
+	assert_false("\n".join(REPORT.gown_lines(thing, _side(kills, {"rat": 20}, dead), _side(kills, {"rat": 20}, dead))).contains("NO WAY BACK"), "as deadly with gear")
+
+
+## The bots dodged 41 of a Groundskeeper's 49 swings, so its damage looked ordinary; the ones that landed took up to 66%.
+func test_a_heavy_blow_shows_even_when_nearly_all_are_dodged() -> void:
+	var usual := {"rat": _kills(10, 2.0), "crow": _kills(10, 2.0), "keeper": _kills(10, 2.0)}
+	for worst: float in [0.66, 0.2]:
+		var row := {"depth": 1, "place": "x", "result": "cleared", "time": 60.0, "bars": 1.0, "kills": usual, "damage_by": {"rat": 20, "crow": 20, "keeper": 20}, "deaths": [],
+			"blows": {"keeper": {"thrown": 49, "landed": 0, "worst": worst, "at_once": 2}}}
+		var side := REPORT.read([{"output": "[play] %s\n[smoke] result=descended" % JSON.stringify(row), "seed": 1, "class": "monk", "name": "r"}])
+		assert_eq("\n".join(REPORT.lines({"kind": "enemy", "id": "keeper", "isnew": false}, side)).contains("HEAVY BLOWS"), worst > 0.5, "a blow of %.2f" % worst)

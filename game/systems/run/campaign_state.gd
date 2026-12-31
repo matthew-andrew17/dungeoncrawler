@@ -233,6 +233,14 @@ func first_visit(p_map: StringName) -> bool:
 	return true
 
 
+## Whether a contestant's body, with their gear on it, is on record on some map (one that's still in the game).
+func body_waiting(index: int) -> bool:
+	var rec: Variant = corpses.get(str(index))
+	if not rec is Dictionary or not (rec as Dictionary).get("held") is Dictionary or map(StringName(str(rec.get("map", "")))) == null:
+		return false
+	return not CorpseRules.is_empty(CorpseRules.held_from_dict(rec.held))
+
+
 ## The act a map belongs to ({} for none).
 static func act_of(p_map: StringName) -> Dictionary:
 	for act in ACTS:
