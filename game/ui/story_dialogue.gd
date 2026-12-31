@@ -37,6 +37,8 @@ var _hint: Label
 var _root: Control
 ## The story item held up while the lines about it play (a line's "item"), and which one it is.
 var _doc: PanelContainer
+## The heading and the goal; they make way while something is being shown.
+var _top: Control
 var _doc_key := ""
 
 
@@ -85,6 +87,7 @@ func _ready() -> void:
 		top.position = Vector2(12, 74)
 		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(top)
+		_top = top
 		var head_row := HBoxContainer.new()
 		head_row.add_theme_constant_override("separation", 4)
 		top.add_child(head_row)
@@ -165,6 +168,21 @@ func _show_item(item: Variant) -> void:
 	_doc.add_to_group("story_dialogue_items")
 	_doc.position = Vector2(320.0 - StoryDocument.WIDTH * 0.5, 34.0)
 	_root.add_child(_doc)
+
+
+## What is being shown keeps to the space above the speech: a long letter in large text covered the speaker's name.
+func _fit_item() -> void:
+	var shown := is_instance_valid(_doc) and not _doc.is_queued_for_deletion()
+	if _top:
+		_top.visible = not shown
+	if not shown or _doc.size.y <= 0.0:
+		return
+	var room := _row.position.y - 4.0
+	var top := clampf(room - _doc.size.y, 4.0, 34.0)
+	var fit := clampf((room - top) / _doc.size.y, 0.5, 1.0)
+	_doc.pivot_offset = Vector2(_doc.size.x * 0.5, 0.0)  # it slides in along x by itself
+	_doc.scale = Vector2(fit, fit)
+	_doc.position.y = top
 
 
 ## The item card on screen now ({} = none).
@@ -299,6 +317,7 @@ static func _accept_label() -> String:
 func _process(delta: float) -> void:
 	_age += delta
 	_line_age += delta
+	_fit_item()
 	if _text and is_typing():
 		_shown += delta * CHARS_PER_SECOND
 		_text.visible_characters = mini(int(_shown), _text.get_total_character_count())

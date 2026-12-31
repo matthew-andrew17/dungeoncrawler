@@ -105,6 +105,10 @@ static func load_settings() -> void:
 			if cfg.has_section_key("settings", key):
 				_values[key] = _sanitize(key, cfg.get_value("settings", key))
 				_window_chosen = _window_chosen or key == "window_mode"
+	# `--text-size=1.5`: look at any screen, or run a scenario, with bigger text.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--text-size="):
+			_values["text_size"] = _sanitize("text_size", arg.get_slice("=", 1).to_float())
 	_loaded = true
 
 

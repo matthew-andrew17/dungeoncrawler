@@ -194,22 +194,26 @@ func find_path(from: Vector2, to: Vector2, through_doors: bool = true, avoid: Ar
 	return points
 
 
-## A cracked wall was smashed: it becomes floor for movement, pathfinding and drawing.
-func open_cell(cell: Vector2i) -> void:
-	if not layout.is_secret(cell):
+## A cracked wall was smashed or a door unlocked: its cells become floor for movement, pathfinding and drawing.
+## All of them in one call: the walls are cut again once, however wide the door is.
+func open_cells(cells: Array[Vector2i]) -> void:
+	# The outline only changes within a few cells; tiles come back there and are re-cut.
+	var near := {}
+	for cell in cells:
+		if not layout.is_secret(cell):
+			continue
+		layout.open_cell(cell)
+		wall_layer.erase_cell(cell)
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				near[cell + Vector2i(x, y)] = true
+	if not smooth or near.is_empty():
 		return
-	layout.open_cell(cell)
-	wall_layer.erase_cell(cell)
-	if smooth:
-		# The outline only changes within a few cells; tiles come back there and are re-cut.
-		var region := Rect2i(cell - Vector2i(4, 4), Vector2i(9, 9))
-		for y in range(region.position.y, region.end.y):
-			for x in range(region.position.x, region.end.x):
-				var c := Vector2i(x, y)
-				if layout.in_bounds(c) and layout.is_wall(c) and wall_layer.get_cell_source_id(c) < 0:
-					wall_layer.set_cell(c, wall_tile_source(c), Vector2i.ZERO)
-		smooth_walls.rebuild(_is_pinned, _salt, region)
-		_rebuild_collision()
+	for c: Vector2i in near:
+		if layout.in_bounds(c) and layout.is_wall(c) and wall_layer.get_cell_source_id(c) < 0:
+			wall_layer.set_cell(c, wall_tile_source(c), Vector2i.ZERO)
+	smooth_walls.rebuild(_is_pinned, _salt, near)
+	_rebuild_collision(near)
 
 
 ## The wall tile a cell shows: low on the front edge, the biome's cracked wall (or cracked partition)
@@ -286,13 +290,14 @@ func _add_diamond(body: StaticBody2D, cell: Vector2i, wedge: int = -1) -> void:
 
 ## Free-form wall collision: chains of segments along the collision outline, in chunks so the
 ## broadphase stays useful. Pits keep their diamonds; cracked walls keep their own (SecretWall).
-func _rebuild_collision() -> void:
+## `near`: only these cells can have changed (a set; empty = all of them).
+func _rebuild_collision(near := {}) -> void:
 	for child in _wall_body.get_children():
 		_wall_body.remove_child(child)
 		child.queue_free()
 	var open := func(c: Vector2i) -> bool:
 		return layout.cell_char(c) != ArenaLayout.VOID and (not layout.is_wall(c) or layout.is_secret(c))
-	collision_outline = WallOutline.new(layout.width, layout.height, open, _is_pinned, _salt)
+	collision_outline = WallOutline.new(layout.width, layout.height, open, _is_pinned, _salt, null if near.is_empty() else collision_outline, near)
 	const CHUNK := 32
 	for loop in collision_outline.loops:
 		var i := 0

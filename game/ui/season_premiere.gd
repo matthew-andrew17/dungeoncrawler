@@ -102,15 +102,10 @@ func _ready() -> void:
 		cast_row.add_child(_cast_card(c))
 
 	var hint := Broadcast.label("%s  ROLL CAMERA" % _accept_label(), 9, Broadcast.ORANGE, &"bold", HORIZONTAL_ALIGNMENT_RIGHT)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	hint.offset_top = -40
-	hint.offset_bottom = -24
-	hint.offset_right = -14
 	root.add_child(hint)
 	var bar := Broadcast.ticker("TONIGHT", org.tagline, org.accent)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -20
 	root.add_child(bar)
+	Broadcast.lay_ticker(bar, hint)
 
 	chyron.modulate.a = 0.0
 	var tween := chyron.create_tween()

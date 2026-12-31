@@ -1395,10 +1395,24 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **New content is tested because it exists** (Matt: "design new testing structures so that we would catch stuff like
+  this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
+  errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
+  freeze back and by adding an enemy that appears nowhere: both fail. Known gaps: 4 enemies and 11 optional quest steps the bot didn't
+  come across (`tests/roll_call.json`). Next: notes on a person's own runs, to tune the bots to.
+- ✅ 2026-12-31 **A trial for new things** (part 3 of 4): `dev.gd -- trial` plays what a branch adds or changes, now and before, and holds it up to
+  its neighbours. A Sewer Spitter made three times as strong is named for damage, toughness and deaths. The human-like bot now steps out of straight
+  and homing shots, which it used to walk into.
+- ✅ 2026-12-31 **House rules** (part 2 of 4): `docs/HOUSE_RULES.md` lists every lasting rule Matt has given with the check that guards it.
+  New game-wide checks: where the System AI may speak, show words in stories, form-filling and clipped speech, painted warnings that ignore their
+  setting, suites GitHub skips, and `WindowWatch`, which looks at every window a scenario opens, at 100% and 150% text. That one found
+  the death screen's buttons and the retirement form off the screen at 150%, the shop wider than the screen, the bag below the fold, and a letter
+  over the speaker's name; all fixed. Each check was tried on an old mistake put back.
 - ✅ 2026-12-31 **Frame times on every bot run** (Matt asked for it): `FrameLog` prints a `[frames]` line a floor and `playtest`,
   `bench`, `smoke` and `run` say which place, fight or moment is slow (`FrameReport`), the bot's own thinking left out. The
-  2026-12-29 Grounds slowdown put back on purpose is caught. **Open, found by it:** opening a locked door freezes the game
-  (100-470 ms): `ArenaMap.open_cell` rebuilds the whole map's wall collision for every tile of the door.
+  2026-12-29 Grounds slowdown put back on purpose is caught.
+- ✅ 2026-12-31 **Locked doors no longer freeze the game** (found by the frame times): opening one took 100-470 ms, every tile of the
+  door re-cutting the whole map's walls. `ArenaMap.open_cells` opens the door in one go and re-cuts only what it touches.
 - ✅ 2026-12-28 **Bigger, clearer campaign** (Matt's playtest: levels tiny, Wychwood to the lab made no sense, farms
   don't feel like farms, dangling quests, "is that as far as we got?"). Ten levels rebuilt with a composer
   (`maps/`), one new (The Hollow Hill); trees, crops, ploughland and farmyards painted (`art/tree_art.py`,

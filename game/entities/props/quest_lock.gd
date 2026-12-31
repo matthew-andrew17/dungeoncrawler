@@ -127,8 +127,8 @@ func open_cells(with_effects: bool) -> void:
 		EventBus.prop_sounded.emit(&"door", map.cell_to_world(all_cells()[0]))
 	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
 	var minimap := get_tree().get_first_node_in_group("minimap") as Minimap
+	map.open_cells(all_cells())
 	for c in all_cells():
-		map.open_cell(c)
 		if fog:
 			fog.clear_wall(c)
 		if minimap:

@@ -68,10 +68,10 @@ func setup(p_map: ArenaMap, p_tileset: TileSet) -> void:
 
 
 ## The outline as players see it: cracked walls count as walls.
-static func visual_outline(layout: ArenaLayout, pinned: Callable, salt: int) -> WallOutline:
+static func visual_outline(layout: ArenaLayout, pinned: Callable, salt: int, before: WallOutline = null, changed := {}) -> WallOutline:
 	var open := func(c: Vector2i) -> bool:
 		return layout.cell_char(c) != ArenaLayout.VOID and not layout.is_wall(c)
-	return WallOutline.new(layout.width, layout.height, open, pinned, salt)
+	return WallOutline.new(layout.width, layout.height, open, pinned, salt, before, changed)
 
 
 ## Grid point -> local position (same space as the wall TileMapLayer).
@@ -85,17 +85,17 @@ func to_grid_point(local: Vector2) -> Vector2:
 	return Vector2((v.x * _ey.y - v.y * _ey.x) / det, (_ex.x * v.y - _ex.y * v.x) / det)
 
 
-## Recomputes the outline and the pieces (all of them, or only those in region: after a cracked wall
-## is smashed, nothing further away changes); wall tiles on crossed cells are taken away.
-func rebuild(pinned: Callable, salt: int, region := Rect2i()) -> void:
+## Recomputes the outline and the pieces (all of them, or only those of the cells in `near`, a set: after a
+## cracked wall is smashed, nothing further away changes); wall tiles on crossed cells are taken away.
+func rebuild(pinned: Callable, salt: int, near := {}) -> void:
 	var layout := map.layout
-	var local := region.has_area()
-	for cell: Vector2i in _pieces.keys():
-		if not local or region.has_point(cell):
+	var local := not near.is_empty()
+	for cell: Vector2i in (near if local else _pieces).keys():
+		if _pieces.has(cell):
 			(_pieces[cell] as Node).queue_free()
 			_pieces.erase(cell)
 			_looks.erase(cell)
-	outline = visual_outline(layout, pinned, salt)
+	outline = visual_outline(layout, pinned, salt, outline if local else null, near)
 	if not local:
 		# The floor's edge against the void is smoothed too: walls stop at it and the floor beyond is masked.
 		# Single void cells walled in on all four sides are filled, not left as holes in the wall tops.
@@ -108,15 +108,12 @@ func rebuild(pinned: Callable, salt: int, region := Rect2i()) -> void:
 			return true
 		silhouette = WallOutline.new(layout.width, layout.height, solid_ground, Callable(), salt + 1)
 	var cells := {}
-	for c: Vector2i in outline.touched_cells():
-		cells[c] = true
-	for c: Vector2i in silhouette.touched_cells():
-		cells[c] = true
+	for edge: WallOutline in [outline, silhouette]:
+		for c: Vector2i in edge.touched_cells(near):
+			cells[c] = true
 	var shapes := {}
 	var mask: Array[PackedVector2Array] = []
 	for cell: Vector2i in cells:
-		if local and not region.has_point(cell):
-			continue
 		var beyond := silhouette.solid_piece(cell)
 		if layout.cell_char(cell) != ArenaLayout.VOID:
 			mask.append_array(beyond)

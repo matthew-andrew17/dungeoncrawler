@@ -93,10 +93,18 @@ func rebuild() -> void:
 		_readout = VBoxContainer.new()
 		_readout.add_theme_constant_override("separation", 0)
 		beside.add_child(_readout)
-		beside.add_child(_build_belt())
+		# With larger text the numbers alone are as tall as the figure: the belt and the quiver go under the bag, so the bag
+		# and the figure still share the screen (at 150% you couldn't drag from one to the other).
+		var under: BoxContainer = beside
+		if Settings.text_scale() > 1.2:
+			under = HBoxContainer.new()
+			under.add_theme_constant_override("separation", 12)
+		under.add_child(_build_belt())
 		if _has_quiver():
-			beside.add_child(_quiver(READOUT_WIDTH))
+			under.add_child(_quiver(READOUT_WIDTH))
 		left.add_child(_build_bag(BAG_COLUMNS))
+		if under != beside:
+			left.add_child(under)
 	var card := _detail_card(Vector2(_card_width(), side_size.y if shop else PANEL_HEIGHT), true)
 	_detail = card.body
 	_detail_scroll = card.scroll

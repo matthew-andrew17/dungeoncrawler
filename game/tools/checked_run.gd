@@ -28,13 +28,15 @@ var failure := ""
 var elapsed := 0.0
 ## Says nothing unless there is an error (many runs side by side: dev.gd playtest).
 var quiet := false
+## The project to run; empty = this one (dev.gd trial also runs the game as it was before a branch).
+var project := ""
 
 
 ## args go to the child Godot (the project path is added automatically). expect is an optional
 ## regex that must appear in the output. Returns true on success.
 func run(p_label: String, args: PackedStringArray, timeout_sec: float, expect: String = "", verbose: bool = false) -> bool:
 	label = p_label
-	var child_args := PackedStringArray(["--path", ProjectSettings.globalize_path("res://")])
+	var child_args := PackedStringArray(["--path", project if project != "" else ProjectSettings.globalize_path("res://")])
 	child_args.append_array(args)
 	var start := Time.get_ticks_msec()
 	if not quiet:

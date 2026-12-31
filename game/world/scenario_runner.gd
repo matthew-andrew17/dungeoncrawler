@@ -38,6 +38,7 @@ var scenario := ""
 var game: Node
 var _failures: PackedStringArray = []
 var _presses := 0
+var _windows: WindowWatch
 ## Set when this runner hands off to the next scene's (the death restart); it neither passes nor quits.
 var _handed_off := false
 
@@ -60,6 +61,8 @@ func _ready() -> void:
 	if Profile.active == null or Profile.active.persist:
 		Profile.active = Profile.automated()
 	FieldNotes.active = Profile.active.notes
+	_windows = WindowWatch.new()
+	add_child(_windows)
 	_run.call_deferred()
 
 
@@ -71,8 +74,11 @@ func _run() -> void:
 		note = " (after restart)"
 	else:
 		await _scenario()
+	for off in _windows.found:
+		_fail(off)
 	if _handed_off:
 		return
+	print("[windows] watched: %s" % ", ".join(_windows.windows.keys()))
 	if _failures.is_empty():
 		print("[scenario] %s result=pass presses=%d%s" % [scenario, _presses, note])
 		get_tree().quit(0)
@@ -892,6 +898,14 @@ func _death_restart(director: RunDirector) -> void:
 	if summary == null:
 		return
 	_expect(summary.find_child("Action_restart", true, false) is Button, "the death screen has a RESTART RUN button")
+	# Every show says goodbye in its own words, some of them at length: the buttons stay in reach of all of them.
+	for show: OrgDefinition in GameContent.org_list():
+		for won: bool in [false, true]:
+			var other := RunSummary.new().setup(summary.run, show, won, "the longest-named enemy in this dungeon", 9, {})
+			game.add_child(other)
+			await _frames(WindowWatch.EVERY * 3)
+			other.queue_free()
+	await _frames(2)
 	var wait := 0
 	while summary._age < 0.7 and wait < 600:
 		await _frames(1)
