@@ -519,6 +519,80 @@ class Map:
                 if self.at(i, j) == OPEN and (i, j) not in self.keep:
                     self.g[j][i] = ch
 
+    # --- Only what the story uses ---
+
+    def _stops(self, names):
+        """Cells of the start, each named quest step (every part of it) or legend letter, in order, and the exit."""
+        out = []
+        for name in ["S"] + list(names) + ["X"]:
+            letters = [k for k, v in self.step_marks.items() if v.split("#")[0].split("@")[0] == name] or [name]
+            found = [(x, y) for ch in letters for y in range(self.h) for x in range(self.w) if self.g[y][x] == ch]
+            assert found, (self.id, "no", name, "on the map")
+            out += found
+        return out
+
+    def _way(self, a, b):
+        came, todo = {a: None}, [a]
+        for c in todo:
+            if c == b:
+                break
+            for dx, dy in ROUND:
+                n = (c[0] + dx, c[1] + dy)
+                if n not in came and all(self._walkable(*q) for q in [n, (n[0], c[1]), (c[0], n[1])]):
+                    came[n] = c
+                    todo.append(n)
+        assert b in came, (self.id, "no way from", a, "to", b)
+        out = [b]
+        while came[out[-1]]:
+            out.append(came[out[-1]])
+        return out
+
+    def trim(self, *story, reach=20):
+        """Grow wood over the ground the story never comes near: nothing on a map is there for no reason (docs/HOUSE_RULES.md).
+
+        `story`: the quest's steps in order, or legend letters (n, B). Call it once the roads, buildings and steps are
+        in, before borders, trees and packs. `test_campaign_map` measures the same thing on the finished map."""
+        stops, near = self._stops(story), set()
+        disc = [(i, j, math.hypot(i, j)) for i in range(-reach - 3, reach + 4) for j in range(-reach - 3, reach + 4)]
+        for x, y in {c for a, b in zip(stops, stops[1:]) for c in self._way(a, b)}:
+            for i, j, d in disc:
+                c = (x + i, y + j)
+                if c not in near and self.inside(*c) and d <= reach - 3 + 6 * self._noise(c[0], c[1], 6):
+                    near.add(c)
+        for y in range(self.h):
+            for x in range(self.w):
+                if (x, y) not in near and (x, y) not in self.hold and self._walkable(x, y):
+                    self.g[y][x] = "#"
+
+    def _crop(self):
+        """Cut away wide empty margins, and move everything that was given in map cells along with them."""
+        used = [(x, y) for y in range(self.h) for x in range(self.w) if self.g[y][x] != " "]
+        x0, y0 = min(c[0] for c in used), min(c[1] for c in used)
+        x1, y1 = max(c[0] for c in used) + 1, max(c[1] for c in used) + 1
+        x0, y0 = x0 if x0 >= 8 else 0, y0 if y0 >= 8 else 0
+        x1, y1 = x1 if self.w - x1 >= 8 else self.w, y1 if self.h - y1 >= 8 else self.h
+        if (x0, y0, x1, y1) == (0, 0, self.w, self.h):
+            return
+        self.g = [row[x0:x1] for row in self.g[y0:y1]]
+        self.cover = [row[x0:x1] for row in self.cover[y0:y1]]
+        self.w, self.h = x1 - x0, y1 - y0
+
+        def moved(v):
+            if isinstance(v, V):
+                return V((v[0] - x0, v[1] - y0))
+            if isinstance(v, R):
+                return R((v[0] - x0, v[1] - y0, v[2], v[3]))
+            if isinstance(v, dict):
+                return {k: moved(q) for k, q in v.items()}
+            return [moved(q) for q in v] if isinstance(v, list) else v
+        for name in ["roads", "places", "huts", "spots", "fields"]:
+            setattr(self, name, moved(getattr(self, name)))
+        self.hold = {(x - x0, y - y0) for x, y in self.hold}
+        for b in self.borders:
+            b["points"] = [(x - x0, y - y0) for x, y in b["points"]]
+        for r in self.regions.values():
+            r["at"] = (r["at"][0] - x0, r["at"][1] - y0)
+
     # --- Tidying ---
 
     def _walkable(self, x, y):
@@ -609,6 +683,7 @@ class Map:
 
     def save(self, **fields):
         self.tidy()
+        self._crop()
         self.crossings = []
         if self.regions:
             self._settle_regions()

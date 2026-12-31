@@ -1463,6 +1463,11 @@ Done. See the detailed plan above. Original scope:
   Green Rooms got the camp's Workshop, showcase and paid restocks, and each show one service of its own. The lengths are
   estimates from bot runs; Matt's own times would settle the x1.5 (`PlaytestReport.PACE`).
   The human-like bot no longer gets stuck at a locked room, in front of a sweeping hazard or over a far-off potion.
+- ✅ 2026-12-31 **No unused ground** (Matt: "There shouldn't be any portion of a map unused"; the Shrine Oaks were the example):
+  the campaign's maps are cut to what their stories use. Gone: the Shrine Oaks, the Grounds' maze and orchard corner, the farm's
+  Bottom Fields, the Pumping Station's Night Shift, three empty corners of Floor 31, Lowfield's far bank and east end, the lab's west
+  corridor. Made part of the story: the farm's Long Fields (the pump handle is there now), the Snare Wood's south, Floor 31's east
+  drawer, the Rat Run and the drain's side rooms (the way leads through them). `test_every_part_of_a_map_is_used` keeps it so.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

@@ -46,6 +46,7 @@ so new content is covered without registering it. `test_house_rules` fails if a 
 | A quest comes before its level boss, and stays on this side of the gates. | 2026-12-16 | `test_quest::test_no_quest_step_hides_behind_the_boss_gates`, `test_campaign_map::test_level_bosses_wait_for_the_quest` |
 | Continuity Pods stand only in hubs. | 2026-12-27 | `test_campaign_map::test_only_hubs_have_pods` |
 | Outdoor levels are big, open and divided into a few large named regions. | 2026-12-29 | `test_campaign_map::test_levels_are_big_and_have_a_quest_in_stages`, `test_campaign_map::test_outdoor_levels_are_divided_into_large_regions` |
+| No part of a campaign map is unused: the story goes to every named place and near every bit of ground. What it doesn't need is cut, or another part grows into it. | 2026-12-31 | `test_campaign_map::test_every_part_of_a_map_is_used` |
 | A bigger floor pays no more levels. | 2026-12-30 | `test_show_shop::test_a_bigger_floor_pays_no_more_levels` |
 | No two sets share a room, and rooms look like what they are. | 2026-12-22 | `test_dressing::test_no_two_sets_share_a_room`, `test_dressing::test_every_set_has_themes_and_dressed_rooms` |
 

@@ -394,3 +394,77 @@ func test_rooms_are_places_too() -> void:
 	assert_eq(str(m.places[m.place_at(Vector2i(50, 15))].name), "The Open Office")
 	assert_eq(m.place_at(Vector2i(-1, 4)), -1, "off the map is nowhere")
 	assert_eq(m.crossing(0, 1), "", "a doorway speaks for itself")
+
+
+## Matt (2026-12-31): "There shouldn't be any portion of a map unused. If it's not needed, make another portion larger or
+## cut it out." The way the story takes (start, each quest step in order, exit) has to come near every open cell, and
+## every named part of a map has to be on it. `Map.trim` (maps/compose.py) grows wood over what the story doesn't use.
+func test_every_part_of_a_map_is_used() -> void:
+	const NEAR := 28
+	for id in CampaignState.story_order():
+		var m := CampaignState.map(id)
+		var plan := m.to_plan()
+		var stops := _story_stops(m, plan)
+		var way := _story_way(plan, stops)
+		assert_true(way.has(plan.stairs_cell), "%s: the story leads to the way out" % id)
+		# How far every cell is from the way, the larger of across and down, near enough to a screen.
+		var far := 0
+		var worst := Vector2i.ZERO
+		var lay := plan.layout()
+		var close := {}
+		for c: Vector2i in way:
+			close[c / 4] = true
+		for y in plan.height:
+			for x in plan.width:
+				if not lay.is_walkable(Vector2i(x, y)):
+					continue
+				var near := false
+				for b: Vector2i in close:
+					if (b * 4 + Vector2i(2, 2)).distance_squared_to(Vector2i(x, y)) <= NEAR * NEAR:
+						near = true
+						break
+				if not near:
+					far += 1
+					worst = Vector2i(x, y)
+		assert_true(far <= 60, "%s: the story never goes near %d cells, such as %s" % [id, far, worst])
+		var visited := {}
+		for c: Vector2i in (stops if m.places_file != "" else way.keys()):
+			visited[m.place_at(c)] = true
+		for i in m.places.size():
+			assert_true(visited.has(i), "%s: the story needs %s" % [id, m.places[i].name])
+
+
+## Start, then what the quest sends you to in order (or the recordings and people, on a map without one), then out.
+func _story_stops(m: CampaignMap, plan: FloorPlan) -> Array[Vector2i]:
+	var stops: Array[Vector2i] = [plan.start_cell]
+	if m.steps.is_empty():
+		stops.append_array(m.recording_cells())
+		if plan.npc_cell.x >= 0:
+			stops.append(plan.npc_cell)
+		stops.append_array(m.cells_of("f"))
+	for s: Dictionary in m.steps:
+		for key in QuestLog.cell_keys(s):
+			if plan.quest_cells.has(key):
+				stops.append(plan.quest_cells[key])
+	stops.append_array(plan.gates)
+	stops.append(plan.stairs_cell)
+	return stops
+
+
+## Every cell of the shortest walk from each stop to the next.
+func _story_way(plan: FloorPlan, stops: Array[Vector2i]) -> Dictionary:
+	var lay := plan.layout()
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, plan.width, plan.height)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in plan.height:
+		for x in plan.width:
+			grid.set_point_solid(Vector2i(x, y), not lay.is_passable(Vector2i(x, y)))
+	for c in stops:  # Townsfolk stand on a cell of their own.
+		grid.set_point_solid(c, false)
+	var way := {}
+	for i in range(1, stops.size()):
+		for c in grid.get_id_path(stops[i - 1], stops[i]):
+			way[c] = true
+	return way
