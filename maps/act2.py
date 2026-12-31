@@ -147,7 +147,7 @@ def thresh_farm():
             mabel("That's all mine, from the stream to the skyline, or it was. I've had three holes open up this month, and the last one took Barn 7 with my cow in it."),
             mabel("Hob's up at the yard. He's my farmhand, and he's been managing on his own. Give him a day's work, and he'll tell you what he's seen."),
         ],
-        npc={"label": "Hob, farmhand", "outfit": "villager", "lines": [
+        npc={"label": "Hob, farmhand", "outfit": "hob", "lines": [
             say("Hob", "I count the fields every morning now. I only ever used to have to count the sheep.", "hob")],
             "after": {
                 "pump": [say("Hob", "Mrs Thresh keeps a seed ledger in the big barn, and she writes up every field, every day. If anybody was here before those holes opened, it'll be in there.", "hob")],
@@ -282,7 +282,7 @@ def lowfield():
         folk=[
             {"label": "Nell Cray, county drains", "outfit": "drains", "giver": "nell", "lines": [
                 nell("You made it up that ladder, then! The river's dropped another two feet since I saw you in the drain. Whatever's drinking it, it's right underneath this village.")]},
-            {"label": "Cobb", "outfit": "villager", "lines": [
+            {"label": "Cobb", "outfit": "cobb", "lines": [
                 say("Cobb", "My front step went on Tuesday. It was only the step, so I come out of the window now. You get used to it.", "cobb")]},
             {"label": "Duchess", "sprite": "f_cow", "needs": "cleared:floor_31", "lines": [
                 say("Duchess", "Moo.", "duchess")]},

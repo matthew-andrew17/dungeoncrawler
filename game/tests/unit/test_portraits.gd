@@ -23,6 +23,37 @@ func test_everybody_who_speaks_has_a_portrait_of_their_own() -> void:
 	assert_true(seen > 200 and owners.size() >= 35, "%d lines, %d faces" % [seen, owners.size()])
 
 
+func test_everybody_met_on_the_map_has_a_costume_of_their_own() -> void:
+	var owners := {}
+	var worn := {}
+	for file in DirAccess.get_files_at("res://data/stories"):
+		if file.ends_with(".json"):
+			_costumes(JSON.parse_string(FileAccess.get_file_as_string("res://data/stories/" + file)), file, owners, worn)
+	for file in DirAccess.get_files_at("res://data/campaign"):
+		var path := "res://data/campaign/" + file.trim_suffix(".remap")
+		if path.ends_with(".tres"):
+			var map := load(path) as Resource
+			_costumes([map.get("npc"), map.get("folk")], file, owners, worn)
+	assert_true(owners.size() >= 14, "%d people" % owners.size())
+
+
+func _costumes(value: Variant, where: String, owners: Dictionary, worn: Dictionary) -> void:
+	if value is Dictionary:
+		var who: Dictionary = value
+		if who.has("label") and who.has("outfit") and str(who.get("sprite", "")) == "":
+			var person := str(who.label).get_slice(",", 0)
+			var outfit := str(who.outfit)
+			assert_eq(owners.get(outfit, person), person, "%s: %s wears the clothes of %s" % [where, person, owners.get(outfit, "")])
+			assert_eq(worn.get(person, outfit), outfit, "%s: %s changed clothes" % [where, person])
+			owners[outfit] = person
+			worn[person] = outfit
+		for v: Variant in who.values():
+			_costumes(v, where, owners, worn)
+	elif value is Array:
+		for v: Variant in value:
+			_costumes(v, where, owners, worn)
+
+
 func test_no_two_portraits_are_the_same_picture() -> void:
 	var sheet := (load(PortraitArtMeta.PATH) as Texture2D).get_image()
 	var pictures := {}

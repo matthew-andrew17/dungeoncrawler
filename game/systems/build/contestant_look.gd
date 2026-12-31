@@ -51,6 +51,8 @@ var shoes := DEFAULT_SHOES
 var feet_shape: StringName = &""
 var amulet := Color(0, 0, 0, 0)
 var ring := Color(0, 0, 0, 0)
+## Pieces only story characters wear: NpcDress piece -> its colour.
+var dress := {}
 
 
 ## outfit is the player colour (the jacket); bases (id -> ItemBaseDefinition) gives the worn items'

@@ -30,7 +30,8 @@ const RERUN_REWARD := 0.25
 ## The hardest rerun a show offers.
 const MAX_RERUN := 5
 ## Costumes a chapter's story character can wear on the floor (StoryNpc.OUTFITS).
-const NPC_OUTFITS: Array[String] = ["intern", "gatekeeper", "scientist", "charcoal", "drains", "farmer", "villager", "miller"]
+const NPC_OUTFITS: Array[String] = ["intern", "edmund", "temp", "archivist", "foreman", "gatekeeper", "scientist",
+	"charcoal", "wick", "drains", "farmer", "hob", "perrin", "cobb", "miller"]
 ## The System AI's portrait, for the Lot and its few lines late in the campaign. It never speaks in a season
 ## (Matt, 2026-12-30: the stories take place without it; validate()).
 const SYSTEM_AI := {"name": "The System AI", "role": "Runs the dungeon", "look": "system_ai",
