@@ -17,21 +17,21 @@
 			"offer": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "The hedges out past the gate have started hunting. They had the deer first. Now there aren't any deer, so they're after anybody who walks by."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "I can still hear them barking from here. You'll want to get in close with them. They don't like it when you get at the roots."
 				}
 			],
 			"done": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "That's the first quiet night we've had in a month. Here, take this. It's the estate's money really, but the estate isn't using it."
 				}
 			]
@@ -53,26 +53,26 @@
 			"offer": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "The chapel bells ring every time something new crawls up out of the Dungeon. They've been ringing all week, and I've not slept."
 				},
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "My wife's buried up by that chapel. There's three bells. I'd like it to be quiet for her."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "They're still at it. Every time one rings it wakes the whole lawn, so I'd deal with the bell before anything else."
 				}
 			],
 			"done": [
 				{
 					"speaker": "The Gatekeeper",
-					"look": "facilities",
+					"look": "gatekeeper",
 					"text": "There, now I can hear myself think. I'm not sure I wanted to. You take this and get yourself some decent boots."
 				}
 			]
@@ -94,26 +94,26 @@
 			"offer": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "A man in a grey coat came through last week with a warrant and a pack of hounds, asking after a lady doctor. We told him nothing, so he set the dogs on us."
 				},
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "She'd been buying charcoal off us all winter, and she was good to my boy. I'd not like those dogs to find her. There's a dozen of them round here, and they never stop looking."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "I still hear them at night, going up and down the glades. They're looking for her trail, so you be careful you don't leave them yours."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "It's gone lovely and quiet. Ashby'll send for more, but it'll take them a while. You have this, and when you see the doctor, tell her we still owe her for the cough mixture."
 				}
 			]
@@ -135,26 +135,26 @@
 			"offer": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "Ashby's made his camp past the stones. He burned two of our kilns to keep himself warm, and he says his warrant covers it. I want him gone."
 				},
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "I'm not brave, and I'd not ask it for myself. But my boy's started waking up in the night, listening for those dogs."
 				}
 			],
 			"waiting": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "I can still see the smoke from his camp. Find my man Wick, if you haven't yet. He'll have been listening, and he'll know a way in."
 				}
 			],
 			"done": [
 				{
 					"speaker": "Tamsin",
-					"look": "facilities",
+					"look": "tamsin",
 					"text": "He's really gone? Then the doctor can stop sleeping in a hole. Here, this is the money we'd put by for new kilns. You take it. We can always make more charcoal."
 				}
 			]

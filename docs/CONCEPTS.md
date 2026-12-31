@@ -390,8 +390,8 @@ Build one season at a time, smallest piece first (see [MODEL_GUIDE.md](MODEL_GUI
 1. **Story data.** Append season 2 to `game/data/stories/velocorp.json` and `gravemark.json` (`biomes`
    lists the season's sets), each chapter with `set`, `objective`, `intro`, `found`, `cliffhanger`,
    `prop`, `dialogue` and `found_dialogue`, plus `host` and `finale_dialogue`. New portrait looks
-   (`temp`, `solicitor`, `cousin`, `commissioner`, `inspector`) go in `StoryBook.PORTRAIT_LOOKS` and
-   `CastPortrait`; ghost tints are a `CastPortrait` option. `test_story.gd` validates it.
+   (`temp`, `solicitor`, `cousin`, `commissioner`, `inspector`) are painted in
+   `art/portrait_art.py` (since 2026-12-31), the ghost too. `test_story.gd` validates it.
 2. **Biomes.** `loading_docks.tres`, `showroom.tres`, `grounds.tres` (`wilds` layout), `kitchens.tres` (and for the
    Bureau `archive.tres`, `condemned_wing.tres`), each with prefabs, enemies (incl. a `grunt`), packs,
    a boss, palette, layout style, elevation and System AI `blurb`. Tile art in `art/biome_art.py`.

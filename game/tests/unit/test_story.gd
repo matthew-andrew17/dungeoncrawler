@@ -210,7 +210,7 @@ func test_validator_catches_broken_stories() -> void:
 	assert_true(errors.contains("chapter 3: the last chapter ends in the finale"), errors)
 	assert_true(errors.contains("missing premise"), errors)
 	assert_true(errors.contains("n needs a portrait"), errors)
-	assert_true(errors.contains("m look must be one of"), errors)
+	assert_true(errors.contains("m has no painted portrait 'mime'"), errors)
 	assert_true(errors.contains("o has an unknown sprite nobody"), errors)
 	assert_true(errors.contains("chapter 1: missing objective"), errors)
 	assert_true(errors.contains("chapter 1: missing dialogue"), errors)
@@ -262,7 +262,7 @@ func test_hollowmere_cast_is_met_in_person() -> void:
 	broken.chapters[0] = floor_one
 	var errors := " ".join(broken.validate())
 	assert_true(errors.contains("npc outfit must be one of"), errors)
-	assert_true(errors.contains("a line's look must be one of"), errors)
+	assert_true(errors.contains("a line's look 'nope' has no painted portrait"), errors)
 
 
 func test_npc_cell_is_near_the_start_and_free() -> void:

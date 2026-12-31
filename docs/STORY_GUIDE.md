@@ -65,9 +65,11 @@ flavor from item text and other descriptions".
 - **The cast.** Every cast member has:
   - a `role` that says who they are to the story, e.g. "Dungeon Management: Head Office"
   - a `line` that explains them, not just a joke
-  - a portrait that fits their character (an enemy `sprite`, or a code-drawn `look`). Example: Chad should look
-    like a corporate bro.
-  "You" is the player's own sprite.
+  - a portrait of their own, painted for them (`art/portrait_art.py`; a boss's is under its `sprite` id). Example: Chad
+    should look like a corporate bro. It shows a silhouette nobody else has, their place in the story behind them and
+    one feeling. Nobody borrows a face, and somebody who changes gets a second one (Edmund out of hiding, Lady Hollowmere
+    as a ghost).
+  "You" is the player's own face: their species, body, hat and colours.
 - **The story follows the levels.** Each chapter names its `set` (the biome of that floor) and an `objective`
   in plain words ("Infiltrate the Sewers and find..."). The validator checks the sets against the floor order.
   The narrative must explain the route, for example why you start in the Sewers and climb to the head office.

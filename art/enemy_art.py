@@ -3142,7 +3142,7 @@ def warden_ashby():
     """The Board's retrieval agent: a tall, gaunt old gamekeeper gone corporate. A shin-length grey greatcoat
     under a shoulder cape, two rows of brass, a flat cap with the Board's badge, a heavy grey moustache, an
     oxblood muffler, Vask's warrant (red wax seal) through his belt, a hound whistle on a chain, and an
-    iron-shod staff taller than he is. The dialogue bust is CastPortrait._draw_warden: keep the two alike."""
+    iron-shod staff taller than he is. The dialogue bust is p_warden in art/portrait_art.py: keep the two alike."""
     coatc, capec, brass, muffler, skin = hexc("565c66"), hexc("434852"), hexc("d8b040"), hexc("7e2a30"), hexc("c8a083")
     tweed, leather, grey, iron = hexc("4a4238"), hexc("4a2e1c"), hexc("c4c4c0"), hexc("8a8e96")
 
