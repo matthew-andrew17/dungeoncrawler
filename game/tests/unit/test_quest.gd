@@ -85,6 +85,25 @@ func test_puzzle_steps_are_validated() -> void:
 	assert_eq(QuestLog.validate(bad, false, false, "t").size(), 5, "%s" % [QuestLog.validate(bad, false, false, "t")])
 
 
+## Playtest 2026-12-31: "how am I meant to know the order other than they show on the map?"
+func test_a_clue_stays_with_its_puzzle() -> void:
+	var log := QuestLog.from_steps([{"id": "p", "kind": "sequence", "label": "Pull", "parts": ["a", "b"], "clue": "a then b"}])
+	assert_eq(log.rows()[0].clue, "", "not before it's read")
+	log.clues["p"] = true
+	assert_eq(log.rows()[0].clue, "a then b", "the HUD and the pause menu keep it")
+	log.complete("p")
+	assert_eq(log.rows()[0].clue, "", "until the puzzle is done")
+
+
+func test_a_clue_stone_and_a_winched_gate_need_a_campaign_map() -> void:
+	var steps := [
+		{"id": "p", "kind": "sequence", "label": "Light", "look": "sun_lamp", "parts": ["a", "b"], "clue": "a then b", "clue_look": "sundial"},
+		{"id": "w", "kind": "use", "label": "Wind", "look": "windlass", "gate": true, "requires": ["p"]}]
+	assert_eq(QuestLog.validate(steps, false, false, "t", true), PackedStringArray())
+	assert_eq(QuestLog.validate(steps, false, false, "t").size(), 2, "a generated floor has no place for them")
+	assert_true(QuestLog.cell_keys(steps[0]).has("p@clue") and QuestLog.cell_keys(steps[1]).has("w@gate"), "the map has to mark both")
+
+
 func _check_placement(org_id: StringName, seasons: Array) -> void:
 	var org := GameContent.org(org_id)
 	var locked := 0

@@ -71,6 +71,7 @@ const CUES := {
 	&"boss_tell": {"db": -1.5, "jitter": 0.06, "cooldown": 0.3, "positional": true, "voices": 1, "takes": 3},
 	&"blast": {"db": -0.5, "jitter": 0.1, "cooldown": 0.06, "positional": true, "voices": 3, "takes": 2},
 	&"gate": {"db": -1.0, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
+	&"winch": {"db": -2.0, "jitter": 0.0, "cooldown": 0.5, "positional": true, "voices": 1},
 	&"puzzle_step": {"db": -1.0, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2},
 	&"puzzle_fail": {"db": -2.5, "jitter": 0.0, "cooldown": 0.3, "positional": true, "voices": 1},
 	&"cold_open": {"db": -2.0, "jitter": 0.0, "cooldown": 1.0, "positional": false, "voices": 1},

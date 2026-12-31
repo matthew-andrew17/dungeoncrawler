@@ -117,6 +117,11 @@ Fetch quests get dull, so steps can be puzzles. `sequence` and `timed` came firs
 - **A `blocker`** (2026-12-23, since turning mirrors alone was over too soon): something heavy stands in a beam's light and has to be
   shoved out of it. It has no plate, anywhere off the light will do, and it can be shoved back in.
 
+**Clues** (Matt's playtest, 2026-12-31: nothing but the map said which Hollowmere lamp came next). A puzzle's `clue` is said once and
+then stays under its step on the HUD and in the pause menu until it's done. The map marks every part still to work, all alike.
+On a campaign map a sequence can also have a `clue_look`: a thing standing among the parts that shows the order (the
+North Lawn's sundial carries the same four signs as the lamps, and lights one for each lamp done).
+
 | Show | Chapter | Puzzle |
 |---|---|---|
 | Velocorp S2 | 3 *Inventory* | push Gordon's pallets onto the weighbridge |

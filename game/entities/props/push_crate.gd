@@ -29,7 +29,6 @@ var _lean := 0.0
 var _lean_dir := Vector2i.ZERO
 var _from := Vector2.ZERO
 var _slide := 1.0
-var _clue_said := false
 var _bot_leans := false
 
 
@@ -85,11 +84,8 @@ func _physics_process(delta: float) -> void:
 		_prompt.text = "NEEDS: %s" % needs_text().to_upper() if _player_near(USE_RADIUS) else ""
 	else:
 		_prompt.text = ("PUSH: %s" % part_name.to_upper() if _player_near(USE_RADIUS) and not puzzle.is_home(index) else part_name.to_upper()) if near else ""
-		if near and is_available() and not _clue_said and str(step.get("clue", "")) != "":
-			for n in get_tree().get_nodes_in_group("push_crates"):
-				if (n as PushCrate).step_id == step_id:
-					(n as PushCrate)._clue_said = true
-			_nag(str(step.clue))
+		if near and is_available():
+			tracker.read_clue(step_id)
 	queue_redraw()
 
 
