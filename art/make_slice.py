@@ -437,6 +437,18 @@ def contestant_frames(view: str, body: str = "m") -> dict[str, list[tuple[Image.
                   ({"hand": (22, 8), "back_hand": (20, 12), "legs": wide, "bob": 1}),
                   ({"hand": (22, 8), "back_hand": (20, 12), "legs": wide, "bob": 1}),
                   ({"hand": (22, 11), "back_hand": (18, 14), "legs": stance})],
+        # A somersault, once over in six frames (PlayerCharacter turns the body): kick off, tuck, open out heel first.
+        "flip": [({"hand": (17, 5), "back_hand": (12, 6), "lean": 1, "legs": (4, 7, -2, 0), "bob": -1}),
+                 ({"hand": (22, 14), "back_hand": (18, 15), "lean": 1, "legs": (3, 6, 1, 4), "bob": 2, "head_dx": 1}),
+                 ({"hand": (21, 17), "back_hand": (19, 18), "lean": 1, "legs": (3, 6, 3, 5), "bob": 4, "head_dx": 1}),
+                 ({"hand": (21, 17), "back_hand": (19, 18), "lean": 1, "legs": (3, 6, 3, 5), "bob": 4, "head_dx": 1}),
+                 ({"hand": (14, 11), "back_hand": (5, 11), "lean": -1, "legs": (0, 0, 0, 3), "kick": (25, 13), "bob": 1}),
+                 ({"hand": (13, 9), "back_hand": (3, 8), "lean": -2, "legs": (0, 0, -1, 4), "kick": (24, 7)})],
+        # Coming down out of it: right down on one knee, fist to the floor, the other arm flung up behind.
+        "land": [({"hand": (24, 21), "back_hand": (3, 5), "lean": 2, "legs": (5, 0, -5, 0), "bob": 4, "head_dx": 2}),
+                 ({"hand": (24, 21), "back_hand": (3, 5), "lean": 2, "legs": (5, 0, -5, 0), "bob": 4, "head_dx": 2}),
+                 ({"hand": (24, 20), "back_hand": (3, 7), "lean": 2, "legs": (5, 0, -5, 0), "bob": 4, "head_dx": 1}),
+                 ({"hand": (22, 18), "back_hand": (6, 14), "lean": 1, "legs": wide, "bob": 2})],
     }
     for name, frames in poses.items():
         anims[name] = [contestant(view, p) for p in frames]

@@ -658,7 +658,11 @@ func _odds_and_ends() -> void:
 	await wait(0.3)
 	runner._expect(foe.is_stunned(), "a flurry holds whoever it is hitting")
 	runner._expect(foe.global_position.distance_to(pc.global_position) < 24.0, "and keeps them in reach until the end")
-	await wait(0.8)
+	await wait(0.12)
+	var body := pc.get_node("Sprite") as ActorSprite
+	runner._expect(pc.is_flipping() and body.position.y < -20.0 and absf(body.rotation) > 0.5, "it ends in a somersault")
+	await wait(0.68)
+	runner._expect(not pc.is_flipping() and body.rotation == 0.0 and body.position.y > -3.0, "and comes back down the right way up")
 	EventBus.damage_dealt.disconnect(count)
 	runner._expect(hits[0] == 5, "a flurry is five blows (%d)" % hits[0])
 	runner._expect(hurt(behind) == hurt(foe), "it lands behind you as well (%d, %d)" % [hurt(behind), hurt(foe)])

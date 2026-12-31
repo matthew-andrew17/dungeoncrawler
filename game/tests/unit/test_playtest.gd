@@ -131,3 +131,19 @@ func test_a_shot_on_its_way_is_seen_coming() -> void:
 	assert_eq(HumanBrain.shot_due(Vector2(-20, 0), right, 170.0, 4.0, false), INF, "it has gone by")
 	assert_almost(HumanBrain.shot_due(Vector2(60, 60), right, 78.0, 5.0, true), 1.09, 0.01, "one that follows turns towards you")
 	assert_eq(HumanBrain.shot_due(Vector2(2, 60), right, 78.0, 5.0, true), INF, "but not all the way round")
+
+
+func test_a_persons_floors_read_like_the_bots() -> void:
+	var mine := func(over: Dictionary) -> String: return JSON.stringify(_row({"skill": "person", "run": "7", "again": ["--depth=1"]}.merged(over, true)))
+	var text := "\n".join([mine.call({}), "{half a line", mine.call({"depth": 2, "place": "show floor 2", "result": "victory"}), mine.call({}), mine.call({"depth": 2, "place": "show floor 2", "result": "left"})])
+	var rows := PlaytestReport.person_rows(text)
+	assert_eq(rows.size(), 4, "the line cut short is skipped")
+	var report := PlaytestReport.new()
+	report.add_person(rows)
+	assert_eq(report.runs.size(), 2, "floor 1 starts a new run")
+	assert_eq(report.runs[0].outcome, "victory")
+	assert_true("\n".join(report.lines()).contains("show floor 2"))
+	var bot := func(skill: String, bars: float, time: float) -> Dictionary:
+		return {"skill": skill, "row": 0, "output": "[play] " + JSON.stringify(_row({"bars": bars, "time": time}))}
+	var like := PlaytestReport.likeness(rows, [bot.call("casual", 3.0, 200.0), bot.call("regular", 0.6, 105.0), bot.call("expert", 0.1, 60.0)])
+	assert_true(like[-1].begins_with("closest: the regular bot (only"), "\n".join(like))

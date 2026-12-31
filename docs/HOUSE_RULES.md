@@ -45,6 +45,7 @@ so new content is covered without registering it. `test_house_rules` fails if a 
 |---|---|---|
 | A quest comes before its level boss, and stays on this side of the gates. | 2026-12-16 | `test_quest::test_no_quest_step_hides_behind_the_boss_gates`, `test_campaign_map::test_level_bosses_wait_for_the_quest` |
 | A puzzle's order can be read where it stands; the clue stays on screen and the map never gives it away. | 2026-12-31 | `test_quest::test_a_clue_stays_with_its_puzzle`, `scenario campaign` |
+| When you die, your body stays where you fell with your gear on it, the map shows it, and you can always get it back. | 2026-12-31 | `scenario campaign`, `test_campaign_state::test_a_body_waits_only_where_there_is_one` |
 | Continuity Pods stand only in hubs. | 2026-12-27 | `test_campaign_map::test_only_hubs_have_pods` |
 | Outdoor levels are big, open and divided into a few large named regions. | 2026-12-29 | `test_campaign_map::test_levels_are_big_and_have_a_quest_in_stages`, `test_campaign_map::test_outdoor_levels_are_divided_into_large_regions` |
 | A bigger floor pays no more levels. | 2026-12-30 | `test_show_shop::test_a_bigger_floor_pays_no_more_levels` |

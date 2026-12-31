@@ -447,6 +447,18 @@ func _draw_bodies(to_view: Callable, screen: Rect2, dot: float) -> void:
 		_view.draw_multiline(lines, BODY, 1.0)
 
 
+## The contestants' own bodies lying on this floor, as the map marks them: {at (world position), color, label}.
+func player_bodies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c in get_tree().get_nodes_in_group("player_corpses"):
+		var corpse := c as PlayerCorpse
+		if corpse == null or corpse.is_queued_for_deletion() or not is_instance_valid(corpse.owner_player):
+			continue
+		out.append({"at": corpse.global_position, "color": corpse.owner_player.color,
+			"label": "YOUR BODY" if PlayerRegistry.count() == 1 else "P%d'S BODY" % (corpse.owner_player.player_index + 1)})
+	return out
+
+
 ## A contestant's own corpse, with their gear on it: a big pulsing X on a dark badge, named on the big map.
 func _draw_player_body(at: Vector2, dot: float, col: Color, label: String) -> void:
 	var r := dot * (1.4 + 0.25 * sin(Time.get_ticks_msec() / 160.0))
@@ -586,12 +598,8 @@ func _draw_view() -> void:
 		_view.draw_circle(p, dot + 0.5, Color(0.1, 0.0, 0.0, 0.9))
 		_view.draw_circle(p, dot, Color(1.0, 0.15, 0.1))
 	# Corpse runs: your own corpse is always on the map, an X in your colour (on the radar's edge when it's further off).
-	for c in get_tree().get_nodes_in_group("player_corpses"):
-		var corpse := c as PlayerCorpse
-		if corpse == null or not is_instance_valid(corpse.owner_player):
-			continue
-		_draw_player_body(pinned(to_view.call(corpse.global_position), screen), dot, corpse.owner_player.color,
-			"YOUR BODY" if PlayerRegistry.count() == 1 else "P%d'S BODY" % (corpse.owner_player.player_index + 1))
+	for body: Dictionary in player_bodies():
+		_draw_player_body(pinned(to_view.call(body.at), screen), dot, body.color, body.label)
 	for p in PlayerRegistry.get_players():
 		var pc := p as PlayerCharacter
 		if pc:

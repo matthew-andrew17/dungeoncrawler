@@ -1395,14 +1395,20 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **Your body is there when you go back for it** (Matt's playtest: it wasn't on the map, "it doesn't look like it is
+  correctly being stored"): arriving on a map saves the party, and that save dropped the body's record before the body was
+  laid down, gear and all. It now stays on record until then, survives a second death on another map, is saved the moment
+  you pick it up, and the camp's Retrieval Service can fetch it. `scenario campaign` walks the whole way back.
 - ✅ 2026-12-31 **New content is tested because it exists** (Matt: "design new testing structures so that we would catch stuff like
   this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
   errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
   freeze back and by adding an enemy that appears nowhere: both fail. Known gaps: 4 enemies and 11 optional quest steps the bot didn't
-  come across (`tests/roll_call.json`). Next: notes on a person's own runs, to tune the bots to.
+  come across (`tests/roll_call.json`). Next: tune the bots to Matt's own runs once there are some.
 - ✅ 2026-12-31 **A trial for new things** (part 3 of 4): `dev.gd -- trial` plays what a branch adds or changes, now and before, and holds it up to
   its neighbours. A Sewer Spitter made three times as strong is named for damage, toughness and deaths. The human-like bot now steps out of straight
   and homing shots, which it used to walk into.
+- ✅ 2026-12-31 **Notes on a person's own runs** (part 4 of 4): one line a floor in `my_runs.jsonl`, on that computer only (Options > Game);
+  `dev.gd -- playtest --from=FILE --bots` says which bot that person plays like.
 - ✅ 2026-12-31 **House rules** (part 2 of 4): `docs/HOUSE_RULES.md` lists every lasting rule Matt has given with the check that guards it.
   New game-wide checks: where the System AI may speak, show words in stories, form-filling and clipped speech, painted warnings that ignore their
   setting, suites GitHub skips, and `WindowWatch`, which looks at every window a scenario opens, at 100% and 150% text. That one found
@@ -1432,6 +1438,10 @@ Done. See the detailed plan above. Original scope:
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
   over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
   clutch and ticket desk were drawn as a portrait or a gate.
+- ✅ 2026-12-31 **Flurry ends in a somersault** (Matt's playtest: "i like monk flurry now - animation could be even more badass. Maybe
+  he does a flip?"). The third blow takes the monk off the floor, over the heads of whoever is round them, and the last one is the
+  landing: down on one knee, fist to a cracked floor, with the shove running out to where it hurts. Twice round at rank 3. Only the
+  picture changed: same blows, same times, same reach (`AttackLook.flip`, poses `flip` and `land`).
 - ✅ 2026-12-29 **Monk: Flurry and the dash** (Matt's playtest: "Flurry not obvious why it is good", "weird character ghosting when
   dashing"). Flurry did less damage per second than plain punches on one enemy and its fists were only drawn in front. Now it pins
   everyone around you, lands on every side, and the last kick throws them off; the skill screens list its blows. After-images no longer
