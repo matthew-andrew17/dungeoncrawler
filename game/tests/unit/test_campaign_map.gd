@@ -316,7 +316,7 @@ func test_city_maps_are_built_of_terraces() -> void:
 	assert_eq(sheet, Vector2(480, 80), "ten fronts of 48x40, lit and dark")
 	for id: StringName in [&"ashgate", &"canal_quays", &"market_ward"]:
 		var city := CampaignState.map(id)
-		var plan := city.to_plan()
+		var layout := city.to_plan().layout()
 		assert_true(city.terraces.size() >= 20, "%s has streets of houses" % id)
 		for i in city.terraces.size():
 			var block := city.terraces[i]
@@ -324,7 +324,7 @@ func test_city_maps_are_built_of_terraces() -> void:
 				assert_false(block.intersects(city.terraces[j]), "%s: two houses in one place at %s" % [id, block])
 			for y in range(block.position.y, block.end.y):
 				for x in range(block.position.x, block.end.x):
-					assert_false(plan.layout().is_walkable(Vector2i(x, y)), "%s: a house over the street at %d,%d" % [id, x, y])
+					assert_false(layout.is_walkable(Vector2i(x, y)), "%s: a house over the street at %d,%d" % [id, x, y])
 	var square := CampaignState.map(&"ashgate")
 	assert_eq(square.landmark, &"clock_tower")
 	assert_false(square.to_plan().layout().is_walkable(square.cells_of("o")[0]), "nobody walks through the clock tower")
