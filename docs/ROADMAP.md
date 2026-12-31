@@ -1399,7 +1399,10 @@ Done. See the detailed plan above. Original scope:
   this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
   errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
   freeze back and by adding an enemy that appears nowhere: both fail. Known gaps: 4 enemies and 11 optional quest steps the bot didn't
-  come across (`tests/roll_call.json`). Next: a before/after trial of what a branch changes.
+  come across (`tests/roll_call.json`). Next: notes on a person's own runs, to tune the bots to.
+- ✅ 2026-12-31 **A trial for new things** (part 3 of 4): `dev.gd -- trial` plays what a branch adds or changes, now and before, and holds it up to
+  its neighbours. A Sewer Spitter made three times as strong is named for damage, toughness and deaths. The human-like bot now steps out of straight
+  and homing shots, which it used to walk into.
 - ✅ 2026-12-31 **House rules** (part 2 of 4): `docs/HOUSE_RULES.md` lists every lasting rule Matt has given with the check that guards it.
   New game-wide checks: where the System AI may speak, show words in stories, form-filling and clipped speech, painted warnings that ignore their
   setting, suites GitHub skips, and `WindowWatch`, which looks at every window a scenario opens, at 100% and 150% text. That one found

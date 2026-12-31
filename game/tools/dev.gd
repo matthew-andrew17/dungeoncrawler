@@ -456,6 +456,8 @@ func _trial(rest: PackedStringArray) -> bool:
 			ok = false
 	print("")
 	for thing in things:
+		# A run that broke says nothing about the change.
+		thing.before = (thing.before as Array).filter(func(j: Dictionary) -> bool: return (j.errors as PackedStringArray).is_empty())
 		if (thing.now as Array).is_empty():
 			print("[trial] %s %s: no floor or map has it" % [thing.kind, thing.id])
 			continue
@@ -487,7 +489,9 @@ func _checkout(commit: String) -> String:
 		var check := CheckedRun.new()
 		check.project = game
 		check.quiet = true
-		check.run("import the old game", PackedStringArray(["--headless", "-s", "res://tools/dev.gd", "--", "setup"]), 600.0)
+		if not check.run("import the old game", PackedStringArray(["--headless", "--import"]), 600.0):
+			print("[trial] the old game can't be imported, so there is no before to compare with")
+			return ""
 	return game
 
 
