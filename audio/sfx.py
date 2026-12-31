@@ -331,6 +331,21 @@ def gate():
     return room(drive(out, 2.0), .7, .32)
 
 
+def winch():
+    """Three turns of a big ratchet, slowing as the weight comes on, with the timber complaining."""
+    out = buf(2.5)
+    t, i = .05, 0
+    while t < 2.25:
+        at(out, struck(410 + 60 * (i % 2), .12, 34, METAL, 790 + i), t, .55)
+        at(out, thump(96, .09, 34), t, .5)
+        t += .085 + .03 * (t / 2.25)
+        i += 1
+    for k, t0 in enumerate((.2, .95, 1.6)):
+        at(out, band(.55, 160, 520, 830 + k) * swell(.55, .5, 1.4), t0, .35)
+        at(out, struck(150 + 14 * k, .4, 9, WOOD, 835 + k), t0 + .1, .4)
+    return room(drive(out, 1.6), .5, .25)
+
+
 def noise_rock():
     out = buf(.6)
     for i, t0 in enumerate((0, .13, .22, .28, .32)):
@@ -456,7 +471,7 @@ CUES = {
     "achievement": achievement, "secret": secret, "item_found": item_found, "buy": buy, "ui_move": ui_move,
     "ui_confirm": ui_confirm, "ui_back": ui_back, "strike_warning": strike_warning, "quest_step": quest_step,
     "story_sting": story_sting, "door": door, "noise": noise_rock,
-    "swing": swing, "bow": bow, "enemy_swing": enemy_swing, "enemy_shot": enemy_shot, "boss_tell": boss_tell, "gate": gate,
+    "swing": swing, "bow": bow, "enemy_swing": enemy_swing, "enemy_shot": enemy_shot, "boss_tell": boss_tell, "gate": gate, "winch": winch,
     "puzzle_step": puzzle_step, "puzzle_fail": puzzle_fail, "blast": blast,
     **ATTACK_CUES,  # one per attack look, mob blow and boss routine: attack_sfx.py
 }
