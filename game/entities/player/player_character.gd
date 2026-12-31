@@ -1987,9 +1987,12 @@ func respawn() -> void:
 
 
 ## Corpse runs: everything worn and carried stays on a corpse where you fell, you pay the reprinting fee
-## and wake in the gown kit. A death before the corpse is reached makes no second corpse and no second fee.
+## and wake in the gown kit. A death before the corpse is reached makes no second corpse and no second fee, on whichever
+## map the first one lies.
 func _leave_corpse() -> void:
 	if is_instance_valid(corpse) or world == null:
+		return
+	if CampaignState.current and CampaignState.current.body_waiting(player_index):
 		return
 	var dead_look := look()
 	var held := CorpseRules.strip(build)

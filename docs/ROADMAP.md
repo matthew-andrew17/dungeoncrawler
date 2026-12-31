@@ -1395,6 +1395,10 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **Your body is there when you go back for it** (Matt's playtest: it wasn't on the map, "it doesn't look like it is
+  correctly being stored"): arriving on a map saves the party, and that save dropped the body's record before the body was
+  laid down, gear and all. It now stays on record until then, survives a second death on another map, is saved the moment
+  you pick it up, and the camp's Retrieval Service can fetch it. `scenario campaign` walks the whole way back.
 - ✅ 2026-12-31 **New content is tested because it exists** (Matt: "design new testing structures so that we would catch stuff like
   this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
   errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
