@@ -403,6 +403,8 @@ func _ready() -> void:
 		if _options.has("human") and _bots_requested() > 0:
 			_playtest = PlaytestLog.new().setup(self, _human_skill())
 			add_child(_playtest)
+		elif not _is_automated() and Settings.get_value("record_runs"):
+			add_child(PlaytestLog.new().setup(self, PlaytestLog.PERSON))
 	# Every bot run says how long its frames took; filming and screenshots would only time themselves.
 	if _bots_requested() > 0 and not _options.has("screenshot") and Engine.get_write_movie_path() == "":
 		_frames = FrameLog.new().setup(PlaytestLog.place_of(director) if director else ("lot" if _is_lot() else "arena"), String(biome.id) if biome else "")

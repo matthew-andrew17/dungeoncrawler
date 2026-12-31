@@ -44,7 +44,7 @@ const SHOP_SECONDS := 60.0
 ## How far a season may be from the minutes it's billed as (StoryBook.minutes).
 const LENGTH_SLACK := 0.25
 ## Results that say the bot got lost, not that the game is hard.
-const STUCK: Array[String] = ["stuck", "timeout", "crashed"]
+const STUCK: Array[String] = ["stuck", "timeout", "crashed", "left"]
 
 ## {"seed", "class", "skill", "outcome", "floors": [PlaytestLog rows]}
 var runs: Array[Dictionary] = []
@@ -64,6 +64,63 @@ static func parse(output: String) -> Array[Dictionary]:
 func add(output: String, seed_: int, klass: String, skill: String) -> void:
 	var found := RegEx.create_from_string("\\[smoke\\] result=(\\w+)").search(output)
 	runs.append({"seed": seed_, "class": klass, "skill": skill, "outcome": found.get_string(1) if found else "crashed", "floors": parse(output)})
+
+
+## A person's floors, one JSON row a line (PlaytestLog.MY_RUNS); a line that can't be read is left out.
+static func person_rows(text: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for line in text.split("\n", false):
+		var json := JSON.new()
+		if json.parse(line) == OK and json.data is Dictionary and (json.data as Dictionary).has("place"):
+			out.append(json.data)
+	return out
+
+
+## Floors of one season or campaign (the same seed, one after another) make a run.
+func add_person(rows: Array[Dictionary]) -> void:
+	var last := ""
+	for row in rows:
+		var key := "%s %s" % [row.get("run", ""), str(row.place).get_slice(" floor", 0)]
+		if key != last or int(row.depth) == 1:
+			runs.append({"seed": int(str(row.get("run", "0"))), "class": str(row["class"]), "skill": str(row.skill), "outcome": "", "floors": []})
+		last = key
+		(runs[-1].floors as Array).append(row)
+		runs[-1].outcome = {"cleared": "descended", "left": "left"}.get(str(row.result), str(row.result))
+		runs[-1]["class"] = str(row["class"])
+
+
+## Fewer of a person's floors than this say little about how they play.
+const ENOUGH_FLOORS := 10
+
+
+## How the bots of each skill did on a person's floors (`jobs`: {skill, row, output}) next to that person, closest first.
+static func likeness(rows: Array[Dictionary], jobs: Array) -> PackedStringArray:
+	var sides := {}
+	for job: Dictionary in jobs:
+		var played := parse(job.output)
+		if played.is_empty() or STUCK.has(str(played[0].result)):
+			continue
+		var side: Dictionary = sides.get_or_add(str(job.skill), {"person": [], "bot": []})
+		side.person.append(rows[int(job.row)])
+		side.bot.append(played[0])
+	var out := PackedStringArray(["", "who plays like you      floors   time (you)   health bars lost (you)   died (you)"])
+	var named: Array = []
+	for skill: String in sides:
+		var side: Dictionary = sides[skill]
+		var time := func(r: Dictionary) -> float: return float(r.time)
+		var bars := func(r: Dictionary) -> float: return float(r.bars)
+		var off := absf(log(maxf(1.0, _mean(side.bot, time)) / maxf(1.0, _mean(side.person, time)))) \
+			+ absf(log((_mean(side.bot, bars) + 0.25) / (_mean(side.person, bars) + 0.25)))
+		named.append([off, "%-22s  %6d   %4.0fs (%.0fs)   %14.1f (%.1f)      %4.0f%% (%.0f%%)" % [skill, side.bot.size(), _mean(side.bot, time), _mean(side.person, time),
+			_mean(side.bot, bars), _mean(side.person, bars), _share(side.bot, _died) * 100.0, _share(side.person, _died) * 100.0], skill])
+	named.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for row: Array in named:
+		out.append(row[1])
+	if not named.is_empty():
+		var floors: int = (sides[named[0][2]].bot as Array).size()
+		out.append("closest: the %s bot%s" % [named[0][2],
+			"" if floors >= ENOUGH_FLOORS else " (only %d floors: a guess until there are %d)" % [floors, ENOUGH_FLOORS]])
+	return out
 
 
 ## Floors played to an end, by place, in the order they're reached.
