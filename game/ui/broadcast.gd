@@ -121,8 +121,22 @@ static func ticker(tag: String, text: String, color: Color) -> PanelContainer:
 	return bar
 
 
+## Puts the bar along the bottom of the screen, and the hint right above it, at any text size: with larger text the bar
+## is taller, and it grows up into the screen instead of off it.
+static func lay_ticker(bar: PanelContainer, hint: Label) -> void:
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_top = -20
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_bottom = -maxf(22.0, bar.get_combined_minimum_size().y) - 2.0
+	hint.offset_top = hint.offset_bottom - 16.0
+	hint.offset_right = -14
+	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+
 ## A stat tile: a big number over a small caption, with an accent rule on top.
-static func tile(value: String, caption: String, accent: Color = ORANGE, width: float = 70.0) -> PanelContainer:
+static func tile(value: String, caption: String, accent: Color = ORANGE, width: float = 70.0,
+		value_size: int = 22) -> PanelContainer:
 	var p := PanelContainer.new()
 	var s := box(Color(0.03, 0.05, 0.13, 0.9), Vector4(6, 3, 6, 4))
 	s.border_color = accent
@@ -133,10 +147,16 @@ static func tile(value: String, caption: String, accent: Color = ORANGE, width: 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", -2)
 	p.add_child(col)
-	col.add_child(label(value, 22, Color.WHITE, &"head"))
+	col.add_child(label(value, value_size, Color.WHITE, &"head"))
 	var cap := label(caption.to_upper(), 6, PALE)
 	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cap.custom_minimum_size.x = width - 12
+	# A caption breaks between words, never inside one ("ACHIEVEME NTS" at 150% text size).
+	var font_px := UiUtil.font_size(6)
+	for word in caption.to_upper().split(" "):
+		while font_px > 6 and font(&"body").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x > width - 12:
+			font_px -= 1
+	cap.add_theme_font_size_override("font_size", font_px)
 	col.add_child(cap)
 	return p
 
