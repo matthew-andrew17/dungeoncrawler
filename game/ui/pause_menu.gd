@@ -22,7 +22,7 @@ const GUIDE_TABS := [["skills", "Skills"], ["tree", "Skill Tree"], ["armory", "A
 const TREE_VIEW_WIDTH := 240.0
 const SHOW_TABS := [["overview", "Overview"], ["quests", "Quests"], ["cast", "Cast"]]
 ## The portraits on the Show > Cast tab (CastPortrait).
-const CAST_PORTRAIT := Vector2(48, 56)
+const CAST_PORTRAIT := Vector2(42, 49)
 const NOTEBOOK_TABS := [["notes", "Field Notes"], ["story", "Storylines"], ["incidents", "Incidents"], ["rules", "Rulebook"], ["season", "This Season"], ["career", "Career"]]
 const BEAST_LIST_WIDTH := 130.0
 const ENEMY_DIR := "res://data/enemies/"

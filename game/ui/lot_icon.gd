@@ -13,7 +13,7 @@ var accent := Color.WHITE
 
 static func create(p_spec: Variant, p_size: Vector2, p_accent: Color) -> Control:
 	if p_spec is Dictionary and (p_spec as Dictionary).has("member"):
-		var portrait := CastPortrait.create((p_spec as Dictionary).member, p_size, p_accent)
+		var portrait := CastPortrait.create((p_spec as Dictionary).member, p_size, p_accent, true)
 		portrait.size = p_size
 		return portrait
 	var icon := LotIcon.new()

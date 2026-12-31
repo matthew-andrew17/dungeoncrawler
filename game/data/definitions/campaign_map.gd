@@ -584,7 +584,7 @@ func _validate_person(who: Dictionary) -> PackedStringArray:
 	for line: Variant in who.lines:
 		if not line is Dictionary or str(line.get("speaker", "")) == "" or str(line.get("text", "")) == "" or str(line.text).length() > 200:
 			errors.append("%s: %s has a bad line" % [id, label])
-		elif str(line.get("look", "")) != "" and not StoryBook.PORTRAIT_LOOKS.has(str(line.look)):
+		elif str(line.get("look", "")) != "" and not StoryBook.has_portrait(str(line.look)):
 			errors.append("%s: %s: unknown look '%s'" % [id, label, line.look])
 	return errors
 

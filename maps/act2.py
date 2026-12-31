@@ -144,33 +144,33 @@ def thresh_farm():
             mabel("Hob's up at the yard. He's my farmhand, and he's been managing on his own. Give him a day's work, and he'll tell you what he's seen."),
         ],
         npc={"label": "Hob, farmhand", "outfit": "villager", "lines": [
-            say("Hob", "I count the fields every morning now. I only ever used to have to count the sheep.", "cousin")],
+            say("Hob", "I count the fields every morning now. I only ever used to have to count the sheep.", "hob")],
             "after": {
-                "pump": [say("Hob", "Mrs Thresh keeps a seed ledger in the big barn, and she writes up every field, every day. If anybody was here before those holes opened, it'll be in there.", "cousin")],
-                "ledger": [say("Hob", "That'll be the top field and the orchard. I saw stakes by both of them, and I just thought it was early for beans.", "cousin")],
-                "plan": [say("Hob", "So they knew. They stood in this yard and drank our tea, and they knew the whole time.", "cousin")]}},
+                "pump": [say("Hob", "Mrs Thresh keeps a seed ledger in the big barn, and she writes up every field, every day. If anybody was here before those holes opened, it'll be in there.", "hob")],
+                "ledger": [say("Hob", "That'll be the top field and the orchard. I saw stakes by both of them, and I just thought it was early for beans.", "hob")],
+                "plan": [say("Hob", "So they knew. They stood in this yard and drank our tea, and they knew the whole time.", "hob")]}},
         folk=[{"label": "Notice of Acquisition", "sprite": "f_sign", "lines": [
-            say("The notice", "NOTICE OF ACQUISITION. This field is required by the Board for downward improvement. Objections may be lodged at the bottom.")]}],
+            say("The notice", "NOTICE OF ACQUISITION. This field is required by the Board for downward improvement. Objections may be lodged at the bottom.", "notice")]}],
         journal="Mabel Thresh's farm, across the river from Lowfield. Fields keep falling in and nobody will say why. Work the farm for a day, look at the holes, and find out who was there before they opened.",
         journal_done="The surveyors' plan has the sinkholes drawn on it before they happen. They run in a line from the farm to Mill Hill. The Board is not measuring the Dungeon. It is steering it.",
         steps=[
             {"id": "hob", "kind": "talk", "who": "Hob, farmhand", "stage": "A day's work", "label": "Find Hob, the farmhand, in the yard up the lane", "dialogue": [
-                say("Hob", "Did Mrs Thresh send you? Oh, thank goodness. There's about forty moles out there, and there's only one of me.", "cousin"),
-                say("Hob", "We'd best start with the yard pump. It's dry, and I can't even try it because the handle's gone. One of them went off across the Long Fields with it, chewing.", "cousin")]},
+                say("Hob", "Did Mrs Thresh send you? Oh, thank goodness. There's about forty moles out there, and there's only one of me.", "hob"),
+                say("Hob", "We'd best start with the yard pump. It's dry, and I can't even try it because the handle's gone. One of them went off across the Long Fields with it, chewing.", "hob")]},
             {"id": "handle", "kind": "find", "requires": ["hob"], "stage": "A day's work", "label": "Find the pump handle in the stubble of the Long Fields, west of the yard", "item": "Pump Handle", "icon": "pump_handle", "about": "Pump handle. Chewed by something with shoulders."},
             {"id": "pump", "kind": "use", "requires": ["handle"], "stage": "A day's work", "label": "Fit the handle and work the yard pump", "look": "valve", "verb": "WORK THE PUMP", "dialogue": [
-                say("Hob", "There's nothing. There's not even a cupful. That well's fed off the river, and it's never once been dry, not even in my gran's time.", "cousin"),
-                say("Hob", "It's dropped four foot since the spring, that river. I taught my little sister to swim in it, and now you couldn't wet your knees.", "cousin")]},
+                say("Hob", "There's nothing. There's not even a cupful. That well's fed off the river, and it's never once been dry, not even in my gran's time.", "hob"),
+                say("Hob", "It's dropped four foot since the spring, that river. I taught my little sister to swim in it, and now you couldn't wet your knees.", "hob")]},
             {"id": "ledger", "kind": "find", "requires": ["pump"], "stage": "A day's work", "label": "Fetch Mabel's seed ledger from the big barn", "item": "Seed Ledger", "icon": "seed_ledger", "dialogue": [
                 mabel("Read it out, then. 'The third: top field gone. Man in a yellow waistcoat here the day before. The eleventh: orchard gone. Same man, same waistcoat.'"),
                 mabel("And I gave him a slice of cake. I thought he was selling something.")]},
             {"id": "stake1", "kind": "read", "stage": "The holes in the fields", "label": "Look for a surveyor's stake at the hole in the top field",
                 "prop": {"kind": "memo", "title": "TAG ON A STAKE, TOP FIELD", "text": "SITE 1. Placed on the 2nd. Opened on the 3rd, as drawn. Depth satisfactory. Farmer asked what the stake was for. Told her: beans."},
-                "dialogue": [say("Hob", "The 2nd, that was the day before. Mrs Thresh took him out a cup of tea, and he stood just there and told her it was for beans.", "cousin")]},
+                "dialogue": [say("Hob", "The 2nd, that was the day before. Mrs Thresh took him out a cup of tea, and he stood just there and told her it was for beans.", "hob")]},
             {"id": "stake2", "kind": "read", "stage": "The holes in the fields", "label": "Look for another stake at the hole in the orchard",
                 "prop": {"kind": "memo", "title": "TAG ON A STAKE, ORCHARD", "text": "SITE 2. Placed on the 10th. Opened on the 11th, as drawn. Eleven trees lost, apples retained by survey party. All plans held at the picket, Site 3."},
-                "dialogue": [say("Hob", "They ate the apples? They dropped our whole orchard down a hole, and then they stood here and ate the apples?", "cousin"),
-                    say("Hob", "It says the plans are at Site 3, by the big hole. That's Barn 7. That's where Duchess was.", "cousin")]},
+                "dialogue": [say("Hob", "They ate the apples? They dropped our whole orchard down a hole, and then they stood here and ate the apples?", "hob"),
+                    say("Hob", "It says the plans are at Site 3, by the big hole. That's Barn 7. That's where Duchess was.", "hob")]},
             {"id": "plan", "kind": "read", "stage": "The surveyors' picket", "label": "Take the survey plan from the picket where Barn 7 was, north of the yard",
                 "prop": {"kind": "deed", "icon": "survey_plan", "title": "PLAN OF PROPOSED SUBSIDENCE, PARISH OF LOWFIELD", "text": "Hole 1: top field, 3rd inst. Hole 2: orchard, 11th inst. Hole 3: Barn 7 (vacant, one cow), 19th inst. Hole 4: Mill Hill, on completion of the works. NOTE: stakes to be placed the day before. Dungeon follows the water. Water follows the stakes. Kindly do not discuss with the farmer."},
                 "dialogue": [mabel("'Vacant, one cow.' She had a name! She had a ribbon from the county show!"),
@@ -273,7 +273,7 @@ def lowfield():
             {"label": "Nell Cray, county drains", "outfit": "drains", "giver": "nell", "lines": [
                 nell("You made it up that ladder, then! The river's dropped another two feet since I saw you in the drain. Whatever's drinking it, it's right underneath this village.")]},
             {"label": "Cobb", "outfit": "villager", "lines": [
-                say("Cobb", "My front step went on Tuesday. It was only the step, so I come out of the window now. You get used to it.", "cousin")]},
+                say("Cobb", "My front step went on Tuesday. It was only the step, so I come out of the window now. You get used to it.", "cobb")]},
             {"label": "Duchess", "sprite": "f_cow", "needs": "cleared:floor_31", "lines": [
                 say("Duchess", "Moo.", "duchess")]},
         ],

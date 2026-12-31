@@ -29,10 +29,6 @@ const RERUN_LEVEL := 1
 const RERUN_REWARD := 0.25
 ## The hardest rerun a show offers.
 const MAX_RERUN := 5
-## Code-drawn cast portraits (CastPortrait) a cast member can name as "look" instead of a "sprite".
-const PORTRAIT_LOOKS: Array[String] = ["corporate_bro", "system_ai", "auteur", "missing_poster", "contestant", "intern", "solicitor",
-	"cousin", "temp", "facilities", "commissioner", "inspector", "scientist", "warden",
-	"farmer", "drains", "miller", "keeper", "executive", "duchess"]
 ## Costumes a chapter's story character can wear on the floor (StoryNpc.OUTFITS).
 const NPC_OUTFITS: Array[String] = ["intern", "gatekeeper", "scientist", "charcoal", "drains", "farmer", "villager", "miller"]
 ## The System AI's portrait, for the Lot and its few lines late in the campaign. It never speaks in a season
@@ -63,7 +59,7 @@ var finale_dialogue: Array[Dictionary] = []
 ## The cast member who hosts (the show-runner: Chad, Viktor). Speaks every line nobody else was given.
 var host := ""
 ## [{name, role, line, sprite or look}] for the premiere splash and the pause menu's Cast tab. sprite is
-## an ActorSprite sheet; look is one of PORTRAIT_LOOKS, drawn in code.
+## an ActorSprite sheet (a boss), look a painted portrait (has_portrait); a boss who speaks has a painted one under its id too.
 var cast: Array[Dictionary] = []
 ## Multipliers and level offset for every enemy this season (before the rerun ramp).
 var enemy_health := 1.0
@@ -89,6 +85,11 @@ var biome_ids: Array[String] = []
 ## Optional boss_dialogue: the exchange when a set's boss falls on that (non-final) floor, so a mid-season
 ## boss is part of the plot; the finale covers the last floor.
 var chapters: Array[Dictionary] = []
+
+
+## A look a speaker can have: a portrait painted by art/portrait_art.py, or "contestant" (whoever is playing).
+static func has_portrait(look: String) -> bool:
+	return look == "contestant" or PortraitArtMeta.AT.has(StringName(look))
 
 
 ## The given season of a show's story (1-based) on its given rerun. A season past the last written one
@@ -503,8 +504,8 @@ func validate(p_floors: int = -1, p_org: OrgDefinition = null) -> PackedStringAr
 			errors.append("%s: %s needs a portrait: a sprite or a look (not both)" % [who, named])
 		elif sprite != "" and not SpriteMeta.SHEETS.has(StringName(sprite)):
 			errors.append("%s: %s has an unknown sprite %s" % [who, named, sprite])
-		elif look != "" and not PORTRAIT_LOOKS.has(look):
-			errors.append("%s: %s look must be one of %s" % [who, named, PORTRAIT_LOOKS])
+		elif look != "" and not has_portrait(look):
+			errors.append("%s: %s has no painted portrait '%s' (art/portrait_art.py)" % [who, named, look])
 	if minutes < MINUTES_MIN or minutes > MINUTES_MAX:
 		errors.append("%s: minutes (how long a win takes) must be %d..%d, not %d" % [who, MINUTES_MIN, MINUTES_MAX, minutes])
 	if floor_size < 0.8 or floor_size > 1.4 or clock < 0.8 or clock > 2.0:
@@ -622,6 +623,6 @@ func _validate_lines(lines: Array[Dictionary], at: String) -> PackedStringArray:
 		elif text.length() > DIALOGUE_MAX_CHARS:
 			errors.append("%s: a line from %s is %d characters (max %d per bubble)" % [at, who, text.length(), DIALOGUE_MAX_CHARS])
 		var look := str(l.get("look", ""))
-		if look != "" and not PORTRAIT_LOOKS.has(look):
-			errors.append("%s: a line's look must be one of %s" % [at, PORTRAIT_LOOKS])
+		if look != "" and not has_portrait(look):
+			errors.append("%s: a line's look '%s' has no painted portrait (art/portrait_art.py)" % [at, look])
 	return errors

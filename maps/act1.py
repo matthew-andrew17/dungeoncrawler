@@ -3,11 +3,11 @@ from compose import Map, V, ai, say
 
 
 def keeper(t):
-    return say("The Gatekeeper", t, "facilities")
+    return say("The Gatekeeper", t, "gatekeeper")
 
 
 def tamsin(t):
-    return say("Tamsin", t, "facilities")
+    return say("Tamsin", t, "tamsin")
 
 
 def vask(t):
@@ -19,11 +19,11 @@ def ashby(t):
 
 
 def perrin(t):
-    return say("Old Perrin", t, "cousin")
+    return say("Old Perrin", t, "perrin")
 
 
 def wick(t):
-    return say("Wick", t, "cousin")
+    return say("Wick", t, "wick")
 
 
 def test_grounds():
@@ -545,7 +545,7 @@ def hollow_hill():
             tamsin("Her handcart's down the bank, east of the track. She never got that last load inside. If you want her to open the door, I'd turn up with her shopping."),
         ],
         npc={"label": "A brass speaking tube", "sprite": "p_gauges", "lines": [
-            say("The tube", "Not today, thank you.")]},
+            say("The tube", "Not today, thank you.", "tube")]},
         journal="The Hollow Hill hums, and there is a door in it. Vask's last delivery never got inside. Finish it, put the lights on for her, and she may answer.",
         journal_done="Vask let you in. Under the Hollow Hill is a Board research annexe, closed on paper, with the doctor in the back of it and the Board's people already through the front.",
         steps=[
