@@ -86,6 +86,10 @@ func add_person(rows: Array[Dictionary]) -> void:
 		runs[-1]["class"] = str(row["class"])
 
 
+## Fewer of a person's floors than this say little about how they play.
+const ENOUGH_FLOORS := 10
+
+
 ## How the bots of each skill did on a person's floors (`jobs`: {skill, row, output}) next to that person, closest first.
 static func likeness(rows: Array[Dictionary], jobs: Array) -> PackedStringArray:
 	var sides := {}
@@ -110,7 +114,9 @@ static func likeness(rows: Array[Dictionary], jobs: Array) -> PackedStringArray:
 	for row: Array in named:
 		out.append(row[1])
 	if not named.is_empty():
-		out.append("closest: the %s bot" % named[0][2])
+		var floors: int = (sides[named[0][2]].bot as Array).size()
+		out.append("closest: the %s bot%s" % [named[0][2],
+			"" if floors >= ENOUGH_FLOORS else " (only %d floors: a guess until there are %d)" % [floors, ENOUGH_FLOORS]])
 	return out
 
 

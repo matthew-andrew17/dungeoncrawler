@@ -146,4 +146,4 @@ func test_a_persons_floors_read_like_the_bots() -> void:
 	var bot := func(skill: String, bars: float, time: float) -> Dictionary:
 		return {"skill": skill, "row": 0, "output": "[play] " + JSON.stringify(_row({"bars": bars, "time": time}))}
 	var like := PlaytestReport.likeness(rows, [bot.call("casual", 3.0, 200.0), bot.call("regular", 0.6, 105.0), bot.call("expert", 0.1, 60.0)])
-	assert_eq(like[-1], "closest: the regular bot", "\n".join(like))
+	assert_true(like[-1].begins_with("closest: the regular bot (only"), "\n".join(like))
