@@ -234,7 +234,7 @@ func _build_services() -> void:
 		_rows.add_child(b)
 	var licenses := director.licenses_for(player)
 	if not licenses.is_empty():
-		_rows.add_child(_label("SKILL LICENSES  (into a free slot, else your skill book)", 8, GOLD))
+		_rows.add_child(_heading("SKILL LICENSES  (into a free slot, else your skill book)", 8, GOLD))
 	for skill in licenses:
 		if FieldNotes.active:
 			FieldNotes.active.record_skill(skill.id)
@@ -247,7 +247,7 @@ func _build_services() -> void:
 		_hover_text(b, "%s  %s" % [skill.description, skill.summary(1)])
 		_rows.add_child(b)
 	if player.uses_ammo():
-		_rows.add_child(_label("SPECIAL AMMO  (%s cycles what's loaded; plain arrows are free)" % Keybinds.short_label(&"ammo"), 8, GOLD))
+		_rows.add_child(_heading("SPECIAL AMMO  (%s cycles what's loaded; plain arrows are free)" % Keybinds.short_label(&"ammo"), 8, GOLD))
 		for ammo: AmmoDefinition in GameContent.ammo_list():
 			var b := _row("%s x%d  (have %d)" % [ammo.display_name, ammo.bundle, player.build.ammo_count(ammo.id)],
 				director.ammo_price(ammo, player), ammo.color)
@@ -265,7 +265,7 @@ func _build_services() -> void:
 func _build_gear() -> void:
 	var stock := director.shop_stock()
 	if stock.is_empty():
-		_rows.add_child(_label("Sold out. You bought the lot. I'm almost impressed.", 8, DIM))
+		_rows.add_child(_heading("Sold out. You bought the lot. I'm almost impressed.", 8, DIM))
 	if _gear_pick and not stock.has(_gear_pick):
 		_gear_pick = null
 	var fresh := _row("Clear the shelf, bring new stock", director.restock_price(player), ACCENT)
@@ -282,7 +282,7 @@ func _build_gear() -> void:
 	for item in stock:
 		if director.is_showcase(item) and not showing:
 			showing = true
-			_rows.add_child(_label("SHOWCASE  (rare or better, priced to match)", 8, GOLD))
+			_rows.add_child(_heading("SHOWCASE  (rare or better, priced to match)", 8, GOLD))
 		var b := _row("%s  (%s)" % [item.name, Item.SLOT_LABELS[item.slot]],
 			director.gear_price(item, player), item.color())
 		b.set_meta(&"item", item)
@@ -357,7 +357,7 @@ func _show_gear_detail() -> void:
 func _build_workshop() -> void:
 	var hub := director.campaign != null
 	var cap := director.refit_cap()
-	_rows.add_child(_label("REFIT WHAT YOU WEAR  (up to +%d here)" % cap, 8, GOLD))
+	_rows.add_child(_heading("REFIT WHAT YOU WEAR  (up to +%d here)" % cap, 8, GOLD))
 	for slot: StringName in Item.SLOTS:
 		var item := player.build.equipped(slot)
 		if item == null:
@@ -376,7 +376,7 @@ func _build_workshop() -> void:
 		b.focus_entered.connect(_show_refit.bind(item, true))
 		b.mouse_entered.connect(_show_refit.bind(item, true))
 		_rows.add_child(b)
-	_rows.add_child(_label("UPGRADES  (%s)" % ("yours for good" if hub else "for the rest of the season"), 8, GOLD))
+	_rows.add_child(_heading("UPGRADES  (%s)" % ("yours for good" if hub else "for the rest of the season"), 8, GOLD))
 	for row in ShopCatalog.workshop_rows(hub):
 		var price := director.workshop_price(str(row.id), player)
 		if price <= 0:
@@ -439,7 +439,7 @@ func _build_boxes() -> void:
 func _fill_box_rows() -> void:
 	UiUtil.clear(_rows)
 	if player.boxes.is_empty():
-		_rows.add_child(_label("No boxes. Earn some. The audience rewards spectacle, not attendance.", 8, DIM))
+		_rows.add_child(_heading("No boxes. Earn some. The audience rewards spectacle, not attendance.", 8, DIM))
 		return
 	# Worst to best: the Bronze pile first, the Legendary at the bottom.
 	for tier in range(LootBox.Tier.BRONZE, LootBox.Tier.LEGENDARY + 1):
@@ -642,6 +642,15 @@ func _label(text: String, font_size: int, color: Color, align := HORIZONTAL_ALIG
 	label.horizontal_alignment = align
 	label.add_theme_font_size_override("font_size", Term.size(font_size))
 	label.add_theme_color_override("font_color", Term.tint(color))
+	return label
+
+
+## A line between the rows: long ones go on to a second line rather than push the window wider (at 150% text size
+## the ammo heading pushed it off the screen).
+func _heading(text: String, font_size: int, color: Color) -> Label:
+	var label := _label(text, font_size, color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = ROW_WIDTH
 	return label
 
 

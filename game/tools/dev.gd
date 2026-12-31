@@ -117,6 +117,14 @@ const SCENARIO_SUITES := {
 	# Furniture stops contestants and lets wide mobs by, and barrels burst, burn and hurt everybody (PropChecks).
 	"props": [["--seed=7", "--depth=3", "--class=fighter", "--scenario=props"], 300.0, "\\[scenario\\] props result=pass"],
 	"campaign": [["--scenario=campaign", "--campaign", "--seed=5"], 300.0, "\\[scenario\\] campaign result=pass"],
+	# The ones that open windows, again with the largest text: whatever opens has to fit the screen and still work (WindowWatch).
+	"menus_large": [["--seed=7", "--class=hunter", "--items=10", "--ranks=2", "--scenario=menus", "--text-size=1.5"], 300.0,
+		"\\[scenario\\] menus result=pass"],
+	"show_large": [["--seed=13", "--org=gravemark", "--class=hunter", "--scenario=show", "--text-size=1.5"], 300.0,
+		"\\[scenario\\] show result=pass"],
+	"title_large": [["--scenario=title", "--text-size=1.5"], 300.0, "\\[scenario\\] title result=pass"],
+	"lot_large": [["--scenario=lot", "--text-size=1.5"], 300.0, "\\[scenario\\] lot result=pass"],
+	"campaign_large": [["--scenario=campaign", "--campaign", "--seed=5", "--text-size=1.5"], 300.0, "\\[scenario\\] campaign result=pass"],
 }
 
 

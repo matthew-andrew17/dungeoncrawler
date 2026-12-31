@@ -34,6 +34,8 @@ var retired_all: Array[Dictionary] = []
 var _queue: Array[int] = []
 ## The naming dialog and its stage-name field (built in _ready; freed in _exit_tree).
 var _name_dialog: PanelContainer
+var _quote: PanelContainer
+var _farewell: Label
 var _name_field: LineEdit
 var _sign_button: Button
 var _roll_button: Button
@@ -111,7 +113,7 @@ func _ready() -> void:
 	page.add_child(gap)
 	var chyron := Broadcast.chyron("RENEWED" if victory else "CANCELLED",
 		"NOTICE OF UNEXPECTED SURVIVAL" if victory else "NOTICE OF CONTESTANT TERMINATION",
-		Broadcast.GREEN if victory else Broadcast.RED)
+		Broadcast.GREEN if victory else Broadcast.RED, _headline(34))
 	page.add_child(chyron)
 	page.add_child(Broadcast.wrapped(_notice(), 9, Color(0.86, 0.9, 1.0), 600))
 
@@ -132,13 +134,14 @@ func _ready() -> void:
 		["Finishers", str(run.stats.get("finishers", 0))], ["Loot boxes opened", str(run.stats.get("boxes_opened", 0))],
 	]
 	for row: Array in rows:
-		grid.add_child(Broadcast.tile(row[1], row[0], Broadcast.ORANGE, 62))
+		grid.add_child(Broadcast.tile(row[1], row[0], Broadcast.ORANGE, 62, _headline(22)))
 
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 6)
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(side)
 	var quote := PanelContainer.new()
+	_quote = quote
 	var qs := Broadcast.box(Color(Broadcast.RED, 0.2) if not victory else Color(Broadcast.GREEN, 0.18), Vector4(8, 4, 8, 6))
 	qs.border_color = SHOWRUNNER_COLOR
 	qs.border_width_left = 3
@@ -149,23 +152,19 @@ func _ready() -> void:
 	quote.add_child(qbox)
 	qbox.add_child(Broadcast.label(org.showrunner_name.to_upper(), 12, SHOWRUNNER_COLOR, &"head"))
 	qbox.add_child(Broadcast.wrapped("\"%s\"" % (org.renewed_line if victory else org.cancelled_line), 8, Color.WHITE, 262))
-	side.add_child(Broadcast.wrapped(_sign_off(), 7, SYSTEM_COLOR, 278))
+	_farewell = Broadcast.wrapped(_sign_off(), 7, SYSTEM_COLOR, 278)
+	side.add_child(_farewell)
 	_retire_label = Broadcast.wrapped("", 8, Color(1.0, 0.9, 0.6), 278)
 	side.add_child(_retire_label)
 	if not victory:
 		side.add_child(_death_buttons())
 
 	_hint = Broadcast.label("", 9, Broadcast.ORANGE, &"bold", HORIZONTAL_ALIGNMENT_RIGHT)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint.offset_top = -40
-	_hint.offset_bottom = -24
-	_hint.offset_right = -14
 	root.add_child(_hint)
 	var payout_text := _payout_text().trim_prefix("RESIDUALS: ").replace("\n", "   ★   ") if not payout.is_empty() else "No residuals booked. Automated contestants are paid in exposure."
 	var bar := Broadcast.ticker("RESIDUALS", payout_text, Broadcast.ORANGE)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -20
 	root.add_child(bar)
+	Broadcast.lay_ticker(bar, _hint)
 	_build_name_dialog()
 	_refresh_retire()
 	# Steam Deck playtest: winners retire automatically; the only choice is the stage name.
@@ -193,6 +192,11 @@ func _death_buttons() -> HBoxContainer:
 		button.name = "Action_" + b[0]
 		button.pressed.connect(_act.bind(b[0]))
 	return row
+
+
+## Headlines and the big numbers are large at any text size: they stay as they are, and leave the room to the text.
+static func _headline(size: int) -> int:
+	return roundi(size / maxf(1.0, Settings.text_scale()))
 
 
 func _notice() -> String:
@@ -253,6 +257,12 @@ func _refresh_retire() -> void:
 				_retire_label.text = "%s has retired to The Lot. Hire them at a Help Wanted sign in The Lot to open a facility. Their residuals are a rounding error; yours just went up." % retired.get("name", "?")
 		_:
 			_retire_label.text = ""
+	_retire_label.visible = _retire_label.text != ""
+	# With larger text there isn't room for the show-runner's goodbye and the paperwork too, and the paperwork has the
+	# buttons on it (at 150% they were below the edge of the screen).
+	var crowded := Settings.text_scale() > 1.0 and _retire_state != ""
+	_quote.visible = not crowded
+	_farewell.visible = Settings.text_scale() <= 1.0 or (victory and _retire_state != "naming")
 	if _name_dialog:
 		_name_dialog.visible = _retire_state == "naming"
 		if _retire_state == "naming":

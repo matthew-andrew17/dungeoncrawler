@@ -1399,7 +1399,12 @@ Done. See the detailed plan above. Original scope:
   this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
   errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
   freeze back and by adding an enemy that appears nowhere: both fail. Known gaps: 4 enemies and 11 optional quest steps the bot didn't
-  come across (`tests/roll_call.json`). Next: one list of Matt's rules, a before/after trial of what a branch changes.
+  come across (`tests/roll_call.json`). Next: a before/after trial of what a branch changes.
+- ✅ 2026-12-31 **House rules** (part 2 of 4): `docs/HOUSE_RULES.md` lists every lasting rule Matt has given with the check that guards it.
+  New game-wide checks: where the System AI may speak, show words in stories, form-filling and clipped speech, painted warnings that ignore their
+  setting, suites GitHub skips, and `WindowWatch`, which looks at every window a scenario opens, at 100% and 150% text. That one found
+  the death screen's buttons and the retirement form off the screen at 150%, the shop wider than the screen, the bag below the fold, and a letter
+  over the speaker's name; all fixed. Each check was tried on an old mistake put back.
 - ✅ 2026-12-31 **Frame times on every bot run** (Matt asked for it): `FrameLog` prints a `[frames]` line a floor and `playtest`,
   `bench`, `smoke` and `run` say which place, fight or moment is slow (`FrameReport`), the bot's own thinking left out. The
   2026-12-29 Grounds slowdown put back on purpose is caught.

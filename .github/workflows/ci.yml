@@ -26,8 +26,10 @@ jobs:
           - name: Unit tests
             command: test
           - name: Scenarios (menus, show, title, lot, dev, bosses, attacks, props, campaign)
-            command: scenario --log=../met-scenarios.txt
+            command: scenario menus show title lot dev bosses attacks props campaign --log=../met-scenarios.txt
             log: met-scenarios
+          - name: Scenarios with the largest text (menus, show, title, lot, campaign)
+            command: scenario menus_large show_large title_large lot_large campaign_large
           # Every floor of every season and every campaign map, read from the data: nothing to add here for a new one.
           - name: Tour of every level (1 of 3)
             command: tour --part=1/3 --log=../met-tour-1.txt
