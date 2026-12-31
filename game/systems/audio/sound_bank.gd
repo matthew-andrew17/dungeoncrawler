@@ -205,6 +205,10 @@ const CUES := {
 	&"sig_reap": {"db": -4.5, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2, "takes": 2},
 	&"sig_valves": {"db": -3.0, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2},
 	&"sig_joint": {"db": -6.0, "jitter": 0.06, "cooldown": 0.1, "positional": true, "voices": 3, "takes": 2},
+	&"sig_scissors": {"db": -5.0, "jitter": 0.05, "cooldown": 0.1, "positional": true, "voices": 3, "takes": 2},
+	&"sig_opening": {"db": -2.5, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2},
+	&"sig_notice": {"db": -4.0, "jitter": 0.05, "cooldown": 0.1, "positional": true, "voices": 2, "takes": 2},
+	&"sig_vacant": {"db": -3.5, "jitter": 0.06, "cooldown": 0.1, "positional": true, "voices": 3, "takes": 2},
 	&"sig_hound": {"db": -5.5, "jitter": 0.04, "cooldown": 0.1, "positional": true, "voices": 2, "takes": 3},
 }
 

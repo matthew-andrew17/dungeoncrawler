@@ -206,6 +206,7 @@ def lowfield():
     m.road([(44, 44), (32, 30), (24, 12)], 1.8, 3)
     m.road([(52, 40), (54, 26), (54, 12)], 1.8, 3)
     m.road([(62, 46), (76, 32), (84, 12)], 1.8, 3)
+    m.road([(76, 32), (74, 20), (71, 12)], 1.8, 3)                  # the city road
     m.road([(42, 48), (26, 42), (11, 38)], 1.8, 3)
     # The green.
     m.clear(42, 40, 22, 18)
@@ -245,6 +246,7 @@ def lowfield():
     m.dress("w_barrel", (52, 74), (62, 74))
     m.put(24, 11, "G")
     m.put(54, 11, "G")
+    m.put(71, 11, "G")
     m.put(84, 11, "G")
     m.put(10, 38, "G")
     m.put(10, 68, "G")
@@ -260,7 +262,7 @@ def lowfield():
     m.save(
         display_name="Lowfield Village", biome="lowfield", gate_style="road", depth=6, level_min=9, level_max=9,
         goal="Talk to Mabel Thresh on the green, then start with her farm: the first gate, up the north lane.",
-        gates=["thresh_farm", "mill_hill", "floor_31", "pumping_station", "camp"], trees=["ash", "ash_wide", "poplar"],
+        gates=["thresh_farm", "mill_hill", "ashgate", "floor_31", "pumping_station", "camp"], trees=["ash", "ash_wide", "poplar"],
         river_flow=V((1, 0)), river_water=True,
         intro=[
             mabel("This is Lowfield, or what's left of it. When I was a girl you could bring a boat up that river. You'll have noticed that you walked."),
@@ -277,7 +279,7 @@ def lowfield():
             {"label": "Duchess", "sprite": "f_cow", "needs": "cleared:floor_31", "lines": [
                 say("Duchess", "Moo.", "duchess")]},
         ],
-        journal="Lowfield, a day's walk up the River Marrow. The river is falling, the fields are falling in after it, and the Board's surveyors arrive a day before each hole does. Four roads lead out of the village and they open in turn: Mabel Thresh's farm, Mill Hill, the hole down to Floor 31, and the old Pumping Station. The camp is back down the west road.",
+        journal="Lowfield, a day's walk up the River Marrow. The river is falling, the fields are falling in after it, and the Board's surveyors arrive a day before each hole does. Four roads lead out of the village and they open in turn: Mabel Thresh's farm, Mill Hill, the hole down to Floor 31, and the old Pumping Station. The city road to Ashgate is the last to open. The camp is back down the west road.",
         outros={
             "thresh_farm": [
                 mabel("So they were never measuring my land at all. They were ordering it, like you'd order a sofa."),
@@ -294,7 +296,8 @@ def lowfield():
                 say("Chair Calloway", "People of Ashgate, this is the Chair of the Board. For your own safety, the city will be evacuated by Friday. Please leave your keys in your doors, and please leave your doors in your houses.", "executive"),
                 ai("I've stopped growing. Thank you. But I'd already had enough water for one more floor, and she means to put Ashgate on it."),
                 ai("There are forty thousand people in Ashgate. I've counted them twice. I took the farm because I didn't know how to stop, and I don't want to do that again. Please hurry."),
-                mabel("So that's what it sounds like. ...Well. It did look after my cow.")],
+                mabel("So that's what it sounds like. ...Well. It did look after my cow."),
+                nell("My sister Wren's in Ashgate. She lights the lamps in the Old Quarter. We've not spoken in nine years. Take the city road, by the orchard. If you see her... just see that she's all right.")],
         })
 
 
@@ -659,7 +662,7 @@ def pumping_station():
     m.save(
         display_name="The Pumping Station", biome="sewers", gate_style="sluice", depth=8, level_min=12, level_max=14,
         goal="Shut the sluices, find Head Keeper Penstock, and turn the river back round.",
-        next_map="lowfield", boss="mr_penstock", river_flow=V((1, 0)), river_water=True,
+        next_map="lowfield", unlocks=["ashgate"], boss="mr_penstock", river_flow=V((1, 0)), river_water=True,
         intro=[
             nell("This is it. They built it to keep the river out of Ashgate's cellars. My gran worked here, and she used to bring me in to listen to the pumps."),
             nell("They sound all wrong now. They've been running backwards since the spring, pushing the whole river down that hole. She'd have cried to hear it."),

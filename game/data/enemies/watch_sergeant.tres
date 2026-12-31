@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"watch_sergeant"
+display_name = "Watch Sergeant"
+description = "Twenty years on the Ashgate Watch, seconded to the Board on a Tuesday. Knows every door in the ward and has been given a list of them. His lantern is his own. The orders are not."
+sprite = &"watch_sergeant"
+color = Color(0.14, 0.14, 0.2, 1)
+body_radius = 8.0
+max_health = 112.0
+move_speed = 62.0
+armor = 3.0
+damage = 20.0
+knockback = 180.0
+aggro_radius = 155.0
+attack_range = 40.0
+telegraph_time = 0.55
+attack_time = 0.2
+recover_time = 0.9
+attack_cooldown = 0.6
+xp_value = 17
+budget_cost = 5
+behavior = &"grunt"
+family = &"board"
+creature_type = &"flesh"
+attack_style = &"raps"
+alt_style = &"whistle"
+strike = &"wood"
+gold_min = 6
+gold_max = 10
+health_orb_chance = 0.5
+item_drop_chance = 0.25

@@ -16,7 +16,7 @@ const FIRST_MAP := &"vat_room"
 const HUB := &"camp"
 ## Every hub, in the order the story reaches them. Lowfield (Act 2) is a gate of the camp and a hub itself: its
 ## gate maps lead back to it, and its road leads back to the camp.
-const HUBS: Array[StringName] = [HUB, &"lowfield"]
+const HUBS: Array[StringName] = [HUB, &"lowfield", &"ashgate"]
 ## The story's acts, for the arrival title, the Journal and "where next". Each stays in one region and is finished
 ## before the next opens (playtest 2026-12-27: "whole things need more structure"). A hub isn't a part of its act.
 const ACTS: Array[Dictionary] = [
@@ -25,6 +25,8 @@ const ACTS: Array[Dictionary] = [
 		"maps": [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab"]},
 	{"title": "Act 2", "name": "Follow the Water", "hub": &"lowfield",
 		"maps": [&"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"]},
+	{"title": "Act 3", "name": "Last Lamps", "hub": &"ashgate",
+		"maps": [&"canal_quays", &"market_ward", &"hall_of_records", &"boards_tower"]},
 ]
 ## The show whose rules (enemy scaling, loot) the campaign borrows until it has its own.
 const RULES_ORG := &"gravemark"

@@ -300,8 +300,43 @@ def mr_penstock(p, rng):                          # where the pipes meet
     p.disc(6, col("8a7034"))
 
 
+def the_founder(p, rng):                          # Founder's Square: setts laid in a sunburst round where he used to stand
+    for i in range(32):
+        a = i * math.tau / 32
+        p.spoke(a, 40, 106, 9 if i % 2 else 7, col("4a4c5a" if i % 2 else "3c3e4a"))
+    for r in (54, 70, 88, 106):
+        p.ring(r, 2, col("2a2c36"))
+    p.ring(44, 5, col("5e6070"))
+    p.diamond(36, col("6a6c7a"))
+    p.diamond(36, col("34363f"), 3)
+    p.diamond(26, col("555763"))
+    for x, y in ((-7, 4), (7, -2)):                                                # the plinth's bolts, and where two feet were
+        p.disc(6, col("4a7a6a"), x, y)
+        p.disc(4, col("35463f"), x, y)
+    for i in range(4):
+        a = i * math.tau / 4
+        p.disc(2.5, col("8a7034"), math.cos(a) * 28, math.sin(a) * 28)
+
+
+def chair_calloway(p, rng):                       # the boardroom carpet: crimson, a gold border, the Board's crest
+    p.disc(104, col("3a1a24"))
+    p.ring(104, 5, col("7a5c2c"))
+    p.ring(94, 2, col("7a5c2c"))
+    for i in range(24):
+        a = i * math.tau / 24
+        p.disc(3.5, col("5a2632"), math.cos(a) * 84, math.sin(a) * 84)
+        p.disc(1.6, col("8a6a34"), math.cos(a) * 84, math.sin(a) * 84)
+    p.ring(74, 2, col("5a2632"))
+    p.disc(40, col("2a1420"))
+    p.ring(40, 3, col("8a6a34"))
+    p.poly([(-16, -20), (16, -20), (16, 4), (0, 24), (-16, 4)], col("7a5c2c"))      # a shield with a door in it
+    p.poly([(-13, -17), (13, -17), (13, 3), (0, 20), (-13, 3)], col("4a1a28"))
+    p.poly([(-5, 8), (-5, -8), (0, -12), (5, -8), (5, 8)], col("8a6a34"))
+    p.poly([(-3, 8), (-3, -7), (0, -10), (3, -7), (3, 8)], col("1c1018"))
+
+
 FLOORS = [regional_manager, vp_of_synergy, dock_master, gordon_reach_truck, lady_hollowmere, ossuary_curator, topiary_dragon,
-          the_gravy, the_great_file, clerk_of_records, warden_ashby, threshing_engine, mr_penstock]
+          the_gravy, the_great_file, clerk_of_records, warden_ashby, threshing_engine, mr_penstock, the_founder, chair_calloway]
 
 
 def build() -> None:

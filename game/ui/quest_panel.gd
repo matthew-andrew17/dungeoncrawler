@@ -124,7 +124,7 @@ func _onward() -> String:
 	var to := CampaignState.map(c.gate_towards(c.map_id))
 	if to:
 		return "Take the gate to %s" % to.display_name
-	return "The road ends here for now. Act 3, Ashgate, isn't built yet." if c.next_place() == &"" else ""
+	return "The road ends here for now. Act 4 isn't built yet." if c.next_place() == &"" else ""
 
 
 func _add_form() -> void:

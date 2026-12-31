@@ -18,7 +18,8 @@ from biome_art import h32, scale
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "game", "assets", "sprites", "gates.png")
-STYLES = ["estate", "wood", "deep_wood", "hill", "lab", "farm", "mill", "drawer", "sluice", "road"]
+STYLES = ["estate", "wood", "deep_wood", "hill", "lab", "farm", "mill", "drawer", "sluice", "road",
+          "city", "quay", "market", "records", "boards"]
 UW, VH, DEPTH, CREST_DEPTH = 80, 92, 10, 3  # the flat picture, and how thick the gate and its ornament are
 W, H = 96, 144                          # one frame
 ANCHOR = (43, 122)
@@ -260,6 +261,73 @@ def vista(f, style):
                 if ((u - mid) / 10) ** 2 + ((v - 20) / 15) ** 2 <= 1:
                     f.dot(u, v, c("d8f4f0") if h32(u, v // 7) % 3 == 0 else c("62b4b8") if h32(u, 1) % 2 else c("3f8c98"))
         f.rect(L, 0, R, 8, lambda u, v: c("a8e0dc") if h32(u // 3, v) % 5 == 0 else c("2f7480"))
+    elif style in ("city", "quay", "market"):
+        sky(f, c("141c38"), c("6a4a5a"))
+        f.disc(mid + 12, 42, 3, c("f4ecd0"))
+        for k, (u0, w, h) in enumerate(((L, 8, 33), (L + 8, 7, 27), (L + 15, 5, 22), (mid + 5, 6, 24), (mid + 11, 6, 30), (mid + 17, 6, 35))):   # rooftops
+            wall = c("3a2c3c") if k % 2 else c("2c2636")
+            f.rect(u0, 8, u0 + w - 1, h, wall)
+            for i in range(w // 2):
+                f.rect(u0 + i, h + i, u0 + w - 1 - i, h + i, c("1e2030"))
+            f.rect(u0 + 1, h, u0 + 2, h + 5, c("2a2230"))
+            for v in range(12, h - 2, 6):
+                for u in range(u0 + 1, u0 + w - 1, 3):
+                    if h32(u, v, k) % 3:
+                        f.rect(u, v, u, v + 2, c("ffcf7a"))
+        if style == "quay":
+            f.rect(L, 0, R, 13, lambda u, v: c("e8b060") if h32(u, v, 3) % 13 == 0 else c("3a5f86") if (u // 3 + v) % 5 == 0 else c("16263a"))
+            f.rect(mid - 13, 5, mid + 9, 9, c("7a4a34"))                         # a barge, afloat
+            f.rect(mid - 15, 9, mid + 11, 10, c("d85c4c"))
+            f.rect(mid - 9, 11, mid + 1, 15, c("2f6a5a"))
+            f.rect(mid - 7, 12, mid - 5, 13, c("ffe8a0"))
+            f.rect(mid + 5, 11, mid + 5, 20, c("8a6a44"))
+        else:
+            f.rect(L, 0, R, 11, lambda u, v: c("4a4c5c") if (u + v * 2) % 5 else c("30323f"))
+            road(f, c("666a7c"), c("848898"), 11)
+            if style == "market":
+                for u0, a in ((mid - 17, c("c04038")), (mid + 6, c("3a6ea0"))):
+                    f.rect(u0 + 1, 4, u0 + 10, 9, c("7a5636"))
+                    for u in range(u0, u0 + 12):
+                        f.rect(u, 15, u, 18, a if (u // 2) % 2 else c("ece2c8"))
+                    f.rect(u0 + 1, 9, u0 + 1, 15, c("543a26"))
+                    f.rect(u0 + 10, 9, u0 + 10, 15, c("543a26"))
+                    for u in range(u0 + 2, u0 + 10, 2):
+                        f.dot(u, 10, c("f0a030"))
+            else:
+                for u0 in (mid - 9, mid + 9):
+                    f.rect(u0, 5, u0, 20, c("14141c"))
+                    f.disc(u0, 22, 2, c("ffbf5a"), c("fff4c0"))
+    elif style == "records":
+        sky(f, c("1c1a1c"), c("4a3a26"), True)
+        for u in range(L, R + 1):                                            # shelves to the ceiling, a reading lamp at the end
+            d = abs(u - mid) / 22
+            if d > 0.24:
+                half = 6 + 22 * d
+                for v in range(TOP + 1):
+                    if abs(v - 25) < half:
+                        shelf = (v - 25) * 9 / half % 3 < 0.7
+                        spine = (c("8a3a34"), c("3a5a7a"), c("4a6a44"), c("b08a4a"))[h32(u // 2, int((v - 25) * 3 / half), 7) % 4]
+                        f.dot(u, v, scale(c("4a3220") if shelf or u % 4 == 0 else spine, 0.45 + 0.75 * d))
+        road(f, c("8a6a44"), c("a88658"), 20)
+        f.rect(mid - 5, 18, mid + 5, 22, c("5a3a24"))
+        f.disc(mid, 27, 4, c("58a070"), c("a0e0a8"))
+        f.rect(mid - 3, 23, mid + 3, 24, c("fff4c0"))
+    elif style == "boards":
+        sky(f, c("1a1022"), c("5a2434"), True)
+        for u in range(L, R + 1):                                            # a lift, waiting, very well lit
+            for v in range(TOP + 1):
+                du, dv = abs(u - mid) / 22, abs(v - 24) / 26
+                d = max(du, dv)
+                tone = c("3a1a26") if int(d * 7) % 2 else c("4a2430")
+                if dv > du:
+                    tone = c("7a2438") if v < 24 and abs(u - mid) < 4 + 18 * d else scale(tone, 0.7)
+                f.dot(u, v, tone)
+        f.rect(mid - 9, 12, mid + 9, 36, GOLD_LO)
+        f.rect(mid - 8, 13, mid + 8, 35, GOLD)
+        f.rect(mid - 7, 14, mid + 7, 34, c("fff0c0"))
+        f.rect(mid, 14, mid, 34, GOLD_LO)
+        for i in range(9):
+            f.dot(mid - 4 + i, 39 + int(3 * (1 - ((i - 4) / 4.5) ** 2)), GOLD_HI)
     else:                                                                    # road: the camp, at night, with the fire lit
         sky(f, c("1a2040"), c("5a4a68"))
         for i in range(9):
@@ -494,6 +562,91 @@ def frame(style, lit, mirrored=False):
         for v in (20, 45):
             f.rect(1, v, 15, v + 1, IRON)
             f.rect(64, v, 78, v + 1, IRON)
+    elif style in ("city", "quay", "market"):
+        brick = blocks(c("8a4e40"), c("4a2a28"), c("aa6a54"), 7, 8, 4)
+        stone = (c("a4a6b2"), c("62646f"), c("d0d2da"))
+        for u0 in (1, 64):
+            f.rect(u0, 0, u0 + 14, 62, brick)
+            f.rect(u0 - 1, 0, u0 + 15, 6, blocks(*stone, 8, 8, 7))
+            for v in range(12, 58, 12):                                        # quoins
+                f.rect(u0, v, u0 + 5, v + 4, stone[0])
+                f.rect(u0 + 9, v + 6, u0 + 14, v + 10, stone[0])
+        f.rect(1, 51, 78, 62, brick)
+        ring(f, *(stone[0], stone[2], stone[1]), 4, False, 5)
+        f.rect(0, 63, 79, 65, stone[2])
+        f.rect(0, 63, 79, 63, stone[1])
+        if style == "city":
+            for u0 in (2, 65):                                                  # a slate cap and a chimney on each post
+                for i in range(7):
+                    f.rect(u0 - 1 + i, 66 + i, u0 + 13 - i, 66 + i, c("5b6176") if i % 3 else c("333746"))
+            f.rect(mid - 12, 66, mid + 12, 80, stone[0])                        # the town clock, stopped
+            f.rect(mid - 13, 81, mid + 13, 82, stone[2])
+            for i in range(6):
+                f.rect(mid - 11 + 2 * i, 83 + i, mid + 11 - 2 * i, 83 + i, c("454a5c"))
+            crest.disc(mid, 73, 6, c("f4ecd0") if lit else c("8a8878"), c("fffbe8") if lit else None)
+            crest.line(mid, 73, mid, 77, INK)
+            crest.line(mid, 73, mid + (-3 if mirrored else 3), 74, INK)
+        elif style == "quay":
+            crest.rect(mid - 1, 66, mid + 1, 85, IRON_HI)                        # an anchor
+            crest.rect(mid - 5, 80, mid + 5, 81, IRON_HI)
+            crest.disc(mid, 87, 2, IRON_HI)
+            for i in range(-9, 10):
+                v = 67 + (i / 9) ** 2 * 7
+                crest.rect(mid + i, v, mid + i, v + 2, IRON_HI if i < 3 else IRON)
+            for s in (-1, 1):
+                crest.line(mid + s * 9, 76, mid + s * 6, 73, IRON_HI)
+                for v in range(14):
+                    crest.dot(mid + s * (27 + (v % 3)), 66 + v // 2, c("c0a878"))
+                crest.disc(mid + s * 30, 70, 4, c("e8e4d8"), c("fffdf2"))            # lifebelts
+                crest.disc(mid + s * 30, 70, 1, c("8a4e40"))
+                for a in (-3, 3):
+                    crest.rect(mid + s * 30 + a, 69, mid + s * 30 + a, 71, c("d04a34"))
+        else:
+            for u in range(4, 76):                                              # an awning the width of the street
+                col = c("c04038") if (u // 6) % 2 else c("f0e6cc")
+                top = 80 - abs(u - mid) // 5
+                crest.rect(u, 66, u, top, col)
+                crest.dot(u, 65, scale(col, 0.7) if u % 6 not in (0, 5) else INK)
+                crest.dot(u, top, scale(col, 1.15))
+            crest.disc(mid, 74, 6, c("e88a2c"), c("ffc060"))                      # a very large orange
+            crest.rect(mid, 80, mid + 1, 82, c("4a7a34"))
+            crest.rect(mid + 2, 81, mid + 5, 82, c("6aa048"))
+    elif style == "records":
+        stone = blocks(c("b8b2a0"), c("747060"), c("dcd6c4"), 9, 15, 7)
+        for u0 in (1, 64):                                                       # columns
+            f.rect(u0 - 1, 0, u0 + 15, 5, c("c8c2b0"))
+            for u in range(u0 + 1, u0 + 14):
+                f.rect(u, 6, u, 54, c("e0dac8") if (u - u0) % 4 == 1 else c("8a8474") if (u - u0) % 4 == 0 else c("b8b2a0"))
+            f.rect(u0 - 1, 55, u0 + 15, 58, c("dcd6c4"))
+        f.rect(0, 51, 79, 58, lambda u, v: stone(u, v) if 15 < u < 64 else c("dcd6c4"))
+        f.rect(0, 59, 79, 66, stone)
+        f.rect(0, 66, 79, 66, c("f0ead8"))
+        for i in range(15):                                                      # a pediment, with a book in it
+            f.rect(2 + i * 2.6, 67 + i, 77 - i * 2.6, 67 + i, c("e8e2d0") if i in (0, 14) else c("a8a290"))
+        crest.rect(mid - 8, 69, mid - 1, 75, c("f4ecd0"))
+        crest.rect(mid + 1, 69, mid + 8, 75, c("f4ecd0"))
+        crest.rect(mid - 9, 68, mid + 9, 68, c("8a3a34"))
+        for v in (70, 72, 74):
+            crest.rect(mid - 7, v, mid - 2, v, c("7a6a58"))
+            crest.rect(mid + 2, v, mid + 7, v, c("7a6a58"))
+    elif style == "boards":
+        dark = lambda u, v: c("4a4654") if u % 5 == 0 else c("2a2834") if u % 5 == 4 else c("36333f")
+        for u0 in (1, 64):
+            f.rect(u0, 0, u0 + 14, 72, dark)
+            f.rect(u0 - 1, 0, u0 + 15, 5, c("1c1a24"))
+            f.rect(u0 + 6, 8, u0 + 8, 66, GOLD_LO)
+            f.rect(u0 + 7, 8, u0 + 7, 66, GOLD)
+            for i in range(4):                                                   # stepped, the way towers were
+                f.rect(u0 + i * 2, 73 + i * 3, u0 + 14 - i * 2, 75 + i * 3, dark)
+                f.rect(u0 + i * 2, 75 + i * 3, u0 + 14 - i * 2, 75 + i * 3, GOLD)
+        f.rect(1, 51, 78, 66, dark)
+        f.rect(1, 51, 78, 52, GOLD_LO)
+        f.rect(1, 65, 78, 66, GOLD)
+        for i in range(-6, 7):                                                   # a sunburst: it's what they had instead of taste
+            crest.line(mid, 66, mid + i * 4.2, 66 + 20 - abs(i) * 1.6, GOLD if i % 2 else GOLD_HI)
+        crest.disc(mid, 67, 6, c("7a2438"), c("a83a50"))
+        crest.rect(mid - 2, 64, mid + 2, 70, GOLD)
+        crest.rect(mid - 1, 64, mid + 1, 69, c("2a1018"))
     else:                                                                    # road: posts, lanterns and bunting
         wood = (c("7a5c40"), c("a48460"), c("4a3626"))
         for u0 in (3, 65):
@@ -520,7 +673,7 @@ def shut(style, chained=True):
     """What stands across the way when it's closed; `chained` is a hub gate's padlock (a winched one has none)."""
     f = Flat()
     mid = (L + R) // 2
-    flat = style in ("hill", "lab", "drawer")
+    flat = style in ("hill", "lab", "drawer", "records", "boards")
     dim = {"wood": c("1c2a18"), "deep_wood": c("0e1020"), "estate": c("1a1c28"), "road": c("16182a"), "sluice": c("12242a")}
     for u in range(L, R + 1):
         f.rect(u, 0, u, arch(u, flat), dim.get(style, c("14121a")))
@@ -577,6 +730,28 @@ def shut(style, chained=True):
             f.rect(u, 0, u + 1, 0, IRON_HI)
         for v in range(8, 48, 9):
             f.rect(L, v, R, v + 1, IRON_LO if style == "drawer" else c("6a4a3a"))
+    elif style in ("city", "market"):                                       # iron gates, with the Board's stripes across them
+        for u in range(L + 1, R, 5):
+            f.rect(u, 1, u + 1, arch(u) - 3, IRON)
+            f.rect(u, 1, u, arch(u) - 3, IRON_HI)
+        for v in (3, 24, 36):
+            f.rect(L, v, R, v + 1, IRON_HI)
+        f.rect(L, 9, R, 14, lambda u, v: c("d8d0bc") if (u + v) % 10 < 5 else c("b03a34"))
+    elif style == "quay":                                                    # lock gates, mitred, weeping
+        f.rect(L, 0, R, 42, lambda u, v: planks(c("5a4a3a"), c("2c2420"), 8, 6)(u, v) if v > 14 else planks(c("34483c"), c("1c2822"), 8, 6)(u, v))
+        for v in (6, 20, 34):
+            f.rect(L, v, R, v + 2, c("7a6650"))
+        f.rect(mid, 0, mid + 1, 42, INK)
+        for u in (L + 9, R - 7):
+            f.rect(u, 2, u, 16, c("8ac0d8"))
+    elif style in ("records", "boards"):
+        a, b, trim = (c("6a4428"), c("3a2416"), c("b08a4a")) if style == "records" else (c("5a1c2c"), c("30101a"), GOLD)
+        f.rect(L, 0, R, TOP, planks(a, b, 5, 11))
+        for u0 in (L + 2, mid + 2):
+            for v0 in (4, 28):
+                f.rect(u0, v0, u0 + 17, v0 + 18, trim)
+                f.rect(u0 + 1, v0 + 1, u0 + 16, v0 + 17, scale(a, 0.8))
+        f.rect(mid, 0, mid, TOP, INK)
     else:
         f.rect(L, 0, R, 40, planks(c("8a6a48"), c("4e3826"), 6, 5))
         for v in (8, 30):

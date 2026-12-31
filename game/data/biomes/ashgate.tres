@@ -1,0 +1,231 @@
+[gd_resource type="Resource" script_class="BiomeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/definitions/biome_definition.gd" id="1_biome"]
+[ext_resource type="Script" path="res://data/definitions/room_prefab.gd" id="2_room"]
+[ext_resource type="Resource" path="res://data/enemies/relocation_officer.tres" id="e_relocation_officer"]
+[ext_resource type="Resource" path="res://data/enemies/canal_naga.tres" id="e_canal_naga"]
+[ext_resource type="Resource" path="res://data/enemies/watch_sergeant.tres" id="e_watch_sergeant"]
+[ext_resource type="Resource" path="res://data/enemies/the_breach.tres" id="e_the_breach"]
+[ext_resource type="Resource" path="res://data/enemies/cobble_golem.tres" id="e_cobble_golem"]
+[ext_resource type="Resource" path="res://data/enemies/rooftop_gargoyle.tres" id="e_rooftop_gargoyle"]
+[ext_resource type="Resource" path="res://data/enemies/the_founder.tres" id="e_the_founder"]
+
+[sub_resource type="Resource" id="start_tram_stop"]
+script = ExtResource("2_room")
+id = &"tram_stop"
+display_name = "The Last Stop"
+tags = PackedStringArray("start")
+rows = PackedStringArray(".............", ".1..2...2.1..", ".............", "......P......", ".............", ".3..b....4...", ".............")
+dressing = {"1": &"v_lamp", "2": &"v_trunks", "3": &"v_trunks", "4": &"v_postbox"}
+
+[sub_resource type="Resource" id="start_carriage_arch"]
+script = ExtResource("2_room")
+id = &"carriage_arch"
+display_name = "The Carriage Arch"
+tags = PackedStringArray("start")
+rows = PackedStringArray("..........", ".##....##.", ".#......#.", "....P.....", "..........", ".1..b..2..", "..........")
+dressing = {"1": &"v_lamp", "2": &"v_handcart"}
+
+[sub_resource type="Resource" id="stairs_cellar_steps"]
+script = ExtResource("2_room")
+id = &"cellar_steps"
+display_name = "The Area Steps"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray("..........", ".1111111..", "..........", "....S.....", ".2......2.", ".e..3...e.", "..........")
+dressing = {"1": &"v_rail_x", "2": &"v_lamp", "3": &"v_trunks"}
+
+[sub_resource type="Resource" id="stairs_assembly_point"]
+script = ExtResource("2_room")
+id = &"assembly_point"
+display_name = "Assembly Point Nine"
+tags = PackedStringArray("stairs")
+rows = PackedStringArray("...........", ".1...4...1.", "...........", ".....S.....", "..3.....3..", ".e...2...e.", "...........")
+dressing = {"1": &"v_barricade", "2": &"v_notice", "3": &"v_trunks", "4": &"v_wagon"}
+
+[sub_resource type="Resource" id="vault_pawnbrokers"]
+script = ExtResource("2_room")
+id = &"pawnbrokers"
+display_name = "The Pawnbroker's"
+tags = PackedStringArray("vault")
+rows = PackedStringArray(".........", ".#######.", ".#1c.b2#.", ".#.....#.", ".##.t.##.", "..3.e.4..", ".........")
+dressing = {"1": &"v_trunks", "2": &"v_ledgers", "3": &"v_postbox", "4": &"v_lamp"}
+
+[sub_resource type="Resource" id="vault_coal_merchant"]
+script = ExtResource("2_room")
+id = &"coal_merchant"
+display_name = "The Coal Merchant's Yard"
+tags = PackedStringArray("vault")
+rows = PackedStringArray("..........", ".###..###.", ".#1.c..2#.", ".#......#.", ".###..###.", "..3.e.....", "..........")
+dressing = {"1": &"v_crates", "2": &"v_crates", "3": &"v_handcart"}
+
+[sub_resource type="Resource" id="combat_fish_market"]
+script = ExtResource("2_room")
+id = &"fish_market"
+display_name = "The Fish Market"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".1.2.1.2.1..", "............", "...e....e...", "............", ".2.1.2.1..3.", "............")
+dressing = {"1": &"v_stall_blue", "2": &"v_stall_red", "3": &"v_handcart"}
+
+[sub_resource type="Resource" id="combat_fountain_court"]
+script = ExtResource("2_room")
+id = &"fountain_court"
+display_name = "Dolphin Court"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".1........1.", "............", "....e.2.e...", "............", ".1..3..3..1.", "............")
+dressing = {"1": &"v_lamp", "2": &"v_fountain", "3": &"v_postbox"}
+
+[sub_resource type="Resource" id="combat_left_luggage"]
+script = ExtResource("2_room")
+id = &"left_luggage"
+display_name = "The Left Luggage"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".1.1..1.1...", "............", "..e...2...e.", "............", ".1..1..1..1.", "............")
+dressing = {"1": &"v_trunks", "2": &"v_wagon"}
+
+[sub_resource type="Resource" id="combat_coal_wharf"]
+script = ExtResource("2_room")
+id = &"coal_wharf"
+display_name = "Coal Wharf"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".1..2...1...", "............", "...e....e...", ".3..3..3..3.", "............", "..~~~~~~~~..", "............")
+dressing = {"1": &"v_crates", "2": &"v_crane", "3": &"v_bollard"}
+
+[sub_resource type="Resource" id="combat_checkpoint"]
+script = ExtResource("2_room")
+id = &"checkpoint"
+display_name = "The Checkpoint"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("..............", ".1.1.1..1.1.1.", "..............", "...e...2..e...", "..............", ".1.1.1..1.1.1.", "..............")
+dressing = {"1": &"v_barricade", "2": &"v_notice"}
+min_depth = 2
+
+[sub_resource type="Resource" id="combat_terrace_yard"]
+script = ExtResource("2_room")
+id = &"terrace_yard"
+display_name = "The Back Yards"
+tags = PackedStringArray("combat")
+rows = PackedStringArray("............", ".##########.", ".#1.#..#.2#.", ".#..#..#..#.", "....e..e....", ".####..####.", "......t.....", "............")
+dressing = {"1": &"v_crates", "2": &"v_trunks"}
+min_depth = 2
+
+[resource]
+script = ExtResource("1_biome")
+id = &"ashgate"
+music = &"ashgate"
+display_name = "Ashgate"
+layout_style = "wilds"
+themes = Array[Dictionary]([{"id": "market", "wall": [&"v_stall_red"], "centre": [&"v_stall_blue"], "run": 2}, {"id": "evacuation", "wall": [&"v_notice"], "centre": [&"v_trunks"], "run": 1}, {"id": "dockside", "wall": [&"v_crates"], "centre": [&"v_handcart"], "run": 1}])
+scenes = Array[Dictionary]([{"id": "left_behind", "rows": ["1..2", "....", ".1.1"], "dressing": {"1": &"v_trunks", "2": &"v_handcart"}}, {"id": "stalls", "rows": ["1.2", "...", "2.1"], "dressing": {"1": &"v_stall_red", "2": &"v_stall_blue"}}, {"id": "assembly", "rows": ["1.1", "...", "2.3"], "dressing": {"1": &"v_barricade", "2": &"v_notice", "3": &"v_lamp"}}])
+arena = Array[StringName]([&"v_barricade", &"v_lamp", &"v_trunks"])
+tile_art = &"ashgate"
+floor_decor = &"route_arrows"
+lamp_style = &"v_lamp"
+trap_style = &"coal_hole"
+hazard_look = "wagon"
+hazards_per_floor = 1
+blurb = "This is Ashgate. Forty thousand people lived here until they were asked to stop. There are lamps lit in some of the windows, and I'd be obliged if you were careful, because I don't know all of them are empty."
+prefabs = Array[ExtResource("2_room")]([SubResource("start_tram_stop"), SubResource("start_carriage_arch"), SubResource("stairs_cellar_steps"), SubResource("stairs_assembly_point"), SubResource("vault_pawnbrokers"), SubResource("vault_coal_merchant"), SubResource("combat_fish_market"), SubResource("combat_fountain_court"), SubResource("combat_left_luggage"), SubResource("combat_coal_wharf"), SubResource("combat_checkpoint"), SubResource("combat_terrace_yard")])
+enemies = {
+&"grunt": ExtResource("e_relocation_officer"),
+&"spitter": ExtResource("e_canal_naga"),
+&"supervisor": ExtResource("e_watch_sergeant"),
+&"hr_rep": ExtResource("e_the_breach"),
+&"golem": ExtResource("e_cobble_golem"),
+&"gargoyle": ExtResource("e_rooftop_gargoyle")
+}
+boss = ExtResource("e_the_founder")
+packs = Array[Dictionary]([{
+"enemies": {
+&"grunt": 3
+},
+"min_depth": 1,
+"weight": 3.0
+}, {
+"enemies": {
+&"gargoyle": 3
+},
+"min_depth": 1,
+"weight": 2.0
+}, {
+"enemies": {
+&"grunt": 2,
+&"gargoyle": 2
+},
+"min_depth": 1,
+"weight": 2.0
+}, {
+"enemies": {
+&"golem": 1,
+&"grunt": 2
+},
+"min_depth": 1,
+"weight": 2.0
+}, {
+"enemies": {
+&"golem": 2
+},
+"min_depth": 1,
+"weight": 1.2
+}, {
+"enemies": {
+&"grunt": 2,
+&"spitter": 1
+},
+"min_depth": 1,
+"weight": 2.0
+}, {
+"enemies": {
+&"spitter": 2,
+&"gargoyle": 1
+},
+"min_depth": 1,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 3,
+&"supervisor": 1
+},
+"min_depth": 2,
+"weight": 1.2
+}, {
+"enemies": {
+&"hr_rep": 1,
+&"gargoyle": 2
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"golem": 2,
+&"spitter": 1
+},
+"min_depth": 2,
+"weight": 1.0
+}, {
+"enemies": {
+&"golem": 1,
+&"supervisor": 1,
+&"gargoyle": 2
+},
+"min_depth": 3,
+"weight": 1.0
+}, {
+"enemies": {
+&"grunt": 3,
+&"hr_rep": 1
+},
+"min_depth": 3,
+"weight": 0.9
+}])
+budget_per_depth = 7
+floor_colors = PackedColorArray(0.3373, 0.3490, 0.4078, 1, 0.4235, 0.4392, 0.5098, 1, 0.4667, 0.4784, 0.5333, 1)
+wall_colors = PackedColorArray(0.2706, 0.2902, 0.3608, 1, 0.4863, 0.2745, 0.2196, 1, 0.3529, 0.1882, 0.1569, 1)
+pit_colors = PackedColorArray(0.0863, 0.1490, 0.2275, 1, 0.2471, 0.2588, 0.3098, 1)
+cover_color = Color(0.48, 0.34, 0.21, 1)
+exit_styles = PackedStringArray("stairs")
+exit_theme = "sewer"
+elevation = 2
+soft_cover = 0.0
+buildings = 3
+roof_style = "slate"
+ambient_darkness = 0.45

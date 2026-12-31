@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"paviours_rammer"
+display_name = "Paviour's Rammer"
+description = "It puts paving stones into the ground so they stay there. It isn't fussy, and four good drops will do the same for anybody standing on them."
+slot = &"weapon"
+family = &"blunt"
+class_affinity = Array[StringName]([&"fighter"])
+implicits = PackedStringArray("damage +16%", "might +1")
+attack_speed = 0.8
+basic_attack = &"bludgeon"
+color = Color(0.604, 0.416, 0.235, 1)
+home_biomes = Array[StringName]([&"ashgate"])
+trick = {"fourth_root": 0.9}

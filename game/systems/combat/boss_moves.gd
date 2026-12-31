@@ -188,6 +188,38 @@ const MOVES := {
 			{"at": 1.52, "kind": &"wedge", "angles": [0.0], "r": 78.0, "half": PI * 0.25, "share": 0.8, "look": &"key"}]},
 	&"hose_down": {"text": "opens the hose and hoses down the room from one side to the other", "sound": &"throw", "pose": &"throw", "near": 45.0, "far": 210.0, "sight": true, "tell": 0.7,
 		"shots": {"count": 11, "fan": 1.8, "gap": 0.075, "speed": 250.0, "range": 210.0, "r": 5.0, "share": 0.45, "thing": &"water"}},
+	# --- The Founder: ribbon-cutting scissors, a plinth and the pigeons that came with it ---
+	&"cut_the_ribbon": {"text": "closes the scissors on you: wide, narrower, then shut", "sound": &"swing", "pose": &"sweep", "near": 0.0, "far": 95.0, "sight": true, "tell": 0.8,
+		"beats": [
+			{"at": 0.0, "kind": &"lane", "angles": [-0.62, 0.62], "r": 112.0, "half": 8.0, "share": 0.8, "look": &"blades"},
+			{"at": 0.4, "kind": &"lane", "angles": [-0.3, 0.3], "r": 112.0, "half": 8.0, "share": 0.8, "look": &"blades"},
+			{"at": 0.85, "kind": &"lane", "angles": [0.0], "r": 122.0, "half": 12.0, "share": 1.0, "look": &"blades"}]},
+	&"step_down": {"text": "steps down off a plinth that isn't there, onto you, and the paving jumps", "sound": &"slam", "pose": &"slam", "near": 45.0, "far": 200.0, "tell": 0.7,
+		"rush": {"speed": 0.0, "time": 0.85, "leap": true},
+		"then": [
+			{"at": 0.0, "kind": &"disc", "angles": [0.0], "out": 0.0, "r": 38.0, "share": 1.0, "look": &"stamp_foot"},
+			{"at": 0.5, "kind": &"ring", "angles": [0.0], "r0": 42.0, "r": 78.0, "share": 0.6, "look": &"paving"}]},
+	&"foundation_stones": {"text": "lays the foundation stones, one after another, in your direction", "sound": &"throw", "pose": &"throw", "near": 50.0, "far": 210.0, "sight": true, "tell": 0.65,
+		"lobs": {"count": 6, "at": &"march", "gap": 0.17, "spread": 33.0, "r": 21.0, "flight": 0.65, "share": 0.75, "thing": &"cobble"}},
+	&"pigeons": {"text": "puts up every pigeon he has. They go out, and they come home", "sound": &"throw", "pose": &"throw", "near": 0.0, "far": 190.0, "tell": 0.7,
+		"shots": {"count": 9, "fan": TAU, "gap": 0.0, "speed": 135.0, "range": 125.0, "r": 6.0, "share": 0.5, "thing": &"pigeon", "returns": true},
+		"two": {"shots": {"count": 13, "fan": TAU, "gap": 0.0, "speed": 145.0, "range": 135.0, "r": 6.0, "share": 0.5, "thing": &"pigeon", "returns": true}}},
+	# --- Chair Calloway: a gavel, a purse and a quorum of one ---
+	&"motion_carried": {"text": "brings the gavel down where you are, three times, for proposed, seconded and carried", "sound": &"slam", "pose": &"slam", "near": 0.0, "far": 130.0, "sight": true, "tell": 0.65,
+		"beats": [
+			{"at": 0.0, "kind": &"disc", "angles": [0.0], "out": 0.0, "r": 24.0, "share": 0.6, "on_target": true, "look": &"gavel"},
+			{"at": 0.55, "kind": &"disc", "angles": [0.0], "out": 0.0, "r": 28.0, "share": 0.7, "on_target": true, "re_aim": true, "look": &"gavel"},
+			{"at": 1.2, "kind": &"disc", "angles": [0.0], "out": 0.0, "r": 42.0, "share": 1.0, "on_target": true, "re_aim": true, "look": &"gavel"}]},
+	&"golden_handshake": {"text": "crosses the floor to shake your hand, and shows you the door with it", "sound": &"charge", "pose": &"charge", "near": 60.0, "far": 230.0, "sight": true, "tell": 0.7,
+		"rush": {"speed": 280.0, "time": 0.6},
+		"then": [{"at": 0.32, "kind": &"wedge", "angles": [0.0], "r": 62.0, "half": 0.8, "share": 0.8, "shove": 2.2, "re_aim": true, "look": &"handshake"}]},
+	&"dividend": {"text": "pays a dividend: gold coins that come back off the walls", "sound": &"throw", "pose": &"throw", "near": 45.0, "far": 220.0, "sight": true, "tell": 0.65,
+		"shots": {"count": 5, "fan": 1.1, "gap": 0.09, "speed": 185.0, "range": 420.0, "r": 6.0, "share": 0.5, "thing": &"coin", "bounces": 1},
+		"two": {"shots": {"count": 7, "fan": 1.5, "gap": 0.08, "speed": 190.0, "range": 480.0, "r": 6.0, "share": 0.5, "thing": &"coin", "bounces": 2}}},
+	&"any_objections": {"text": "asks if there are any objections, and clears the room of them; close to her is the only seat left, until it isn't", "sound": &"slam", "pose": &"slam", "near": 0.0, "far": 85.0, "tell": 0.8,
+		"beats": [
+			{"at": 0.0, "kind": &"ring", "angles": [0.0], "r0": 44.0, "r": 112.0, "share": 0.9, "look": &"objection"},
+			{"at": 0.75, "kind": &"disc", "angles": [0.0], "out": 0.0, "r": 42.0, "share": 0.9, "look": &"gavel"}]},
 }
 ## The swing's follow-through after the last beat of a planted move.
 const FOLLOW_THROUGH := 0.22

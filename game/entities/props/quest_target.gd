@@ -131,7 +131,7 @@ func _draw() -> void:
 			if not done:
 				_box(Rect2(-2, -8, 4, 4), BRASS)
 				draw_rect(Rect2(-1, -7, 1, 2), OUTLINE)
-		"lever", "brazier", "stamp", "valve", "plate", "reader", "counter", "panel":
+		"lever", "brazier", "stamp", "valve", "plate", "reader", "counter", "panel", "gas_lamp", "bell":
 			_draw_fixture(str(step.look), done)
 		_:
 			# A portrait on an easel: a gilt frame round a boy whose face has been painted out (or not).

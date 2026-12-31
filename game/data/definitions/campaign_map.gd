@@ -24,13 +24,13 @@ extends Resource
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
 ##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow, the Grounds and Wychwood a: the odd one out, a
-##   toad or a boar, z: a scarecrow or a shambler); letters within PACK_REACH cells of each other form one pack.
+##   toad or a boar, z: a scarecrow or a shambler, Ashgate a gargoyle, z golem); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
 const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
 	"r": &"rat", "b": &"fatberg", "u": &"unblocker", "e": &"reaper", "k": &"crow"}
 ## Letters that mean different creatures on different sets: the first of these the set has.
-const PACK_EITHER := {"a": [&"toad", &"boar", &"security"], "z": [&"scarecrow", &"shambler"]}
+const PACK_EITHER := {"a": [&"toad", &"boar", &"security", &"gargoyle"], "z": [&"scarecrow", &"shambler", &"golem"]}
 const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap",
 	"d": &"desk", "p": &"plant", "w": &"cooler", "x": &"copier"}
 const RECORDING_MARKS := "123456789"
@@ -44,14 +44,16 @@ const CHUNK_MIN_FLOOR := 8
 const LANDMARKS: Array[StringName] = [&"windmill"]
 ## The trees MapTrees draws, in the order of its sheet (TREES in art/tree_art.py), and what GroundCover paints: letter
 ## in a ground file -> column of its sheet (KINDS in art/ground_art.py; the small letter's rows run along the map's x).
-## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash.
+## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash,
+## f flagstones, r red carpet.
 const TREE_KINDS: Array[StringName] = [&"oak", &"oak_wide", &"oak_autumn", &"pine", &"pine_tall", &"dead", &"ash", &"ash_wide",
-	&"apple", &"poplar", &"lime", &"yew", &"cypress"]
+	&"apple", &"poplar", &"lime", &"yew", &"cypress", &"chimney", &"chimney_tall", &"dormer", &"roof_tank"]
 const GROUND := {"p": 0, "P": 1, "c": 2, "C": 3, "k": 4, "K": 5, "s": 6, "S": 7, "y": 8, "o": 9, "m": 10, "l": 11,
-	"h": 12, "g": 13, "u": 14, "a": 15}
+	"h": 12, "g": 13, "u": 14, "a": 15, "f": 16, "r": 17}
 ## The columns of the gate sheet, in order (art/gate_art.py STYLES), and which one a set gets by default.
-const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road"]
-const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice"}
+const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road",
+	&"city", &"quay", &"market", &"records", &"boards"]
+const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice", &"ashgate": &"city"}
 const PASS_THROUGH := "#O~. +%"
 const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 

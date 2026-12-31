@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cobble_golem"
+display_name = "Cobble Golem"
+description = "A piece of Ashgate that was walked on for four hundred years and has now stood up. Held together with mud, tar and a very long memory for boots. One fist used to be a bollard and still gives way to nobody."
+sprite = &"cobble_golem"
+color = Color(0.49, 0.5, 0.56, 1)
+body_radius = 8.0
+max_health = 74.0
+move_speed = 48.0
+armor = 5.0
+damage = 17.0
+knockback = 190.0
+aggro_radius = 130.0
+attack_range = 28.0
+telegraph_time = 0.7
+attack_time = 0.2
+recover_time = 1.0
+attack_cooldown = 0.8
+xp_value = 8
+budget_cost = 3
+behavior = &"grunt"
+family = &"city"
+creature_type = &"construct"
+attack_style = &"shatter"
+strike = &"stone"
+gold_min = 2
+gold_max = 4
+health_orb_chance = 0.2

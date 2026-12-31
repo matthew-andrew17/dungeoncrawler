@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/enemies/rootbound.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"the_breach"
+display_name = "The Breach"
+description = "The next floor, putting a finger through to see what is up here. It has found a street, a sign and several people, and it is keeping all of them. Close it before it learns to use the sign."
+sprite = &"the_breach"
+color = Color(0.85, 0.31, 0.17, 1)
+body_radius = 8.0
+max_health = 72.0
+move_speed = 6.0
+armor = 2.0
+damage = 9.0
+knockback = 80.0
+aggro_radius = 170.0
+attack_range = 115.0
+telegraph_time = 0.6
+attack_time = 0.05
+recover_time = 0.7
+attack_cooldown = 3.0
+xp_value = 10
+budget_cost = 3
+behavior = &"generator"
+family = &"city"
+creature_type = &"construct"
+attack_style = &"burst"
+shot = &"cobble"
+gold_min = 3
+gold_max = 6
+health_orb_chance = 0.25
+item_drop_chance = 0.1
+spawns = ExtResource("2_spawn")

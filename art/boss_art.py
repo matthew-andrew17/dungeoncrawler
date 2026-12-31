@@ -818,12 +818,70 @@ def mr_penstock(worn=False):
     return dict(spec, worn=True, torso=both(torso, leaking), head=both(head, cracked))
 
 
+def the_founder(worn=False):
+    """Second phase: he has split along the casting seams, the hat is stove in and something under the square is alight in him."""
+    spec = dict(ea.the_founder(), poses={"sweep": "cleave"})
+    if not worn:
+        return spec
+    torso, head = spec["torso"], spec["head"]
+    hot, core = hexc("ff6a2a"), hexc("ffd87a")
+
+    def seam(c, pts):
+        for a, b in zip(pts, pts[1:]):
+            c.line(a, b, hexc("2a1410"), 1.3)
+        for a, b in zip(pts, pts[1:]):
+            c.line(a, b, hot, 0.8)
+            c.line(a, b, core, 0.3)
+
+    def split(c, b, f):
+        seam(c, [(b.x0 + 2, b.y0), (b.x0 + 5, b.y0 + 4), (b.x0 + 3, b.y0 + 8), (b.x0 + 6, b.y1)])
+        seam(c, [(b.x1 - 1, b.y0 + 3), (b.x1 - 4, b.y0 + 7), (b.x1 - 2, b.y1 + 2)])
+
+    def stove_in(c, b, f):
+        cx, cy = b.head
+        c.poly([(cx - 1, cy - 14), (cx + 6, cy - 14), (cx + 5, cy - 8.6), (cx + 1.6, cy - 10)], hexc("241812"))
+        seam(c, [(cx + 1.4, cy - 10.4), (cx - 1, cy - 7), (cx + 0.6, cy - 5)])
+        if f:
+            seam(c, [(cx + 3.6, cy - 3), (cx + 2.4, cy + 0.6), (cx + 3.8, cy + 3)])
+            for ex in (cx - 0.6, cx + 2.2):
+                c.blk(ex, cy - 0.6, 3, 2, core)
+    return dict(spec, worn=True, torso=both(torso, split), head=both(head, stove_in))
+
+
+def chair_calloway(worn=False):
+    """Second phase: the pin is out, the hair is down, and the charter is out of her coat and open for everyone to see."""
+    spec = dict(ea.chair_calloway(), poses={"sweep": "cleave"})
+    if not worn:
+        return spec
+    torso, head = spec["torso"], spec["head"]
+    silver, vellum, wax = hexc("d8dce6"), hexc("f0dca0"), hexc("c02438")
+
+    def charter(c, b, f):
+        x, y = b.x0 - 1, b.y0 + 5
+        c.poly([(x - 5, y - 1), (x + 4, y - 3), (x + 5.4, y + 9), (x - 4, y + 10.4)], hexc("8a6a34"))
+        c.poly([(x - 4.2, y - 0.4), (x + 3.4, y - 2.1), (x + 4.6, y + 8.3), (x - 3.2, y + 9.4)], vellum)
+        for i in range(4):
+            c.line((x - 3, y + 1.4 + i * 1.7), (x + 2.8 - (i % 2), y + 0.4 + i * 1.7), hexc("6a5030"), 0.35)
+        c.disc(x + 2.2, y + 7.4, 1.6, wax)
+
+    def loose(c, b, f):
+        cx, cy = b.head
+        for dx, tx, ty in ((-3.6, -6.6, 9), (-4.6, -9, 6), (3.4, 6, 8)):
+            c.line((cx + dx, cy - 2), (cx + tx, cy + ty * 0.5), hexc("a8aebe"), 1.8)
+            c.line((cx + dx, cy - 2), (cx + tx, cy + ty * 0.5), silver, 1.1)
+            c.line((cx + tx, cy + ty * 0.5), (cx + tx - 1, cy + ty), silver, 0.7)
+        if f:
+            for ex in (cx - 0.6, cx + 2.2):
+                c.blk(ex, cy - 0.6, 2, 2, hexc("ffcf5a"))
+    return dict(spec, worn=True, torso=both(torso, charter), head=both(head, loose))
+
+
 BOSSES = {
     "regional_manager": regional_manager, "vp_of_synergy": vp_of_synergy, "dock_master": dock_master,
     "gordon_reach_truck": gordon_reach_truck, "lady_hollowmere": lady_hollowmere, "ossuary_curator": ossuary_curator,
     "topiary_dragon": topiary_dragon, "the_gravy": the_gravy, "the_great_file": the_great_file,
     "clerk_of_records": clerk_of_records, "warden_ashby": warden_ashby, "threshing_engine": threshing_engine,
-    "mr_penstock": mr_penstock,
+    "mr_penstock": mr_penstock, "the_founder": the_founder, "chair_calloway": chair_calloway,
 }
 
 

@@ -54,7 +54,7 @@ const SHOTS := {
 	&"letter": &"shot_paper", &"form": &"shot_paper", &"script": &"shot_paper", &"rag": &"shot_cloth", &"leaf": &"shot_wood",
 	&"straw": &"shot_wood", &"plank": &"shot_wood", &"parcel": &"shot_crate", &"plate": &"shot_plate", &"slate": &"shot_plate",
 	&"stinger": &"shot_sting", &"web": &"shot_web", &"coal": &"shot_coal", &"grease": &"shot_wet", &"sludge": &"shot_wet",
-	&"ink": &"shot_wet", &"meatball": &"shot_wet",
+	&"ink": &"shot_wet", &"meatball": &"shot_wet", &"water": &"shot_wet", &"cobble": &"shot_crate",
 }
 ## Ranged styles that throw nothing from the table above.
 const SHOT_STYLES := {

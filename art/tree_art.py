@@ -5,6 +5,7 @@
 Output: game/assets/sprites/trees.png, one 72x96 frame per entry of TREES, side by side, the foot of the trunk at
 (36, 86). CampaignMap.TREE_KINDS lists the same names in the same order; test_campaign_map checks the width.
 """
+import math
 import os
 import random
 import sys
@@ -12,7 +13,7 @@ import sys
 from PIL import Image
 
 import make_slice as ms
-from biome_art import A, GR, LO, WW, h32, scale
+from biome_art import A, AG, GR, LO, WW, h32, scale
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "game", "assets", "sprites", "trees.png")
@@ -147,6 +148,66 @@ def dead(bark, seed):
 WB = (WW["bark"], WW["bark_hi"], WW["bark_lo"])
 LB = (LO["bark"], LO["bark_hi"], LO["bark_lo"])
 GB = (GR["bark"], scale(GR["bark"], 1.3), GR["bark_lo"])
+def rooftop(kind, seed):
+    """What grows on the roofs of Ashgate: chimneys, dormers and a water butt. They stand where a wood's trees would."""
+    im, px = new()
+    rng = random.Random(seed)
+
+    def brick(x0, x1, y0, y1):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                c = AG["mortar"] if y % 3 == 0 or (x + (y // 3 % 2) * 2) % 5 == 0 else (AG["brick_hi"] if x < x0 + 3 else AG["brick"])
+                px[x, y] = A(scale(c, 0.68) if x > x0 + (x1 - x0) * 0.62 else c)
+
+    def slab(x0, x1, y0, y1, hi, lo):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px[x, y] = A(hi if y == y0 or x < x0 + 2 else lo)
+
+    def pots(x0, n, y, tall):
+        for i in range(n):
+            x = x0 + i * 6
+            h = tall - rng.randrange(3)
+            slab(x, x + 3, y - h, y, AG["brick_hi"], AG["brick"])
+            slab(x - 1, x + 4, y - h - 1, y - h, AG["stone_hi"], AG["stone_lo"])
+
+    if kind == "stack":
+        brick(27, 45, 58, FOOT)
+        slab(25, 47, 55, 57, AG["stone_hi"], AG["stone_lo"])
+        pots(28, 3, 54, 9)
+    elif kind == "tall":
+        brick(31, 41, 38, FOOT)
+        slab(29, 43, 35, 37, AG["stone_hi"], AG["stone_lo"])
+        pots(31, 2, 34, 8)
+        for k in range(14):                                                    # still warm
+            x, y, r = 36 + int(4 * math.sin(k * 0.7)) + k // 3, 24 - k * 1.6, 2 + k // 5
+            for j in range(-r, r + 1):
+                for i in range(-r, r + 1):
+                    if i * i + j * j <= r * r and (i + j + k) % 2 == 0 and 0 <= y + j:
+                        px[int(x + i), int(y + j)] = A(AG["stone_hi"], 90)
+    elif kind == "dormer":
+        for y in range(60, FOOT + 1):
+            for x in range(24, 49):
+                px[x, y] = A(AG["cream_lo"] if x < 38 else AG["stone_lo"])
+        for i in range(16):
+            for x in range(21 + i, 52 - i):
+                px[x, 60 - i] = A(AG["roof_hi"] if (x + i) % 6 == 0 or i % 4 == 0 else AG["roof"])
+        slab(29, 41, 64, 80, AG["sill"], AG["sill"])
+        for y in range(66, 79):
+            for x in range(31, 40):
+                px[x, y] = A(AG["iron_hi"] if x == 35 or y == 72 else (AG["window_hi"] if y < 71 else AG["window"]))
+    else:                                                                       # a tank on legs
+        for x in (27, 35, 43):
+            slab(x, x + 1, 66, FOOT, AG["iron_hi"], AG["iron"])
+        for y in range(48, 68):
+            for x in range(24, 48):
+                px[x, y] = A(AG["iron_hi"] if y in (51, 63) else scale(AG["wood_hi"] if x < 31 else (AG["wood"] if x < 40 else AG["wood_lo"]), 0.7 if x % 4 == 0 else 1))
+        for i in range(8):
+            for x in range(22 + i * 2, 50 - i * 2):
+                px[x, 47 - i] = A(AG["roof_hi"] if i % 3 == 0 else AG["roof"])
+    return ms.outline(im)
+
+
 TREES = {
     "oak": lambda: broadleaf(OAK, WB, 3, spread=17, top=22, half=4.2, count=11),
     "oak_wide": lambda: broadleaf(OAK, WB, 11, spread=20, top=28, low=50, half=4.8, count=12),
@@ -161,6 +222,10 @@ TREES = {
     "lime": lambda: broadleaf(LIME, GB, 23, spread=14, top=24, half=3.2, count=10),
     "yew": lambda: broadleaf(YEW, GB, 31, spread=15, top=34, low=60, half=3.8, count=10),
     "cypress": lambda: column(YEW, GB, 37, half=7, top=18),
+    "chimney": lambda: rooftop("stack", 3),
+    "chimney_tall": lambda: rooftop("tall", 5),
+    "dormer": lambda: rooftop("dormer", 7),
+    "roof_tank": lambda: rooftop("tank", 9),
 }
 
 

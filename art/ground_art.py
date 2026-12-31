@@ -78,6 +78,30 @@ def cobbles(im, rng):
             im.putpixel((x, y), ((58, 56, 52) if edge else rng.choice([(98, 94, 86), (108, 104, 94), (90, 86, 80)])) + (255,))
 
 
+def flags(im, rng):
+    """York stone: two slabs to a cell, the joints dark."""
+    tone = [rng.choice([(112, 114, 126), (122, 124, 136), (102, 104, 116)]) for _ in range(4)]
+    for y in range(H):
+        for x in range(W):
+            if inside(x, y):
+                u, v = cell(x, y)
+                a, b = (u + 0.5) * 2, (v + 0.5) * 2
+                edge = a % 1.0 < 0.1 or b % 1.0 < 0.12
+                c = tone[int(a) % 2 + 2 * (int(b) % 2)]
+                im.putpixel((x, y), ((66, 67, 78) if edge else c if rng.random() > 0.06 else (90, 92, 104)) + (255,))
+
+
+def carpet(im, rng):
+    """The Board's carpet: crimson, with a small gold figure at every crossing."""
+    for y in range(H):
+        for x in range(W):
+            if inside(x, y):
+                u, v = cell(x, y)
+                a, b = abs(((u + 0.5) * 2) % 1.0 - 0.5), abs(((v + 0.5) * 2) % 1.0 - 0.5)
+                c = (150, 112, 52) if a + b < 0.17 else (92, 28, 42) if abs(a + b - 0.42) < 0.06 else (112, 36, 50)
+                im.putpixel((x, y), c + (255,))
+
+
 EARTH = [(58, 40, 26), (78, 56, 36), (96, 70, 44), (74, 52, 34)]
 CROP = [(66, 46, 30), (56, 92, 40), (92, 132, 54), (62, 98, 42)]
 KALE = [(62, 46, 32), (52, 96, 78), (94, 142, 108), (54, 88, 70)]
@@ -105,6 +129,8 @@ KINDS = {
     "moss": scatter(MOSS, 12),
     "mud": flat((62, 50, 38), [(52, 42, 32), (76, 62, 46), (70, 74, 70)], 0.3, 0.94),
     "ash": flat((58, 54, 52), [(44, 40, 40), (78, 74, 70), (96, 60, 38)], 0.3, 0.86),
+    "flags": flags,
+    "carpet": carpet,
 }
 
 

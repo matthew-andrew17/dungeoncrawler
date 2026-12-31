@@ -42,6 +42,22 @@ const OUTFITS := {
 		"shoes": Color("c86a78"), "accent": Color("d8dce8"), "dress": {&"stripes": Color("7a9ad0"), &"moustache": Color("7a4e30"), &"nightcap": Color("d8586a")}},
 	"miller": {"skin": Color("e4c0a4"), "hair": Color("f0ece4"), "jacket": Color("b8a888"), "shirt": Color("ece6d4"),
 		"shoes": Color("5a4a3a"), "accent": Color("b8a888"), "dress": {&"apron": Color("f4f0e6"), &"moustache": Color("fbf8f0"), &"toque": Color("fbf8f0")}},
+	"lamplighter": {"skin": Color("8a5a3e"), "hair": Color("241a20"), "jacket": Color("34486a"), "shirt": Color("5a5040"),
+		"shoes": Color("201c22"), "accent": Color("e0a030"), "body_type": "female", "dress": {&"scarf": Color("e0a030"), &"flat_cap": Color("6a5e4a")}},
+	"bargewoman": {"skin": Color("c88a68"), "hair": Color("b4b0b4"), "jacket": Color("7a3a4a"), "shirt": Color("2c4a5c"),
+		"shoes": Color("3a2c26"), "accent": Color("c83c34"), "body_type": "female", "dress": {&"dungarees": Color("35586c"), &"plaits": Color("bcb8bc"), &"head_scarf": Color("c83c34")}},
+	"constable": {"skin": Color("ecc0a0"), "hair": Color("a06a3a"), "jacket": Color("2a3a6a"), "shirt": Color("2a3a6a"),
+		"shoes": Color("14141c"), "accent": Color("d0d4e0"), "dress": {&"custodian": Color("2c386a")}},
+	"registrar": {"skin": Color("e8b498"), "hair": Color("e8b498"), "jacket": Color("5c4438"), "shirt": Color("ece4d2"),
+		"shoes": Color("2a2020"), "accent": Color("8a2f4a"), "dress": {&"whiskers": Color("e6e0d6"), &"eyeshade": Color("3aa060")}},
+	"lift_attendant": {"skin": Color("6a4030"), "hair": Color("e8e4e0"), "jacket": Color("8c2434"), "shirt": Color("8c2434"),
+		"shoes": Color("18141a"), "accent": Color("e8b848"), "dress": {&"moustache": Color("f0ece8"), &"pillbox": Color("a02c3e")}},
+	"baker": {"skin": Color("5c3424"), "hair": Color("20141a"), "jacket": Color("3a7a78"), "shirt": Color("3a7a78"),
+		"shoes": Color("4a3428"), "accent": Color("f0b02c"), "body_type": "female", "dress": {&"apron": Color("f2ecdc"), &"wrap": Color("f0b02c")}},
+	"pip": {"skin": Color("a86c4c"), "hair": Color("38222a"), "jacket": Color("c84a3c"), "shirt": Color("c84a3c"),
+		"shoes": Color("5a3a28"), "accent": Color("5aa0a8"), "body_type": "female", "size": 0.74, "dress": {&"scarf": Color("5aa0a8"), &"puffs": Color("4a2e36")}},
+	"docker": {"skin": Color("8a5438"), "hair": Color("20161c"), "jacket": Color("363c50"), "shirt": Color("a8a090"),
+		"shoes": Color("2a2020"), "accent": Color("6a4a34"), "dress": {&"beard": Color("20161c"), &"scarf": Color("6a4a34")}},
 }
 
 const GHOST := Color(0.7, 1.0, 0.95, 0.72)
@@ -100,6 +116,9 @@ static func look_for(p_outfit: String) -> ContestantLook:
 		look.body = dress.jacket
 		look.body_shape = StringName(str(dress.body))
 	look.dress = dress.get("dress", {})
+	# Pip is eight.
+	look.width *= float(dress.get("size", 1.0))
+	look.height *= float(dress.get("size", 1.0))
 	return look
 
 

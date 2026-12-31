@@ -357,6 +357,10 @@ func _ready() -> void:
 				var needs := str(_cmap.folk[i].get("needs", ""))
 				if needs != "" and not (CampaignState.current and CampaignState.current.flags.has(needs)):
 					continue
+				# Somebody who has gone home since.
+				var until := str(_cmap.folk[i].get("until", ""))
+				if until != "" and CampaignState.current and CampaignState.current.flags.has(until):
+					continue
 				world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(places[i]), _cmap.folk[i]))
 			for c in _cmap.cells_of("o"):
 				world.add_child(Landmark.new().setup(_cmap.landmark, map.cell_to_world(c)))

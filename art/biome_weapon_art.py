@@ -1318,3 +1318,123 @@ def i_barbed_wire_bow(c):
         c.line((x + 3, y - 3), (x + 5, y - 4), "dfe5ec", over=True)
         c.line((x + 3, y + 3), (x + 5, y + 4), "dfe5ec", over=True)
     _strings(c, pts, "b4bcc6")
+
+
+# --- Ashgate ----------------------------------------------------------------------------------------
+def i_paviours_rammer(c):
+    c.stick((16, 2), (16, 18), 3, 3, WOOD_L)
+    c.stick((9, 4), (23, 4), 3, 3, WOOD)
+    c.poly([(10, 15), (22, 15), (24, 27), (8, 27)], WOOD)
+    c.rect(7, 26, 25, 30, IRON)
+    c.rect(9, 18, 23, 20, STEEL_D)
+    c.line((12, 16), (11, 25), WOOD_L)
+    c.hline(8, 24, 27, "c8ced8")
+
+
+def h_paviours_rammer(c):
+    c.rect(3, 15, 16, 17, WOOD_L)
+    c.rect(3, 11, 5, 21, WOOD)
+    c.poly([(15, 12), (24, 10), (24, 22), (15, 20)], WOOD)
+    c.rect(18, 11, 19, 21, STEEL_D)
+    c.rect(25, 9, 28, 23, IRON)
+    c.vline(28, 10, 22, "c8ced8")
+
+
+def i_lamplighters_pole(c):
+    c.stick((3, 30), (20, 12), 2.6, 2.6, WOOD_D)
+    c.line((4, 29), (19, 13), WOOD_L)
+    c.curve([(19, 13), (25, 13), (27, 9)], 2, GOLD_D)
+    c.stick((20, 12), (23, 8), 3, 3, GOLD)
+    c.poly([(22, 9), (20, 5), (24, 0), (28, 5), (26, 9)], "ff9a2c")
+    c.poly([(23, 8), (22, 5), (24, 2), (26, 5), (25, 8)], "fff0b0", False)
+    for x, y in ((15, 4), (30, 13), (17, 8)):
+        c.dot(x, y, "ffcf6a")
+
+
+def h_lamplighters_pole(c):
+    c.rect(1, 15, 19, 17, WOOD_D)
+    c.hline(3, 18, 15, WOOD_L)
+    c.rect(19, 14, 21, 18, GOLD)
+    c.curve([(20, 19), (23, 21), (26, 20)], 1, GOLD_D)
+    c.poly([(22, 13), (26, 12), (30, 16), (26, 20), (22, 19)], "ff9a2c")
+    c.poly([(22, 15), (25, 14), (28, 16), (25, 18), (22, 17)], "fff0b0", False)
+
+
+def i_door_knockers(c):
+    for ox, oy in ((9, 9), (22, 18)):
+        c.ell(ox - 7, oy - 7, ox + 7, oy + 7, GOLD_D)
+        c.ell(ox - 5, oy - 6, ox + 5, oy + 3, GOLD)                                   # a lion, and he knows
+        c.px(ox - 2, oy - 2, BLACK)
+        c.px(ox + 2, oy - 2, BLACK)
+        c.hline(ox - 1, ox + 1, oy + 1, BLACK)
+        c.curve(arc_pts(ox, oy + 3, 6, 7, 0, 180, 9), 2, GOLD)
+        c.ell(ox - 2, oy + 8, ox + 2, oy + 12, "ffe48a")
+
+
+def h_door_knockers(c):
+    c.ell(3, 11, 12, 21, GOLD_D)
+    c.ell(4, 12, 10, 19, GOLD)
+    c.px(8, 14, BLACK)
+    c.px(8, 17, BLACK)
+    c.curve([(9, 11), (15, 13), (15, 19), (9, 21)], 2, GOLD)
+    c.rect(15, 15, 17, 17, "ffe48a", False)
+
+
+def i_street_organ(c):
+    c.rect(4, 9, 25, 25, "8a2f3a")
+    c.rect(4, 7, 25, 9, GOLD)
+    c.rect(4, 24, 25, 26, GOLD_D)
+    for k, h in enumerate((6, 8, 10, 8, 6)):
+        c.rect(7 + k * 3, 22 - h, 8 + k * 3, 21, "ffe48a")
+        c.px(7 + k * 3, 21 - h + 2, BLACK)
+    c.stick((26, 17), (30, 17), 2, 2, IRON)
+    c.stick((30, 17), (30, 11), 2, 2, IRON)
+    c.ell(28, 8, 31, 12, WOOD_L)
+    c.ell(6, 26, 11, 31, WOOD_D)
+    c.ell(18, 26, 23, 31, WOOD_D)
+    c.curve([(5, 8), (12, 2), (19, 2), (25, 8)], 2, LEATH)
+
+
+def h_street_organ(c):
+    c.rect(2, 15, 6, 17, LEATH)
+    c.rect(6, 9, 21, 22, "8a2f3a")
+    c.vline(6, 9, 22, GOLD_D)
+    c.vline(21, 9, 22, GOLD)
+    for k, h in enumerate((3, 5, 6, 5, 3)):
+        c.rect(10, 10 + k * 2, 10 + h, 10 + k * 2, "ffe48a", False)
+    c.rect(22, 15, 24, 16, IRON)
+    c.rect(24, 12, 25, 16, IRON)
+    c.dot(24, 11, WOOD_L)
+
+
+def i_umbrella_bow(c):
+    pts = bow_frame(c, "2f3550", 4, "1c2036", 1.05, "c8ced8")
+    for i in range(1, 14, 3):                                                          # the ribs, and what's left of the silk
+        x, y = pts[i]
+        c.line((x, y), (x + 6, y + (i - 7) * 0.7), "c8ced8", over=True)
+        if i < 11:
+            nx, ny = pts[i + 3]
+            c.poly([(x, y), (x + 5, y + (i - 7) * 0.7), (nx + 3, ny + (i - 4) * 0.6), (nx, ny)], "46527c")
+    c.curve([(4, 18), (2, 22), (5, 25), (8, 23)], 2, WOOD_L)
+    _strings(c, pts, "c8ced8")
+
+
+def i_hatpin(c):
+    c.stick((5, 28), (23, 9), 1.6, 1.6, STEEL)
+    c.line((6, 27), (22, 10), "ffffff")
+    c.ell(18, 1, 30, 13, "8a4a9a")
+    c.ell(21, 3, 26, 8, "c88ad8")
+    c.px(22, 4, "ffffff")
+    c.curve(arc_pts(24, 7, 7, 7, 40, 160, 7), 1, GOLD)
+    c.poly([(16, 9), (12, 3), (18, 4)], "3a6a8a")                                       # a small feather
+    c.line((13, 4), (17, 9), "8ac0d8")
+
+
+def h_hatpin(c):
+    c.ell(0, 12, 8, 20, "8a4a9a")
+    c.ell(2, 13, 5, 16, "c88ad8")
+    c.rect(8, 15, 10, 17, GOLD)
+    c.rect(11, 15, 24, 16, STEEL)
+    c.hline(12, 26, 15, "ffffff")
+    c.dot(25, 15, "ffffff")
+    c.dot(26, 15, "ffffff")

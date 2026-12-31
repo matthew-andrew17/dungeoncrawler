@@ -26,6 +26,8 @@ const KINDS := {
 	&"the_hunt": "the_hunt",
 	&"the_harvest": "the_harvest",
 	&"water_hammer": "water_hammer",
+	&"grand_opening": "grand_opening",
+	&"vacant_possession": "vacant_possession",
 }
 ## One contestant is hit at most this often by the same signature.
 const HIT_GAP := 0.7

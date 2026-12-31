@@ -7,7 +7,8 @@ extends RefCounted
 ## Every piece an outfit's `dress` can name, back to front: piece -> its colour in the outfit.
 const PIECES: Array[StringName] = [&"stripes", &"dungarees", &"apron", &"hood", &"lanyard", &"key", &"scarf", &"wild", &"spikes",
 	&"fringe", &"bun", &"glasses", &"goggles", &"moustache", &"long_beard", &"pipe", &"wool_hat", &"head_scarf", &"wide_hat",
-	&"tricorn", &"nightcap", &"toque", &"lamp"]
+	&"tricorn", &"nightcap", &"toque", &"lamp", &"plaits", &"flat_cap", &"custodian", &"eyeshade", &"whiskers", &"pillbox",
+	&"puffs", &"wrap", &"beard"]
 
 
 ## hair and torso are the rig's landmarks on this frame (ActorSprite.rig_landmarks), in frame pixels facing right.
@@ -165,6 +166,59 @@ static func _on_head(on: ActorSprite, piece: StringName, c: Color, r: Rect2i, fr
 			on._px(Rect2i(x + 1, y - 6, w - 3, 1), c)
 			on._px(Rect2i(x + 2, y - 4, 1, 3), dark)
 			on._px(Rect2i(x + 6, y - 4, 1, 3), dark)
+		&"plaits":
+			for i in 4:
+				on._px(Rect2i(x - 1 - i % 2, y + 5 + i * 2, 2, 2), c)
+				on._px(Rect2i(x + w - 1 + i % 2, y + 5 + i * 2, 2, 2), c)
+			on._px(Rect2i(x - 2, y + 13, 2, 1), Color("c83c34"))
+			on._px(Rect2i(x + w - 1, y + 13, 2, 1), Color("c83c34"))
+		&"flat_cap":
+			on._px(Rect2i(x + 1, y - 2, w - 2, 1), light)
+			on._px(Rect2i(x - 1, y - 1, w + 1, 3), c)
+			on._px(Rect2i(x + 2 if front else x, y + 2, w, 1), dark)
+			on._px(Rect2i(cx + 1, y, 1, 1), Color("f0c040"))
+		&"custodian":
+			on._px(Rect2i(x + 3, y - 6, w - 6, 1), light)
+			on._px(Rect2i(x + 2, y - 5, w - 4, 2), c)
+			on._px(Rect2i(x + 1, y - 3, w - 2, 5), c)
+			on._px(Rect2i(x - 1, y + 2, w + 2, 1), dark)
+			on._px(Rect2i(x + 4, y - 7, 2, 1), Color("d0d4e0"))
+			if front:
+				on._px(Rect2i(cx, y - 2, 2, 3), Color("e0e4f0"))
+		&"eyeshade":
+			on._px(Rect2i(x, y + 1, w, 1), Color("3a3a34"))
+			if front:
+				on._px(Rect2i(x + 1, y + 2, w, 1), c)
+				on._px(Rect2i(x + 2, y + 3, w, 1), light)
+		&"whiskers":
+			on._px(Rect2i(x - 1, y + 5, 2, 5), c)
+			on._px(Rect2i(x + w - 1, y + 5, 2, 5), c)
+			on._px(Rect2i(x - 2, y + 7, 1, 3), dark)
+			on._px(Rect2i(x + w + 1, y + 7, 1, 3), dark)
+		&"pillbox":
+			on._px(Rect2i(x + 1, y - 3, w - 2, 4), c)
+			on._px(Rect2i(x + 1, y - 3, w - 2, 1), light)
+			on._px(Rect2i(x + 1, y, w - 2, 1), Color("f0c860"))
+			on._px(Rect2i(cx, y - 4, 1, 1), Color("f0c860"))
+		&"puffs":
+			for px in [x - 3, x + w - 1]:
+				on._px(Rect2i(px, y - 1, 4, 4), c)
+				on._px(Rect2i(px + 1, y - 2, 2, 6), c)
+				on._px(Rect2i(px + 1, y - 1, 1, 1), light)
+			on._px(Rect2i(x, y + 1, 1, 2), Color("f0c83c"))
+			on._px(Rect2i(x + w - 1, y + 1, 1, 2), Color("f0c83c"))
+		&"wrap":
+			on._px(Rect2i(x + 2, y - 5, w - 4, 2), light)
+			on._px(Rect2i(x, y - 3, w, 5), c)
+			on._px(Rect2i(x + 1, y - 1, w - 3, 1), dark)
+			on._px(Rect2i(x + 2, y + 1, w - 3, 1), dark)
+			for i in range(1, w, 3):
+				on._px(Rect2i(x + i, y - 2, 1, 1), Color("3a7a78"))
+		&"beard":
+			if front:
+				on._px(Rect2i(x + 3, y + 7, 7, 1), c)
+				on._px(Rect2i(x + 3, y + 8, 7, 2), c)
+				on._px(Rect2i(x + 5, y + 8, 3, 1), dark)
 		&"lamp":
 			if front:
 				on._px(Rect2i(cx, y - 1, 3, 3), Color("fff8d8"))

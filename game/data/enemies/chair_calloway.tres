@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chair_calloway"
+display_name = "Chair Calloway"
+description = "Chair of the Board, holder of the founding charter and great-great-granddaughter of the man on the plinth. Has not raised her voice since 1998. The gavel does that. Everyone she ever moved was moved for a reason, and she can tell you all of them."
+sprite = &"chair_calloway"
+color = Color(0.17, 0.16, 0.2, 1)
+body_radius = 13.0
+max_health = 640.0
+move_speed = 58.0
+armor = 4.0
+damage = 22.0
+knockback = 210.0
+aggro_radius = 200.0
+attack_range = 60.0
+telegraph_time = 0.75
+attack_time = 0.3
+recover_time = 0.85
+attack_cooldown = 0.75
+xp_value = 150
+budget_cost = 20
+behavior = &"boss"
+family = &"board"
+creature_type = &"flesh"
+gold_min = 40
+gold_max = 60
+health_orb_chance = 1.0
+boss_moves = Array[StringName]([&"motion_carried", &"golden_handshake", &"dividend", &"any_objections"])
+signature = &"vacant_possession"
+phase_title = "VACANT POSSESSION"
+phase_bark = "She is letting the floor out from under you, a plot at a time. She did the same to Ashgate."

@@ -131,6 +131,7 @@ func _draw() -> void:
 		&"chip_pan": _draw_chip_pan(r, flash, fired, spent)
 		&"guillotine": _draw_guillotine(r, flash, fired, spent)
 		&"falling_hod": _draw_falling_hod(r, flash, fired, spent)
+		&"coal_hole": _draw_coal_hole(r, flash, fired, spent)
 		&"garden_rake": _draw_garden_rake(r, flash, fired, spent)
 		&"deadfall": _draw_deadfall(r, flash, fired, spent)
 		_: _draw_spike_plate(r, flash, fired, spent, Color("5a5f66"), Color("d8dde3"), Color(0.95, 0.8, 0.2, 0.8))
@@ -321,6 +322,26 @@ func _draw_falling_hod(r: float, flash: bool, fired: bool, spent: bool) -> void:
 		for i in 5:
 			var p := Vector2((i - 2) * r * 0.35, ((i * 3) % 5 - 2) * 1.5)
 			draw_rect(Rect2(p - Vector2(2, 1), Vector2(4, 2.5)), Color("9a4a32").darkened(0.2 if spent else 0.0))
+
+
+## Ashgate: the iron cover of a coal hole. It rattles as the gas under it builds, then it's in the air.
+func _draw_coal_hole(r: float, flash: bool, fired: bool, spent: bool) -> void:
+	draw_colored_polygon(_oval(r * 0.95, r * 0.48), Color("5e606c"))
+	draw_colored_polygon(_oval(r * 0.8, r * 0.4), Color("0e0e14"))
+	var lift := 26.0 if fired else 0.0
+	var lean := Vector2(r * 0.7, r * 0.2) if spent else Vector2.ZERO
+	if phase == Phase.TELEGRAPH:
+		lift = absf(sin(_t * 40.0)) * (1.0 + 3.0 * telegraph_progress())
+	var at := lean - Vector2(0, lift)
+	if fired:
+		for i in 5:
+			draw_circle(Vector2((i - 2) * r * 0.3, -6.0 - float((i * 3) % 5) * 4.0), 3.0, Color(0.12, 0.11, 0.13, 0.75))
+	draw_colored_polygon(_oval(r * 0.82, r * 0.41, 14, at + Vector2(0, 1.5)), Color("191a20"))
+	draw_colored_polygon(_oval(r * 0.82, r * 0.41, 14, at), _tint(Color("4c505e"), flash, spent))
+	draw_colored_polygon(_oval(r * 0.56, r * 0.28, 14, at), _tint(Color("34363f"), flash, spent))
+	for i in 6:
+		var spoke := Vector2.from_angle(TAU * i / 6.0) * r * 0.5
+		draw_line(at, at + Vector2(spoke.x, spoke.y * 0.5), _tint(Color("6a6e7e"), flash, spent), 1.0)
 
 
 ## Wychwood: a poacher's deadfall. A trip cord across the path; a propped log above it. Its shadow

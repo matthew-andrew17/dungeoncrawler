@@ -188,6 +188,42 @@ def joint(seed: int):
     return img
 
 
+def scissors(shut: bool):
+    """The Founder's ribbon-cutting scissors, running along the ground on their points."""
+    img, d = blank()
+    steel, edge_, gold, gold_lo = (150, 156, 172, 255), (232, 238, 248, 255), (222, 170, 62, 255), (142, 96, 34, 255)
+    gape = 3 if shut else 9
+    for s in (-1, 1):
+        d.polygon([(CX, FEET - 16), (CX + s * 3, FEET - 15), (CX + s * gape, FEET)], fill=steel)
+        d.line([(CX, FEET - 16), (CX + s * gape, FEET)], fill=edge_, width=1)
+        x = CX - s * (gape // 2 + 4)
+        d.line([(CX, FEET - 16), (x, FEET - 24)], fill=gold_lo, width=3)
+        d.ellipse([x - 5, FEET - 34, x + 5, FEET - 23], fill=gold, outline=gold_lo)
+        d.ellipse([x - 2, FEET - 31, x + 2, FEET - 26], fill=(0, 0, 0, 0))
+    d.ellipse([CX - 2, FEET - 18, CX + 2, FEET - 14], fill=(255, 220, 130, 255))
+    return outline(img)
+
+
+def to_let():
+    """One of the Board's boards."""
+    img, d = blank()
+    d.rectangle([CX - 1, FEET - 30, CX + 1, FEET], fill=(118, 78, 46, 255))
+    d.line([(CX - 1, FEET - 30), (CX - 1, FEET)], fill=(170, 122, 76, 255))
+    d.rectangle([CX - 12, FEET - 33, CX + 12, FEET - 16], fill=(160, 36, 52, 255))
+    d.rectangle([CX - 11, FEET - 32, CX + 11, FEET - 17], fill=(240, 232, 210, 255))
+    ink = (120, 24, 40, 255)
+    glyphs = {"T": ["111", "010", "010", "010", "010"], "O": ["111", "101", "101", "101", "111"], "L": ["100", "100", "100", "100", "111"],
+              "E": ["111", "100", "110", "100", "111"]}
+    for row, word in enumerate(("TO", "LET")):
+        x0 = CX - (len(word) * 4 - 1) // 2
+        for n, ch in enumerate(word):
+            for gy, bits in enumerate(glyphs[ch]):
+                for gx, b in enumerate(bits):
+                    if b == "1":
+                        d.point((x0 + n * 4 + gx, FEET - 31 + row * 7 + gy), fill=ink)
+    return outline(img)
+
+
 FRAMES = [
     ("crate", lambda: box((178, 132, 78, 255), (140, 96, 54, 255), (104, 68, 38, 255), (78, 50, 28, 255))),
     ("flat_pack", lambda: box((206, 176, 128, 255), (176, 144, 98, 255), (138, 108, 70, 255), None, 10, (62, 92, 150, 255))),
@@ -204,6 +240,9 @@ FRAMES = [
     ("reel_b", lambda: reel(1)),
     ("joint_a", lambda: joint(3)),
     ("joint_b", lambda: joint(8)),
+    ("scissors_a", lambda: scissors(False)),
+    ("scissors_b", lambda: scissors(True)),
+    ("to_let", to_let),
 ]
 
 if __name__ == "__main__":
