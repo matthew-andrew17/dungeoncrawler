@@ -12,7 +12,7 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
-  # The same checks as `dev.gd -- ci` (unit tests, every scenario, every smoke suite), split into parallel
+  # The same checks as `dev.gd -- ci` (unit tests, every scenario, every smoke suite, the tour, the roll call), split into parallel
   # jobs so the whole run stays well under the timeout. A new smoke suite or scenario in tools/dev.gd must be
   # added to a job below, or GitHub won't run it.
   test:
@@ -26,7 +26,18 @@ jobs:
           - name: Unit tests
             command: test
           - name: Scenarios (menus, show, title, lot, dev, bosses, attacks, props, campaign)
-            command: scenario
+            command: scenario --log=../met-scenarios.txt
+            log: met-scenarios
+          # Every floor of every season and every campaign map, read from the data: nothing to add here for a new one.
+          - name: Tour of every level (1 of 3)
+            command: tour --part=1/3 --log=../met-tour-1.txt
+            log: met-tour-1
+          - name: Tour of every level (2 of 3)
+            command: tour --part=2/3 --log=../met-tour-2.txt
+            log: met-tour-2
+          - name: Tour of every level (3 of 3)
+            command: tour --part=3/3 --log=../met-tour-3.txt
+            log: met-tour-3
           - name: Smoke (floor, floors3, coop, arena, human)
             command: smoke floor floors3 coop arena human
           - name: Smoke (full season with the boss; checks the XP level band)
@@ -64,3 +75,41 @@ jobs:
       - name: ${{ matrix.name }}
         working-directory: game
         run: ~/godot/godot --headless -s res://tools/dev.gd -- ${{ matrix.command }}
+
+      - name: Keep what the bots met
+        if: matrix.log
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.log }}
+          path: ${{ matrix.log }}.txt
+          retention-days: 7
+
+  # Content in data/ that no run above met (systems/progress/roll_call.gd).
+  rollcall:
+    name: Roll call (new content no test has met)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+          fail-on-cache-miss: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: met-*
+          path: met
+          merge-multiple: true
+
+      - name: Import project
+        working-directory: game
+        run: ~/godot/godot --headless -s res://tools/dev.gd -- setup
+
+      - name: Roll call
+        working-directory: game
+        run: ~/godot/godot --headless -s res://tools/dev.gd -- rollcall ../met/*.txt
