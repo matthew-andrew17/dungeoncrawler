@@ -10,7 +10,7 @@ extends SceneTree
 ##   smoke [suite..]  bot smoke tests; suites: floor, floors3, coop, arena, season, classes, classes2, gravemark, bureau, campaign, prologue, human
 ##                    (default: all)
 ##   scenario [name..] in-game scripted UI / system checks; scenarios: menus, show, title, lot, dev, campaign (default: all)
-##   ci               setup + test + every scenario + every smoke suite (GitHub CI runs the same, split into jobs)
+##   ci               setup + test + every scenario + every smoke suite + the tour + the roll call (GitHub CI runs the same, split into jobs)
 ##   bench [N]        difficulty benchmark: the bot plays N full seasons (default 3) and prints the
 ##                    average damage taken, time and level per floor (should rise gently)
 ##   playtest [N] [--skill=casual|regular|expert] [--class=A,B,..] [game args..]
@@ -18,6 +18,12 @@ extends SceneTree
 ##                    (default: all six bases), several at a time, and the report says what a playtester would
 ##                    (PlaytestReport). e.g. playtest 4 --org=gravemark, or one campaign map:
 ##                    playtest 4 --campaign --campaign-map=test_grounds --level=3 --ranks=1 --items=4 --floors=1
+##   tour [--part=i/n] [--only=word,..]
+##                    the human-like bot (which can't die here) plays every floor of every season and every campaign map, read
+##                    from the data (TourPlan); a stop fails on an error, if the bot can't finish, or on a long freeze
+##   rollcall FILE.. [--write]
+##                    what no automated run met (RollCall), from the output that `--log=FILE` on tour, smoke and scenario
+##                    writes: anything new in data/ that nothing reached fails. --write brings tests/roll_call.json up to date
 ##   balance [N]      M3 balance table: expected level, kit DPS and seconds-to-kill per class and enemy
 ##                    for depths 1..N (default 5), from the data (no game run)
 ##   run <args..>     any game run, error-checked (e.g. run --seed=7 --smoke-test --players=4)
@@ -114,10 +120,20 @@ const SCENARIO_SUITES := {
 }
 
 
+## The `[met]` lines of this command's runs (ContentLog), for `rollcall`; `--log=FILE` keeps them.
+var _logged := ""
+var _log_path := ""
+
+
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var command := args[0] if not args.is_empty() else "help"
-	var rest := args.slice(1)
+	var rest := PackedStringArray()
+	for arg in args.slice(1):
+		if arg.begins_with("--log="):
+			_log_path = arg.get_slice("=", 1)
+		else:
+			rest.append(arg)
 	var ok := true
 	match command:
 		"setup":
@@ -129,11 +145,19 @@ func _initialize() -> void:
 		"scenario":
 			ok = _scenario(rest)
 		"ci":
-			ok = _setup() and _test() and _scenario(PackedStringArray()) and _smoke(PackedStringArray())
+			ok = _setup() and _test() and _scenario(PackedStringArray()) and _smoke(PackedStringArray()) and _tour(PackedStringArray()) \
+				and _roll_call(_logged)
 		"bench":
 			ok = _bench(int(rest[0]) if not rest.is_empty() and rest[0].is_valid_int() else 3)
 		"playtest":
 			ok = _playtest(rest)
+		"tour":
+			ok = _tour(rest)
+		"rollcall":
+			for path in rest:
+				if path != "--write":
+					_logged += FileAccess.get_file_as_string(path) + "\n"
+			ok = _roll_call(_logged, "--write" in rest)
 		"balance":
 			_balance(int(rest[0]) if not rest.is_empty() and rest[0].is_valid_int() else 5)
 		"run":
@@ -149,6 +173,13 @@ func _initialize() -> void:
 		_:
 			print(_help())
 			ok = command == "help"
+	if _log_path != "":
+		var file := FileAccess.open(_log_path, FileAccess.WRITE)
+		if file:
+			file.store_string(_logged)
+		else:
+			print("[dev] can't write %s" % _log_path)
+			ok = false
 	print("[dev] %s: %s" % [command, "OK" if ok else "FAILED"])
 	quit(0 if ok else 1)
 
@@ -209,6 +240,7 @@ func _suites(kind: String, table: Dictionary, names: PackedStringArray) -> bool:
 		var check := CheckedRun.new()
 		ok = check.run(kind + " " + suite_name, game_args, suite[1], suite[2]) and ok
 		played.append([check.output, "smoke " + suite_name])
+		_keep_met(check.output)
 	_print_frames(played)
 	return ok
 
@@ -286,16 +318,11 @@ func _playtest(rest: PackedStringArray) -> bool:
 	var jobs: Array[Dictionary] = []
 	for i in seeds:
 		for klass in classes.split(",", false):
-			jobs.append({"seed": first_seed + i, "class": klass, "output": "", "errors": PackedStringArray()})
-	var lanes := clampi(OS.get_processor_count() - 1, 1, 8)
-	print("[playtest] %d runs as a %s player, %d at a time" % [jobs.size(), skill, lanes])
-	var threads: Array[Thread] = []
-	for lane in lanes:
-		var thread := Thread.new()
-		thread.start(_playtest_lane.bind(jobs, lane, lanes, skill, extra))
-		threads.append(thread)
-	for thread in threads:
-		thread.wait_to_finish()
+			var job_args := PackedStringArray(["--smoke-test", "--human=" + skill, "--seed=%d" % (first_seed + i), "--class=" + klass])
+			job_args.append_array(extra)
+			jobs.append({"name": "%s seed %d" % [klass, first_seed + i], "seed": first_seed + i, "class": klass, "args": job_args})
+	print("[playtest] %d runs as a %s player, %d at a time" % [jobs.size(), skill, _lanes()])
+	_side_by_side(jobs)
 	# Loaded here, not preloaded: dev.gd must parse on a fresh clone (see _balance).
 	var report: RefCounted = (load("res://systems/progress/playtest_report.gd") as Script).new()
 	var frames: RefCounted = (load("res://systems/progress/frame_report.gd") as Script).new()
@@ -320,17 +347,127 @@ func _playtest(rest: PackedStringArray) -> bool:
 	return ok
 
 
-func _playtest_lane(jobs: Array[Dictionary], lane: int, lanes: int, skill: String, extra: PackedStringArray) -> void:
-	for i in range(lane, jobs.size(), lanes):
+func _lanes() -> int:
+	return clampi(OS.get_processor_count() - 1, 1, 8)
+
+
+## Plays jobs ({"name", "args"}) several at a time (threads that each watch one child Godot) and puts "output" and
+## "errors" in each.
+func _side_by_side(jobs: Array[Dictionary]) -> void:
+	var queue := {"next": 0}
+	var mutex := Mutex.new()
+	var threads: Array[Thread] = []
+	for lane in mini(_lanes(), jobs.size()):
+		var thread := Thread.new()
+		thread.start(_lane.bind(jobs, queue, mutex))
+		threads.append(thread)
+	for thread in threads:
+		thread.wait_to_finish()
+
+
+func _lane(jobs: Array[Dictionary], queue: Dictionary, mutex: Mutex) -> void:
+	while true:
+		mutex.lock()
+		var i: int = queue.next
+		queue.next = i + 1
+		mutex.unlock()
+		if i >= jobs.size():
+			return
 		var job := jobs[i]
 		var game_args := PackedStringArray(HEADLESS_GAME)
-		game_args.append_array(["--smoke-test", "--human=" + skill, "--seed=%d" % job.seed, "--class=" + str(job["class"])])
-		game_args.append_array(extra)
+		game_args.append_array(job.args)
 		var check := CheckedRun.new()
 		check.quiet = true
-		check.run("%s seed %d" % [job["class"], job.seed], game_args, 900.0)
+		check.run(str(job.name), game_args, 900.0)
 		job.output = check.output
 		job.errors = check.errors
+
+
+## Every place in the game, played to its end (TourPlan, TourReport).
+func _tour(rest: PackedStringArray) -> bool:
+	var plan: Script = load("res://systems/progress/tour_plan.gd")
+	var report: Script = load("res://systems/progress/tour_report.gd")
+	var stops: Array[Dictionary] = plan.call("stops")
+	for arg in rest:
+		if arg.begins_with("--part="):
+			var part := int(arg.get_slice("=", 1).get_slice("/", 0))
+			var of := int(arg.get_slice("/", 1))
+			if of < 1 or part < 1 or part > of:
+				print("[dev] --part=i/n, with i from 1 to n")
+				return false
+			stops = plan.call("share", stops, part, of)
+		elif arg.begins_with("--only="):
+			var words := arg.get_slice("=", 1).split(",", false)
+			stops = stops.filter(func(s: Dictionary) -> bool: return Array(words).any(func(w: String) -> bool: return str(s.name).contains(w)))
+		else:
+			print("[dev] unknown tour option '%s'" % arg)
+			return false
+	if stops.is_empty():
+		print("[tour] no such place")
+		return false
+	print("[tour] %d places, %d at a time" % [stops.size(), _lanes()])
+	_side_by_side(stops)
+	var again: Array[Dictionary] = []
+	for stop in stops:
+		if not (report.call("freeze", stop.output) as Dictionary).is_empty():
+			again.append({"name": stop.name, "args": stop.args, "first": report.call("freeze", stop.output)})
+	if not again.is_empty():
+		print("[tour] %d of them froze: once more, to tell the game from the machine" % again.size())
+		_side_by_side(again)
+	var bad := PackedStringArray()
+	var played := []
+	for stop in stops:
+		var trouble := str(report.call("problem", stop.output, stop.errors))
+		for second in again:
+			if second.name == stop.name and trouble == "" and report.call("is_real", second.first, report.call("freeze", second.output)):
+				trouble = "the game freezes for %.0f ms at %.0f s" % [second.first.ms, second.first.at]
+		print("[tour] %s %s (%s)%s" % ["ok  " if trouble == "" else "FAIL", stop.name, stop["class"], ": " + trouble if trouble != "" else ""])
+		if trouble != "":
+			bad.append("%s: %s\n[tour]     dev.gd -- run %s" % [stop.name, trouble, " ".join(stop.args)])
+		played.append([stop.output, str(stop.name)])
+		_keep_met(stop.output, str(stop.name))
+	_print_frames(played)
+	print("[tour] %d of %d places are fine" % [stops.size() - bad.size(), stops.size()])
+	for line in bad:
+		print("[tour] - " + line)
+	return bad.is_empty()
+
+
+func _keep_met(output: String, stop: String = "") -> void:
+	for line in output.split("\n"):
+		if line.begins_with("[met] "):
+			var row: Variant = JSON.parse_string(line.substr(6))
+			if row is Dictionary:
+				row.stop = stop
+				_logged += "[met] %s\n" % JSON.stringify(row)
+
+
+## What is new and the runs in `output` never met (RollCall).
+func _roll_call(output: String, write: bool = false) -> bool:
+	var roll: Script = load("res://systems/progress/roll_call.gd")
+	var all: Dictionary = roll.call("expected")
+	var seen: Dictionary = roll.call("met", output)
+	var book: Dictionary = roll.call("book")
+	if write:
+		book = roll.call("updated", all, seen, book)
+		FileAccess.open("res://tests/roll_call.json", FileAccess.WRITE).store_string(JSON.stringify(book, "\t") + "\n")
+	var found: Dictionary = roll.call("compare", all, seen, book)
+	for kind: String in all:
+		var hits := 0
+		for id: String in all[kind]:
+			hits += 1 if seen[kind].has(id) else 0
+		print("[rollcall] %-8s %d of %d met" % [kind, hits, all[kind].size()])
+	for line: String in found.quiet:
+		print("[rollcall] met before, not this time: " + line)
+	for line: String in found.closed:
+		print("[rollcall] a gap that is closed now (record it with --write): " + line)
+	for line: String in found.new:
+		print("[rollcall] met for the first time (record it with --write): " + line)
+	for line: String in found.stale:
+		print("[rollcall] FAIL no longer exists (--write takes it out of tests/roll_call.json): " + line)
+	for line: String in found.missing:
+		print("[rollcall] FAIL new, and no automated run met it: " + line)
+	return (found.missing as PackedStringArray).is_empty() and (found.stale as PackedStringArray).is_empty()
 
 
 func _help() -> String:

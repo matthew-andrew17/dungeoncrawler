@@ -1395,6 +1395,11 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **New content is tested because it exists** (Matt: "design new testing structures so that we would catch stuff like
+  this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
+  errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
+  freeze back and by adding an enemy that appears nowhere: both fail. Known gaps: 4 enemies and 11 optional quest steps the bot didn't
+  come across (`tests/roll_call.json`). Next: one list of Matt's rules, a before/after trial of what a branch changes.
 - ✅ 2026-12-31 **Frame times on every bot run** (Matt asked for it): `FrameLog` prints a `[frames]` line a floor and `playtest`,
   `bench`, `smoke` and `run` say which place, fight or moment is slow (`FrameReport`), the bot's own thinking left out. The
   2026-12-29 Grounds slowdown put back on purpose is caught.

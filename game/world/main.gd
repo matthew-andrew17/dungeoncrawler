@@ -59,6 +59,7 @@ extends Node2D
 ##   --tips            show Orientation tips even in an automated run (they're off for bots and screenshots)
 ##   --crowd=N         spawn N of the set's mobs, hunting, around player 1 (stress test; pair with --perf and --god)
 ##                     Every run with bots also prints a [frames] line per floor (FrameLog): frame times and the slowest second
+##                     and a [met] line (ContentLog): the enemies, attacks, weapons and quest steps it met
 ##   --perf=N          print FPS / frame time / node counts every second, quit after N seconds
 
 const MAX_PLAYERS := 4
@@ -405,6 +406,8 @@ func _ready() -> void:
 	if _bots_requested() > 0 and not _options.has("screenshot") and Engine.get_write_movie_path() == "":
 		_frames = FrameLog.new().setup(PlaytestLog.place_of(director) if director else ("lot" if _is_lot() else "arena"), String(biome.id) if biome else "")
 		add_child(_frames)
+	if _bots_requested() > 0 or _options.has("scenario"):
+		add_child(ContentLog.new().setup(PlaytestLog.place_of(director) if director else "", _options.has("scenario")))
 	if _cmap:
 		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan

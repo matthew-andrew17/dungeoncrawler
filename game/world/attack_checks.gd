@@ -42,6 +42,8 @@ func run(p_runner: ScenarioRunner, p_pc: PlayerCharacter, p_map: ArenaMap, p_cen
 		await _kit(base.id, &"")
 		for sub in Promotion.subclasses_of(base.id):
 			await _kit(base.id, sub.id)
+	await _general_skills()
+	await _plain_weapons()
 	await _tricks()
 	EventBus.damage_dealt.disconnect(_on_damage)
 	print("[attacks] %d attacks used" % checked)
@@ -78,6 +80,7 @@ func _kit(base: StringName, sub: StringName) -> void:
 		var skill := GameContent.skill(id)
 		# Hit Me hurts nobody until somebody hits you (_top_tricks).
 		if skill.damage <= 0.0 or skill.delivery in [&"remote_view", &"trap"] or skill.params.has("thorns"):
+			await _goes_off(id, def.id)
 			continue
 		await clear()
 		var near := skill.delivery in [&"strike", &"nova"]
@@ -87,6 +90,60 @@ func _kit(base: StringName, sub: StringName) -> void:
 		await wait(2.5 if skill.delivery == &"summon" else 1.5)
 		runner._expect(hurt(foe) > 0, "%s: %s hurts someone" % [def.id, id])
 		checked += 1
+	await clear()
+	var dodged := [false]
+	var heard := func(_player: Node) -> void: dodged[0] = true
+	EventBus.player_dodged.connect(heard)
+	hands.move = Vector2.RIGHT
+	await dodge()
+	await wait(0.8)
+	EventBus.player_dodged.disconnect(heard)
+	runner._expect(dodged[0], "%s: %s dodges" % [def.id, pc.build.dodge_skill()])
+
+
+## A skill that isn't there to hurt still has to go off.
+func _goes_off(id: StringName, who: StringName) -> void:
+	await clear()
+	await dummy(45.0)
+	var used := {}
+	var heard := func(_player: Node, skill: StringName) -> void: used[skill] = true
+	EventBus.skill_cast.connect(heard)
+	await cast(id, 1, 45.0)
+	await wait(0.8)
+	EventBus.skill_cast.disconnect(heard)
+	runner._expect(used.has(id), "%s: %s goes off" % [who, id])
+	checked += 1
+
+
+func _general_skills() -> void:
+	become(&"fighter", &"")
+	for id in GameContent.generic_skills():
+		await _goes_off(id, &"anyone")
+
+
+## Every weapon that isn't one set's own, with its plain attack: it lands. (`_biome_weapons` has the others.)
+func _plain_weapons() -> void:
+	for base: ItemBaseDefinition in GameContent.item_bases().values():
+		if base.slot != &"weapon" or base.is_local():
+			continue
+		# No class, so no signature attack: what the weapon does in anybody's hands.
+		pc.build = CharacterBuild.create(GameContent.DEFAULT_RACE)
+		pc.build.equipment[&"weapon"] = LootRoller.make_basic(base)
+		pc.refresh_build()
+		await clear()
+		var foe := await dummy(CASTER_GAP if GameContent.skill(base.basic_attack).delivery == &"projectile" else MELEE_GAP)
+		await attack(0.8)
+		runner._expect(hurt(foe) > 0, "%s lands" % base.id)
+		checked += 1
+	pc.build = CharacterBuild.create(GameContent.DEFAULT_RACE)
+	pc.build.equipment.erase(&"weapon")
+	pc.refresh_build()
+	await clear()
+	var last := await dummy(MELEE_GAP)
+	await attack(0.8)
+	runner._expect(hurt(last) > 0, "bare fists land")
+	await dodge()
+	await wait(0.8)
 
 
 # --- Staging -----------------------------------------------------------------------------------------
