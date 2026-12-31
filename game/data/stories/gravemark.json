@@ -63,7 +63,7 @@
 				{
 					"speaker": "Edmund Hollowmere",
 					"text": "It's me, Mother. I never went very far. I've been bringing you your tea.",
-					"look": "intern"
+					"look": "edmund"
 				},
 				{
 					"speaker": "Lady Hollowmere",
@@ -72,7 +72,7 @@
 				{
 					"speaker": "Edmund Hollowmere",
 					"text": "I'd have drawn you some more, if I'd known. Goodnight, Mother.",
-					"look": "intern"
+					"look": "edmund"
 				},
 				{
 					"speaker": "Viktor Gravemark",
@@ -488,17 +488,17 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "That's Mother's tomb, the one that says 'NOT YET'. It only opens when the lamp is shining on it, because she wanted to be seen in the best light.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "The mirrors are how you aim it. I should know, I've polished them for twenty years.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "I come down and talk to it, some nights. It's easier than talking to her.",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -506,7 +506,7 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "You go on ahead and follow the footprints. I'll be right behind you. Well, I'll be some way behind you.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -541,12 +541,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "You've read the ledger, then. Yes, I'm Edmund. I've spent twenty years winding a clock so that nobody would look at my face.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Please don't tell Mother I'm here, she'll only want me to sign. There must be some other way to end this curse, and I mean to find it.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						},
@@ -596,12 +596,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "'Sat down, and handed a pen.' I've been gone for twenty years, and that's the whole welcome. She doesn't even say hello.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "There's an old deed further in, with a clause in it I've never dared to read. I'll go and look. You can follow my footprints.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -751,7 +751,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "I'm so sorry. You didn't have to do that. ...I'll put the kettle on. How do you take your tea?",
-							"look": "intern"
+							"look": "edmund"
 						}
 					],
 					"steps": [
@@ -783,7 +783,7 @@
 				{
 					"name": "Lady Hollowmere",
 					"role": "The Late Matriarch",
-					"sprite": "lady_hollowmere",
+					"look": "lady_ghost",
 					"line": "Dead at last, and furious about it. Haunts her own will. Means to make sure the house goes to nobody she likes, which is everybody."
 				},
 				{
@@ -801,7 +801,7 @@
 				{
 					"name": "Edmund Hollowmere",
 					"role": "The Heir Who Walked Out",
-					"look": "intern",
+					"look": "edmund",
 					"line": "Lady Hollowmere's son, who hid as the house's intern for twenty years and left a free man. Back because the solicitor billed him for the invitation. Still clocks in out of habit."
 				},
 				{
@@ -851,7 +851,7 @@
 				{
 					"speaker": "Edmund Hollowmere",
 					"text": "Even Percival. And I found your letters, Mother, in with the will. I've read every one.",
-					"look": "intern"
+					"look": "edmund"
 				},
 				{
 					"speaker": "Lady Hollowmere",
@@ -860,7 +860,7 @@
 				{
 					"speaker": "Edmund Hollowmere",
 					"text": "Goodnight, Mother. I'll clock out, then. I think I might actually mean it this time.",
-					"look": "intern"
+					"look": "edmund"
 				}
 			],
 			"chapters": [
@@ -1210,7 +1210,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "I only came because Mr. Thrushwood billed me for the invitation. Then I saw the state of the landing, and, well.",
-							"look": "intern"
+							"look": "edmund"
 						},
 						{
 							"speaker": "Mr. Thrushwood",
@@ -1224,12 +1224,12 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "If you're looking for my relatives, I'd start with the gravy boat. In this family it's always the gravy boat.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "I know I was meant to be free of this place. I got as far as the station. Then I thought, who's winding the clocks?",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -1237,14 +1237,14 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "That's the surveyor's tape, all right. He measured as far as the top of the back stairs, and then he stopped.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							],
 							"report": [
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "The kitchens are down the back stairs, past the Curator. I'm afraid I wound it again on my way in. It's a hard habit to break.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1267,7 +1267,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "They're my family, Mr. Thrushwood. They're awful, every one of them, and I'd like them back, please.",
-							"look": "intern"
+							"look": "edmund"
 						}
 					],
 					"cliffhanger": "Every relative who vanished was holding the gravy boat, and the wet trail runs down the back stairs, past the Curator.",
@@ -1280,12 +1280,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Every one of them was holding the gravy boat when the candles went out. Then the next one picks it up, and it happens again.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Percival's surveyor was the first, and he'd been measuring the back stairs. If you can find his tape, we'll know how far he got.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						},
@@ -1327,12 +1327,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "It was wet and brown, at the top of the back stairs? Then it isn't the boat that's taking them. It's whatever is in it.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Those stairs go down to the kitchens. You'll have to get past the Curator, though, and I may have wound it up again.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1351,7 +1351,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "That'll be the Curator. It looks after these stairs now, and it labels whatever gets left on them. It used to be mostly umbrellas.",
-							"look": "intern"
+							"look": "edmund"
 						},
 						{
 							"speaker": "The Ossuary Curator",
@@ -1365,12 +1365,12 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "It isn't wicked, you know. It just likes everything put away. Its cabinet opens at noon, when the light falls on the sundial.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "There isn't any noon down here, of course, so it keeps a lamp. You'll have to turn the mirrors to bring the light round.",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -1378,7 +1378,7 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "It's noon at last! He'll be furious. He's been waiting for that since the clock stopped, and he wanted to do it himself.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1439,12 +1439,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Percival's in there? It'll have filed him under P, between the parasols and the stuffed pheasant. He'll hate that.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "It only caught four of them, though. The others must have gone further down, after the gravy boat.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						},
@@ -1482,7 +1482,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "You do, and he's two shelves down, under S. He's been asking whether you're all right.",
-							"look": "intern"
+							"look": "edmund"
 						}
 					],
 					"cliffhanger": "The gravy boat was sent down to the kitchens to be washed, and something down there has been waiting twenty years for it.",
@@ -1494,7 +1494,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "I'm so sorry, that was me. I wound it on my way in, without even thinking. It never meant any harm by it.",
-							"look": "intern"
+							"look": "edmund"
 						},
 						{
 							"speaker": "Viktor Gravemark",
@@ -1515,7 +1515,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "I haven't been down here since I was nine. Cook chased me out with a cleaver. She was an ogre, you know. I only realised when I was older.",
-							"look": "intern"
+							"look": "edmund"
 						},
 						{
 							"speaker": "Lady Hollowmere",
@@ -1529,12 +1529,12 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "The scullery key used to hang by the range. Cook moved everything when she was cross, though, and she was always cross.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "She chalked up the order for lighting that range, so I'd follow it if I were you. It's as bad-tempered as she was.",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -1542,7 +1542,7 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "There are some instructions pinned up in there. I don't think any of us ever read them, which may be how we got here.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1561,7 +1561,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "Cook used to top it up every Sunday, but she left twenty years ago. Nobody told us we had to carry on.",
-							"look": "intern"
+							"look": "edmund"
 						},
 						{
 							"speaker": "Viktor Gravemark",
@@ -1650,12 +1650,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "She was kind to me, in her way. She'd give me a bit of pastry, and then she'd threaten to eat me. I think it was a joke.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "She used to leave the scullery light on for me at night, so I wouldn't be frightened. Nobody upstairs ever thought of that.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Lady Hollowmere",
@@ -1682,7 +1682,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "Cook wrote down everything that went into this room. If we can find her ledger, it'll say how to get them out again.",
-							"look": "intern"
+							"look": "edmund"
 						}
 					],
 					"npc": {
@@ -1692,12 +1692,12 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "The cold store door hangs on a counterweight. Put Cook's three barrels back on their plates and it'll lift.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "Percival moved them, I'm afraid. He said he wanted the leg room.",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -1705,14 +1705,14 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Did you hear that clunk? That was the bolt. The door's at the back, behind the hams. I wouldn't look them in the eye.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							],
 							"thaw": [
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "They're coming round nicely. Somebody will have to tell Percival about his hat, though. Then I think we have to go and look in the sink.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1769,12 +1769,12 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "The ledger says to warm them slowly, and never in the oven. She's underlined 'never', so I suppose somebody must have tried it.",
-									"look": "intern"
+									"look": "edmund"
 								},
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "They should come round by dawn, as long as we deal with whatever froze them. It's in the sink, and it'll be getting hungry.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						},
@@ -1812,7 +1812,7 @@
 						{
 							"speaker": "Edmund Hollowmere",
 							"text": "I don't think it knows any better. It's only what happens to a thing when it's left by itself for long enough.",
-							"look": "intern"
+							"look": "edmund"
 						}
 					],
 					"cliffhanger": "Percival thawed first and ran straight for the boat. The gravy is wearing his hat now, and dawn is an hour off."
@@ -1843,12 +1843,12 @@
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "Don't use cold water, it only makes it angry. There is a hot tap, but nobody's turned it since the scullery maid left. She wrote a very firm letter about it.",
-								"look": "intern"
+								"look": "edmund"
 							},
 							{
 								"speaker": "Edmund Hollowmere",
 								"text": "I always knew it wanted washing. I suppose I was waiting for somebody to do it with.",
-								"look": "intern"
+								"look": "edmund"
 							}
 						],
 						"after": {
@@ -1856,14 +1856,14 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "That's carbolic, that'll take the skin off anything. Mother washed me with it once.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							],
 							"tap": [
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "Well, the water's hot and you've got the soap. I'd go now, while it's looking at Percival. I'll dry.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}
@@ -1909,7 +1909,7 @@
 								{
 									"speaker": "Edmund Hollowmere",
 									"text": "I don't think that's the pipes. The gravy's starting to loosen, and it's looking straight at you.",
-									"look": "intern"
+									"look": "edmund"
 								}
 							]
 						}

@@ -31,7 +31,7 @@
 					"name": "Mavis Penhallow",
 					"role": "Junior Archivist",
 					"line": "The Clerk's assistant for forty-one years, still on probation. Knows where everything in the Archive is, because she filed it.",
-					"look": "intern"
+					"look": "archivist"
 				},
 				{
 					"name": "The Great File",
@@ -43,7 +43,7 @@
 					"name": "The Foreman",
 					"role": "Site foreman, 1712",
 					"line": "Started the Condemned Wing in 1712 and is two weeks from finishing it. Has been for three hundred years.",
-					"look": "facilities"
+					"look": "foreman"
 				},
 				{
 					"name": "You",

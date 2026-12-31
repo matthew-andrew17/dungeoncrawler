@@ -1,0 +1,85 @@
+class_name PortraitArtMeta
+extends RefCounted
+## Written by art/portrait_art.py: where each painted portrait is on its sheet. Don't edit by hand.
+
+const PATH := "res://assets/portraits/portraits.png"
+const CONTESTANTS := "res://assets/portraits/contestants.png"
+const CONTESTANT_KEYS := "res://assets/portraits/contestant_keys.png"
+const SIZE := Vector2i(84, 98)
+## Which part of a contestant a key pixel is (red / 32 - 1); green / 32 is its tone, 0 dark to 6 light.
+const KEYS: Array[StringName] = [&"skin", &"hair", &"jacket", &"accent", &"shirt", &"hat"]
+const TONES := 7
+const AT := {
+	&"archivist": Vector2i(0, 0),
+	&"auteur": Vector2i(84, 0),
+	&"clerk_of_records": Vector2i(168, 0),
+	&"cobb": Vector2i(252, 0),
+	&"commissioner": Vector2i(336, 0),
+	&"corporate_bro": Vector2i(420, 0),
+	&"cousin": Vector2i(504, 0),
+	&"dock_master": Vector2i(588, 0),
+	&"drains": Vector2i(0, 98),
+	&"duchess": Vector2i(84, 98),
+	&"edmund": Vector2i(168, 98),
+	&"executive": Vector2i(252, 98),
+	&"facilities": Vector2i(336, 98),
+	&"farmer": Vector2i(420, 98),
+	&"foreman": Vector2i(504, 98),
+	&"gatekeeper": Vector2i(588, 98),
+	&"hob": Vector2i(0, 196),
+	&"inspector": Vector2i(84, 196),
+	&"intern": Vector2i(168, 196),
+	&"keeper": Vector2i(252, 196),
+	&"lady_ghost": Vector2i(336, 196),
+	&"lady_hollowmere": Vector2i(420, 196),
+	&"miller": Vector2i(504, 196),
+	&"missing_poster": Vector2i(588, 196),
+	&"notice": Vector2i(0, 294),
+	&"ossuary_curator": Vector2i(84, 294),
+	&"perrin": Vector2i(168, 294),
+	&"regional_manager": Vector2i(252, 294),
+	&"scientist": Vector2i(336, 294),
+	&"solicitor": Vector2i(420, 294),
+	&"system_ai": Vector2i(504, 294),
+	&"tamsin": Vector2i(588, 294),
+	&"temp": Vector2i(0, 392),
+	&"the_great_file": Vector2i(84, 392),
+	&"topiary_dragon": Vector2i(168, 392),
+	&"tube": Vector2i(252, 392),
+	&"vp_of_synergy": Vector2i(336, 392),
+	&"warden": Vector2i(420, 392),
+	&"wick": Vector2i(504, 392),
+}
+## race_body, and race_body_hat.
+const CONTESTANT_AT := {
+	&"goblin_female": Vector2i(0, 0),
+	&"goblin_female_cap": Vector2i(84, 0),
+	&"goblin_female_brim": Vector2i(168, 0),
+	&"goblin_female_cone": Vector2i(252, 0),
+	&"goblin_female_dome": Vector2i(336, 0),
+	&"goblin_male": Vector2i(0, 98),
+	&"goblin_male_cap": Vector2i(84, 98),
+	&"goblin_male_brim": Vector2i(168, 98),
+	&"goblin_male_cone": Vector2i(252, 98),
+	&"goblin_male_dome": Vector2i(336, 98),
+	&"hill_dwarf_female": Vector2i(0, 196),
+	&"hill_dwarf_female_cap": Vector2i(84, 196),
+	&"hill_dwarf_female_brim": Vector2i(168, 196),
+	&"hill_dwarf_female_cone": Vector2i(252, 196),
+	&"hill_dwarf_female_dome": Vector2i(336, 196),
+	&"hill_dwarf_male": Vector2i(0, 294),
+	&"hill_dwarf_male_cap": Vector2i(84, 294),
+	&"hill_dwarf_male_brim": Vector2i(168, 294),
+	&"hill_dwarf_male_cone": Vector2i(252, 294),
+	&"hill_dwarf_male_dome": Vector2i(336, 294),
+	&"human_female": Vector2i(0, 392),
+	&"human_female_cap": Vector2i(84, 392),
+	&"human_female_brim": Vector2i(168, 392),
+	&"human_female_cone": Vector2i(252, 392),
+	&"human_female_dome": Vector2i(336, 392),
+	&"human_male": Vector2i(0, 490),
+	&"human_male_cap": Vector2i(84, 490),
+	&"human_male_brim": Vector2i(168, 490),
+	&"human_male_cone": Vector2i(252, 490),
+	&"human_male_dome": Vector2i(336, 490),
+}
