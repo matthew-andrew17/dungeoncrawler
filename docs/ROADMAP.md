@@ -1440,6 +1440,10 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-30 **Stories without the System AI** (Matt: heart first, and the AI intruded too much): its lines are out of all
   five seasons, the campaign up to Floor 31 and the tickets, and the scenes around them were rewritten. It now speaks on quest item cards
   (`about`). Next for the campaign: Acts 3 and 4 let the Dungeon say more, a little at a time (CAMPAIGN §3).
+- ✅ 2026-12-31 **Marsh Wisps and The Gravy toned down** (Matt: yes to both, after the bot playtests): a guided shot shouldn't also be
+  one of the hardest and quickest, so a wisp hits for 9 (was 13), waits longer between shots, floats slower and its shot turns less. The
+  Gravy was the toughest boss in the game (600 health, 21 damage); it now has 520 and 19, level with Lady Hollowmere. Open: the
+  Hollowmere Grounds still kill the bot more often than not, melee classes most.
 - ✅ 2026-12-31 **The Tavern without the System AI** (full review of Matt's requests): the barman's talks, the lounge's gossip and
   finding the Vat still had its lines, although the campaign's story starts there. Dr. Vask's recording explains the Engine now.
 - ✅ 2026-12-30 **Show lengths and gold** (Matt: a range of formats between 20 minutes and an hour, and more to buy in shows):
