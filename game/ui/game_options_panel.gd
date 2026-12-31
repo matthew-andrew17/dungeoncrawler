@@ -45,6 +45,9 @@ func _build() -> void:
 	_buttons["settings"] = settings
 	add_child(settings)
 
+	add_child(_text("MY RUNS", 9, GOLD))
+	_toggle("record_runs", "Keep notes on my runs")
+	add_child(_wrapped("How long each floor took, what hurt you and what you spent: one line a floor in my_runs.jsonl, in the game's save folder. It stays on this computer. It's how the test bots learn to play more like you.", 7, DIM))
 	add_child(_text("DEV TOOLS", 9, GOLD))
 	_toggle("dev_tools", "Dev tools")
 	if not DevTools.enabled():
