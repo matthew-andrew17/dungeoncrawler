@@ -41,6 +41,8 @@ var loops: Array[PackedVector2Array] = []
 ## Signed area of each loop: > 0 is the outline of an open region, < 0 a solid island in one.
 var areas: PackedFloat32Array = PackedFloat32Array()
 
+## The loops before smoothing, one for each of `loops`: what an update compares to see which it can keep.
+var _raws: Array[PackedVector2Array] = []
 var _open_grid := PackedByteArray()
 var _pin_grid := PackedByteArray()
 ## Vector2i cell -> Array of Vector2i(loop, segment) whose bounding box touches the cell.
@@ -51,13 +53,35 @@ var _parts := {}
 
 ## open(cell) -> bool says what is open ground; pinned(cell) -> bool which cells keep square corners.
 ## salt varies the corner sizes between floors.
-func _init(p_width: int, p_height: int, open: Callable, pinned: Callable = Callable(), salt: int = 0) -> void:
+## before + changed: the same outline (same size, predicates and salt) from before the cells in `changed` (a set) could
+## have turned out differently. Comes to the same as a new one, but only asks about those cells and only smooths the
+## loops they touch: opening a door mustn't cost a whole map.
+func _init(p_width: int, p_height: int, open: Callable, pinned: Callable = Callable(), salt: int = 0, before: WallOutline = null, changed := {}) -> void:
 	width = p_width
 	height = p_height
-	_open_grid = _sample(width, height, open)
-	_pin_grid = _sample(width, height, pinned) if pinned.is_valid() else PackedByteArray()
-	for raw in _trace_grid(width, height, _open_grid):
-		var loop := _smooth_checked(raw, salt)
+	var kept := {}  # First point -> loops of `before` starting there.
+	var moved_pins := {}  # Corner points of cells whose pin changed.
+	if before:
+		_open_grid = _resample(before._open_grid, open, changed)
+		_pin_grid = _resample(before._pin_grid, pinned, changed) if pinned.is_valid() else PackedByteArray()
+		for cell: Vector2i in changed:
+			if _is_pinned_cell(cell) != before._is_pinned_cell(cell):
+				for corner in square(cell):
+					moved_pins[corner] = true
+		for li in before._raws.size():
+			(kept.get_or_add(before._raws[li][0], []) as Array).append(li)
+	else:
+		_open_grid = _sample(width, height, open)
+		_pin_grid = _sample(width, height, pinned) if pinned.is_valid() else PackedByteArray()
+	var same_ground := before != null and before._open_grid == _open_grid
+	for raw in (before._raws if same_ground else _trace_grid(width, height, _open_grid)):
+		var loop := PackedVector2Array()
+		for li: int in kept.get(raw[0], []):
+			if before._raws[li] == raw and not _passes(raw, moved_pins):
+				loop = before.loops[li]
+		if loop.is_empty():
+			loop = _smooth_checked(raw, salt)
+		_raws.append(raw)
 		loops.append(loop)
 		areas.append(signed_area(loop))
 	_index()
@@ -77,6 +101,22 @@ static func _sample(w: int, h: int, pred: Callable) -> PackedByteArray:
 			if bool(pred.call(Vector2i(x, y))):
 				g[(y + 1) * (w + 2) + x + 1] = 1
 	return g
+
+
+func _resample(old: PackedByteArray, pred: Callable, cells: Dictionary) -> PackedByteArray:
+	var g := old.duplicate()
+	for c: Vector2i in cells:
+		if c.x >= 0 and c.y >= 0 and c.x < width and c.y < height:
+			g[(c.y + 1) * (width + 2) + c.x + 1] = 1 if bool(pred.call(c)) else 0
+	return g
+
+
+static func _passes(raw: PackedVector2Array, points: Dictionary) -> bool:
+	if not points.is_empty():
+		for p in raw:
+			if points.has(p):
+				return true
+	return false
 
 
 func _is_open_cell(c: Vector2i) -> bool:
@@ -267,10 +307,10 @@ func loops_at(cell: Vector2i) -> PackedInt32Array:
 	return out
 
 
-## Cells the outline passes through (not just along their edge).
-func touched_cells() -> Array:
+## Cells the outline passes through (not just along their edge); with `among` (a set), only of those.
+func touched_cells(among := {}) -> Array:
 	var out := []
-	for c: Vector2i in _buckets:
+	for c: Vector2i in (_buckets if among.is_empty() else among):
 		if crosses(c):
 			out.append(c)
 	return out

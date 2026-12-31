@@ -76,8 +76,8 @@ func cover_exclusions() -> Array[RID]:
 func open_cells(with_effects: bool) -> void:
 	var fog := get_tree().get_first_node_in_group("fog_of_war") as FogOfWar
 	var minimap := get_tree().get_first_node_in_group("minimap") as Minimap
+	map.open_cells(cells)
 	for c in cells:
-		map.open_cell(c)
 		if fog:
 			fog.clear_wall(c)
 		if minimap:
