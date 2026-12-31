@@ -151,6 +151,23 @@ func attack_beat() -> int:
 	return _half + 1 if _landed else _half
 
 
+## The biggest single blow of the attack it's on, before armour (PlaytestLog: what a dodged one would have cost).
+func heaviest_blow() -> float:
+	var share := 1.0
+	match style():
+		&"flurry": share = FLURRY_DAMAGE
+		&"spin", &"vortex": share = SPIN_DAMAGE
+		&"hops": share = HOP_DAMAGE
+		&"whistle": share = 0.0
+	if ROUTES.has(style()):
+		share = float(ROUTES[style()].share)
+	if MeleePattern.has(style()):
+		share = 0.0
+		for beat: Dictionary in MeleePattern.beats(style()):
+			share = maxf(share, float(beat.share))
+	return _make_spec().amount * share
+
+
 func _uses_alt() -> bool:
 	return definition != null and style() == definition.alt_style
 
