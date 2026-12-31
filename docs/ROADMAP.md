@@ -1395,6 +1395,10 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **Your body is there when you go back for it** (Matt's playtest: it wasn't on the map, "it doesn't look like it is
+  correctly being stored"): arriving on a map saves the party, and that save dropped the body's record before the body was
+  laid down, gear and all. It now stays on record until then, survives a second death on another map, is saved the moment
+  you pick it up, and the camp's Retrieval Service can fetch it. `scenario campaign` walks the whole way back.
 - ✅ 2026-12-31 **New content is tested because it exists** (Matt: "design new testing structures so that we would catch stuff like
   this as new elements are introduced"), part 1 of 4: `dev.gd -- tour` plays all 45 floors and maps, read from the data, and fails on
   errors, dead ends and long freezes; `dev.gd -- rollcall` names new content no run has met. Checked by putting the locked-door
@@ -1434,6 +1438,10 @@ Done. See the detailed plan above. Original scope:
   wants it, in the HUD checklist and its "carrying" row, on a card when you get it and in the pause menu. Puzzles that hand something
   over now name it. Also fixed: locked doors never showed their prompt (it hung in the fog), and the rubber stamp, hot tap, windmill
   clutch and ticket desk were drawn as a portrait or a gate.
+- ✅ 2026-12-31 **Flurry ends in a somersault** (Matt's playtest: "i like monk flurry now - animation could be even more badass. Maybe
+  he does a flip?"). The third blow takes the monk off the floor, over the heads of whoever is round them, and the last one is the
+  landing: down on one knee, fist to a cracked floor, with the shove running out to where it hurts. Twice round at rank 3. Only the
+  picture changed: same blows, same times, same reach (`AttackLook.flip`, poses `flip` and `land`).
 - ✅ 2026-12-29 **Monk: Flurry and the dash** (Matt's playtest: "Flurry not obvious why it is good", "weird character ghosting when
   dashing"). Flurry did less damage per second than plain punches on one enemy and its fists were only drawn in front. Now it pins
   everyone around you, lands on every side, and the last kick throws them off; the skill screens list its blows. After-images no longer
@@ -1456,6 +1464,10 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2026-12-30 **Stories without the System AI** (Matt: heart first, and the AI intruded too much): its lines are out of all
   five seasons, the campaign up to Floor 31 and the tickets, and the scenes around them were rewritten. It now speaks on quest item cards
   (`about`). Next for the campaign: Acts 3 and 4 let the Dungeon say more, a little at a time (CAMPAIGN §3).
+- ✅ 2026-12-31 **Marsh Wisps and The Gravy toned down** (Matt: yes to both, after the bot playtests): a guided shot shouldn't also be
+  one of the hardest and quickest, so a wisp hits for 9 (was 13), waits longer between shots, floats slower and its shot turns less. The
+  Gravy was the toughest boss in the game (600 health, 21 damage); it now has 520 and 19, level with Lady Hollowmere. Open: the
+  Hollowmere Grounds still kill the bot more often than not, melee classes most.
 - ✅ 2026-12-31 **The Tavern without the System AI** (full review of Matt's requests): the barman's talks, the lounge's gossip and
   finding the Vat still had its lines, although the campaign's story starts there. Dr. Vask's recording explains the Engine now.
 - ✅ 2026-12-30 **Show lengths and gold** (Matt: a range of formats between 20 minutes and an hour, and more to buy in shows):

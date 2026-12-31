@@ -6,6 +6,7 @@ const TOUR := preload("res://systems/progress/tour_plan.gd")
 const FIRST_SEED := 100
 ## Places tried for each thing: the first and the last it turns up in, since those differ most.
 const PLACES := 2
+const GOWN_KINDS: Array[String] = ["enemy", "set", "map"]
 ## `<folder under data/>` -> what its files are.
 const FOLDERS := {"enemies": "enemy", "biomes": "set", "skills": "skill", "classes": "class", "items/bases": "weapon", "campaign": "map", "campaign/maps": "map"}
 
@@ -53,7 +54,18 @@ static func seasons_changed(org: String, before: String, after: String) -> Array
 	return out
 
 
-## The runs that try one thing: [{name, place, class, seed, args}].
+## The things named on the command line (`--try=groundskeeper,test_grounds`), changed or not.
+static func named(ids: PackedStringArray) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in ids:
+		for folder: String in FOLDERS:
+			if folder != "campaign/maps" and ResourceLoader.exists("res://data/%s/%s.tres" % [folder, id]) and (FOLDERS[folder] != "weapon" or _is_weapon(id)):
+				out.append({"kind": FOLDERS[folder], "id": id, "isnew": false, "asked": true})
+	return out
+
+
+## The runs that try one thing: [{name, place, class, seed, args, gown}]. On a campaign map a death leaves all your gear on
+## the body, so what fights back there is also tried by someone who has lost everything and is walking back to it (`gown`).
 static func runs(thing: Dictionary, seeds: int) -> Array[Dictionary]:
 	var stops := places(thing)
 	if stops.size() > PLACES and not thing.kind in ["map", "season"]:
@@ -73,7 +85,12 @@ static func runs(thing: Dictionary, seeds: int) -> Array[Dictionary]:
 			var promoted := _promotion(thing)
 			if promoted != &"":
 				args.append("--promote=" + promoted)
-			out.append({"name": "%s, %s, seed %d" % [stop.name, klass, FIRST_SEED + i], "place": stop.name, "class": klass, "seed": FIRST_SEED + i, "args": args})
+			var run := {"name": "%s, %s, seed %d" % [stop.name, klass, FIRST_SEED + i], "place": stop.name, "class": klass, "seed": FIRST_SEED + i, "args": args, "gown": false}
+			out.append(run)
+			if "--campaign" in args and thing.kind in GOWN_KINDS:
+				var bare := args.duplicate()
+				bare.append("--gown")
+				out.append(run.merged({"name": str(run.name) + ", without gear", "args": bare, "gown": true}, true))
 	return out
 
 
