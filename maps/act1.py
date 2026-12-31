@@ -33,16 +33,16 @@ def test_grounds():
     for cx, cy, rx, ry in [(9, 9, 18, 10), (147, 9, 16, 14), (9, 137, 14, 14), (147, 137, 18, 12), (9, 76, 6, 20), (147, 72, 6, 16),
                            (76, 137, 0.1, 0.1), (42, 9, 14, 5), (116, 8, 16, 5), (40, 138, 14, 5), (118, 138, 14, 5)]:
         m.blob(cx, cy, rx, ry, "#", 0.5, 2)
-    # The black lake, and an island nobody has asked about.
-    m.blob(40, 62, 21, 14, "~", 0.3)
-    m.blob(36, 60, 4, 3, "#", 0.3)
+    # The black lake, and an island nobody has asked about. It fills the whole west of the park.
+    m.blob(51, 66, 29, 17, "~", 0.3)
+    m.blob(76, 80, 9, 9, "~", 0.25)
+    m.blob(42, 65, 4, 3, "#", 0.3)
     # The drive: gatehouse to the turning circle, then the ways round the park.
     m.road([(78, 132), (78, 112), (78, 96)], 2.6, 4)
     m.road([(78, 96), (90, 86), (92, 66), (82, 50), (78, 34), (78, 14)], 2.2, 3)
-    m.road([(78, 96), (62, 90), (46, 84), (28, 86), (20, 96)], 1.5)
-    m.road([(78, 96), (98, 100), (118, 98), (130, 104)], 1.5)
+    m.road([(78, 96), (98, 100), (118, 98)], 1.5)
     m.road([(92, 66), (108, 62), (124, 54)], 1.5)
-    m.road([(82, 50), (66, 44), (46, 38), (30, 30)], 1.5)
+    m.road([(82, 50), (66, 43), (46, 38), (31, 40)], 1.5)
     m.ground(70, 90, 17, 13, "o")
     m.dress("g_statue", 74, 92)
     m.dress("g_planter", (72, 100), (84, 100), (84, 92))
@@ -76,16 +76,7 @@ def test_grounds():
     m.lock("boathouse", (27, 39), (27, 40))
     m.dress("w_barrel", (20, 38), (20, 42))
     m.dress("w_junk", (26, 42))
-    m.dress("g_bench", (32, 45), (50, 81))
-    # A small maze in the north-east corner. It was fashionable.
-    m.hedge([(104, 14), (136, 14), (136, 36), (104, 36), (104, 14)], [(104, 25), (120, 36)])
-    m.hedge([(109, 19), (131, 19), (131, 31), (109, 31), (109, 19)], [(120, 19), (131, 25)])
-    m.hedge([(114, 24), (126, 24)], [(116, 24)])
-    m.chest((120, 27))
-    m.dress("g_statue", (120, 22))
-    # The orchard, west of the drive.
-    m.patch(36, 112, 20, 13, "m", 0.3)
-    m.rows_of("&", 20, 102, 34, 26, 6, 6)
+    m.dress("g_bench", (33, 36), (60, 38))
     # The north lawn: four lamps round it, and the gate to the woods road.
     m.clear(62, 14, 33, 22)
     m.ground(75, 9, 7, 8, "o")
@@ -107,13 +98,14 @@ def test_grounds():
     m.step("key", 128, 49)
     m.step("handle", 22, 40)
     m.dress("t_sign", (75, 125), (86, 106))
+    m.trim("n", "key", "boathouse", "handle", "lamps", "winch", reach=22)
     # Five parts, and what lies between them.
     m.region("park", "The Front Park", (60, 120), "The lawns still get mown twice a week, and nobody has asked who by.", ["lime", "lime", "lime", "oak_wide"], "", 0)
     m.region("gardens", "The Kitchen Gardens", (118, 100), "Old Perrin's side of the estate, because somebody has to water things.", ["apple", "yew"], "m", 0.5)
     m.region("lake", "The Black Lake", (70, 60), "The ground is soft all the way round, so stay on the path.", ["dead", "oak", "dead"], "u", 0.35)
     m.region("chapel", "The Chapel Ground", (112, 56), "Four hundred years of the family are buried here, and some of them stay put.", ["yew", "cypress", "yew"], "g", 0.6)
     m.region("north", "The North Lawns", (60, 20), "The family kept these for best. The gate to Wychwood is at the top.", ["cypress", "lime"], "m", 0.7)
-    m.border("park", "lake", [(0, 97), (52, 97), (68, 88), (88, 89), (100, 90)], "Down the bank to the water", "bank", "g_planter")
+    m.border("park", "lake", [(0, 90), (52, 90), (68, 82), (88, 83), (100, 90)], "Down the bank to the water", "bank", "g_planter")
     m.border("park", "gardens", [(100, 90), (92, 105), (92, 146)], "Through the garden hedge", "hedge", "g_planter")
     m.border("lake", "gardens", [(100, 90), (100, 74)], "Through the garden hedge", "none", sign=False)
     m.border("gardens", "chapel", [(100, 74), (128, 74)], "Out by the graves", "none", sign=False)
@@ -123,38 +115,34 @@ def test_grounds():
     m.border("chapel", "north", [(100, 40), (156, 39)], "Up the terrace steps", "hedge", "g_planter")
     # Trees standing about in the park, each with room to be looked at.
     m.scatter("^", 0.08, (12, 12, 132, 122), 7, where=lambda x, y: m.cover[y][x] in " g")
-    for a in [(60, 118, 12, 8), (52, 26, 10, 7), (96, 40, 8, 6), (136, 118, 8, 8), (62, 66, 9, 7), (18, 20, 9, 7)]:
+    for a in [(66, 118, 10, 8), (52, 26, 10, 7), (96, 40, 8, 6), (126, 112, 8, 8), (86, 66, 7, 7)]:
         m.patch(*a, "m")
-    for a in [(58, 104, 5, 3), (70, 74, 5, 4), (100, 62, 4, 3), (134, 94, 4, 4), (52, 96, 4, 3), (56, 22, 5, 3)]:
+    for a in [(64, 108, 5, 3), (86, 74, 4, 4), (100, 62, 4, 3), (124, 96, 4, 4), (56, 22, 5, 3)]:
         m.grass(*a)
-    m.chest((14, 126), (138, 128), (16, 76), (140, 60))
+    m.chest((62, 122), (122, 118), (16, 50), (140, 60))
     m.scatter("c", 0.003, None, 8)
-    m.spread((54, 100, 46, 32), 3, ["gg", "gg", "zg"], 10)
-    m.spread((16, 98, 40, 34), 4, ["zz", "gg", "zgg", "zz"], 10)
-    m.spread((14, 40, 52, 52), 7, ["aa", "aaa", "gg", "ss", "aag", "ggs"], 10)
-    m.spread((86, 94, 58, 40), 5, ["ggg", "vg", "zz", "gg", "vgg"], 10)
-    m.spread((96, 40, 46, 34), 4, ["ss", "ssg", "vg"], 9)
+    m.spread((56, 98, 36, 34), 4, ["gg", "zz", "zg", "gg"], 9)
+    m.spread((92, 92, 42, 40), 5, ["ggg", "vg", "zz", "gg", "vgg"], 9)
+    m.spread((96, 40, 46, 34), 4, ["ss", "ssg", "vg", "zz"], 9)
     m.pack(118, 60, "h")
     m.pack(134, 48, "h")
     m.spread((101, 75, 27, 15), 2, ["ggg", "zz"], 9)
-    m.spread((102, 14, 36, 24), 3, ["gg", "ss", "gg"], 9)
-    m.spread((16, 14, 46, 30), 5, ["gg", "vgg", "zz", "ss", "ggg"], 10)
+    m.spread((12, 34, 60, 16), 4, ["aa", "aaa", "gg", "ss"], 9)
+    m.spread((70, 44, 28, 46), 4, ["aag", "ggs", "gg", "zgg"], 9)
+    m.spread((18, 14, 44, 22), 4, ["gg", "vgg", "ss", "ggg"], 9)
     m.pack(68, 28, "gg")
     m.pack(88, 19, "vg")
     m.pack(70, 19, "h")
-    m.spread((60, 38, 40, 48), 5, ["gg", "ggs", "gg", "zgg", "ss"], 10)
     m.spot("The Lime Drive", 70, 102, 18, 32)
     m.spot("Perrin's Shed", 96, 112, 10, 8)
     m.spot("The Rose Garden", 100, 74, 29, 17)
     m.spot("The Ruined Chapel", 106, 40, 28, 34)
     m.spot("The Boathouse", 17, 34, 18, 14)
-    m.spot("The Old Orchard", 14, 98, 44, 34)
-    m.spot("The Maze", 104, 14, 33, 23)
     m.spot("The North Lawn", 62, 12, 34, 24)
     m.save(
         display_name="The Hollowmere Grounds", biome="grounds", depth=2, level_min=2, level_max=4,
         goal="Cross the estate and open the old gate to the Wychwood road.",
-        next_map="camp", unlocks=["wychwood_edge"], trees=["lime", "lime", "yew", "cypress"], orchard=["apple"],
+        next_map="camp", unlocks=["wychwood_edge"], trees=["lime", "lime", "yew", "cypress"],
         intro=[
             keeper("That's the Hollowmere Grounds out there. The family's all gone, and I don't think anybody's told the hedges. They get about on their own at night."),
             keeper("Doctor Vask went out by the far gate, onto the woods road, and it's been shut ever since. You'd need the winch handle to open it, and nobody's seen that since she left."),
@@ -192,14 +180,18 @@ def wychwood_edge():
     for cx, cy, rx, ry in [(9, 9, 20, 14), (147, 9, 18, 16), (9, 137, 20, 16), (147, 137, 20, 14), (9, 70, 7, 22), (147, 66, 8, 20),
                            (54, 8, 16, 6), (108, 8, 12, 6), (48, 138, 18, 6), (112, 138, 14, 6)]:
         m.blob(cx, cy, rx, ry, "#", 0.55, 2)
-    # The stream, east to west across the middle, with three fords.
+    # Solid wood north-west of the stream and behind the stones: the road out goes straight into it.
+    m.box(4, 4, 38, 62, "#")
+    m.box(40, 4, 60, 28, "#")
+    m.blob(38, 44, 10, 20, "#", 0.4, 2)
+    m.blob(72, 26, 28, 8, "#", 0.4, 2)
+    # The stream, east to west across the middle, with two fords.
     m.road([(76, 132), (72, 114), (60, 104)], 1.6, 3)
-    m.road([(60, 104), (66, 88), (80, 74), (88, 56), (80, 36), (78, 14)], 1.6, 3)
+    m.road([(60, 104), (66, 88), (80, 74), (84, 62), (80, 50), (78, 36)], 1.6, 3)
     m.road([(60, 104), (40, 100), (26, 88)], 1.1, 2.4)
-    m.road([(80, 74), (104, 82), (124, 78)], 1.1, 2.4)
-    m.road([(88, 56), (112, 44), (126, 32)], 1.1, 2.4)
-    m.road([(124, 78), (128, 60), (112, 44)], 1.0, 2.2)
-    m.road([(26, 88), (30, 60), (50, 42), (80, 36)], 1.0, 2.2)
+    m.road([(72, 114), (96, 108), (120, 106)], 1.1, 2.4)
+    m.road([(120, 106), (128, 84), (124, 60), (126, 34)], 1.1, 2.4)
+    m.road([(126, 34), (106, 44), (82, 52)], 1.1, 2.4)
     m.water([(4, 70), (24, 72), (44, 66), (62, 70), (84, 66), (104, 62), (122, 68), (152, 60)], 2.0)
     # The coalers' clearing: tents round a fire, and their kilns gone cold.
     m.clear(46, 92, 28, 24)
@@ -225,37 +217,31 @@ def wychwood_edge():
     m.step("docket", 124, 32)
     m.dress("k_barrel", 121, 35)
     # A warden's snare camp with the wheel propping up a kennel.
-    m.clear(118, 72, 14, 12)
-    m.dress("y_kennel", (121, 74), (125, 74), (129, 76))
-    m.dress("t_tent", 121, 81)
-    m.dress("t_fire", 125, 80)
-    m.step("wheel", 128, 80)
-    # A shrine older than the paperwork, west.
-    m.hut(22, 46, 7, 6, ("e", 2), roof=False)
-    m.dress("y_stone", (18, 44), (32, 44), (18, 55), (32, 55))
-    m.chest((25, 48))
+    m.clear(114, 100, 14, 12)
+    m.dress("y_kennel", (117, 102), (121, 102), (125, 104))
+    m.dress("t_tent", 117, 109)
+    m.dress("t_fire", 121, 108)
+    m.step("wheel", 124, 108)
     # The standing stones on the north road.
-    m.clear(66, 18, 26, 22)
-    m.dress("y_stone", (70, 24), (74, 20), (82, 20), (87, 25), (88, 32), (69, 31), (74, 36), (84, 36))
-    m.step("stones", 72, 28)
-    m.step("stones#1", 79, 22)
-    m.step("stones#2", 85, 29)
-    m.put(78, 13, "X")
+    m.clear(66, 40, 26, 22)
+    m.dress("y_stone", (70, 46), (74, 42), (82, 42), (87, 47), (88, 54), (69, 53), (74, 58), (86, 58))
+    m.step("stones", 72, 50)
+    m.step("stones#1", 79, 44)
+    m.step("stones#2", 85, 51)
+    m.put(78, 35, "X")
     m.clear(73, 126, 8, 8)
     m.put(76, 130, "S")
     m.dress("t_sign", (79, 124), (76, 78))
-    # Five parts of the wood. The stream does most of the dividing.
+    m.trim("n", "tinder", "kilns", "wheel", "docket", "stones")
+    # Four parts of the wood. The stream does most of the dividing.
     m.region("coalers", "The Coalers' Wood", (40, 110), "Tamsin's people were burning charcoal here before anybody drew a map.", ["oak", "oak_wide", "oak"], "l", 0.5)
     m.region("snares", "The Snare Wood", (120, 110), "The Board's men hunt this side of the wood, so mind your feet.", ["dead", "pine", "dead", "oak"], "u", 0.35)
-    m.region("shrine", "The Shrine Oaks", (40, 30), "These trees are older than the estate, and so is whatever they were planted round.", ["oak_wide", "oak_wide", "yew"], "g", 0.75)
-    m.region("stones", "The Ringing Heath", (78, 45), "It's open ground up here, and the stones ring if you tread near them.", ["pine", "dead"], "m", 0.6)
+    m.region("stones", "The Ringing Heath", (78, 48), "It's open ground up here, and the stones ring if you tread near them.", ["pine", "dead"], "m", 0.6)
     m.region("cart", "The Autumn Rides", (116, 50), "Carts come through this way, and the doctor's was the last of them.", ["oak_autumn"], "l", 0.8)
     stream = [(0, 70), (24, 72), (44, 66), (62, 70), (84, 66), (98, 63), (104, 62), (122, 68), (156, 59)]
-    m.border("coalers", "shrine", stream[:4], "Over the stream", "none")
-    m.border("coalers", "stones", stream[3:6], "Over the ford", "none", "y_stone")
+    m.border("coalers", "stones", stream[:6], "Over the ford", "none", "y_stone")
     m.border("snares", "cart", stream[5:], "Over the stream", "none", "y_stone")
     m.border("coalers", "snares", [(98, 63), (95, 84), (100, 106), (96, 146)], "Past the Board's snare line", "bank", "y_stump")
-    m.border("shrine", "stones", [(62, 70), (58, 44), (54, 0)], "Out from under the old oaks", "bank", "y_stone")
     m.border("stones", "cart", [(98, 63), (98, 40), (94, 0)], "Down off the heath", "bank", "y_logs")
     m.thickets(12, 3, 6)
     m.groves(26, (6, 11))
@@ -263,26 +249,23 @@ def wychwood_edge():
         x, y = m.rng.randrange(14, 142), m.rng.randrange(14, 132)
         m.patch(x, y, m.rng.randrange(5, 11), m.rng.randrange(4, 9), m.rng.choice("llgm"))
     m.scatter("y_stump", 0.02, None, 14)
-    for a in [(90, 100, 5, 4), (40, 50, 5, 3), (104, 26, 5, 4), (128, 104, 5, 4), (52, 24, 4, 3), (96, 74, 4, 3)]:
+    for a in [(90, 100, 5, 4), (108, 26, 5, 4), (128, 92, 5, 4), (60, 58, 4, 3), (96, 74, 4, 3)]:
         m.grass(*a)
     m.scatter("c", 0.003, None, 9)
-    m.chest((14, 120), (138, 124), (134, 18), (22, 20))
-    m.spread((80, 88, 60, 44), 7, ["gg", "aa", "ggg", "ss", "a", "ggs", "zz"], 11)
-    m.spread((12, 74, 30, 56), 5, ["ggg", "ss", "aa", "gg", "zs"], 10)
-    m.pack(112, 114, "h")
-    m.pack(36, 118, "h")
-    m.spread((92, 62, 50, 26), 4, ["vgg", "ggg", "ss", "gg"], 10)
-    m.spread((92, 14, 48, 46), 6, ["vgg", "aa", "zz", "ggs", "a", "vg"], 10)
-    m.spread((14, 14, 50, 54), 7, ["ss", "ggg", "zz", "aa", "vgg", "ssg", "gg"], 10)
-    m.pack(44, 32, "h")
-    m.spread((60, 38, 34, 50), 4, ["gg", "sss", "aa", "vgg"], 10)
-    m.pack(76, 30, "vgg")
+    m.chest((30, 108), (130, 118), (134, 22), (58, 46))
+    m.spread((78, 70, 60, 56), 9, ["gg", "aa", "ggg", "ss", "vgg", "ggs", "zz", "aa", "ggg"], 10)
+    m.spread((12, 74, 40, 50), 5, ["ggg", "ss", "aa", "gg", "zs"], 9)
+    m.pack(110, 114, "h")
+    m.pack(44, 86, "h")
+    m.spread((98, 14, 42, 52), 8, ["vgg", "aa", "zz", "ggs", "a", "vg", "aag", "ss"], 9)
+    m.spread((48, 36, 50, 34), 6, ["gg", "sss", "aa", "vgg", "zz", "ssg"], 9)
+    m.pack(76, 53, "vgg")
+    m.pack(58, 62, "h")
     m.spot("The Coalers' Clearing", 44, 90, 32, 28)
     m.spot("The Stream Bend", 14, 70, 26, 20)
-    m.spot("The Snare Camp", 116, 70, 18, 16)
+    m.spot("The Snare Camp", 112, 98, 18, 16)
     m.spot("The Broken Cart", 114, 24, 20, 16)
-    m.spot("The Old Shrine", 14, 40, 24, 20)
-    m.spot("The Ringing Stones", 64, 14, 30, 26)
+    m.spot("The Ringing Stones", 64, 36, 30, 28)
     m.save(
         display_name="The Edge of Wychwood", biome="wychwood", depth=3, level_min=3, level_max=5,
         goal="Find the charcoal-burners, and pick up Doctor Vask's trail.",
@@ -310,7 +293,7 @@ def wychwood_edge():
                 "fail": "The kiln chokes on its own smoke, and takes the others with it.", "dialogue": [
                     tamsin("There, now it smells like home. All right, I do know her. She came through in the spring and bought charcoal off us, and then she broke a wheel off her cart."),
                     tamsin("The cart's still out there, north-east of here. You'd have to get the wheel back off Ashby's lot, though. They're using it to prop up a kennel.")]},
-            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp in the Snare Wood, to the east", "item": "Cart Wheel", "icon": "cart_wheel", "about": "Cart wheel. Until recently, the structural part of a kennel."},
+            {"id": "wheel", "kind": "find", "stage": "The doctor's trail", "label": "Take the cart wheel back from the Board's snare camp in the Snare Wood, east of the Coalers", "item": "Cart Wheel", "icon": "cart_wheel", "about": "Cart wheel. Until recently, the structural part of a kennel."},
             {"id": "docket", "kind": "read", "requires": ["wheel"], "stage": "The doctor's trail", "label": "Put the wheel on Vask's broken cart, north-east, and read what's left aboard",
                 "prop": {"kind": "ledger", "title": "DELIVERY DOCKET, O. VASK", "text": "To the hill, by hand: 2 fuses, ceramic. 1 spool. 1 bottle cough mixture (for Tamsin's boy, do NOT forget again). 6 sacks charcoal. If found: please push. Past the ringing stones, keep on north until it stops being a wood."},
                 "dialogue": [tamsin("She wrote down my boy's medicine. She'd all that to carry, and the dogs behind her, and she still wrote that down."),
@@ -374,17 +357,18 @@ def deep_wychwood():
     m.dress("t_sign", (78, 45), (70, 124))
     m.clear(70, 126, 9, 8)
     m.put(74, 130, "S")
+    m.trim("n", "ham", "horn", "kennels", "B", "map", reach=20)
     # Four parts: the bank you arrive on, a side road each way, and Ashby's own ground across the north.
     m.region("bank", "The Near Bank", (60, 124), "This is the last ground that Warden Ashby doesn't patrol.", ["oak", "oak_wide"], "m", 0.5)
-    m.region("pool", "The Drowned Oaks", (36, 100), "Ashby keeps his smokehouse and his look-out down here in the wet.", ["dead", "oak_wide", "dead"], "u", 0.5)
+    m.region("pool", "The Drowned Oaks", (36, 100), "Ashby keeps his smokehouse down here, where the damp won't bother anybody else.", ["dead", "oak_wide", "dead"], "u", 0.5)
     m.region("kennel", "The Kennel Wood", (100, 74), "The hounds are kept on this side, and so are the prisoners.", ["pine", "pine_tall", "pine"], "l", 0.7)
-    m.region("warden", "The Warden's Ground", (40, 30), "Ashby had it cleared so that he could see anybody coming.", ["pine_tall", "dead"], "a", 0.3)
+    m.region("warden", "The Warden's Ground", (40, 40), "Ashby had it cleared so that he could see anybody coming.", ["pine_tall", "dead"], "a", 0.3)
     stream = [(0, 118), (28, 112), (50, 106), (66, 108), (84, 112), (106, 118), (124, 122), (150, 120)]
     m.border("bank", "pool", stream[:4], "Over the stream", "none", "y_stone")
     m.border("bank", "kennel", stream[3:], "Over the ford", "none", "y_stone")
-    m.border("pool", "kennel", [(66, 108), (68, 90), (65, 70), (64, 44)], "Across the ridge", "bank", "y_stump")
-    m.border("pool", "warden", [(0, 29), (38, 33), (50, 44), (64, 44)], "Past the Board's notices", "bank", "y_logs")
-    m.border("kennel", "warden", [(64, 44), (102, 44), (112, 39), (150, 38)], "Past the Board's notices", "bank", "y_logs")
+    m.border("pool", "kennel", [(66, 108), (68, 90), (65, 70), (64, 54)], "Across the ridge", "bank", "y_stump")
+    m.border("pool", "warden", [(0, 62), (24, 61), (44, 60), (64, 54)], "Past the Board's notices", "bank", "y_logs")
+    m.border("kennel", "warden", [(64, 54), (88, 50), (106, 43), (112, 39), (150, 38)], "Past the Board's notices", "bank", "y_logs")
     m.thickets(14, 3, 6.5)
     m.groves(34, (6, 11), None, 7)
     for i in range(28):
@@ -394,17 +378,17 @@ def deep_wychwood():
     for a in [(94, 82, 5, 4), (56, 94, 5, 3), (104, 74, 4, 4), (40, 126, 5, 4), (96, 50, 4, 3)]:
         m.grass(*a)
     m.scatter("c", 0.003, None, 9)
-    m.chest((16, 124), (134, 126), (132, 24), (16, 26), (110, 30))
+    m.chest((44, 122), (116, 124), (132, 40), (16, 34))
     m.pack(114, 104, "vgg")
     m.pack(24, 92, "gg")
     m.pack(30, 48, "vgg")
     m.pack(117, 57, "vggg")
-    m.spread((84, 104, 52, 28), 5, ["zz", "aa", "ss", "ggg", "a"], 10)
-    m.spread((14, 100, 50, 32), 5, ["zz", "sss", "aa", "gg", "zs"], 10)
+    m.spread((84, 104, 52, 28), 4, ["zz", "aa", "ss", "ggg", "a"], 10)
+    m.spread((14, 98, 50, 34), 4, ["zz", "sss", "aa", "gg", "zs"], 10)
     m.spread((40, 62, 34, 38), 4, ["ggg", "zz", "aa", "ss"], 10)
     m.spread((82, 62, 46, 34), 5, ["ss", "vgg", "zzs", "aa", "ggg"], 10)
-    m.spread((14, 18, 32, 60), 4, ["aa", "ggg", "ss", "zz"], 10)
-    m.spread((104, 16, 32, 30), 4, ["sss", "zz", "vgg", "aa"], 9)
+    m.spread((14, 26, 44, 52), 6, ["aa", "ggg", "ss", "zz", "vgg", "aa"], 10)
+    m.spread((86, 42, 48, 30), 2, ["sss", "zz"], 9)
     m.pack(60, 48, "ggg")
     m.pack(88, 48, "vgg")
     m.pack(100, 88, "h")
@@ -443,7 +427,7 @@ def deep_wychwood():
                 ashby("You've no idea what she's built, or what they'll send for it. You should have dealt with me. I was... the polite one."),
                 wick("Is that him finished? His map's on the table behind the camp. He used to stand over it half the night, talking to it.")]},
             {"id": "map", "kind": "read", "stage": "What Ashby knew", "label": "Read Ashby's search map, behind his camp",
-                "prop": {"kind": "report", "title": "SEARCH OF WYCHWOOD, SHEET 9", "text": "Stream: nothing. Shrine: nothing. Coalers: rude. HOLLOW HILL: not searched. Men report humming, warm grass, and a door 'that was not there when we looked at it'. Dogs refuse. Will go up myself on Friday. If Vask is anywhere, she is under that."},
+                "prop": {"kind": "report", "title": "SEARCH OF WYCHWOOD, SHEET 9", "text": "Stream: nothing. Heath: rings. Coalers: rude. HOLLOW HILL: not searched. Men report humming, warm grass, and a door 'that was not there when we looked at it'. Dogs refuse. Will go up myself on Friday. If Vask is anywhere, she is under that."},
                 "dialogue": [wick("The Hollow Hill. He was going up there on Friday, he told me so every day. I think he was frightened of it, and he hadn't got anybody to say it to but me."),
                     wick("Well, he won't be going now. Come back to the fire. Tamsin will want to hear about this, and I want to see Tamsin.")]},
         ])
@@ -513,6 +497,7 @@ def hollow_hill():
     m.clear(66, 116, 9, 9)
     m.put(70, 121, "S")
     m.dress("t_sign", 74, 114)
+    m.trim("cart", "mixture", "fuse", "fuse2", "posts", "signal", "n", "door", reach=21)
     # Four parts: the last trees, a slope each side of the track, and the hill.
     m.region("wood", "The Last of the Wood", (50, 112), "The trees give up a little way north of here.", ["oak", "oak_wide", "pine"], "g", 0.4)
     m.region("west", "The Watch Slope", (36, 88), "The Board put a watch-post here, until the hill leaned on it.", ["pine_tall", "pine"], "g", 0.5)
@@ -533,7 +518,7 @@ def hollow_hill():
     for a in [(92, 74, 5, 3), (48, 88, 5, 4), (96, 108, 5, 4), (40, 62, 4, 3)]:
         m.grass(*a)
     m.scatter("c", 0.003, None, 9)
-    m.chest((18, 116), (122, 118), (122, 20), (18, 20), (70, 12))
+    m.chest((44, 110), (100, 110), (124, 30), (16, 50))
     m.pack(107, 88, "ggg")
     m.pack(31, 82, "zz")
     m.pack(28, 44, "aa")
@@ -542,8 +527,8 @@ def hollow_hill():
     m.spread((14, 92, 48, 30), 5, ["ss", "zz", "ggg", "aa", "zs"], 10)
     m.spread((78, 58, 46, 32), 4, ["zz", "sss", "aa", "vgg"], 10)
     m.spread((14, 52, 48, 34), 4, ["sss", "ggg", "aa", "zz"], 10)
-    m.spread((96, 12, 28, 24), 3, ["ggg", "ss", "vgg"], 9)
-    m.spread((14, 12, 28, 22), 3, ["zz", "vgg", "ss"], 9)
+    m.spread((92, 20, 36, 36), 3, ["ggg", "ss", "vgg"], 9)
+    m.spread((12, 22, 40, 36), 3, ["zz", "vgg", "ss"], 9)
     m.pack(96, 70, "h")
     m.pack(42, 40, "h")
     m.spot("The Handcart", 104, 77, 17, 15)
@@ -593,15 +578,13 @@ def vask_lab():
     room(6, 6, 18, 14)
     room(28, 6, 40, 20)
     room(72, 6, 42, 20)
-    room(6, 30, 108, 5)
-    for x, y, w, h in [(24, 12, 4, 3), (68, 14, 4, 3), (12, 20, 3, 10), (46, 26, 3, 4), (92, 26, 3, 4)]:
+    room(84, 30, 30, 5)
+    for x, y, w, h in [(24, 12, 4, 3), (68, 14, 4, 3), (92, 26, 3, 4), (102, 35, 3, 4)]:
         room(x, y, w, h)
-    # The river gallery, right across the annexe.
-    room(6, 39, 108, 19)
-    m.box(6, 45, 108, 6, "~")
-    for x in (18, 58, 98):
-        m.box(x, 45, 3, 6, "=")
-        room(x, 35, 3, 4)
+    # The river gallery: in at the east end, over the one bridge at the west end.
+    room(50, 39, 64, 19)
+    m.box(50, 45, 64, 6, "~")
+    m.box(58, 45, 3, 6, "=")
     # Behind it: breakers, the vat hall, the library, and the doctor.
     room(6, 62, 26, 18)
     room(36, 62, 48, 26)
@@ -609,7 +592,7 @@ def vask_lab():
     room(6, 86, 26, 20)
     room(88, 86, 26, 20)
     room(36, 94, 48, 12)
-    for x, y, w, h in [(18, 58, 3, 4), (58, 58, 3, 4), (100, 58, 3, 4), (32, 70, 4, 3), (84, 70, 4, 3), (18, 80, 3, 6), (32, 98, 4, 3), (58, 88, 3, 6), (100, 80, 3, 6)]:
+    for x, y, w, h in [(58, 58, 3, 4), (32, 70, 4, 3), (84, 70, 4, 3), (18, 80, 3, 6), (32, 98, 4, 3), (58, 88, 3, 6), (100, 80, 3, 6)]:
         room(x, y, w, h)
     m.lock("backroom", (100, 82), (101, 82), (102, 82))
     m.lock("stores", (68, 14), (68, 15), (68, 16))
@@ -637,8 +620,8 @@ def vask_lab():
     m.step("spool", 111, 8)
     m.scatter("c", 0.5, (72, 6, 42, 20), 6)
     # The gallery's pipes and pumps.
-    m.dress("w_pipe", *[(x, 39) for x in range(8, 112, 5) if x not in (18, 58, 98)])
-    m.dress("l_turbine", *[(x, y) for x in (12, 28, 40, 70, 82, 108) for y in (42, 54)])
+    m.dress("w_pipe", *[(x, 39) for x in range(53, 112, 5) if x != 103])
+    m.dress("l_turbine", *[(x, y) for x in (70, 82, 108) for y in (42, 54)])
     # Breakers.
     m.dress("l_console", (8, 62), (12, 62), (28, 62), (24, 62))
     m.dress("b_server", (6, 66), (6, 70), (6, 74), (31, 66), (31, 76))
@@ -673,9 +656,9 @@ def vask_lab():
     # Whoever came with the labels.
     m.spread((29, 7, 38, 18), 4, ["ggg", "gsg", "vgg", "gg"], 8)
     m.spread((73, 7, 40, 18), 4, ["gga", "vgg", "gs", "ggh"], 8)
-    m.spread((16, 30, 96, 5), 3, ["gg", "gsg", "agg"], 14)
-    m.spread((8, 40, 104, 5), 3, ["vgg", "ggg", "gss"], 11)
-    m.spread((8, 51, 104, 6), 4, ["gag", "ggh", "vgg", "ggs"], 11)
+    m.spread((86, 30, 28, 5), 1, ["gsg"], 14)
+    m.spread((52, 40, 60, 5), 3, ["vgg", "ggg", "gss"], 11)
+    m.spread((52, 51, 60, 6), 4, ["gag", "ggh", "vgg", "ggs"], 10)
     m.pack(24, 76, "agg")
     m.spread((37, 63, 46, 24), 5, ["ggg", "vgg", "ggs", "hgg", "aag"], 8)
     m.spread((7, 88, 24, 17), 2, ["vgs", "ggg"], 8)
@@ -684,7 +667,7 @@ def vask_lab():
     m.place("Reception", 6, 6, 18, 14)
     m.place("The Open Office", 28, 6, 40, 20)
     m.place("The Stores", 72, 6, 42, 20)
-    m.place("The River Gallery", 6, 39, 108, 19)
+    m.place("The River Gallery", 50, 39, 64, 19)
     m.place("The Breaker Room", 6, 62, 26, 18)
     m.place("The Vat Hall", 36, 62, 48, 26)
     m.place("The Reading Room", 6, 86, 26, 20)
@@ -739,7 +722,6 @@ def service_shaft():
     m.box(70, 33, 14, 5, "~")
     room(52, 34, 10, 3)
     room(28, 27, 24, 18)
-    room(38, 21, 3, 6)
     room(18, 34, 10, 3)
     room(5, 28, 13, 16)
     room(10, 44, 3, 8)
