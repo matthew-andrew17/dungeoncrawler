@@ -10,12 +10,14 @@ extends Node2D
 const STYLES := {
 	"slate": [Color(0.33, 0.36, 0.42), Color(0.24, 0.26, 0.31), Color(0.16, 0.17, 0.2)],
 	"thatch": [Color(0.72, 0.6, 0.34), Color(0.56, 0.45, 0.24), Color(0.36, 0.28, 0.14)],
+	"city": [Color(0.33, 0.36, 0.45), Color(0.24, 0.26, 0.34), Color(0.16, 0.17, 0.22)],
 	"tin": [Color(0.62, 0.64, 0.6), Color(0.46, 0.48, 0.46), Color(0.3, 0.3, 0.3)],
 }
 ## Painted roof tiles (art/roof_art.py), repeated along each face.
 const TEXTURES := {
 	"slate": preload("res://assets/tiles/roof_slate.png"),
 	"thatch": preload("res://assets/tiles/roof_thatch.png"),
+	"city": preload("res://assets/tiles/roof_city.png"),
 	"tin": preload("res://assets/tiles/roof_tin.png"),
 }
 const OPEN_ALPHA := 0.0

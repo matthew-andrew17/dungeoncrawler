@@ -1379,6 +1379,7 @@ def lowfield_tiles():
 # ==================================================================================================
 
 AG = hx({
+    "sett": "666a7e", "sett_hi": "72778c", "sett_wet": "5c6176", "sett_lo": "505469", "puddle": "46546e", "puddle_hi": "8296b4",
     "cobble": "565968", "cobble_hi": "6c7082", "cobble_lo": "3f424f", "slab": "777a88", "slab_lo": "5a5d6b", "wet": "7088a8",
     "water": "16263a", "water_hi": "3a5f86", "glint": "c89a50", "brick": "7c4638", "brick_hi": "965844", "brick_lo": "5a3028",
     "mortar": "40282a", "roof": "454a5c", "roof_hi": "5b6176", "roof_lo": "333746", "stone": "8a8c98", "stone_hi": "aeb0ba", "stone_lo": "5e606c",
@@ -1391,17 +1392,16 @@ AG = hx({
 
 
 def ag_floor(variant):
-    """Setts, laid in rows, worn on top and wet between."""
+    """Setts in rows, worn smooth: close in tone, so the street lies flat and what stands on it reads."""
     def fn(x, y, u, v):
-        row = int(v * 5)
-        a, b = (u * 4 + row * 0.5) % 1.0, (v * 5) % 1.0
-        if a < 0.17 or b < 0.2:
-            return AG["cobble_lo"] if h32(x, y, 5) % 9 else AG["wet"]
-        n = h32(int(u * 4 + row * 0.5), row, 91 + variant) % 8
-        c = AG["cobble_hi"] if n == 0 or (n < 4 and b < 0.42) else AG["cobble"]
-        if variant == 2 and (u - 0.5) ** 2 / 0.09 + (v - 0.55) ** 2 / 0.03 < 1:         # a puddle with a lamp in it
-            return AG["glint"] if abs(u - 0.45) < 0.05 else mix(AG["water"], AG["wet"], 0.55)
-        return c
+        row = int(v * 4)
+        a, b = (u * 3 + row * 0.5) % 1.0, (v * 4) % 1.0
+        if variant == 2 and (u - 0.5) ** 2 / 0.13 + (v - 0.5) ** 2 / 0.07 < 1:                # standing water
+            return AG["puddle_hi"] if (u - 0.42) ** 2 / 0.05 + (v - 0.36) ** 2 / 0.008 < 1 else AG["puddle"]
+        if a < 0.14 or b < 0.17:
+            return AG["sett_lo"]
+        n = h32(int(u * 3 + row * 0.5), row, 91 + variant) % 6
+        return AG["sett_hi"] if n == 0 or b < 0.34 else (AG["sett_wet"] if n == 1 else AG["sett"])
     return diamond(fn)
 
 
@@ -1457,21 +1457,6 @@ def ag_face(variant, height):
     return face
 
 
-def ag_decal(side, variant):
-    d = Decal(side, 131 + variant * 5)
-    if variant == 0:                                                                        # leaves of notices, trodden in
-        for i in range(5):
-            x, y = d.edge(0.12 + i * 0.18, 1.2 + d.h(i) % 3)
-            for k in range(3):
-                d.px(x + k, y, AG["paper"])
-                d.px(x + k, y + 1, AG["cream_lo"])
-    else:                                                                                    # moss where the downpipe drips
-        for t in (0.2, 0.34, 0.7, 0.84):
-            x, y = d.edge(t, 1.4)
-            d.blob(x, y, 1.5, AG["leaf"], AG["leaf_hi"])
-    return d.img
-
-
 def ag_cracked_face(u, vy, left):
     """A bricked-up doorway, and not by a bricklayer."""
     c = ag_face("plain", WALL_H)(u, vy, left)
@@ -1489,7 +1474,7 @@ def ashgate_tiles():
             block(WALL_H, ag_cap, face), block(WALL_H, ag_cap, ag_face("half", WALL_H)), block(WALL_H, ag_cap, ag_face("door", WALL_H))] \
         + [wedge(WALL_H, k, ag_cap, face, AG["roof_hi"]) for k in WEDGES] \
         + [wedge(LOW_H, k, ag_cap, low_face, AG["roof_hi"]) for k in WEDGES] \
-        + [ag_decal(s, v) for s in ("nw", "ne") for v in (0, 1)] \
+        + [None] * 4 \
         + [None, block(WALL_H, cracked_cap(ag_cap, AG["iron"], 13), ag_cracked_face)]
 
 

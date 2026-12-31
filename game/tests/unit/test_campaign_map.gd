@@ -310,6 +310,34 @@ func test_people_in_ashgate_come_and_go_with_the_story() -> void:
 	assert_false((about.call() as Array).has("Nell Cray, county drains"), "nor is Nell")
 
 
+## A city is houses, not wall tiles: every city map is built up, on solid ground, and clear of its ways in and out.
+func test_city_maps_are_built_of_terraces() -> void:
+	var sheet := (load("res://assets/tiles/terraces.png") as Texture2D).get_size()
+	assert_eq(sheet, Vector2(480, 80), "ten fronts of 48x40, lit and dark")
+	for id: StringName in [&"ashgate", &"canal_quays", &"market_ward"]:
+		var city := CampaignState.map(id)
+		var plan := city.to_plan()
+		assert_true(city.terraces.size() >= 20, "%s has streets of houses" % id)
+		for i in city.terraces.size():
+			var block := city.terraces[i]
+			for j in range(i + 1, city.terraces.size()):
+				assert_false(block.intersects(city.terraces[j]), "%s: two houses in one place at %s" % [id, block])
+			for y in range(block.position.y, block.end.y):
+				for x in range(block.position.x, block.end.x):
+					assert_false(plan.layout().is_walkable(Vector2i(x, y)), "%s: a house over the street at %d,%d" % [id, x, y])
+	var square := CampaignState.map(&"ashgate")
+	assert_eq(square.landmark, &"clock_tower")
+	assert_false(square.to_plan().layout().is_walkable(square.cells_of("o")[0]), "nobody walks through the clock tower")
+
+
+func test_a_terrace_on_the_street_is_refused() -> void:
+	var city := CampaignState.map(&"ashgate").duplicate() as CampaignMap
+	assert_eq(city.validate().size(), 0)
+	var at := city.cells_of("f")[0]
+	city.terraces = [Rect2i(at - Vector2i(1, 1), Vector2i(4, 4))] as Array[Rect2i]
+	assert_true(city.validate().size() > 0, "it stands on somebody")
+
+
 func test_a_person_needs_something_to_say() -> void:
 	var m := CampaignState.map(&"lowfield").duplicate() as CampaignMap
 	m.folk = m.folk.duplicate(true)

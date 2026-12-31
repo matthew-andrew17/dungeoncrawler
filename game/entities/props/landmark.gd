@@ -1,12 +1,16 @@
 class_name Landmark
 extends Node2D
 ## A building too tall for the prop sheet, seen from half the map away (CampaignMap.landmark, at 'o'): Lowfield's
-## windmill. Its 3x3 footprint is wall in the layout, so it needs no body of its own; this only draws it, standing
+## windmill, Ashgate's town clock. Its 3x3 footprint is wall in the layout, so it needs no body of its own; this only draws it, standing
 ## at the front of the footprint so whoever walks behind it is behind it. Painted by art/landmark_art.py.
 
 const WINDMILL: Texture2D = preload("res://assets/sprites/windmill.png")
+const CLOCK_TOWER: Texture2D = preload("res://assets/sprites/clock_tower.png")
 ## Where the frame meets the ground, and where the sails turn, in its own pixels.
-const KINDS := {&"windmill": {"foot": Vector2(48, 112), "hub": Vector2(48, 34)}}
+const KINDS := {
+	&"windmill": {"art": WINDMILL, "foot": Vector2(48, 112), "hub": Vector2(48, 34)},
+	&"clock_tower": {"art": CLOCK_TOWER, "foot": Vector2(56, 182), "square": true},
+}
 ## From the middle of the footprint to just past its front corner, so its own wall cells sort behind it.
 const FRONT := Vector2(0, 27)
 const SAIL := 44.0
@@ -28,14 +32,21 @@ func setup(p_kind: StringName, middle: Vector2) -> Landmark:
 	# The tower in strips round its foot, so it doesn't cover whoever stands beside it (the sails do: they're out in front).
 	var foot := -FRONT + Vector2(0, 14)
 	var ground := func(x: float) -> float:
+		if KINDS[kind].has("square"):
+			return foot.y + 10.0 - absf(x) * 0.5
 		return foot.y + 8.0 * sqrt(maxf(0.0, 1.0 - pow(x / 28.0, 2.0)))
-	add_child(StandingStrips.new().setup(-48.0, 48.0, ground, _paint_tower))
+	var wide := (KINDS[kind].art as Texture2D).get_width() * 0.5
+	# In step with the wall tiles under it (StandingStrips.WIDTH).
+	wide = ceilf(wide / StandingStrips.WIDTH) * StandingStrips.WIDTH
+	add_child(StandingStrips.new().setup(-wide, wide, ground, _paint_tower))
 	var shade := Node2D.new()
 	shade.position = Vector2(0, -64)
 	shade.draw.connect(func() -> void:
 		shade.draw_set_transform(foot - shade.position, 0.0, Vector2(1.0, 0.5))
 		FastDraw.disc(shade, Vector2.ZERO, 34.0, Color(0, 0, 0, 0.35)))
 	add_child(shade)
+	if not KINDS[kind].has("hub"):
+		return self
 	var sails := Node2D.new()
 	sails.draw.connect(_draw_sails.bind(sails))
 	add_child(sails)
@@ -44,6 +55,8 @@ func setup(p_kind: StringName, middle: Vector2) -> Landmark:
 
 
 func _process(delta: float) -> void:
+	if _sails == null:
+		return
 	_turn += delta * 0.55
 	_wait -= delta
 	if _wait <= 0.0:
@@ -57,7 +70,8 @@ func _corner() -> Vector2:
 
 
 func _paint_tower(on: StandingStrips.Strip) -> void:
-	StandingStrips.draw_slice(on, WINDMILL, Rect2(Vector2.ZERO, WINDMILL.get_size()), _corner())
+	var art: Texture2D = KINDS[kind].art
+	StandingStrips.draw_slice(on, art, Rect2(Vector2.ZERO, art.get_size()), _corner())
 
 
 func _draw_sails(on: Node2D) -> void:

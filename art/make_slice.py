@@ -1013,6 +1013,8 @@ def main() -> None:
     arena_art.build()
     import roof_art
     roof_art.build(TILES)
+    import terrace_art
+    terrace_art.build()
 
     import landmark_art
     landmark_art.build()

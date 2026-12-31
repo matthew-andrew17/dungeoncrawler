@@ -227,5 +227,6 @@ exit_theme = "sewer"
 elevation = 2
 soft_cover = 0.0
 buildings = 3
-roof_style = "slate"
 ambient_darkness = 0.45
+gaslight = true
+roof_style = "city"

@@ -99,7 +99,24 @@ def tin():
     return im
 
 
-STYLES = {"slate": slate, "thatch": thatch, "tin": tin}
+def city():
+    """Welsh slates in the rain: blue-black, small and even, with a wet edge here and there."""
+    rnd = random.Random(5)
+    im = Image.new("RGBA", (S, S))
+    px = im.load()
+    base = [hexc("565e76"), hexc("515970"), hexc("5c647d"), hexc("4b5269")]
+    for row in range(8):
+        for col in range(8):
+            tone = rnd.choice(base)
+            wet = rnd.random() < 0.12
+            for y in range(4):
+                for x in range(4):
+                    c = hexc("363c50") if y == 3 else shade(tone, 0.84) if x == 3 else shade(tone, 1.35 if wet else 1.1) if y == 0 else tone
+                    px[(col * 4 + (row % 2) * 2 + x) % S, row * 4 + y] = c
+    return im
+
+
+STYLES = {"city": city, "slate": slate, "thatch": thatch, "tin": tin}
 
 
 def build(out_dir: str = OUT) -> list:

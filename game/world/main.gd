@@ -228,6 +228,14 @@ func _ready() -> void:
 		for b: Dictionary in plan.buildings:
 			for c: Vector2i in b.walls:
 				map.building_walls[c] = true
+		if _cmap.landmark == &"clock_tower":
+			for c in _cmap.cells_of("o"):
+				for i in 9:
+					map.building_walls[c + Vector2i(i % 3 - 1, i / 3 - 1)] = true
+		for t in _cmap.terraces:
+			for y in range(t.position.y, t.end.y):
+				for x in range(t.position.x, t.end.x):
+					map.building_walls[Vector2i(x, y)] = true
 		map.build(world, Array(plan.rows), biome)
 	else:
 		var story := StoryBook.for_run(run)
@@ -309,10 +317,17 @@ func _ready() -> void:
 			var light := Lamp.new().setup(map.cell_to_world(lamp.cell), float(lamp.radius) * ArenaTiles.TILE_SIZE.x * 0.5, biome.lamp_style)
 			decals.add_child(light)
 			world.add_child(light.make_stand(_lamp_stand_position(lamp.cell)))
+	var terraces: Array[Terrace] = []
+	for t in _cmap.terraces if _cmap else ([] as Array[Rect2i]):
+		terraces.append(Terrace.new().setup(t, map))
+		world.add_child(terraces[-1])
+	if plan and biome and biome.gaslight:
+		add_child(NightLight.new().setup(map, LightMap.current if LightMap.current else LightMap.from_plan(plan, biome.darkness_for(org)), plan, terraces,
+			_cmap.cells_of("o") if _cmap else ([] as Array[Vector2i])))
 	fog = FogOfWar.new()
 	add_child(fog)
 	var outdoors := biome != null and biome.layout_style == "wilds"
-	fog.build(map, _fog_mode(), float(_options.get("vision", FogOfWar.default_radius(outdoors))), outdoors)
+	fog.build(map, _fog_mode(), float(_options.get("vision", FogOfWar.default_radius(outdoors))), outdoors, biome == null or not biome.gaslight)
 	var built := {}
 	if plan:
 		fog.seal_hidden_rooms(plan)

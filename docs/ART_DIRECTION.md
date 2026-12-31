@@ -282,6 +282,10 @@ In the game:
 autotile terrains (wall corners, floor edges) per biome. Species-specific heads and silhouettes, the 2
 extra (up/down) views and a master palette `.gpl` are open.
 
+**City fronts and night (2026-12-31).** `art/terrace_art.py` paints the house fronts of the city maps (`terraces.png`: 48x40 each,
+lit row over dark row); `Terrace` stands them along a block and draws its pitched roof. A set with `gaslight` is drawn under
+`NightLight` (two shaders: shade and gas glow, then haze, wet glints and rain), so paint its tiles as they look by day.
+
 ## First slice status (2026-12-17)
 
 | Piece | State |

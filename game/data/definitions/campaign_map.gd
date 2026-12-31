@@ -41,7 +41,7 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 ## Landmark.KINDS, kept here so this stays free of scene scripts.
-const LANDMARKS: Array[StringName] = [&"windmill"]
+const LANDMARKS: Array[StringName] = [&"windmill", &"clock_tower"]
 ## The trees MapTrees draws, in the order of its sheet (TREES in art/tree_art.py), and what GroundCover paints: letter
 ## in a ground file -> column of its sheet (KINDS in art/ground_art.py; the small letter's rows run along the map's x).
 ## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash,
@@ -84,6 +84,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 ## Roofed buildings (outdoor sets): the cells inside each one's ring of '#'. A gap in the ring is the door (the roof
 ## lifts for whoever walks in); no gap = a shut cottage, solid all through.
 @export var huts: Array[Rect2i] = []
+## Blocks of terraced houses (Terrace): rectangles of solid '#' that get painted fronts and a pitched roof.
+@export var terraces: Array[Rect2i] = []
 ## A building too big for a prop at 'o' (Landmark.KINDS), e.g. the windmill.
 @export var landmark: StringName = &""
 ## Who stands at 'B' instead of the set's own boss (an EnemyDefinition id).
@@ -469,6 +471,12 @@ func validate() -> PackedStringArray:
 		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
 			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
 	errors.append_array(_validate_steps(counts))
+	for t in terraces:
+		for y in range(t.position.y, t.end.y):
+			for x in range(t.position.x, t.end.x):
+				if y >= src.size() or x >= src[y].length() or not src[y][x] in "#^":
+					errors.append("%s: the terrace %s isn't solid at %d,%d" % [id, t, x, y])
+					return errors
 	for boat in boats:
 		var at: Vector2i = boat.get("cell", Vector2i(-1, -1))
 		if at.y < 0 or at.y >= src.size() or at.x < 0 or at.x >= src[at.y].length() or src[at.y][at.x] != ArenaLayout.PIT:

@@ -67,28 +67,29 @@ def scatter(marks, count):
 
 
 def cobbles(im, rng):
+    """Brown setts, laid across the street's own: the way through can be read off the ground."""
     for y in range(H):
         for x in range(W):
             if not inside(x, y):
                 continue
             u, v = cell(x, y)
-            row = int((v + 0.5) * 4)
-            a, b = ((u + 0.5) * 3 + row * 0.5) % 1.0, ((v + 0.5) * 4) % 1.0
-            edge = a < 0.16 or b < 0.2
-            im.putpixel((x, y), ((58, 56, 52) if edge else rng.choice([(98, 94, 86), (108, 104, 94), (90, 86, 80)])) + (255,))
+            col = int((u + 0.5) * 4)
+            a, b = ((v + 0.5) * 3 + col * 0.5) % 1.0, ((u + 0.5) * 4) % 1.0
+            edge = a < 0.14 or b < 0.17
+            im.putpixel((x, y), ((84, 74, 74) if edge else rng.choice([(112, 100, 96), (116, 104, 99), (108, 96, 93)])) + (255,))
 
 
 def flags(im, rng):
-    """York stone: two slabs to a cell, the joints dark."""
-    tone = [rng.choice([(112, 114, 126), (122, 124, 136), (102, 104, 116)]) for _ in range(4)]
+    """York stone: one worn slab to a cell and a half joint, pale against the setts."""
+    tone = [rng.choice([(134, 135, 144), (139, 140, 149), (129, 130, 140)]) for _ in range(2)]
     for y in range(H):
         for x in range(W):
             if inside(x, y):
                 u, v = cell(x, y)
-                a, b = (u + 0.5) * 2, (v + 0.5) * 2
-                edge = a % 1.0 < 0.1 or b % 1.0 < 0.12
-                c = tone[int(a) % 2 + 2 * (int(b) % 2)]
-                im.putpixel((x, y), ((66, 67, 78) if edge else c if rng.random() > 0.06 else (90, 92, 104)) + (255,))
+                a, b = u + 0.5, (v + 0.5) * 2
+                edge = b % 1.0 < 0.12 or (a + 0.5 * int(b)) % 1.0 < 0.06
+                c = tone[int(b) % 2]
+                im.putpixel((x, y), ((106, 107, 119) if edge else c if rng.random() > 0.03 else (120, 121, 132)) + (255,))
 
 
 def carpet(im, rng):

@@ -131,10 +131,13 @@ def ashgate():
     m.dress("k_block", (30, 75))
     m.dress("k_sacks", (25, 76), (33, 76))
     m.dress("v_fountain", 54, 48)
+    m.box(49, 42, 3, 3, "#")                                     # the town clock
+    m.hold |= {(x, y) for x in range(49, 52) for y in range(42, 45)}
+    m.g[43][50] = "o"
     m.dress("v_lamp", (44, 42), (64, 42), (44, 56), (64, 56), (35, 40), (57, 34), (21, 34), (30, 60), (70, 27), (50, 20))
     m.dress("v_stall_red", (60, 57))
     m.dress("v_postbox", (47, 40))
-    m.dress("v_notice", (50, 40), (30, 50), (57, 23))
+    m.dress("v_notice", (53, 40), (30, 50), (57, 23))
     m.dress("v_trunks", (62, 53), (64, 52), (41, 58), (70, 70))
     m.dress("v_handcart", (42, 54), (72, 66))
     m.dress("v_barricade", (70, 60), (70, 62), (70, 64))
@@ -159,7 +162,7 @@ def ashgate():
     m.place("Lamp Square", 41, 39, 26, 20)
     m.place("Baker's Row", 22, 60, 30, 18)
     m.save(
-        display_name="Ashgate, the Old Quarter", biome="ashgate", gate_style="city", depth=8, level_min=13, level_max=13,
+        display_name="Ashgate, the Old Quarter", biome="ashgate", city=True, gate_style="city", landmark="clock_tower", depth=8, level_min=13, level_max=13,
         goal="Talk to Wren Cray in Lamp Square, then help people off by water: the first gate, up Lock Street.",
         gates=["canal_quays", "market_ward", "hall_of_records", "boards_tower", "lowfield"], trees=ROOFS, orchard=["lime"], darkness=0.42,
         intro=[
@@ -303,7 +306,7 @@ def canal_quays():
     m.spot("The Lamp Store", 78, 11, 14, 10)
     m.spot("The Boom Yard", 12, 34, 16, 16)
     m.save(
-        display_name="The Canal Quays", biome="ashgate", gate_style="quay", depth=8, level_min=13, level_max=15,
+        display_name="The Canal Quays", biome="ashgate", city=True, gate_style="quay", depth=8, level_min=13, level_max=15,
         goal="Get the boats off the mud and light their way out of the city.",
         next_map="ashgate", unlocks=["market_ward"], hazard_look="wagon", trees=ROOFS, orchard=["lime"], river_flow=V((-1, 0)), river_water=True,
         intro=[
@@ -423,7 +426,7 @@ def market_ward():
     m.spot("The Flower Market", 12, 58, 20, 18)
     m.spot("The Exchange", 60, 5, 30, 11)
     m.save(
-        display_name="The Market Ward", biome="ashgate", gate_style="market", depth=9, level_min=14, level_max=16,
+        display_name="The Market Ward", biome="ashgate", city=True, gate_style="market", depth=9, level_min=14, level_max=16,
         goal="Find out where the wagons really go, and get those people back.",
         next_map="ashgate", unlocks=["hall_of_records"], hazard_look="wagon", trees=ROOFS, orchard=["lime"],
         intro=[

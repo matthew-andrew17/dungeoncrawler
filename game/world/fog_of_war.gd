@@ -133,7 +133,7 @@ var _last_radii := PackedFloat32Array()
 var _stale := true
 
 
-func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radius: float = DEFAULT_VISION_RADIUS, p_outdoors: bool = false) -> void:
+func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radius: float = DEFAULT_VISION_RADIUS, p_outdoors: bool = false, washed: bool = true) -> void:
 	map = p_map
 	outdoors = p_outdoors
 	name = "FogOfWar"
@@ -186,7 +186,7 @@ func build(p_map: ArenaMap, mode: VisionGrid.Mode = VisionGrid.Mode.RADIUS, radi
 	mat.set_shader_parameter("max_wall_height", ArenaTiles.WALL_HEIGHT)
 	mat.set_shader_parameter("fog_color", Color(0.03, 0.02, 0.06, 1.0))
 	mat.set_shader_parameter("dark_color", LightMap.DARK_COLOR)
-	mat.set_shader_parameter("dark_strength", LightMap.DARK_TINT if LightMap.current else 0.0)
+	mat.set_shader_parameter("dark_strength", LightMap.DARK_TINT if LightMap.current and washed else 0.0)
 	material = mat
 
 	_bounds = Rect2(origin, Vector2.ZERO)

@@ -593,6 +593,39 @@ class Map:
         for r in self.regions.values():
             r["at"] = (r["at"][0] - x0, r["at"][1] - y0)
 
+    def _build_terraces(self):
+        """A city map (`city`): the solid ground between its streets is built on, in blocks of houses 3 to 8 cells deep
+        (Terrace). First the blocks that front a street, then the rows behind them. Gates and exits keep their wall."""
+        free = [[self.at(x, y) in "#" for x in range(self.w)] for y in range(self.h)]
+        for x, y, w, h in self.huts:
+            for j in range(y - 1, y + h + 1):
+                for i in range(x - 1, x + w + 1):
+                    free[j][i] = False
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.at(x, y) in "GX|":
+                    for j in range(max(0, y - 5), min(self.h, y + 6)):
+                        for i in range(max(0, x - 5), min(self.w, x + 6)):
+                            free[j][i] = False
+        sizes = sorted({s for a in range(4, 19) for b in range(3, 9) for s in [(a, b), (b, a)]}, key=lambda s: (-s[0] * s[1], s))
+
+        def fits(x, y, w, h):
+            return free[y][x] and free[y + h - 1][x + w - 1] and all(all(free[j][x:x + w]) for j in range(y, y + h))
+
+        def fronts(x, y, w, h):
+            side = [(i, y + h) for i in range(x, x + w)] if w >= h else [(x + w, j) for j in range(y, y + h)]
+            return sum(self.at(*c) not in "# " for c in side) >= 0.7 * len(side)
+        out = []
+        for street in (True, False):
+            for w, h in sizes:
+                for y in range(1, self.h - h):
+                    for x in range(1, self.w - w):
+                        if fits(x, y, w, h) and (not street or fronts(x, y, w, h)):
+                            out.append(R((x, y, w, h)))
+                            for j in range(y, y + h):
+                                free[j][x:x + w] = [False] * w
+        return out
+
     # --- Tidying ---
 
     def _walkable(self, x, y):
@@ -687,6 +720,7 @@ class Map:
         self.crossings = []
         if self.regions:
             self._settle_regions()
+        terraces = self._build_terraces() if fields.pop("city", False) else []
         marks = {ch for row in self.g for ch in row}
         self.dressing = {k: v for k, v in self.dressing.items() if k in marks}
         f = {"id": N(self.id), "rows_file": "res://data/campaign/maps/%s.txt" % self.id}
@@ -701,7 +735,7 @@ class Map:
         if self.regions:
             f["places_file"] = "res://data/campaign/maps/%s_places.txt" % self.id
         self._write("maps/%s.txt" % self.id, "\n".join("".join(r) for r in self.g) + "\n")
-        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "boats": ("Dictionary", self.boats), "places": ("Dictionary", self.places),
+        typed = {"huts": ("Rect2i", self.huts), "terraces": ("Rect2i", terraces), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "boats": ("Dictionary", self.boats), "places": ("Dictionary", self.places),
                  "crossings": ("Dictionary", self.crossings), "spots": ("Dictionary", self.spots)}
         for key, kind in [("gates", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
                           ("folk", "Dictionary"), ("recordings", "Dictionary")]:

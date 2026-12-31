@@ -286,6 +286,11 @@ the act is who gets left behind, and everybody in it has a small answer: Wren Cr
 | `hall_of_records` | 15-17 | The registers are being pulped. The Dungeon has only ever counted people; it asks to hear the names. The charter says it can't refuse, and may not ask for help | none |
 | `boards_tower` | 16-18 | Calloway lost her own family to the Dungeon and decided somebody ought to choose. The charter comes off the wall | Chair Calloway (*Vacant Possession*) |
 
+**The city's look (redone 2026-12-31;** Matt: "try harder on the visual city design"**).** Midnight, rain and gaslight, from the
+mockup in `docs/art/20261209_seasoncontent/sets/ashgate_mockup.png`: brick terraces with shops and pubs (`Terrace`), pitched
+slate roofs, a clock tower in Lamp Square, kerbs and wet setts, and `NightLight` over all of it. Judge it with a
+`--open=stand --stand-at=X,Y` picture, never an `--overview` one, which has the lighting off.
+
 Tickets 0010-0013. **Left open for Act 4:** back in the Old Quarter the Dungeon can speak freely to whoever holds the charter. Burn
 it and it stops, every floor at once; keep it and it is yours, and it doesn't trust how hard it tries. Nobody has to decide tonight.
 The Continuity secrets `board_lift` and `charter_clue` each add somebody or something to the tower and the hall.
