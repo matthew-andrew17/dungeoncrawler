@@ -6,6 +6,8 @@ extends Node2D
 ## and Y-sorting work; the hitbox and sprite ride at chest height.
 
 const HEIGHT := 7.0
+## Everything a mob has in the air, for HumanBrain to get out of the way of.
+const ENEMY_SHOTS := &"enemy_shots"
 
 var faction: int = Faction.PLAYER
 var direction: Vector2 = Vector2.RIGHT
@@ -97,6 +99,8 @@ func setup(p_faction: int, p_start: Vector2, p_direction: Vector2, p_spec: Damag
 
 
 func _ready() -> void:
+	if faction == Faction.ENEMY:
+		add_to_group(ENEMY_SHOTS)
 	_hitbox = Hitbox.new()
 	_hitbox.name = "Hitbox"
 	add_child(_hitbox)

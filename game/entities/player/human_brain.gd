@@ -26,6 +26,15 @@ const FAMILIAR_FLOOR := 0.35
 const TELL_FORGET := 0.25
 ## A missed attack that is still there after this long gets a second look (standing hazards).
 const SECOND_LOOK := 0.8
+## Seconds a shot is off when they step out of its line, and when they dodge. One that follows is let come closer: it
+## would only turn after them.
+const SHOT_STEP := 1.1
+const SHOT_DODGE := 0.24
+const SEEKER_STEP := 0.8
+const SEEKER_DODGE := 0.55
+## How far from a shot's line is clear of it, and how far round one that follows can still turn.
+const SHOT_CLEAR := 11.0
+const SEEKER_CONE := 1.3
 const RETREAT_TIME := 1.6
 const RETREAT_REST := 3.0
 const FIGHT_RADIUS := 170.0
@@ -254,6 +263,34 @@ func _pursue(id: int) -> void:
 		_quarry_left = QUARRY_TIME
 
 
+## What the plain bot looks out for, and then what is in the air: it used to walk into every straight or homing shot, so
+## the Marsh Wisp's lights did half of all damage in its reports (2026-12-30).
+func _find_danger(player: PlayerCharacter) -> Dictionary:
+	var danger := super._find_danger(player)
+	if not danger.is_empty():
+		return danger
+	var soonest := INF
+	for node in player.get_tree().get_nodes_in_group(SkillProjectile.ENEMY_SHOTS):
+		var shot := node as SkillProjectile
+		var follows := shot.homing > 0.0
+		var due := shot_due(player.global_position - shot.global_position, shot.direction, shot.speed, shot.radius, follows)
+		# It is seen when it is thrown, not when it is time to move: by then it would be too late to react.
+		if due < INF and _reads(shot) and due < soonest and due < (SEEKER_STEP if follows else SHOT_STEP):
+			soonest = due
+			danger = {"position": shot.global_position, "dir": shot.direction, "urgent": due < (SEEKER_DODGE if follows else SHOT_DODGE)}
+	return danger
+
+
+## Seconds until a shot is on you (`to_you` from it), or INF when it will miss.
+static func shot_due(to_you: Vector2, direction: Vector2, speed: float, radius: float, follows: bool) -> float:
+	var ahead := to_you.dot(direction)
+	if ahead <= 0.0:
+		return INF
+	if follows:
+		return to_you.length() / maxf(1.0, speed) if absf(direction.angle_to(to_you)) < SEEKER_CONE else INF
+	return ahead / maxf(1.0, speed) if absf(to_you.cross(direction)) <= radius + SHOT_CLEAR else INF
+
+
 ## An attack registers `react` seconds after it starts to threaten, or not at all.
 func _reads(threat: Node) -> bool:
 	var id := threat.get_instance_id()
@@ -278,6 +315,9 @@ static func miss_chance(base: float, times_met: int) -> float:
 static func _kind_of(threat: Node) -> String:
 	if threat is EnemyBase and (threat as EnemyBase).definition:
 		return String((threat as EnemyBase).definition.id)
+	if threat is SkillProjectile:
+		var shot := threat as SkillProjectile
+		return "shot:%s" % (shot.thing if shot.thing != &"" else shot.style)
 	return String((threat.get_script() as Script).get_global_name())
 
 

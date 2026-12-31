@@ -18,6 +18,10 @@ extends SceneTree
 ##                    (default: all six bases), several at a time, and the report says what a playtester would
 ##                    (PlaytestReport). e.g. playtest 4 --org=gravemark, or one campaign map:
 ##                    playtest 4 --campaign --campaign-map=test_grounds --level=3 --ranks=1 --items=4 --floors=1
+##   trial [N] [--base=origin/master] [--only=word,..]
+##                    tries what this branch adds or changes in data/ (TrialPlan reads it from git): mortal human-like bots play N
+##                    runs (default 3) wherever contestants meet it, here and as the game was at the base, and the report puts it next
+##                    to its neighbours and next to before (TrialReport). It informs; only a script error fails it
 ##   tour [--part=i/n] [--only=word,..]
 ##                    the human-like bot (which can't die here) plays every floor of every season and every campaign map, read
 ##                    from the data (TourPlan); a stop fails on an error, if the bot can't finish, or on a long freeze
@@ -159,6 +163,8 @@ func _initialize() -> void:
 			ok = _bench(int(rest[0]) if not rest.is_empty() and rest[0].is_valid_int() else 3)
 		"playtest":
 			ok = _playtest(rest)
+		"trial":
+			ok = _trial(rest)
 		"tour":
 			ok = _tour(rest)
 		"rollcall":
@@ -386,9 +392,107 @@ func _lane(jobs: Array[Dictionary], queue: Dictionary, mutex: Mutex) -> void:
 		game_args.append_array(job.args)
 		var check := CheckedRun.new()
 		check.quiet = true
+		check.project = str(job.get("project", ""))
 		check.run(str(job.name), game_args, 900.0)
 		job.output = check.output
 		job.errors = check.errors
+
+
+## What a branch adds or changes, tried where players meet it, now and before (TrialPlan, TrialReport).
+func _trial(rest: PackedStringArray) -> bool:
+	var plan: Script = load("res://systems/progress/trial_plan.gd")
+	var report: Script = load("res://systems/progress/trial_report.gd")
+	var seeds := 3
+	var base := "origin/master"
+	var only := PackedStringArray()
+	for arg in rest:
+		if arg.is_valid_int():
+			seeds = maxi(1, int(arg))
+		elif arg.begins_with("--base="):
+			base = arg.get_slice("=", 1)
+		elif arg.begins_with("--only="):
+			only = arg.get_slice("=", 1).split(",", false)
+		else:
+			print("[dev] unknown trial option '%s'" % arg)
+			return false
+	var from := _git(["merge-base", base, "HEAD"]).strip_edges()
+	if from == "":
+		print("[trial] git can't find where this branch left %s" % base)
+		return false
+	var diff := _git(["diff", "--name-status", "--no-renames", "--relative", from, "--", "data"]).split("\n", false)
+	for path in _git(["ls-files", "--others", "--exclude-standard", "--", "data"]).split("\n", false):
+		diff.append("A\t" + path)
+	var things: Array[Dictionary] = plan.call("things", diff)
+	for line in diff:
+		var path := line.get_slice("\t", 1)
+		if path.begins_with("data/stories/"):
+			things.append_array(plan.call("seasons_changed", path.get_file().get_basename(), _git(["show", "%s:game/%s" % [from, path]]),
+				FileAccess.get_file_as_string("res://" + path)))
+	if not only.is_empty():
+		things = things.filter(func(t: Dictionary) -> bool: return Array(only).any(func(w: String) -> bool: return str(t.id).contains(w)))
+	if things.is_empty():
+		print("[trial] nothing in data/ that a contestant would meet differs from %s" % base)
+		return true
+	var was := "" if things.all(func(t: Dictionary) -> bool: return t.isnew) else _checkout(from)
+	# One run can show several things: the same place, class and seed is played once a side.
+	var jobs := {}
+	for thing in things:
+		thing.now = []
+		thing.before = []
+		for run: Dictionary in plan.call("runs", thing, seeds):
+			for side: String in (["now", "before"] if was != "" and not thing.isnew else ["now"]):
+				var key := side + " ".join(run.args)
+				if not jobs.has(key):
+					jobs[key] = run.merged({"project": was if side == "before" else "", "name": "%s: %s" % [side, run.name]}, true)
+				(thing[side] as Array).append(jobs[key])
+	var all: Array[Dictionary] = []
+	all.assign(jobs.values())
+	print("[trial] %d things to try, %d runs, %d at a time" % [things.size(), all.size(), _lanes()])
+	_side_by_side(all)
+	var ok := true
+	for job in all:
+		if not (job.errors as PackedStringArray).is_empty() and not job.name.begins_with("before"):
+			print("[trial] FAIL %s: %s" % [job.name, job.errors[0]])
+			ok = false
+	print("")
+	for thing in things:
+		# A run that broke says nothing about the change.
+		thing.before = (thing.before as Array).filter(func(j: Dictionary) -> bool: return (j.errors as PackedStringArray).is_empty())
+		if (thing.now as Array).is_empty():
+			print("[trial] %s %s: no floor or map has it" % [thing.kind, thing.id])
+			continue
+		for line: String in report.call("lines", thing, report.call("read", thing.now), report.call("read", thing.before) if not (thing.before as Array).is_empty() else {}):
+			print("[trial] " + line)
+		print("[trial]     again: dev.gd -- run %s" % " ".join(thing.now[0].args))
+	return ok
+
+
+func _git(args: PackedStringArray) -> String:
+	var out := []
+	var all := PackedStringArray(["-C", ProjectSettings.globalize_path("res://")])
+	all.append_array(args)
+	return str(out[0]) if OS.execute("git", all, out) == 0 and not out.is_empty() else ""
+
+
+## The game as it was at `commit`, imported, next to this project's other temporary files; "" if that can't be done.
+func _checkout(commit: String) -> String:
+	var folder := OS.get_cache_dir().path_join("dungeon-trial-" + commit.left(12))
+	if not DirAccess.dir_exists_absolute(folder):
+		print("[trial] fetching the game as it was at %s" % commit.left(12))
+		_git(["worktree", "prune"])
+		_git(["worktree", "add", "--detach", folder, commit])
+	var game := folder.path_join("game")
+	if not FileAccess.file_exists(game.path_join("project.godot")):
+		print("[trial] git couldn't check it out, so there is no before to compare with")
+		return ""
+	if not DirAccess.dir_exists_absolute(game.path_join(".godot/imported")):
+		var check := CheckedRun.new()
+		check.project = game
+		check.quiet = true
+		if not check.run("import the old game", PackedStringArray(["--headless", "--import"]), 600.0):
+			print("[trial] the old game can't be imported, so there is no before to compare with")
+			return ""
+	return game
 
 
 ## Every place in the game, played to its end (TourPlan, TourReport).
