@@ -1475,6 +1475,9 @@ Done. See the detailed plan above. Original scope:
   Green Rooms got the camp's Workshop, showcase and paid restocks, and each show one service of its own. The lengths are
   estimates from bot runs; Matt's own times would settle the x1.5 (`PlaytestReport.PACE`).
   The human-like bot no longer gets stuck at a locked room, in front of a sweeping hazard or over a far-off potion.
+- ✅ 2026-12-31 **Hollowmere's lamps and winch** (Matt's playtest: "how am I meant to know the order", and "winch should look more
+  visually compelling"): a sundial on the North Lawn shows the order, each lamp wears its sign, and every puzzle's clue now stays on the
+  HUD. The winch is a painted machine whose crank turns and lifts a real gate.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

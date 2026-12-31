@@ -111,6 +111,13 @@ func _shadow(width: float) -> void:
 func _draw_fixture(look: String, lit: bool, index: int = 0) -> void:
 	var on := Color(1.0, 0.75, 0.3) if lit else Color(0.35, 0.33, 0.3)
 	match look:
+		"sun_lamp":
+			_shadow(10.0)
+			if lit:
+				var glow := 0.9 + 0.1 * sin(_t * 7.0 + index)
+				FastDraw.disc(self, Vector2(0, -38), 20.0, Color(1.0, 0.8, 0.4, 0.13 * glow))
+				FastDraw.disc(self, Vector2(0, -38), 11.0, Color(1.0, 0.85, 0.5, 0.2 * glow))
+			QuestProps.draw(self, 1, (index % 4) + (4 if lit else 0))
 		"plate", "reader":
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 			FastDraw.disc(self, Vector2.ZERO, 11.0, OUTLINE)

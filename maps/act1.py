@@ -88,14 +88,18 @@ def test_grounds():
     m.rows_of("&", 20, 102, 34, 26, 6, 6)
     # The north lawn: four lamps round it, and the gate to the woods road.
     m.clear(62, 14, 33, 22)
-    m.ground(75, 12, 7, 5, "o")
+    m.ground(75, 9, 7, 8, "o")
+    m.ground(81, 9, 5, 4, "o")
+    m.ground(75, 22, 6, 5, "o")
     m.step("lamps", 92, 24)
     m.step("lamps#1", 80, 33)
     m.step("lamps#2", 65, 24)
     m.step("lamps#3", 74, 15)
-    m.step("winch", 83, 14)
+    m.step("lamps@clue", 77, 24)
+    m.step("winch", 83, 10)
+    m.step("winch@gate", 78, 9)
     m.put(78, 12, "X")
-    m.dress("g_planter", (74, 11), (82, 11))
+    m.dress("g_planter", (74, 11), (82, 14))
     # People and things.
     m.clear(75, 127, 7, 8)
     m.put(78, 131, "S")
@@ -160,7 +164,7 @@ def test_grounds():
             perrin("Mind the borders, would you? I'm not worried about the flowers. It's you I'm worried about.")],
             "after": {
                 "key": [perrin("That's the one. The boathouse is round the far side of the lake, and the handle'll be hanging up inside, if the damp's left any of it.")],
-                "handle": [perrin("Before you touch that winch, light the four lamps on the lawn. Follow the sun round and leave the north one till last. That's how her ladyship had it, and the hedges remember.")]}},
+                "handle": [perrin("Before you touch that winch, light the four lamps on the lawn. The order's on the old sundial in the middle, sunrise first and the night lamp last. Her ladyship had it so, and the hedges remember.")]}},
         journal="The estate grounds lie between the camp and the woods. Vask left by the far gate and it has been shut since. Old Perrin, the groundsman, knows how to open it. The hedges would rather nobody did.",
         journal_done="You lit the lawn, wound the old gate open and crossed the Grounds. The Wychwood road is open. Old Perrin has gone back to his roses.",
         steps=[
@@ -171,11 +175,12 @@ def test_grounds():
             {"id": "key", "kind": "find", "stage": "The winch handle", "label": "Find the boathouse key in the ruined chapel, past the rose garden", "item": "Boathouse Key", "icon": "boathouse_key", "about": "Boathouse key. The tag reads: PLEASE DO NOT FEED THE LAKE."},
             {"id": "boathouse", "kind": "use", "lock": True, "at": "vault", "requires": ["key"], "stage": "The winch handle", "label": "Unlock the boathouse on the far shore of the Black Lake", "look": "lock"},
             {"id": "handle", "kind": "find", "requires": ["boathouse"], "stage": "The winch handle", "label": "Take the winch handle from the boathouse", "item": "Winch Handle", "icon": "windlass_handle", "about": "Winch handle. Stored beside half a rowing boat. The lake had the other half."},
-            {"id": "lamps", "kind": "sequence", "stage": "The woods gate", "label": "Light the four lamps on the North Lawn, in the order the family did", "look": "brazier", "verb": "Light",
-                "parts": ["EAST LAMP", "SOUTH LAMP", "WEST LAMP", "NORTH LAMP"], "clue": "Follow the sun round the lawn, and leave the north till last.",
+            {"id": "lamps", "kind": "sequence", "stage": "The woods gate", "label": "Light the four lamps on the North Lawn, in the order on the sundial", "look": "sun_lamp", "verb": "Light",
+                "parts": ["SUNRISE LAMP", "NOON LAMP", "SUNSET LAMP", "NIGHT LAMP"], "clue_look": "sundial",
+                "clue": "Carved round the sundial: 'Sunrise, noon and sunset, and a light for the night.'",
                 "fail": "The lamps gutter out, and every hedge on the lawn is slightly closer than it was.", "dialogue": [
                     perrin("I can see them from here! Her ladyship used to stand at that window every night until all four were lit. I'd forgotten how it looked.")]},
-            {"id": "winch", "kind": "use", "requires": ["lamps"], "stage": "The woods gate", "label": "Fit the handle and wind the woods gate open", "look": "lever", "verb": "WIND THE GATE", "dialogue": [
+            {"id": "winch", "kind": "use", "requires": ["lamps"], "stage": "The woods gate", "label": "Fit the handle and wind the woods gate open", "look": "windlass", "gate": True, "verb": "WIND THE GATE", "dialogue": [
                 keeper("I heard that from here! That gate's not moved since the doctor went. Come back to the fire and get warm, and then it's the woods for you.")]},
         ])
 

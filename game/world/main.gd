@@ -738,6 +738,10 @@ func _look_at_quest(pc: PlayerCharacter) -> void:
 	if _options.has("quest-take"):
 		for box in get_tree().get_nodes_in_group("story_dialogue"):
 			(box as StoryDialogue).close()
+		for o in get_tree().get_nodes_in_group("quest_objects"):
+			if o is QuestTarget and (o as QuestTarget).step_id == id and (o as QuestTarget).is_windlass():
+				(o as QuestTarget).use(pc)
+				return
 		quest.complete(id, pc)
 
 

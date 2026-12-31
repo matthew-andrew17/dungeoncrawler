@@ -2258,6 +2258,7 @@ func _campaign_quest_holds(c: CampaignState) -> void:
 	if quest == null:
 		return
 	_expect(CampaignQuests.state(c, "bell_silence") == "active", "walking onto the Grounds raises its tickets")
+	await _lamps_and_winch(quest)
 	for s: Dictionary in quest.log.steps:
 		quest.log.complete(str(s.id))
 	_expect(quest.log.main_done() and not quest.exit_open(), "a ticket still open keeps it shut")
@@ -2269,6 +2270,61 @@ func _campaign_quest_holds(c: CampaignState) -> void:
 	await _frames(2)
 	_expect(CampaignQuests.state(c, "bell_silence") == "done" and _player().gold > gold, "the last bell closes the ticket and pays")
 	_expect(quest.exit_open(), "and then the way on is open")
+
+
+## The lawn's lamps and the woods gate: the sundial says the order, the clue stays with the step, the map marks every
+## lamp alike, and winding the winch lifts the gate.
+func _lamps_and_winch(quest: QuestTracker) -> void:
+	var was := StoryDialogue.enabled
+	StoryDialogue.enabled = false
+	# The Gatekeeper's lines and the Casting Call are waiting, and hold the game.
+	for box in get_tree().get_nodes_in_group("story_dialogue"):
+		(box as StoryDialogue).close()
+	if not _player().build.has_class():
+		(game.get("director") as RunDirector).pick_class(_player(), &"fighter")
+	await _frames(2)
+	_close_pickers()
+	get_tree().paused = false
+	for id: String in ["perrin", "key", "boathouse", "handle"]:
+		quest.log.complete(id)
+	var lamps: Array[PuzzlePart] = []
+	for n in get_tree().get_nodes_in_group("puzzle_parts"):
+		lamps.append(n)
+	lamps.sort_custom(func(a: PuzzlePart, b: PuzzlePart) -> bool: return a.index < b.index)
+	var stone: ClueStone = null
+	var winch: QuestTarget = null
+	for n in get_tree().get_nodes_in_group("quest_objects"):
+		if n is ClueStone:
+			stone = n
+		elif n is QuestTarget and (n as QuestTarget).step_id == "winch":
+			winch = n
+	_expect(lamps.size() == 4 and stone != null and winch != null and winch.gate != null, "four lamps, a sundial, and a winch with its gate")
+	if lamps.size() != 4 or stone == null or winch == null or winch.gate == null:
+		StoryDialogue.enabled = was
+		return
+	var pc := _player()
+	var home := pc.global_position
+	_expect(quest.log.known_clue("lamps") == "", "nobody has read the sundial yet")
+	pc.global_position = stone.global_position + Vector2(0, 24)
+	await _frames(3)
+	_expect(quest.log.known_clue("lamps") != "", "walking up to the sundial reads it, and the clue stays with the step")
+	_expect(quest.places("lamps").size() == 4, "the map marks all four lamps, not the next one")
+	lamps[0].press(pc)
+	lamps[1].press(pc)
+	_expect(stone.marks_lit() == 2 and quest.places("lamps").size() == 2, "the sundial lights a sign for each lamp done")
+	lamps[3].press(pc)
+	_expect(stone.marks_lit() == 0, "the wrong lamp puts them all out")
+	for lamp in lamps:
+		lamp.press(pc)
+	_expect(quest.log.is_done("lamps") and stone.marks_lit() == 4 and quest.log.known_clue("lamps") == "", "in the sundial's order they stay lit")
+	_expect(winch.use(pc) and not quest.log.is_done("winch") and winch.gate.lift == 0.0, "the winch starts to turn, the gate still down")
+	for i in 240:
+		if quest.log.is_done("winch"):
+			break
+		await get_tree().physics_frame
+	_expect(quest.log.is_done("winch") and winch.gate.lift == 1.0, "and the gate is up when it's wound (%.2f)" % winch.wound)
+	pc.global_position = home
+	StoryDialogue.enabled = was
 
 
 ## The hub's shop: a Workshop tab, a refit and an upgrade that cost gold and stick, and a shelf that refills.

@@ -516,8 +516,8 @@ def frame(style, lit, mirrored=False):
     return f, crest
 
 
-def shut(style):
-    """What stands across the way when it's closed."""
+def shut(style, chained=True):
+    """What stands across the way when it's closed; `chained` is a hub gate's padlock (a winched one has none)."""
     f = Flat()
     mid = (L + R) // 2
     flat = style in ("hill", "lab", "drawer")
@@ -581,6 +581,8 @@ def shut(style):
         f.rect(L, 0, R, 40, planks(c("8a6a48"), c("4e3826"), 6, 5))
         for v in (8, 30):
             f.rect(L, v, R, v + 3, c("6a4e34"))
+    if not chained:
+        return f
     # A chain and a padlock: nobody has to walk up to it to see that it's locked.
     for i, u in enumerate(range(L + 1, R)):
         for s, v in ((1, 18 + (u - L) * 0.32), (-1, 32 - (u - L) * 0.32)):
@@ -621,6 +623,18 @@ def sides(img):
     return out
 
 
+def front(out, body, crest):
+    """The arch itself and its ornament, each with its thickness."""
+    edge = sides(body.img)
+    for back in range(DEPTH, 0, -1):
+        slant(edge, out, back, True)
+    slant(body.img, out, 0)
+    edge = sides(crest.img)
+    for back in range(CREST_DEPTH, 0, -1):
+        slant(edge, out, back, True)
+    slant(crest.img, out, 0)
+
+
 def gate(style, is_open, mirrored=False):
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     body, crest = frame(style, is_open, mirrored)
@@ -631,14 +645,7 @@ def gate(style, is_open, mirrored=False):
     else:
         door = shut(style)
         slant(door.img, out, DEPTH // 2 + 1)
-    edge = sides(body.img)
-    for back in range(DEPTH, 0, -1):
-        slant(edge, out, back, True)
-    slant(body.img, out, 0)
-    edge = sides(crest.img)
-    for back in range(CREST_DEPTH, 0, -1):
-        slant(edge, out, back, True)
-    slant(crest.img, out, 0)
+    front(out, body, crest)
     out = ms.outline(out)
     return out.transpose(Image.FLIP_LEFT_RIGHT) if mirrored else out
 

@@ -962,6 +962,8 @@ func _build_journal(c: CampaignState) -> void:
 				_page_box.add_child(_text(stage.to_upper(), 8, GOLD))
 			_page_box.add_child(_text("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"], 8,
 				DIM if row.state == &"done" else Color.WHITE))
+			if row.clue != "":
+				_page_box.add_child(_wrapped(row.clue, 7, DIM))
 		_add_carried(quest.log)
 		for s in quest.log.steps:
 			if quest.log.is_done(str(s.id)) and s.get("prop", null) is Dictionary:
@@ -1017,6 +1019,8 @@ func _build_quests(org: OrgDefinition, run: RunState) -> void:
 				var steps := PackedStringArray()
 				for row in quest.log.rows():
 					steps.append("%s %s%s" % ["[x]" if row.state == &"done" else "[ ]", row.label, "" if row.main else " (optional)"])
+					if row.clue != "":
+						steps.append("      %s" % row.clue)
 				how = "\n".join(steps) + ("\nThe exit opens once the main steps are done." if not quest.log.main_done() else "\nThe exit is open.")
 			_page_box.add_child(_objective_card({"title": "%s" % chapter.get("title", ""), "status": "ON THIS FLOOR", "state": &"on_track",
 				"text": "%s\n%s" % [story.objective(depth), how]}))
