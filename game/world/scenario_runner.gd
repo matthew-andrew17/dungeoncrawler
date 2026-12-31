@@ -115,12 +115,32 @@ func _scenario() -> void:
 
 # --- menus ---
 
+## A person's floor is written down on their own computer, once, and can be read back (`dev.gd -- playtest --from`).
+func _my_runs(pc: PlayerCharacter) -> void:
+	PlaytestLog.path = "user://scenario_my_runs.jsonl"
+	DirAccess.remove_absolute(PlaytestLog.path)
+	for quick: bool in [true, false]:
+		var log := PlaytestLog.new().setup(game, PlaytestLog.PERSON)
+		add_child(log)
+		await _frames(3)
+		if not quick:
+			(log.get("_row") as Dictionary).time = 90.0
+		log.queue_free()
+		await _frames(2)
+	var rows := PlaytestReport.person_rows(FileAccess.get_file_as_string(PlaytestLog.path))
+	_expect(rows.size() == 1, "a floor walked away from is noted once, a glance at one isn't (%d)" % rows.size())
+	if not rows.is_empty():
+		_expect(rows[0].result == "left" and rows[0]["class"] == String(pc.build.klass) and "--depth=1" in rows[0].again, "with what it takes to play it again: %s" % [rows[0]])
+	PlaytestLog.path = PlaytestLog.MY_RUNS
+
+
 func _menus() -> void:
 	var pc := _player()
 	var director := game.get("director") as RunDirector
 	if pc == null or director == null:
 		_fail("no player or director")
 		return
+	await _my_runs(pc)
 	pc.gold = 99999
 	for tier in LootBox.Tier.size():
 		pc.boxes.append_array([tier, tier])

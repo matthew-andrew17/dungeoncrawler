@@ -18,6 +18,9 @@ extends SceneTree
 ##                    (default: all six bases), several at a time, and the report says what a playtester would
 ##                    (PlaytestReport). e.g. playtest 4 --org=gravemark, or one campaign map:
 ##                    playtest 4 --campaign --campaign-map=test_grounds --level=3 --ranks=1 --items=4 --floors=1
+##   playtest --from=my_runs.jsonl [--bots]
+##                    the same report on a person's own floors (the game's save folder keeps them); --bots has the bots play the
+##                    same floors and says which of them that person plays like
 ##   trial [N] [--base=origin/master] [--only=word,..]
 ##                    tries what this branch adds or changes in data/ (TrialPlan reads it from git): mortal human-like bots play N
 ##                    runs (default 3) wherever contestants meet it, here and as the game was at the base, and the report puts it next
@@ -314,6 +317,9 @@ func _playtest(rest: PackedStringArray) -> bool:
 	var classes := PLAYTEST_CLASSES
 	var extra := PackedStringArray()
 	for arg in rest:
+		if arg.begins_with("--from="):
+			return _playtest_person(arg.get_slice("=", 1), "--bots" in rest)
+	for arg in rest:
 		if arg.is_valid_int():
 			seeds = maxi(1, int(arg))
 		elif arg.begins_with("--skill="):
@@ -363,6 +369,42 @@ func _playtest(rest: PackedStringArray) -> bool:
 
 func _lanes() -> int:
 	return clampi(OS.get_processor_count() - 1, 1, 8)
+
+
+## A person's floors (PlaytestLog.MY_RUNS), in the same report as the bots'; with --bots, the bots of each skill then play the same
+## floors with the same class and level, to see which of them that person plays like.
+func _playtest_person(path: String, with_bots: bool) -> bool:
+	var script: Script = load("res://systems/progress/playtest_report.gd")
+	var rows: Array[Dictionary] = script.call("person_rows", FileAccess.get_file_as_string(path))
+	if rows.is_empty():
+		print("[playtest] no floors in %s" % path)
+		return false
+	var report: RefCounted = script.new()
+	report.call("add_person", rows)
+	for line: String in report.call("lines"):
+		print("[playtest] " + line)
+	for line: String in report.call("findings"):
+		print("[playtest] - " + line)
+	if not with_bots:
+		return true
+	var jobs: Array[Dictionary] = []
+	for skill: String in ["casual", "regular", "expert"]:
+		for i in rows.size():
+			var row := rows[i]
+			if not str(row.result) in ["cleared", "victory", "died"]:
+				continue
+			var args := PackedStringArray(["--smoke-test", "--human=" + skill, "--floors=1", "--seed=%s" % row.run, "--ranks=2", "--items=%d" % (int(row.level_in) * 2),
+				"--level=%d" % maxi(1, int(row.level_in))])
+			args.append_array(PackedStringArray(row.again))
+			if str(row["class"]) != "contestant":
+				args.append("--class=" + str(row["class"]))
+			jobs.append({"name": "%s at %s" % [skill, row.place], "args": args, "skill": skill, "row": i})
+	print("[playtest] %d bot runs over the same floors, %d at a time" % [jobs.size(), _lanes()])
+	_side_by_side(jobs)
+	for line: String in script.call("likeness", rows, jobs):
+		print("[playtest] " + line)
+	return true
+
 
 
 ## Plays jobs ({"name", "args"}) several at a time (threads that each watch one child Godot) and puts "output" and

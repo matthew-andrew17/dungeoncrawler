@@ -4,6 +4,8 @@ extends Node
 ## `[play] {json}` line: who did the hurting, how low health got and whether there was anything to drink, how
 ## long things took to kill, what the gold was spent on, and how a death came about. PlaytestReport adds the
 ## lines of many runs up. Only listens; it never changes the game.
+## A person's own floors are written the same way, to MY_RUNS on their computer and nowhere else (the "record_runs" setting):
+## `dev.gd -- playtest --from=FILE` reads them, so the bots can be held up to somebody real.
 
 const LOW := 0.35
 const HALF := 0.5
@@ -14,9 +16,18 @@ const DEATH_WINDOW := 4.0
 const FIGHT_OVER := 2.0
 ## A floor nobody has finished after this long: the bot is stuck, which says nothing about balance.
 const FLOOR_TIMEOUT := 1200.0
+const MY_RUNS := "user://my_runs.jsonl"
+const PERSON := &"person"
+## Where a person's floors go (the scenarios point it elsewhere).
+static var path := MY_RUNS
+## Floors kept; the oldest go first.
+const KEEP := 1000
+## Looking in and leaving again says nothing about a floor.
+const WORTH_KEEPING := 20.0
 
 var _game: Node
 var _director: RunDirector
+var _person := false
 var _closed := false
 var _row := {}
 var _first_hit := {}
@@ -31,13 +42,28 @@ var _orbs := 0
 func setup(p_game: Node, skill: StringName) -> PlaytestLog:
 	_game = p_game
 	_director = p_game.get("director") as RunDirector
+	_person = skill == PERSON
 	_row = {"depth": _director.plan.depth, "place": place_of(_director), "skill": String(skill), "class": "", "result": "", "time": 0.0,
 		"level_in": 0, "level_out": 0, "gap": 0.0, "damage": 0, "bars": 0.0, "damage_by": {}, "min_health": 1.0, "low_time": 0.0,
 		"dry_time": 0.0, "half_dry": false, "close_calls": 0, "healed": {"orb": 0, "potion": 0, "other": 0}, "potions_in": 0,
 		"potions_used": 0, "potions_got": 0, "gold_in": 0, "gold_got": 0, "gold_out": 0, "shop_had": 0, "shop_left": -1, "fights": 0, "fight_time": 0.0,
 		"words": StoryBook.for_run(_director.run).words(_director.plan.depth), "billed": StoryBook.for_run(_director.run).minutes,
 		"season": StoryBook.for_run(_director.run).written if _director.campaign == null else 0, "longest_quiet": 0.0, "kills": {}, "casts": {}, "deaths": [], "tells": 0, "tells_missed": 0}
+	if _person:
+		var run := _director.run
+		_row["when"] = Time.get_datetime_string_from_system()
+		_row["run"] = str(run.run_seed)
+		_row["again"] = again(_director)
+		_row["difficulty"] = Settings.get_value("difficulty")
 	return self
+
+
+## The game options that play this place again.
+static func again(director: RunDirector) -> Array:
+	if director.campaign:
+		return ["--campaign", "--campaign-map=%s" % director.campaign.map_id]
+	var story := StoryBook.for_run(director.run)
+	return ["--org=%s" % director.org.id, "--story-season=%d" % maxi(1, story.written), "--rerun=%d" % director.run.story_rerun, "--depth=%d" % director.plan.depth]
 
 
 func _ready() -> void:
@@ -57,6 +83,9 @@ func _ready() -> void:
 	EventBus.potion_used.connect(_on_potion_used)
 	EventBus.skill_cast.connect(func(_p: Node, id: StringName) -> void: _bump(_row.casts, String(id), 1))
 	EventBus.stairs_used.connect(func(_depth: int) -> void: close("cleared"))
+	if _person:
+		EventBus.run_ended.connect(func(victory: bool) -> void: close("victory" if victory else "died"))
+		tree_exiting.connect(func() -> void: close("died" if _director.campaign and not (_row.deaths as Array).is_empty() else "left"))
 	# What was in the purse on the way into the Green Room, and once the shopping was done.
 	EventBus.green_room_entered.connect(func(p: Node) -> void: _at_shop(p))
 	EventBus.item_bought.connect(func(p: Node, _id: String) -> void: _at_shop(p))
@@ -117,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		_row.fight_time += delta
 	for p in PlayerRegistry.get_alive_players():
 		_watch(p as PlayerCharacter, delta)
-	if _row.time > FLOOR_TIMEOUT:
+	if _row.time > FLOOR_TIMEOUT and not _person:
 		_game.call("_finish", 1, "stuck")
 
 
@@ -216,7 +245,7 @@ func _on_player_died(player: Node) -> void:
 	_row.deaths.append({"at": snappedf(_row.time, 0.1), "by": by, "potions": HumanBrain.healing_in_hand(pc), "near": near,
 		"last": _recent[-1][1] if not _recent.is_empty() else ""})
 	# The campaign sends the dead home; for a playtest of one map that is the end of the attempt.
-	if _director.campaign:
+	if _director.campaign and not _person:
 		_game.call("_finish", 1, "died")
 
 
@@ -243,7 +272,20 @@ func close(result: String) -> void:
 	_row.gap = snappedf(float(_row.gap) / maxi(1, kills), 0.01)
 	for key: String in ["time", "bars", "min_health", "low_time", "dry_time", "fight_time", "longest_quiet"]:
 		_row[key] = snappedf(_row[key], 0.01)
+	if _person:
+		if _row.time >= WORTH_KEEPING and not DevTools.god_mode:
+			keep(path, JSON.stringify(_row))
+		return
 	print("[play] ", JSON.stringify(_row))
+
+
+## Adds a line to a file that never grows past KEEP lines.
+static func keep(at: String, line: String) -> void:
+	var all := FileAccess.get_file_as_string(at).split("\n", false) if FileAccess.file_exists(at) else PackedStringArray()
+	all.append(line)
+	var file := FileAccess.open(at, FileAccess.WRITE)
+	if file:
+		file.store_string("\n".join(all.slice(maxi(0, all.size() - KEEP))) + "\n")
 
 
 static func _bump(into: Dictionary, key: String, by: int) -> void:
