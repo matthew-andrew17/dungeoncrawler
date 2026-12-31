@@ -1437,7 +1437,7 @@ Done. See the detailed plan above. Original scope:
   five seasons, the campaign up to Floor 31 and the tickets, and the scenes around them were rewritten. It now speaks on quest item cards
   (`about`). Next for the campaign: Acts 3 and 4 let the Dungeon say more, a little at a time (CAMPAIGN §3).
 - ✅ 2026-12-30 **Show lengths and gold** (Matt: a range of formats between 20 minutes and an hour, and more to buy in shows):
-  the five seasons are billed at 20, 35, 45, 50 and 60 minutes, shown when you pick one and checked by `dev.gd -- playtest`.
+  the five seasons are billed at 20, 35, 45, 50 and 55 minutes, shown when you pick one and checked by `dev.gd -- playtest`.
   Green Rooms got the camp's Workshop, showcase and paid restocks, and each show one service of its own. The lengths are
   estimates from bot runs; Matt's own times would settle the x1.5 (`PlaytestReport.PACE`).
   The human-like bot no longer gets stuck at a locked room, in front of a sweeping hazard or over a far-off potion.

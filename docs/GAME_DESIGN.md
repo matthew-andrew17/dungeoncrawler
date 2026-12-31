@@ -102,9 +102,11 @@ complete").** Every season says how long it takes when you pick it (`minutes` in
 | The Bureau 1, *The Annual Inspection* | 5 | 35 min | Quests and Form 7B on every floor |
 | Gravemark 1, *The Hollowmere Inheritance* | 6 | 45 min | Bigger floors (`floor_size` 1.15), quests, creeping about in the dark |
 | Velocorp 2, *Asset Recovery* | 8 | 50 min | Three sets and three bosses, more clock per floor (`clock` 1.35) |
-| Gravemark 2, *The Reading of the Will* | 8 | 60 min | Three sets, the longest quests and the most to read |
+| Gravemark 2, *The Reading of the Will* | 8 | 55 min | Three sets, the longest quests and the most to read, on smaller floors (`floor_size` 0.88) |
 
-A longer season isn't an easier one: enemies are worth less XP on bigger floors (`StoryBook.xp_share`), so a floor gives the
+An hour is the upper end for any season (Matt, 2026-12-30).
+
+A longer season isn't an easier one: enemies are worth less XP on bigger floors and more on smaller ones (`StoryBook.xp_share`), so a floor gives the
 same levels whatever its size, and contestants keep pace with enemies that also level by the floor.
 
 Minutes are an estimate for a person (`PlaytestReport.person_minutes`): the human-like bot's time on the floors x1.5, plus

@@ -99,6 +99,7 @@ func _check_placement(org_id: StringName, seasons: Array) -> void:
 			for s in 3:
 				var gen := FloorGenerator.new(story.biome_for(org, depth), org)
 				gen.boss_floor = story.is_boss_floor(org, depth)
+				gen.size_mult = story.floor_size
 				gen.quest_steps = steps
 				var plan := gen.generate(depth, 500 + s)
 				var where := "%s season %d depth %d seed %d" % [org_id, season, depth, 500 + s]
