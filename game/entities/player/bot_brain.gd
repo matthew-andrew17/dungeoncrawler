@@ -37,6 +37,10 @@ const MANA_POTION_AT := 0.15
 const SKILL_GAP := 0.5
 const ITEM_SEEK_RADIUS := 220.0
 
+## What all the bots' thinking has cost so far: FrameLog takes it out of the frame times, since a person at the
+## controls doesn't have it. Nothing in the game may read it.
+static var thinking_usec := 0
+
 
 func _init() -> void:
 	_rng.seed = 0x5EED_B07

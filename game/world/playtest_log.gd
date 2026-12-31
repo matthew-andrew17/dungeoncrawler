@@ -31,7 +31,7 @@ var _orbs := 0
 func setup(p_game: Node, skill: StringName) -> PlaytestLog:
 	_game = p_game
 	_director = p_game.get("director") as RunDirector
-	_row = {"depth": _director.plan.depth, "place": _place(), "skill": String(skill), "class": "", "result": "", "time": 0.0,
+	_row = {"depth": _director.plan.depth, "place": place_of(_director), "skill": String(skill), "class": "", "result": "", "time": 0.0,
 		"level_in": 0, "level_out": 0, "gap": 0.0, "damage": 0, "bars": 0.0, "damage_by": {}, "min_health": 1.0, "low_time": 0.0,
 		"dry_time": 0.0, "half_dry": false, "close_calls": 0, "healed": {"orb": 0, "potion": 0, "other": 0}, "potions_in": 0,
 		"potions_used": 0, "potions_got": 0, "gold_in": 0, "gold_got": 0, "gold_out": 0, "shop_had": 0, "shop_left": -1, "fights": 0, "fight_time": 0.0,
@@ -71,10 +71,11 @@ func _at_shop(player: Node) -> void:
 	_row.shop_left = pc.gold
 
 
-func _place() -> String:
-	if _director.campaign:
-		return String(_director.campaign.map_id)
-	return "%s floor %d" % [_director.org.id, _director.plan.depth]
+## What the reports call this floor.
+static func place_of(director: RunDirector) -> String:
+	if director.campaign:
+		return String(director.campaign.map_id)
+	return "%s floor %d" % [director.org.id, director.plan.depth]
 
 
 func _begin() -> void:

@@ -88,7 +88,9 @@ func poll(owner_node: Node2D, delta: float) -> void:
 		Source.BOT:
 			raw.pointer = true
 			if bot:
+				var began := Time.get_ticks_usec()
 				bot.think(owner_node, delta, raw)
+				BotBrain.thinking_usec += Time.get_ticks_usec() - began
 		Source.KEYBOARD_MOUSE:
 			_read_kbm(owner_node, raw)
 		Source.GAMEPAD:
