@@ -55,11 +55,52 @@ def terraces(m, *blocks):
                     m.hold.add((i, j))
 
 
-def moor(m, *cells):
-    """A narrowboat on the water: it floats, so nothing else is under it."""
-    ch = m.mark(m.dressing, "v_barge")
+def moor(m, after, *cells):
+    """Narrowboats that cast off west when the step `after` is done, and are gone before the next bridge or wall."""
     for x, y in cells:
-        m.g[y][x] = ch
+        run = 0
+        while run < 11 and m.g[y][x - run - 1] == "~":
+            run += 1
+        assert m.g[y][x] == "~" and run >= 2, (x, y, run)
+        m.boats.append({"cell": V((x, y)), "after": after, "run": run})
+
+
+def setts(m):
+    """The streets people take are cobbled brown between the pavements: the way on can be read off the ground."""
+    for r in list(m.roads):
+        pts = [tuple(p) for p in r["points"]]
+        for x, y in m.line(pts, r["width"] + 0.6):
+            if m.inside(x, y) and m.cover[y][x] == " ":
+                m.cover[y][x] = "o"
+
+
+def gardens(m, n, w=9, h=8):
+    """Up to `n` railed squares with limes and a bench, where the streets leave room for one: the biggest gaps first."""
+    made = []
+
+    def free(x, y):
+        return m.at(x, y) == "." and (x, y) not in m.keep
+
+    for y in range(10, m.h - h - 6, 2):
+        for x in range(10, m.w - w - 6, 2):
+            if len(made) == n:
+                return
+            if any(abs(x - a) < 26 and abs(y - b) < 22 for a, b in made):
+                continue
+            if not all(free(i, j) for j in range(y - 2, y + h + 2) for i in range(x - 2, x + w + 2)):
+                continue
+            made.append((x, y))
+            m.ground(x, y, w, h, "m")
+            for i in range(x, x + w):
+                if abs(i - x - w // 2) > 1:
+                    m.dress("v_rail_x", (i, y), (i, y + h - 1))
+            for j in range(y + 1, y + h - 1):
+                if abs(j - y - h // 2) > 1:
+                    m.dress("v_rail_y", (x, j), (x + w - 1, j))
+            for i in (x + 2, x + w - 3):
+                for j in (y + 2, y + h - 3):
+                    m.put(i, j, "&")
+            m.dress("g_bench", (x + w // 2, y + h // 2))
 
 
 def lamps(m, *cells):
@@ -110,14 +151,17 @@ def ashgate():
     m.put(61, 54, "f")
     m.put(63, 54, "f")
     m.put(40, 47, "f")
+    m.put(42, 48, "f")
     m.put(50, 47, "f")
     m.put(56, 57, "f")
+    setts(m)
+    gardens(m, 3, 7, 7)
     m.place("Lamp Square", 41, 39, 26, 20)
     m.place("Baker's Row", 22, 60, 30, 18)
     m.save(
         display_name="Ashgate, the Old Quarter", biome="ashgate", gate_style="city", depth=8, level_min=13, level_max=13,
         goal="Talk to Wren Cray in Lamp Square, then help people off by water: the first gate, up Lock Street.",
-        gates=["canal_quays", "market_ward", "hall_of_records", "boards_tower", "lowfield"], trees=ROOFS, darkness=0.42,
+        gates=["canal_quays", "market_ward", "hall_of_records", "boards_tower", "lowfield"], trees=ROOFS, orchard=["lime"], darkness=0.42,
         intro=[
             wren("Mind the kerb there. I've only got as far as this square tonight. There used to be nine of us to light Ashgate, and the other eight were put on wagons yesterday."),
             wren("The Board want us all gone by Friday, and they've shut every road but theirs. I'd go tomorrow, only there's people still finding their way home in the dark, and somebody has to light it."),
@@ -130,9 +174,10 @@ def ashgate():
                 abara("I baked for four hundred this morning, because I always do. Nineteen came. So you'll take two, and you'll take one for whoever you meet.")]},
             {"label": "Pip", "outfit": "pip", "until": "cleared:market_ward", "lines": [
                 pip("Dad's gone to get us a place on a wagon. He said to wait right here and not to move, so I haven't. That was on Tuesday.")]},
-            {"label": "Tomas and Pip", "outfit": "docker", "needs": "cleared:market_ward", "lines": [
-                tomas("She was sat exactly where I'd left her. Three days! And she told me off for being late."),
-                pip("I kept your bun for you. It's gone hard, but I kept it.")]},
+            {"label": "Tomas, Pip's dad", "outfit": "docker", "needs": "cleared:market_ward", "lines": [
+                tomas("She was sat exactly where I'd left her. Three days! And she told me off for being late.")]},
+            {"label": "Pip", "outfit": "pip", "needs": "cleared:market_ward", "lines": [
+                pip("I kept Dad's bun for him the whole time. It went hard, but he ate it anyway. He says it's the best one he's ever had.")]},
             {"label": "Nell Cray, county drains", "outfit": "drains", "needs": "cleared:canal_quays", "until": "cleared:boards_tower", "lines": [
                 nell("I came up on the first barge. That's her over there, doing the lamps. I'd know how she trims a wick anywhere. I'll go and say hello in a minute.")]},
             {"label": "Nell Cray", "outfit": "drains", "needs": "cleared:boards_tower", "lines": [
@@ -199,7 +244,10 @@ def canal_quays():
     m.dress("v_desk", (128, 113))
     m.dress("v_trunks", (123, 117), (131, 117), (131, 112))
     m.step("handle", 129, 115)
-    moor(m, (12, 62), (22, 65), (46, 65), (55, 62), (64, 65), (84, 65), (94, 62), (104, 52), (108, 56), (120, 52), (105, 64), (134, 64), (142, 62))
+    moor(m, "lamp1", (95, 62), (106, 65), (118, 62), (104, 51), (122, 52))
+    moor(m, "lamp2", (62, 65), (68, 61), (86, 65), (140, 65))
+    moor(m, "lamp3", (44, 62), (52, 65), (57, 61), (131, 62))
+    moor(m, "boom", (13, 62), (22, 65), (27, 61))
     m.dress("v_bollard", *[(x, 69) for x in (14, 24, 44, 58, 66, 86, 96, 108, 132)])
     m.dress("v_crane", (92, 71), (112, 71), (134, 72), (62, 57))
     m.dress("v_crates", (90, 73), (110, 74), (132, 76), (102, 100), (114, 98), (116, 100), (82, 80), (134, 82), (100, 118), (112, 118), (60, 56))
@@ -225,6 +273,8 @@ def canal_quays():
     m.clear(16, 111, 9, 9)
     m.put(20, 116, "S")
     m.put(18, 12, "X")
+    setts(m)
+    gardens(m, 6)
     m.trim("n", "handle", "paddles", "mantles", "lamp1", "lamp2", "lamp3", "boom", "manifest", reach=23)
     m.region("cable", "Cable Street", (40, 99), "The families left on this side are packed, and have been since Tuesday.", ROOFS)
     m.region("wharf", "Coal Wharf", (106, 94), "The Board's officers use the wharf now, because it was dry when they came.", ROOFS)
@@ -255,7 +305,7 @@ def canal_quays():
     m.save(
         display_name="The Canal Quays", biome="ashgate", gate_style="quay", depth=8, level_min=13, level_max=15,
         goal="Get the boats off the mud and light their way out of the city.",
-        next_map="ashgate", unlocks=["market_ward"], hazard_look="wagon", trees=ROOFS, river_flow=V((-1, 0)), river_water=True,
+        next_map="ashgate", unlocks=["market_ward"], hazard_look="wagon", trees=ROOFS, orchard=["lime"], river_flow=V((-1, 0)), river_water=True,
         intro=[
             wren("That's the canal. The river's coming back up it, thanks to you, and there's sixty boats down there with families in who can't pay for a wagon."),
             wren("Ask for Jessamy Quill. She's been on that water longer than I've been alive. I'd come with you, but I've the whole of Baker's Row to do before ten."),
@@ -271,7 +321,7 @@ def canal_quays():
         journal_done="The boats are away, all sixty, with three hundred and twelve people aboard. The Board's own count says that forty thousand live here. The rest were sent to the Market Ward, for the wagons.",
         steps=[
             {"id": "quill", "kind": "talk", "stage": "Water under the boats", "label": "Find Jessamy Quill by the stranded boats, on the south quay", "dialogue": [
-                quill("Are you from Wren? She's a good girl. We've been packed since Tuesday, but look at it! You can't float a boat on a puddle, and the lock's been shut on us."),
+                quill("Are you from Wren? She's a good girl. We've been packed since Tuesday, but look at it! There's a foot of water in there and she needs two, and they've shut the lock on us."),
                 quill("It only wants winding. But one of those relocation officers took my windlass off me. He said it was a weapon. It's in that hut of theirs, down on Coal Wharf.")]},
             {"id": "handle", "kind": "find", "requires": ["quill"], "stage": "Water under the boats", "label": "Get Jessamy's windlass back from the officers' hut, on Coal Wharf to the east", "item": "Lock Windlass", "icon": "lock_key", "about": "Windlass, for locks. Confiscated as a weapon, which it now more or less is."},
             {"id": "paddles", "kind": "use", "requires": ["handle"], "stage": "Water under the boats", "label": "Wind up the lock paddles, in the Lock Yard over the east bridge", "look": "valve", "verb": "WIND THE PADDLES", "dialogue": [
@@ -298,6 +348,7 @@ def market_ward():
     m = Map("market_ward", 150, 142, 6)
     m.box(9, 44, 132, 90)
     m.box(40, 5, 70, 42, "#")
+    m.box(106, 124, 44, 18, "#")
     m.ring(56, 18, 38, 22, [("s", 17), ("n", 17)], 2)
     m.ground(56, 18, 38, 22, "f")
     m.box(62, 6, 26, 9)
@@ -318,7 +369,7 @@ def market_ward():
     # Station Row.
     terraces(m, (46, 120, 18, 12), (86, 118, 20, 12), (54, 94, 14, 10), (84, 90, 12, 8), (24, 106, 14, 12), (114, 112, 14, 12))
     # The Wagon Yard, round three sides of a gravel square.
-    terraces(m, (132, 82, 9, 14), (106, 82, 10, 12), (112, 50, 16, 12), (134, 56, 7, 12))
+    terraces(m, (132, 82, 9, 14), (108, 84, 8, 8), (112, 50, 16, 8))
     m.ground(112, 66, 24, 30, "o")
     m.dress("v_wagon", (118, 68), (124, 68), (130, 70), (130, 76), (118, 84), (130, 90), (118, 90))
     # Dolphin Court and the two markets.
@@ -341,22 +392,24 @@ def market_ward():
     m.step("bells", 24, 88)
     m.step("bells#1", 26, 62)
     m.step("bells#2", 50, 52)
-    m.step("bells@clue", 38, 80)
     m.clear(70, 121, 9, 9)
     m.put(74, 126, "S")
+    setts(m)
+    gardens(m, 5)
     m.trim("n", "docket", "rabbit", "bells", "doors", "plinth", reach=23)
     m.region("station", "Station Row", (74, 107), "People queued here for the wagons, and left what wouldn't fit.", ROOFS)
     m.region("yard", "The Wagon Yard", (122, 74), "The wagons come back here empty, a good deal sooner than they should.", ROOFS)
     m.region("court", "Dolphin Court", (80, 62), "Children paddle in this fountain all summer, whatever the sign says.", ROOFS)
     m.region("market", "The Old Markets", (34, 58), "Fish, flowers and fruit were sold here every day for two hundred years.", ROOFS)
     m.region("square", "Founder's Square", (75, 24), "The city was built so that everybody would have to walk past him.", ROOFS)
-    m.border("court", "yard", [(102, 0), (102, 88)], "Through the yard gates", "hedge", "v_lamp")
-    m.border("station", "yard", [(102, 88), (110, 98), (150, 99)], "Through the yard gates", "hedge", "v_lamp")
-    m.border("station", "court", [(102, 88), (47, 89)], "Under the Court arch", "hedge", "v_lamp")
-    m.border("market", "court", [(47, 89), (47, 44)], "Through the market gates", "hedge", "v_lamp")
+    m.border("court", "yard", [(101, 44), (101, 88)], "Through the yard gates", "hedge", "v_lamp")
+    m.border("square", "yard", [(101, 0), (101, 44)], "Down to the yard", "none", sign=False)
+    m.border("station", "yard", [(101, 88), (108, 101), (150, 102)], "Through the yard gates", "hedge", "v_lamp")
+    m.border("station", "court", [(101, 88), (47, 89)], "Under the Court arch", "hedge", "v_lamp")
+    m.border("market", "court", [(47, 89), (47, 51)], "Through the market gates", "hedge", "v_lamp")
     m.border("station", "market", [(47, 89), (46, 103), (0, 104)], "Through the market gates", "hedge", "v_lamp")
-    m.border("square", "court", [(47, 44), (102, 44)], "Up the steps to the Square", "none", sign=False)
-    m.border("square", "market", [(0, 44), (47, 44)], "Up the steps to the Square", "none", sign=False)
+    m.border("square", "court", [(47, 51), (98, 51), (101, 44)], "Up the steps to the Square", "none", sign=False)
+    m.border("square", "market", [(0, 44), (47, 44), (47, 51)], "Up the steps to the Square", "none", sign=False)
     lamps(m, (68, 106), (80, 96), (96, 108), (120, 104), (128, 98), (104, 66), (66, 78), (84, 72), (62, 72), (50, 84), (38, 90), (26, 78), (18, 60), (36, 56), (56, 50), (90, 50), (60, 116))
     m.scatter("c", 0.003, None, 8)
     m.scatter("v_trunks", 0.0012, None, 12)
@@ -372,7 +425,7 @@ def market_ward():
     m.save(
         display_name="The Market Ward", biome="ashgate", gate_style="market", depth=9, level_min=14, level_max=16,
         goal="Find out where the wagons really go, and get those people back.",
-        next_map="ashgate", unlocks=["hall_of_records"], hazard_look="wagon", trees=ROOFS,
+        next_map="ashgate", unlocks=["hall_of_records"], hazard_look="wagon", trees=ROOFS, orchard=["lime"],
         intro=[
             tully("Stop there, please! This ward's been cleared, so you... you aren't one of theirs, are you? Oh, thank goodness."),
             tully("I'm Constable Tully. I'm all that's left of the night shift. I've been keeping a note of the wagons, and there's something the matter with my sums. Have you got a minute?"),
@@ -384,7 +437,7 @@ def market_ward():
                 "rabbit": [tully("There's a little girl called Pip who's been sat in Lamp Square since Tuesday. She told me all about this rabbit. She said her dad was looking after it.")],
                 "bells": [tully("They threw it out of a window to you? Good for them! Then the Exchange is up through the Square. Only... that statue. I'm sure he wasn't facing this way yesterday.")]}},
         folk=[{"label": "Tomas, Pip's dad", "outfit": "docker", "lines": [
-            tomas("There's eleven thousand of us down there, near enough. We've been taking it in turns to sit down. Is there a way out that isn't theirs?")]}],
+            tomas("I'm the only one who'd fit up the coal hole. There's eleven thousand more behind those doors, near enough, and they've been taking it in turns to sit down.")]}],
         journal="The Market Ward. The Board has sent eleven thousand people away from here by wagon, and the wagons are back in eleven minutes. Work out where they go, and find the people who were on them.",
         journal_done="They were under the Exchange the whole time, waiting to become tenants. Everybody is out, and walking down to the boats. The Founder's plinth says that the Dungeon's charter is held at the Hall of Records.",
         steps=[
@@ -453,6 +506,7 @@ def hall_of_records():
     for x0 in (6, 100):
         m.dress("m_bookcase", *[(x0 + dx, y) for dx in (3, 6, 9, 16, 19, 22) for y in (70, 75, 86, 91)])
         m.dress("a_papers", (x0 + 13, 73), (x0 + 12, 90))
+    m.put(72, 82, "f")
     m.step("quay", 9, 93)
     m.step("quarter", 122, 68)
     # The Long Stacks.
@@ -571,6 +625,8 @@ def boards_tower():
     m.ground(6, 47, 118, 6, "r")
     m.ground(63, 66, 5, 22, "r")
     m.ground(54, 4, 22, 6, "r")
+    m.ground(46, 12, 38, 24, "f")
+    m.dress("b_chair", *[(x, y) for x in range(51, 80, 3) for y in (12, 35) if not 61 <= x <= 68])
     m.dress("v_lamp", (48, 14), (81, 14), (48, 33), (81, 33))
     m.dress("plant", (47, 94), (82, 94), (47, 108), (82, 108), (47, 67), (82, 67), (55, 4), (55, 9))
     # The Lobby.
@@ -597,6 +653,8 @@ def boards_tower():
     # The Typing Pool and the Dining Room.
     m.dress("desk", *[(x, y) for x in (10, 15, 26, 31, 36) for y in (67, 71, 79, 83)])
     m.dress("m_table", *[(x, y) for x in range(98, 118) for y in (72, 78) if x % 7 not in (0, 1)])
+    m.step("leases", 21, 75)
+    m.step("dinner", 107, 75)
     m.dress("m_sideboard", (94, 64), (100, 64), (114, 64), (120, 64))
     # The Portrait Gallery: forty chairs, all the same chair.
     m.dress("v_plinth", *[(x, y) for x in (12, 32, 44, 54, 76, 86, 96, 116) for y in (44, 55)])
@@ -644,7 +702,7 @@ def boards_tower():
             "after": {
                 "post": [gus("Two hundred letters, and all of them to her, and not one's been opened. I took those bags in myself. I used to tell people she'd be sure to read it.")],
                 "panel": [gus("There's a light on! Good evening, old girl! Now, she'll only climb if all three landings call her together. Be quick about it. She's got a short memory.")],
-                "calls": [gus("I'll hold her here for you. The Board's own papers are in the Map Room and the Lease Room, either side of the gallery. You ought to know what it is you're stopping.")]}},
+                "calls": [gus("I'll hold her here for you. There's a machine typing next door that never stops, and the Board's papers are in the rooms off the gallery. You ought to know what it is you're stopping.")]}},
         folk=[{"label": "Keypad by the lift", "sprite": "b_server", "needs": "board_lift", "lines": [
             gus("Nought, nought, nought, one? Well, I never. Forty-one years, and nobody told me there was a code. It says 'Good evening, Gus.' Who's been in here to teach it that?")]}],
         journal="The Boards' Tower, forty floors over Ashgate. The Dungeon's charter hangs in the boardroom, and whoever holds it is obeyed. Mend Gus's lift, learn what the Board has planned, and take the charter from Chair Calloway.",
@@ -661,9 +719,14 @@ def boards_tower():
                 gus("Did you hear that? That's her clearing her throat! She always does that before the first run.")]},
             {"id": "calls", "kind": "timed", "requires": ["panel"], "stage": "Going up", "label": "Step on all three call plates before the first one goes out", "look": "plate", "parts": ["GROUND", "TWENTY", "FORTY"], "time": 12, "dialogue": [
                 gus("And up we go. Mind the doors, please. I've said that a hundred thousand times, and I don't believe I've ever meant it as much.")]},
+            {"id": "leases", "kind": "use", "requires": ["calls"], "stage": "What the Board has planned", "label": "Switch off the machine in the Typing Pool, west of the Lift Hall", "look": "panel", "verb": "SWITCH IT OFF", "dialogue": [
+                gus("It's stopped. That's been typing since Monday, day and night. It does a lease for everybody in Ashgate, and it had got as far as the Ms. ...I'm an M.")]},
+            {"id": "dinner", "kind": "read", "stage": "What the Board has planned", "label": "See who the table is laid for, in the Directors' Dining Room, east of the Lift Hall",
+                "prop": {"kind": "letter", "title": "CARD ON THE SIDEBOARD: SUNDAY DINNER", "text": "The Chair will dine at one o'clock. Lay for SIX. Serve one. The other five places are to be left as they are, and the plates are to be warm. Staff are not to ask who is expected."},
+                "dialogue": [gus("I bring that tray up myself, every Sunday. Six places. I always thought that people were letting her down. I used to feel quite sorry for her.")]},
             {"id": "minutes", "kind": "read", "stage": "What the Board has planned", "label": "Read the Board's minutes in the Map Room, west of the gallery",
                 "prop": {"kind": "report", "title": "MINUTES OF THE BOARD, ITEM 1: ASHGATE", "text": "The Chair said that the Dungeon would take somewhere next, because it always had. It had taken Upper Marrow in her own childhood, on a Sunday, with no notice. The Chair said that if somewhere must go then somebody must choose, and that it was kinder to choose early. Asked who had made it her job, the Chair said: 'Nobody else came.'"},
-                "dialogue": [gus("Upper Marrow? I remember that on the wireless. I never knew she was from there. She'd have been about six.")]},
+                "dialogue": [gus("Upper Marrow? I remember that on the wireless. I never knew she was from there. That'll be who the plates are for.")]},
             {"id": "lease", "kind": "read", "stage": "What the Board has planned", "label": "Read the leases in the Lease Room, east of the gallery",
                 "prop": {"kind": "deed", "title": "LEASE, FLOOR 33 (FORMERLY ASHGATE)", "text": "Tenant: G. MERRIWEATHER, lift attendant, and wife. Premises: one room. View: rock. Rent: the whole of the tenant's wages. Term: for ever, or until the Dungeon has need of the room. The tenant may not leave. The tenant may keep one plant. SIGNED for the tenant, in the tenant's absence, by the CHAIR."},
                 "dialogue": [gus("That's my name. That's me and Ada. She's signed it for us, look, and she's got lovely handwriting."),

@@ -5,8 +5,9 @@ extends TestCase
 const RULES := "res://../docs/HOUSE_RULES.md"
 const AI := "The System AI"
 ## The only places where the Dungeon has a line in a scene (STORY_GUIDE "The System AI in stories"): its voice comes in
-## Act 2 of the campaign, a little at a time. `<file under data/>: lines`.
-const AI_LINES := {"campaign/floor_31.tres": 1, "campaign/pumping_station.tres": 2, "campaign/lowfield.tres": 2}
+## Act 2 of the campaign and is answered in Act 3, a little at a time. `<file under data/>: lines`.
+const AI_LINES := {"campaign/floor_31.tres": 1, "campaign/pumping_station.tres": 2, "campaign/lowfield.tres": 2,
+	"campaign/ashgate.tres": 2, "campaign/hall_of_records.tres": 2, "campaign/boards_tower.tres": 2}
 ## Scripts that name it as a speaker: the one that knows who everybody is. The tests' own scenario checks that it is silent.
 const AI_SCRIPTS: Array[String] = ["systems/audience/story_book.gd", "world/scenario_runner.gd"]
 ## Words about the show, which no story but the one about the show may use (STORY_GUIDE "Tone").

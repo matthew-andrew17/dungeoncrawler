@@ -200,6 +200,12 @@ func ensure_gates() -> void:
 				open_gates.append(String(g))
 
 
+## Somebody of a map's `folk` is there from the flag they `need` `until` the one that sends them elsewhere.
+func is_about(who: Dictionary) -> bool:
+	var needs := str(who.get("needs", ""))
+	return (needs == "" or flags.has(needs)) and not flags.has(str(who.get("until", "")))
+
+
 func is_gate_open(p_id: StringName) -> bool:
 	return open_gates.has(String(p_id))
 

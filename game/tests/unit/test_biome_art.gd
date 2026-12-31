@@ -1,7 +1,7 @@
 extends TestCase
 ## M6 biome art after the Sewers: painted tilesets (art/biome_art.py), prop sprites, floor decoration.
 
-const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds", "wychwood", "lowfield"]
+const PAINTED: Array[String] = ["sewers", "cubicle_farm", "hollowmere_manor", "ossuary_set", "kitchens", "loading_docks", "showroom", "grounds", "wychwood", "lowfield", "ashgate"]
 
 
 func _biome(id: String) -> BiomeDefinition:
@@ -85,7 +85,7 @@ func test_biome_props_and_lamps_are_skinned() -> void:
 
 func test_floor_decor_is_deterministic_and_on_floor() -> void:
 	var expected := {"hollowmere_manor": "rug", "cubicle_farm": "arrow", "ossuary_set": "slab",
-		"condemned_wing": "tape", "showroom": "arrow", "grounds": "path", "wychwood": "path", "lowfield": "path"}
+		"condemned_wing": "tape", "showroom": "arrow", "grounds": "path", "wychwood": "path", "lowfield": "path", "ashgate": "arrow"}
 	for id: String in expected:
 		var biome := _biome(id)
 		var gen := FloorGenerator.new(biome)
@@ -96,7 +96,7 @@ func test_floor_decor_is_deterministic_and_on_floor() -> void:
 			var b := FloorDecor.place(plan, biome.floor_decor)
 			assert_eq(a, b, "%s seed %d: same seed, same decoration" % [id, s])
 			for item in a:
-				assert_true(item.type == expected[id] or (id == "showroom" and item.type == "mat"), "%s: %s" % [id, item.type])
+				assert_true(item.type == expected[id] or (id in ["showroom", "ashgate"] and item.type == "mat"), "%s: %s" % [id, item.type])
 				found += 1
 				match item.type:
 					"rug", "mat":
@@ -106,10 +106,10 @@ func test_floor_decor_is_deterministic_and_on_floor() -> void:
 								assert_true(FloorDecor._is_floor(plan, Vector2i(x, y)), "%s rug on floor" % id)
 					"arrow":
 						var to: Vector2i = plan.stairs_cell - Vector2i(item.from)
-						if id == "showroom":
+						if biome.floor_decor == &"route_arrows":
 							var way := FloorDecor.route(plan, plan.stairs_cell)
 							var at := way.find(item.from)
-							assert_true(at >= 0 and way[at + 1] == item.from + item.dir, "showroom arrows follow the way out")
+							assert_true(at >= 0 and way[at + 1] == item.from + item.dir, "%s arrows follow the way out" % id)
 						else:
 							assert_true(Vector2(item.dir).dot(Vector2(to)) > 0.0, "arrows point toward the exit")
 					"path":

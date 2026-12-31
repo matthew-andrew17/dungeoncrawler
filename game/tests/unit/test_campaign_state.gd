@@ -197,6 +197,17 @@ func test_a_save_from_before_act_two_can_go_there() -> void:
 	assert_false(back.is_gate_open(&"mill_hill"))
 
 
+func test_a_save_from_before_act_three_can_go_there() -> void:
+	var c := _campaign()
+	var d := c.to_dict()
+	d.flags = {"seen:camp": true, "seen:lowfield": true, "cleared:vask_lab": true, "cleared:pumping_station": true}
+	var back := CampaignState.from_dict(d)
+	assert_true(back.is_gate_open(&"ashgate"), "Act 2 was already finished")
+	back.travel(&"ashgate")
+	assert_true(back.is_gate_open(&"canal_quays") and back.is_gate_open(&"lowfield"), "then its first street, and the way back")
+	assert_false(back.is_gate_open(&"market_ward"))
+
+
 func test_each_map_has_a_hub_to_go_home_to() -> void:
 	var c := _campaign()
 	c.first_visit(&"camp")
@@ -231,7 +242,7 @@ func test_travel_plays_at_the_maps_own_depth() -> void:
 func test_journal_tells_the_story_in_order() -> void:
 	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
 	assert_eq(CampaignState.story_order()[0], CampaignState.FIRST_MAP)
-	assert_eq(CampaignState.story_order().back(), &"pumping_station", "gate maps come in the order they open")
+	assert_eq(CampaignState.story_order().back(), &"boards_tower", "gate maps come in the order they open")
 	assert_eq(c.journal().size(), 1, "nothing you haven't reached")
 	c.first_visit(c.map_id)
 	var before: String = c.journal()[0].text

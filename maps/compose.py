@@ -72,7 +72,7 @@ class Map:
         self.rng = random.Random("%s:%d" % (id, seed))
         self.noise = {}
         self.dressing, self.step_marks = {}, {}
-        self.roads, self.places, self.huts = [], [], []
+        self.roads, self.places, self.huts, self.boats = [], [], [], []
         self.regions, self.borders, self.spots = {}, [], []
         self.fields = {}
         self.rim = 6
@@ -585,7 +585,7 @@ class Map:
             if isinstance(v, dict):
                 return {k: moved(q) for k, q in v.items()}
             return [moved(q) for q in v] if isinstance(v, list) else v
-        for name in ["roads", "places", "huts", "spots", "fields"]:
+        for name in ["roads", "places", "huts", "boats", "spots", "fields"]:
             setattr(self, name, moved(getattr(self, name)))
         self.hold = {(x - x0, y - y0) for x, y in self.hold}
         for b in self.borders:
@@ -701,7 +701,7 @@ class Map:
         if self.regions:
             f["places_file"] = "res://data/campaign/maps/%s_places.txt" % self.id
         self._write("maps/%s.txt" % self.id, "\n".join("".join(r) for r in self.g) + "\n")
-        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "places": ("Dictionary", self.places),
+        typed = {"huts": ("Rect2i", self.huts), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "boats": ("Dictionary", self.boats), "places": ("Dictionary", self.places),
                  "crossings": ("Dictionary", self.crossings), "spots": ("Dictionary", self.spots)}
         for key, kind in [("gates", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
                           ("folk", "Dictionary"), ("recordings", "Dictionary")]:

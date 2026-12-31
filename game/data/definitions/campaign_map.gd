@@ -24,7 +24,7 @@ extends Resource
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
 ##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow, the Grounds and Wychwood a: the odd one out, a
-##   toad or a boar, z: a scarecrow or a shambler, Ashgate a gargoyle, z golem); letters within PACK_REACH cells of each other form one pack.
+##   toad or a boar, z: a scarecrow or a shambler, or a gargoyle, z a golem); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
 const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
@@ -145,6 +145,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 @export var arena: Rect2i = Rect2i()
 ## Still water: '~' cells in these rects are ponds even where the set's pits are holes in the ground (Lowfield).
 @export var ponds: Array[Rect2i] = []
+## Narrowboats on the water (MooredBoat): [{cell, after (the quest step they cast off at), run (cells they go), dir}].
+@export var boats: Array[Dictionary] = []
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
@@ -234,6 +236,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					plan.story_cell = cell
 				"n":
 					plan.npc_cell = cell
+				"f":
+					pass  # floor under somebody's feet; cells_of("f") finds them
 				"o":
 					out += ArenaLayout.WALL
 					continue
@@ -465,6 +469,12 @@ func validate() -> PackedStringArray:
 		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
 			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
 	errors.append_array(_validate_steps(counts))
+	for boat in boats:
+		var at: Vector2i = boat.get("cell", Vector2i(-1, -1))
+		if at.y < 0 or at.y >= src.size() or at.x < 0 or at.x >= src[at.y].length() or src[at.y][at.x] != ArenaLayout.PIT:
+			errors.append("%s: the boat at %s isn't on the water" % [id, at])
+		if steps.find_custom(func(s: Dictionary) -> bool: return str(s.get("id", "")) == str(boat.get("after", ""))) < 0:
+			errors.append("%s: the boat at %s waits for a step that isn't there" % [id, at])
 	if int(counts.get("S", 0)) != 1:
 		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
 	var exits := int(counts.get("X", 0))

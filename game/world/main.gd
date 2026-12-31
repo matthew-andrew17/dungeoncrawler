@@ -354,14 +354,14 @@ func _ready() -> void:
 		if _cmap:
 			var places := _cmap.cells_of("f")
 			for i in mini(places.size(), _cmap.folk.size()):
-				var needs := str(_cmap.folk[i].get("needs", ""))
-				if needs != "" and not (CampaignState.current and CampaignState.current.flags.has(needs)):
-					continue
-				# Somebody who has gone home since.
-				var until := str(_cmap.folk[i].get("until", ""))
-				if until != "" and CampaignState.current and CampaignState.current.flags.has(until):
+				var story := CampaignState.current if CampaignState.current else CampaignState.new()
+				if not story.is_about(_cmap.folk[i]):
 					continue
 				world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(places[i]), _cmap.folk[i]))
+			var sailed: Dictionary = CampaignState.current.map_quest(_cmap.id) if CampaignState.current else {}
+			for boat in _cmap.boats:
+				if not sailed.has(str(boat.after)):
+					world.add_child(MooredBoat.new().setup(boat, map))
 			for c in _cmap.cells_of("o"):
 				world.add_child(Landmark.new().setup(_cmap.landmark, map.cell_to_world(c)))
 		if _cmap:

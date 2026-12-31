@@ -65,7 +65,7 @@ const BEATS := {
 	# The Relocation Officer: a wide shove with the sign, and another a step later. Round the side is free.
 	&"herd": [
 		{"at": 0.0, "kind": &"wedge", "angles": [0.0], "r": 40.0, "half": 0.7, "share": 0.6},
-		{"at": 0.5, "kind": &"wedge", "angles": [0.0], "r": 44.0, "half": 0.7, "share": 0.9, "re_aim": true, "step": 120.0},
+		{"at": 0.5, "kind": &"wedge", "angles": [0.0], "r": 44.0, "half": 0.7, "share": 0.9, "re_aim": true, "step": 120.0, "out": 24.0},
 	],
 	# The Sergeant's truncheon: left, right, and then down the middle, wider, where everyone has ended up.
 	&"raps": [
