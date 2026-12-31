@@ -60,6 +60,7 @@ extends Node2D
 ##   --crowd=N         spawn N of the set's mobs, hunting, around player 1 (stress test; pair with --perf and --god)
 ##                     Every run with bots also prints a [frames] line per floor (FrameLog): frame times and the slowest second
 ##                     and a [met] line (ContentLog): the enemies, attacks, weapons and quest steps it met
+##   --gown            start as after a campaign death: no gear, only the paper gown's plain weapon (use after --items)
 ##   --perf=N          print FPS / frame time / node counts every second, quit after N seconds
 
 const MAX_PLAYERS := 4
@@ -515,6 +516,10 @@ func spawn_player(source: PlayerInput.Source, device: int = 0) -> PlayerCharacte
 		DevTools.grant_unique(player, StringName(String(_options["unique"])))
 	if _options.has("items"):
 		DevTools.grant_items(player, int(_options["items"]), depth)
+	if _options.has("gown"):
+		# As after a death whose body hasn't been found: everything worn and carried is gone.
+		CorpseRules.strip(player.build)
+		player.refresh_build()
 	if _options.has("ammo"):
 		DevTools.grant_ammo(player, int(_options.ammo))
 	for potion in str(_options.get("belt", "")).split(",", false):

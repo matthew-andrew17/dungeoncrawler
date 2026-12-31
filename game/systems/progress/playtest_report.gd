@@ -20,6 +20,9 @@ const EARLY_POTIONS := 0.5
 ## One enemy's share of all damage, or of all deaths.
 const DAMAGE_HOG := 0.35
 const DEATH_HOG := 0.35
+## One blow's share of a full health bar. The bots step out of most slow swings, so an enemy like this can look harmless in
+## every total here and still end a person's run in two (the Groundskeeper, 2026-12-31).
+const HEAVY_BLOW := 0.5
 const SPONGE := 7.0
 const BOSS_SPONGE := 90.0
 const POPS := 0.35
@@ -166,11 +169,11 @@ func lines() -> PackedStringArray:
 		var c: Dictionary = classes[id]
 		out.append("%-16s %4d %8d %15.1f" % [id, c.runs, c.won, c.cleared])
 	out.append("")
-	out.append("enemy                        kills  secs to kill  share of damage  deaths")
+	out.append("enemy                        kills  secs to kill  share of damage  deaths  blows landed  worst blow  at once")
 	var foes := enemies()
 	for id: String in foes:
 		var f: Dictionary = foes[id]
-		out.append("%-28s %5d %13.1f %15.0f%% %7d" % [id, f.kills, f.ttk, f.damage_share * 100.0, f.deaths])
+		out.append("%-28s %5d %13.1f %15.0f%% %7d %13s %10.0f%% %8d" % [id, f.kills, f.ttk, f.damage_share * 100.0, f.deaths, "%d/%d" % [f.landed, f.thrown], f.worst * 100.0, f.at_once])
 	return out
 
 
@@ -190,12 +193,13 @@ func _class_depths() -> Dictionary:
 	return out
 
 
-## culprit -> {kills, ttk, boss, damage, damage_share, deaths, death_share}, most damage first.
+## culprit -> {kills, ttk, boss, damage, damage_share, deaths, death_share, thrown, landed, worst, at_once}, most damage first.
 func enemies() -> Dictionary:
 	var all := {}
 	var total := 0.0
 	var deaths := 0
-	var blank := {"kills": 0, "ttk": 0.0, "boss": false, "damage": 0.0, "damage_share": 0.0, "deaths": 0, "death_share": 0.0}
+	var blank := {"kills": 0, "ttk": 0.0, "boss": false, "damage": 0.0, "damage_share": 0.0, "deaths": 0, "death_share": 0.0,
+		"thrown": 0, "landed": 0, "worst": 0.0, "at_once": 0}
 	for run in runs:
 		for row: Dictionary in run.floors:
 			for id: String in row.kills:
@@ -206,6 +210,13 @@ func enemies() -> Dictionary:
 			for id: String in row.damage_by:
 				(all.get_or_add(id, blank.duplicate()) as Dictionary).damage += float(row.damage_by[id])
 				total += float(row.damage_by[id])
+			for id: String in row.get("blows", {}):
+				var f: Dictionary = all.get_or_add(id, blank.duplicate())
+				var b: Dictionary = row.blows[id]
+				f.thrown += int(b.thrown)
+				f.landed += int(b.landed)
+				f.worst = maxf(f.worst, b.worst)
+				f.at_once = maxi(f.at_once, int(b.at_once))
 			for death: Dictionary in row.deaths:
 				deaths += 1
 				var worst := main_cause(death)
@@ -288,6 +299,8 @@ func findings() -> PackedStringArray:
 			out.append("ONE ENEMY DOES IT ALL: %s deals %.0f%% of all damage." % [id, f.damage_share * 100.0])
 		if int(f.deaths) >= 3 and f.death_share >= DEATH_HOG:
 			out.append("MAIN KILLER: %s is behind %d deaths (%.0f%%)." % [id, f.deaths, f.death_share * 100.0])
+		if not f.boss and f.worst >= HEAVY_BLOW:
+			out.append("HEAVY BLOWS: one from %s is worth %.0f%% of a full health bar (%d of %d landed)." % [id, f.worst * 100.0, f.landed, f.thrown])
 		if int(f.kills) < (MIN_RUNS if f.boss else MIN_KILLS):
 			continue
 		if f.ttk >= (BOSS_SPONGE if f.boss else SPONGE):

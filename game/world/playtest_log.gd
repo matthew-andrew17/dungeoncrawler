@@ -36,7 +36,7 @@ func setup(p_game: Node, skill: StringName) -> PlaytestLog:
 		"dry_time": 0.0, "half_dry": false, "close_calls": 0, "healed": {"orb": 0, "potion": 0, "other": 0}, "potions_in": 0,
 		"potions_used": 0, "potions_got": 0, "gold_in": 0, "gold_got": 0, "gold_out": 0, "shop_had": 0, "shop_left": -1, "fights": 0, "fight_time": 0.0,
 		"words": StoryBook.for_run(_director.run).words(_director.plan.depth), "billed": StoryBook.for_run(_director.run).minutes,
-		"season": StoryBook.for_run(_director.run).written if _director.campaign == null else 0, "longest_quiet": 0.0, "kills": {}, "casts": {}, "deaths": [], "tells": 0, "tells_missed": 0}
+		"season": StoryBook.for_run(_director.run).written if _director.campaign == null else 0, "longest_quiet": 0.0, "kills": {}, "blows": {}, "casts": {}, "deaths": [], "tells": 0, "tells_missed": 0}
 	return self
 
 
@@ -44,6 +44,7 @@ func _ready() -> void:
 	name = "PlaytestLog"
 	EventBus.damage_dealt.connect(_on_damage)
 	EventBus.entity_died.connect(_on_died)
+	EventBus.enemy_attacked.connect(_on_enemy_attacked)
 	# The death is announced before the blow that caused it: look once that has been written down too.
 	EventBus.player_died.connect(func(p: Node) -> void: _on_player_died.call_deferred(p))
 	EventBus.pickup_collected.connect(func(_p: Node, kind: StringName, amount: int) -> void:
@@ -99,11 +100,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_row.time += delta
 	var in_fight := false
+	var after := {}
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as EnemyBase
-		if e and e.is_alive() and e.target != null and HumanBrain.in_sight(e):
+		if e and e.is_alive() and e.target != null and e.definition and HumanBrain.in_sight(e):
 			in_fight = true
-			break
+			_bump(after, String(e.definition.id), 1)
+	for id: String in after:
+		var b := _blows(id)
+		b.at_once = maxi(b.at_once, after[id])
 	if in_fight:
 		if _fight_quiet >= FIGHT_OVER:
 			_row.fights += 1
@@ -177,8 +182,29 @@ func _on_damage(target: Node, result: DamageResult, source: Node) -> void:
 		_row.damage += result.amount
 		_row.bars += float(result.amount) / float(maxi(1, (target as PlayerCharacter).health.max_health))
 		_recent.append([_row.time, by, result.amount])
+		if source is EnemyBase:
+			var b := _blows(by)
+			b.landed += 1
+			b.worst = maxf(b.worst, snappedf(float(result.amount) / float(maxi(1, (target as PlayerCharacter).health.max_health)), 0.01))
 	elif target is EnemyBase and not _first_hit.has(target.get_instance_id()):
 		_first_hit[target.get_instance_id()] = _row.time
+
+
+## A swing counts for what it would have cost whether or not it lands: the bots dodge most of the slow ones.
+func _on_enemy_attacked(enemy: Node) -> void:
+	if _closed:
+		return
+	var b := _blows(culprit(enemy))
+	b.thrown += 1
+	var pc := _first()
+	if pc and enemy is Grunt:
+		b.worst = maxf(b.worst, snappedf(Damage.mitigate((enemy as Grunt).heaviest_blow(), pc.stats.get_value(StatBlock.ARMOR)) / float(maxi(1, pc.health.max_health)), 0.01))
+
+
+## What one kind of enemy threw and what came of it: a mob whose swings are nearly always dodged does no damage here
+## and can still end a run in two of them. `worst` is the biggest share of a full health bar one took or would have.
+func _blows(id: String) -> Dictionary:
+	return _row.blows.get_or_add(id, {"thrown": 0, "landed": 0, "worst": 0.0, "at_once": 0})
 
 
 static func culprit(source: Node) -> String:
