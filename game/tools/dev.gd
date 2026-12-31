@@ -23,6 +23,9 @@ extends SceneTree
 ##   run <args..>     any game run, error-checked (e.g. run --seed=7 --smoke-test --players=4)
 ##   dump <args..>    print a generated floor (forwards to tools/dump_floor.gd)
 ##   help             this text
+##
+## smoke, bench, playtest and run also print how long the bots' frames took by place, and which place or fight is
+## slow (FrameReport); that never fails a run.
 
 const CheckedRun = preload("res://tools/checked_run.gd")
 
@@ -136,7 +139,9 @@ func _initialize() -> void:
 		"run":
 			var game_args := PackedStringArray(HEADLESS_GAME)
 			game_args.append_array(rest)
-			ok = CheckedRun.new().run("run", game_args, 900.0, "", true)
+			var check := CheckedRun.new()
+			ok = check.run("run", game_args, 900.0, "", true)
+			_print_frames([[check.output, "this run"]])
 		"dump":
 			var dump_args := PackedStringArray(["--headless", "-s", "res://tools/dump_floor.gd", "--"])
 			dump_args.append_array(rest)
@@ -193,6 +198,7 @@ func _suites(kind: String, table: Dictionary, names: PackedStringArray) -> bool:
 	if names.is_empty():
 		names = PackedStringArray(table.keys())
 	var ok := true
+	var played := []
 	for suite_name in names:
 		if not table.has(suite_name):
 			print("[dev] unknown %s suite '%s' (known: %s)" % [kind, suite_name, ", ".join(table.keys())])
@@ -200,14 +206,30 @@ func _suites(kind: String, table: Dictionary, names: PackedStringArray) -> bool:
 		var suite: Array = table[suite_name]
 		var game_args := PackedStringArray(HEADLESS_GAME)
 		game_args.append_array(suite[0])
-		ok = CheckedRun.new().run(kind + " " + suite_name, game_args, suite[1], suite[2]) and ok
+		var check := CheckedRun.new()
+		ok = check.run(kind + " " + suite_name, game_args, suite[1], suite[2]) and ok
+		played.append([check.output, "smoke " + suite_name])
+	_print_frames(played)
 	return ok
+
+
+## How long the frames of these bot runs took ([output, how to play it again] each), and what is slow. Never fails a
+## run: the numbers are this machine's. Loaded here, not preloaded: dev.gd must parse on a fresh clone (see _balance).
+func _print_frames(played: Array) -> void:
+	var report: RefCounted = (load("res://systems/progress/frame_report.gd") as Script).new()
+	for p: Array in played:
+		report.call("add", p[0], p[1])
+	for line: String in report.call("lines"):
+		print("[frames] " + line)
+	for line: String in report.call("findings"):
+		print("[frames] - " + line)
 
 
 func _bench(seasons: int) -> bool:
 	var re := RegEx.create_from_string("\\[bench\\] depth=(\\d+) time=([\\d.]+)s damage_taken=(\\d+) kills=(\\d+) level=(\\d+) potions_used=\\d+ gold_earned=(\\d+)")
 	var totals := {}
 	var wins := 0
+	var played := []
 	for i in seasons:
 		var game_args := PackedStringArray(HEADLESS_GAME)
 		game_args.append_array(["--smoke-test", "--seed=%d" % (100 + i), "--floors=99"])
@@ -216,6 +238,7 @@ func _bench(seasons: int) -> bool:
 		if not ok and not check.errors.is_empty():
 			return false
 		wins += 1 if ok else 0
+		played.append([check.output, "seed %d" % (100 + i)])
 		for m in re.search_all(check.output):
 			var depth := int(m.get_string(1))
 			var t: Array = totals.get(depth, [0, 0.0, 0.0, 0.0, 0.0])
@@ -228,6 +251,7 @@ func _bench(seasons: int) -> bool:
 	for depth: int in depths:
 		var t: Array = totals[depth]
 		print("[bench] %5d | %4d | %7.1fs | %16.1f | %17.1f | %6.0f" % [depth, t[0], t[1] / t[0], t[2] / t[0], t[3] / t[0], t[4] / t[0]])
+	_print_frames(played)
 	return true
 
 
@@ -274,19 +298,25 @@ func _playtest(rest: PackedStringArray) -> bool:
 		thread.wait_to_finish()
 	# Loaded here, not preloaded: dev.gd must parse on a fresh clone (see _balance).
 	var report: RefCounted = (load("res://systems/progress/playtest_report.gd") as Script).new()
+	var frames: RefCounted = (load("res://systems/progress/frame_report.gd") as Script).new()
 	var ok := true
 	for job in jobs:
 		report.call("add", job.output, job.seed, job["class"], skill)
+		frames.call("add", job.output, "%s seed %d" % [job["class"], job.seed])
 		ok = ok and (job.errors as PackedStringArray).is_empty()
 	print("")
 	for line: String in report.call("lines"):
 		print("[playtest] " + line)
+	print("[playtest]")
+	for line: String in frames.call("lines"):
+		print("[playtest] " + line)
 	var findings: PackedStringArray = report.call("findings")
+	findings.append_array(frames.call("findings"))
 	print("[playtest]\n[playtest] WHAT STANDS OUT")
 	for line in findings:
 		print("[playtest] - " + line)
 	if findings.is_empty():
-		print("[playtest] nothing, by the limits in PlaytestReport")
+		print("[playtest] nothing, by the limits in PlaytestReport and FrameReport")
 	return ok
 
 

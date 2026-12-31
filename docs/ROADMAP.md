@@ -1395,6 +1395,10 @@ Done. See the detailed plan above. Original scope:
   enemies nobody could see, ambling and colliding; on big maps they now sleep (`EnemyBase.SLEEP_RANGE`; season floors are unchanged). Ten times a second the
   wider outdoor view also took 7 ms in one go; the shadowcaster is written out flat (2.5 ms, same cells). Lamps off screen
   don't flicker, and the fog shader only looks for walls where one is near. Now 5.3 ms. Dev Tools has an FPS overview.
+- ✅ 2026-12-31 **Frame times on every bot run** (Matt asked for it): `FrameLog` prints a `[frames]` line a floor and `playtest`,
+  `bench`, `smoke` and `run` say which place, fight or moment is slow (`FrameReport`), the bot's own thinking left out. The
+  2026-12-29 Grounds slowdown put back on purpose is caught. **Open, found by it:** opening a locked door freezes the game
+  (100-470 ms): `ArenaMap.open_cell` rebuilds the whole map's wall collision for every tile of the door.
 - ✅ 2026-12-28 **Bigger, clearer campaign** (Matt's playtest: levels tiny, Wychwood to the lab made no sense, farms
   don't feel like farms, dangling quests, "is that as far as we got?"). Ten levels rebuilt with a composer
   (`maps/`), one new (The Hollow Hill); trees, crops, ploughland and farmyards painted (`art/tree_art.py`,

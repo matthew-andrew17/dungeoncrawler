@@ -58,6 +58,7 @@ extends Node2D
 ##   --premiere        show the season premiere splash even in an automated run (it's skipped for bots and screenshots)
 ##   --tips            show Orientation tips even in an automated run (they're off for bots and screenshots)
 ##   --crowd=N         spawn N of the set's mobs, hunting, around player 1 (stress test; pair with --perf and --god)
+##                     Every run with bots also prints a [frames] line per floor (FrameLog): frame times and the slowest second
 ##   --perf=N          print FPS / frame time / node counts every second, quit after N seconds
 
 const MAX_PLAYERS := 4
@@ -77,6 +78,7 @@ var camera: GameCamera
 var spawner: WaveSpawner
 var fog: FogOfWar
 var _playtest: PlaytestLog
+var _frames: FrameLog
 ## The generated floor (null in arena mode).
 var plan: FloorPlan
 ## The season in progress (RunState.current; null in arena mode).
@@ -399,6 +401,10 @@ func _ready() -> void:
 		if _options.has("human") and _bots_requested() > 0:
 			_playtest = PlaytestLog.new().setup(self, _human_skill())
 			add_child(_playtest)
+	# Every bot run says how long its frames took; filming and screenshots would only time themselves.
+	if _bots_requested() > 0 and not _options.has("screenshot") and Engine.get_write_movie_path() == "":
+		_frames = FrameLog.new().setup(PlaytestLog.place_of(director) if director else ("lot" if _is_lot() else "arena"), String(biome.id) if biome else "")
+		add_child(_frames)
 	if _cmap:
 		add_child(PlaceTitle.new().setup(_cmap, map))
 	overlay.plan = plan
@@ -934,6 +940,8 @@ func _on_arena_cleared() -> void:
 func _finish(code: int, reason: String) -> void:
 	if _playtest:
 		_playtest.close(reason)
+	if _frames:
+		_frames.close()
 	if run:
 		var levels := PackedStringArray()
 		for entry in run.floor_log:
