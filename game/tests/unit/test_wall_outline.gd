@@ -91,6 +91,71 @@ func test_staircases_become_slopes_at_their_own_angle() -> void:
 	_assert_cells_keep_their_side(rows, _outline(rows), "1:3")
 
 
+## Opening doors re-cuts only what they touch (ArenaMap.open_cells), and it must come to what a whole new cut gives.
+func test_opening_doors_cuts_the_same_walls_as_starting_over() -> void:
+	var opened := 0
+	for file in DirAccess.get_files_at("res://data/campaign"):
+		if not file.ends_with(".tres"):
+			continue
+		var m := load("res://data/campaign/" + file) as CampaignMap
+		opened += _check_opening(m.to_plan().rows, load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition, String(m.id))
+	for id: String in ["hollowmere_manor", "sewers", "grounds"]:
+		var biome := load("res://data/biomes/%s.tres" % id) as BiomeDefinition
+		for s in 4:
+			opened += _check_opening(FloorGenerator.new(biome).generate(2 + s % 3, 40 + s), biome, "%s seed %d" % [id, 40 + s])
+	WallOutline.round_scale = 1.0  # The outdoor maps leave theirs behind.
+	assert_true(opened > 10, "only %d doors and cracked walls tried" % opened)
+
+
+func _check_opening(rows_or_plan: Variant, biome: BiomeDefinition, label: String) -> int:
+	var rows: PackedStringArray = (rows_or_plan as FloorPlan).rows if rows_or_plan is FloorPlan else rows_or_plan
+	var doors: Array[Array] = []
+	var seen := {}
+	for y in rows.size():
+		for x in rows[y].length():
+			var c := Vector2i(x, y)
+			if rows[y][x] != "%" or seen.has(c):
+				continue
+			var door: Array[Vector2i] = []
+			var todo: Array[Vector2i] = [c]
+			while not todo.is_empty():
+				var at: Vector2i = todo.pop_back()
+				if seen.has(at) or rows[at.y][at.x] != "%":
+					continue
+				seen[at] = true
+				door.append(at)
+				todo.append_array([at + Vector2i.LEFT, at + Vector2i.RIGHT, at + Vector2i.UP, at + Vector2i.DOWN])
+			doors.append(door)
+	if doors.is_empty():
+		return 0
+	var map := ArenaMap.new()
+	var walls := Node2D.new()
+	map.build(walls, rows, biome)
+	for door: Array[Vector2i] in doors:
+		map.open_cells(door)
+		var quick := [map.smooth_walls.outline, map.collision_outline]
+		var pieces := _painted(map)
+		map.smooth_walls.rebuild(map._is_pinned, map._salt)
+		map._rebuild_collision()
+		var whole := [map.smooth_walls.outline, map.collision_outline]
+		for i in 2:
+			assert_true(quick[i].loops == whole[i].loops, "%s: door at %s, %s" % [label, door[0], ["what is drawn", "what is solid"][i]])
+			assert_true(quick[i].areas == whole[i].areas)
+		assert_true(pieces == _painted(map), "%s: door at %s, painted pieces" % [label, door[0]])
+	map.free()
+	walls.free()
+	return doors.size()
+
+
+## Cell -> the polygons of the wall piece standing on it.
+func _painted(map: ArenaMap) -> Dictionary:
+	var out := {}
+	for cell: Vector2i in map.smooth_walls._pieces:
+		var piece: SmoothWalls.Piece = map.smooth_walls._pieces[cell]
+		out[cell] = [piece.position, piece.polys, piece.colors]
+	return out
+
+
 func test_pinned_cells_keep_square_corners() -> void:
 	var rows := ["#########", "#.......#", "#.......#", "####D####", "#.......#", "#.......#", "#########"]
 	var o := _outline(rows)
