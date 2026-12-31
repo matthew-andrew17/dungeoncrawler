@@ -649,3 +649,15 @@ func test_banish_and_reroll_level_up_cards() -> void:
 	assert_false(build.reroll_offer(rng), "no rerolls left")
 	var copy := CharacterBuild.from_dict(JSON.parse_string(JSON.stringify(build.to_dict())))
 	assert_eq([copy.banished, copy.banishes_left, copy.rerolls_left], [build.banished, 1, 0], "banishes and rerolls are saved")
+
+
+## A plain sort() puts StringNames in the order they sit in memory, which any new script can change: then the same
+## seed deals another level-up card, and a smoke run that had nothing to do with it plays out differently.
+func test_skill_lists_are_in_the_order_of_their_letters() -> void:
+	var ids: Array[String] = []
+	for id in GameContent.generic_skills():
+		ids.append(String(id))
+	var sorted := ids.duplicate()
+	sorted.sort()
+	assert_true(ids.size() > 1, "there are general skills")
+	assert_eq(ids, sorted, "general skills, by letter")

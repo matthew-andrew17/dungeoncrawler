@@ -438,7 +438,7 @@
 					"cliffhanger": "G is Gordon from Facilities, and there's one office upstairs that still has a chair in it.",
 					"npc": {
 						"label": "Temp #212",
-						"outfit": "intern",
+						"outfit": "temp",
 						"lines": [
 							{
 								"speaker": "Temp #212",
@@ -530,7 +530,7 @@
 					],
 					"npc": {
 						"label": "Temp #212",
-						"outfit": "intern",
+						"outfit": "temp",
 						"lines": [
 							{
 								"speaker": "Temp #212",
@@ -723,7 +723,7 @@
 					],
 					"npc": {
 						"label": "Temp #212",
-						"outfit": "intern",
+						"outfit": "temp",
 						"lines": [
 							{
 								"speaker": "Temp #212",
@@ -988,7 +988,7 @@
 					],
 					"npc": {
 						"label": "Temp #212",
-						"outfit": "intern",
+						"outfit": "temp",
 						"lines": [
 							{
 								"speaker": "Temp #212",

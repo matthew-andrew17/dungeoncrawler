@@ -148,7 +148,7 @@ def test_grounds():
             keeper("Doctor Vask went out by the far gate, onto the woods road, and it's been shut ever since. You'd need the winch handle to open it, and nobody's seen that since she left."),
             keeper("Old Perrin'll know where it went. He's the groundsman, and you'll find him east of the drive, if the hedges haven't got him. I've told him to come in, but he says somebody has to water things."),
         ],
-        npc={"label": "Old Perrin, groundsman", "outfit": "villager", "lines": [
+        npc={"label": "Old Perrin, groundsman", "outfit": "perrin", "lines": [
             perrin("Mind the borders, would you? I'm not worried about the flowers. It's you I'm worried about.")],
             "after": {
                 "key": [perrin("That's the one. The boathouse is round the far side of the lake, and the handle'll be hanging up inside, if the damp's left any of it.")],
@@ -408,7 +408,7 @@ def deep_wychwood():
             ashby("I have a warrant for Ottoline Vask and for her machine. This is the only road north, my camp is on it, and I can wait as long as I like. The Board pays me by the day."),
             tamsin("He's got my Wick in there. He's locked him in a shed, east of the road. Would you find him first? He's no good on his own."),
         ],
-        npc={"label": "Wick, a charcoal-burner", "outfit": "charcoal", "lines": [
+        npc={"label": "Wick, a charcoal-burner", "outfit": "wick", "lines": [
             wick("I'm not going out there till it's quiet. I've been in this shed for a week, and I've got quite good at it.")],
             "after": {"kennels": [wick("I heard them go! That's every dog in the wood, off home for its dinner. Get up there now, while he's still shouting for them.")]}},
         journal="Warden Ashby has a warrant for Vask and her machine, and his camp is across her trail. Free Tamsin's man Wick, turn Ashby's hounds against him, and then go through his gate.",

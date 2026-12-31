@@ -25,6 +25,14 @@ var _skill_wait := 0.0
 ## The bot's own coin flips, seeded the same every run: the global randf() is randomised at start-up,
 ## which made the same smoke seed play out differently (and fail at random) from run to run.
 var _rng := RandomNumberGenerator.new()
+## Backed into a corner under fire that never stops, stepping away leads nowhere: after this long dodging on one spot
+## it walks through what's coming for a moment and goes for them (_is_cornered).
+const CORNERED_AFTER := 6.0
+const CORNERED_RADIUS := 40.0
+const BREAK_OUT_TIME := 2.5
+var _dodge_spot := Vector2.INF
+var _dodging := 0.0
+var _breaking_out := 0.0
 ## When false the bot ignores telegraphs (used to probe how punishing enemies are).
 var avoids_danger := true
 ## Class the bot takes at the Casting Call (&"" = the first one offered).
@@ -63,6 +71,8 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 	_manage_build(player)
 
 	var danger := _find_danger(player) if avoids_danger else {}
+	if avoids_danger and _is_cornered(player.global_position, not danger.is_empty(), delta):
+		danger = {}
 	if not danger.is_empty():
 		if danger.has("move"):
 			# A boss's signature knows its own way out.
@@ -142,6 +152,23 @@ func think(me: Node2D, delta: float, out: Dictionary) -> void:
 		out.attack = true
 		return
 	out.move = _move_toward(player, enemy.global_position, delta)
+
+
+## Time spent dodging without getting CORNERED_RADIUS away from where it began; true while breaking out.
+func _is_cornered(at: Vector2, in_danger: bool, delta: float) -> bool:
+	if _breaking_out > 0.0:
+		_breaking_out -= delta
+		return true
+	if at.distance_to(_dodge_spot) > CORNERED_RADIUS:
+		_dodge_spot = at
+		_dodging = 0.0
+	if in_danger:
+		_dodging += delta
+	if _dodging < CORNERED_AFTER:
+		return false
+	_dodging = 0.0
+	_breaking_out = BREAK_OUT_TIME
+	return true
 
 
 func _downed_mate(player: PlayerCharacter) -> PlayerCharacter:

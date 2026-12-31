@@ -126,7 +126,7 @@
 					"cliffhanger": "Another form was filed after that one, but not by Harold. The handwriting is three hundred years old.",
 					"npc": {
 						"label": "Mavis Penhallow",
-						"outfit": "intern",
+						"outfit": "archivist",
 						"lines": [
 							{
 								"speaker": "Mavis Penhallow",
@@ -273,7 +273,7 @@
 					"cliffhanger": "The Clerk of Records has signed every one of them, and Harold left a note to say he was going to ask him why.",
 					"npc": {
 						"label": "Mavis Penhallow",
-						"outfit": "intern",
+						"outfit": "archivist",
 						"lines": [
 							{
 								"speaker": "Mavis Penhallow",
@@ -442,7 +442,7 @@
 					],
 					"npc": {
 						"label": "Mavis Penhallow",
-						"outfit": "intern",
+						"outfit": "archivist",
 						"lines": [
 							{
 								"speaker": "Mavis Penhallow",
@@ -573,7 +573,7 @@
 					"cliffhanger": "Harold is on Shelf 9, at the far end of the wing, and the Clerk has gone to file him permanently.",
 					"npc": {
 						"label": "The Foreman",
-						"outfit": "intern",
+						"outfit": "foreman",
 						"lines": [
 							{
 								"speaker": "The Foreman",
@@ -721,7 +721,7 @@
 					],
 					"npc": {
 						"label": "The Foreman",
-						"outfit": "intern",
+						"outfit": "foreman",
 						"lines": [
 							{
 								"speaker": "The Foreman",

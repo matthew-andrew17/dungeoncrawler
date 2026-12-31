@@ -1477,7 +1477,8 @@ Done. See the detailed plan above. Original scope:
   The human-like bot no longer gets stuck at a locked room, in front of a sweeping hazard or over a far-off potion.
 - ✅ 2026-12-31 **Portraits** (Matt: the conversation mugshots were generic and boring): 39 painted characters, each with a silhouette,
   a feeling and their place in the story behind them, and nobody borrows a face any more. "You" is a painted face of your
-  species in your own hat and colours. Not done: on the map, Hob, Perrin and Cobb still share one villager costume.
+  species in your own hat and colours. On the map everybody has a costume of their own to
+  match (`NpcDress`): five people wore the Intern's suit, one of them a ghost, and three shared one villager.
 - ✅ 2026-12-31 **Hollowmere's lamps and winch** (Matt's playtest: "how am I meant to know the order", and "winch should look more
   visually compelling"): a sundial on the North Lawn shows the order, each lamp wears its sign, and every puzzle's clue now stays on the
   HUD. The winch is a painted machine whose crank turns and lifts a real gate.

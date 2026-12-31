@@ -18,7 +18,7 @@ so new content is covered without registering it. `test_house_rules` fails if a 
 | Every name is explained by the premise, and the story follows the floors. | 2026-12-08 | `test_story::test_every_story_file_is_valid` |
 | Every set ends with its boss. | 2026-12-07 | `test_story::test_every_set_ends_with_its_boss_and_has_one_guild_hall` |
 | Exits go up or down the way the story's places lie. | 2026-12-07 | `test_story::test_exits_follow_the_sets_elevation` |
-| Everybody who speaks has a painted portrait of their own, with their place in the story behind them. | 2026-12-31 | `test_portraits::test_everybody_who_speaks_has_a_portrait_of_their_own`, `test_portraits::test_no_two_portraits_are_the_same_picture`. By eye: whether it is beautiful. |
+| Everybody who speaks has a painted portrait of their own, with their place in the story behind them. | 2026-12-31 | `test_portraits::test_everybody_who_speaks_has_a_portrait_of_their_own`, `test_portraits::test_no_two_portraits_are_the_same_picture`, `test_portraits::test_everybody_met_on_the_map_has_a_costume_of_their_own`. By eye: whether it is beautiful. |
 | Seasons take from 20 minutes to an hour, in a range of lengths. | 2026-12-30 | `test_show_shop::test_seasons_come_in_a_range_of_lengths`; `dev.gd -- playtest` measures it |
 
 ## Fights

@@ -273,7 +273,7 @@ func unslotted_skills() -> Array[StringName]:
 	for s: StringName in skills:
 		if is_slottable(s) and not slots.has(s):
 			out.append(s)
-	out.sort()
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return out
 
 

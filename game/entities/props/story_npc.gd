@@ -9,25 +9,42 @@ extends Node2D
 const TALK_RADIUS := 30.0
 const LABEL_RADIUS := 80.0
 const TAG := Color(1.0, 0.9, 0.6)
-## Costumes by `outfit` (StoryBook.NPC_OUTFITS): ContestantLook colours.
+## Costumes by `outfit` (StoryBook.NPC_OUTFITS), one for each person, after their painted portrait: ContestantLook
+## colours, plus the pieces a contestant never wears (`dress`, NpcDress). `ghost`: you can see the wall through them.
 const OUTFITS := {
 	"intern": {"skin": Color("e2b896"), "hair": Color("2e2420"), "jacket": Color("2b2630"), "shirt": Color("e8e4da"),
-		"shoes": Color("1c1a1e"), "accent": Color("b08a3a")},
-	"gatekeeper": {"skin": Color("d8a888"), "hair": Color("8c8c8e"), "jacket": Color("c8c832"), "shirt": Color("e0e4ec"),
-		"shoes": Color("2a2420"), "accent": Color("9a2a2a"), "body": "stripes"},
-	"scientist": {"skin": Color("e0b294"), "hair": Color("4a4444"), "jacket": Color("e8e6dc"), "shirt": Color("343a4c"),
-		"shoes": Color("2a2628"), "accent": Color("b8903c"), "body_type": "female"},
-	"charcoal": {"skin": Color("b88a6c"), "hair": Color("5a2e1e"), "jacket": Color("4a4038"), "shirt": Color("8c7a5a"),
-		"shoes": Color("241e1a"), "accent": Color("c86a2a"), "body_type": "female"},
+		"shoes": Color("1c1a1e"), "accent": Color("2b2630"), "dress": {&"key": Color("e0b040")}},
+	"edmund": {"skin": Color("e8c0a0"), "hair": Color("5a3a28"), "jacket": Color("4a6490"), "shirt": Color("ece8dc"),
+		"shoes": Color("4a3426"), "accent": Color("f0ece0")},
+	"temp": {"skin": Color("c88a68"), "hair": Color("3e2a22"), "jacket": Color("8a88c0"), "shirt": Color("c8c8d8"),
+		"shoes": Color("e8e4da"), "accent": Color("6a68a0"), "dress": {&"hood": Color("7a78b4"), &"lanyard": Color("d83a4a")}},
+	"archivist": {"skin": Color("e8c4ac"), "hair": Color("b8b8c4"), "jacket": Color("7ab494"), "shirt": Color("f0ece0"),
+		"shoes": Color("5a4038"), "accent": Color("f0ece0"), "body_type": "female", "dress": {&"bun": Color("c4c4d0"), &"glasses": Color("5a4048")}},
+	"foreman": {"skin": Color("8ad0c4"), "hair": Color("6ab4b0"), "jacket": Color("4a9a98"), "shirt": Color("a8e4d8"),
+		"shoes": Color("347878"), "accent": Color("a8e4d8"), "ghost": true, "dress": {&"tricorn": Color("3a8484"), &"pipe": Color("c8f4ea")}},
+	"gatekeeper": {"skin": Color("d8a888"), "hair": Color("d8d8d4"), "jacket": Color("6e6238"), "shirt": Color("a89a78"),
+		"shoes": Color("2a2420"), "accent": Color("a89a78"), "dress": {&"long_beard": Color("e4e2dc"), &"scarf": Color("a89a78"), &"wool_hat": Color("b0402e")}},
+	"scientist": {"skin": Color("e0b294"), "hair": Color("5a4a4a"), "jacket": Color("e8e6dc"), "shirt": Color("343a4c"),
+		"shoes": Color("2a2628"), "accent": Color("b8903c"), "body_type": "female", "dress": {&"wild": Color("5a4a4a"), &"goggles": Color("4ad8c8")}},
+	"charcoal": {"skin": Color("d8a078"), "hair": Color("c85a2a"), "jacket": Color("5e4a34"), "shirt": Color("8c7a5a"),
+		"shoes": Color("241e1a"), "accent": Color("c8a040"), "body_type": "female", "dress": {&"scarf": Color("d0a83e"), &"head_scarf": Color("3a8a88")}},
+	"wick": {"skin": Color("e4b08c"), "hair": Color("c89a4a"), "jacket": Color("8a7048"), "shirt": Color("b8a478"),
+		"shoes": Color("3a2c22"), "accent": Color("6a86a8"), "dress": {&"spikes": Color("c89a4a"), &"scarf": Color("6a86a8")}},
 	"drains": {"skin": Color("8a5a3e"), "hair": Color("1e1a1c"), "jacket": Color("d86a24"), "shirt": Color("3e5262"),
-		"shoes": Color("2c4a34"), "accent": Color("e8d24a"), "body_type": "female", "head": Color("e8d24a"), "head_shape": "brim", "body": "stripes"},
+		"shoes": Color("2c4a34"), "accent": Color("e8d24a"), "body_type": "female", "head": Color("e8c030"), "head_shape": "brim", "body": "stripes", "dress": {&"lamp": Color("c8a040")}},
 	"farmer": {"skin": Color("d8a07c"), "hair": Color("c8c4b8"), "jacket": Color("5e6a3a"), "shirt": Color("c8b48a"),
-		"shoes": Color("3a4a30"), "accent": Color("8a3a2a"), "body_type": "female", "head": Color("d8b860"), "head_shape": "brim"},
-	"villager": {"skin": Color("c89878"), "hair": Color("6a4a2a"), "jacket": Color("6e4a5a"), "shirt": Color("d8cdb0"),
-		"shoes": Color("3a2c22"), "accent": Color("a08040")},
-	"miller": {"skin": Color("e4c0a4"), "hair": Color("d8d4cc"), "jacket": Color("d0c8b4"), "shirt": Color("ece6d4"),
-		"shoes": Color("5a4a3a"), "accent": Color("7a94a8")},
+		"shoes": Color("3a4a30"), "accent": Color("c03a2e"), "body_type": "female", "head": Color("e8c050"), "head_shape": "brim", "dress": {&"scarf": Color("c83a30")}},
+	"hob": {"skin": Color("e8b090"), "hair": Color("e8c860"), "jacket": Color("e0d4b4"), "shirt": Color("e0d4b4"),
+		"shoes": Color("5a3c28"), "accent": Color("e0d4b4"), "dress": {&"dungarees": Color("3e64a4"), &"fringe": Color("e8c860")}},
+	"perrin": {"skin": Color("d8a080"), "hair": Color("e8e4dc"), "jacket": Color("6a5a34"), "shirt": Color("8a8050"),
+		"shoes": Color("3a2c22"), "accent": Color("6a5a34"), "dress": {&"long_beard": Color("f0eee8"), &"wide_hat": Color("7a6238")}},
+	"cobb": {"skin": Color("e4ac90"), "hair": Color("7a4e30"), "jacket": Color("f0f0f4"), "shirt": Color("f0f0f4"),
+		"shoes": Color("c86a78"), "accent": Color("d8dce8"), "dress": {&"stripes": Color("7a9ad0"), &"moustache": Color("7a4e30"), &"nightcap": Color("d8586a")}},
+	"miller": {"skin": Color("e4c0a4"), "hair": Color("f0ece4"), "jacket": Color("b8a888"), "shirt": Color("ece6d4"),
+		"shoes": Color("5a4a3a"), "accent": Color("b8a888"), "dress": {&"apron": Color("f4f0e6"), &"moustache": Color("fbf8f0"), &"toque": Color("fbf8f0")}},
 }
+
+const GHOST := Color(0.7, 1.0, 0.95, 0.72)
 
 static var _props_sheet: Texture2D
 
@@ -82,6 +99,7 @@ static func look_for(p_outfit: String) -> ContestantLook:
 	if dress.has("body"):
 		look.body = dress.jacket
 		look.body_shape = StringName(str(dress.body))
+	look.dress = dress.get("dress", {})
 	return look
 
 
@@ -94,6 +112,8 @@ func _ready() -> void:
 		_sprite.scale = Vector2(look.width, look.height)
 		_sprite.set_facing(Vector2(-0.5, 1.0))
 		_sprite.play(&"idle")
+		if OUTFITS.get(outfit, {}).has("ghost"):
+			_sprite.modulate = GHOST
 		add_child(_sprite)
 	_prompt = WorldPrompt.new()
 	_prompt.position = Vector2(0, -42)

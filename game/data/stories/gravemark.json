@@ -483,7 +483,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
@@ -1219,7 +1219,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
@@ -1360,7 +1360,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
@@ -1524,7 +1524,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
@@ -1687,7 +1687,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",
@@ -1838,7 +1838,7 @@
 					],
 					"npc": {
 						"label": "Edmund Hollowmere",
-						"outfit": "intern",
+						"outfit": "edmund",
 						"lines": [
 							{
 								"speaker": "Edmund Hollowmere",

@@ -252,6 +252,8 @@ func _draw() -> void:
 		_draw_head(hair, front)
 	if torso.size != Vector2i.ZERO:
 		_draw_body(torso, front)
+	if not look.dress.is_empty():
+		NpcDress.draw(self, look.dress, hair, torso, front)
 	if look.shoes != ContestantLook.DEFAULT_SHOES:
 		var boots := gear_feet()
 		if boots.is_empty():
