@@ -141,12 +141,14 @@ static func selectable_classes() -> Array:
 	return list
 
 
+## Sorted by the id's letters: a plain sort() orders StringNames by where they sit in memory, so adding a script
+## anywhere changed which skill a seed's level-up offers dealt.
 static func generic_skills() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for s: SkillDefinition in skills().values():
 		if s.generic and not s.basic and not s.is_movement():
 			out.append(s.id)
-	out.sort()
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return out
 
 
