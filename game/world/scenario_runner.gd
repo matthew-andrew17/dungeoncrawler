@@ -1447,6 +1447,8 @@ func _attacks(film: bool = false) -> void:
 		var reel := AttackFilm.new()
 		reel.folder = str(options.get("film", "user://film"))
 		reel.every = maxi(1, int(options.get("film-every", 3)))
+		reel.pictures = maxi(1, int(options.get("film-pictures", 24)))
+		reel.rank = maxi(1, int(options.get("film-rank", 1)))
 		reel.crowd = options.has("film-crowd")
 		reel.only = str(options.get("film-of", "")).split(",", false)
 		add_child(reel)
