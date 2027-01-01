@@ -1298,6 +1298,20 @@ func _draw_strike(beat: Dictionary, from: Vector2, aim: Vector2, k: float) -> vo
 					var up := Vector2((i - 1) * 3.0, -(13.0 + 4.0 * (i % 2)) * sin(minf(k * 1.6 + 0.3, 1.0) * PI))
 					PixelBrush.line(self, foot, foot + up, Color(0.16, 0.1, 0.14, a), 3)
 					PixelBrush.line(self, foot, foot + up, Color(0.5, 0.3, 0.45, a), 1)
+		&"herd":
+			# The sign, and the air it pushes.
+			for i in 3:
+				var out := float(beat.r) * (0.45 + 0.2 * i + 0.25 * k)
+				var side := aim.orthogonal() * out * 0.55
+				PixelBrush.line(self, from + aim * out + side, from + aim * out - side, Color(0.95, 0.86, 0.6, a * (0.9 - 0.25 * i)), 3 - i)
+		&"raps":
+			for angle: float in beat.angles:
+				var at := from + aim.rotated(angle) * float(beat.out)
+				PixelBrush.line(self, from + Vector2(0, -8), at, Color(0.48, 0.29, 0.17, a), 3)
+				FastDraw.ring(self, at, float(beat.r) * minf(1.0, 0.4 + k), Color(1.0, 0.9, 0.62, a), 2.0)
+				for i in 6:
+					var d := Vector2.from_angle(TAU * i / 6.0 + 0.4)
+					PixelBrush.dot(self, at + d * float(beat.r) * (0.5 + 0.5 * k) + Vector2(0, -7.0 * sin(k * PI)), Color(0.7, 0.68, 0.72, a), 2)
 		&"quake", &"shatter":
 			var r := float(beat.r)
 			for i in 14:

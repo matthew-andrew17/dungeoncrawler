@@ -24,13 +24,13 @@ extends Resource
 ##   = a plank bridge over '~' (each patch of them is one bridge; needs `river_flow`)
 ##   a pack enemy: a letter from PACK_LEGEND (g grunt, s spitter, v supervisor, h hr_rep; the Sewers also
 ##   have r rat, b fatberg, u unblocker, Lowfield e reaper, k crow, the Grounds and Wychwood a: the odd one out, a
-##   toad or a boar, z: a scarecrow or a shambler); letters within PACK_REACH cells of each other form one pack.
+##   toad or a boar, z: a scarecrow or a shambler, or a gargoyle, z a golem); letters within PACK_REACH cells of each other form one pack.
 
 ## Map letters -> the set's enemy kinds (BiomeDefinition.enemies keys).
 const PACK_LEGEND := {"g": &"grunt", "s": &"spitter", "v": &"supervisor", "h": &"hr_rep",
 	"r": &"rat", "b": &"fatberg", "u": &"unblocker", "e": &"reaper", "k": &"crow"}
 ## Letters that mean different creatures on different sets: the first of these the set has.
-const PACK_EITHER := {"a": [&"toad", &"boar", &"security"], "z": [&"scarecrow", &"shambler"]}
+const PACK_EITHER := {"a": [&"toad", &"boar", &"security", &"gargoyle"], "z": [&"scarecrow", &"shambler", &"golem"]}
 const PROP_LEGEND := {"c": &"crate", "C": &"chest", "t": &"trap",
 	"d": &"desk", "p": &"plant", "w": &"cooler", "x": &"copier"}
 const RECORDING_MARKS := "123456789"
@@ -41,17 +41,19 @@ const PACK_REACH := 2
 const CHUNK := 12
 const CHUNK_MIN_FLOOR := 8
 ## Landmark.KINDS, kept here so this stays free of scene scripts.
-const LANDMARKS: Array[StringName] = [&"windmill"]
+const LANDMARKS: Array[StringName] = [&"windmill", &"clock_tower"]
 ## The trees MapTrees draws, in the order of its sheet (TREES in art/tree_art.py), and what GroundCover paints: letter
 ## in a ground file -> column of its sheet (KINDS in art/ground_art.py; the small letter's rows run along the map's x).
-## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash.
+## p ploughed, c crops, k kale, s stubble, y yard, o cobbles, m meadow, l leaf litter, h loose straw, g moss, u mud, a ash,
+## f flagstones, r red carpet.
 const TREE_KINDS: Array[StringName] = [&"oak", &"oak_wide", &"oak_autumn", &"pine", &"pine_tall", &"dead", &"ash", &"ash_wide",
-	&"apple", &"poplar", &"lime", &"yew", &"cypress"]
+	&"apple", &"poplar", &"lime", &"yew", &"cypress", &"chimney", &"chimney_tall", &"dormer", &"roof_tank"]
 const GROUND := {"p": 0, "P": 1, "c": 2, "C": 3, "k": 4, "K": 5, "s": 6, "S": 7, "y": 8, "o": 9, "m": 10, "l": 11,
-	"h": 12, "g": 13, "u": 14, "a": 15}
+	"h": 12, "g": 13, "u": 14, "a": 15, "f": 16, "r": 17}
 ## The columns of the gate sheet, in order (art/gate_art.py STYLES), and which one a set gets by default.
-const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road"]
-const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice"}
+const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road",
+	&"city", &"quay", &"market", &"records", &"boards"]
+const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice", &"ashgate": &"city"}
 const PASS_THROUGH := "#O~. +%"
 const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 
@@ -82,6 +84,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 ## Roofed buildings (outdoor sets): the cells inside each one's ring of '#'. A gap in the ring is the door (the roof
 ## lifts for whoever walks in); no gap = a shut cottage, solid all through.
 @export var huts: Array[Rect2i] = []
+## Blocks of terraced houses (Terrace): rectangles of solid '#' that get painted fronts and a pitched roof.
+@export var terraces: Array[Rect2i] = []
 ## A building too big for a prop at 'o' (Landmark.KINDS), e.g. the windmill.
 @export var landmark: StringName = &""
 ## Who stands at 'B' instead of the set's own boss (an EnemyDefinition id).
@@ -143,6 +147,10 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 @export var arena: Rect2i = Rect2i()
 ## Still water: '~' cells in these rects are ponds even where the set's pits are holes in the ground (Lowfield).
 @export var ponds: Array[Rect2i] = []
+## Narrowboats on the water (MooredBoat): [{cell, after (the quest step they cast off at), run (cells they go), dir}].
+@export var boats: Array[Dictionary] = []
+## Street lamps that start dark (LampRow): [{cell (a "v_lamp_off" stands there), after (the quest step that lights it)}].
+@export var unlit_lamps: Array[Dictionary] = []
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
@@ -232,6 +240,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					plan.story_cell = cell
 				"n":
 					plan.npc_cell = cell
+				"f":
+					pass  # floor under somebody's feet; cells_of("f") finds them
 				"o":
 					out += ArenaLayout.WALL
 					continue
@@ -463,6 +473,24 @@ func validate() -> PackedStringArray:
 		if not SpriteMeta.PROPS.has(StringName(dressing[mark])):
 			errors.append("%s: dressing '%s' is not a SpriteMeta.PROPS sprite" % [id, dressing[mark]])
 	errors.append_array(_validate_steps(counts))
+	for t in terraces:
+		for y in range(t.position.y, t.end.y):
+			for x in range(t.position.x, t.end.x):
+				if y >= src.size() or x >= src[y].length() or not src[y][x] in "#^":
+					errors.append("%s: the terrace %s isn't solid at %d,%d" % [id, t, x, y])
+					return errors
+	for boat in boats:
+		var at: Vector2i = boat.get("cell", Vector2i(-1, -1))
+		if at.y < 0 or at.y >= src.size() or at.x < 0 or at.x >= src[at.y].length() or src[at.y][at.x] != ArenaLayout.PIT:
+			errors.append("%s: the boat at %s isn't on the water" % [id, at])
+		if steps.find_custom(func(s: Dictionary) -> bool: return str(s.get("id", "")) == str(boat.get("after", ""))) < 0:
+			errors.append("%s: the boat at %s waits for a step that isn't there" % [id, at])
+	for lamp in unlit_lamps:
+		var at: Vector2i = lamp.get("cell", Vector2i(-1, -1))
+		if at.y < 0 or at.y >= src.size() or at.x < 0 or at.x >= src[at.y].length() or str(dressing.get(src[at.y][at.x], "")) != "v_lamp_off":
+			errors.append("%s: there is no dark lamp at %s" % [id, at])
+		if steps.find_custom(func(s: Dictionary) -> bool: return str(s.get("id", "")) == str(lamp.get("after", ""))) < 0:
+			errors.append("%s: the lamp at %s waits for a step that isn't there" % [id, at])
 	if int(counts.get("S", 0)) != 1:
 		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
 	var exits := int(counts.get("X", 0))

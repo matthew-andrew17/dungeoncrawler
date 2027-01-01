@@ -10,7 +10,7 @@ import sys
 
 from PIL import Image
 
-from biome_art import AR, CU, CW, FLAME, FURN, GR, KI, LD, LO, MA, OS, SR, STAFF, WW, Prop, disc, hx
+from biome_art import AG, AR, CU, CW, FLAME, FURN, GR, KI, LD, LO, MA, OS, SR, STAFF, WW, Prop, disc, hx
 
 SW = hx({"pipe": "7a5a3a", "pipe_hi": "a07a50", "pipe_lo": "543c26", "valve": "c23f2f", "rust": "9a4e2a",
          "slime": "6fae3a", "slime_hi": "a8d860", "drum": "4a6a5a", "drum_hi": "64887a", "drum_lo": "32483e",
@@ -996,6 +996,309 @@ def f_cow():
 
 # --- The Pumping Station ------------------------------------------------------------------------
 
+# --- Ashgate --------------------------------------------------------------------------------------
+
+def v_lamp(lit=True):
+    """A gas lamp: a fluted iron post, a ladder bar for the lamplighter and a lantern with a crown."""
+    s = Prop()
+    s.box(2.4, 2.4, 3, AG["iron_hi"], AG["iron"], AG["iron"])
+    s.rect(23, 18, 25, 54, AG["iron"])
+    s.line([(23, 18), (23, 54)], AG["iron_hi"])
+    s.line([(18, 21), (30, 21)], AG["iron"], 2)
+    s.poly([(20, 16), (18, 6), (30, 6), (28, 16)], AG["lamp"] if lit else AG["navy"])
+    s.poly([(22, 15), (21, 8), (26, 8), (25, 15)], AG["lamp_hi"] if lit else AG["navy_hi"])
+    s.line([(24, 6), (24, 16)], AG["iron"])
+    s.poly([(17, 6), (24, 1), (31, 6)], AG["iron"])
+    s.line([(20, 16), (28, 16)], AG["iron_hi"])
+    if lit:
+        s.flames.append((0, -45))
+    return s.done()
+
+
+def v_lamp_off():
+    """The same lamp, waiting for somebody with a pole (QuestLog look "gas_lamp")."""
+    return v_lamp(False)
+
+
+def v_bell():
+    """A market bell on its post, with a rope to pull (QuestLog look "bell")."""
+    s = Prop()
+    s.box(3, 3, 3, AG["stone_hi"], AG["stone"], AG["stone_lo"])
+    s.rect(19, 14, 21, 54, AG["wood"])
+    s.line([(19, 14), (19, 54)], AG["wood_hi"])
+    s.rect(17, 12, 35, 14, AG["wood_hi"])
+    s.line([(21, 22), (28, 14)], AG["wood_lo"], 2)
+    s.poly([(28, 17), (33, 17), (35, 27), (26, 27)], AG["brass"])
+    s.line([(28, 18), (27, 26)], AG["brass_hi"])
+    s.rect(25, 27, 36, 28, AG["hide"])
+    s.ell(29, 28, 32, 31, AG["iron"])
+    s.line([(31, 31), (31, 44)], AG["rope"])
+    s.rect(30, 43, 32, 46, AG["red"])
+    return s.done()
+
+
+def _stall(col, col_hi, fruit, fruit_hi):
+    s = Prop()
+    for ix in (-7, 7):
+        s.box(0.7, 0.7, 27, AG["wood_hi"], AG["wood"], AG["wood_lo"], ox=ix, oy=-4)
+    p = s.box(8, 5, 8, AG["wood_hi"], AG["wood"], AG["wood_lo"])
+    for i, ix in enumerate(range(-6, 7, 3)):
+        for iy in (-2.5, 1.5):
+            x, y = p(ix, iy, 9)
+            s.ell(x - 2, y - 2, x + 2, y + 1, fruit if i % 2 else AG["leaf"])
+            s.dot(round(x) - 1, round(y) - 1, fruit_hi if i % 2 else AG["leaf_hi"])
+    q = s.box(9, 6, 1.5, col, AG["cream_lo"], AG["cream_lo"], z0=25)
+    for k in range(-9, 9, 4):
+        s.poly([q(k, -6, 1.5), q(k, 6, 1.5), q(k + 2, 6, 1.5), q(k + 2, -6, 1.5)], AG["cream"])
+        x, y = q(k + 1, 6, 0)
+        s.rect(round(x) - 1, round(y), round(x) + 1, round(y) + 2, col_hi)
+    return s.done()
+
+
+def v_stall_red():
+    return _stall(AG["red"], AG["red_hi"], AG["red_hi"], AG["cream"])
+
+
+def v_stall_blue():
+    return _stall(AG["blue"], AG["blue_hi"], AG["amber"], AG["brass_hi"])
+
+
+def v_trunks():
+    """What people packed, and then were told they couldn't bring."""
+    s = Prop()
+    p = s.box(7, 5, 7, AG["hide_hi"], AG["hide"], AG["hide_lo"], ox=1, oy=1)
+    for ix in (-4, 4):
+        s.line([p(ix, 5, 0), p(ix, 5, 7), p(ix, -5, 7)], AG["brass"])
+    s.box(5, 4, 5, AG["blue_hi"], AG["blue"], AG["navy"], z0=7, ox=-1)
+    q = s.box(3, 2.5, 4, AG["red_hi"], AG["red"], AG["hide_lo"], z0=12, ox=1)
+    x, y = q(0, 0, 4)
+    s.line([(x - 2, y), (x - 2, y - 2), (x + 2, y - 2), (x + 2, y)], AG["iron"])
+    x, y = p(6, 5, 4)
+    s.rect(round(x) - 4, round(y), round(x) - 1, round(y) + 3, AG["paper"])
+    return s.done()
+
+
+def v_handcart():
+    s = Prop()
+    p = s.box(8, 5, 4, AG["wood_hi"], AG["wood"], AG["wood_lo"], z0=6)
+    s.box(3.5, 3.5, 6, AG["hide_hi"], AG["hide"], AG["hide_lo"], z0=10, ox=-3)
+    s.box(3, 3, 9, AG["cream"], AG["cream_lo"], AG["cream_lo"], z0=10, ox=4)                    # somebody's clock, under a sheet
+    x, y = p(4, 3, 9)
+    s.ell(x - 2, y - 3, x + 2, y + 1, AG["brass"])
+    for ix in (-4, 5):
+        x, y = p(ix, 6, -2)
+        s.ell(x - 4, y - 4, x + 4, y + 4, AG["iron"])
+        s.ell(x - 2, y - 2, x + 2, y + 2, AG["wood_hi"])
+    s.line([p(-8, 4, 2), p(-14, 4, 5)], AG["wood_hi"], 2)
+    return s.done()
+
+
+def v_barricade():
+    """The Board's: hazard stripes, two lamps and no way round."""
+    s = Prop()
+    for ix in (-6, 6):
+        s.box(0.8, 3, 11, AG["wood_hi"], AG["wood"], AG["wood_lo"], ox=ix)
+    for z in (5, 11):
+        p = s.box(8, 0.8, 4, AG["cream"], AG["cream"], AG["cream_lo"], z0=z)
+        for k in range(-8, 8, 4):
+            s.poly([p(k, 0.8, 0), p(k + 2, 0.8, 0), p(k + 4, 0.8, 4), p(k + 2, 0.8, 4)], AG["red"])
+    for ix in (-6, 6):
+        x, y = s.box(1.2, 1.2, 3, AG["lamp_hi"], AG["lamp"], AG["amber"], z0=15, ox=ix)(0, 0, 3)
+        s.flames.append((round(x) - 24, round(y) - 56))
+    return s.done()
+
+
+def v_notice():
+    """EVACUATION: the whole ward is papered with it."""
+    s = Prop()
+    for ix in (-6, 6):
+        s.box(0.8, 0.8, 25, AG["wood_hi"], AG["wood"], AG["wood_lo"], ox=ix)
+    p = s.box(8, 0.8, 16, AG["wood_hi"], AG["wood"], AG["wood_lo"], z0=8)
+    for a, b, z0, z1, c in ((-7, -1, 2, 14, AG["paper"]), (0, 7, 5, 15, AG["cream"]), (1, 6, 1, 4, AG["amber"])):
+        s.poly([p(a, 0.8, z0), p(b, 0.8, z0), p(b, 0.8, z1), p(a, 0.8, z1)], c)
+    s.line([p(-6, 0.8, 12), p(-2, 0.8, 12)], AG["red"], 2)
+    s.line([p(1, 0.8, 13), p(6, 0.8, 13)], AG["red"], 2)
+    for z in (9, 7, 5):
+        s.line([p(-6, 0.8, z), p(-2, 0.8, z)], AG["ink"])
+    for z in (10, 8):
+        s.line([p(1, 0.8, z), p(6 - (z % 4), 0.8, z)], AG["ink"])
+    return s.done()
+
+
+def v_bollard():
+    s = Prop()
+    s.ell(19, 53, 29, 59, AG["iron"])
+    s.rect(20, 41, 28, 56, AG["iron"])
+    s.rect(20, 41, 22, 56, AG["iron_hi"])
+    s.ell(18, 36, 30, 44, AG["iron"])
+    s.ell(20, 37, 26, 41, AG["iron_hi"])
+    for i in range(3):                                                                         # a rope somebody forgot
+        s.line([(19, 48 + i * 2), (29, 49 + i * 2)], AG["rope"])
+    s.line([(29, 52), (37, 57), (41, 56)], AG["rope"], 2)
+    return s.done()
+
+
+def v_crane():
+    """A quay crane: a timber post, a jib and a hook with nothing on it."""
+    s = Prop()
+    s.box(5, 5, 6, AG["stone_hi"], AG["stone"], AG["stone_lo"])
+    s.rect(22, 10, 26, 50, AG["wood"])
+    s.rect(22, 10, 23, 50, AG["wood_hi"])
+    s.line([(24, 32), (41, 9)], AG["wood"], 3)
+    s.line([(24, 11), (41, 9)], AG["iron_hi"])
+    s.line([(41, 9), (41, 27)], AG["rope"])
+    s.line([(41, 27), (43, 30), (40, 32), (38, 30)], AG["iron_hi"], 2)
+    s.ell(14, 34, 24, 44, AG["iron"])
+    s.ell(16, 36, 22, 42, AG["iron_hi"])
+    s.line([(19, 39), (12, 33)], AG["wood_hi"], 2)
+    return s.done()
+
+
+def v_crates():
+    """Dockside: a cask, two crates and a coil of rope."""
+    s = Prop()
+    p = s.box(5, 5, 9, AG["wood_hi"], AG["wood"], AG["wood_lo"], ox=-2, oy=-2)
+    s.line([p(-5, 5, 0), p(5, 5, 9)], AG["wood_hi"])
+    s.line([p(5, 5, 0), p(5, -5, 9)], AG["wood"])
+    s.box(3.5, 3.5, 6, AG["wood_hi"], AG["wood"], AG["wood_lo"], z0=9, ox=-3, oy=-3)
+    s.ell(26, 40, 40, 58, AG["hide"])
+    s.ell(27, 38, 39, 46, AG["hide_hi"])
+    for y in (46, 53):
+        s.line([(26, y), (33, y + 3), (40, y)], AG["iron_hi"])
+    s.ell(9, 50, 25, 60, AG["rope"])
+    s.ell(13, 52, 21, 57, AG["hide_lo"])
+    return s.done()
+
+
+def _railing(along_x):
+    s = Prop()
+    for i in range(-7, 9, 5):
+        s.box(0.5, 0.5, 14, AG["iron_hi"], AG["iron"], AG["iron"], ox=i if along_x else 0, oy=0 if along_x else i)
+    for z in (2, 11):
+        s.box(8 if along_x else 0.4, 0.4 if along_x else 8, 0.6, AG["iron_hi"], AG["iron_hi"], AG["iron"], z0=z)
+    return s.done()
+
+
+def v_rail_x():
+    return _railing(True)
+
+
+def v_rail_y():
+    return _railing(False)
+
+
+def v_postbox():
+    s = Prop()
+    s.ell(16, 50, 32, 59, AG["iron"])
+    s.rect(17, 26, 31, 54, AG["red"])
+    s.rect(17, 26, 20, 54, AG["red_hi"])
+    s.rect(28, 26, 31, 54, AG["hide_lo"])
+    s.ell(15, 20, 33, 30, AG["red_hi"])
+    s.ell(17, 19, 31, 26, AG["red"])
+    s.rect(20, 32, 28, 34, AG["ink"])
+    s.rect(21, 38, 27, 43, AG["paper"])
+    s.line([(18, 30), (30, 31), (29, 28)], AG["paper"])                                        # stuffed
+    return s.done()
+
+
+def v_wagon():
+    """A Board evacuation wagon: canvas, a number, and a bolt on the outside."""
+    s = Prop()
+    p = s.box(8.5, 6, 6, AG["navy_hi"], AG["navy"], AG["ink"], z0=6)
+    q = s.box(8, 5.5, 14, AG["cream"], AG["cream_lo"], AG["cream_lo"], z0=12)
+    s.poly([q(-8, 5.5, 10), q(-8, 0, 17), q(8, 0, 17), q(8, 5.5, 10)], AG["cream"])
+    s.poly([q(8, -5.5, 10), q(8, 0, 17), q(8, 5.5, 10)], AG["cream_lo"])
+    for ix in (-4, 0, 4):
+        s.line([q(ix, 5.5, 0), q(ix, 5.5, 10)], AG["hide_lo"])
+    s.poly([q(-6, 5.6, 2), q(4, 5.6, 2), q(4, 5.6, 5), q(-6, 5.6, 5)], AG["amber"])
+    for ix in (-5, 5):
+        x, y = p(ix, 7, -1)
+        s.ell(x - 5, y - 5, x + 5, y + 5, AG["ink"])
+        s.ell(x - 3, y - 3, x + 3, y + 3, AG["wood_hi"])
+        s.ell(x - 1, y - 1, x + 1, y + 1, AG["ink"])
+    return s.done()
+
+
+def v_barge():
+    """A narrowboat, roses on the cabin and somebody's washing on the roof. It stands in the water (maps/act3.py moor)."""
+    s = Prop()
+    s.box(17, 5, 4, AG["wood_lo"], AG["ink"], AG["ink"], z0=-2)
+    s.box(16.5, 4.6, 1, AG["red_hi"], AG["red"], AG["hide_lo"], z0=2)
+    p = s.box(11, 3.6, 7, AG["door_hi"], AG["door"], AG["iron"], z0=3, ox=2)
+    s.box(11.6, 4, 1, AG["red_hi"], AG["red"], AG["red"], z0=10, ox=2)
+    for ix in (-7, -1, 5):
+        s.poly([p(ix, 3.7, 2), p(ix + 3, 3.7, 2), p(ix + 3, 3.7, 5), p(ix, 3.7, 5)], AG["window"])
+        x, y = p(ix + 4.4, 3.7, 3.5)
+        s.dot(round(x), round(y), AG["red_hi"])
+        s.dot(round(x), round(y) + 1, AG["leaf_hi"])
+    x, y = p(-6, 0, 8)
+    s.rect(round(x), round(y) - 8, round(x) + 1, round(y), AG["iron"])
+    s.line([(x, y - 8), (x + 1, y - 8)], AG["brass"])
+    for k, c in enumerate(("cream", "blue_hi", "paper")):
+        x, y = p(1 + k * 3, 0, 8)
+        s.rect(round(x), round(y) - 4, round(x) + 2, round(y), AG[c])
+    return s.done()
+
+
+def v_fountain():
+    s = Prop()
+    s.box(9, 9, 5, AG["stone_hi"], AG["stone"], AG["stone_lo"])
+    s.ell(10, 40, 38, 54, AG["water"])
+    s.ell(14, 42, 34, 51, AG["water_hi"])
+    s.rect(21, 24, 27, 48, AG["stone"])
+    s.rect(21, 24, 23, 48, AG["stone_hi"])
+    s.ell(14, 22, 34, 31, AG["stone"])
+    s.ell(16, 22, 32, 28, AG["water_hi"])
+    s.poly([(21, 24), (24, 9), (27, 24)], AG["leaf"])                                          # a fish, standing on its nose
+    s.line([(22, 22), (24, 11)], AG["leaf_hi"])
+    s.poly([(19, 7), (24, 12), (29, 7), (24, 9)], AG["leaf_hi"])
+    return s.done()
+
+
+def v_plinth():
+    """FOUNDER, it says. There are two bolts and nobody on them."""
+    s = Prop()
+    s.box(9, 9, 4, AG["stone_hi"], AG["stone"], AG["stone_lo"])
+    p = s.box(6.5, 6.5, 14, AG["stone_hi"], AG["stone"], AG["stone_lo"], z0=4)
+    s.box(7.5, 7.5, 2, AG["stone_hi"], AG["stone"], AG["stone_lo"], z0=18)
+    s.poly([p(-5, 6.5, 4), p(5, 6.5, 4), p(5, 6.5, 10), p(-5, 6.5, 10)], AG["brass"])
+    s.line([p(-4, 6.5, 8), p(4, 6.5, 8)], AG["hide_lo"])
+    s.line([p(-3, 6.5, 6), p(3, 6.5, 6)], AG["hide_lo"])
+    for ix in (-3, 3):
+        x, y = p(ix, 0, 16)
+        s.ell(x - 2, y - 2, x + 2, y + 1, AG["leaf_hi"])
+    return s.done()
+
+
+def v_ledgers():
+    """Ashgate, by name, in volumes."""
+    s = Prop()
+    p = s.box(8, 6, 7, AG["wood_hi"], AG["wood"], AG["wood_lo"])
+    for k, (ix, h, c) in enumerate(((-5, 11, AG["red"]), (-1.5, 8, AG["blue"]), (2.5, 13, AG["leaf"]), (6, 6, AG["hide"]))):
+        s.box(1.8, 4, h, AG["paper"], c, c, z0=7, ox=ix)
+    x, y = p(-1, 3, 15)
+    s.poly([(x - 7, y), (x, y - 3), (x + 7, y), (x, y + 4)], AG["paper"])
+    s.line([(x, y - 3), (x, y + 4)], AG["cream_lo"])
+    return s.done()
+
+
+def v_desk():
+    """A director's desk: leather, brass, one blotter and no papers."""
+    s = Prop()
+    p = s.box(8, 6, 10, AG["hide_hi"], AG["hide_lo"], AG["wood_lo"])
+    s.poly([p(-6, -4, 10), p(6, -4, 10), p(6, 4, 10), p(-6, 4, 10)], AG["leaf"])
+    for ix in (-5, 5):
+        s.poly([p(ix - 2, 6, 2), p(ix + 2, 6, 2), p(ix + 2, 6, 8), p(ix - 2, 6, 8)], AG["hide"])
+        x, y = p(ix, 6, 5)
+        s.dot(round(x), round(y), AG["brass_hi"])
+    x, y = p(-4, -1, 10)
+    s.rect(round(x), round(y) - 8, round(x) + 1, round(y), AG["brass"])
+    s.ell(x - 4, y - 12, x + 6, y - 7, AG["leaf_hi"])                                          # a banker's lamp
+    s.line([(x - 3, y - 8), (x + 5, y - 8)], AG["lamp_hi"])
+    s.flames.append((round(x) - 24, round(y) - 66 + 4))
+    return s.done()
+
+
 def p_pump():
     """A Board pump: a riveted cylinder, a brass band and a pressure dome, running flat out."""
     s = Prop()
@@ -1172,6 +1475,8 @@ DRESSING = {f.__name__: f for f in (
     f_haystack, f_cart, f_rail_x, f_rail_y, f_trough, f_stake, f_theodolite, f_well, f_cabbages, f_sign, f_cow,
     p_pump, p_gauges, p_locker,
     t_tent, t_fire, t_sign, t_bed,
+    v_lamp, v_lamp_off, v_bell, v_stall_red, v_stall_blue, v_trunks, v_handcart, v_barricade, v_notice, v_bollard, v_crane, v_crates, v_rail_x, v_rail_y,
+    v_postbox, v_wagon, v_barge, v_fountain, v_plinth, v_ledgers, v_desk,
     m_armchair_back, m_chair, m_chair_back, o_pew_back,
     b_chair, b_chair_back, s_chair, s_chair_back, a_chair, a_chair_back)}
 

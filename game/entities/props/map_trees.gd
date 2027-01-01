@@ -11,6 +11,8 @@ const FOOT := Vector2(36, 86)
 const TRUNK_RADIUS := 4.5
 ## One border wall cell in this many (out of 100) has a tree on it.
 const EDGE_DENSITY := 52
+## The same for what stands on a city's roofs: the houses are the picture (Terrace), a chimney too many is clutter.
+const ROOF_DENSITY := 9
 ## Open ground this close behind a border wall (cells up the screen) keeps trees off it: they'd stand over the fight.
 const EDGE_CLEAR := 5
 const FADED := 0.32
@@ -34,12 +36,13 @@ func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap
 	for t in standing:
 		_plant(t.cell, StringName(t.skin), 0.0)
 		_solid.append(t.cell)
+	var density := ROOF_DENSITY if edge.has(&"chimney") else EDGE_DENSITY
 	if not edge.is_empty():
 		for y in map.layout.height:
 			for x in map.layout.width:
 				var cell := Vector2i(x, y)
 				var h := absi(hash(cell))
-				if h % 100 < EDGE_DENSITY and is_edge(cell):
+				if h % 100 < density and is_edge(cell):
 					var kinds: Array = edge
 					if plan and not plan.place_map.is_empty():
 						var place := plan.place_map[y * map.layout.width + x]

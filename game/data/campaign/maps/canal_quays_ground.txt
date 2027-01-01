@@ -1,0 +1,134 @@
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                  o               ffffffffffff                                                                                                        
+                 ooo              ffffffffffff                                                                                                        
+                ooooo             ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                ooooo             ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                 oooo             ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                 ooooo            ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                 ooooo            ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                 ooooo            ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                  oooo            ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                  ooooo           ffffffffffff        ffffffffffffffffffff                      fffffffffffff       ffffffffffffffffffffff            
+                  ooooo           ffffffffffff        ffffffffffffffffffff          o           fffffffffffff       ffffffffffffffffffffff            
+                  ooooo           ffffffffffff        ffffffffffffffffffff         oooo         fffffffffffff       ffffffffffffffffffffff            
+                   oooo           ffffffffffff        ffffffffffffffffffff        oooooo        fffffffffffff       ffffffffffffffffffffff            
+                   ooooo          ffffffffffff        ffffffffffffffffffff        ooooooo       fffffffffffff       ffffffffffffffffffffff            
+                   ooooo          ffffffffffff        ffffffffffffffffffff        oooooooo      fffffffffffff       ffffffffffffffffffffff            
+                   ooooo          ffffffffffff        ffffffffffffffffffff        ooooooooo     fffffffffffff       ffffffffffffffffffffff            
+                    oooo          ffffffffffff        ffffffffffffffffffff        oooooooooo    fffffffffffff    o                                    
+                    ooooo         ffffffffffff        ffffffffffffffffffff        ooooooooooo   fffffffffffff   ooo                                   
+                    ooooo                             ffffffffffffffffffff        oooo ooooooo                 ooooo                                  
+                     ooooo                            ffffffffffffffffffff        oooo  ooooooo                ooooo                                  
+                     ooooo                                                       ooooo   ooooooo                oooo                                  
+                      ooooo                                                      ooooo    ooooooo               oooo                                  
+                       ooooo                                                     ooooo     ooooooo              oooo                                  
+                       ooooo                                                     ooooo      ooooooooooooooo     oooo                                  
+                        ooooo         ffffffffffff        ffffffffffffffff       ooooo       ooooooooooooooooooooooo                                  
+                         ooooo        ffffffffffff        ffffffffffffffff       oooo         oooooooooooooooooooooooooo                              
+              oooooooooooooooo        ffffffffffff        ffffffffffffffff       oooo           ooooooooooooooooooooooooooooo                         
+              ooooooooooooooooo       ffffffffffff        ffffffffffffffff       oooo                   ooooooooooooooooooooooooo                     
+              oooooooooooo ooooo      ffffffffffff        ffffffffffffffff       oooo                            oooooooooooooooooooo                 
+              oooooooooooo ooooo      ffffffffffff        ffffffffffffffff       oooo                                 oooooooooooooooo                
+              oooooooooooo  ooooo     ffffffffffff        ffffffffffffffff      ooooo   fffffffff                         ooooooooooooo               
+              oooooooooooo  ooooo     ffffffffffff        ffffffffffffffff      ooooo   fffffffff                              oooooooo               
+              oooooooooooo   oooo     ffffffffffff        ffffffffffffffff      ooooo   fffffffff                                  oooo               
+              oooooooooooo   oooo     ffffffffffff        ffffffffffffffff      oooo    fffffffff                                  oooo               
+              oooooooooooo   oooo     ffffffffffff        ffffffffffffffff     ooooo    fffffffff                                  oooo               
+              oooooooooooo   oooo     ffffffffffff        ffffffffffffffff     oooo     fffffffffffffffffffffffffffffffffffffffffffooooo              
+              oooooooooooo   ooooo                        ffffffffffffffff    ooooo     fffffffffffffffffffffffffffffffffffffffffffooooo              
+              oooooooooooo   ooooo                        ffffffffffffffff    oooo      fffffffffffffffffffffffffffffffffffffffffffooooo              
+                             ooooo                                           ooooo      fffffffffffffffffffffffffffffffffffffffffff oooo              
+                              oooo                                           oooo       fffffffffffffffffffffffffffffffffffffffffff oooo              
+                              oooo                                          ooooo                                                   oooo              
+                              oooo                                          oooo                                                    ooooo             
+                              oooooooooooooooooooooooooooooooooooooooooooooooooo                                                  ooooooo             
+                              ooooooooooooooooooooooooooooooooooooooooooooooooo                                                 oooooooo              
+                              ooooooooooooooooooooooooooooooooooooooooooooooooo                                               ooooooooo               
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+      ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff      
+                                 ooooo            ooooooooooooooooooooooooooooooooooooooo                               ooooo                         
+                                  ooooo       ooooooooooooooooooooooooooooooooooooooooooooo                           ooooooo                         
+                                   ooooo   oooooooooooooooooooooooooooooooooooooooooooooooooo                       oooooooo                          
+                                    ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo                   ooooooooo                           
+                                     ooooooooooooooo                                   ooooooooo                 ooooooooo                            
+        ffffffffffffffffffffff        ooooooooooo                                        ooooooooo             ooooooooo                              
+        ffffffffffffffffffffff        ooooooo                                              ooooooooo         ooooooooo                                
+        ffffffffffffffffffffff        oooo                                                   ooooooooo     ooooooooo                                  
+        ffffffffffffffffffffff        oooo                                                     ooooooooo ooooooooo                                    
+        ffffffffffffffffffffff        oooo      ffffffffffffffffffffffff            ffffffffffffffffooooooooooooo                                     
+        ffffffffffffffffffffff        oooo      ffffffffffffffffffffffff            ffffffffffffffffooooooooooo                                       
+        ffffffffffffffffffffff        oooo      ffffffffffffffffffffffff            ffffffffffffffffooooooooo         ffffffffffffffffffff            
+        ffffffffffffffffffffff       ooooo      ffffffffffffffffffffffff            ffffffffffffffff  ooooo           ffffffffffffffffffff            
+        ffffffffffffffffffffff       ooooo      ffffffffffffffffffffffff            ffffffffffffffff   oooo           ffffffffffffffffffff            
+        ffffffffffffffffffffff       ooooo      ffffffffffffffffffffffff            ffffffffffffffff   oooo           ffffffffffffffffffff            
+        ffffffffffffffffffffff       oooo       ffffffffffffffffffffffff            ffffffffffffffff   ooooo          ffffffffffffffffffff            
+        ffffffffffffffffffffff       oooo       ffffffffffffffffffffffff            ffffffffffffffff   ooooo          ffffffffffffffffffff            
+        ffffffffffffffffffffff       oooo       ffffffffffffffffffffffff            ffffffffffffffff   ooooo          ffffffffffffffffffff            
+        ffffffffffffffffffffff       oooo       ffffffffffffffffffffffff            ffffffffffffffff    oooo          ffffffffffffffffffff            
+        ffffffffffffffffffffff       oooo       ffffffffffffffffffffffff            ffffffffffffffff    oooo          ffffffffffffffffffff            
+        ffffffffffffffffffffff     oooooo       ffffffffffffffffffffffff            ffffffffffffffff    ooooo         ffffffffffffffffffff            
+                                ooooooooo       ffffffffffffffffffffffff            ffffffffffffffff    ooooo         ffffffffffffffffffff            
+                              oooooooooo        ffffffffffffffffffffffff            ffffffffffffffff    ooooo         ffffffffffffffffffff            
+                           oooooooooooo         ffffffffffffffffffffffff                                 oooo         ffffffffffffffffffff            
+                        ooooooooooooo           ffffffffffffffffffffffff                                 oooo         ffffffffffffffffffff            
+                      oooooooooooo              ffffffffffffffffffffffff                                 ooooo                    mmmmmmmmm           
+                     oooooooooo                 ffffffffffffffffffffffff                                 ooooo                    mmmmmmmmm           
+                    ooooooooo                                                                            ooooo                    mmmmmmmmm           
+                    oooooo                                                                                oooo                    mmmmmmmmm           
+                    oooo  ffffffffffffffffffffff                                  ffffffffffffffffff      oooo                    mmmmmmmmm           
+                    oooo  ffffffffffffffffffffff                                  ffffffffffffffffff      oooooo                  mmmmmmmmm           
+                    oooo  ffffffffffffffffffffff                                  ffffffffffffffffff      ooooooooo               mmmmmmmmm           
+                    oooo  ffffffffffffffffffffff                                  ffffffffffffffffff       ooooooooooo            mmmmmmmmm           
+                    oooo  ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff        ooooooooooooo                             
+                   ooooo  ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff           ooooooooooooo                          
+                   ooooo  ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff              ooooooooooooo                       
+                   ooooo  ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                 ooooooooooo                      
+                   oooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                    ooooooooo                     
+                   oooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                       ooooo                      
+                   oooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                          o                       
+                   oooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                   oooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                  ooooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                  ooooo   ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                   ooo    ffffffffffffffffffffff    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                    o                               ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                                                    ffffffffffffffffffffff        ffffffffffffffffff                                                  
+                                                    ffffffffffffffffffffff                                                                            
+                                                    ffffffffffffffffffffff                                                                            
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      

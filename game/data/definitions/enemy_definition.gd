@@ -27,6 +27,7 @@ const FAMILIES := {
 	&"woods": ["The Wychwood", "Everything that lives in the old woods above the Dungeon and resents the traffic. None of it was hired. All of it has teeth, thorns or a sting, and some of it has all three."],
 	&"board": ["The Board's Men", "Retrieval staff of the Board, the people who own the Dungeon's charter. They recover Board property. You are, according to a form you never saw, Board property."],
 	&"fields": ["The Fields", "What lives in, on or under Lowfield. Half of it was farm animals until the ground opened. The other half was farm equipment. It is all freehold, and it all minds."],
+	&"city": ["Ashgate", "The old city, after dark, with the people taken out. What is left is the stone, the canal and whatever has been waiting under both. None of it was evacuated. Nobody thought to ask."],
 	&"household": ["The Household", "Hollowmere Manor's family and staff, all in period costume, all in mourning, all in your way."],
 }
 ## How a non-boss attacks. Grunts: lunge (dash in), double (two lunges), cleave (wide arc in front),
@@ -35,7 +36,7 @@ const FAMILIES := {
 ## and chews), skid (a long slide that leaves a wet patch), vortex (a whirl that sucks you in), overrun (the
 ## wind-up ends, nothing happens, it starts again, then two lunges), whistle (hurries its pack), rebound (a long
 ## ride that comes back off the walls, twice), and the planted
-## routines in MeleePattern: backswing, snip, chops, lash, quake, shatter, fissure, reel.
+## routines in MeleePattern: herd, raps, backswing, snip, chops, lash, quake, shatter, fissure, reel.
 ## Spitters and generators: lob (arcing glob), fan (three straight shots), bolt (one fast straight
 ## shot), puddle (a lob that leaves a lingering pool), burst (a ring of slow shots in every direction), ricochet
 ## (a bolt that bounces off walls), boomerang (thrown pans that come back), seeker (a slow light that follows),
@@ -44,7 +45,7 @@ const FAMILIES := {
 ## stitch (a row of shots swept across you).
 const MELEE_STYLES: Array[StringName] = [&"lunge", &"double", &"cleave", &"slam", &"pounce", &"spin", &"flurry",
 	&"charge", &"latch", &"skid", &"vortex", &"overrun", &"whistle", &"backswing", &"snip", &"chops", &"lash", &"quake", &"shatter",
-	&"fissure", &"reel", &"rebound", &"swoop", &"scuttle", &"hops", &"burrow", &"drop", &"reap", &"stakes", &"roots"]
+	&"fissure", &"reel", &"rebound", &"swoop", &"scuttle", &"hops", &"burrow", &"drop", &"reap", &"stakes", &"roots", &"herd", &"raps"]
 const RANGED_STYLES: Array[StringName] = [&"lob", &"fan", &"bolt", &"puddle", &"burst", &"ricochet", &"boomerang", &"seeker",
 	&"volley", &"cluster", &"firewall", &"spiral", &"toll", &"weave", &"stitch", &"sinkhole"]
 ## Ranged styles that throw an object (EnemyDefinition.shot); the others draw their own.
@@ -66,6 +67,8 @@ const SIGNATURES := {
 	&"recall": "Throws itself out as rings of pages, then recalls every copy, through you.",
 	&"the_harvest": "Mows the field: the blades go round and round it, from the hedge in. What has been cut stays cut. Stand on the stubble.",
 	&"water_hammer": "Shuts every valve: a knock runs out along the pipes in the floor and bursts each joint it passes, then comes back.",
+	&"grand_opening": "Declares the floor open: runs giant scissors along every ribbon, and what was under the ribbon goes. Stand between them.",
+	&"vacant_possession": "Lets the floor out from under you, a plot at a time. The plots marked TO LET are going. Stand on one that isn't.",
 	&"the_hunt": "Looses hounds across the room along marked runs, one by one and then the whole pack abreast.",
 }
 ## Creature types (Damage.TYPE_CHART keys) and their bestiary names.
@@ -106,6 +109,8 @@ const STYLE_TEXT := {
 	&"reap": "Three swings from alternate sides, a step between each. Behind it is always free.",
 	&"stakes": "Pegs out two boundary lines, then turns over everything between them. Don't be property.",
 	&"roots": "Sends roots out in three directions, near to far. Stand between the rows.",
+	&"herd": "Walks its sign into you, twice, and moves you where it wants you. Step round the sign, not back.",
+	&"raps": "Raps left, raps right, then brings it down in the middle. The middle is where the first two put you.",
 	&"sinkhole": "Opens a hole under you that drags you in, then caves in. Walk out early.",
 	&"ricochet": "Fires one fast shot that bounces off walls. Mind the one behind you.",
 	&"boomerang": "Throws three at once, and they come back.",

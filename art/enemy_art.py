@@ -531,7 +531,7 @@ STYLE_MOTION = {
     "lunge": "lunge", "double": "double", "overrun": "double",
     "swoop": "swoop", "scuttle": "flurry", "pounce": "pounce", "hops": "pounce", "drop": "pounce", "burrow": "burrow",
     "flurry": "flurry", "charge": "charge", "spin": "spin", "vortex": "gather", "slam": "slam", "shatter": "slam", "quake": "stomp",
-    "fissure": "plant", "stakes": "plant", "roots": "stomp", "snip": "ram", "chops": "chop", "cleave": "cleave", "backswing": "cleave", "reap": "cleave",
+    "fissure": "plant", "stakes": "plant", "raps": "chop", "herd": "ram", "roots": "stomp", "snip": "ram", "chops": "chop", "cleave": "cleave", "backswing": "cleave", "reap": "cleave",
     "lash": "fling", "reel": "reel", "latch": "bite", "skid": "slide", "whistle": "whistle", "rebound": "ride",
     "lob": "throw", "puddle": "throw", "cluster": "throw", "fan": "deal", "boomerang": "deal", "bolt": "point", "seeker": "point",
     "firewall": "sweep", "volley": "heave",
@@ -3603,6 +3603,414 @@ def mr_penstock():
 
 
 # ===================================================================================================
+# Ashgate (the campaign's city): the Board's evacuation men, and what the Dungeon has sent up ahead of itself
+# ===================================================================================================
+
+NAVY, NAVY_HI, SASH = hexc("2b3350"), hexc("46527c"), hexc("e8a02c")
+
+
+def relocation_officer():
+    """The Board's Relocation Officer: a navy greatcoat, a peaked cap with a brass plate, an amber sash and a sign that
+    says THIS WAY, which he holds in front of him like a door."""
+    skin, brass, board, board_lo = hexc("d8a888"), hexc("d8b040"), hexc("c8b488"), hexc("8a7450")
+
+    def torso(c, b, f):
+        coat(c, b, NAVY)
+        c.line((b.x0 + 1, b.y0), (b.x1 - 1, b.y1 - 2), SASH, 1.3)
+        if f:
+            for i in range(3):
+                c.px(b.x1 - 4, b.y0 + 2 + i * 2.4, brass)
+        c.rect(b.x0, b.y1 - 1, b.x1, b.y1 - 0.4, lo(NAVY, 0.5))
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.3, front=f, mouth=lo(skin, 0.55))
+        c.rect(cx - 4.6, cy - 4, cx + 4.4, cy - 2.2, NAVY)
+        c.poly([(cx - 5.4, cy - 4), (cx - 4, cy - 7), (cx + 4.6, cy - 7), (cx + 6, cy - 4)], NAVY_HI)
+        if f:
+            c.poly([(cx + 0.5, cy - 2.4), (cx + 6.4, cy - 2.4), (cx + 5.4, cy - 1.2), (cx + 1, cy - 1.2)], hexc("14161e"))
+            c.rect(cx + 1.4, cy - 5.6, cx + 3, cy - 4, brass)
+
+    def grip(c, b, f):
+        """The sign: held upright at rest, flat out ahead for a shove."""
+        x, y = b.hand[0] + 1.6, b.hand[1] + 1
+        w, h = 3.2, 7.4
+        c.rect(x - 0.6, y - 1, x + 0.2, y + 8, board_lo)
+        c.poly([(x - w, y - h), (x + w, y - h + 1.4), (x + w, y + 3.6), (x - w, y + 2.2)], board_lo)
+        c.poly([(x - w + 0.7, y - h + 1), (x + w - 0.6, y - h + 2.2), (x + w - 0.6, y + 2.7), (x - w + 0.7, y + 1.4)], board)
+        c.line((x - 1.8, y - 2.4), (x + 1.4, y - 1.7), hexc("a83a2c"), 1.0)                                    # an arrow
+        c.poly([(x + 0.8, y - 3.8), (x + 2.6, y - 1.6), (x + 0.6, y + 0.2)], hexc("a83a2c"))
+
+    rest = dict(hand=(23, 16), back_hand=(10, 18), aim=(1.0, 0.0))
+    return dict(k=6 / 6, side=5, headroom=2, sleeve=NAVY, skin=skin, hand_col=hexc("e8e4da"), legs=("greatcoat", NAVY), shoes=hexc("1a1a22"),
+                torso=torso, head=head, grip=grip, prop=lambda c, b, f: None if f else grip(c, b, f), attack="lunge", rest=rest)
+
+
+def watch_sergeant():
+    """The Watch Sergeant: a black cape with a brass chain, a tall comb helmet, mutton chops, a lantern on the belt and a
+    truncheon that has been everywhere he has."""
+    black, black_hi, brass, skin, wood = hexc("23242e"), hexc("444860"), hexc("e0b848"), hexc("d09878"), hexc("7a4a2c")
+
+    def torso(c, b, f):
+        coat(c, b, black)
+        c.poly([(b.x0 - 1.6, b.y0 + 7), (b.x0 + 0.5, b.y0 - 0.6), (b.x1 - 0.5, b.y0 - 0.6), (b.x1 + 1.6, b.y0 + 7)], black_hi)     # the cape
+        c.poly([(b.x0 - 1.6, b.y0 + 7), (b.x0 + 0.5, b.y0 - 0.6), (b.x0 + 2.6, b.y0 + 6.4)], black)
+        c.line((b.x0 + 3, b.y0 + 1), (b.x1 - 3, b.y0 + 1.8), brass, 0.6)
+        c.rect(b.x0, b.y1 - 2, b.x1, b.y1 - 0.8, hexc("5a3a22"))
+        if f:
+            c.rect(b.x0 + 1, b.y1 - 2.6, b.x0 + 4, b.y1 + 1.4, brass)                                           # the lantern
+            c.rect(b.x0 + 1.7, b.y1 - 1.8, b.x0 + 3.2, b.y1 + 0.6, hexc("fff0a0"))
+            for i in range(3):                                                                                    # stripes
+                c.line((b.x1 - 3.6, b.y0 + 3.4 + i), (b.x1 - 0.6, b.y0 + 2.8 + i), brass, 0.4)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        face(c, b, skin, r=4.5, front=f, mouth=lo(skin, 0.5))
+        for dx in ((-3.6, 4.0) if f else (-3.6,)):                                                             # chops
+            c.disc(cx + dx, cy + 1.6, 1.5, hexc("b8a890"), 2.2)
+        if f:
+            c.rect(cx - 0.8, cy + 1.6, cx + 3.6, cy + 2.4, hexc("b8a890"))
+        c.disc(cx, cy - 3.4, 4.9, black, 4.4)
+        c.rect(cx - 5.6, cy - 3, cx + 5.8, cy - 1.8, black_hi)
+        c.poly([(cx - 3, cy - 7), (cx - 0.6, cy - 9.6), (cx + 3, cy - 7)], brass)                               # the comb
+        if f:
+            c.disc(cx + 1.6, cy - 4.6, 1.4, brass)
+            c.px(cx + 1.6, cy - 4.6, WHITE)
+
+    def prop(c, b, f):
+        held_line(c, b, 11, lo(wood), w=1.9)
+        tip = held_line(c, b, 10.6, wood, w=1.3)
+        c.disc(tip[0], tip[1], 1.5, brass)
+
+    rest = dict(hand=(23, 17), back_hand=(9, 18), aim=(0.5, -1.0))
+    return dict(k=8 / 6, side=8, headroom=7, sleeve=black, skin=skin, hand_col=WHITE, legs=("trousers", hexc("2b3042")), shoes=hexc("14141a"),
+                torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+COBBLE, COBBLE_LO, COBBLE_HI = hexc("7c7f8e"), hexc("4c4e5c"), hexc("aeb2c0")
+
+
+def cobble_golem():
+    """A piece of street that stood up: cobblestones packed in mud, a drain cover for a chest and an iron bollard for a fist."""
+    mud, iron, glow = hexc("3c3430"), hexc("2c2e38"), hexc("ff9a3a")
+
+    def stones(c, cx, cy, rx, ry, salt):
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                x, y = cx + i * 2.9 + (j % 2) * 1.4, cy + j * 2.5
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.86:
+                    tone = (i * 7 + j * 5 + salt) % 4
+                    c.disc(x, y, 1.45, COBBLE_LO, 1.25)
+                    c.disc(x - 0.15, y - 0.2, 1.15, COBBLE_HI if tone == 0 else COBBLE, 0.95)
+
+    def torso(c, b, f):
+        cx, cy = (b.x0 + b.x1) / 2 + 0.5, (b.y0 + b.y1) / 2
+        c.disc(cx, cy, 8.4, mud, 6.6)
+        stones(c, cx, cy, 8.6, 6.8, 1)
+        if f:
+            c.disc(cx + 0.6, cy + 0.6, 3.4, iron, 3.0)                                                         # the drain cover
+            for dx in (-1.6, 0, 1.6):
+                c.rect(cx + 0.4 + dx, cy - 1.4, cx + 0.8 + dx, cy + 2.4, glow if b.mood == "angry" else COBBLE_LO)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 1.5
+        c.disc(cx, cy, 4.4, mud, 3.6)
+        stones(c, cx, cy, 4.6, 3.8, 2)
+        if f and b.mood != "dead":
+            for ex in (cx - 0.6, cx + 2.2):
+                c.blk(ex, cy - 0.4, 2, 2, glow)
+
+    def fist(c, b, f):
+        x, y = b.hand[0] + 0.6, b.hand[1] + 1
+        c.disc(x, y, 3.3, mud, 3.0)
+        c.rect(x - 1.7, y - 4, x + 1.7, y + 3, iron)                                                              # the bollard
+        c.disc(x, y - 4.2, 2.1, hexc("4a4e5e"), 1.3)
+        c.rect(x - 1.7, y - 1.6, x + 1.7, y - 0.8, hexc("d8d4c8"))
+
+    def back(c, b, f):
+        x, y = b.back_hand[0] + 0.6, b.back_hand[1] + 1
+        c.disc(x, y, 3.1, mud, 2.9)
+        stones(c, x, y, 3.6, 3.4, 3)
+
+    rest = dict(hand=(24, 18), back_hand=(7, 18))
+    return dict(k=8 / 6, side=5, headroom=4, wide=1, sleeve=COBBLE_LO, skin=COBBLE, hand_col=COBBLE_LO, arm_w=2.6, legs=("trousers", COBBLE_LO),
+                shoes=mud, torso=torso, head=head, prop=fist, back_prop=back, attack="overhead", rest=rest)
+
+
+def rooftop_gargoyle():
+    """A rain-black gargoyle off the guttering: bat wings, ram's horns, a lead spout for a mouth and a very long memory."""
+    st, st_lo, st_hi, lead, eye = hexc("5c6672"), hexc("363e4a"), hexc("8c98a6"), hexc("7a8c96"), hexc("ffd24a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        up = 5 if b.bob < 0 or b.mood == "angry" else 0
+        for s in (-1, 1):                                                                                         # the wings
+            x = cx + s * 3
+            tip = (x + s * 11, b.y0 - 5 - up)
+            c.poly([(x, b.y0 + 1), tip, (x + s * 11.6, b.y0 + 4 - up * 0.4), (x + s * 8, b.y0 + 3), (x + s * 7, b.y0 + 8), (x + s * 3.6, b.y0 + 6), (x, b.y1)], st_lo)
+            c.line((x, b.y0 + 1), tip, st, 0.8)
+            c.line((x, b.y0 + 2), (x + s * 7, b.y0 + 7), st, 0.4)
+        c.disc(cx, b.y0 + 5, 5.4, st_lo, 6.0)
+        c.disc(cx + 0.4, b.y0 + 4.6, 4.7, st, 5.3)
+        if f:
+            c.line((cx - 1, b.y0 + 2), (cx + 3.6, b.y0 + 2.4), st_hi, 0.5)
+            for i in range(3):
+                c.line((cx - 1.4, b.y0 + 5 + i * 1.8), (cx + 2.6, b.y0 + 5 + i * 1.8), st_lo, 0.35)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        cy += 1
+        for s in (-1, 1):                                                                                         # horns
+            c.line((cx + s * 2.6, cy - 2.6), (cx + s * 5.6, cy - 4.6), st_hi, 1.1)
+            c.line((cx + s * 5.6, cy - 4.6), (cx + s * 5.4, cy - 1.4), st_hi, 0.8)
+        c.disc(cx, cy, 4.2, st_lo, 3.8)
+        c.disc(cx + 0.4, cy - 0.3, 3.6, st, 3.2)
+        if f:
+            c.rect(cx + 1.6, cy + 0.8, cx + 6, cy + 2.2, lead)                                                       # the spout
+            c.disc(cx + 6, cy + 1.5, 0.9, hexc("1c2028"))
+            if b.mood != "dead":
+                for ex in (cx - 0.8, cx + 2.2):
+                    c.blk(ex, cy - 1, 2, 1, eye)
+        c.line((cx - 3, cy - 1), (cx - 2, cy - 2.8), st_hi, 0.4)
+
+    rest = dict(hand=(22, 20), back_hand=(10, 20))
+    return dict(k=6 / 6, side=8, headroom=5, sleeve=st_lo, skin=st, hand_col=st_hi, arm_w=1.5, legs=("trousers", st_lo),
+                shoes=st_lo, torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def canal_naga():
+    """Up out of the canal by the waist: a scaled coil in canal green, a fringed hood, a boatman's lost cap and a mouthful of dock water."""
+    sc, sc_lo, sc_hi, belly, fin = hexc("2f7a6c"), hexc("1a4a46"), hexc("62b89c"), hexc("c8d8a0"), hexc("e07a4a")
+
+    def torso(c, b, f):
+        cx = (b.x0 + b.x1) / 2 + 0.5
+        swell = 1.0 if b.mood in ("swell", "spit") else 0.0
+        for rx, y, col in ((8.6, b.y1 + 5, sc_lo), (8.0, b.y1 + 4.2, sc), (6.8, b.y1 + 1.8, sc_lo), (6.2, b.y1 + 1, sc)):   # the coils
+            c.disc(cx - 0.6, y, rx, col, 2.6)
+        c.line((cx + 7, b.y1 + 5), (cx + 11, b.y1 + 2), sc, 1.4)
+        c.poly([(cx + 10, b.y1 + 2.6), (cx + 13, b.y1 - 0.6), (cx + 12.6, b.y1 + 4)], fin)
+        for i in range(6):
+            c.px(cx - 6 + i * 2.2, b.y1 + 3.4 + (i % 2) * 0.8, sc_hi)
+        c.disc(cx, b.y0 + 5, 4.6 + swell, sc_lo, 6.6)
+        c.disc(cx + 0.3, b.y0 + 4.8, 4.0 + swell, sc, 6.0)
+        if f:
+            c.disc(cx + 1.2, b.y0 + 5.4, 2.3 + swell, belly, 5.0)
+            for i in range(4):
+                c.line((cx - 0.6, b.y0 + 2 + i * 2), (cx + 3, b.y0 + 2.2 + i * 2), lo(belly, 0.75), 0.35)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.poly([(cx - 7, cy + 4), (cx - 6.4, cy - 3), (cx, cy - 5.6), (cx + 6.6, cy - 3), (cx + 7, cy + 4), (cx, cy + 6)], sc_lo)   # the hood
+        for s in (-1, 1):
+            for dy in (-1.5, 1, 3.5):
+                c.line((cx + s * 3, cy + dy), (cx + s * 6.4, cy + dy - 0.8), fin, 0.6)
+        c.disc(cx, cy, 4.0, sc_lo, 3.8)
+        c.disc(cx + 0.4, cy - 0.3, 3.4, sc, 3.2)
+        c.disc(cx, cy - 3.6, 4.0, hexc("28324a"), 1.6)                                                              # the cap
+        c.rect(cx - 0.5, cy - 3, cx + 5, cy - 2.2, hexc("14161e"))
+        if f and b.mood != "dead":
+            for ex in (cx - 0.6, cx + 2.4):
+                c.blk(ex, cy - 0.8, 2, 2, hexc("ffe04a"))
+                c.px(ex + 0.5, cy - 0.2, EYE)
+            if b.mood in ("swell", "spit"):
+                c.disc(cx + 1.6, cy + 2, 1.6, hexc("9ae0f0"))
+            else:
+                c.line((cx, cy + 2), (cx + 3, cy + 2), sc_lo, 0.4)
+
+    rest = dict(hand=(22, 17), back_hand=(8, 17))
+    return dict(k=7 / 6, side=5, headroom=4, sleeve=sc_lo, skin=sc_hi, hand_col=sc_hi, arm_w=1.3, legs=("none",), shoes=None,
+                torso=torso, head=head, attack="spit", rest=rest)
+
+
+def the_breach():
+    """A crack in the street that has started to have ideas: heaved-up kerbstones round a red-lit hole, roots feeling about
+    for the edges and a street sign on its way in."""
+    root, root_hi, glow, hot = hexc("5a3a3a"), hexc("8c5e52"), hexc("e0502c"), hexc("ffb84a")
+
+    def torso(c, b, f):
+        cx, y = (b.x0 + b.x1) / 2 + 0.5, b.y1 + 2
+        wake = b.mood in ("swell", "spit", "angry")
+        c.rect(cx - 6.6, y - 13, cx - 5.8, y, hexc("2c2e38"))                                                        # the street sign
+        c.poly([(cx - 10, y - 14.6), (cx - 1.6, y - 12.6), (cx - 1.8, y - 9.8), (cx - 10.2, y - 11.8)], hexc("e4e0d0"))
+        c.line((cx - 8.6, y - 12.8), (cx - 3.4, y - 11.6), hexc("34405e"), 0.7)
+        for i, (dx, h) in enumerate(((-9, 5), (-5, 7.5), (0.5, 6), (5, 8.5), (9, 5))):                              # the kerb, standing up
+            c.poly([(cx + dx - 2.4, y + 2), (cx + dx - 1.8 + (i % 2), y - h + 1), (cx + dx + 1.4, y - h), (cx + dx + 2.6, y + 2)], COBBLE_LO)
+            c.poly([(cx + dx - 1.7, y + 1), (cx + dx - 1.2 + (i % 2), y - h + 1.4), (cx + dx + 0.6, y - h + 0.8), (cx + dx + 1.2, y + 1)], COBBLE_HI if i % 2 else COBBLE)
+        c.disc(cx, y + 2, 9.6, hexc("1c0e12"), 4.0)
+        c.disc(cx, y + 2.4, 7.6, lo(glow, 0.7), 2.9)
+        c.disc(cx, y + 2.8, 5.4, glow, 2.0)
+        if wake:
+            c.disc(cx, y + 2.6, 3.6, hot, 1.5)
+        for i, (dx, tx, th) in enumerate(((-6, -9, 6), (-2, -3.5, 10), (3, 5, 9), (7, 11, 5))):                    # roots
+            up = th + (3 if wake else 0) + b.bob
+            c.line((cx + dx, y + 3), (cx + (dx + tx) / 2 + 1, y - up * 0.5), root, 1.3)
+            c.line((cx + (dx + tx) / 2 + 1, y - up * 0.5), (cx + tx, y - up), root_hi, 0.8)
+        for i in range(4):
+            c.disc(cx - 9 + i * 6, y + 5.4, 1.7, COBBLE_LO, 1.3)
+            c.disc(cx - 9.2 + i * 6, y + 5.1, 1.2, COBBLE, 0.9)
+
+    return dict(k=8 / 6, sleeve=root, skin=root, hand_col=root, arm_w=0.01, legs=("none",), shoes=None, noarms=True, headroom=4, side=4,
+                torso=torso, head=lambda c, b, f: None, attack="spit")
+
+
+def rootbound():
+    """Somebody the Breach had already: grey clothes, no hurry, and roots where the laces, the fingers and the opinions were."""
+    cloth, skin, root, root_hi, glow = hexc("5e6270"), hexc("9aa694"), hexc("5a3a3a"), hexc("8c5e52"), hexc("ff8a3a")
+
+    def torso(c, b, f):
+        coat(c, b, cloth)
+        c.line((b.x0, b.y0 + 2), (b.x1, b.y0 + 6), root, 1.0)
+        c.line((b.x1, b.y0 + 1), (b.x0 + 1, b.y1 - 1), root_hi, 0.7)
+        c.line((b.x0 + 4, b.y1), (b.x0 + 2, b.y1 + 4), root, 0.8)
+        if f:
+            c.rect(b.x1 - 4, b.y0 + 3, b.x1 - 1.6, b.y0 + 5, hexc("e8c860"))                                         # an evacuation tag
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.2, lo(skin))
+        c.disc(cx + 0.4, cy - 0.3, 3.6, skin)
+        for dx, dy in ((-4, -6), (-0.5, -8), (3.4, -6.4)):
+            c.line((cx + dx * 0.4, cy - 2.6), (cx + dx, cy + dy), root, 0.9)
+            c.line((cx + dx * 0.7, cy + dy * 0.7), (cx + dx + 1.6, cy + dy + 1), root_hi, 0.5)
+        if f and b.mood != "dead":
+            for ex in (cx - 0.6, cx + 2.2):
+                c.blk(ex, cy - 0.4, 2, 2, glow)
+            c.line((cx, cy + 2.2), (cx + 3, cy + 1.9), lo(skin, 0.5), 0.5)
+
+    rest = dict(hand=(24, 15), back_hand=(20, 16))
+    return dict(k=5.5 / 6, sleeve=cloth, skin=root_hi, hand_col=root, arm_w=1.5, legs=("trousers", hexc("3e424e")), shoes=root,
+                torso=torso, head=head, attack="lunge", rest=rest)
+
+
+def the_founder():
+    """The Founder: Josiah Calloway in bronze gone green, frock coat and top hat, ten feet of him off the plinth, with the
+    ribbon-cutting scissors he was cast with."""
+    br, br_lo, br_hi, gr, gr_hi, steel = hexc("7a5a36"), hexc("4a3420"), hexc("c89a58"), hexc("4a8a78"), hexc("84c0a8"), hexc("c8ccd8")
+
+    def verd(c, pts):
+        for x, y, r in pts:
+            c.disc(x, y, r, gr, r * 0.7)
+            c.px(x - r * 0.3, y - r * 0.3, gr_hi)
+
+    def torso(c, b, f):
+        coat(c, b, br)
+        c.poly([(b.x0 - 1, b.y1 - 2), (b.x1 + 1, b.y1 - 2), (b.x1 + 2.4, b.y1 + 4), (b.x0 - 2.4, b.y1 + 4)], br_lo)
+        c.poly([(b.x0, b.y1 - 2), (b.x1, b.y1 - 2), (b.x1 + 1, b.y1 + 3), (b.x0 - 1.4, b.y1 + 3)], br)
+        if f:
+            cx = (b.x0 + b.x1) / 2 + 1
+            c.poly([(cx - 3, b.y0), (cx + 3.4, b.y0), (cx + 1, b.y1 - 2), (cx - 1, b.y1 - 2)], br_lo)
+            c.poly([(cx - 3.6, b.y0), (cx - 1.6, b.y0), (cx - 1.4, b.y0 + 7)], br_hi)
+            c.poly([(cx + 4, b.y0), (cx + 2, b.y0), (cx + 1.6, b.y0 + 7)], br_hi)
+            c.line((cx - 1, b.y1 - 4), (cx + 5, b.y1 - 3), br_hi, 0.5)                                            # the watch chain
+            for i in range(3):
+                c.px(cx, b.y0 + 3 + i * 2.2, br_hi)
+        verd(c, [(b.x0 + 1, b.y0 + 1, 2.2), (b.x1 - 1.6, b.y0 + 0.8, 1.8), (b.x0 + 3, b.y1 - 1, 1.6), (b.x1 - 0.5, b.y1 + 1.4, 1.5)])
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx, cy, 4.8, br_lo)
+        c.disc(cx + 0.3, cy - 0.3, 4.3, br)
+        for dx in ((-3.4, 3.8) if f else (-3.4,)):
+            c.disc(cx + dx, cy + 2.4, 1.9, br_lo, 2.8)
+            c.disc(cx + dx - 0.2, cy + 2, 1.3, br_hi, 2.0)
+        if f:
+            e = hexc("ff7a3a") if b.mood == "angry" else hexc("e8e0c0")
+            for ex in (cx - 0.6, cx + 2.2):
+                c.blk(ex, cy - 0.6, 3, 2, e)
+                c.rect(ex - 0.4, cy - 1.6, ex + 1.4, cy - 1.0, br_lo)
+            c.line((cx - 0.4, cy + 2.6), (cx + 3, cy + 2.4), br_lo, 0.6)
+        c.disc(cx, cy - 4.4, 6.4, br_lo, 1.4)                                                                       # the top hat
+        c.poly([(cx - 4, cy - 5), (cx - 4.4, cy - 12), (cx + 4.6, cy - 12), (cx + 4.2, cy - 5)], br)
+        c.rect(cx - 4, cy - 6.8, cx + 4.2, cy - 5.4, br_lo)
+        c.disc(cx + 0.1, cy - 11.6, 4.5, br_hi, 1.1)
+        verd(c, [(cx - 2.6, cy - 9.4, 1.6), (cx + 2.8, cy - 11.4, 1.7), (cx - 3.4, cy - 3.4, 1.4)])
+        if not b.worn and b.mood != "angry":
+            c.disc(cx + 1, cy - 14, 1.9, hexc("a8b0c0"), 1.5)                                                         # a pigeon
+            c.disc(cx + 2.8, cy - 15.2, 1.0, hexc("6a7490"))
+            c.px(cx + 4, cy - 15.2, SASH)
+
+    def prop(c, b, f):
+        """The scissors: two blades as long as he is, open when he means it."""
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        ux, uy = ax / n, ay / n
+        hx, hy = b.hand[0] + 0.5, b.hand[1] + 1
+        spread = 0.34 if b.mood == "angry" and not b.hit else (0.05 if b.hit else 0.14)
+        for s in (-1, 1):
+            ca, sa = math.cos(spread * s), math.sin(spread * s)
+            vx, vy = ux * ca - uy * sa, ux * sa + uy * ca
+            px, py = -vy * s, vx * s
+            root = (hx + ux * 3, hy + uy * 3)
+            tip = (root[0] + vx * 15, root[1] + vy * 15)
+            c.poly([(root[0] - px * 0.4, root[1] - py * 0.4), (root[0] + px * 1.9, root[1] + py * 1.9), tip], lo(steel, 0.7))
+            c.line(root, tip, steel, 0.8)
+            loop = (hx - vx * 4 + px * 1.6, hy - vy * 4 + py * 1.6)
+            c.line(root, loop, hexc("c8982c"), 1.1)
+            c.disc(loop[0], loop[1], 2.6, hexc("c8982c"))
+            c.disc(loop[0], loop[1], 1.4, br_lo)
+        c.disc(hx + ux * 3, hy + uy * 3, 1.2, GOLD)
+
+    rest = dict(hand=(24, 17), back_hand=(9, 17), aim=(0.4, -1.0))
+    return dict(k=15 / 6, side=16, headroom=18, wide=2, sleeve=br, skin=br_hi, hand_col=br, arm_w=2.8, legs=("trousers", br_lo), shoes=br_lo,
+                torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+def chair_calloway():
+    """Chair Calloway: a long charcoal coat with a crimson lining and a chain of office, silver hair pinned up like a verdict,
+    and the Board's gavel, which was made for a bigger table."""
+    coal, coal_hi, crimson, skin, silver, wood = hexc("2c2a34"), hexc("504c60"), hexc("a02438"), hexc("d8b096"), hexc("d8dce6"), hexc("6a3424")
+
+    def torso(c, b, f):
+        coat(c, b, coal)
+        c.poly([(b.x0 - 2, b.y0 + 2.4), (b.x0 + 0.4, b.y0 - 1), (b.x1 - 0.4, b.y0 - 1), (b.x1 + 2, b.y0 + 2.4)], coal_hi)        # square shoulders
+        if f:
+            cx = (b.x0 + b.x1) / 2 + 1
+            c.poly([(cx - 2.8, b.y0 - 1), (cx + 3, b.y0 - 1), (cx + 0.8, b.y0 + 7), (cx - 0.6, b.y0 + 7)], hexc("ece6da"))
+            c.poly([(cx - 4, b.y0 - 1), (cx - 2, b.y0 - 1), (cx - 0.2, b.y1), (cx - 1.8, b.y1)], crimson)
+            c.poly([(cx + 4.2, b.y0 - 1), (cx + 2.4, b.y0 - 1), (cx + 0.6, b.y1), (cx + 2, b.y1)], crimson)
+            for i in range(7):                                                                                            # the chain of office
+                t = i / 6
+                c.disc(cx - 5 + t * 10.4, b.y0 + 1 + math.sin(t * math.pi) * 5, 0.75, GOLD)
+            c.disc(cx + 0.2, b.y0 + 7.4, 1.7, GOLD)
+            c.disc(cx + 0.2, b.y0 + 7.4, 0.9, crimson)
+        else:
+            c.line(((b.x0 + b.x1) / 2, b.y0 + 2), ((b.x0 + b.x1) / 2, b.y1), lo(coal, 0.6), 0.6)
+
+    def head(c, b, f):
+        cx, cy = b.head
+        c.disc(cx - 1.6, cy - 5.4, 2.9, lo(silver, 0.8), 2.6)                                                            # the bun
+        c.disc(cx - 1.9, cy - 5.9, 2.2, silver, 1.9)
+        c.line((cx - 5.4, cy - 7.4), (cx + 2.4, cy - 3.8), crimson, 0.6)                                                 # and what holds it
+        c.disc(cx - 0.4, cy - 0.8, 5.0, lo(silver, 0.8), 4.6)
+        face(c, b, skin, r=4.4, front=f, mouth=hexc("8a2434"))
+        c.disc(cx - 0.6, cy - 3.2, 4.6, silver, 2.0)
+        if f:
+            c.disc(cx - 3.8, cy - 0.4, 1.3, silver, 2.8)
+            c.line((cx - 1, cy - 0.1), (cx + 4.2, cy - 0.1), GOLD, 0.35)                                                  # half-moon glasses
+            c.disc(cx - 3.6, cy + 2.6, 0.6, GOLD)
+
+    def prop(c, b, f):
+        """The gavel: a handle as long as an arm and a head as big as hers."""
+        ax, ay = b.aim
+        n = math.hypot(ax, ay) or 1.0
+        ux, uy = ax / n, ay / n
+        px, py = -uy, ux
+        hx, hy = b.hand[0] + 0.5, b.hand[1] + 1
+        at = lambda along, out: (hx + ux * along + px * out, hy + uy * along + py * out)
+        c.line(at(-5, 0), at(8, 0), lo(wood, 0.7), 1.7)
+        c.line(at(-5, 0), at(8, 0), wood, 1.0)
+        c.poly([at(6, -5.4), at(6, 5.4), at(11.4, 5.4), at(11.4, -5.4)], lo(wood, 0.75))
+        c.poly([at(6.8, -4.8), at(6.8, 4.8), at(10.2, 4.8), at(10.2, -4.8)], hexc("8c4a30"))
+        for o in (-5, -3, 3, 5):
+            c.line(at(5.8, o), at(11.6, o), GOLD, 0.7)
+
+    rest = dict(hand=(24, 17), back_hand=(8, 18), aim=(0.35, -1.0))
+    return dict(k=13 / 6, side=15, headroom=15, wide=1, sleeve=coal, skin=skin, hand_col=skin, arm_w=2.4, legs=("greatcoat", coal),
+                shoes=hexc("16141c"), torso=torso, head=head, prop=prop, attack="overhead", rest=rest)
+
+
+# ===================================================================================================
 # The Bureau (third show-runner): the Archive and the Condemned Wing
 # ===================================================================================================
 
@@ -4047,6 +4455,8 @@ ENEMIES = {
     "board_hound": board_hound, "tusked_boar": tusked_boar, "bramble_shambler": bramble_shambler, "spriggan": spriggan, "huntsman": huntsman, "wasp_nest": wasp_nest, "wasp": wasp, "giant_mole": giant_mole, "crow_flock": crow_flock, "gnoll_reaper": gnoll_reaper,
     "sinkhole_ooze": sinkhole_ooze, "land_surveyor": land_surveyor, "straw_pile": straw_pile, "strawman": strawman,
     "threshing_engine": threshing_engine, "mr_penstock": mr_penstock, "warden_ashby": warden_ashby,
+    "relocation_officer": relocation_officer, "watch_sergeant": watch_sergeant, "cobble_golem": cobble_golem, "rooftop_gargoyle": rooftop_gargoyle,
+    "canal_naga": canal_naga, "the_breach": the_breach, "rootbound": rootbound, "the_founder": the_founder, "chair_calloway": chair_calloway,
     "silverfish_swarm": silverfish_swarm, "paper_golem": paper_golem, "bookend_gargoyle": bookend_gargoyle, "inkblot_ooze": inkblot_ooze, "red_tape_mummy": red_tape_mummy, "the_shredder": the_shredder, "wet_floor_sign": wet_floor_sign, "cement_golem": cement_golem, "dust_devil": dust_devil, "loose_nail_gun": loose_nail_gun, "live_wire_serpent": live_wire_serpent, "foreman_1712": foreman_1712, "the_scaffold": the_scaffold, "clerk_of_records": clerk_of_records,
 }
 

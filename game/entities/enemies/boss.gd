@@ -28,6 +28,9 @@ const SHOUTS := {
 	&"warden_ashby": {&"stand_there": "STAND WHERE YOU ARE!", &"board_property": "BOARD PROPERTY!", &"loose": "LOOSE!", &"signature": "FETCH THEM!"},
 	&"threshing_engine": {&"threshing": "WHUMP! WHUMP!", &"let_off_steam": "HISSSS!", &"bales_out": "BALES OUT!", &"full_steam": "CHUGGA-CHUGGA!", &"signature": "BRINGING IN THE SHEAVES!"},
 	&"mr_penstock": {&"mind_the_pipes": "MIND THE PIPES!", &"righty_tighty": "RIGHTY-TIGHTY!", &"hose_down": "HOSE DOWN!", &"signature": "PRESSURE'S UP!"},
+	&"the_founder": {&"cut_the_ribbon": "SNIP!", &"step_down": "MIND THE STEP!", &"foundation_stones": "I LAY THIS STONE!", &"pigeons": "COO!", &"signature": "I DECLARE THIS SQUARE OPEN!"},
+	&"chair_calloway": {&"motion_carried": "CARRIED!", &"golden_handshake": "THANK YOU FOR YOUR SERVICE!", &"dividend": "YOUR SHARE!", &"any_objections": "ANY OBJECTIONS?",
+		&"signature": "NOTICE TO QUIT!"},
 }
 
 ## A volley of memos after the Regional Manager's desk slam (and his all-hands).

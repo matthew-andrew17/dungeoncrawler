@@ -9,6 +9,7 @@ inner wall) and the prop sheet (game/assets/sprites/props.png: biome skins for b
 """
 from __future__ import annotations
 
+import math
 import os
 
 from PIL import Image, ImageDraw
@@ -1374,6 +1375,110 @@ def lowfield_tiles():
 
 
 # ==================================================================================================
+# Ashgate (the campaign's city): terraces under slate, gaslit windows, wet setts and a canal
+# ==================================================================================================
+
+AG = hx({
+    "sett": "666a7e", "sett_hi": "72778c", "sett_wet": "5c6176", "sett_lo": "505469", "puddle": "46546e", "puddle_hi": "8296b4",
+    "cobble": "565968", "cobble_hi": "6c7082", "cobble_lo": "3f424f", "slab": "777a88", "slab_lo": "5a5d6b", "wet": "7088a8",
+    "water": "16263a", "water_hi": "3a5f86", "glint": "c89a50", "brick": "7c4638", "brick_hi": "965844", "brick_lo": "5a3028",
+    "mortar": "40282a", "roof": "454a5c", "roof_hi": "5b6176", "roof_lo": "333746", "stone": "8a8c98", "stone_hi": "aeb0ba", "stone_lo": "5e606c",
+    "window": "ffcf7a", "window_hi": "fff2c8", "window_dk": "1c2233", "sill": "a6a29c", "door": "2f4a4a", "door_hi": "456a66",
+    "iron": "24262e", "iron_hi": "4c505e", "lamp": "ffbf5a", "lamp_hi": "fff4c0", "red": "b03a34", "red_hi": "d85c4c", "cream": "ece2c8", "cream_lo": "bcae90",
+    "blue": "34608c", "blue_hi": "5486b4", "wood": "7a5636", "wood_hi": "a07a50", "wood_lo": "543a26", "brass": "d8ac48", "brass_hi": "f8e08c",
+    "paper": "efe6cc", "ink": "3a3440", "amber": "e8a02c", "navy": "2b3350", "navy_hi": "46527c", "leaf": "3a6a44", "leaf_hi": "5e9258",
+    "hide": "8a5434", "hide_hi": "b07448", "hide_lo": "5e3824", "rope": "c0a878",
+})
+
+
+def ag_floor(variant):
+    """Setts in rows, worn smooth: close in tone, so the street lies flat and what stands on it reads."""
+    def fn(x, y, u, v):
+        row = int(v * 4)
+        a, b = (u * 3 + row * 0.5) % 1.0, (v * 4) % 1.0
+        if variant == 2 and (u - 0.5) ** 2 / 0.13 + (v - 0.5) ** 2 / 0.07 < 1:                # standing water
+            return AG["puddle_hi"] if (u - 0.42) ** 2 / 0.05 + (v - 0.36) ** 2 / 0.008 < 1 else AG["puddle"]
+        if a < 0.14 or b < 0.17:
+            return AG["sett_lo"]
+        n = h32(int(u * 3 + row * 0.5), row, 91 + variant) % 6
+        return AG["sett_hi"] if n == 0 or b < 0.34 else (AG["sett_wet"] if n == 1 else AG["sett"])
+    return diamond(fn)
+
+
+def ag_pit():
+    def fn(x, y, u, v):
+        if abs(math.sin(u * 7 + v * 4 + 0.6)) < 0.09:
+            return AG["water_hi"]
+        return AG["glint"] if h32(x // 2, y, 2) % 41 == 0 else AG["water"]
+    return diamond(fn)
+
+
+def ag_cap(x, y):
+    """Slates, in courses, running down towards the street."""
+    if y % 4 == 0:
+        return AG["roof_lo"]
+    if (x + (y // 4 % 2) * 3) % 6 == 0:
+        return AG["roof_lo"]
+    return AG["roof_hi"] if y % 4 == 1 or h32(x // 6, y // 4, 7) % 5 == 0 else AG["roof"]
+
+
+def ag_face(variant, height):
+    def face(u, vy, left):
+        u, vy = int(u), int(vy)
+        if vy < 2:
+            return AG["stone_hi"] if vy == 0 else AG["stone_lo"]                             # the gutter
+        course = vy // 3
+        su = u + (course % 2) * 2
+        c = AG["mortar"] if vy % 3 == 2 or su % 5 == 4 else (AG["brick_hi"] if h32(su // 5, course, 3) % 5 == 0 else AG["brick"])
+        if height <= 10:
+            return c
+        if vy >= height - 3:
+            return AG["stone"] if vy == height - 3 else AG["stone_lo"]
+        if variant in ("lit", "dark", "half"):
+            for x0, on in ((2, variant == "lit"), (9, variant != "dark")):
+                if x0 <= u <= x0 + 4 and 5 <= vy <= 15:
+                    if vy == 5 or vy == 15:
+                        return AG["sill"]
+                    if u == x0 + 2 or vy == 10:
+                        return AG["cream_lo"] if on else AG["iron_hi"]
+                    if on:
+                        return AG["window_hi"] if vy < 9 else AG["window"]
+                    return AG["window_dk"]
+        if variant == "door":
+            if 4 <= u <= 11 and vy >= 6:
+                if vy < 8 or u in (4, 11):
+                    return AG["stone_hi"] if vy < 8 else AG["stone"]
+                if vy < 11:
+                    return AG["window"] if u % 2 else AG["window_hi"]                        # the fanlight
+                if u == 10 and vy == 15:
+                    return AG["brass_hi"]
+                return AG["door_hi"] if u in (6, 9) or vy == 16 else AG["door"]
+        return c
+    return face
+
+
+def ag_cracked_face(u, vy, left):
+    """A bricked-up doorway, and not by a bricklayer."""
+    c = ag_face("plain", WALL_H)(u, vy, left)
+    if 3 <= u <= 12 and 6 <= vy < WALL_H - 1:
+        if int(vy) % 5 == 0 or (int(u) + int(vy) // 5 * 3) % 6 == 0:
+            return AG["mortar"]
+        return AG["stone"] if h32(int(u) // 6, int(vy) // 5, 8) % 3 else AG["stone_lo"]
+    return c
+
+
+def ashgate_tiles():
+    face = ag_face("lit", WALL_H)
+    low_face = ag_face("plain", LOW_H)
+    return [ag_floor(0), ag_floor(1), ag_floor(2), ag_pit(), block(WALL_H, ag_cap, ag_face("plain", WALL_H)), block(LOW_H, ag_cap, low_face),
+            block(WALL_H, ag_cap, face), block(WALL_H, ag_cap, ag_face("half", WALL_H)), block(WALL_H, ag_cap, ag_face("door", WALL_H))] \
+        + [wedge(WALL_H, k, ag_cap, face, AG["roof_hi"]) for k in WEDGES] \
+        + [wedge(LOW_H, k, ag_cap, low_face, AG["roof_hi"]) for k in WEDGES] \
+        + [None] * 4 \
+        + [None, block(WALL_H, cracked_cap(ag_cap, AG["iron"], 13), ag_cracked_face)]
+
+
+# ==================================================================================================
 # Floor 31 (Lowfield's swallowed fields): the same grass, put away between the Dungeon's filing drawers
 # ==================================================================================================
 
@@ -2181,7 +2286,7 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
             "kitchens": kitchen_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
-            "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles, "floor_31": floor_31_tiles,
+            "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles, "floor_31": floor_31_tiles, "ashgate": ashgate_tiles,
             "archive": archive_tiles, "condemned_wing": condemned_tiles}
 
 

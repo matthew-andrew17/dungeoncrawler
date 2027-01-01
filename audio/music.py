@@ -930,6 +930,22 @@ spec("lowfield", bpm=108, tonic=43, mode="mixolydian", swing=0.56, seed=151, ran
                 bass=dict(inst="tri", style="gallop", gain=.3),
                 stab=dict(inst="fiddle", gain=.075, pat=[(0, .9), (1.5, .5), (2.5, .7)], lo=62)))
 
+# Ashgate, being emptied: a slow night tune on a clarinet, a clock somewhere, water under everything. The fight layer marches.
+spec("ashgate", bpm=94, tonic=45, mode="dorian", swing=0.58, seed=173, range=(62, 84), density="mid",
+     prog=[(0, "m7", 2), (5, "7", 1), (0, "m7", 1), (3, "M7", 1), (10, "M", 1), (5, "7", 1), (7, "7", 1)],
+     bass=dict(inst="upright", style="walk", gain=.42, lo=33),
+     comp=dict(inst="gtr", pat="pickup", gain=.12, lo=52),
+     pad=dict(inst="strings", gain=.034, lo=57),
+     lead=["clar", "muted"], lead_gain=.22, double=("vibes", 12, .04),
+     perc={"brush": [(1, .12), (3, .12), (2.5, .06)], "tick": [(k, .05) for k in range(4)], "kick_soft": [(0, .16), (2.5, .1)]},
+     tex=[dict(snd="drip", gain=.06, every=1, n=(0, 1), grid=.5, pan=.5), dict(snd="ding", gain=.05, every=8, offset=7, beats=[0], pan=-.4),
+          dict(snd="clink", gain=.04, every=4, offset=2, n=(1, 1), grid=.5, pan=.3)],
+     fight=dict(drums=[{"snare": [(0, .35), (.75, .2), (1, .42), (2, .35), (2.75, .2), (3, .45), (3.5, .25)], "tom_lo": [(0, .8), (2, .8), (3.5, .4)], "hat": eighths(.06, .05)}],
+                fill=True, crash_every=8,
+                arp=dict(inst="pizz", gain=.09, step=.5, lo=60, pat="updown"),
+                bass=dict(inst="tri", style="gallop", gain=.3),
+                stab=dict(inst="lowbrass", gain=.075, pat=[(0, .8), (1.5, .4), (2, .8)], lo=52)))
+
 # The camp by the gatehouse: a fire, a guitar, people who made it this far. Warm, but nobody is celebrating.
 spec("camp", bpm=88, tonic=38, mode="dorian", swing=0.56, seed=153, range=(62, 81), density="mid",
      prog=[(0, "m", 1), (5, "M", 1), (10, "M", 1), (0, "m", 1), (3, "M", 1), (10, "M", 1), (5, "M", 1), (0, "m", 1)],
@@ -1024,7 +1040,7 @@ spec("boss_bureau", bpm=132, tonic=43, mode="minor", swing=0.5, seed=141, range=
                 counter=dict(inst="muted", off=-12, gain=.1, delay=0)))
 
 ORDER = ["sewers", "cubicle_farm", "loading_docks", "showroom", "hollowmere_manor", "grounds", "kitchens", "ossuary_set",
-         "archive", "condemned_wing", "wychwood", "lowfield", "camp", "vask_lab", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
+         "archive", "condemned_wing", "wychwood", "lowfield", "ashgate", "camp", "vask_lab", "lot", "title", "boss_velocorp", "boss_gravemark", "boss_bureau"]
 
 
 def render(tid):

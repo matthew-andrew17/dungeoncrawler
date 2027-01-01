@@ -35,11 +35,11 @@ const BEAM_LOOKS: Array[String] = ["mirror", "projector"]
 ## a cleaver on a chain, a mower, a forklift, a sludge skip on rails, a wrecking ball, a swinging censer,
 ## a log on ropes. Sets use them outside quests too (BiomeDefinition.hazard_look).
 const HAZARD_LOOKS: Array[String] = ["blade", "cart", "polisher", "cleaver", "mower", "forklift", "skip",
-	"wrecking", "censer", "log", "bale"]
+	"wrecking", "censer", "log", "bale", "wagon"]
 const AT_PLACES: Array[String] = ["start", "combat", "far", "vault"]
 ## How the things you work are drawn (QuestTarget, PuzzlePart). What you pick up has an `icon` instead.
 const LOOKS: Array[String] = ["portrait", "lock", "tomb", "gate", "lift", "counter",
-	"lever", "brazier", "stamp", "valve", "plate", "reader", "panel", "windlass", "sun_lamp"]
+	"lever", "brazier", "stamp", "valve", "plate", "reader", "panel", "windlass", "sun_lamp", "gas_lamp", "bell"]
 ## Something in the world that shows a sequence's order (`clue_look`, on a campaign map, at `<id>@clue`; ClueStone).
 const CLUE_LOOKS: Array[String] = ["sundial"]
 const MAX_STEPS := 6

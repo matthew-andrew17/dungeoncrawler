@@ -17,7 +17,8 @@ const SKIP_STEP := 4.0
 ## Look -> its name in a death notice (one per QuestLog.HAZARD_LOOKS; the campaign scenario checks).
 const NAMES := {"blade": "swinging blade", "cart": "runaway cart", "polisher": "floor polisher", "cleaver": "swinging cleaver",
 	"mower": "lawnmower", "forklift": "forklift", "skip": "runaway sludge skip", "wrecking": "wrecking ball",
-	"censer": "swinging censer", "log": "swinging log", "bale": "rolling bale"}
+	"censer": "swinging censer", "log": "swinging log", "bale": "rolling bale",
+	"wagon": "empty evacuation wagon"}
 
 var a := Vector2.ZERO
 var b := Vector2.ZERO
@@ -185,6 +186,12 @@ func _draw() -> void:
 			for k in 5:
 				var d := Vector2.from_angle(turn + k * TAU / 5.0)
 				draw_line(Vector2(0, -9) + d * 9.0, Vector2(0, -9) + d * 12.0, Color("e6c266"), 1.0)
+		"wagon":
+			# Nobody is driving it. It rocks on its springs, and it's mirrored for a street that runs the other way.
+			var mirrored := (b.x - a.x) * (b.y - a.y) < 0.0
+			draw_set_transform(Vector2(0, -absf(sin(_t * 9.0)) * 1.2), sin(_t * 9.0) * 0.03, Vector2(-1.0 if mirrored else 1.0, 1.0))
+			PropSprite.draw(self, &"v_wagon", Vector2.ZERO)
+			draw_set_transform(Vector2.ZERO)
 		"mower":
 			draw_rect(Rect2(-9, -10, 18, 8), dark)
 			draw_rect(Rect2(-8, -9, 16, 6), Color("4f8a3a"))

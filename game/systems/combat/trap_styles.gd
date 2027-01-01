@@ -36,6 +36,8 @@ const STYLES := {
 		"status": {"stun_time": 0.4}, "type": &"blunt"},
 	&"falling_hod": {"name": "Unsecured Hod", "damage": 1.6, "radius": 1.2, "telegraph": 0.9, "knockback": 1.5,
 		"status": {"slow": 0.3, "slow_time": 1.0}, "type": &"physical"},
+	&"coal_hole": {"name": "Coal Hole Cover", "damage": 1.1, "radius": 1.05, "telegraph": 0.7, "knockback": 1.8,
+		"status": {"slow": 0.4, "slow_time": 1.5}, "type": &"blunt"},
 }
 
 const STATUS_KEYS := ["burn_dps", "burn_time", "bleed_dps", "bleed_time", "slow", "slow_time", "root_time", "stun_time"]

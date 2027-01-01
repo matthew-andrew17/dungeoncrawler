@@ -142,3 +142,10 @@ func test_routines_leave_time_to_move() -> void:
 			last = float(b.at)
 			var toward := Vector2(10, 4)
 			assert_true(float(MeleePattern.zone(b, Vector2.RIGHT, toward).radius) > 0.0, "%s tells the bots" % style)
+
+
+## A beat that walks in on you (`step`) says how close it gets (`out`): without it the swing broke in the middle of a fight.
+func test_a_beat_that_steps_in_knows_where_to_stop() -> void:
+	for style: StringName in MeleePattern.BEATS:
+		for beat: Dictionary in MeleePattern.BEATS[style]:
+			assert_true(not beat.has("step") or beat.has("out"), "%s: a step needs an out" % style)

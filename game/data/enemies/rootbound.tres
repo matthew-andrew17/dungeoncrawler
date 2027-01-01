@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/enemy_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rootbound"
+display_name = "Rootbound"
+description = "Somebody the Breach got to first. The coat is still buttoned and there is still an evacuation tag on it. Everything the coat was for has gone to roots."
+sprite = &"rootbound"
+color = Color(0.37, 0.38, 0.44, 1)
+body_radius = 5.5
+max_health = 14.0
+move_speed = 84.0
+armor = 0.0
+damage = 8.0
+knockback = 40.0
+aggro_radius = 200.0
+attack_range = 30.0
+telegraph_time = 0.35
+attack_time = 0.2
+recover_time = 0.7
+attack_cooldown = 0.8
+xp_value = 1
+budget_cost = 1
+behavior = &"grunt"
+family = &"city"
+creature_type = &"undead"
+attack_style = &"latch"
+strike = &"leaves"
+gold_min = 0
+gold_max = 0
+health_orb_chance = 0.0
+item_drop_chance = 0.0

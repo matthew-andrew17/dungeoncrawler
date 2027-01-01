@@ -50,7 +50,9 @@ const WEAPON_LOOKS := {&"folding_chair": "chair", &"claw_hammer": "hammer", &"ru
 	&"secateurs": "secateurs", &"guillotine_arm": "guillotine_arm", &"red_tape_bow": "red_tape_bow", &"concertina_file": "concertina_file",
 	&"live_cable": "live_cable", &"putty_knife": "putty_knife", &"half_bricks": "half_bricks", &"blackthorn_spike": "blackthorn_spike",
 	&"fairy_harp": "fairy_harp", &"badger_mitts": "badger_mitts", &"pitchfork": "pitchfork", &"weathervane": "weathervane",
-	&"barbed_wire_bow": "barbed_wire_bow", &"roasting_spit": "roasting_spit", &"frying_pan_banjo": "frying_pan_banjo", &"waffle_irons": "waffle_irons"}
+	&"barbed_wire_bow": "barbed_wire_bow", &"roasting_spit": "roasting_spit", &"frying_pan_banjo": "frying_pan_banjo", &"waffle_irons": "waffle_irons",
+	&"paviours_rammer": "paviours_rammer", &"lamplighters_pole": "lamplighters_pole", &"door_knockers": "door_knockers",
+	&"street_organ": "street_organ", &"umbrella_bow": "umbrella_bow", &"hatpin": "hatpin"}
 ## Half-arc (radians) each weapon sweeps through a melee swing: heavy things swing wide.
 const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iron": 1.3, "sword": 1.1,
 	"katana": 1.25, "staff": 0.7, "selfie_stick": 0.7, "bow": 0.5, "compound_bow": 0.5, "crossbow": 0.4, "fists": 0.5,
@@ -66,11 +68,12 @@ const SWING_ARCS := {"chair": 1.4, "hammer": 1.5, "sledgehammer": 1.7, "tire_iro
 	"antler_bow": 0.5, "dinner_gong": 1.3, "hall_gauntlets": 0.5, "burial_sword": 1.2, "grandmothers_skull": 0.7, "coffin_nail": 0.8,
 	"croquet_mallet": 1.5, "garden_sprayer": 0.7, "secateurs": 0.8, "guillotine_arm": 1.2, "red_tape_bow": 0.5, "concertina_file": 1.3,
 	"live_cable": 0.7, "putty_knife": 0.8, "half_bricks": 0.5, "blackthorn_spike": 0.8, "fairy_harp": 1.3, "badger_mitts": 0.5,
-	"pitchfork": 1.2, "weathervane": 0.7, "barbed_wire_bow": 0.5, "roasting_spit": 0.5, "frying_pan_banjo": 1.3, "waffle_irons": 0.5}
+	"pitchfork": 1.2, "weathervane": 0.7, "barbed_wire_bow": 0.5, "roasting_spit": 0.5, "frying_pan_banjo": 1.3, "waffle_irons": 0.5,
+	"paviours_rammer": 1.6, "lamplighters_pole": 0.7, "door_knockers": 0.5, "street_organ": 1.3, "umbrella_bow": 0.5, "hatpin": 0.8}
 ## Weapon looks drawn by _draw_bow, and the ones held upright at rest like a walking stick.
 const BOW_LOOKS := WeaponArt.BOW_LOOKS
 const STAFF_LOOKS: Array[String] = ["staff", "selfie_stick", "toadstool_staff", "barcode_wand", "candelabra", "toasting_fork",
-	"requisition_stamp", "wasp_staff", "laser_pointer", "standard_lamp", "grandmothers_skull", "garden_sprayer", "live_cable", "weathervane"]
+	"requisition_stamp", "wasp_staff", "laser_pointer", "standard_lamp", "grandmothers_skull", "garden_sprayer", "live_cable", "weathervane", "lamplighters_pole"]
 ## A swing pulls back this much (fraction of its arc) past the wind-up angle before the sweep, and
 ## overshoots the end by SWING_OVERSHOOT before settling in recovery.
 const SWING_PULLBACK := 0.25

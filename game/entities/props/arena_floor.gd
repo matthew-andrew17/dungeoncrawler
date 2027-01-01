@@ -8,7 +8,7 @@ const FRAME := Vector2(224, 112)
 ## Rows of the sheet (art/arena_art.py FLOORS).
 const ORDER: Array[StringName] = [&"regional_manager", &"vp_of_synergy", &"dock_master", &"gordon_reach_truck", &"lady_hollowmere",
 	&"ossuary_curator", &"topiary_dragon", &"the_gravy", &"the_great_file", &"clerk_of_records", &"warden_ashby",
-	&"threshing_engine", &"mr_penstock"]
+	&"threshing_engine", &"mr_penstock", &"the_founder", &"chair_calloway"]
 ## Cells from the middle that the picture reaches.
 const REACH := 5
 

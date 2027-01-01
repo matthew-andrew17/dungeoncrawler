@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBaseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/item_base_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"lamplighters_pole"
+display_name = "Lamplighter's Pole"
+description = "It's for lighting the lamps along a whole street without a ladder. It works better the more of the street has come out to see what you're doing."
+slot = &"weapon"
+family = &"staff"
+class_affinity = Array[StringName]([&"pyromancer"])
+implicits = PackedStringArray("damage +12%", "intellect +1")
+basic_attack = &"staff_zap"
+color = Color(1.0, 0.604, 0.173, 1)
+home_biomes = Array[StringName]([&"ashgate"])
+trick = {"crowd_bonus": 0.08}

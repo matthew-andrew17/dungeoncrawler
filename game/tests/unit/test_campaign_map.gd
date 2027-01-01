@@ -203,7 +203,7 @@ func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 ## The Dungeon is silent through Act 1 and finds its voice in Act 2 (Matt, 2026-12-30: like Planet in Alpha Centauri).
 ## A new line from it belongs to that arc: add it here on purpose (STORY_GUIDE "The System AI in stories").
 func test_the_dungeon_only_speaks_where_the_story_has_it_speak() -> void:
-	var voice := {"floor_31": 1, "pumping_station": 2, "lowfield": 2}
+	var voice := {"floor_31": 1, "pumping_station": 2, "lowfield": 2, "ashgate": 2, "hall_of_records": 2, "boards_tower": 2}
 	for file in ResourceLoader.list_directory("res://data/campaign"):
 		if not file.ends_with(".tres"):
 			continue
@@ -248,12 +248,13 @@ func test_every_gate_map_returns_to_its_hub_and_can_be_opened() -> void:
 		c.clear_map(id)
 
 
-func test_acts_one_and_two_run_in_order() -> void:
+func test_the_acts_run_in_order() -> void:
 	var route: Array[StringName] = [&"test_grounds"]
 	while not CampaignState.map(route[-1]).unlocks.is_empty():
 		route.append(CampaignState.map(route[-1]).unlocks[0])
 	assert_eq(route, [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab", &"lowfield"] as Array[StringName])
-	assert_eq(CampaignState.story_order().slice(-5), [&"lowfield", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"] as Array[StringName])
+	assert_eq(CampaignState.story_order().slice(-10), [&"lowfield", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station",
+		&"ashgate", &"canal_quays", &"market_ward", &"hall_of_records", &"boards_tower"] as Array[StringName])
 	var heart := CampaignState.map(&"deep_wychwood").to_plan()
 	assert_false(heart.boss.is_empty(), "Warden Ashby waits in the Heart of Wychwood")
 	var lab := CampaignState.map(&"vask_lab")
@@ -283,6 +284,90 @@ func test_lowfield_has_houses_people_and_a_windmill() -> void:
 	var hill := CampaignState.map(&"mill_hill")
 	var at := hill.cells_of("o")[0]
 	assert_false(hill.to_plan().layout().is_walkable(at), "nobody walks through the mill")
+
+
+## Pip waits in Lamp Square until the Market Ward is empty; then the same square has the two of them in it.
+func test_people_in_ashgate_come_and_go_with_the_story() -> void:
+	var quarter := CampaignState.map(&"ashgate")
+	assert_eq(quarter.to_plan().enemy_count(), 0, "nothing hunts you in the Old Quarter")
+	assert_eq(quarter.cells_of("f").size(), quarter.folk.size())
+	for at in quarter.cells_of("f"):
+		assert_true(quarter.to_plan().layout().is_walkable(at), "there is floor under %s" % at)
+	var c := CampaignState.create(7, GameContent.org(&"gravemark"))
+	var about := func() -> Array[String]:
+		var out: Array[String] = []
+		for who: Dictionary in quarter.folk:
+			if c.is_about(who):
+				out.append(str(who.label))
+		return out
+	assert_eq(about.call(), ["Mrs Abara, baker", "Pip"] as Array[String])
+	c.clear_map(&"canal_quays")
+	assert_true((about.call() as Array).has("Nell Cray, county drains"), "Nell came up on the first barge")
+	c.clear_map(&"market_ward")
+	assert_true((about.call() as Array).has("Tomas, Pip's dad"), "he came back for her")
+	assert_eq((about.call() as Array).count("Pip"), 1, "and Pip isn't in two places")
+	c.clear_map(&"boards_tower")
+	assert_false((about.call() as Array).has("Nell Cray, county drains"), "nor is Nell")
+
+
+## A city is houses, not wall tiles: every city map is built up, on solid ground, and clear of its ways in and out.
+func test_city_maps_are_built_of_terraces() -> void:
+	var sheet := (load("res://assets/tiles/terraces.png") as Texture2D).get_size()
+	assert_eq(sheet, Vector2(480, 80), "ten fronts of 48x40, lit and dark")
+	for id: StringName in [&"ashgate", &"canal_quays", &"market_ward"]:
+		var city := CampaignState.map(id)
+		var layout := city.to_plan().layout()
+		assert_true(city.terraces.size() >= 20, "%s has streets of houses" % id)
+		for i in city.terraces.size():
+			var block := city.terraces[i]
+			for j in range(i + 1, city.terraces.size()):
+				assert_false(block.intersects(city.terraces[j]), "%s: two houses in one place at %s" % [id, block])
+			for y in range(block.position.y, block.end.y):
+				for x in range(block.position.x, block.end.x):
+					assert_false(layout.is_walkable(Vector2i(x, y)), "%s: a house over the street at %d,%d" % [id, x, y])
+	var square := CampaignState.map(&"ashgate")
+	assert_eq(square.landmark, &"clock_tower")
+	assert_false(square.to_plan().layout().is_walkable(square.cells_of("o")[0]), "nobody walks through the clock tower")
+
+
+## Matt, 2026-12-31: "Lamp posts should make sense in their arrangement". A street lamp stands beside a street, a quay or
+## a square's edge, never in the way and never crowding the next one.
+func test_street_lamps_stand_in_order() -> void:
+	for id: StringName in [&"ashgate", &"canal_quays", &"market_ward"]:
+		var city := CampaignState.map(id)
+		var ground := city.ground_rows()
+		var lamps: Array[Vector2i] = []
+		for ch: String in city.dressing:
+			if str(city.dressing[ch]) in ["v_lamp", "v_lamp_off"]:
+				lamps.append_array(city.cells_of(ch))
+		assert_true(lamps.size() >= 24, "%s is lit from end to end (%d)" % [id, lamps.size()])
+		for i in lamps.size():
+			var at := lamps[i]
+			assert_true(ground[at.y][at.x] != "o" or id == &"market_ward", "%s: a lamp in the road at %s" % [id, at])
+			var kerb := false
+			var paved := ground[at.y][at.x] == "f"
+			for y in range(at.y - 2, at.y + 3):
+				for x in range(at.x - 2, at.x + 3):
+					kerb = kerb or ground[y][x] == "o"
+			assert_true(kerb or paved, "%s: the lamp at %s lights nobody's way" % [id, at])
+			for j in range(i + 1, lamps.size()):
+				assert_true(Vector2(at - lamps[j]).length() >= 4.0, "%s: lamps on top of each other at %s and %s" % [id, at, lamps[j]])
+
+
+func test_a_dark_lamp_waits_for_a_real_step() -> void:
+	var quays := CampaignState.map(&"canal_quays").duplicate() as CampaignMap
+	assert_true(quays.unlit_lamps.size() >= 5)
+	assert_eq(quays.validate().size(), 0)
+	quays.unlit_lamps = [{"cell": quays.unlit_lamps[0].cell, "after": "nobody"}] as Array[Dictionary]
+	assert_true(quays.validate().size() > 0)
+
+
+func test_a_terrace_on_the_street_is_refused() -> void:
+	var city := CampaignState.map(&"ashgate").duplicate() as CampaignMap
+	assert_eq(city.validate().size(), 0)
+	var at := city.cells_of("f")[0]
+	city.terraces = [Rect2i(at - Vector2i(1, 1), Vector2i(4, 4))] as Array[Rect2i]
+	assert_true(city.validate().size() > 0, "it stands on somebody")
 
 
 func test_a_person_needs_something_to_say() -> void:
@@ -315,7 +400,8 @@ func test_a_map_can_have_its_own_tiles() -> void:
 
 ## Matt's playtest (2026-12-28): the levels were tiny. Ten to fifteen minutes each: room to walk, and things to do.
 func test_levels_are_big_and_have_a_quest_in_stages() -> void:
-	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station"]:
+	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"vask_lab", &"thresh_farm", &"mill_hill", &"floor_31", &"pumping_station",
+		&"canal_quays", &"market_ward", &"hall_of_records", &"boards_tower"]:
 		var m := CampaignState.map(id)
 		var plan := m.to_plan()
 		assert_true(plan.width * plan.height >= 13000, "%s is %dx%d" % [id, plan.width, plan.height])
@@ -359,7 +445,7 @@ func test_tree_and_ground_sheets_match_their_lists() -> void:
 ## why you are transiting from one region to another". Outdoors every step belongs to one, none is a pocket, and whichever
 ## way you leave there's something to cross and a word for it.
 func test_outdoor_levels_are_divided_into_large_regions() -> void:
-	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"thresh_farm", &"mill_hill", &"floor_31"]:
+	for id: StringName in [&"test_grounds", &"wychwood_edge", &"deep_wychwood", &"hollow_hill", &"thresh_farm", &"mill_hill", &"floor_31", &"canal_quays", &"market_ward"]:
 		var m := CampaignState.map(id)
 		assert_true(m.places_file != "", "%s is divided up" % id)
 		assert_true(m.places.size() >= 4 and m.places.size() <= 6, "%s has %d regions" % [id, m.places.size()])

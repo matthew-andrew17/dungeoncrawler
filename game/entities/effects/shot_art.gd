@@ -5,7 +5,7 @@ extends RefCounted
 
 const KINDS: Array[StringName] = [&"letter", &"leaf", &"rag", &"stinger", &"grease", &"parcel", &"slate", &"straw", &"plank",
 	&"web", &"ink", &"coal", &"sludge", &"plate", &"meatball", &"form", &"script",
-	&"skull", &"gravy", &"bolt", &"bale", &"water"]
+	&"skull", &"gravy", &"bolt", &"bale", &"water", &"cobble", &"pigeon", &"coin"]
 
 
 ## `c` where it is, `dir` where it's going, `age` seconds in flight, `r` its size.
@@ -135,6 +135,30 @@ static func draw(ci: CanvasItem, kind: StringName, c: Vector2, dir: Vector2, age
 			for i in 3:
 				PixelBrush.disc(ci, c - dir * 5.0 * i, r - i, r - i, Color(0.4, 0.75, 0.9, 0.9 - i * 0.25))
 			PixelBrush.disc(ci, c, r * 0.6, r * 0.6, Color(0.93, 1.0, 1.0))
+		&"cobble":
+			# A cobblestone, still with some street on it.
+			PixelBrush.disc(ci, c, r + 1.0, r + 1.0, Color(0.14, 0.13, 0.17))
+			PixelBrush.disc(ci, c, r, r, Color(0.5, 0.51, 0.58))
+			PixelBrush.disc(ci, c + Vector2(-1, -1), r * 0.55, r * 0.5, Color(0.76, 0.78, 0.85))
+			PixelBrush.dot(ci, c + Vector2.from_angle(turn) * r * 0.7, Color(0.24, 0.2, 0.18), 2)
+		&"pigeon":
+			# A pigeon, on business.
+			var flap := sin(age * 26.0) * 5.0
+			var side := dir.orthogonal()
+			for s: float in [-1.0, 1.0]:
+				PixelBrush.line(ci, c, c + side * s * 6.0 - dir * 2.0 + Vector2(0, -flap), Color(0.12, 0.12, 0.18), 4)
+				PixelBrush.line(ci, c, c + side * s * 6.0 - dir * 2.0 + Vector2(0, -flap), Color(0.72, 0.76, 0.86), 2)
+			PixelBrush.line(ci, c - dir * 5.0, c + dir * 3.0, Color(0.12, 0.12, 0.18), 5)
+			PixelBrush.line(ci, c - dir * 5.0, c + dir * 3.0, Color(0.55, 0.6, 0.72), 3)
+			PixelBrush.disc(ci, c + dir * 4.0, 2.0, 2.0, Color(0.36, 0.55, 0.52))
+			PixelBrush.dot(ci, c + dir * 6.0, Color(1.0, 0.65, 0.2), 2)
+		&"coin":
+			# A gold crown the size of a saucer, spinning.
+			var w := maxf(1.0, r * absf(cos(turn * 0.8)))
+			PixelBrush.disc(ci, c, w + 1.0, r + 1.0, Color(0.35, 0.2, 0.05))
+			PixelBrush.disc(ci, c, w, r, Color(0.96, 0.76, 0.24))
+			if w > 2.0:
+				PixelBrush.disc(ci, c, w * 0.55, r * 0.55, Color(1.0, 0.93, 0.6))
 
 
 static func _box(ci: CanvasItem, c: Vector2, w: float, h: float, fill: Color, edge: Color) -> void:

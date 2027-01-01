@@ -99,6 +99,11 @@ const SMOKE_SUITES := {
 		"\\[smoke\\] result=descended .*floors=1"],
 	"station": [["--smoke-test", "--seed=8", "--floors=1", "--campaign", "--campaign-map=pumping_station", "--level=12", "--ranks=2", "--items=8", "--class=fighter", "--god"], 600.0,
 		"\\[smoke\\] result=descended .*floors=1"],
+	# Campaign Act 3: the canal (a lock, three lamps, a boom of crates) and the tower (a lift, call plates, the Chair).
+	"quays": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=canal_quays", "--level=13", "--ranks=2", "--items=8", "--class=hunter", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
+	"tower": [["--smoke-test", "--seed=7", "--floors=1", "--campaign", "--campaign-map=boards_tower", "--level=16", "--ranks=2", "--items=8", "--class=fighter", "--god"], 600.0,
+		"\\[smoke\\] result=descended .*floors=1"],
 }
 ## In-game scripted checks (world/scenario_runner.gd): they drive real UI buttons and systems that the
 ## bots never touch. Same format as SMOKE_SUITES.

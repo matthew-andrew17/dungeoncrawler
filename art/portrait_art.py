@@ -1383,6 +1383,342 @@ def p_gatekeeper(p):
     p.part(rect(5, 86, 21, 90), ramp("3a3440"), form=1, base=.5)
 
 
+def _city(p, sky="3a3a66", low="0c0c20", lit=.8):
+    """Ashgate behind somebody: roofs, chimneys and a few windows still lit."""
+    p.gradient(ramp(sky, low, "f0b070"), .5, .26)
+    for x, w, t in ((-3, 13, 44), (9, 11, 34), (19, 10, 50), (54, 11, 40), (64, 10, 30), (73, 14, 46)):
+        p.part([(x, 100, 0), (x, t, 0), (x + w / 2, t - 6, 0), (x + w, t, 0), (x + w, 100, 0)], ramp("38304c", "0c0818", "c08a70"), form=1, base=.34, cast=0)
+        p.part(rect(x + 2, t - 9, x + 4.4, t), ramp("4a3448", "0c0818"), form=1, base=.34, cast=0)
+        for i in range(3):
+            if p.rng.random() < lit:
+                q = t + 6 + i * 11
+                p.part(rect(x + 3, q, x + 5.4, q + 4), FLAME, form=1, base=.66, cast=0)
+                p.part(rect(x + 6.4, q, x + 8.8, q + 4), FLAME, form=1, base=.6, cast=0)
+
+
+def p_lamplighter(p):
+    """Wren Cray, lamplighter: her sister's face and her own street behind it, lit by what she's just lit."""
+    _city(p)
+    p.part(rect(70, 26, 72.6, 100), ramp("20202c"), form=1, base=.4, cast=0)
+    p.part([(65, 26, 0), (63, 10, 0), (79.6, 10, 0), (77.6, 26, 0)], FLAME, form=3, base=.72, cast=0)
+    p.part([(61, 10, 0), (71.3, 2, 0), (81.6, 10, 0)], ramp("20202c"), form=1, base=.45, cast=0)
+    p.halo(71, 18, 54, .5)
+    p.figure("ffb858")
+    coat = ramp("34486a", "0a0a1c", "ffd890")
+    torso(p, coat, top=69, width=62, slope=11)
+    shoulders_cloth(p, 7, .1)
+    for i in range(3):
+        p.part(p.oval(42 + i * .5, 88 + i * 6, 1.8), GOLD, form=1, base=.62)
+    f = Face(p, skin("8e5636", "2a0a20", "ffd0a0"), top=21, chin=62, w=28, jaw=.80, chinw=.34, cheek=1.02, neck=11)
+    muf = ramp("e0a030", "5a1c18", "fff0a8")
+    p.part([(28, 64), (42, 68), (57, 63), (60, 70), (55, 77), (42, 80), (29, 77), (25, 70)], muf, form=4)
+    p.flow([(28, 67), (42, 72), (57, 66)], [(29, 75), (42, 78), (57, 74)], 5, .16, 1.3)
+    p.part([(31, 76), (39, 78), (37, 97, 0), (29, 95, 0)], muf, form=2.4)
+    for x in (30, 33, 36):
+        p.crease([(x, 90), (x - .4, 97)], -.22, 1)
+    hair = ramp("2c1e28", "08040c", "c88a80")
+    for q in ((-.92, .3), (-1.02, .42), (-1.02, .56), (-.92, .68), (.9, .3), (.98, .42)):   # cropped close: she works near flames
+        p.part(p.oval(*f.at(*q), 3), hair, form=2, base=.5, cast=.1)
+    f.nose(.95, 1.1, 1.0)
+    f.lines(1)
+    cap = ramp("5a5040", "14101c", "ffe0a0")
+    p.part([f.at(1.0, .2), f.at(1.06, .02), f.at(.7, -.2), f.at(-.1, -.28), f.at(-.9, -.18), f.at(-1.24, .06), f.at(-1.1, .28), f.at(-.4, .22), f.at(.5, .18)], cap, form=5, base=.52)
+    p.flow([f.at(.9, .14), f.at(.2, -.24)], [f.at(-1.08, .2), f.at(-.4, -.26)], 7, .1, 1.4)
+    p.part([f.at(1.42, .26), f.at(1.2, .13), f.at(.4, .15), f.at(-.3, .22), f.at(.3, .28), f.at(1.0, .31)], cap, form=1.6, base=.42, cast=.3)
+    p.part(p.oval(*f.at(.42, .04), 2.4), GOLD, form=1.4, base=.64)
+    f.eyes("8a5a2a", 3, 1, lash=True, tilt=1)
+    f.brows("2a1a20", 2, -1, .4)
+    f.mouth("smile", "a8584a", 8)
+
+
+def p_bargewoman(p):
+    """Jessamy Quill: forty years on the canal. Grey plaits, a red headscarf, and roses painted on everything she owns."""
+    p.gradient(ramp("36567a", "0a1226", "ffc070"), .5, .3)
+    p.part(rect(-2, 54, 86, 100), ramp("1c3450", "060c18"), form=2, base=.36, cast=0)
+    for i in range(8):
+        y = 57 + i * 5
+        p.crease([(p.rng.uniform(-4, 14), y), (p.rng.uniform(66, 88), y - 1)], .24, 1.4, .4, False)
+    p.part([(48, 56, 0), (48, 38, 0), (88, 34, 0), (88, 56, 0)], ramp("2f6a4c", "0a1c1c", "ffe0a0"), form=2, base=.5, cast=0)
+    p.part([(46, 39, 0), (46, 35, 0), (88, 30, 0), (88, 35, 0)], ramp("c83c34", "3a0818", "ffd090"), form=1, base=.52, cast=0)
+    p.part(rect(66, 40, 74, 49), FLAME, form=2, base=.66, cast=0)
+    for x in (53, 59, 80):                                                      # canal roses
+        p.part(p.oval(x, 46, 3), ramp("e86a5a", "6a1428", "ffe0d0"), form=1.4, base=.6, cast=0)
+        p.px(x + 3, 48, "8ad070")
+        p.px(x - 3, 48, "8ad070")
+    p.figure("ffb060")
+    torso(p, ramp("7a3a4a", "1c0818", "ffd0a0"), top=69, width=74, slope=9)
+    shoulders_cloth(p, 7, .1)
+    panel(p, [(30, 72), (56, 72), (60, 100), (26, 100)], ramp("2c4a5c", "0a1020", "ffe0b0"), form=4)
+    for x in (31, 54):
+        p.part(p.oval(x, 76, 2.2), GOLD, form=1, base=.62)
+    f = Face(p, skin("c88460", "46162a"), top=22, chin=65, w=33, jaw=.94, chinw=.5, cheek=1.08, neck=16)
+    gray = ramp("b4b0b4", "3a3048", "fff4e4")
+    for sx in (-1, 1):                                                           # two plaits, thick as mooring rope
+        for i in range(8):
+            x, y = f.at(sx * (1.04 + .05 * math.sin(i)), .5)
+            p.part(p.oval(x + (.8 if i % 2 else -.8), y + i * 5.2, 4.2 - i * .12, 3.6, .5 if i % 2 else -.5), gray, form=2, base=.5)
+        p.part(rect(x - 3, y + 38, x + 3, y + 41), ramp("c83c34"), form=1, base=.6)
+    f.nose(.95, 1.25, 1.35)
+    f.lines(4)
+    sc = ramp("c83c34", "3a0818", "ffd090")
+    p.part([f.at(1.02, .3), f.at(1.08, .06), f.at(.7, -.16), f.at(0, -.22), f.at(-.7, -.16), f.at(-1.1, .06), f.at(-1.06, .34), f.at(-.5, .2), f.at(.4, .17)], sc, form=5, base=.52)
+    p.flow([f.at(1.0, .22), f.at(.6, -.12)], [f.at(-1.02, .26), f.at(-.7, -.1)], 6, .12, 1.5)
+    for q in ((.6, .06), (.1, -.06), (-.4, .04), (-.8, .14), (-.1, .1)):
+        x, y = f.at(*q)
+        p.px(x, y, "ffe8d0")
+        p.px(x + 1, y, "ffe8d0")
+    for sx in (-1, 1):
+        p.part(p.oval(*f.at(sx * .98, .72), 2.3), GOLD, form=1.2, base=.66)
+    f.eyes("5a7a6a", 2, 0, tilt=1)
+    f.brows("8a8088", 2, 0, .3)
+    f.mouth("smirk", "a8504a", 10)
+
+
+def p_constable(p):
+    """Constable Tully, twenty-two: a helmet with room to grow into, and something he can't leave alone in his notebook."""
+    _city(p, "4a4468", "101020", .4)
+    p.halo(10, 20, 34, .24)
+    p.figure("a8c0ff")
+    blue = ramp("2a3a6a", "060818", "c8d8ff")
+    torso(p, blue, top=68, width=60, slope=10)
+    shoulders_cloth(p, 6, .09)
+    f = Face(p, skin("ecc0a0", "5a2434"), top=26, chin=66, w=27, jaw=.82, chinw=.36, cheek=.98, neck=11, neck_y=76)
+    p.part([(33, 66), (42, 70), (52, 66), (54, 73), (42, 77), (31, 73)], blue, form=2)
+    for i in range(4):
+        p.part(p.oval(42, 80 + i * 6, 1.9), ramp("c8ccd8", "3a4060", "ffffff"), form=1, base=.62)
+    text(p, 34, 71, "9".replace("9", "0"), "f0f0f8")
+    text(p, 47, 71, "4".replace("4", "1"), "f0f0f8")
+    for sx in (-1, 1):                                                            # his ears hold it up
+        p.part(p.oval(*f.at(sx * 1.08, .54), 3.4, 5), skin("ecb090", "5a2434"), form=2, base=.52)
+    f.nose(.9, .95, 1.1, turn=.4)
+    f.blush()
+    f.freckles()
+    hel = ramp("222c52", "04040e", "b8ccff")
+    p.part([f.at(1.06, .3), f.at(1.08, .06), f.at(.86, -.34), f.at(.4, -.58), f.at(-.1, -.62), f.at(-.7, -.42), f.at(-1.1, .02), f.at(-1.14, .3), f.at(-.4, .22), f.at(.5, .2)], hel, form=7, base=.5)
+    p.part([f.at(1.3, .36), f.at(1.1, .24), f.at(0, .17), f.at(-1.16, .26), f.at(-1.34, .38), f.at(-.4, .29), f.at(.5, .28)], hel, form=1.4, base=.56, cast=.3)
+    p.crease([f.at(.1, -.6), f.at(.2, -.2), f.at(.24, .16)], .2, 1.4)
+    p.part(p.oval(*f.at(-.05, -.66), 2.4), ramp("c8ccd8", "3a4060", "ffffff"), form=1.4, base=.6)
+    x, y = f.at(.3, -.12)
+    star = [(x + (5.6 if i % 2 == 0 else 2.6) * math.sin(i * math.pi / 5), y - (6 if i % 2 == 0 else 2.6) * math.cos(i * math.pi / 5), 0) for i in range(10)]
+    p.part(star, ramp("d0d4e0", "3a4060", "ffffff"), form=1.4, base=.62)
+    for sx in (-1, 1):
+        p.crease([f.at(sx * .98, .32), f.at(sx * .8, .84), f.at(sx * .3, 1.02)], -.5, 1.3, .2)
+    f.eyes("5a8ab0", 3, 0, tilt=1)
+    f.brows("a06a3a", 1, -1, .8)
+    p.dash([f.at(.52, .76), f.at(.2, .735), f.at(-.1, .76)], "b07a4a", .55)                 # the moustache is coming along
+    f.mouth("worry", "b86a5a", 7)
+    p.part([(54, 82, 0), (68, 78, 0), (72, 97, 0), (58, 101, 0)], ramp("efe6cc", "6a5a60", "ffffff"), form=1, base=.6)
+    p.part([(54, 82, 0), (68, 78, 0), (68.6, 81, 0), (54.6, 85, 0)], ramp("20202c"), form=1, base=.5, cast=0)
+    for i in range(4):
+        p.dash([(58 + i, 88 + i * 3), (66 + i, 86 + i * 3)], "4a4a6a", .8)
+
+
+def p_registrar(p):
+    """Osric Pym, Registrar: bald as an egg, whiskers like two spaniels, a green eyeshade and ink to the elbow."""
+    p.gradient(ramp("6a4a34", "180c14", "ffd890"), .4, .26)
+    shelves(p, (6, 26, 46, 66, 86), ("8a3a34", "3a5a7a", "4a6a44", "b08a4a", "6a4a6a"))
+    p.halo(12, 74, 46, .4)
+    candle(p, 12, 80, 20)
+    p.figure("ffc870")
+    torso(p, ramp("ece4d2", "5a4a5c", "ffffff"), top=69, width=62, slope=12)
+    shoulders_cloth(p, 7, .08)
+    for pts in ([(33, 68), (20, 76), (24, 100), (38, 100)], [(52, 68), (64, 76), (61, 100), (47, 100)]):
+        panel(p, pts, ramp("5c4438", "140810", "ffd8a0"), form=3)
+    for x in (15, 65):
+        p.part(rect(x, 86, x + 8, 89), ramp("4a8a5a"), form=1, base=.55)
+    f = Face(p, skin("e8b498", "5a2430"), top=17, chin=64, w=30, jaw=.88, chinw=.42, cheek=1.04, neck=13)
+    p.spot(*f.at(-.2, .04), 5, 3.4, .2)
+    p.part([(34, 69), (41, 73), (34, 78)], ramp("8a2f4a", "20040c", "ffc0b0"), form=1.4)
+    p.part([(51, 69), (43, 73), (51, 78)], ramp("8a2f4a", "20040c", "ffc0b0"), form=1.4)
+    f.nose(1.0, 1.0, 1.2, .3)
+    f.lines(4)
+    w = ramp("e0dad0", "5a4658", "ffffff")
+    for sx in (-1, 1):
+        p.part([f.at(sx * .84, .42), f.at(sx * 1.12, .46), f.at(sx * 1.5, .74), f.at(sx * 1.52, 1.02), f.at(sx * 1.14, 1.1), f.at(sx * .8, .98), f.at(sx * .66, .8), f.at(sx * .82, .64)], w, form=4, base=.52)
+        p.flow([f.at(sx * .9, .5), f.at(sx * .82, .7), f.at(sx * .9, .96)], [f.at(sx * 1.14, .52), f.at(sx * 1.42, .76), f.at(sx * 1.4, 1.0)], 7, .2)
+    p.part([f.at(1.02, .26), f.at(.98, .13), f.at(0, .08), f.at(-1.0, .15), f.at(-1.06, .28), f.at(0, .2)], ramp("3a3a34"), form=1.4, base=.5)
+    p.part([f.at(1.44, .4), f.at(1.06, .22), f.at(.1, .19), f.at(-.8, .24), f.at(-.6, .34), f.at(.3, .33), f.at(1.1, .4)], ramp("3aa060", "06301c", "d0ffb0"), form=2, base=.6, cast=.34)
+    f.eyes("6a5a3a", 2, -1, bags=1, tilt=1)
+    glasses(p, f, "half", "b8903c", 4)
+    f.mouth("purse", "b06a5a", 7)
+    p.part(p.stroke([(60, 98), (72, 66)], 2.2, smooth=False), ramp("f0ead8", "6a6080", "ffffff"), form=1)
+    p.part([(71, 70), (68, 56), (76, 44), (80, 54), (75, 66)], ramp("f0ead8", "6a6080", "ffffff"), form=2.4)
+    p.crease([(72, 68), (76, 48)], -.2, 1)
+
+
+def p_lift_attendant(p):
+    """Gus: forty-one years between Ground and Forty. The buttons are polished and so is he."""
+    p.gradient(ramp("7a5a2c", "1c0c10", "fff0a8"), .56, .34)
+    for x in range(-2, 88, 9):
+        p.part(rect(x, 0, x + 1.4, 100), ramp("c89a3c", "3a1c14", "fff0a8"), form=1, base=.44, cast=0)
+    for i in range(5):
+        p.dash([(0, 20 * i + 6), (42, 20 * i - 6), (84, 20 * i + 6)], "e8c060", .3)
+    p.part([(28, 13), (42, 4), (56, 13)], ramp("e8d8a0", "6a4a20", "ffffff"), form=2, base=.66, cast=0)
+    p.halo(42, 6, 40, .4)
+    p.figure("ffe080")
+    red = ramp("8c2434", "20040c", "ffb890")
+    torso(p, red, top=69, width=68, slope=7)
+    shoulders_cloth(p, 4, .06)
+    for sx in (-1, 1):
+        p.part([(42 + sx * 24, 73), (42 + sx * 36, 77), (42 + sx * 37, 84), (42 + sx * 25, 80)], GOLD, form=2, base=.56)
+        for i in range(4):
+            p.part(p.oval(42 + sx * (9 - i), 78 + i * 6.4, 2), GOLD, form=1.2, base=.66)
+        p.crease([(42 + sx * 11, 72), (42 + sx * 6, 100)], .22, 1.3)
+    f = Face(p, skin("6a4030", "1c0814", "ffc890"), top=24, chin=66, w=29, jaw=.86, chinw=.42, cheek=1.02, neck=13, neck_y=77)
+    p.part([(31, 67), (42, 71), (53, 67), (55, 74), (42, 78), (29, 74)], red, form=2)
+    p.dash([(31, 71), (42, 75), (53, 71)], "f0c860")
+    f.nose(.95, 1.35, 1.3)
+    f.lines(4)
+    white = ramp("e8e4e0", "4a3c54", "ffffff")
+    for q in ((-.94, .34), (-1.02, .46), (-1.0, .6), (.92, .34), (.98, .48)):
+        p.part(p.oval(*f.at(*q), 3), white, form=2, base=.52, cast=.1)
+    moustache(p, f, white, 9, 3.4, 1.4, 1)
+    box = [f.at(.86, .18), f.at(.8, -.18), f.at(-.1, -.26), f.at(-.94, -.16), f.at(-1.0, .2), f.at(0, .12)]
+    p.part([(x, y, 0) for x, y in box], red, form=4, base=.54)
+    p.part([f.at(.86, .16) + (0,), f.at(0, .09) + (0,), f.at(-1.0, .17) + (0,), f.at(-1.0, .25) + (0,), f.at(0, .17) + (0,), f.at(.86, .24) + (0,)], GOLD, form=1.4, base=.6)
+    p.part(p.oval(*f.at(-.05, -.27), 2.2), GOLD, form=1.4, base=.64)
+    p.crease([f.at(-.96, .28), f.at(-.8, .9), f.at(-.2, 1.04), f.at(.5, .98)], -.5, 1.2, .2)
+    f.eyes("4a2c1c", 2, 0, tilt=2, bags=1)
+    f.brows("f0ece8", 2, -1, .5)
+    f.mouth("smile", "8a4a40", 9, y=1)
+
+
+def p_baker(p):
+    """Mrs Abara: the last oven lit in the Old Quarter. Flour, forearms, and enough buns for whoever comes back."""
+    p.gradient(ramp("7a3a24", "180810", "ffc060"), .42, .3)
+    for y in range(8, 100, 9):
+        for x in range(-6 + (y // 9 % 2) * 8, 88, 16):
+            p.part(rect(x, y, x + 15, y + 8), ramp("8a4a34", "240c14", "ffb070"), form=1.4, base=.36, cast=0)
+    p.part([(54, 62, 0), (54, 36), (68, 24), (82, 36), (82, 62, 0)], FLAME, form=9, base=.6, cast=0)
+    p.halo(68, 46, 50, .4)
+    p.figure("ff9a40")
+    torso(p, ramp("3a7a78", "06141c", "ffe0a0"), top=69, width=78, slope=8)
+    shoulders_cloth(p, 7, .1)
+    panel(p, [(27, 74), (58, 74), (64, 100), (21, 100)], ramp("f2ecdc", "6a5068", "ffffff"), form=5)
+    for a in ([(29, 76), (35, 66)], [(56, 76), (50, 66)]):
+        p.part(p.stroke(a, 4), ramp("f2ecdc", "6a5068", "ffffff"), form=1.5)
+    for x, y in ((34, 84), (50, 90), (44, 80)):
+        p.spot(x, y, 4, 3, -.08)
+    f = Face(p, skin("5c3424", "1a0610", "ffb880"), top=24, chin=66, w=34, jaw=.96, chinw=.5, cheek=1.1, neck=17, neck_y=77)
+    f.nose(.9, 1.4, 1.3)
+    f.lines(2)
+    wrap = ramp("f0b02c", "6a1c20", "fff8b0")
+    p.part([f.at(1.0, .28), f.at(1.14, 0), f.at(.8, -.3), f.at(.1, -.44), f.at(-.7, -.36), f.at(-1.18, -.02), f.at(-1.06, .32), f.at(-.4, .16), f.at(.4, .13)], wrap, form=7, base=.52)
+    p.flow([f.at(.96, .22), f.at(.9, -.16), f.at(.2, -.4)], [f.at(-1.0, .26), f.at(-.3, .02), f.at(-.6, -.32)], 8, .2, 1.6)
+    p.part([f.at(.3, .0), f.at(.02, -.3), f.at(-.5, -.42), f.at(-.3, -.1), f.at(-.1, .1)], wrap, form=2.6, base=.58)
+    for q in ((.7, .02), (.4, -.2), (-.6, -.1), (-.85, .1), (0, .06)):
+        x, y = f.at(*q)
+        for i in range(2):
+            p.px(x + i, y, "3a7a78")
+            p.px(x + i, y + 1, "c83c34")
+    for sx in (-1, 1):
+        p.part(p.oval(*f.at(sx * 1.0, .74), 2, 3), GOLD, form=1.2, base=.66)
+    f.eyes("3a2018", 3, 0, lash=True, tilt=2)
+    f.brows("20101a", 2, 0, .4)
+    f.mouth("smile", "a84a4a", 11)
+    f.blush("b84a3a", .22)
+    for q in ((.5, .62), (.55, .66), (-.2, .3)):                                  # flour
+        p.px(*f.at(*q), "fff8ec", .8)
+
+
+def p_pip(p):
+    """Pip, eight: a coat with room for next year, a label tied to it, and one mitten. She said she'd wait here, so she is."""
+    _city(p, "44507c", "0c1026", .5)
+    p.part(rect(4, 70, 7, 100), ramp("20202c"), form=1, base=.4, cast=0)
+    p.halo(12, 40, 44, .3)
+    p.figure("ffc070")
+    coat = ramp("c84a3c", "3a0a20", "ffd8a0")
+    torso(p, coat, top=77, width=52, slope=9)
+    shoulders_cloth(p, 6, .1)
+    for i in range(3):
+        p.part(p.oval(42, 86 + i * 7, 2), ramp("4a3424"), form=1, base=.55)
+    f = Face(p, skin("a86c4c", "3a1024", "ffd8a8"), top=34, chin=73, w=31, jaw=.94, chinw=.5, cheek=1.1, neck=10, neck_y=82, brow=1.02)
+    p.part([(28, 75), (42, 80), (57, 75), (59, 81), (42, 87), (26, 81)], ramp("5aa0a8", "0a2434", "f0ffe8"), form=3)
+    p.flow([(28, 77), (42, 82), (57, 77)], [(28, 81), (42, 86), (57, 81)], 4, .16, 1.2)
+    hair = ramp("38222a", "0a040c", "d89a80")
+    for sx in (-1, 1):                                                            # two puffs, one higher: her dad did them
+        x, y = f.at(sx * 1.02, .06 if sx > 0 else .16)
+        for i in range(9):
+            a = i / 9 * math.tau
+            p.part(p.oval(x + 5 * math.cos(a), y + 5 * math.sin(a), 4.2), hair, form=2, base=.46, cast=.05)
+        p.part(p.oval(x, y, 5), hair, form=3, base=.5, cast=0)
+        p.part(rect(x - sx * 6 - 1.6, y + 2, x - sx * 6 + 1.6, y + 6), ramp("f0c83c"), form=1, base=.62)
+    p.part([f.at(.96, .4), f.at(1.0, .14), f.at(.6, -.06), f.at(0, -.1), f.at(-.6, -.06), f.at(-1.0, .14), f.at(-1.0, .44), f.at(-.6, .24), f.at(0, .17), f.at(.6, .22)], hair, form=4, base=.5)
+    p.crease([f.at(.04, -.08), f.at(.02, .16)], -.3, 1.2)
+    f.nose(.86, 1.0, 1.0, turn=.5)
+    f.blush("d8584a", .34)
+    f.eyes("4a2a1a", 4, 0, lash=True, tilt=1)
+    f.brows("2a161c", 1, -1, .7)
+    f.mouth("flat", "a8584a", 6)
+    p.part([(50, 86, 0), (63, 84, 0), (64, 93, 0), (51, 95, 0)], ramp("f0e6c8", "7a6060", "ffffff"), form=1, base=.62)
+    text(p, 53, 87, "N", "3a3440")
+    text(p, 58, 86, "0", "3a3440")
+
+
+def p_docker(p):
+    """Tomas, Pip's dad: a coal wharf's worth of shoulder, a donkey jacket and somebody he hasn't stopped looking for."""
+    p.gradient(ramp("4a4450", "0c0810", "ffb060"), .34, .3)
+    for x, y, w, h in ((-2, 10, 22, 26), (18, 22, 16, 20), (58, 8, 28, 30), (-2, 40, 18, 30), (68, 42, 20, 30)):
+        p.part(rect(x, y, x + w, y + h), ramp("6a4a34", "180c14", "ffc080"), form=1.6, base=.36, cast=.1)
+        p.crease([(x, y), (x + w, y + h)], -.16, 1.6, .3, False)
+    p.halo(74, 88, 40, .34)
+    p.figure("ffa850")
+    jac = ramp("363c50", "08080e", "ffd8a0")
+    torso(p, jac, top=69, width=84, slope=7)
+    shoulders_cloth(p, 6, .1)
+    p.part([(4, 76), (26, 70), (22, 86), (0, 92)], ramp("6a4a34", "180c14", "ffd090"), form=3, clip=p.mask)
+    p.part([(80, 76), (58, 70), (62, 86), (86, 92)], ramp("6a4a34", "180c14", "ffd090"), form=3, clip=p.mask)
+    panel(p, [(34, 70), (42, 92), (51, 70)], ramp("a8a090", "34283a", "fff0d0"), form=2)
+    f = Face(p, skin("8a5438", "2a0a1c", "ffcc98"), top=20, chin=65, w=32, jaw=.98, chinw=.52, cheek=1.02, neck=19)
+    f.nose(1.0, 1.3, 1.2)
+    f.lines(2)
+    hair = ramp("20161c", "06030a", "b88070")
+    p.part([f.at(.96, .44), f.at(1.04, .16), f.at(.8, -.06), f.at(0, -.12), f.at(-.84, -.06), f.at(-1.06, .16), f.at(-1.0, .46), f.at(-.8, .22), f.at(0, .14), f.at(.76, .2)], hair, form=4, base=.46)
+    p.part([f.at(.86, .6), f.at(.8, .9), f.at(.4, 1.08), f.at(-.3, 1.08), f.at(-.86, .9), f.at(-.98, .56), f.at(-.7, .72), f.at(-.3, .72), f.at(.1, .69), f.at(.5, .72)], hair, form=3, base=.44, cast=.1)
+    f.eyes("4a2a1a", 3, 1, tilt=2, bags=2)
+    f.brows("1c1016", 3, -1, .6)
+    f.mouth("open", "9a5448", 8)
+    # The other mitten.
+    p.part([(60, 88), (66, 80), (73, 82), (74, 94), (62, 97)], ramp("5aa0a8", "0a2434", "f0ffe8"), form=2.6, base=.56)
+    p.part([(59, 90), (56, 84), (60, 82), (63, 88)], ramp("5aa0a8", "0a2434", "f0ffe8"), form=1.6, base=.56)
+    p.dash([(63, 94), (73, 92)], "f0f0e0", .7)
+
+
+def p_the_founder(p):
+    """The Founder: bronze, weather, and a pigeon who has never once been asked to leave."""
+    _city(p, "4a5a7c", "0c1020", .5)
+    p.halo(42, 10, 60, .2)
+    p.figure("c8f0d8")
+    br = ramp("5a8a78", "0a1c22", "e8ffd8")
+    dk = ramp("3e6a60", "08161c", "d0f0c8")
+    torso(p, br, top=68, width=76, slope=6)
+    shoulders_cloth(p, 7, .13, 2)
+    panel(p, [(35, 66), (42, 94), (50, 66)], dk, form=2)
+    panel(p, [(34, 64), (18, 74), (28, 82), (38, 100), (40, 84)], br)
+    panel(p, [(51, 64), (66, 74), (56, 82), (46, 100), (44, 84)], br)
+    p.part([(33, 66), (42, 70), (52, 66), (50, 76), (43, 84), (35, 76)], dk, form=2.4)
+    f = Face(p, ramp("6a9a84", "0a1c22", "f0ffe0"), top=20, chin=63, w=31, jaw=.92, chinw=.48, cheek=1.0, neck=16)
+    f.nose(1.05, 1.2, 1.1, .5)
+    f.lines(3)
+    for sx in (-1, 1):
+        p.part([f.at(sx * .82, .3), f.at(sx * 1.1, .36), f.at(sx * 1.26, .66), f.at(sx * 1.1, .92), f.at(sx * .8, .84), f.at(sx * .86, .56)], br, form=3, base=.5)
+        p.flow([f.at(sx * .88, .4), f.at(sx * .88, .8)], [f.at(sx * 1.1, .42), f.at(sx * 1.14, .8)], 5, .22)
+    moustache(p, f, br, 13, 5, 1, 1.1)
+    p.part([f.at(.86, .18) + (0,), f.at(.94, -.42) + (0,), f.at(-.94, -.46) + (0,), f.at(-.9, .2) + (0,), f.at(0, .12) + (0,)], dk, form=5, base=.52)
+    p.part([f.at(1.34, .24), f.at(1.0, .12), f.at(0, .06), f.at(-1.0, .14), f.at(-1.36, .27), f.at(-.5, .2), f.at(.5, .18)], br, form=1.8, base=.56, cast=.3)
+    for x0, y0, y1 in ((25, 24, 40), (55, 60, 76), (33, 76, 94), (48, 30, 36), (62, 80, 96), (20, 82, 96)):   # verdigris, running
+        p.crease([(x0, y0), (x0 + .6, y1)], .26, 2, .5)
+    f.eyes("c8f0d8", 2, 0, white="8ab8a0")
+    f.brows("2a4a44", 3, 2, 0)
+    f.mouth("frown", "3e6a60", 9)
+    gr = ramp("8a90a4", "2a2c40", "ffffff")                                           # the pigeon
+    x, y = 16, 74
+    p.part([(x - 7, y + 1), (x - 9, y - 3), (x - 2, y - 6), (x + 4, y - 8), (x + 5, y - 3), (x + 1, y + 1)], gr, form=2.4, base=.55)
+    p.part(p.oval(x + 5, y - 9, 2.8), ramp("5a7a8a", "2a2c40", "d0ffe0"), form=1.6, base=.55)
+    p.px(x + 8, y - 9, "f0b040")
+    p.px(x + 6, y - 10, "e84a2a")
+
+
 def p_tamsin(p):
     """Tamsin, charcoal-burner: smoke keeps the wasps off. Copper hair in a scarf, soot, sparks, no fear at all."""
     p.gradient(ramp("4a5a4a", "0c1218", "ffd8a0"), .44, .2)

@@ -44,7 +44,8 @@ flavor from item text and other descriptions".
 - **The campaign is its story, told slowly**, the way Planet's is in *Alpha Centauri*: silence, then signs, then a voice.
   Through the Prologue and Act 1 it says nothing, and its barks are off. In Act 2 there are signs (barns set down without a tile
   out of place, a cow that somebody has fed), then a few plain words on Floor 31 and at the Pumping Station, then it
-  asks for help. When it does speak it isn't joking. Later acts can let it say more, a little at a time;
+  asks for help. When it does speak it isn't joking. In Act 3 it asks to hear the city's names, and at the very end it says what burning
+  the charter would do. Act 4 can let it say more, a little at a time;
   `test_the_dungeon_only_speaks_where_the_story_has_it_speak` counts the lines so that none slips in by habit.
 
 ## Heart

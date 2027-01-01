@@ -118,6 +118,14 @@ func _draw_fixture(look: String, lit: bool, index: int = 0) -> void:
 				FastDraw.disc(self, Vector2(0, -38), 20.0, Color(1.0, 0.8, 0.4, 0.13 * glow))
 				FastDraw.disc(self, Vector2(0, -38), 11.0, Color(1.0, 0.85, 0.5, 0.2 * glow))
 			QuestProps.draw(self, 1, (index % 4) + (4 if lit else 0))
+		"gas_lamp":
+			if lit:
+				var flare := 0.9 + 0.1 * sin(_t * 6.0 + index)
+				FastDraw.disc(self, Vector2(0, -45), 26.0, Color(1.0, 0.78, 0.4, 0.14 * flare))
+				FastDraw.disc(self, Vector2(0, -45), 12.0, Color(1.0, 0.85, 0.5, 0.22 * flare))
+			PropSprite.draw(self, &"v_lamp" if lit else &"v_lamp_off", Vector2.ZERO)
+		"bell":
+			PropSprite.draw(self, &"v_bell", Vector2(sin(_t * 18.0) * 0.6 if lit else 0.0, 0.0))
 		"plate", "reader":
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 			FastDraw.disc(self, Vector2.ZERO, 11.0, OUTLINE)

@@ -373,6 +373,170 @@
 					"text": "There's a horn been going in Ashgate since dawn, and I don't like the sound of it. You rest your feet while you can. It's a long road, and I think we'll be walking it."
 				}
 			]
+		},
+		{
+			"id": "lights_out",
+			"giver": "wren",
+			"title": "Ticket 0010: Lights Out",
+			"text": "Clear 10 Rooftop Gargoyles off the Canal Quays.",
+			"goal": {
+				"kill": "rooftop_gargoyle",
+				"count": 10,
+				"map": "canal_quays"
+			},
+			"reward": {
+				"gold": 660,
+				"xp": 1000
+			},
+			"offer": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "I'd have had that quay lit myself, but the gargoyles have come down off the roofs. They sit on my lamps to keep warm, and then they put them out."
+				},
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "I used to wave to them, when they stayed up there. If you could see to ten of them, I could get a ladder up again."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "There's another one gone out. I can tell which by the gap. That's the one by the bridge, with the wobbly glass."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "You can see all the way along from up here. I went and stood on the bridge for a minute, just to look at it. I never do that. I'm always underneath them."
+				}
+			]
+		},
+		{
+			"id": "road_works",
+			"giver": "abara",
+			"title": "Ticket 0011: Road Works",
+			"text": "Put 7 Cobble Golems back in the road in the Market Ward.",
+			"goal": {
+				"kill": "cobble_golem",
+				"count": 7,
+				"map": "market_ward"
+			},
+			"reward": {
+				"gold": 720,
+				"xp": 1100
+			},
+			"offer": [
+				{
+					"speaker": "Mrs Abara",
+					"look": "baker",
+					"text": "There are people hiding down in the Market Ward and I've bread for them. But I can't get my cart along the street, because the street keeps getting up."
+				},
+				{
+					"speaker": "Mrs Abara",
+					"look": "baker",
+					"text": "It threw a kerb at me! I've walked on that road for thirty years, and I've always been polite to it. Seven of them ought to be enough to get a cart through."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Mrs Abara",
+					"look": "baker",
+					"text": "I've put the loaves back in to keep warm. That's the third time now. They'll be more crust than bread."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Mrs Abara",
+					"look": "baker",
+					"text": "I got the cart all the way to the fish market! A window opened, and then another one, and do you know, I came home without a crumb. I've got to start another batch."
+				}
+			]
+		},
+		{
+			"id": "bookworms",
+			"giver": "nell",
+			"title": "Ticket 0012: Damp Course",
+			"text": "Clear 12 Silverfish Swarms out of the Hall of Records.",
+			"goal": {
+				"kill": "silverfish_swarm",
+				"count": 12,
+				"map": "hall_of_records"
+			},
+			"reward": {
+				"gold": 780,
+				"xp": 1200
+			},
+			"offer": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Silverfish. The Hall of Records is full of them, and that means there's damp in the walls. They'll eat a page in the time it takes you to turn it."
+				},
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Our gran's in one of those books. It's only her name and the date, but there's nowhere else it's written down. Would you clear a dozen of them, before they get to the Cs?"
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "I did ask Wren if she had a photo of Gran, once, in a letter. I never posted it."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Nell Cray",
+					"look": "drains",
+					"text": "Mr Pym sent this over. It's a copy of the page, look, in his best writing. 'Cray, Maud. Engineer, Pumping Station.' I think I'll go and show it to Wren."
+				}
+			]
+		},
+		{
+			"id": "access_denied",
+			"giver": "wren",
+			"title": "Ticket 0013: Access Denied",
+			"text": "See 8 Access Control Officers off the Boards' Tower.",
+			"goal": {
+				"kill": "access_control_officer",
+				"count": 8,
+				"map": "boards_tower"
+			},
+			"reward": {
+				"gold": 840,
+				"xp": 1300
+			},
+			"offer": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "Everybody's got a door key they handed in, and they're all up at the Boards' Tower. There's a whole lot of officers up there, just to stop people from asking for them back."
+				},
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "If you could move eight of them along, I'll send Tully in after you with a wheelbarrow."
+				}
+			],
+			"waiting": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "I've left all their steps lit. Baker's Row, and Cable Street, and round by the school. They'll want to see where the keyhole is."
+				}
+			],
+			"done": [
+				{
+					"speaker": "Wren Cray",
+					"look": "lamplighter",
+					"text": "He got them! Two barrows full! Mrs Abara's got them laid out on the counter, and people are just coming in and picking up their own front doors."
+				}
+			]
 		}
 	]
 }

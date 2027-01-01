@@ -807,6 +807,133 @@ def i_pinned_note(c):
     c.ell(15, 1, 20, 5, "8a3ab0")
 
 
+# --- Ashgate ------------------------------------------------------------------------------------
+def i_lock_key(c):
+    # A lock-keeper's windlass: a bent iron arm, a square eye, a grip worn bright.
+    c.stick((5, 5), (15, 9), 3.4, 3, IRON)
+    c.stick((15, 9), (13, 20), 3, 3, IRON)
+    c.rect(2, 2, 8, 8, "5c6270")
+    c.rect(4, 4, 6, 6, "20242e", bevel=False)
+    c.stick((12, 20), (20, 22), 3.4, 3.4, "c84a3a")
+
+
+def i_lamp_mantles(c):
+    # A card box of gas mantles, one out and glowing.
+    c.poly([(2, 11), (15, 11), (15, 22), (2, 22)], "3a5a8a")
+    c.poly([(2, 11), (5, 7), (18, 7), (15, 11)], "5a80b4")
+    c.poly([(15, 11), (18, 7), (18, 18), (15, 22)], "2a4068")
+    c.rect(4, 14, 13, 19, "f0e6cc")
+    c.hline(6, 11, 16, "c84a3a")
+    c.poly([(17, 2), (21, 2), (23, 9), (19, 12), (15, 9)], "fff0b0")
+    c.px(19, 6, "ffffff")
+
+
+def i_wagon_docket(c):
+    # A pink carbon with a wheel on it, spiked through the corner.
+    c.poly([(5, 2), (20, 4), (18, 22), (3, 20)], "f0a8a8")
+    c.ringshape(11, 9, 4, 1, "8a3a4a", bevel=False)
+    c.line((11, 5), (11, 13), "8a3a4a")
+    c.line((7, 9), (15, 9), "8a3a4a")
+    c.line((6, 16), (15, 17), INK)
+    c.line((6, 18), (12, 19), INK)
+    c.ell(17, 5, 19, 7, "2c2a33", bevel=False)
+
+
+def i_knitted_rabbit(c):
+    # Grey wool, one ear, a button eye and a label on a string.
+    c.ell(6, 11, 17, 22, "a8a4b4")
+    c.ell(7, 5, 16, 14, "b8b4c4")
+    c.stick((9, 6), (7, 0), 3, 3, "b8b4c4")
+    c.poly([(13, 6), (16, 4), (16, 7)], "8a8698", bevel=False)
+    c.px(10, 9, "2c2a33")
+    c.px(14, 9, "c84a3a")
+    c.hline(11, 13, 11, "6a6678")
+    c.rect(16, 15, 22, 19, "f0e6cc")
+    c.line((14, 14), (17, 16), "c84a3a", over=True)
+
+
+def i_exchange_key(c):
+    # Heavy, square and civic: a key with a tower for a bow.
+    c.rect(1, 6, 9, 17, BRASS)
+    c.rect(1, 4, 2, 6, BRASS)
+    c.rect(4, 4, 6, 6, BRASS)
+    c.rect(8, 4, 9, 6, BRASS)
+    c.rect(4, 10, 6, 14, "20242e", bevel=False)
+    c.rect(9, 11, 22, 13, BRASS)
+    c.rect(17, 13, 18, 18, BRASS_D)
+    c.rect(20, 13, 22, 19, BRASS_D)
+
+
+def _register(c, cloth, dark, mark):
+    c.rect(4, 3, 21, 22, "f0e6cc")
+    c.rect(2, 1, 19, 20, cloth)
+    c.rect(2, 1, 4, 20, dark)
+    c.rect(7, 4, 17, 8, "f0e6cc")
+    c.hline(8, 15, 6, INK)
+    mark()
+
+
+def i_quay_register(c):
+    # Blue, warped by damp: an anchor on the board.
+    def mark():
+        c.vline(12, 10, 17, "f3d24a")
+        c.hline(10, 14, 12, "f3d24a")
+        c.curve([(8, 14), (10, 17), (12, 18), (14, 17), (16, 14)], 1, "f3d24a", bevel=False)
+    _register(c, "2f5a8a", "1c3a5c", mark)
+
+
+def i_market_register(c):
+    # Red, with somebody's tea on it: a pair of scales.
+    def mark():
+        c.vline(12, 10, 18, "f3d24a")
+        c.hline(8, 16, 11, "f3d24a")
+        c.hline(7, 9, 14, "f3d24a")
+        c.hline(15, 17, 14, "f3d24a")
+        c.ringshape(15, 16, 3, 2, "7a1c22", bevel=False)
+    _register(c, "a8343a", "6a1c24", mark)
+
+
+def i_quarter_register(c):
+    # Green, the thickest: a lamp.
+    def mark():
+        c.poly([(10, 10), (14, 10), (15, 14), (9, 14)], "f3d24a", bevel=False)
+        c.vline(12, 15, 18, "f3d24a")
+        c.rect(15, 18, 17, 24 - 1, "c84a3a", bevel=False)
+    _register(c, "3a6a44", "22442c", mark)
+
+
+def i_lift_pass(c):
+    # Brass, oval, punched: a director's lift token.
+    c.ell(2, 4, 21, 20, BRASS)
+    c.ell(5, 7, 18, 17, BRASS_D)
+    c.poly([(11, 8), (15, 12), (8, 12)], "ffeeb0", bevel=False)
+    c.poly([(11, 17), (15, 13), (8, 13)], "ffeeb0", bevel=False)
+    c.ell(10, 3, 13, 6, "20242e", bevel=False)
+
+
+def i_lift_fuse(c):
+    # China body, brass caps, and a wire you could hang a picture off.
+    c.rect(5, 7, 18, 16, WHITE)
+    c.rect(1, 8, 5, 15, BRASS)
+    c.rect(18, 8, 22, 15, BRASS)
+    c.curve([(6, 11), (9, 9), (12, 13), (15, 9), (17, 11)], 1, "c84a3a", bevel=False)
+    c.hline(7, 16, 15, "b8b4c0")
+
+
+def i_founding_charter(c):
+    # Vellum, a red ribbon, a black seal the size of a saucer: it looks heavier than it is.
+    c.poly([(4, 3), (19, 3), (19, 17), (4, 17)], "f4e8c4")
+    c.rect(2, 1, 21, 4, "d8c490")
+    c.rect(2, 16, 21, 19, "d8c490")
+    c.rect(6, 6, 9, 9, "a8343a", bevel=False)
+    c.hline(11, 17, 7, INK)
+    c.hline(6, 17, 11, INK)
+    c.hline(6, 15, 13, INK)
+    c.poly([(11, 17), (13, 23), (15, 20), (17, 23), (17, 17)], "a8343a")
+    c.ell(10, 13, 18, 21, "2c2438")
+    c.px(12, 15, "a894c8")
+
+
 ICONS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("i_") and callable(fn)}
 
 

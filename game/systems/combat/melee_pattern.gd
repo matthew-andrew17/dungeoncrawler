@@ -62,6 +62,17 @@ const BEATS := {
 		{"at": 0.16, "kind": &"disc", "angles": [-0.6, 0.0, 0.6], "out": 44.0, "r": 12.0, "share": 0.8},
 		{"at": 0.32, "kind": &"disc", "angles": [-0.6, 0.0, 0.6], "out": 66.0, "r": 12.0, "share": 0.8},
 	],
+	# The Relocation Officer: a wide shove with the sign, and another a step later. Round the side is free.
+	&"herd": [
+		{"at": 0.0, "kind": &"wedge", "angles": [0.0], "r": 40.0, "half": 0.7, "share": 0.6},
+		{"at": 0.5, "kind": &"wedge", "angles": [0.0], "r": 44.0, "half": 0.7, "share": 0.9, "re_aim": true, "step": 120.0, "out": 24.0},
+	],
+	# The Sergeant's truncheon: left, right, and then down the middle, wider, where everyone has ended up.
+	&"raps": [
+		{"at": 0.0, "kind": &"disc", "angles": [0.75], "out": 28.0, "r": 20.0, "share": 0.6},
+		{"at": 0.42, "kind": &"disc", "angles": [-0.75], "out": 28.0, "r": 20.0, "share": 0.6},
+		{"at": 0.95, "kind": &"disc", "angles": [0.0], "out": 36.0, "r": 31.0, "share": 1.0, "re_aim": true},
+	],
 	# The hook drags you in; the swing that follows is why.
 	&"reel": [
 		{"at": 0.0, "kind": &"lane", "angles": [0.0], "r": 104.0, "half": 6.0, "share": 0.4, "pull": true},
@@ -70,7 +81,7 @@ const BEATS := {
 }
 ## Range at which each style starts its wind-up.
 const REACH := {&"backswing": 38.0, &"snip": 60.0, &"chops": 40.0, &"lash": 52.0, &"quake": 34.0, &"shatter": 26.0,
-	&"fissure": 72.0, &"reel": 90.0, &"reap": 42.0, &"stakes": 70.0, &"roots": 54.0}
+	&"fissure": 72.0, &"reel": 90.0, &"reap": 42.0, &"stakes": 70.0, &"roots": 54.0, &"herd": 34.0, &"raps": 40.0}
 ## A contestant's feet have some width: shapes catch anyone this close to their edge.
 const FEET := 3.0
 const NO_OFFS: Array[float] = [0.0]
