@@ -117,7 +117,7 @@ func _draw_lamp() -> void:
 ## Waiting for the floor's quest (not for the boss).
 func is_held() -> bool:
 	var quest := QuestTracker.of(get_tree())
-	return not is_locked() and quest != null and not quest.exit_open()
+	return not is_locked() and quest != null and not quest.lets_out()
 
 
 func state_color() -> Color:
@@ -187,7 +187,7 @@ func _try_use(alive: Array[Node2D]) -> void:
 		return
 	# A story-led floor's quest (QuestTracker): the exit opens once its main steps are done.
 	var quest := QuestTracker.of(get_tree())
-	if quest and not quest.exit_open():
+	if quest and not quest.lets_out():
 		if _t - _last_nag >= NAG_COOLDOWN:
 			_last_nag = _t
 			EventBus.announcer_line.emit(quest.blocker_text())

@@ -2088,6 +2088,7 @@ func _campaign() -> void:
 	_expect(c.map_id == &"test_grounds" and CampaignState.current == c and RunState.current == c.run, "the first gate leads to the Grounds (%s)" % c.map_id)
 	_expect(_player() != null and _player().experience.level == level, "the character travels with its level")
 	await _sleepers(_player())
+	await _side_place(c)
 	await _campaign_quest_holds(c)
 	await _take_exit(game.get("director") as RunDirector, c)
 	_expect(c.map_id == town, "the Grounds' exit leads back to the camp (%s)" % c.map_id)
@@ -2254,6 +2255,63 @@ func _body_refound(c: CampaignState, gear: Array[String], fell_at: Vector2) -> C
 		"the camp's Retrieval Service fetches a body from another map (%s)" % said)
 	_expect(director.buy(pc, "retrieval") != "", "and has nothing to fetch after that")
 	return c
+
+
+## The Ice House, off the Grounds: in by its door, out again with nothing done, and in once more to finish it. The
+## Grounds are as they were left each time, with the party back at the door.
+func _side_place(c: CampaignState) -> void:
+	StoryDialogue.enabled = false
+	var thinned := -1
+	for visit in 2:
+		_close_pickers()
+		for box in get_tree().get_nodes_in_group("story_dialogue"):
+			(box as StoryDialogue).close()
+		get_tree().paused = false
+		var door: SideDoor = null
+		for n in get_tree().get_nodes_in_group("campaign_gates"):
+			door = n as SideDoor if n is SideDoor else door
+		_expect(door != null, "the Ice House has a door on the Grounds")
+		if door == null:
+			return
+		var here := get_tree().current_scene
+		if visit == 0:
+			thinned = _foes() - 1
+			for n in get_tree().get_nodes_in_group("enemies"):
+				if (n as EnemyBase).spawn_key != "":
+					(c.run.checkpoint.dead as Array).append((n as EnemyBase).spawn_key)
+					break
+			_player().global_position = door.global_position + Vector2(600, 0)
+			door.use(_player())
+			await _frames(4)
+			_expect(c.map_id == &"test_grounds", "nobody goes in while somebody is still across the park")
+		_player().global_position = door.global_position + Vector2(20, 10)
+		door.use(_player())
+		await _wait_scene(here)
+		_expect(c.map_id == &"ice_house" and _player() != null, "the door leads into the Ice House (%s)" % c.map_id)
+		_expect(CampaignState.part_label(c.map_id) == "ACT 1  -  OFF THE HOLLOWMERE GROUNDS", "which is off the Grounds, not a part of the act")
+		var quest := QuestTracker.of(get_tree())
+		var stairs := get_tree().get_first_node_in_group("stairs") as Stairs
+		_expect(quest != null and not quest.exit_open() and stairs != null and not stairs.is_held(), "the way out is open whether or not you help")
+		if quest == null:
+			return
+		if visit == 1:
+			for s: Dictionary in quest.log.steps:
+				quest.complete(str(s.id))
+			var mitts := false
+			for item: Item in _player().build.equipment.values() + Array(_player().build.bag):
+				mitts = mitts or (item != null and item.unique == &"clems_ice_mitts")
+			_expect(mitts, "Clem gives you his mitts")
+		await _take_exit(game.get("director") as RunDirector, c)
+		_expect(c.map_id == &"test_grounds", "and back to the Grounds (%s)" % c.map_id)
+		_expect(c.flags.has("cleared:ice_house") == (visit == 1), "it counts as done once its quest is")
+		for n in get_tree().get_nodes_in_group("campaign_gates"):
+			if n is SideDoor:
+				_expect(_player().global_position.distance_to((n as SideDoor).global_position) < 90.0, "at the door you went in by")
+		_expect(_foes() == thinned, "with nobody back on their feet (%d of %d)" % [_foes(), thinned])
+
+
+func _foes() -> int:
+	return get_tree().get_nodes_in_group("enemies").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
 
 
 ## On the Grounds: the exit waits for the quest and for the tickets that come with the place, and a closed ticket pays.

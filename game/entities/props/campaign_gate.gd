@@ -157,7 +157,7 @@ func body_text() -> String:
 		if not rec is Dictionary:
 			continue
 		var on := StringName(str((rec as Dictionary).get("map", "")))
-		if on == target.id or (target.is_hub() and campaign.home_of(on) == target.id):
+		if on == target.id or CampaignState.main_of(on) == target.id or (target.is_hub() and campaign.home_of(on) == target.id):
 			names.append("P%d'S" % ((p as PlayerCharacter).player_index + 1))
 	if names.is_empty():
 		return ""

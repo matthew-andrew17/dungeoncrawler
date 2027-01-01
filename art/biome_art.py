@@ -818,6 +818,33 @@ def kitchen_tiles():
         + [None, block(WALL_H, cracked_cap(ki_cap, KI["grout"], 9), ki_cracked_face)]
 
 
+ICE = [(26, 40, 60), (72, 112, 144), (150, 190, 210), (232, 248, 252)]
+
+
+def ice_grade(img):
+    """A kitchens tile as it looks under two hundred winters' frost: its own pattern, drained to blue."""
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            k = min(1.0, (r * 0.3 + g * 0.59 + b * 0.11) / 255 * 1.3) * 2.999
+            i = int(k)
+            cold = tuple(int(ICE[i][n] + (ICE[i + 1][n] - ICE[i][n]) * (k - i)) for n in range(3))
+            c = mix((r, g, b), cold, 0.78)
+            if h32(x, y, 91) % 37 == 0:                                      # a glint of rime
+                c = mix(c, ICE[3], 0.6)
+            px[x, y] = tuple(c[:3]) + (a,)
+    return out
+
+
+def ice_house_tiles():
+    """The Ice House (a campaign side place): the kitchens' tiles and brick, frozen."""
+    return [t and ice_grade(t) for t in kitchen_tiles()]
+
+
 # ==================================================================================================
 # The Loading Docks and the Showroom (Velocorp Season 2)
 # ==================================================================================================
@@ -2284,7 +2311,7 @@ PROPS = {"concierge_desk": concierge_desk, "guild_lectern": guild_lectern, "desk
          **SAFE_ROOM_PROPS}
 
 TILESETS = {"cubicle_farm": cubicle_tiles, "hollowmere_manor": manor_tiles, "ossuary_set": ossuary_tiles,
-            "kitchens": kitchen_tiles,
+            "kitchens": kitchen_tiles, "ice_house": ice_house_tiles,
             "loading_docks": docks_tiles, "showroom": showroom_tiles,
             "grounds": grounds_tiles, "wychwood": wychwood_tiles, "lowfield": lowfield_tiles, "floor_31": floor_31_tiles, "ashgate": ashgate_tiles,
             "archive": archive_tiles, "condemned_wing": condemned_tiles}

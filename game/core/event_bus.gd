@@ -19,6 +19,8 @@ signal player_corpse_recovered(player: Node)
 signal pod_used(player: Node, pod: Node)
 ## Campaign hub: a contestant went through an open gate to the map `map_id` (CampaignGate).
 signal campaign_gate_used(player: Node, map_id: StringName)
+## Campaign: the party goes through a level's door to a side place (SideDoor); `cell` is the door's.
+signal side_door_used(player: Node, map_id: StringName, cell: Vector2i)
 ## Campaign quest tickets (CampaignQuests): accepted / advanced / ready, and turned in for {gold, xp}.
 signal campaign_quest_changed(id: String)
 signal campaign_quest_turned_in(id: String, reward: Dictionary)

@@ -91,6 +91,10 @@ def test_grounds():
     m.gateway(78, 9, m.mark(m.step_marks, "winch@gate"))
     m.put(78, 10, "X")
     m.dress("g_planter", (74, 11), (82, 14))
+    # The ice house, dug into the bank between the lake and the drive.
+    m.gateway(84, 66, "@", "w")
+    m.dress("i_block", (87, 60))
+    m.dress("i_sledge", (88, 72))
     # People and things.
     m.clear(75, 127, 7, 8)
     m.put(78, 131, "S")
@@ -142,7 +146,7 @@ def test_grounds():
     m.save(
         display_name="The Hollowmere Grounds", biome="grounds", depth=2, level_min=2, level_max=4,
         goal="Cross the estate and open the old gate to the Wychwood road.",
-        next_map="camp", unlocks=["wychwood_edge"], trees=["lime", "lime", "yew", "cypress"],
+        next_map="camp", unlocks=["wychwood_edge"], sides=["ice_house"], trees=["lime", "lime", "yew", "cypress"],
         intro=[
             keeper("That's the Hollowmere Grounds out there. The family's all gone, and I don't think anybody's told the hedges. They get about on their own at night."),
             keeper("Doctor Vask went out by the far gate, onto the woods road, and it's been shut ever since. You'd need the winch handle to open it, and nobody's seen that since she left."),
@@ -768,4 +772,93 @@ def service_shaft():
         journal_done="You climbed the service shaft. Everything in it now has a grievance.")
 
 
-MAPS = [service_shaft, test_grounds, wychwood_edge, deep_wychwood, hollow_hill, vask_lab]
+def clem(t):
+    return say("Clem", t, "clem")
+
+
+def ice_house():
+    """A side place off the Grounds: four cold rooms in a ring, and an under-cook who was only sent out for ice."""
+    m = Map("ice_house", 84, 64, 5)
+    m.box(12, 40, 15, 13)                  # the door to the park
+    m.box(18, 31, 4, 9)
+    m.box(10, 14, 20, 17)                  # the straw room
+    m.box(30, 20, 9, 4)
+    m.box(39, 10, 24, 18)                  # the cutting floor
+    m.box(50, 28, 4, 8)
+    m.box(36, 36, 36, 16)                  # the long vault
+    m.box(68, 11, 10, 14)                  # the foot of the kitchen passage
+    m.box(71, 25, 4, 11)
+    m.box(27, 43, 9, 4)
+    m.put(15, 46, "S")
+    m.gateway(12, 46, "X", "w")
+    # The ways in and out of each room, left clear; everything else stands along the walls or in rows.
+    m.dress("i_ice", (24, 40), (26, 40), (26, 42), (26, 50), (26, 52), (24, 52))
+    m.dress("i_ice", (10, 14), (12, 14), (14, 14), (10, 16), (26, 14), (28, 14), (28, 16))
+    m.dress("k_sacks", (10, 27), (10, 29), (12, 30))
+    m.dress("k_barrel", (28, 28), (28, 30), (26, 30))
+    m.dress("candles", (17, 17), (23, 17), (60, 12), (69, 12))
+    m.dress("i_swan", 20, 16)
+    m.dress("i_ice", (39, 10), (41, 10), (43, 10), (45, 10), (39, 12), (39, 26), (41, 27), (61, 26), (59, 27), (62, 24))
+    m.dress("i_sledge", (57, 12), (57, 15))
+    for x in (40, 46, 58, 64):             # the vault: ice laid down in rows, a winter to a row
+        m.dress("i_ice", (x, 39), (x + 2, 39), (x, 41), (x + 2, 41), (x, 47), (x + 2, 47), (x, 49), (x + 2, 49))
+    m.dress("k_shelf", (70, 11), (72, 11))
+    m.dress("k_tub", (76, 23))
+    m.put(20, 20, "f")
+    for i, (x, y) in enumerate([(46, 15), (45, 19), (48, 23)]):
+        m.step("blocks" + ("#%d" % i if i else ""), x, y)
+    for i, (x, y) in enumerate([(54, 14), (54, 17), (54, 20)]):
+        m.step("blocks@%d" % i, x, y)
+    m.step("note", 75, 14)
+    m.pack(24, 44, "gg")
+    m.pack(43, 23, "aa")
+    m.pack(59, 20, "gs")
+    m.pack(53, 38, "gsg")
+    m.pack(44, 44, "aag")
+    m.pack(61, 44, "ggs")
+    m.pack(69, 50, "sg")
+    m.pack(51, 31, "a")
+    m.pack(67, 38, "gg")
+    m.pack(38, 50, "sg")
+    m.pack(70, 21, "gg")
+    m.pack(74, 20, "v")
+    m.chest((70, 37))
+    m.scatter("c", 0.012, None, 8)
+    m.place("The Park Door", 12, 40, 15, 13)
+    m.place("The Straw Room", 10, 14, 20, 17)
+    m.place("The Cutting Floor", 39, 10, 24, 18)
+    m.place("The Long Vault", 36, 36, 36, 16)
+    m.place("The Foot of the Kitchen Passage", 68, 11, 10, 14)
+    m.save(
+        display_name="The Ice House", biome="kitchens", tile_art="ice_house", gate_style="icehouse", depth=2, level_min=2, level_max=4,
+        side_of="test_grounds", next_map="test_grounds", darkness=0.3,
+        cast={"grunt": "silverfish_swarm", "spitter": "marsh_wisp", "supervisor": "sink_lamprey", "gargoyle": "crypt_bat"},
+        goal="Somebody has a candle lit in here. See who it is.",
+        intro=[clem("Hello? Is that somebody? Mind the step, it's solid ice. I'm through here in the straw, if you're real.")],
+        folk=[{"label": "Clem, under-cook", "outfit": "clem", "until": "cleared:ice_house",
+               "lines": [clem("I won't stop working, if you don't mind. It keeps my feet from going.")],
+               "after": {
+                   "clem": [clem("It's just the three, and they slide all right once they've started. The marks on the floor are where the sledge goes.")],
+                   "blocks": [clem("Through the long vault and round to the right, that's the passage up to the kitchen. Knock loudly. Cook's a bit deaf on that side.")],
+                   "tell": [clem("You go on. I'm only going to sweep up first. You can't leave a floor like this for somebody else to find.")]}}],
+        journal="An ice house under the bank by the Black Lake. The door has been shut since the summer of 1806, and somebody inside has a candle lit. It is not on your way.",
+        journal_done="Clem went down for ice in the summer of 1806 and worried about being late until you told him nobody was cross. He has gone up to his supper.",
+        steps=[
+            {"id": "clem", "kind": "talk", "who": "Clem, under-cook", "stage": "The under-cook", "label": "Find out who is in the straw room", "dialogue": [
+                clem("Oh, thank goodness. Did Cook send you? I know I've been ages. The door swung shut behind me, and it always sticks in the warm weather."),
+                clem("It's for the summer party. She said to run down for three blocks and not stop to talk to anybody, so I ran. I had them all cut before I found out I can't shift them on my own."),
+                clem("If you'd lend me a shoulder, I could still have them up there before the puddings. I don't think it can have been much more than an hour.")]},
+            {"id": "blocks", "kind": "push", "requires": ["clem"], "stage": "Three blocks of ice", "label": "Push Clem's three blocks of ice onto the marks by the sledges", "look": "i_block",
+                "parts": ["ICE BLOCK", "ICE BLOCK", "ICE BLOCK"], "dialogue": [
+                    clem("That's all three! Cook said it would take two grown men, and she said it in front of everybody."),
+                    clem("I'll rope them on. Would you go ahead and see if the passage is clear? It's past the long vault, and I don't like it in there when the candles are low.")]},
+            {"id": "note", "kind": "read", "requires": ["blocks"], "stage": "The kitchen passage", "label": "See whether the passage up to the kitchen is clear, beyond the long vault",
+                "prop": {"kind": "letter", "title": "A Note, Pushed Under the Kitchen Door",
+                         "text": "Clem, never mind the ice. The old master was taken ill at the table, so there isn't a party, and the carriages have all gone home. We knocked and knocked but you can't have heard us. I've kept you a plate by the range. Come up and have it whatever time it is, and don't let anybody tell you off. Cook."}},
+            {"id": "tell", "kind": "talk", "who": "Clem, under-cook", "requires": ["note"], "stage": "The kitchen passage", "label": "Take Cook's note back to Clem", "reward": "clems_ice_mitts", "dialogue": [
+                clem("Would you read me the end again? Just the part about the plate."),
+                clem("She kept me a plate. I thought they'd all be so cross. I've been practising what I'd say to her, and I'd got it quite good."),
+                clem("I think I'll go up, then. It'll have gone cold by now, but I don't mind that. Here, you have my mitts. I shan't want them in the kitchen.")]}])
+
+
+MAPS = [service_shaft, ice_house, test_grounds, wychwood_edge, deep_wychwood, hollow_hill, vask_lab]

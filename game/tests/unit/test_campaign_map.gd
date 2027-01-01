@@ -21,7 +21,7 @@ func test_every_campaign_map_is_valid() -> void:
 				assert_false(m.intro.is_empty(), "%s: says where you are on arrival" % file)
 				assert_true(CampaignState.story_order().has(m.id), "%s: is on the campaign's road" % file)
 				assert_true(ResourceLoader.exists("res://data/biomes/%s.tres" % m.biome), "%s: its set exists" % file)
-				var set_def := load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition
+				var set_def := m.own_set()
 				for pack: Dictionary in m.to_plan().packs:
 					for e: Dictionary in pack.enemies:
 						assert_true(set_def.enemies.has(e.kind), "%s: its set has a %s" % [file, e.kind])
@@ -194,10 +194,11 @@ func test_gates_and_exits_stand_in_a_wall() -> void:
 		var ways: Array[Vector2i] = [plan.stairs_cell]
 		if CampaignState.is_hub(id):
 			ways = plan.gates
+		ways.append_array(m.side_cells())
 		# The winch gate hangs in the wall itself; the way out is the ground before it.
 		for key: String in plan.quest_cells:
 			if key.ends_with("@gate"):
-				ways = [plan.quest_cells[key]] as Array[Vector2i]
+				ways[0] = plan.quest_cells[key]
 		for at in ways:
 			var stands := false
 			for back: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0)]:
@@ -603,3 +604,28 @@ func _story_way(plan: FloorPlan, stops: Array[Vector2i]) -> Dictionary:
 		for c in grid.get_id_path(stops[i - 1], stops[i]):
 			way[c] = true
 	return way
+
+
+func test_a_level_can_have_its_own_creatures() -> void:
+	var base := load("res://data/biomes/kitchens.tres") as BiomeDefinition
+	var m := CampaignState.map(&"ice_house").duplicate() as CampaignMap
+	assert_eq((m.own_set().enemies[&"grunt"] as EnemyDefinition).id, &"silverfish_swarm")
+	assert_eq(m.own_set().enemies[&"hr_rep"], base.enemies[&"hr_rep"], "whoever it doesn't name is the set's")
+	assert_true(base.enemies[&"grunt"] != m.own_set().enemies[&"grunt"], "and the set itself isn't touched")
+	m.cast = {"grunt": "silverfish_swarm", "spitter": "nobody"}
+	assert_true("\n".join(m.validate()).contains("no enemy 'nobody'"))
+	m.cast = {"grunt": "crypt_bat", "spitter": "marsh_wisp", "supervisor": "sink_lamprey", "gargoyle": "crypt_bat"}
+	assert_true("\n".join(m.validate()).contains("both fight by 'swoop'"), "no two of them fight alike")
+
+
+func test_a_side_place_goes_back_and_nowhere_else() -> void:
+	var m := CampaignState.map(&"ice_house").duplicate() as CampaignMap
+	m.next_map = &"camp"
+	assert_true("\n".join(m.validate()).contains("leads back to test_grounds"))
+	var park := CampaignState.map(&"test_grounds").duplicate() as CampaignMap
+	assert_eq(park.side_cells().size(), park.sides.size())
+	var door := park.side_cells()[0]
+	var plan := park.to_plan(0, door)
+	assert_true(plan.start_cell.distance_to(door) < 3.0 and plan.start_cell != door, "you come back out beside the door")
+	park.sides = []
+	assert_true("\n".join(park.validate()).contains("1 marks '@' for 0 side places"))

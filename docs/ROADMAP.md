@@ -1491,6 +1491,10 @@ Done. See the detailed plan above. Original scope:
 - ✅ 2027-01-01 **Gates that belong where they stand** (Matt: "they kinda float in the middle of nowhere"): every hub gate, level exit, boss
   gate and show-floor exit is set in a wall of the place's own materials, with the road, paving or floor leading up to it. New painter
   `art/gatehouse_art.py`, `Map.gateway` for campaign maps, and the generator finds or raises the wall. Not playtested by Matt yet.
+- ✅ 2027-01-01 **Groundwork for a 15-hour campaign** (Matt: "total play time should be maybe 15hrs"; six acts of eight levels, see
+  CAMPAIGN.md "Towards fifteen hours"): side places (the Ice House, off the Grounds, is the first), a cast of its own for any level,
+  room at the camp for three more gates, saves that carry on when levels are added between the ones that are there, and the time each
+  level took in the Journal and the run notes. Next: Act 1's new levels. Not playtested by Matt yet.
 - **Crafting** (idea backlog) for the classical-RPG series (and Hungering Deep Media): salvage materials,
   recipes as data, a Workshop facility. Kept out of fast roguelike seasons unless an org opts in.
 - **Stealth** (design §7 "Vision, cover & stealth"):

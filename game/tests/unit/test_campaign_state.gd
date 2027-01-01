@@ -270,3 +270,77 @@ func test_a_map_stays_explored() -> void:
 	back.explored["camp"]["rows"] = 1
 	assert_true(back.explored_on(camp).is_empty(), "a map that has been redrawn since starts over")
 	CampaignState.delete_save(PATH)
+
+
+func test_a_side_place_brings_you_back_to_its_door() -> void:
+	var c := _campaign()
+	c.first_visit(CampaignState.HUB)
+	c.travel(&"test_grounds")
+	c.run.checkpoint.dead = ["pack_3"]
+	c.run.checkpoint.broken = ["12,9"]
+	c.enter_side(&"ice_house", Vector2i(84, 66))
+	assert_eq(c.map_id, &"ice_house")
+	assert_eq(c.run.checkpoint.dead, [], "the side place is its own")
+	assert_eq(c.home_of(&"ice_house"), CampaignState.HUB, "a death in there goes home like one outside")
+	assert_eq(c.next_place(), &"test_grounds", "and the story never waits for it")
+	assert_true(c.save(PATH))
+	var back := CampaignState.load_from(PATH)
+	back.leave_side(&"ice_house", true)
+	back.travel(&"test_grounds")
+	assert_eq(back.wake_cell(&"test_grounds"), Vector2i(84, 66), "back at the door, even after a quit inside")
+	assert_eq(back.run.checkpoint.dead, ["pack_3"], "with the level as it was left")
+	assert_eq(back.run.checkpoint.broken, ["12,9"])
+	assert_true(back.flags.has("cleared:ice_house") and back.away.is_empty())
+	assert_eq(back.wake_cell(&"test_grounds"), Vector2i(-1, -1), "once")
+	# Dying in there goes home, and the level starts over like any other.
+	back.enter_side(&"ice_house", Vector2i(84, 66))
+	back.travel(CampaignState.HUB)
+	back.travel(&"test_grounds")
+	assert_eq(back.run.checkpoint.dead, [])
+	assert_eq(back.wake_cell(&"test_grounds"), Vector2i(-1, -1))
+	CampaignState.delete_save(PATH)
+
+
+func test_every_side_place_hangs_off_its_level() -> void:
+	for id in CampaignState.story_order():
+		var m := CampaignState.map(id)
+		for side in m.sides:
+			var to := CampaignState.map(side)
+			assert_true(to != null and to.side_of == id and to.next_map == id, "%s leads back to %s" % [side, id])
+			assert_eq(CampaignState.act_of(side), CampaignState.act_of(id))
+			assert_true(CampaignState.part_label(side).contains("OFF "), CampaignState.part_label(side))
+		if m.is_side():
+			assert_true(CampaignState.map(m.side_of).sides.has(id), "%s has a door on %s" % [id, m.side_of])
+
+
+## Levels are still being added between the ones that are there (docs/CAMPAIGN.md): a party that is past a new one is
+## never sent back for it.
+func test_a_level_added_behind_you_doesnt_hold_the_story() -> void:
+	var order: Array[StringName] = [&"a", &"b", &"c", &"d"]
+	assert_eq(CampaignState.next_in(order, {}), &"a")
+	assert_eq(CampaignState.next_in(order, {"cleared:a": true}), &"b")
+	assert_eq(CampaignState.next_in(order, {"cleared:a": true, "cleared:c": true}), &"d", "b is new, and behind them")
+	assert_eq(CampaignState.next_in(order, {"cleared:d": true}), &"")
+	var c := _campaign()
+	c.first_visit(CampaignState.HUB)
+	assert_eq(c.next_place(), &"test_grounds", "the Prologue is over once the camp is reached")
+	c.map_id = &"a_level_that_was_cut"
+	assert_true(c.save(PATH))
+	assert_eq(CampaignState.load_from(PATH).map_id, CampaignState.HUB, "a place that's gone wakes you at the camp")
+	CampaignState.delete_save(PATH)
+
+
+func test_the_clock_counts_somebody_playing() -> void:
+	var c := _campaign()
+	c.travel(&"test_grounds")
+	CampaignClock.tally(c, 0.5, 3.0)
+	CampaignClock.tally(c, 0.5, 3.0)
+	CampaignClock.tally(c, 0.5, CampaignClock.IDLE + 1.0)
+	CampaignClock.tally(c, 40.0, 3.0)
+	assert_eq(c.times, {"test_grounds": 1.0}, "not an empty chair, nor a closed laptop")
+	assert_true(c.save(PATH))
+	assert_eq(float(CampaignState.load_from(PATH).times["test_grounds"]), 1.0)
+	CampaignState.delete_save(PATH)
+	assert_eq(CampaignClock.words(20.0), "")
+	assert_eq(CampaignClock.words(754.0), "12 min")
+	assert_eq(CampaignClock.words(3905.0), "1 h 05 min")

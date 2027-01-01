@@ -479,11 +479,11 @@ static func pinned(at: Vector2, screen: Rect2) -> Vector2:
 	return at if inner.has_point(at) else at.clamp(inner.position, inner.end)
 
 
-## A hub's gates: a little arch each, named on the big map.
+## A hub's gates, and the doors to side places once they have been seen: a little arch each, named on the big map.
 func _draw_gates(to_view: Callable, screen: Rect2) -> void:
 	for node in get_tree().get_nodes_in_group("campaign_gates"):
 		var gate := node as CampaignGate
-		if gate == null:
+		if gate == null or (gate is SideDoor and not fog.grid.is_explored((gate as SideDoor).cell)):
 			continue
 		var m := pinned(to_view.call(gate.global_position), screen).round()
 		var col := gate.sign_color()

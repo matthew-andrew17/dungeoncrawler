@@ -40,6 +40,8 @@ const OUTFITS := {
 		"shoes": Color("3a2c22"), "accent": Color("6a5a34"), "dress": {&"long_beard": Color("f0eee8"), &"wide_hat": Color("7a6238")}},
 	"cobb": {"skin": Color("e4ac90"), "hair": Color("7a4e30"), "jacket": Color("f0f0f4"), "shirt": Color("f0f0f4"),
 		"shoes": Color("c86a78"), "accent": Color("d8dce8"), "dress": {&"stripes": Color("7a9ad0"), &"moustache": Color("7a4e30"), &"nightcap": Color("d8586a")}},
+	"clem": {"skin": Color("c4b8cc"), "hair": Color("7a5038"), "jacket": Color("e4e8ec"), "shirt": Color("c8d2dc"),
+		"shoes": Color("3a3c4a"), "accent": Color("8fb4c8"), "dress": {&"scarf": Color("b04038"), &"apron": Color("b8cad8"), &"toque": Color("f0f4f6")}},
 	"miller": {"skin": Color("e4c0a4"), "hair": Color("f0ece4"), "jacket": Color("b8a888"), "shirt": Color("ece6d4"),
 		"shoes": Color("5a4a3a"), "accent": Color("b8a888"), "dress": {&"apron": Color("f4f0e6"), &"moustache": Color("fbf8f0"), &"toque": Color("fbf8f0")}},
 	"lamplighter": {"skin": Color("8a5a3e"), "hair": Color("241a20"), "jacket": Color("34486a"), "shirt": Color("5a5040"),

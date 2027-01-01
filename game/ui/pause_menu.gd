@@ -970,7 +970,8 @@ func _build_journal(c: CampaignState) -> void:
 				_page_box.add_child(_objective_card({"title": s.prop.title, "status": "FOUND", "state": &"done", "text": s.prop.text,
 					"icon": QuestLog.doc_icon(s.prop)}))
 	var story := c.journal()
-	_page_box.add_child(_section_head("THE STORY SO FAR", "%d place%s" % [story.size(), "" if story.size() == 1 else "s"]))
+	_page_box.add_child(_section_head("THE STORY SO FAR", " - ".join(PackedStringArray(["%d place%s" % [story.size(), "" if story.size() == 1 else "s"],
+		CampaignClock.words(CampaignClock.total(c.times))]).slice(0, 2 if CampaignClock.total(c.times) >= 60.0 else 1))))
 	story.reverse()
 	var act := ""
 	for row in story:
@@ -979,7 +980,8 @@ func _build_journal(c: CampaignState) -> void:
 			for a in CampaignState.ACTS:
 				if a.title == act:
 					_page_box.add_child(_text(("%s: %s" % [a.title, a.name]).to_upper(), 8, GOLD))
-		_page_box.add_child(_objective_card({"title": row.title, "status": "YOU ARE HERE" if row.here else ("DONE" if row.cleared else ""),
+		var status := PackedStringArray(["YOU ARE HERE" if row.here else ("DONE" if row.cleared else ""), CampaignClock.words(row.time).to_upper()])
+		_page_box.add_child(_objective_card({"title": "%s%s" % [row.title, " (side place)" if row.side else ""], "status": "  ".join(status).strip_edges(),
 			"state": &"on_track" if row.here else (&"done" if row.cleared else &"info"), "text": row.text}))
 
 

@@ -19,7 +19,7 @@ from biome_art import h32, scale
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "game", "assets", "sprites", "gates.png")
 STYLES = ["estate", "wood", "deep_wood", "hill", "lab", "farm", "mill", "drawer", "sluice", "road",
-          "city", "quay", "market", "records", "boards"]
+          "city", "quay", "market", "records", "boards", "icehouse"]
 # The gate at the end of each outdoor level (ExitGate.STYLES, exit_gates.png): its own arch, and what's seen through it
 # is the hub it leads home to.
 EXITS = [("wood", "road"), ("deep_wood", "road"), ("farm", "village"), ("mill", "village"),
@@ -161,7 +161,26 @@ def trunks(f, tones, salt, flat=False):
 
 def vista(f, style):
     mid = (L + R) // 2
-    if style == "estate":
+    if style == "icehouse":                                                 # blue dark, stacked ice, one candle a long way in
+        sky(f, c("0c1828"), c("2c5a7a"))
+        f.rect(L, 0, R, 9, lambda u, v: c("6aa4c0") if (u // 5 + v // 3) % 2 else c("44789a"))
+        for u0, top in ((L, 30), (L + 9, 21), (R - 8, 33), (R - 17, 19)):
+            for v0 in range(6, top, 8):
+                f.rect(u0, v0, u0 + 8, v0 + 7, c("8cc6de"))
+                f.rect(u0, v0 + 7, u0 + 8, v0 + 7, c("e0f6fc"))
+                f.rect(u0 + 8, v0, u0 + 8, v0 + 7, c("4a8aae"))
+        f.disc(mid + 1, 20, 6, c("3a6a86"))
+        f.disc(mid + 1, 20, 3, c("c89a5a"))
+        f.rect(mid, 13, mid + 1, 18, c("f0e6cc"))
+        f.rect(mid, 19, mid + 1, 21, c("fff0b0"))
+        for i in range(7):                                                   # icicles along the arch
+            u = L + 4 + i * 6
+            f.rect(u, int(arch(u)) - 4 - h32(i, 9) % 5, u, int(arch(u)), c("d8f2fa"))
+        for v in range(0, 48):                                               # the door, standing open against the wall
+            for u in range(L, L + 7):
+                if v < arch(u) - 1:
+                    f.dot(u, v, c("35606a") if (u - L) % 3 else c("234650"))
+    elif style == "estate":
         sky(f, c("2c3458"), c("d08a6a"))
         f.disc(mid + 11, 40, 3, c("f4e8c8"))
         house = c("2a2438")
@@ -630,6 +649,32 @@ def frame(style, lit, mirrored=False):
             crest.disc(mid, 74, 6, c("e88a2c"), c("ffc060"))                      # a very large orange
             crest.rect(mid, 80, mid + 1, 82, c("4a7a34"))
             crest.rect(mid + 2, 81, mid + 5, 82, c("6aa048"))
+    elif style == "icehouse":                                               # a brick arch in a turfed bank
+        brick = blocks(c("9a6450"), c("5a382e"), c("c08a70"), 23, 6, 4)
+        f.rect(3, 0, 76, 56, brick)
+        for u in range(0, 80):                                               # the turf over it, thickest in the middle
+            hump = 57 + 20 * max(0.0, 1 - ((u - mid) / 43) ** 2) ** 0.6
+            f.rect(u, 54 + h32(u // 2, 3) % 4, u, hump, lambda x, y, t=hump: c("9ac058") if y > t - 2 else c("5c7e3a") if h32(x, y, 12) % 4 else c("42602e"))
+        for s in (-1, 1):                                                    # and down either side
+            for v in range(0, 56):
+                w = 3 + int(5 * (1 - v / 56)) + h32(v // 2, s + 2) % 3
+                f.rect(mid + s * 40 - (0 if s < 0 else w), v, mid + s * 40 + (w if s < 0 else 0), v, lambda x, y: c("5c7e3a") if h32(x, y, 13) % 4 else c("7a9c48"))
+        for u in range(L, R + 1):
+            for v in range(0, int(arch(u)) + 1):
+                f.clear(u, v)
+        for i in range(-22, 23):                                             # a ring of pale stone round the door
+            for k in range(4):
+                u = mid + i
+                f.dot(u, arch(u) + 1 + k, c("d8d0bc") if (i // 5) % 2 else c("b4ac98"))
+        for u0 in (L - 4, R + 1):
+            f.rect(u0, 0, u0 + 3, 38, blocks(c("c8c0ac"), c("8e8676"), c("e8e2d0"), 24, 9, 7))
+        crest.rect(mid - 8, 56, mid + 8, 63, c("e8e2d0"))                     # the date it was built, and never mind by whom
+        for u, v in ((-6, 58), (-6, 61), (-3, 58), (-3, 61), (-4, 60), (1, 58), (1, 61), (2, 60), (5, 58), (5, 59), (5, 61)):
+            crest.dot(mid + u, v, c("6a6456"))
+        for i in range(30):                                                  # rime creeping out from under the door
+            u = L - 12 + h32(i, 31) % 68
+            f.dot(u, h32(i, 32) % 5, c("e4f6fc"))
+            f.dot(u + 1, h32(i, 33) % 3, c("b0d8e8"))
     elif style == "records":
         stone = blocks(c("b8b2a0"), c("747060"), c("dcd6c4"), 9, 15, 7)
         for u0 in (1, 64):                                                       # columns
@@ -693,7 +738,7 @@ def shut(style, chained=True):
     f = Flat()
     mid = (L + R) // 2
     flat = style in ("hill", "lab", "drawer", "records", "boards")
-    dim = {"wood": c("1c2a18"), "deep_wood": c("0e1020"), "estate": c("1a1c28"), "road": c("16182a"), "sluice": c("12242a")}
+    dim = {"wood": c("1c2a18"), "deep_wood": c("0e1020"), "estate": c("1a1c28"), "icehouse": c("0c1828"), "road": c("16182a"), "sluice": c("12242a")}
     for u in range(L, R + 1):
         f.rect(u, 0, u, arch(u, flat), dim.get(style, c("14121a")))
     if style == "estate":

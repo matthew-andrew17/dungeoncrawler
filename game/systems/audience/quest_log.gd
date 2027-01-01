@@ -24,6 +24,7 @@ extends RefCounted
 ## a later stage than it happen after the fight.
 ## `stage` (a short title) groups a longer quest: a step only opens once every main step of the stages before its
 ## own is done, and the HUD shows one stage at a time.
+## A campaign map's step may have a `reward`: a unique (UniqueDefinition, usually `reward_only`) for every contestant.
 ## A `clue` is said once and then stays under its step on the HUD and in the pause menu (`clues`). A `windlass` step on a
 ## campaign map can have a `gate` (true): an arch in the wall at `<id>@gate` whose hurdle it lifts (WinchGate).
 
@@ -366,6 +367,8 @@ static func validate(raw: Variant, has_npc: bool, has_prop: bool, at: String, ow
 			errors.append_array(validate_doc_icon(s.prop, where))
 		if s.has("gate") and (look != "windlass" or not own_props):
 			errors.append("%s: only a campaign map's windlass lifts a gate" % where)
+		if s.has("reward") and (not own_props or not ResourceLoader.exists("res://data/items/uniques/%s.tres" % s.reward)):
+			errors.append("%s: reward is a unique (data/items/uniques), on a campaign map" % where)
 		match kind:
 			"find":
 				if str(s.get("item", "")) == "":

@@ -1730,6 +1730,9 @@ const THORNS_REACH := 60.0
 
 func on_struck(blow: DamageSpec) -> void:
 	var foe := blow.source as EnemyBase if is_instance_valid(blow.source) else null
+	var caught := ItemPowers.struck_status(build.powers())
+	if not caught.is_empty() and foe and foe.is_alive():
+		foe.apply_status(caught, self)
 	if foe == null or not foe.is_alive() or not is_alive() or foe.global_position.distance_to(global_position) > THORNS_REACH + foe.body_radius:
 		return
 	for id: StringName in _buffs:

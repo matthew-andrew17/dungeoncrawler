@@ -260,6 +260,74 @@ def k_sacks():
     return s.done()
 
 
+# --- The Ice House (a campaign side place) --------------------------------------------------------
+
+IC = hx({"top": "dcf4fa", "left": "93cadf", "right": "5f9fc2", "glint": "f4feff", "deep": "3f7ea6", "straw": "d8b860", "straw_lo": "9a7c3c"})
+
+
+def _ice(s, hx_, hy, h, z0=0, ox=0, oy=0):
+    p = s.box(hx_, hy, h, IC["top"], IC["left"], IC["right"], z0=z0, ox=ox, oy=oy)
+    s.line([p(-hx_ + 1.5, hy, h - 2), p(-1, hy, h - 2)], IC["glint"])
+    s.line([p(-hx_ + 3, hy, h - 5), p(-1, hy, 2)], IC["right"])
+    s.line([p(hx_, hy - 3, 3), p(hx_, -2, h - 3)], IC["left"])
+    return p
+
+
+def _straw(s, n, salt=0):
+    for i in range(n):
+        x, y = 12 + (i * 11 + salt) % 25, 55 + (i * 7 + salt) % 5
+        s.line([(x, y), (x + 3, y - 1 + i % 3)], IC["straw"] if i % 3 else IC["straw_lo"])
+
+
+def i_ice():
+    """A stack of lake ice, three blocks high, in its straw."""
+    s = Prop()
+    _ice(s, 8, 7.5, 10)
+    _ice(s, 7.5, 7, 10, 10, 0.5, 0)
+    _ice(s, 6, 5.5, 8, 20, -0.5, 0.5)
+    _straw(s, 9)
+    return s.done()
+
+
+def i_block():
+    """One block of ice, cut square, with a rope round it to shove by."""
+    s = Prop()
+    p = _ice(s, 7.5, 7.5, 13)
+    for a, b in (((-7.5, 7.5, 7), (7.5, 7.5, 7)), ((7.5, 7.5, 7), (7.5, -7.5, 7))):
+        s.line([p(*a), p(*b)], CANVAS["mid"], 2)
+    s.line([p(0, 7.5, 0), p(0, 7.5, 13)], IC["deep"])
+    return s.done()
+
+
+def i_sledge():
+    """The kitchen's ice sledge: two runners, a slatted bed and a loop of rope."""
+    s = Prop()
+    for oy in (-5, 5):
+        s.box(9.5, 0.9, 3, KI["iron_hi"], KI["iron"], KI["iron"], oy=oy)
+    p = s.box(8.5, 7, 2.5, WW["wood_hi"] if "wood_hi" in WW else KI["wood"], KI["wood"], KI["wood_lo"], z0=4)
+    for ix in (-5, -1.5, 2, 5.5):
+        s.line([p(ix, -7, 2.5), p(ix, 7, 2.5)], KI["wood_lo"])
+    a, b = p(-8.5, 5, 1), p(-8.5, -5, 1)
+    s.line([a, (a[0] - 5, a[1] + 1), (b[0] - 5, b[1] + 4), b], CANVAS["hi"])
+    return s.done()
+
+
+def i_swan():
+    """A swan carved out of ice for the middle of somebody's table. It has been ready for some time."""
+    s = Prop()
+    s.box(6, 6, 9, KI["wash"], KI["wash_lo"], KI["wash_dk"])
+    s.box(4.5, 4.5, 2, KI["plate"], KI["glaze_lo"], KI["glaze_lo"], z0=9)
+    s.ell(14, 33, 34, 44, IC["left"])
+    s.ell(15, 32, 32, 41, IC["top"])
+    s.poly([(24, 36), (37, 27), (36, 34), (31, 42)], IC["right"])
+    s.poly([(25, 35), (34, 28), (32, 35), (28, 40)], IC["top"])
+    for a, b in (((17, 38), (14, 32)), ((14, 32), (15, 26)), ((15, 26), (18, 23)), ((18, 23), (16, 20))):
+        s.line([a, b], IC["left"], 4)
+        s.line([(a[0] - 1, a[1]), (b[0] - 1, b[1])], IC["glint"])
+    s.line([(14, 20), (11, 22)], IC["deep"], 2)
+    return s.done()
+
+
 # --- The Ossuary --------------------------------------------------------------------------------
 
 def o_tomb():
@@ -1462,6 +1530,7 @@ def a_chair_back():
 DRESSING = {f.__name__: f for f in (
     m_table, m_bookcase, m_armchair, m_piano, m_sideboard, m_horse,
     k_range, k_block, k_shelf, k_barrel, k_tub, k_sacks,
+    i_ice, i_block, i_sledge, i_swan,
     o_tomb, o_urn, o_pew,
     a_cabinet, a_index, a_table, a_papers,
     c_scaffold, c_mixer, c_bricks, c_trestle, c_drum,

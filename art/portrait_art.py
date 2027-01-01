@@ -1172,6 +1172,45 @@ def p_drains(p):
         p.px(f.near + q[0], f.ey + q[1], "3a4a6a", .6)
 
 
+def p_clem(p):
+    """Clem, under-cook, sixteen: sent out for ice in a hurry, a while ago. Frost on him, and still worried about being late."""
+    p.gradient(ramp("3a6a8c", "081226", "c8f0ff"), .6, .3)
+    for x, y, w, h in ((-4, 60, 30, 40), (-4, 34, 24, 26), (60, 52, 30, 48), (66, 24, 24, 28)):
+        p.part(rect(x, y, x + w, y + h), ramp("7ab8d4", "1c3a60", "f4feff"), form=3, base=.5)
+        p.part(rect(x + 1, y + 1, x + w - 1, y + 3.4), ramp("d8f2fa", "5a90b8", "ffffff"), form=1, base=.62, cast=0)
+        p.crease([(x + 5, y + 6), (x + w * .6, y + h - 4)], .2, 1.4, .3, False, 0)
+    for x, n in ((10, 15), (22, 9), (34, 12), (56, 8), (70, 14)):
+        p.part([(x - 2.4, -2, 0), (x + 2.4, -2, 0), (x, n, 0)], ramp("c8ecf8", "4a80a8", "ffffff"), form=1.4, base=.6, cast=0)
+    candle(p, 74, 24, 9)
+    p.halo(74, 14, 34, .35)
+    p.figure("c8f0ff")
+    torso(p, ramp("dfe2e0", "4a5478", "ffffff"), top=74, width=52, slope=12)
+    shoulders_cloth(p, 7, .1)
+    for y in (84, 93):
+        for x in (35, 48):
+            p.part(p.oval(x, y, 1.7), ramp("8a90a4"), form=1, base=.55)
+    f = Face(p, skin("d4b4b4", "3c2450", "f0f8ff"), top=25, chin=69, w=27, jaw=.84, chinw=.42, cheek=1.0, neck=10)
+    sc = ramp("b04038", "301028", "ffc0a0")
+    p.part([(28, 72), (42, 77), (55, 71), (60, 79), (43, 88), (24, 80)], sc, form=3)
+    p.flow([(27, 75), (42, 81), (57, 74)], [(27, 80), (42, 86), (57, 79)], 5, .16)
+    p.part([(48, 83), (56, 80), (60, 100, 0), (50, 100, 0)], sc, form=2.5)
+    f.nose(1.0, 1.1, 1.0, .8)
+    hair = ramp("8a5638", "28101c", "e0f4ff")
+    p.part([f.at(-.9, .56), f.at(-1.14, .4), f.at(-1.1, .1), f.at(-.6, .1), f.at(-.2, .2), f.at(.2, .12), f.at(.7, .18), f.at(1.04, .1), f.at(1.06, .42), f.at(.86, .5), f.at(.78, .3), f.at(.3, .3), f.at(-.2, .34), f.at(-.66, .28)], hair, form=3, base=.48)
+    hat = ramp("f0f2f0", "56608a", "ffffff")
+    p.part([f.at(.98, .14), f.at(1.22, -.2), f.at(1.1, -.52), f.at(.5, -.5), f.at(.1, -.66), f.at(-.5, -.52), f.at(-1.12, -.56), f.at(-1.36, -.22), f.at(-1.04, .14)], hat, form=6, base=.54)
+    p.flow([f.at(.7, .04), f.at(.8, -.4)], [f.at(-.8, .04), f.at(-.9, -.42)], 8, .14, 2)
+    p.part([f.at(1.02, .18), f.at(0, .12), f.at(-1.08, .18), f.at(-1.06, -.02), f.at(0, -.08), f.at(1.02, -.02)], hat, form=1.8, base=.56, cast=.3)
+    f.eyes("5a86a0", 4, -1, tilt=0, bags=1)
+    f.brows("6a4030", 1, -2, 1.5)
+    f.mouth("worry", w=7)
+    f.blush("7a9ae0", .3, 3)
+    for q in ((-.5, .47), (-.3, .46), (.4, .47), (.56, .46), (.06, .72), (-.1, .26), (.3, .22), (-.6, .3), (.7, .36)):   # rime on the lashes and the fringe
+        p.px(*f.at(*q), "f4feff", .9)
+    for _ in range(26):
+        p.px(p.rng.uniform(18, 64), p.rng.uniform(72, 97), "f4feff", .7)
+
+
 def p_miller(p):
     """Pell: flour to the eyebrows, and his own mill turning behind him."""
     p.gradient(ramp("8ec0dc", "3a5a8a", "ffffff"), .58, .74)
