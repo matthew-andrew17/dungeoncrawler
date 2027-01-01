@@ -288,7 +288,9 @@ the act is who gets left behind, and everybody in it has a small answer: Wren Cr
 
 **The city's look (redone 2026-12-31;** Matt: "try harder on the visual city design"**).** Midnight, rain and gaslight, from the
 mockup in `docs/art/20261209_seasoncontent/sets/ashgate_mockup.png`: brick terraces with shops and pubs (`Terrace`), pitched
-slate roofs, a clock tower in Lamp Square, kerbs and wet setts, and `NightLight` over all of it. Judge it with a
+slate roofs, a clock tower in Lamp Square, kerbs and wet setts, and `NightLight` over all of it. Lamps stand in order
+(Matt: "lamp posts should make sense in their arrangement"): pairs along the streets, a pair at each end of a bridge, the corners
+of a square. The north quay starts dark, and each lamp you light brings its stretch on. Judge it with a
 `--open=stand --stand-at=X,Y` picture, never an `--overview` one, which has the lighting off.
 
 Tickets 0010-0013. **Left open for Act 4:** back in the Old Quarter the Dungeon can speak freely to whoever holds the charter. Burn

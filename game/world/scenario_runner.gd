@@ -2497,10 +2497,17 @@ func _campaign_act_three(c: CampaignState) -> void:
 	var quest := QuestTracker.of(get_tree())
 	var boats := get_tree().get_nodes_in_group("moored_boats")
 	_expect(boats.size() == CampaignState.map(c.map_id).boats.size() and boats.size() > 10, "the boats are waiting (%d)" % boats.size())
+	var row := get_tree().get_first_node_in_group("lamp_rows") as LampRow
+	var dark := row.dark()
+	var by_lamp := (CampaignState.map(c.map_id).unlit_lamps[0]).cell as Vector2i
+	var before := LightMap.current.light_at(by_lamp)
 	for id in ["quill", "handle", "paddles", "mantles", "lamp1"]:
 		quest.complete(id)
 	await _frames(2)
 	_expect(boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and (b as MooredBoat).under_way).size() > 2, "the first lamp sends the first of them off")
+	await _frames(120)
+	_expect(row.dark() < dark and row.dark() > 0, "its stretch of the quay comes on with it, and only that (%d of %d still dark)" % [row.dark(), dark])
+	_expect(LightMap.current.light_at(by_lamp) > before, "and it is lighter there")
 	c.clear_map(&"canal_quays")
 	c.clear_map(&"market_ward")
 	old = get_tree().current_scene

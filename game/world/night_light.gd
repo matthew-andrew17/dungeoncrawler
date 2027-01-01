@@ -147,6 +147,11 @@ var _bounds := Rect2()
 var _shade: ShaderMaterial
 var _air: ShaderMaterial
 var _clock := 0.0
+## What was worked out in setup, kept for a lamp that is lit later (add_light).
+var _light := PackedFloat32Array()
+var _dry := {}
+var _picture: Image
+var _light_tex: ImageTexture
 
 
 func setup(map: ArenaMap, lights: LightMap, plan: FloorPlan, terraces: Array, towers: Array[Vector2i] = []) -> NightLight:
@@ -154,7 +159,7 @@ func setup(map: ArenaMap, lights: LightMap, plan: FloorPlan, terraces: Array, to
 	z_index = 4
 	var w := map.layout.width
 	var h := map.layout.height
-	var light := PackedFloat32Array()
+	var light := _light
 	light.resize(w * h)
 	for lamp: Dictionary in lights.lamps + lights.glows:
 		_shine(light, w, h, Vector2(lamp.cell), float(lamp.radius) * LAMP_REACH, 1.0)
@@ -171,12 +176,13 @@ func setup(map: ArenaMap, lights: LightMap, plan: FloorPlan, terraces: Array, to
 				tall[y * w + x] = t.height_over(Vector2i(x, y))
 	for c in towers:
 		_shine(light, w, h, Vector2(c), TOWER_REACH, 0.9)
-	var dry := {}
+	var dry := _dry
 	for b: Dictionary in plan.buildings:
 		for y in range(b.rect.position.y, b.rect.end.y):
 			for x in range(b.rect.position.x, b.rect.end.x):
 				dry[Vector2i(x, y)] = true
 	var picture := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	_picture = picture
 	var heights := Image.create_empty(w, h, false, Image.FORMAT_RG8)
 	var reach := _reach(tall, w, h)
 	for y in h:
@@ -196,6 +202,9 @@ func setup(map: ArenaMap, lights: LightMap, plan: FloorPlan, terraces: Array, to
 	_bounds = _bounds.grow(BOUNDS_MARGIN)
 	var inv := Transform2D(ax, ay, Vector2.ZERO).affine_inverse()
 	var light_tex := ImageTexture.create_from_image(picture)
+	_light_tex = light_tex
+	_light = light
+	add_to_group("night_light")
 	var height_tex := ImageTexture.create_from_image(heights)
 	_shade = _layer(HEAD % "blend_mul" + SHADE)
 	_air = _layer(HEAD % "blend_add" + AIR)
@@ -212,6 +221,20 @@ func setup(map: ArenaMap, lights: LightMap, plan: FloorPlan, terraces: Array, to
 	_shade.set_shader_parameter("tower", Vector3(foot.x, foot.y, 1.0 if not towers.is_empty() else 0.0))
 	_shade.set_shader_parameter("max_height", ArenaTiles.WALL_HEIGHT)
 	return self
+
+
+## A lamp lit while the floor is in play (LampRow). `radius` in cells, as LightMap counts it.
+func add_light(cell: Vector2i, radius: float) -> void:
+	var w := _picture.get_width()
+	var h := _picture.get_height()
+	var reach := ceili(radius * LAMP_REACH)
+	_shine(_light, w, h, Vector2(cell), radius * LAMP_REACH, 1.0)
+	for y in range(maxi(0, cell.y - reach), mini(h, cell.y + reach + 1)):
+		for x in range(maxi(0, cell.x - reach), mini(w, cell.x + reach + 1)):
+			if not _dry.has(Vector2i(x, y)):
+				var v := _light[y * w + x]
+				_picture.set_pixel(x, y, Color(GAS.r * v, GAS.g * v, GAS.b * v, 1.0))
+	_light_tex.update(_picture)
 
 
 func _layer(code: String) -> ShaderMaterial:

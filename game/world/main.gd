@@ -377,6 +377,8 @@ func _ready() -> void:
 			for boat in _cmap.boats:
 				if not sailed.has(str(boat.after)):
 					world.add_child(MooredBoat.new().setup(boat, map))
+			if not _cmap.unlit_lamps.is_empty():
+				world.add_child(LampRow.new().setup(_cmap.unlit_lamps, plan.quest_cells, map, sailed))
 			for c in _cmap.cells_of("o"):
 				world.add_child(Landmark.new().setup(_cmap.landmark, map.cell_to_world(c)))
 		if _cmap:

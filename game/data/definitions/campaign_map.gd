@@ -149,6 +149,8 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 @export var ponds: Array[Rect2i] = []
 ## Narrowboats on the water (MooredBoat): [{cell, after (the quest step they cast off at), run (cells they go), dir}].
 @export var boats: Array[Dictionary] = []
+## Street lamps that start dark (LampRow): [{cell (a "v_lamp_off" stands there), after (the quest step that lights it)}].
+@export var unlit_lamps: Array[Dictionary] = []
 ## Which way the map's '~' cells flow, drawn as a river; zero = still water or plain pits.
 @export var river_flow: Vector2i = Vector2i.ZERO
 ## The river is water even where the set's pits are dry (an office floor's cable trench).
@@ -483,6 +485,12 @@ func validate() -> PackedStringArray:
 			errors.append("%s: the boat at %s isn't on the water" % [id, at])
 		if steps.find_custom(func(s: Dictionary) -> bool: return str(s.get("id", "")) == str(boat.get("after", ""))) < 0:
 			errors.append("%s: the boat at %s waits for a step that isn't there" % [id, at])
+	for lamp in unlit_lamps:
+		var at: Vector2i = lamp.get("cell", Vector2i(-1, -1))
+		if at.y < 0 or at.y >= src.size() or at.x < 0 or at.x >= src[at.y].length() or str(dressing.get(src[at.y][at.x], "")) != "v_lamp_off":
+			errors.append("%s: there is no dark lamp at %s" % [id, at])
+		if steps.find_custom(func(s: Dictionary) -> bool: return str(s.get("id", "")) == str(lamp.get("after", ""))) < 0:
+			errors.append("%s: the lamp at %s waits for a step that isn't there" % [id, at])
 	if int(counts.get("S", 0)) != 1:
 		errors.append("%s: needs exactly one 'S' (has %d)" % [id, int(counts.get("S", 0))])
 	var exits := int(counts.get("X", 0))

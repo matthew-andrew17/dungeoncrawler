@@ -1,4 +1,6 @@
 """Act 3, Last Lamps: Ashgate's Old Quarter and the four places round it, in the week the Board empties the city."""
+import math
+
 from compose import Map, V, ai, say
 
 ROOFS = ["chimney", "dormer", "chimney_tall", "chimney", "roof_tank"]
@@ -103,10 +105,63 @@ def gardens(m, n, w=9, h=8):
             m.dress("g_bench", (x + w // 2, y + h // 2))
 
 
-def lamps(m, *cells):
+def lamp_row(m, *cells):
+    """Lamps where a lamplighter would want them: the corners of a square, either end of a bridge, a row along a quay."""
     for x, y in cells:
-        if m.at(x, y) == "." and (x, y) not in m.keep:
+        if m.at(x, y) == ".":
             m.dress("v_lamp", x, y)
+
+
+def dark_lamps(m, after, *cells):
+    """Lamps the Board put out: they come on one after another when the step `after` is done (LampRow)."""
+    for x, y in cells:
+        m.dress("v_lamp_off", x, y)
+        m.lamps.append({"cell": V((x, y)), "after": after})
+
+
+def street_lamps(m, every=11, apart=6, own=(0, 0, 0, 0)):
+    """Pairs of lamps down each street, one on either kerb, about `every` cells apart.
+
+    Call it last, after the squares and quays have theirs (`lamp_row`). A pair moves up to two cells along to find room,
+    and there is none within `apart` cells of another lamp. A lamp stands alone only where the other kerb is a wall,
+    or is in `own` (x, y, w, h): ground that has its lamps already."""
+    lit = [(x, y) for y in range(m.h) for x in range(m.w) if m.is_lamp(x, y)]
+
+    def kerb(px, py, nx, ny):
+        """The first cell off the setts, "wall" if there is none, "full" if something is in the way."""
+        for step in range(4, 14):
+            x, y = round(px + nx * step / 2), round(py + ny * step / 2)
+            if not m.inside(x, y) or m.at(x, y) in "#~= " or (0 <= x - own[0] < own[2] and 0 <= y - own[1] < own[3]):
+                return "wall"
+            if m.cover[y][x] != "o":
+                free = m.at(x, y) == "." and (x, y) not in m.bare and all(math.dist((x, y), c) >= apart for c in lit)
+                return (x, y) if free else "full"
+        return "wall"
+
+    for r in m.roads:
+        pts = [tuple(p) for p in r["points"]]
+        length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+        n = max(1, round((length - 4) / every))
+        for k in range(n + 1):
+            for shift in (0, 1, -1, 2, -2):
+                left = min(max(2 + (length - 4) * k / n + shift, 0.5), length - 0.5)
+                for a, b in zip(pts, pts[1:]):
+                    d = math.dist(a, b)
+                    if left <= d:
+                        break
+                    left -= d
+                ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+                px, py = a[0] + ux * left, a[1] + uy * left
+                if m.cover[round(py)][round(px)] != "o":
+                    continue                                          # across a paved square, which has its own
+                pair = [kerb(px, py, -uy, ux), kerb(px, py, uy, -ux)]
+                if "full" in pair or pair == ["wall", "wall"]:
+                    continue
+                for at in pair:
+                    if at != "wall":
+                        m.dress("v_lamp", *at)
+                        lit.append(at)
+                break
 
 
 def ashgate():
@@ -134,7 +189,7 @@ def ashgate():
     m.box(49, 42, 3, 3, "#")                                     # the town clock
     m.hold |= {(x, y) for x in range(49, 52) for y in range(42, 45)}
     m.g[43][50] = "o"
-    m.dress("v_lamp", (44, 42), (64, 42), (44, 56), (64, 56), (35, 40), (57, 34), (21, 34), (30, 60), (70, 27), (50, 20))
+    lamp_row(m, (46, 43), (60, 43), (46, 54), (60, 54), (42, 40), (65, 40), (42, 57), (65, 57))   # round the setts, and the corners
     m.dress("v_stall_red", (60, 57))
     m.dress("v_postbox", (47, 40))
     m.dress("v_notice", (53, 40), (30, 50), (57, 23))
@@ -159,6 +214,7 @@ def ashgate():
     m.put(56, 57, "f")
     setts(m)
     gardens(m, 3, 7, 7)
+    street_lamps(m)
     m.place("Lamp Square", 41, 39, 26, 20)
     m.place("Baker's Row", 22, 60, 30, 18)
     m.save(
@@ -262,9 +318,16 @@ def canal_quays():
     # Quest: the lock, three lamps along the north quay, the boom and the way under the hill.
     m.put(56, 72, "n")
     m.step("paddles", 113, 26)
-    m.step("lamp1", 86, 54)
-    m.step("lamp2", 56, 52)
-    m.step("lamp3", 28, 57)
+    m.step("lamp1", 87, 58)
+    m.step("lamp2", 59, 58)
+    m.step("lamp3", 29, 58)
+    # Both quays: a pair at each end of every bridge, and even gaps between them. The three to light are in the row.
+    dark_lamps(m, "lamp1", (76, 58), (71, 58), (97, 58))
+    dark_lamps(m, "lamp2", (46, 58))
+    dark_lamps(m, "lamp3", (34, 58), (17, 58))
+    lamp_row(m, (136, 58))
+    lamp_row(m, *[(x, 70) for x in (17, 29, 34, 46, 59, 71, 76, 87, 97, 108, 119, 124, 136)])
+    lamp_row(m, *[(x, 46) for x in (98, 111, 116, 129)])
     m.clear(14, 36, 12, 12)
     m.ground(14, 36, 12, 12, "o")
     m.step("boom", 17, 39)
@@ -284,14 +347,14 @@ def canal_quays():
     m.region("lock", "The Lock Yard", (130, 34), "One gate here holds back all the water the canal has got.", ROOFS)
     m.region("row", "Lamp Row", (80, 30), "Boats used to steer by these lamps, when there were boats.", ROOFS)
     m.region("tunnel", "The Tunnel Mouth", (24, 30), "The canal goes under the hill from here and comes out in the country.", ROOFS)
-    m.border("cable", "wharf", [(77, 64), (77, 134)], "Through the wharf gates", "hedge", "v_lamp")
-    m.border("row", "lock", [(98, 0), (98, 64)], "Through the lock-keeper's gate", "hedge", "v_lamp")
-    m.border("tunnel", "row", [(50, 0), (50, 64)], "Past the tunnel-keeper's wall", "hedge", "v_lamp")
+    m.border("cable", "wharf", [(77, 64), (77, 134)], "Through the wharf gates", "hedge")
+    m.border("row", "lock", [(98, 0), (98, 64)], "Through the lock-keeper's gate", "hedge")
+    m.border("tunnel", "row", [(50, 0), (50, 64)], "Past the tunnel-keeper's wall", "hedge")
     m.border("cable", "tunnel", [(0, 64), (50, 64)], "Over the canal", "none", sign=False)
     m.border("cable", "row", [(50, 64), (77, 64)], "Over the canal", "none", sign=False)
     m.border("wharf", "row", [(77, 64), (98, 64)], "Over the canal", "none", sign=False)
     m.border("wharf", "lock", [(98, 64), (150, 64)], "Over the canal", "none", sign=False)
-    lamps(m, (36, 72), (68, 72), (100, 72), (126, 72), (30, 90), (47, 100), (80, 100), (116, 92), (134, 46), (110, 40), (76, 34), (54, 32), (34, 30), (20, 104))
+    street_lamps(m, own=(0, 55, 150, 18))
     m.scatter("c", 0.003, None, 8)
     m.scatter("v_trunks", 0.0012, None, 12)
     m.chest((12, 100), (70, 102), (134, 100), (136, 18), (74, 14), (12, 24))
@@ -379,6 +442,8 @@ def market_ward():
     terraces(m, (86, 56, 14, 10), (52, 60, 14, 8), (84, 78, 10, 6), (56, 82, 12, 6), (36, 62, 8, 12), (12, 78, 12, 14), (10, 46, 8, 10))
     m.ground(68, 66, 16, 14, "f")
     m.dress("v_fountain", 72, 70)
+    lamp_row(m, (69, 67), (82, 67), (69, 78), (82, 78))
+    lamp_row(m, (113, 67), (113, 81), (134, 67), (134, 81))            # the corners of the Wagon Yard
     m.dress("v_stall_blue", (28, 84), (32, 86), (28, 90), (46, 88), (34, 92), (48, 94))
     m.dress("v_stall_red", (20, 64), (16, 68), (20, 72), (30, 64), (32, 78), (46, 58), (52, 56))
     m.dress("v_crates", (30, 95), (45, 97), (14, 62), (50, 90), (132, 62), (109, 78))
@@ -405,15 +470,15 @@ def market_ward():
     m.region("court", "Dolphin Court", (80, 62), "Children paddle in this fountain all summer, whatever the sign says.", ROOFS)
     m.region("market", "The Old Markets", (34, 58), "Fish, flowers and fruit were sold here every day for two hundred years.", ROOFS)
     m.region("square", "Founder's Square", (75, 24), "The city was built so that everybody would have to walk past him.", ROOFS)
-    m.border("court", "yard", [(101, 44), (101, 88)], "Through the yard gates", "hedge", "v_lamp")
+    m.border("court", "yard", [(101, 44), (101, 88)], "Through the yard gates", "hedge")
     m.border("square", "yard", [(101, 0), (101, 44)], "Down to the yard", "none", sign=False)
-    m.border("station", "yard", [(101, 88), (108, 101), (150, 102)], "Through the yard gates", "hedge", "v_lamp")
-    m.border("station", "court", [(101, 88), (47, 89)], "Under the Court arch", "hedge", "v_lamp")
-    m.border("market", "court", [(47, 89), (47, 51)], "Through the market gates", "hedge", "v_lamp")
-    m.border("station", "market", [(47, 89), (46, 103), (0, 104)], "Through the market gates", "hedge", "v_lamp")
+    m.border("station", "yard", [(101, 88), (108, 101), (150, 102)], "Through the yard gates", "hedge")
+    m.border("station", "court", [(101, 88), (47, 89)], "Under the Court arch", "hedge")
+    m.border("market", "court", [(47, 89), (47, 51)], "Through the market gates", "hedge")
+    m.border("station", "market", [(47, 89), (46, 103), (0, 104)], "Through the market gates", "hedge")
     m.border("square", "court", [(47, 51), (98, 51), (101, 44)], "Up the steps to the Square", "none", sign=False)
     m.border("square", "market", [(0, 44), (47, 44), (47, 51)], "Up the steps to the Square", "none", sign=False)
-    lamps(m, (68, 106), (80, 96), (96, 108), (120, 104), (128, 98), (104, 66), (66, 78), (84, 72), (62, 72), (50, 84), (38, 90), (26, 78), (18, 60), (36, 56), (56, 50), (90, 50), (60, 116))
+    street_lamps(m)
     m.scatter("c", 0.003, None, 8)
     m.scatter("v_trunks", 0.0012, None, 12)
     m.chest((40, 114), (110, 106), (136, 72), (106, 54), (12, 72), (54, 78))

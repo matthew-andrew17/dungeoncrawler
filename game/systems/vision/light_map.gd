@@ -120,18 +120,27 @@ func bake() -> void:
 	var base := 1.0 - darkness
 	_light.fill(base)
 	for lamp in lamps + glows:
-		var c: Vector2i = lamp.cell
-		var r: float = lamp.radius
-		var ri := int(ceil(r))
-		for y in range(maxi(0, c.y - ri), mini(height, c.y + ri + 1)):
-			for x in range(maxi(0, c.x - ri), mini(width, c.x + ri + 1)):
-				var d := Vector2(x - c.x, y - c.y).length()
-				if d > r:
-					continue
-				# Full light within half the radius, then a falloff to the floor's base light.
-				var t := clampf((r - d) / (r * 0.5), 0.0, 1.0)
-				var i := y * width + x
-				_light[i] = maxf(_light[i], lerpf(base, 1.0, t))
+		_spread(lamp.cell, lamp.radius)
+
+
+## A lamp lit while the floor is in play: its light joins what's there (LampRow).
+func add_glow(cell: Vector2i, radius: float) -> void:
+	glows.append({"cell": cell, "radius": radius})
+	_spread(cell, radius)
+
+
+func _spread(c: Vector2i, r: float) -> void:
+	var base := 1.0 - darkness
+	var ri := int(ceil(r))
+	for y in range(maxi(0, c.y - ri), mini(height, c.y + ri + 1)):
+		for x in range(maxi(0, c.x - ri), mini(width, c.x + ri + 1)):
+			var d := Vector2(x - c.x, y - c.y).length()
+			if d > r:
+				continue
+			# Full light within half the radius, then a falloff to the floor's base light.
+			var t := clampf((r - d) / (r * 0.5), 0.0, 1.0)
+			var i := y * width + x
+			_light[i] = maxf(_light[i], lerpf(base, 1.0, t))
 
 
 func light_at(cell: Vector2i) -> float:

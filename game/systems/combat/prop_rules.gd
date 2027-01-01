@@ -13,7 +13,7 @@ const SOFT_SKINS: Array[StringName] = [&"plant", &"dust_sheet", &"skull_pile", &
 	&"a_papers", &"w_mushroom", &"g_planter", &"f_cabbages", &"f_stake", &"f_theodolite", &"f_haystack", &"t_sign", &"f_sign", &"s_bin", &"v_trunks", &"v_notice", &"v_ledgers"]
 const HARD_SKINS: Array[StringName] = [&"candelabra", &"k_range", &"o_tomb", &"g_statue", &"g_grave", &"g_bench", &"y_stone",
 	&"y_kiln", &"c_mixer", &"c_bricks", &"w_pipe", &"l_vat", &"l_turbine", &"f_well", &"f_trough", &"p_pump", &"b_server",
-	&"b_vending", &"pallet_rack", &"d_conveyor", &"a_cabinet", &"v_lamp", &"v_bollard", &"v_crane", &"v_postbox", &"v_fountain", &"v_plinth", &"v_rail_x", &"v_rail_y"]
+	&"b_vending", &"pallet_rack", &"d_conveyor", &"a_cabinet", &"v_lamp", &"v_lamp_off", &"v_bollard", &"v_crane", &"v_postbox", &"v_fountain", &"v_plinth", &"v_rail_x", &"v_rail_y"]
 ## Office furniture that has its own Breakable kind.
 const KIND_HEALTH := {&"crate": 18.0, &"chest": 60.0, &"desk": WOOD, &"plant": SOFT, &"cooler": 24.0, &"copier": 90.0}
 

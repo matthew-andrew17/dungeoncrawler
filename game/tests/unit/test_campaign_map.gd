@@ -330,6 +330,38 @@ func test_city_maps_are_built_of_terraces() -> void:
 	assert_false(square.to_plan().layout().is_walkable(square.cells_of("o")[0]), "nobody walks through the clock tower")
 
 
+## Matt, 2026-12-31: "Lamp posts should make sense in their arrangement". A street lamp stands beside a street, a quay or
+## a square's edge, never in the way and never crowding the next one.
+func test_street_lamps_stand_in_order() -> void:
+	for id: StringName in [&"ashgate", &"canal_quays", &"market_ward"]:
+		var city := CampaignState.map(id)
+		var ground := city.ground_rows()
+		var lamps: Array[Vector2i] = []
+		for ch: String in city.dressing:
+			if str(city.dressing[ch]) in ["v_lamp", "v_lamp_off"]:
+				lamps.append_array(city.cells_of(ch))
+		assert_true(lamps.size() >= 24, "%s is lit from end to end (%d)" % [id, lamps.size()])
+		for i in lamps.size():
+			var at := lamps[i]
+			assert_true(ground[at.y][at.x] != "o" or id == &"market_ward", "%s: a lamp in the road at %s" % [id, at])
+			var kerb := false
+			var paved := ground[at.y][at.x] == "f"
+			for y in range(at.y - 2, at.y + 3):
+				for x in range(at.x - 2, at.x + 3):
+					kerb = kerb or ground[y][x] == "o"
+			assert_true(kerb or paved, "%s: the lamp at %s lights nobody's way" % [id, at])
+			for j in range(i + 1, lamps.size()):
+				assert_true(Vector2(at - lamps[j]).length() >= 4.0, "%s: lamps on top of each other at %s and %s" % [id, at, lamps[j]])
+
+
+func test_a_dark_lamp_waits_for_a_real_step() -> void:
+	var quays := CampaignState.map(&"canal_quays").duplicate() as CampaignMap
+	assert_true(quays.unlit_lamps.size() >= 5)
+	assert_eq(quays.validate().size(), 0)
+	quays.unlit_lamps = [{"cell": quays.unlit_lamps[0].cell, "after": "nobody"}] as Array[Dictionary]
+	assert_true(quays.validate().size() > 0)
+
+
 func test_a_terrace_on_the_street_is_refused() -> void:
 	var city := CampaignState.map(&"ashgate").duplicate() as CampaignMap
 	assert_eq(city.validate().size(), 0)
