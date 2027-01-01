@@ -443,21 +443,33 @@ func test_layout_styles_are_playable_and_distinct() -> void:
 	assert_true(stats.wilds.open > stats.caverns.open, "the wilds are the most open ground: %s" % stats)
 
 
-func test_door_exits_sit_against_a_back_wall() -> void:
-	var doors := 0
-	for id: String in ["cubicle_farm", "hollowmere_manor"]:
-		var gen := FloorGenerator.new(load("res://data/biomes/%s.tres" % id) as BiomeDefinition)
-		for s in 60:
+## Every exit is a doorway, and stands in a back wall wide enough for it (Matt, 2027-01-01), on any set, boss or not.
+func test_exits_stand_in_a_back_wall() -> void:
+	var ways := {}
+	var narrow := 0
+	var count := 0
+	for file in ResourceLoader.list_directory("res://data/biomes"):
+		if not file.ends_with(".tres"):
+			continue
+		var id := file.get_basename()
+		var gen := FloorGenerator.new(load("res://data/biomes/" + file) as BiomeDefinition)
+		for s in 16:
+			gen.boss_floor = s % 4 == 3
 			var plan := gen.generate(1 + s % 4, s)
-			if plan.exit_style != "door":
-				continue
-			doors += 1
 			var lay := plan.layout()
-			assert_true(lay.is_wall(plan.door_wall), "%s seed %d: the door is in a wall" % [id, s])
-			assert_true(plan.door_wall - plan.stairs_cell in [Vector2i(0, -1), Vector2i(-1, 0)],
-				"%s seed %d: the wall is right behind the exit" % [id, s])
-			assert_true(lay.is_walkable(plan.stairs_cell), "%s seed %d: the exit mat is floor" % [id, s])
-	assert_true(doors > 5, "door exits happen (%d)" % doors)
+			var back := plan.door_wall - plan.stairs_cell
+			count += 1
+			ways[plan.exit_style] = true
+			assert_true(lay.is_wall(plan.door_wall), "%s seed %d: the exit is in a wall" % [id, s])
+			assert_true(back in [Vector2i(0, -1), Vector2i(-1, 0)], "%s seed %d: the wall is right behind the exit" % [id, s])
+			assert_true(lay.is_walkable(plan.stairs_cell) and lay.is_walkable(plan.stairs_cell - back), "%s seed %d: the floor before it is clear" % [id, s])
+			for i in range(-2, 3):
+				if not lay.is_wall(plan.door_wall + Vector2i(back.y, back.x) * i):
+					narrow += 1
+					break
+	assert_eq(ways.size(), 3, "steps, ladders and doors")
+	assert_true(narrow * 20 <= count, "the wall is as wide as the doorway (%d of %d aren't)" % [narrow, count])
+
 
 func test_guild_halls_are_safe_side_rooms_on_every_layout() -> void:
 	var with_hall := 0

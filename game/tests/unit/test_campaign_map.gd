@@ -181,6 +181,55 @@ func test_gates_have_room_and_their_own_look() -> void:
 	assert_eq(Vector2i(sheet.get_size()), Vector2i(96 * CampaignMap.GATE_STYLES.size(), 144 * 4))
 
 
+## Matt, 2027-01-01: gates "float in the middle of nowhere". Every way in or out stands in a straight stretch of wall,
+## as long as the gate and the walls it brings along (GateWings.RUN cells each way; a doorway indoors takes two), with
+## the floor clear in front of it.
+func test_gates_and_exits_stand_in_a_wall() -> void:
+	for id in CampaignState.story_order():
+		var m := CampaignState.map(id)
+		var plan := m.to_plan()
+		var lay := plan.layout()
+		var outdoors := (load("res://data/biomes/%s.tres" % m.biome) as BiomeDefinition).layout_style == "wilds"
+		var run := 4 if outdoors else 2
+		var ways: Array[Vector2i] = [plan.stairs_cell]
+		if CampaignState.is_hub(id):
+			ways = plan.gates
+		# The winch gate hangs in the wall itself; the way out is the ground before it.
+		for key: String in plan.quest_cells:
+			if key.ends_with("@gate"):
+				ways = [plan.quest_cells[key]] as Array[Vector2i]
+		for at in ways:
+			var stands := false
+			for back: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0)]:
+				var along := Vector2i(back.y, back.x)
+				var whole := true
+				for i in range(-run, run + 1):
+					whole = whole and lay.is_wall(at + back + along * i)
+				for i in range(-1, 2):
+					whole = whole and lay.is_walkable(at - back + along * i)
+				stands = stands or whole
+			assert_true(stands, "%s: the gate at %s stands in a wall" % [id, at])
+
+
+## Every set has its own doorways and boss gates, every outdoor one its own gate walls (art/gatehouse_art.py).
+func test_every_set_has_its_own_gates() -> void:
+	var wings := FileAccess.get_file_as_string("res://entities/props/gate_wings.gd")
+	var sets := wings.substr(wings.find("const SETS")).get_slice("]\n", 0)
+	var kinds := wings.substr(wings.find("const KINDS")).get_slice("]\n", 0)
+	var count := 0
+	for file in ResourceLoader.list_directory("res://data/biomes"):
+		if not file.ends_with(".tres"):
+			continue
+		count += 1
+		var biome := load("res://data/biomes/" + file) as BiomeDefinition
+		assert_true(sets.contains('&"%s"' % biome.id), "%s has doorways and boss gates of its own" % biome.id)
+		if biome.layout_style == "wilds":
+			assert_true(kinds.contains('&"%s"' % biome.id), "%s has gate walls of its own" % biome.id)
+	# A column a set (and the grille), five ways out or gate widths, and the same again mirrored.
+	assert_eq(Vector2i((load("res://assets/sprites/exits.png") as Texture2D).get_size()), Vector2i(72 * (count + 1), 104 * 10))
+	assert_eq(Vector2i((load("res://assets/sprites/boss_gates.png") as Texture2D).get_size()), Vector2i(136 * count, 148 * 10))
+
+
 func test_the_prologue_leads_from_the_vat_to_the_camp() -> void:
 	assert_eq(CampaignState.FIRST_MAP, &"vat_room")
 	var route: Array[StringName] = []

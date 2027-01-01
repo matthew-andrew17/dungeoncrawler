@@ -15,6 +15,9 @@ const EDGE_DENSITY := 52
 const ROOF_DENSITY := 9
 ## Open ground this close behind a border wall (cells up the screen) keeps trees off it: they'd stand over the fight.
 const EDGE_CLEAR := 5
+## The same round a gate: nothing grows out of the wall it's set in, so its arch stands against the sky.
+const GATE_ALONG := 5
+const GATE_BEHIND := 2
 const FADED := 0.32
 const FADE_RATE := 5.0
 ## How far up the screen a crown reaches, in diagonal cells.
@@ -25,6 +28,7 @@ var _world: Node2D
 var _sprites := {}  # Vector2i cell -> Sprite2D
 var _faded := {}  # Vector2i cell -> true while it isn't fully solid
 var _solid: Array[Vector2i] = []
+var _gate_walls := {}  # Vector2i cell -> true: the wall a gate stands in
 
 
 ## `standing`: the plan's tree props ({cell, skin}); `edge`: the kinds that grow on the border walls ([] = none), unless
@@ -36,6 +40,9 @@ func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap
 	for t in standing:
 		_plant(t.cell, StringName(t.skin), 0.0)
 		_solid.append(t.cell)
+	if plan:
+		for cell: Vector2i in plan.gates + ([plan.stairs_cell] as Array[Vector2i]):
+			_keep_clear(cell)
 	var density := ROOF_DENSITY if edge.has(&"chimney") else EDGE_DENSITY
 	if not edge.is_empty():
 		for y in map.layout.height:
@@ -52,9 +59,17 @@ func setup(standing: Array[Dictionary], edge: Array[StringName], p_map: ArenaMap
 	return self
 
 
+func _keep_clear(gate: Vector2i) -> void:
+	var back := Stairs.wall_behind(map.layout, gate) - gate
+	var along := Vector2i(back.y, back.x)
+	for i in range(-GATE_ALONG, GATE_ALONG + 1):
+		for j in range(1, GATE_BEHIND + 1):
+			_gate_walls[gate + along * i + back * j] = true
+
+
 ## A wall cell a tree may stand on: hedge or bank, not a building's, with no open ground close behind it.
 func is_edge(cell: Vector2i) -> bool:
-	if map.layout.cell_char(cell) != ArenaLayout.WALL or map.building_walls.has(cell):
+	if map.layout.cell_char(cell) != ArenaLayout.WALL or map.building_walls.has(cell) or _gate_walls.has(cell):
 		return false
 	for i in range(1, EDGE_CLEAR + 1):
 		for c: Vector2i in [cell - Vector2i(i, i), cell - Vector2i(i, i - 1), cell - Vector2i(i - 1, i)]:

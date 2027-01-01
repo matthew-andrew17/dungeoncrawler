@@ -19,14 +19,17 @@ var lift := 0.0:
 			lift = to
 			for strip in _strips:
 				strip.queue_redraw()
+## The walls either side of it (GateWings.KINDS).
+var wings: StringName = &""
 var _strips: Array[Node] = []
 
 
-func setup(p_position: Vector2) -> WinchGate:
+func setup(p_position: Vector2, p_wings: StringName = &"") -> WinchGate:
 	position = p_position
+	wings = p_wings
 	name = "WinchGate"
 	y_sort_enabled = true
-	var strips := StandingStrips.new().setup(-FRAME.x * 0.5, FRAME.x * 0.5, _ground, _paint)
+	var strips := StandingStrips.new().setup(-GateWings.STRIPS, GateWings.STRIPS, GateWings.ground.bind(false), _paint)
 	add_child(strips)
 	_strips = strips.get_children()
 	add_child(_make_body())
@@ -38,11 +41,8 @@ func pulley() -> Vector2:
 	return global_position + Vector2(HALF_WIDTH - 8.0, (HALF_WIDTH - 8.0) * 0.5 - 50.0)
 
 
-func _ground(x: float) -> float:
-	return x * 0.5 if x <= HALF_WIDTH else HALF_WIDTH * 0.5 - (x - HALF_WIDTH) * 0.5
-
-
 func _paint(strip: StandingStrips.Strip) -> void:
+	GateWings.paint(strip, wings, false)
 	StandingStrips.draw_slice(strip, SHEET, Rect2(Vector2.ZERO, FRAME), -ANCHOR)
 	# The hurdle a column at a time: each slides up behind the arch, and what would stick out over the top isn't drawn.
 	var up := roundf(RISE * lift)

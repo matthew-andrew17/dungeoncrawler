@@ -1511,6 +1511,10 @@ func _bosses() -> void:
 	arena.set_physics_process(false)
 	for node in get_tree().get_nodes_in_group("enemies"):
 		node.queue_free()
+	# Nor does its furniture get a say: this is about reading the boss, not about which floor the exit left room on.
+	for node in get_tree().get_nodes_in_group("breakables") + get_tree().get_nodes_in_group("furniture"):
+		if arena.rect.has_point(map.world_to_cell((node as Node2D).global_position)):
+			node.queue_free()
 	await _frames(2)
 	var center := map.cell_to_world(map.layout.nearest_walkable(arena.rect.get_center()))
 	# `--only=the_gravy,dock_master` checks just those.

@@ -11,6 +11,7 @@ gate_style = &"road"
 music = &"camp"
 rows_file = "res://data/campaign/maps/camp.txt"
 dressing = {"E": &"g_bench", "F": &"t_fire", "H": &"g_statue", "I": &"k_barrel", "L": &"y_logs", "R": &"g_planter", "T": &"t_tent", "W": &"t_bed", "Y": &"t_sign", "Z": &"g_grave"}
+trees = Array[StringName]([&"yew", &"oak_wide", &"pine", &"oak", &"cypress"])
 depth = 2
 level_min = 2
 level_max = 2

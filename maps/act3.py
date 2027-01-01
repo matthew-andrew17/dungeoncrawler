@@ -134,7 +134,7 @@ def street_lamps(m, every=11, apart=6, own=(0, 0, 0, 0)):
             if not m.inside(x, y) or m.at(x, y) in "#~= " or (0 <= x - own[0] < own[2] and 0 <= y - own[1] < own[3]):
                 return "wall"
             if m.cover[y][x] != "o":
-                free = m.at(x, y) == "." and (x, y) not in m.bare and all(math.dist((x, y), c) >= apart for c in lit)
+                free = m.at(x, y) == "." and (x, y) not in m.bare and (x, y) not in m.gate_front and all(math.dist((x, y), c) >= apart for c in lit)
                 return (x, y) if free else "full"
         return "wall"
 
@@ -200,8 +200,8 @@ def ashgate():
     m.put(59, 51, "*")
     m.put(66, 48, "$")
     m.dress("v_crates", (66, 46), (66, 50))
-    for x, y in [(24, 11), (54, 11), (84, 11), (10, 38), (10, 68)]:
-        m.put(x, y, "G")
+    for x, y, side in [(24, 9, "n"), (54, 9, "n"), (84, 9, "n"), (9, 38, "w"), (9, 68, "w")]:
+        m.gateway(x, y, "G", side)
     m.clear(14, 65, 7, 6)
     m.put(17, 67, "S")
     m.put(48, 48, "n")
@@ -338,7 +338,7 @@ def canal_quays():
     m.dress("v_ledgers", (26, 20))
     m.clear(16, 111, 9, 9)
     m.put(20, 116, "S")
-    m.put(18, 12, "X")
+    m.gateway(20, 9)
     setts(m)
     gardens(m, 6)
     m.trim("n", "handle", "paddles", "mantles", "lamp1", "lamp2", "lamp3", "boom", "manifest", reach=23)
@@ -422,7 +422,7 @@ def market_ward():
     m.put(75, 28, "B")
     m.dress("v_lamp", (58, 20), (91, 20), (58, 37), (91, 37))
     m.dress("v_barricade", (62, 18), (88, 18))
-    m.put(84, 8, "X")
+    m.gateway(84, 6)
     m.step("doors", 74, 7)
     m.step("plinth", 65, 9)
     m.put(77, 11, "f")
@@ -558,7 +558,7 @@ def hall_of_records():
     room(6, 8, 36, 22)                                              # the Registrar's Office
     room(22, 30, 5, 8)
     m.put(66, 108, "S")
-    m.put(9, 11, "X")
+    m.gateway(11, 8)
     # Front Hall and Reading Room: benches, long tables in rows, and the desk in the middle.
     m.dress("a_index", *[(x, 98) for x in (50, 53, 56, 75, 78, 81)])
     m.dress("v_notice", (56, 104), (76, 104))
@@ -686,7 +686,7 @@ def boards_tower():
     room(92, 12, 32, 24)                                            # the Lease Room
     room(105, 36, 5, 8)
     m.put(65, 106, "S")
-    m.put(74, 5, "X")
+    m.gateway(72, 4)
     m.put(65, 19, "B")
     m.ground(46, 94, 38, 16, "f")
     m.ground(61, 86, 8, 22, "r")

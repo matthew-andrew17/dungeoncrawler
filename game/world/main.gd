@@ -37,6 +37,8 @@ extends Node2D
 ##                     or on winning the season; exit 1 if the run is lost. Arena: exit 0 when every
 ##                     wave is cleared. Exit 1 on timeout.
 ##   --overview[=ZOOM] the whole floor in one picture: still camera, no HUD (use with --fog=off --screenshot)
+##   --clean           with --screenshot: no HUD or floating words, for looking at the place itself (only the last frames are drawn:
+##                     use it with --fixed-fps 60); --look=X,Y points the camera at a cell instead of at player 1
 ##   --screenshot=PATH save a screenshot after --screenshot-frames=N frames, then quit (works while paused)
 ##   --screenshot-burst=N  save N shots (PATH_000.png ...) every --screenshot-step=S frames (default 2), for animation captures
 ##   --lot             go to The Lot, the walkable hub between seasons (M5)
@@ -305,6 +307,10 @@ func _ready() -> void:
 	_spawn_party()
 	DevTools.launch = {}
 
+	var next := CampaignState.map(_cmap.next_map) if _cmap and _cmap.next_map != &"" else null
+	if next and CampaignState.is_hub(next.id) and biome.layout_style == "wilds":
+		plan.exit_style = "road"
+
 	LightMap.current = null
 	var darkness := biome.darkness_for(org) if biome else org.darkness
 	if _options.has("overview"):
@@ -339,9 +345,6 @@ func _ready() -> void:
 		if _cmap and _cmap.ground_file != "":
 			decals.add_child(GroundCover.new().setup(_cmap.ground_rows(), map))
 		FloorBuilder.party_size = maxi(1, maxi(run.players.size(), _bots_requested()))
-		var next := CampaignState.map(_cmap.next_map) if _cmap and _cmap.next_map != &"" else null
-		if next and CampaignState.is_hub(next.id) and biome.layout_style == "wilds":
-			plan.exit_style = "road"
 		built = FloorBuilder.populate(plan, biome, map, world, decals, org, run.checkpoint, _floor_story())
 		for c: Vector2i in plan.pods:
 			var lit := CampaignState.current != null and CampaignState.current.pod_cell(_cmap.id) == c
@@ -354,6 +357,8 @@ func _ready() -> void:
 		if next and is_instance_valid(built.stairs):
 			(built.stairs as Stairs).leads_to = next.display_name
 			(built.stairs as Stairs).homeward = CampaignState.current != null and CampaignState.current.flags.has("seen:%s" % next.id)
+			if plan.exit_style == "road":
+				_place_exit_gate(built.stairs as Stairs)
 		if _cmap and not _cmap.gates.is_empty():
 			_place_gates(built)
 		if _cmap and not _cmap.steps.is_empty():
@@ -363,7 +368,7 @@ func _ready() -> void:
 			quest.ticket_map = _cmap.id
 			world.add_child(quest)
 			built.quest = quest
-			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals)
+			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals, null, GateWings.kind_for(_cmap.biome, _cmap.tile_art))
 		if _cmap and plan.npc_cell.x >= 0 and not _cmap.npc.is_empty():
 			world.add_child(CampaignNpc.new().setup_giver(map.cell_to_world(plan.npc_cell), _cmap.npc))
 		if _cmap:
@@ -770,6 +775,8 @@ func _look_at_quest(pc: PlayerCharacter) -> void:
 func _on_frame() -> void:
 	_shot_frames += 1
 	var at := int(_options.get("screenshot-frames", 240))
+	if _options.has("clean"):
+		_clean_shot(at)
 	if _shot_frames == at - int(_options.get("open-lead", 30)) and _options.has("open"):
 		var pc := PlayerRegistry.get_players()[0] as PlayerCharacter if PlayerRegistry.count() > 0 else null
 		if _options.has("quest-step") and str(_options.open) != "quest":
@@ -905,6 +912,24 @@ func _on_frame() -> void:
 		print("[game] screenshot saved: %s" % path)
 		if shot >= burst - 1:
 			get_tree().quit(0)
+
+
+## --clean: the HUD and the floating words off, and the camera on --look.
+func _clean_shot(at: int) -> void:
+	# Frames nobody sees aren't drawn: it needs --fixed-fps, so a step is still 1/60 s.
+	RenderingServer.render_loop_enabled = _shot_frames >= at - 5
+	for c in get_children():
+		if c is CanvasLayer and c != fog:
+			(c as CanvasLayer).visible = false
+	for n in get_tree().root.find_children("*", "WorldPrompt", true, false):
+		(n as Node2D).visible = false
+	var spot := str(_options.get("look", "")).split_floats(",")
+	if spot.size() == 2 and camera:
+		camera.set_process(false)
+		camera.set_physics_process(false)
+		camera.global_position = map.cell_to_world(Vector2i(int(spot[0]), int(spot[1])))
+		camera.reset_smoothing()
+		camera.reset_physics_interpolation()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1049,6 +1074,17 @@ func _place_secret(plan: FloorPlan, run: RunState) -> void:
 		world.add_child(ContinuitySecret.new().setup(map.cell_to_world(cell), str(s.id)))
 
 
+## An outdoor level's way home: its own arch in the wall behind the exit, unless the quest already hung a gate there.
+func _place_exit_gate(stairs: Stairs) -> void:
+	if _cmap.steps.any(func(s: Dictionary) -> bool: return bool(s.get("gate", false))) or not ExitGate.STYLES.has(_cmap.gate_look()):
+		return
+	var spot := CampaignGate.stand(map, plan.stairs_cell)
+	var wings := GateWings.kind_for(_cmap.biome, _cmap.tile_art)
+	GateWings.lay(wings, spot.at, spot.mirrored, world)
+	stairs.gate = ExitGate.new().setup(spot, _cmap.gate_look(), wings)
+	world.add_child(stairs.gate)
+
+
 ## A hub (the Gatehouse Camp): its gates instead of an exit. Each leads to one map; locked ones say what
 ## opens them. Gates opened since the last trip home are announced.
 func _place_gates(built: Dictionary) -> void:
@@ -1065,8 +1101,11 @@ func _place_gates(built: Dictionary) -> void:
 		var opener := CampaignState.map(CampaignState.opener_of(to.id))
 		var open := c != null and c.is_gate_open(to.id)
 		var fresh := c != null and c.just_opened.has(String(to.id))
-		world.add_child(CampaignGate.new().setup(CampaignGate.stand(map, cells[i]), to, open, fresh, opener.display_name if opener else "",
-			c != null and c.flags.has("cleared:%s" % to.id)))
+		var gate := CampaignGate.new().setup(CampaignGate.stand(map, cells[i]), to, open, fresh, opener.display_name if opener else "",
+			c != null and c.flags.has("cleared:%s" % to.id))
+		gate.wings = GateWings.kind_for(_cmap.biome, _cmap.tile_art)
+		GateWings.lay(gate.wings, gate.position, gate.mirrored, world)
+		world.add_child(gate)
 	if c and not c.just_opened.is_empty():
 		var names: Array[String] = []
 		for g in c.just_opened:
@@ -1143,6 +1182,16 @@ func _is_automated() -> bool:
 ## Lamps light a spot (the start, the stairs, a room's centre) but their stand goes on a free floor cell
 ## next to it, back from the camera where possible, so a candelabra never stands on the contestant.
 func _lamp_stand_position(cell: Vector2i) -> Vector2:
+	# By the exit it stands along the wall, clear of the doorway: its own lamp on one side, the room's on the other.
+	if Vector2(cell).distance_to(plan.stairs_cell) < 3.5:
+		var own := cell == plan.stairs_cell
+		cell = plan.stairs_cell
+		var back := Stairs.wall_behind(map.layout, cell) - cell
+		var along := Vector2i(back.y, back.x) * (1 if own else -1)
+		var apart := 4 if plan.exit_style == "road" else 2
+		for d: Vector2i in [along * apart, along * -apart, along * (apart + 1), along * -(apart + 1)]:
+			if map.layout.is_walkable(cell + d) and (map.layout.is_wall(cell + d + back) or map.layout.is_wall(cell + d + back * 2)):
+				return map.cell_to_world(cell + d)
 	for d: Vector2i in [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
 		var c := cell + d
 		if map.layout.is_walkable(c) and c != plan.start_cell and c != plan.stairs_cell:
