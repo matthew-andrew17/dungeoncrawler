@@ -11,6 +11,12 @@ const MIN_ROOM := 6
 const BIG_ROOM_AREA := 110
 const PACK_SPREAD := 2
 const NO_CELL := Vector2i(-1, -1)
+## What each cell of wall missing behind a doorway costs as a place for the exit, in cells of distance.
+const EXIT_NARROW_WALL := 50.0
+## Cells of wall a doorway takes up.
+const EXIT_WIDTH := 5
+## The walls raised for an exit out in the open, the best first: cells along it, and deep.
+const EXIT_WALLS: Array[Vector2i] = [Vector2i(7, 2), Vector2i(5, 2)]
 const VOID := 32
 const FLOOR := 46
 const WALL := 35
@@ -1462,27 +1468,24 @@ func _gateway(runs: Array) -> Array:
 	return best
 
 
-## Sometimes the vault is a hidden room: when it's a dead end with a single corridor mouth, that
-## mouth becomes a cracked (destructible) wall. Hidden vaults get no guards and extra crates.
-## Picks the exit's look. A fire door moves to a cell of the stairs room with a back wall behind it
-## (doors belong in walls, not the middle of the floor); with no such cell it falls back to stairs.
+## Picks the exit's look and stands it in a wall: the nearest cell of the stairs room with a back wall behind it, a
+## straight run wide enough for the doorway if there is one (gates and exits belong in walls, not in the middle of
+## the floor: Matt, 2027-01-01). Out in the open, with no such wall, it gets a piece of wall of its own.
 func _pick_exit() -> void:
 	var styles := biome.exit_styles
 	if styles.is_empty():
 		return
 	var s := _plan.stairs_cell
 	_plan.exit_style = styles[absi(s.x * 7 + s.y * 13 + _plan.depth) % styles.size()]
-	if _plan.exit_style != "door":
-		return
 	var room := _plan.room_at(s)
-	var best := Vector2i(-1, -1)
-	var best_wall := Vector2i(-1, -1)
-	var best_d := INF
+	var best := NO_CELL
+	var best_wall := NO_CELL
+	var best_score := INF
 	var rect: Rect2i = _plan.rooms[room].rect if room >= 0 else Rect2i(s - Vector2i(4, 4), Vector2i(9, 9))
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			var c := Vector2i(x, y)
-			if _cell_at(c) != FLOOR or _occupied.has(c) or c == _plan.start_cell:
+			if _cell_at(c) != FLOOR or _occupied.has(c) or c == _plan.start_cell or _near_boss_gate(c):
 				continue
 			for back: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0)]:
 				# Wall behind, open floor in front and to both sides, so the door never plugs a gap.
@@ -1490,18 +1493,130 @@ func _pick_exit() -> void:
 				if _cell_at(c + back) != WALL or _cell_at(c - back) != FLOOR \
 						or _cell_at(c + side) != FLOOR or _cell_at(c - side) != FLOOR:
 					continue
-				var d := _cell_distance(c, s)
-				if d < best_d:
-					best_d = d
+				var score := _cell_distance(c, s)
+				for i in EXIT_WIDTH:
+					if _cell_at(c + side * (i - EXIT_WIDTH / 2) + back) != WALL:
+						score += EXIT_NARROW_WALL
+				# A wall close in front of it would hide it, and whoever stands there.
+				for i in range(2, 5):
+					if _cell_at(c - back * i) != FLOOR:
+						score += 3.0
+				if score < best_score:
+					best_score = score
 					best = c
 					best_wall = c + back
-	if best.x < 0:
-		_plan.exit_style = "stairs"
+	if best_score >= EXIT_NARROW_WALL:
+		for size in EXIT_WALLS:
+			var own := _raise_exit_wall(rect, s, size)
+			if own != NO_CELL:
+				best = own
+				best_wall = own + Vector2i(0, -1)
+				break
+	if best == NO_CELL:
+		if _plan.exit_style == "door":
+			_plan.exit_style = "stairs"
 		return
 	_plan.stairs_cell = best
 	_plan.door_wall = best_wall
 
 
+## Builds a stretch of wall for the exit to stand in, as near `to` as it fits without shutting any floor off from the
+## rest, and returns the cell in front of its middle (NO_CELL if there's no room). Set dressing and crates that were
+## meant for the ground it takes give way, so it goes where there are fewest of them.
+func _raise_exit_wall(rect: Rect2i, to: Vector2i, size: Vector2i) -> Vector2i:
+	var wanted := {}
+	for markers: Dictionary in _markers:
+		for cells: Array in markers.values():
+			for c: Vector2i in cells:
+				wanted[c] = true
+	var best := NO_CELL
+	var best_score := INF
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			var c := Vector2i(x, y)
+			var score := _cell_distance(c, to)
+			if _cell_at(c) != FLOOR or score >= best_score or _near_boss_gate(c):
+				continue
+			for g in _exit_ground(c, size):
+				var ok := _cell_at(g) == FLOOR or (g.y < c.y and _cell_at(g) == WALL)
+				if not ok or _occupied.has(g) or _riverside.has(g) or g == _plan.start_cell:
+					score = INF
+					break
+				if wanted.has(g):
+					score += 0.6
+			for i in range(2, 5):
+				if _cell_at(c + Vector2i(0, i)) != FLOOR:
+					score += 3.0
+			if score < best_score and not _wall_would_cut(c, size):
+				best_score = score
+				best = c
+	if best == NO_CELL:
+		return best
+	for g in _exit_ground(best, size):
+		if g.y < best.y:
+			_set_cell(g, WALL)
+		for markers: Dictionary in _markers:
+			for cells: Array in markers.values():
+				cells.erase(g)
+	return best
+
+
+## The cells an exit's own wall takes up, and the floor before the doorway that has to be clear.
+func _exit_ground(cell: Vector2i, size: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for j in size.y:
+		for i in size.x:
+			out.append(cell + Vector2i(i - size.x / 2, -1 - j))
+	for j in 2:
+		for i in range(-1, 2):
+			out.append(cell + Vector2i(i, j))
+	return out
+
+
+## Whether an exit's own wall at `cell` would leave two bits of the floor round it with no short way between them.
+func _wall_would_cut(cell: Vector2i, size: Vector2i) -> bool:
+	var area := Rect2i(cell - size / 2, Vector2i.ONE).grow(size.x)
+	var wall := {}
+	for g in _exit_ground(cell, size):
+		if g.y < cell.y:
+			wall[g] = true
+	var open := {}
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var c := Vector2i(x, y)
+			if _cell_at(c) == FLOOR or _cell_at(c) == DOOR:
+				open[c] = true
+	var before := _pieces(open)
+	for c: Vector2i in wall:
+		open.erase(c)
+	return _pieces(open) > before
+
+
+func _pieces(open: Dictionary) -> int:
+	var left := open.duplicate()
+	var count := 0
+	while not left.is_empty():
+		count += 1
+		var stack: Array[Vector2i] = [left.keys()[0]]
+		left.erase(stack[0])
+		while not stack.is_empty():
+			var c: Vector2i = stack.pop_back()
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if left.erase(c + d):
+					stack.append(c + d)
+	return count
+
+
+func _near_boss_gate(cell: Vector2i) -> bool:
+	for gate: Array in _plan.boss_gates:
+		for c: Vector2i in gate:
+			if _cell_distance(c, cell) < 4.0:
+				return true
+	return false
+
+
+## Sometimes the vault is a hidden room: when it's a dead end with a single corridor mouth, that
+## mouth becomes a cracked (destructible) wall. Hidden vaults get no guards and extra crates.
 func _hide_vault(adjacency: Array[PackedInt32Array]) -> void:
 	if _rng.randf() >= biome.secret_room_chance:
 		return
@@ -1625,7 +1740,8 @@ func _place_boss() -> void:
 			var c := Vector2i(x, y)
 			if _cell_at(c) != FLOOR or _occupied.has(c) or c == _plan.stairs_cell:
 				continue
-			var score := absf(_cell_distance(c, _plan.stairs_cell) - 3.5)
+			# Between the exit and the contestants, out on the floor rather than along the exit's wall.
+			var score := absf(_cell_distance(c, _plan.stairs_cell) - 3.5) + 0.3 * _cell_distance(c, rect.get_center())
 			if score < best_score:
 				best_score = score
 				best = c

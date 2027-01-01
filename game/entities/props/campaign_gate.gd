@@ -38,6 +38,8 @@ var cleared := false
 var opener := ""
 ## It stands in a wall that runs along the grid's y axis (facing down-right) rather than its x axis (down-left).
 var mirrored := false
+## The walls either side of it (GateWings.KINDS): the hub's own materials, whatever the gate itself is built of.
+var wings: StringName = &""
 var _name_sign: WorldPrompt
 var _state_sign: WorldPrompt
 var _body_sign: WorldPrompt
@@ -45,8 +47,9 @@ var _glow: Node2D
 var _t := 0.0
 
 
-## Where the gate at `cell` stands: {"at": world position of the middle of its front edge, "mirrored"}. It backs onto
-## the nearest straight wall behind it (up-right or up-left on screen); with none near it stands free on its cell.
+## Where the gate at `cell` stands: {"at": world position of the middle of its front edge, "mirrored"}. It is set into
+## the nearest straight wall behind it (up-right or up-left on screen), flush with its face; with none near it stands
+## free on its cell.
 static func stand(map: ArenaMap, cell: Vector2i) -> Dictionary:
 	for n in range(1, WALL_REACH + 1):
 		for side: Array in [[Vector2i(0, -1), Vector2i(1, 0), false], [Vector2i(-1, 0), Vector2i(0, 1), true]]:
@@ -56,7 +59,7 @@ static func stand(map: ArenaMap, cell: Vector2i) -> Dictionary:
 			for i in range(-WALL_RUN, WALL_RUN + 1):
 				whole = whole and map.layout.is_wall(cell + back * n + along * i)
 			if whole:
-				return {"at": map.cell_to_world(cell + back * (n - 1)), "mirrored": side[2]}
+				return {"at": (map.cell_to_world(cell + back * (n - 1)) + map.cell_to_world(cell + back * n)) * 0.5, "mirrored": side[2]}
 	return {"at": map.cell_to_world(cell), "mirrored": false}
 
 
@@ -75,7 +78,7 @@ func setup(spot: Dictionary, p_target: CampaignMap, p_open: bool, p_fresh: bool,
 
 func _ready() -> void:
 	add_to_group("campaign_gates")
-	add_child(StandingStrips.new().setup(-FRAME.x * 0.5, FRAME.x * 0.5, _ground, _paint))
+	add_child(StandingStrips.new().setup(-GateWings.STRIPS, GateWings.STRIPS, GateWings.ground.bind(mirrored), _paint))
 	_glow = Node2D.new()
 	_glow.position = Vector2(0, HALF_WIDTH * 0.5 + 1.0)
 	_glow.draw.connect(_draw_glow)
@@ -92,13 +95,8 @@ func _on_gate(along: float, up: float) -> Vector2:
 	return Vector2(-along if mirrored else along, along * 0.5 - up)
 
 
-## The ground under the front of the gate at x: its front edge, then its end face going back.
-func _ground(x: float) -> float:
-	var along := -x if mirrored else x
-	return along * 0.5 if along <= HALF_WIDTH else HALF_WIDTH * 0.5 - (along - HALF_WIDTH) * 0.5
-
-
 func _paint(strip: StandingStrips.Strip) -> void:
+	GateWings.paint(strip, wings, mirrored)
 	var row := (0 if open else 1) + (2 if mirrored else 0)
 	var region := Rect2(Vector2(CampaignMap.GATE_STYLES.find(target.gate_look()), row) * FRAME, FRAME)
 	var foot := Vector2(FRAME.x - ANCHOR.x, ANCHOR.y) if mirrored else ANCHOR

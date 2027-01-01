@@ -5,10 +5,10 @@
                                                                                                             
                                                                                                             
                                                                                                             
-                                                                                                            
-                                                                                                            
-                                                                                                            
                        ooo                           ooo                           ooo                      
+                      ooooo                         ooooo                         ooooo                     
+                      ooooo                         ooooo                         ooooo                     
+                      ooooo                         ooooo                         ooooo                     
                       ooooo   fffffffffffffffffff   ooooo  ffffffffffffffffff     ooooo                     
           ffffffffff  ooooo   fffffffffffffffffff   ooooo  ffffffffffffffffff     ooooo                     
           ffffffffff  oooooo  fffffffffffffffffff   ooooo  ffffffffffffffffff    oooooo                     
@@ -34,11 +34,11 @@
                                 oooooffffffffffff   ooooo   ffffffffoooooo                                  
                                  ooooffffffffffff   ooooo   ffffffffooooo                                   
                                   oooffffffffffff   ooooo   ffffffffooooo                                   
-          ooo                     ooooooo           ooooo         oooooo                                    
-         oooooooo                  ooooooo          ooooo         ooooo                                     
-         oooooooooooo               ooooooo         ooooo        oooooo                                     
-         oooooooooooooooo            ooooffffffffffffffffffffffffffooo                                      
-          oooooooooooooooooo          oooffffffffffffffffffffffffffoo                                       
+        ooooo                     ooooooo           ooooo         oooooo                                    
+       oooooooooo                  ooooooo          ooooo         ooooo                                     
+       oooooooooooooo               ooooooo         ooooo        oooooo                                     
+       oooooooooooooooooo            ooooffffffffffffffffffffffffffooo                                      
+        oooooooooooooooooooo          oooffffffffffffffffffffffffffoo                                       
              oooooooooooooooooo        ooffffffffffffffffffffffffffoo                                       
                  oooooooooooooooo       offffffffffffffffffffffffffo                                        
                      ooooooooooooooo    offffffffffffffffffffffffff                                         
@@ -64,11 +64,11 @@
                               ooooooffffffffffffffffffffffffffffffff                                        
                          oooooooooooffffffffffffffffffffffffffffffff                                        
                oooooooooooooooooooooffffffffffffffffffffffffffffffff                                        
-          ooooooooooooooooooooooooo ffffffffffffffffffffffffffffffff                                        
-         ooooooooooooooooooooooooo  ffffffffffffffffffffffffffffffff                                        
-         ooooooooooooooooooooooo    ffffffffffffffffffffffffffffffff                                        
-         oooooooooooooooooo         ffffffffffffffffffffffffffffffff                                        
-          ooooooo                   ffffffffffffffffffffffffffffffff                                        
+        ooooooooooooooooooooooooooo ffffffffffffffffffffffffffffffff                                        
+       ooooooooooooooooooooooooooo  ffffffffffffffffffffffffffffffff                                        
+       ooooooooooooooooooooooooo    ffffffffffffffffffffffffffffffff                                        
+       oooooooooooooooooooo         ffffffffffffffffffffffffffffffff                                        
+        ooooooooo                   ffffffffffffffffffffffffffffffff                                        
                                     ffffffffffffffffffffffffffffffff                                        
                                     ffffffffffffffffffffffffffffffff                                        
                                     ffffffffffffffffffffffffffffffff                                        

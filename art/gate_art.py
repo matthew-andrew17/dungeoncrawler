@@ -20,6 +20,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "game", "assets", "sprites", "gates.png")
 STYLES = ["estate", "wood", "deep_wood", "hill", "lab", "farm", "mill", "drawer", "sluice", "road",
           "city", "quay", "market", "records", "boards"]
+# The gate at the end of each outdoor level (ExitGate.STYLES, exit_gates.png): its own arch, and what's seen through it
+# is the hub it leads home to.
+EXITS = [("wood", "road"), ("deep_wood", "road"), ("farm", "village"), ("mill", "village"),
+         ("drawer", "village"), ("quay", "city"), ("market", "city")]
 UW, VH, DEPTH, CREST_DEPTH = 80, 92, 10, 3  # the flat picture, and how thick the gate and its ornament are
 W, H = 96, 144                          # one frame
 ANCHOR = (43, 122)
@@ -236,6 +240,21 @@ def vista(f, style):
                 f.rect(mid + 6 - half, v, mid + 6 + half, v, c("f0e8d8"))
             for a, b in ((7, 7), (-7, 7), (7, -7), (-7, -7)):
                 f.line(mid + 6, 36, mid + 6 + a, 36 + b, c("5a4028"))
+    elif style == "village":                                                 # Lowfield: its green, thatch and a chapel
+        sky(f, c("6ab0dc"), c("f4ecc4"))
+        for u in range(L, R + 1):
+            f.rect(u, 0, u, 17 + h32(u // 3, 2) % 3, c("3c6a30"))
+        f.rect(L, 0, R, 13, lambda u, v: c("7ea84a") if h32(u, v, 1) % 5 else c("98c05c"))
+        f.rect(mid + 9, 13, mid + 13, 29, c("b0a890"))
+        for i in range(8):
+            f.rect(mid + 9 + i // 3, 30 + i, mid + 13 - i // 3, 30 + i, c("5c6270"))
+        for u0, w in ((mid - 19, 15), (mid + 1, 11)):
+            f.rect(u0 + 1, 8, u0 + w - 1, 15, c("d8ccb0"))
+            for i in range(6):
+                f.rect(u0 + i // 2, 15 + i, u0 + w - i // 2, 15 + i, c("c09a4c") if i % 2 else c("a88038"))
+            f.rect(u0 + 3, 10, u0 + 5, 12, c("ffd878"))
+            f.rect(u0 + w - 5, 8, u0 + w - 4, 13, c("6a4428"))
+        road(f, c("9a7448"), c("b89060"), 12)
     elif style == "drawer":
         sky(f, c("14100e"), c("2e2420"), True)
         for u in range(L, R + 1):                                            # filing drawers either side, a lamp at the end
@@ -810,12 +829,12 @@ def front(out, body, crest):
     slant(crest.img, out, 0)
 
 
-def gate(style, is_open, mirrored=False):
+def gate(style, is_open, mirrored=False, view_of=None):
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     body, crest = frame(style, is_open, mirrored)
     if is_open:
         view = Flat()
-        vista(view, style)
+        vista(view, view_of or style)
         slant(view.img, out, DEPTH)
     else:
         door = shut(style)
@@ -826,12 +845,15 @@ def gate(style, is_open, mirrored=False):
 
 
 def build():
-    sheet = Image.new("RGBA", (W * len(STYLES), H * 4), (0, 0, 0, 0))
-    for i, style in enumerate(STYLES):
-        for row, (is_open, mirrored) in enumerate(((True, False), (False, False), (True, True), (False, True))):
-            sheet.paste(gate(style, is_open, mirrored), (i * W, row * H))
-    sheet.save(OUT)
-    return sheet
+    sheets = []
+    for columns, path in (([(s, s) for s in STYLES], OUT), (EXITS, OUT.replace("gates.png", "exit_gates.png"))):
+        sheet = Image.new("RGBA", (W * len(columns), H * 4), (0, 0, 0, 0))
+        for i, (style, view_of) in enumerate(columns):
+            for row, (is_open, mirrored) in enumerate(((True, False), (False, False), (True, True), (False, True))):
+                sheet.paste(gate(style, is_open, mirrored, view_of), (i * W, row * H))
+        sheet.save(path)
+        sheets.append(sheet)
+    return sheets[0]
 
 
 if __name__ == "__main__":

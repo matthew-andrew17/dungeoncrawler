@@ -72,15 +72,16 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 	stairs.theme = biome.exit_theme
 	if plan.exit_style != "":
 		stairs.style = plan.exit_style
-		if plan.exit_style == "door" and plan.door_wall.x >= 0:
-			stairs.wall_offset = (map.cell_to_world(plan.door_wall) - map.cell_to_world(plan.stairs_cell)) * 0.5
 	elif not biome.exit_styles.is_empty():
 		stairs.style = biome.exit_styles[absi(plan.stairs_cell.x * 7 + plan.stairs_cell.y * 13 + plan.depth) % biome.exit_styles.size()]
 	if org:
 		stairs.up = story.exit_goes_up(org, plan.depth) if story else StoryBook.new().exit_goes_up(org, plan.depth)
 	decals.add_child(stairs)
-	if stairs.needs_leaf():
-		world.add_child(stairs.make_door_leaf())
+	if stairs.style != "road":
+		stairs.set_id = biome.id
+		var wall := Stairs.wall_behind(map.layout, plan.stairs_cell)
+		stairs.wall_offset = (map.cell_to_world(wall) - map.cell_to_world(plan.stairs_cell)) * 0.5
+		world.add_child(stairs.make_doorway())
 	out.stairs = stairs
 	if plan.green_room >= 0:
 		var room := GreenRoom.new().setup(plan.rooms[plan.green_room].rect, map)
@@ -183,7 +184,7 @@ static func populate(plan: FloorPlan, biome: BiomeDefinition, map: ArenaMap, wor
 		stairs.locked_by = boss
 		out.boss = boss
 		if not plan.boss_gates.is_empty():
-			world.add_child(BossArena.new().setup(plan.boss_arena, plan.boss_gates, map, world, boss))
+			world.add_child(BossArena.new().setup(plan.boss_arena, plan.boss_gates, map, world, boss, biome.id))
 	# The set's own moving hazards (a puzzle's are built with its quest step).
 	for h: Dictionary in plan.hazards:
 		if str(h.id) == "":
@@ -219,7 +220,7 @@ static func add_quest(plan: FloorPlan, story: StoryBook, map: ArenaMap, world: N
 ## Each step's thing on the floor, where the plan put it. `story_prop` is what a `read` step without a
 ## document of its own reads.
 static func add_steps(plan: FloorPlan, steps: Array, tracker: QuestTracker, map: ArenaMap, world: Node2D, decals: Node2D,
-		story_prop: Variant = null) -> void:
+		story_prop: Variant = null, wings: StringName = &"") -> void:
 	for st: Variant in steps:
 		if not (st is Dictionary):
 			continue
@@ -247,7 +248,8 @@ static func add_steps(plan: FloorPlan, steps: Array, tracker: QuestTracker, map:
 				var target := QuestTarget.new()
 				target.setup_step(at, st)
 				if plan.quest_cells.has("%s@gate" % id):
-					target.gate = WinchGate.new().setup(CampaignGate.stand(map, plan.quest_cells["%s@gate" % id]).at)
+					target.gate = WinchGate.new().setup(CampaignGate.stand(map, plan.quest_cells["%s@gate" % id]).at, wings)
+					GateWings.lay(wings, target.gate.position, false, world)
 					world.add_child(target.gate)
 				world.add_child(target)
 			"sequence", "timed":

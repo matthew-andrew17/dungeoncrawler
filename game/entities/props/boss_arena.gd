@@ -21,13 +21,13 @@ var state := State.OPEN
 var quest_held := false
 
 
-func setup(p_rect: Rect2i, gate_cells: Array[Array], p_map: ArenaMap, world: Node, p_boss: EnemyBase) -> BossArena:
+func setup(p_rect: Rect2i, gate_cells: Array[Array], p_map: ArenaMap, world: Node, p_boss: EnemyBase, set_id: StringName = &"") -> BossArena:
 	rect = p_rect
 	map = p_map
 	boss = p_boss
 	name = "BossArena"
 	for cells in gate_cells:
-		var gate := BossGate.new().setup(cells, map)
+		var gate := BossGate.new().setup(cells, map, set_id)
 		world.add_child(gate)
 		gates.append(gate)
 	return self

@@ -78,6 +78,7 @@ class Map:
         self.rim = 6
         self.keep = set()  # cells nothing is scattered on: roads, doors, puzzle floors
         self.bare = set()                                       # the part of it that `clear` keeps empty
+        self.gate_front = set()                                 # the ground before a `gateway`: no street lamps in it
         self.hold = set()  # wall cells the tidy-up must not touch: huts, arena rings
 
     # --- Cells ---
@@ -93,6 +94,39 @@ class Map:
         if strict and ch not in "#.~+" and self.g[y][x] != OPEN:
             raise AssertionError("%s: %r at %d,%d lands on %r" % (self.id, ch, x, y, self.g[y][x]))
         self.g[y][x] = ch
+
+    def gateway(self, x, y, mark="X", side="n"):
+        """A way out of the map, set in a wall: the last clear cell in front of a straight run of it, wide enough for
+        the gate and the walls either side (GateWings). `side`: which way the wall is, "n" (up-right) or "w" (up-left)."""
+        for along in range(-5, 6):
+            for back in range(-2, 4):
+                i, j = (x + along, y - back) if side == "n" else (x - back, y + along)
+                if not self.inside(i, j):
+                    continue
+                if back > 0:
+                    assert self.g[j][i] in "#. ~\"", (self.id, mark, x, y, "lands on", self.g[j][i], i, j)
+                    self.g[j][i] = "#"
+                    self.cover[j][i] = " "
+                    self.hold.add((i, j))
+                elif abs(along) <= 2:
+                    if self.g[j][i] in "#~\"^&":
+                        self.g[j][i] = OPEN
+                    self.hold.add((i, j))
+                    self.keep.add((i, j))
+        for along in range(-4, 5):                    # nothing tall in front of it: no trees, no lamps
+            for out in range(7):
+                c = (x + along, y + out) if side == "n" else (x + out, y + along)
+                self.keep.add(c)
+                if out <= 5:
+                    self.gate_front.add(c)
+                if self.inside(*c) and self.g[c[1]][c[0]] in "^&":
+                    self.g[c[1]][c[0]] = OPEN
+        for r in self.roads:                          # the road that comes this way goes right up to it
+            for end in (0, -1):
+                if 0 < math.dist(tuple(r["points"][end]), (x, y)) <= 7:
+                    r["points"].insert(0 if end == 0 else len(r["points"]), V((x, y)))
+                    break
+        self.put(x, y, mark)
 
     def _noise(self, x, y, size):
         def corner(i, j):
