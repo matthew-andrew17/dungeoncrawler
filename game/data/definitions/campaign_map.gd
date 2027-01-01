@@ -9,6 +9,7 @@ extends Resource
 ## Legend (on top of ArenaLayout's '#' wall, 'O' pillar or lone tree, '~' pit or water, '.' floor,
 ## ' ' void, '+' door, '%' cracked wall):
 ##   S start                         X map exit (to next_map)   B the set's boss
+##   @ a door to a side place (`sides`, in reading order): another small map that brings you back to this spot
 ##   G a gate (hub maps: each G, in reading order, leads to the map named in `gates`; a hub needs no X)
 ##   * Continuity Pod (hubs only: Interact to save; you wake at the last one used)
 ##   " tall grass (soft cover)      c crate      C chest      t trap
@@ -52,10 +53,10 @@ const GROUND := {"p": 0, "P": 1, "c": 2, "C": 3, "k": 4, "K": 5, "s": 6, "S": 7,
 	"h": 12, "g": 13, "u": 14, "a": 15, "f": 16, "r": 17}
 ## The columns of the gate sheet, in order (art/gate_art.py STYLES), and which one a set gets by default.
 const GATE_STYLES: Array[StringName] = [&"estate", &"wood", &"deep_wood", &"hill", &"lab", &"farm", &"mill", &"drawer", &"sluice", &"road",
-	&"city", &"quay", &"market", &"records", &"boards"]
+	&"city", &"quay", &"market", &"records", &"boards", &"icehouse"]
 const SET_GATES := {&"grounds": &"estate", &"wychwood": &"wood", &"cubicle_farm": &"lab", &"lowfield": &"farm", &"sewers": &"sluice", &"ashgate": &"city"}
 const PASS_THROUGH := "#O~. +%"
-const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
+const MARKS := "SXB\"cCtdpwx?nfo*$G@<>=^&|" + RECORDING_MARKS
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -76,6 +77,13 @@ const MARKS := "SXB\"cCtdpwx?nfo*$G<>=^&|" + RECORDING_MARKS
 @export var gate_style: StringName = &""
 ## Gate maps this one opens when its exit is reached (CampaignState.clear_map).
 @export var unlocks: Array[StringName] = []
+## Side places off this level, one per '@' in reading order: small maps of their own, never in the way of the story.
+## Each names this map in `side_of`, its exit comes back to the door it was entered by, and it may be left unfinished.
+@export var sides: Array[StringName] = []
+@export var side_of: StringName = &""
+## Who lives here instead of the set's own (the map's pack letters' kinds -> EnemyDefinition ids): a level's own
+## creatures on a set other levels use too. Kinds left out stay the set's.
+@export var cast: Dictionary = {}
 ## The character standing at 'n': {label, outfit (StoryNpc.OUTFITS), giver (CampaignQuests giver id), lines}.
 @export var npc: Dictionary = {}
 ## Everyone else who lives here, one per 'f' in reading order: {label, outfit or sprite, giver?, lines,
@@ -165,7 +173,7 @@ var _place_width := 0
 
 ## The set as this map uses it: its own boss and light where it names them.
 func set_for(base: BiomeDefinition) -> BiomeDefinition:
-	if base == null or (boss == &"" and darkness < 0.0 and tile_art == &""):
+	if base == null or (boss == &"" and darkness < 0.0 and tile_art == &"" and cast.is_empty()):
 		return base
 	var out := base.duplicate() as BiomeDefinition
 	if boss != &"":
@@ -174,7 +182,23 @@ func set_for(base: BiomeDefinition) -> BiomeDefinition:
 		out.ambient_darkness = darkness
 	if tile_art != &"":
 		out.tile_art = tile_art
+	if not cast.is_empty():
+		out.enemies = base.enemies.duplicate()
+		for kind: Variant in cast:
+			var path := "res://data/enemies/%s.tres" % cast[kind]
+			if ResourceLoader.exists(path):  # validate() names one that doesn't
+				out.enemies[StringName(str(kind))] = load(path) as EnemyDefinition
 	return out
+
+
+## The set this map is on, as it uses it.
+func own_set() -> BiomeDefinition:
+	return set_for(load("res://data/biomes/%s.tres" % biome) as BiomeDefinition)
+
+
+## A short visit off another level (`side_of`).
+func is_side() -> bool:
+	return side_of != &""
 
 
 ## A place to come home to: it has gates, and the only Continuity Pods.
@@ -199,7 +223,8 @@ func source_rows() -> PackedStringArray:
 
 
 ## Builds the FloorPlan. `floor_seed` only feeds the plan's seed field (the map itself never changes).
-## `spawn_at` (a Pod's cell) moves the start next to that Pod (CampaignState.pod_cell).
+## `spawn_at` (the cell of a Pod, or of the side door you came back through) moves the start next to it
+## (CampaignState.wake_cell).
 func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> FloorPlan:
 	var plan := FloorPlan.new()
 	plan.biome_id = biome
@@ -252,6 +277,8 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 					if not src_has_exit:
 						plan.stairs_cell = cell
 						src_has_exit = true
+				"@":
+					pass  # a side place's door; side_cells() finds it
 				"$":
 					plan.terminal_cell = cell
 				"^", "&":
@@ -318,7 +345,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 			p["flip"] = c.x > 0 and c.y > 0 and rows[c.y][c.x - 1] == ArenaLayout.WALL and rows[c.y - 1][c.x] != ArenaLayout.WALL
 	_finish_steps(plan)
 	plan.gates = gate_cells()
-	plan.waypoints.assign(plan.gates)
+	plan.waypoints.assign(plan.gates + side_cells())
 	for c in [plan.npc_cell, plan.terminal_cell] + plan.pods:
 		if c.x >= 0:
 			plan.waypoints.append(c)
@@ -334,7 +361,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 			_group_water(plan, water)
 		_group_bridges(plan, decks)
 	# A save can name a Pod this build has moved or taken away: then it's the map's own start.
-	if plan.pods.has(spawn_at):
+	if plan.pods.has(spawn_at) or side_cells().has(spawn_at):
 		_move_start(plan, spawn_at)
 	_chunk_rooms(plan)
 	_group_packs(plan, fighters)
@@ -343,7 +370,7 @@ func to_plan(floor_seed: int = 0, spawn_at: Vector2i = Vector2i(-1, -1)) -> Floo
 
 ## The enemy kind a PACK_EITHER letter means here.
 func either(mark: String) -> StringName:
-	var set_here := load("res://data/biomes/%s.tres" % biome) as BiomeDefinition
+	var set_here := own_set()
 	for kind: StringName in PACK_EITHER[mark]:
 		if set_here and set_here.enemies.has(kind):
 			return kind
@@ -500,6 +527,11 @@ func validate() -> PackedStringArray:
 		errors.append("%s: %d gate marks 'G' for %d gates" % [id, int(counts.get("G", 0)), gates.size()])
 	if int(counts.get("*", 0)) > 0 and gates.is_empty():
 		errors.append("%s: Continuity Pods ('*') are for hubs (a map with gates)" % id)
+	if int(counts.get("@", 0)) != sides.size():
+		errors.append("%s: %d marks '@' for %d side places" % [id, int(counts.get("@", 0)), sides.size()])
+	if is_side() and (next_map != side_of or not gates.is_empty() or not unlocks.is_empty() or not sides.is_empty()):
+		errors.append("%s: a side place leads back to %s and nowhere else" % [id, side_of])
+	errors.append_array(_validate_cast())
 	if gate_style != &"" and not GATE_STYLES.has(gate_style):
 		errors.append("%s: gate_style must be one of %s" % [id, GATE_STYLES])
 	for mark: String in ["B", "?", "n"]:
@@ -548,6 +580,43 @@ func validate() -> PackedStringArray:
 	if arena.has_area() and FloorPlan._reachable(plan.layout(), plan.start_cell, plan.arena_cells()).has(plan.stairs_cell):
 		errors.append("%s: the exit can be reached without going through the boss" % id)
 	return errors
+
+
+## A level's own creatures: known ones, a grunt among them, and no two that fight the same way (as on a set).
+func _validate_cast() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if cast.is_empty():
+		return errors
+	for kind: Variant in cast:
+		if not ResourceLoader.exists("res://data/enemies/%s.tres" % cast[kind]):
+			errors.append("%s: cast '%s': there is no enemy '%s'" % [id, kind, cast[kind]])
+	if not errors.is_empty():
+		return errors
+	var here := own_set()
+	if not here.enemies.has(&"grunt"):
+		errors.append("%s: the cast has no grunt" % id)
+	var styles := {}
+	var used := fighters_here()
+	for kind: StringName in used:
+		var def := here.enemies.get(kind) as EnemyDefinition
+		if def == null:
+			errors.append("%s: nobody here is a '%s'" % [id, kind])
+		elif styles.has(def.attack_style):
+			errors.append("%s: %s and %s both fight by '%s'" % [id, def.id, styles[def.attack_style], def.attack_style])
+		else:
+			styles[def.attack_style] = def.id
+	return errors
+
+
+## The enemy kinds the map's pack letters stand for.
+func fighters_here() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for row in source_rows():
+		for ch in row:
+			var kind: StringName = PACK_LEGEND[ch] if PACK_LEGEND.has(ch) else either(ch) if PACK_EITHER.has(ch) else &""
+			if kind != &"" and not out.has(kind):
+				out.append(kind)
+	return out
 
 
 ## The scenery's own rules: known trees and ground, roads and places inside the map.
@@ -791,6 +860,11 @@ func gate_cells() -> Array[Vector2i]:
 	return cells_of("G")
 
 
+## The doors to the side places, in reading order (door i leads to sides[i]).
+func side_cells() -> Array[Vector2i]:
+	return cells_of("@")
+
+
 ## Every cell with a mark, in reading order.
 func cells_of(mark: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -802,13 +876,13 @@ func cells_of(mark: String) -> Array[Vector2i]:
 	return out
 
 
-## Wakes the party beside a Pod instead of at S: the nearest free floor cell to it.
+## Starts the party beside a Pod or a side door instead of at S: the nearest free floor cell to it.
 func _move_start(plan: FloorPlan, near: Vector2i) -> void:
 	var lay := ArenaLayout.new(plan.rows)
 	var taken := {}
 	for p: Dictionary in plan.props:
 		taken[p.cell] = true
-	for c in plan.pods:
+	for c in plan.pods + side_cells():
 		taken[c] = true
 	for r in 4:
 		for dy in range(-r, r + 1):

@@ -149,3 +149,15 @@ func test_utility_powers() -> void:
 	c.status["burn_dps"] = 1.0
 	assert_almost(spec.amount, 10.0)
 	assert_false(spec.status.has("burn_dps"), "the copy does not touch the shared spec")
+
+
+func test_a_gift_is_given_and_never_found() -> void:
+	var gift := GameContent.uniques()[&"clems_ice_mitts"] as UniqueDefinition
+	assert_true(gift.reward_only)
+	assert_false(UniqueDefinition.available(GameContent.uniques().values(), 9, &"gravemark", []).has(gift))
+	var rng := RandomNumberGenerator.new()
+	for depth in [1, 2, 9]:
+		var item := LootRoller.make_unique(rng, gift, depth)
+		assert_true(item != null and item.unique == gift.id and item.name == gift.display_name, "made to order at depth %d" % depth)
+	assert_eq(ItemPowers.struck_status([&"cold_hands"]), ItemPowers.COLD_STATUS)
+	assert_true(ItemPowers.struck_status([&"tenure"]).is_empty())

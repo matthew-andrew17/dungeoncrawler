@@ -95,7 +95,20 @@ func rebuild(pinned: Callable, salt: int, near := {}) -> void:
 			(_pieces[cell] as Node).queue_free()
 			_pieces.erase(cell)
 			_looks.erase(cell)
+	var before := outline
 	outline = visual_outline(layout, pinned, salt, outline if local else null, near)
+	if local:
+		near = near.duplicate()
+		for cell in _moved_seams(before, outline):
+			if near.has(cell):
+				continue
+			near[cell] = true
+			if _pieces.has(cell):
+				(_pieces[cell] as Node).queue_free()
+				_pieces.erase(cell)
+				_looks.erase(cell)
+			if layout.in_bounds(cell) and layout.is_wall(cell) and map.wall_layer.get_cell_source_id(cell) < 0:
+				map.wall_layer.set_cell(cell, map.wall_tile_source(cell), Vector2i.ZERO)
 	if not local:
 		# The floor's edge against the void is smoothed too: walls stop at it and the floor beyond is masked.
 		# Single void cells walled in on all four sides are filled, not left as holes in the wall tops.
@@ -149,6 +162,24 @@ func rebuild(pinned: Callable, salt: int, near := {}) -> void:
 					and WallOutline.polygon_area(grown) > 0.25 and not Geometry2D.triangulate_polygon(grown).is_empty():
 				_void_mask.polys.append(grown)
 	_void_mask.queue_redraw()
+
+
+## Cells round where a loop began or begins that isn't in both outlines. Its first corner is cut a touch differently from
+## the same corner halfway along a loop, so opening a room's only door moves the far corner its own loop started in.
+static func _moved_seams(before: WallOutline, after: WallOutline) -> Array[Vector2i]:
+	var starts := {}
+	for loop in before.loops:
+		starts[loop[0]] = true
+	for loop in after.loops:
+		if not starts.erase(loop[0]):
+			starts[loop[0]] = true
+	var out: Array[Vector2i] = []
+	for at: Vector2 in starts:
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				out.append(WallOutline.cell_of(at) + Vector2i(x, y))
+	return out
+
 
 static func _intersect(a: Array[PackedVector2Array], b: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []

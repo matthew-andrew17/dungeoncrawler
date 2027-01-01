@@ -166,6 +166,34 @@ static func person_minutes(floors: Array) -> float:
 	return seconds / 60.0
 
 
+## How long the campaign took a person, by act and map: the whole visit by the clock (rows with a "clock"), every trip to
+## a map added up within one campaign.
+func campaign_times() -> PackedStringArray:
+	var by_map := {}
+	for run in runs:
+		for row: Dictionary in run.floors:
+			if row.has("clock"):
+				var visits: Dictionary = by_map.get_or_add(str(row.place), {})
+				visits[run.seed] = float(visits.get(run.seed, 0.0)) + float(row.clock)
+	var out := PackedStringArray()
+	var all := 0.0
+	for act in CampaignState.ACTS:
+		var sum := 0.0
+		var maps := PackedStringArray()
+		for id: StringName in CampaignState.story_order():
+			if CampaignState.act_of(id) != act or not by_map.has(String(id)):
+				continue
+			var mean := _mean((by_map[String(id)] as Dictionary).values(), func(t: float) -> float: return t)
+			sum += mean
+			maps.append("%s %.0f" % [id, mean / 60.0])
+		if not maps.is_empty():
+			out.append("%s: %.0f minutes (%s)" % [act.title, sum / 60.0, ", ".join(maps)])
+		all += sum
+	if not out.is_empty():
+		out.append("the campaign so far: %.1f hours" % (all / 3600.0))
+	return out
+
+
 ## Won seasons by show and season: name -> {runs, bot, person (average minutes), billed}.
 func lengths() -> Dictionary:
 	var out := {}
@@ -219,6 +247,10 @@ func lines() -> PackedStringArray:
 		var l: Dictionary = long[key]
 		out.append("%s, won %d times: %.0f minutes for the bot, about %.0f for a person (billed as %d)" % [key, l.runs, l.bot, l.person, l.billed])
 	if not long.is_empty():
+		out.append("")
+	var campaign := campaign_times()
+	if not campaign.is_empty():
+		out.append_array(campaign)
 		out.append("")
 	out.append("class            runs  finished  floors cleared")
 	var classes := _class_depths()

@@ -104,6 +104,7 @@ func _ready() -> void:
 	name = "RunDirector"
 	EventBus.pod_used.connect(_on_pod_used)
 	EventBus.campaign_gate_used.connect(_on_gate_used)
+	EventBus.side_door_used.connect(_on_side_door_used)
 	EventBus.quest_step.connect(func(_depth: int, _id: String, _label: String) -> void: autosave.call_deferred())
 	EventBus.player_respawned.connect(_on_player_respawned)
 	EventBus.campaign_quest_turned_in.connect(_on_quest_turned_in)
@@ -396,6 +397,11 @@ func _on_stairs_used(used_depth: int) -> void:
 	if ended:
 		return
 	run.add_stat("floors")
+	if campaign and CampaignState.is_side(campaign.map_id):
+		var quest := QuestTracker.of(get_tree())
+		campaign.leave_side(campaign.map_id, quest == null or quest.exit_open())
+		_promotions_then_next_floor()
+		return
 	if campaign:
 		campaign.clear_map(campaign.map_id)
 		_promotions_then_next_floor()
@@ -537,6 +543,14 @@ func _on_gate_used(_player: Node, to_map: StringName) -> void:
 		return
 	write_players()
 	game.campaign_travel(to_map)
+
+
+## Campaign level: through a door to a side place. The level waits as it is (CampaignState.away).
+func _on_side_door_used(_player: Node, to_map: StringName, cell: Vector2i) -> void:
+	if campaign == null or ended:
+		return
+	write_players()
+	game.campaign_travel(to_map, cell)
 
 
 ## Campaign: a death sends the party home to that map's hub (the corpse stays on the map for a corpse run). In

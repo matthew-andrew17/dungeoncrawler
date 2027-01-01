@@ -37,6 +37,7 @@ var _fight_quiet := FIGHT_OVER
 var _quiet := 0.0
 var _potions := {}
 var _orbs := 0
+var _clock_in := 0.0
 
 
 func setup(p_game: Node, skill: StringName) -> PlaytestLog:
@@ -55,7 +56,13 @@ func setup(p_game: Node, skill: StringName) -> PlaytestLog:
 		_row["run"] = str(run.run_seed)
 		_row["again"] = again(_director)
 		_row["difficulty"] = Settings.get_value("difficulty")
+		_clock_in = _clock()
 	return self
+
+
+## How long this campaign map has taken all told (CampaignClock), dialogue and menus included.
+func _clock() -> float:
+	return float(_director.campaign.times.get(String(_director.campaign.map_id), 0.0)) if _director.campaign else 0.0
 
 
 ## The game options that play this place again.
@@ -299,6 +306,8 @@ func close(result: String) -> void:
 	for key: String in ["time", "bars", "min_health", "low_time", "dry_time", "fight_time", "longest_quiet"]:
 		_row[key] = snappedf(_row[key], 0.01)
 	if _person:
+		if _director.campaign:
+			_row["clock"] = roundf(_clock() - _clock_in)
 		if _row.time >= WORTH_KEEPING and not DevTools.god_mode:
 			keep(path, JSON.stringify(_row))
 		return

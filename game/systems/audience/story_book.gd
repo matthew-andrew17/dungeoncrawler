@@ -31,7 +31,7 @@ const RERUN_REWARD := 0.25
 const MAX_RERUN := 5
 ## Costumes a chapter's story character can wear on the floor (StoryNpc.OUTFITS).
 const NPC_OUTFITS: Array[String] = ["intern", "edmund", "temp", "archivist", "foreman", "gatekeeper", "scientist",
-	"charcoal", "wick", "drains", "farmer", "hob", "perrin", "cobb", "miller",
+	"charcoal", "wick", "drains", "farmer", "hob", "perrin", "cobb", "miller", "clem",
 	"lamplighter", "bargewoman", "constable", "registrar", "lift_attendant", "baker", "pip", "docker"]
 ## The System AI's portrait, for the Lot and its few lines late in the campaign. It never speaks in a season
 ## (Matt, 2026-12-30: the stories take place without it; validate()).

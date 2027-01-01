@@ -61,6 +61,13 @@ var map_quests: Dictionary = {}
 ## What has been seen of each map: map id -> {"rows": hash of the map's rows, "fog": RunState.pack_bytes of the fog's
 ## explored mask}. Going back to a place you know doesn't black out its map (playtest 2026-12-27).
 var explored: Dictionary = {}
+## While the party is in a side place: the level they stepped off, {"map", "cell" ([x, y] of the door), "dead", "broken",
+## "cleared"} (the level's checkpoint), so they come back to the same spot and nobody there has got up again.
+var away: Dictionary = {}
+## The side door just come back through, for the level about to load (not saved: loading a save starts at the map's start).
+var back_at := Vector2i(-1, -1)
+## How long each map has taken so far: map id -> seconds of somebody actually playing (CampaignClock).
+var times: Dictionary = {}
 ## Times the party has come back to a hub: each trip refills the hub shops' shelves.
 var trips := 0
 ## The shelf as the party left it: {"key" (hub and trip), "restocks", "sold" (places on the shelf)}.
@@ -103,6 +110,13 @@ func pod_cell(p_map: StringName) -> Vector2i:
 	return Vector2i(int(c[0]), int(c[1]))
 
 
+## Where the party stands when `p_map` loads: the side door they came back through, else the last Pod used, else (-1, -1).
+func wake_cell(p_map: StringName) -> Vector2i:
+	var door := back_at
+	back_at = Vector2i(-1, -1)
+	return door if door.x >= 0 else pod_cell(p_map)
+
+
 ## A Pod was used: it becomes the checkpoint (and joins the network).
 func activate_pod(p_map: StringName, cell: Vector2i) -> void:
 	pod = {"map": String(p_map), "cell": [cell.x, cell.y]}
@@ -123,6 +137,45 @@ func travel(to_map: StringName) -> void:
 	map_id = to_map
 	ensure_gates()
 	run.begin_floor(_depth_of(to_map))
+	back_at = Vector2i(-1, -1)
+	if str(away.get("map", "")) == String(to_map):
+		# Back from a side place: the level is as they left it, and they're at its door.
+		for key: String in LEFT_AS_IS:
+			run.checkpoint[key] = away.get(key, run.checkpoint[key])
+		var c: Array = away.get("cell", [-1, -1])
+		back_at = Vector2i(int(c[0]), int(c[1]))
+	away = {}
+
+
+## What a level keeps of itself while the party is in one of its side places (RunState.checkpoint).
+const LEFT_AS_IS: Array[String] = ["dead", "broken", "cleared"]
+
+
+## Through a level's door at `cell` into a side place.
+func enter_side(to_map: StringName, cell: Vector2i) -> void:
+	var left := {"map": String(map_id), "cell": [cell.x, cell.y]}
+	for key in LEFT_AS_IS:
+		left[key] = run.checkpoint[key]
+	travel(to_map)
+	away = left
+
+
+static func is_side(p_map: StringName) -> bool:
+	var m := map(p_map)
+	return m != null and m.is_side()
+
+
+## The level a side place is off (any other map is its own).
+static func main_of(p_map: StringName) -> StringName:
+	var m := map(p_map)
+	return m.side_of if m and m.is_side() else p_map
+
+
+## The party leaves a side place. It counts as done once its quest is (`finished`), and keeps its steps either way: what
+## was given there is given once.
+func leave_side(p_map: StringName, finished: bool) -> void:
+	if finished:
+		flags["cleared:%s" % p_map] = true
 
 
 ## The depth a map plays at (CampaignMap.depth): loot, the finisher lock and promotions read it off the run.
@@ -149,6 +202,7 @@ static func hub_gates(hub_id: StringName = HUB) -> Array[StringName]:
 
 ## The hub a map hangs off: the one with a gate to it, else the last one reached.
 func home_of(p_map: StringName) -> StringName:
+	p_map = main_of(p_map)
 	for h in HUBS:
 		if hub_gates(h).has(p_map) and not is_hub(p_map):
 			return h
@@ -251,29 +305,47 @@ func body_waiting(index: int) -> bool:
 
 ## The act a map belongs to ({} for none).
 static func act_of(p_map: StringName) -> Dictionary:
+	p_map = main_of(p_map)
 	for act in ACTS:
 		if (act.maps as Array).has(p_map) or act.get("hub", &"") == p_map:
 			return act
 	return {}
 
 
-## "ACT 1  -  PART 2 OF 5" for the arrival title ("ACT 1  -  THE DOCTOR IN THE WOODS" for a hub).
+## "ACT 1  -  PART 2 OF 5" for the arrival title ("ACT 1  -  THE DOCTOR IN THE WOODS" for a hub, "ACT 1  -  OFF THE
+## HOLLOWMERE GROUNDS" for a side place).
 static func part_label(p_map: StringName) -> String:
 	var act := act_of(p_map)
 	if act.is_empty():
 		return ""
+	if is_side(p_map):
+		return ("%s  -  Off %s" % [act.title, map(main_of(p_map)).display_name]).to_upper()
 	var i := (act.maps as Array).find(p_map)
 	var tail := str(act.name) if i < 0 else "Part %d of %d" % [i + 1, (act.maps as Array).size()]
 	return ("%s  -  %s" % [act.title, tail]).to_upper()
 
 
-## The place the story goes next: the first map of the acts not cleared yet (&"" = that's all there is so far).
+## The place the story goes next: the first map not cleared after the furthest one that is (&"" = that's all there is so
+## far). A level added to the game behind the party is there to go back to, and the story doesn't wait for it.
 func next_place() -> StringName:
+	return next_in(_acts_in_order(), flags)
+
+
+static func _acts_in_order() -> Array[StringName]:
+	var out: Array[StringName] = []
 	for act in ACTS:
-		for m: StringName in act.maps:
-			if not flags.has("cleared:%s" % m) and (act.title != "Prologue" or not flags.has("seen:%s" % HUB)):
-				return m
-	return &""
+		out.append_array(act.maps)
+	return out
+
+
+static func next_in(order: Array[StringName], p_flags: Dictionary) -> StringName:
+	var at := 0
+	for i in order.size():
+		if p_flags.has("cleared:%s" % order[i]):
+			at = i + 1
+	if p_flags.has("seen:%s" % HUB):
+		at = maxi(at, (ACTS[0].maps as Array).size())
+	return order[at] if at < order.size() else &""
 
 
 ## Which of a hub's gates leads there: the place itself, or the hub it hangs off (&"" = none of them).
@@ -332,7 +404,14 @@ static func story_order() -> Array[StringName]:
 		opened.append_array(map(g).unlocks)
 		if is_hub(g):
 			opened.append_array(hub_gates(g).filter(func(x: StringName) -> bool: return opener_of(x) == &""))
-	return out
+	# A side place comes right after the level it's off.
+	var all: Array[StringName] = []
+	for id in out:
+		all.append(id)
+		var m := map(id)
+		if m:
+			all.append_array(m.sides)
+	return all
 
 
 ## The story so far, for the pause menu's Journal: a row per map reached, {id, title, text, here, cleared}.
@@ -343,7 +422,7 @@ func journal() -> Array[Dictionary]:
 		if m == null or not (id == map_id or flags.has("seen:%s" % id)):
 			continue
 		var cleared := flags.has("cleared:%s" % id)
-		out.append({"id": id, "act": str(act_of(id).get("title", "")), "title": m.display_name, "here": id == map_id, "cleared": cleared,
+		out.append({"id": id, "act": str(act_of(id).get("title", "")), "title": m.display_name, "here": id == map_id, "cleared": cleared, "side": m.is_side(), "time": float(times.get(String(id), 0.0)),
 			"text": m.journal_done if cleared and m.journal_done != "" else m.journal})
 	return out
 
@@ -366,7 +445,7 @@ func shelf() -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "explored": explored, "trips": trips, "shop": shop,
+	return {"version": VERSION, "map": String(map_id), "pod": pod, "pods": pods, "quests": quests, "claimed": claimed, "flags": flags, "corpses": corpses, "gates": open_gates, "map_quests": map_quests, "explored": explored, "trips": trips, "shop": shop, "away": away, "times": times,
 		"run": run.to_dict()}
 
 
@@ -395,6 +474,10 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.run.persist = false
 	c.run.campaign = true
 	c.map_id = StringName(str(d.get("map", FIRST_MAP)))
+	if map(c.map_id) == null:
+		# A level this build no longer has: the party wakes at the camp, gates and all.
+		c.map_id = HUB
+		c.run.begin_floor(_depth_of(HUB))
 	# Saves from before 2026-12-21 kept every map at depth 1.
 	c.run.depth = _depth_of(c.map_id)
 	c.pod = d.get("pod", {}) if d.get("pod", {}) is Dictionary else {}
@@ -405,6 +488,8 @@ static func from_dict(data: Dictionary) -> CampaignState:
 	c.flags = d.get("flags", {}) if d.get("flags", {}) is Dictionary else {}
 	c.map_quests = d.get("map_quests", {}) if d.get("map_quests", {}) is Dictionary else {}
 	c.explored = d.get("explored", {}) if d.get("explored", {}) is Dictionary else {}
+	c.away = d.get("away", {}) if d.get("away", {}) is Dictionary and is_side(c.map_id) else {}
+	c.times = d.get("times", {}) if d.get("times", {}) is Dictionary else {}
 	c.corpses = d.get("corpses", {}) if d.get("corpses", {}) is Dictionary else {}
 	c.pods.assign(Array(d.get("pods", [])).map(func(v: Variant) -> String: return str(v)))
 	c.open_gates.assign(Array(d.get("gates", []) if d.get("gates", []) is Array else []).map(func(v: Variant) -> String: return str(v)))

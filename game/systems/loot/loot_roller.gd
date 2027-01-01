@@ -80,6 +80,12 @@ static func make_basic(base: ItemBaseDefinition, depth: int = 1) -> Item:
 	return item
 
 
+## One unique, made to order: what somebody in the campaign gives you (a quest step's `reward`).
+static func make_unique(rng: RandomNumberGenerator, def: UniqueDefinition, depth: int) -> Item:
+	return roll(rng, maxi(depth, def.min_depth), [GameContent.item_bases()[def.base]], GameContent.affixes().values(), [], 0.0,
+		Item.Rarity.LEGENDARY, [], &"", [def], 1.0)
+
+
 static func roll(rng: RandomNumberGenerator, depth: int, bases: Array, affixes: Array, families: Array = [],
 		bonus: float = 0.0, min_rarity: int = 0, classes: Array = [], biome: StringName = &"", uniques: Array = [],
 		unique_bonus: float = 0.0) -> Item:

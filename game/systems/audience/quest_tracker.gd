@@ -19,6 +19,8 @@ var side_box := -1
 var positions := {}
 ## The campaign map whose tickets (CampaignQuests) hold the exit and the boss's gates too ("" = none).
 var ticket_map: StringName = &""
+## In a side place (CampaignMap.side_of): you can leave whenever you like, and come back for the rest.
+var optional := false
 ## Puzzles whose next move changes as you go: step id -> Callable(from: Vector2) -> {position, interact, push?
 ## (walk this way: lean on a crate)}.
 var guides := {}
@@ -34,12 +36,17 @@ static func of(tree: SceneTree) -> QuestTracker:
 ## True when a floor has a quest whose main steps still hold the exit shut.
 static func blocks_exit(tree: SceneTree) -> bool:
 	var q := of(tree)
-	return q != null and not q.exit_open()
+	return q != null and not q.lets_out()
 
 
 ## Nothing left to do here: every main step, and every ticket raised for this map.
 func exit_open() -> bool:
 	return log.main_done() and tickets_left().is_empty()
+
+
+## Whether the way out opens for you.
+func lets_out() -> bool:
+	return optional or exit_open()
 
 
 ## Everything that comes before the boss is done, tickets included (a ticket for the boss itself doesn't count).
@@ -131,8 +138,22 @@ func complete(id: String, by: Node = null) -> bool:
 		for p in PlayerRegistry.get_players():
 			if p is PlayerCharacter:
 				ShowTracker.award_box(p as PlayerCharacter, side_box, "finding a side lead")
+	if str(s.get("reward", "")) != "":
+		_give(StringName(str(s.reward)))
 	announce_exit()
 	return true
+
+
+## A step's thanks (`reward`: a unique), one for every contestant; at their feet if their bag is full.
+func _give(id: StringName) -> void:
+	var def := GameContent.uniques().get(id) as UniqueDefinition
+	for p in PlayerRegistry.get_players():
+		var pc := p as PlayerCharacter
+		if def == null or pc == null:
+			continue
+		var item := LootRoller.make_unique(Rng.stream(&"loot"), def, depth)
+		if pc.take_item(item) == "full" and get_parent():
+			get_parent().add_child.call_deferred(Pickup.new().setup_item(item, pc.global_position, Rng.stream(&"loot")))
 
 
 ## The boss fell: its step is done.
@@ -144,7 +165,7 @@ func boss_fell(by: Node = null) -> void:
 
 ## Says so when the last thing holding the exit has just been done.
 func announce_exit() -> void:
-	if exit_open():
+	if exit_open() and not optional:
 		EventBus.announcer_line.emit("Exit unlocked. Paperwork complete. Leave before you find more of it.")
 
 

@@ -148,13 +148,14 @@ const RECTS := {
 	&"wrecking_bar": Rect2i(128, 544, 32, 32),
 	&"yew_longbow": Rect2i(160, 544, 32, 32),
 	&"catering_ladle": Rect2i(192, 544, 32, 32),
-	&"critics_monocle": Rect2i(224, 544, 32, 32),
-	&"directors_chair": Rect2i(0, 576, 32, 32),
-	&"employee_plaque": Rect2i(32, 576, 32, 32),
-	&"funeral_gloves": Rect2i(64, 576, 32, 32),
-	&"hosts_boom_mic": Rect2i(96, 576, 32, 32),
-	&"stunt_doubles_clogs": Rect2i(128, 576, 32, 32),
-	&"union_clipboard": Rect2i(160, 576, 32, 32),
+	&"clems_ice_mitts": Rect2i(224, 544, 32, 32),
+	&"critics_monocle": Rect2i(0, 576, 32, 32),
+	&"directors_chair": Rect2i(32, 576, 32, 32),
+	&"employee_plaque": Rect2i(64, 576, 32, 32),
+	&"funeral_gloves": Rect2i(96, 576, 32, 32),
+	&"hosts_boom_mic": Rect2i(128, 576, 32, 32),
+	&"stunt_doubles_clogs": Rect2i(160, 576, 32, 32),
+	&"union_clipboard": Rect2i(192, 576, 32, 32),
 }
 
 ## What a contestant holds, for weapons painted that way (WeaponArt.draw_held): lying along +x, the hand at GRIP.

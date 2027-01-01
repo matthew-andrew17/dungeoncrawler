@@ -23,7 +23,7 @@ const STRIPS := 88.0
 ## The column for a set ("" where its gates have no walls of their own: indoors). A place dug out of the Dungeon
 ## with its own tiles (Floor 31) has the Dungeon's masonry.
 static func kind_for(biome: StringName, tile_art: StringName = &"") -> StringName:
-	if tile_art != &"":
+	if tile_art == &"floor_31":
 		return &"drawer"
 	return biome if KINDS.has(biome) else &""
 

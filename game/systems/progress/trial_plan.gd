@@ -142,6 +142,8 @@ static func _set_of(stop: Dictionary) -> BiomeDefinition:
 ## Who can be met there, the boss only where there is one.
 static func _locals(stop: Dictionary) -> Array[StringName]:
 	var home := _set_of(stop)
+	if _map(stop):
+		home = _map(stop).set_for(home)
 	var out: Array[StringName] = []
 	for def: EnemyDefinition in home.enemies.values():
 		out.append(def.id)

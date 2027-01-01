@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/campaign_map.gd" id="1_cmap"]
+
+[resource]
+script = ExtResource("1_cmap")
+id = &"ice_house"
+rows_file = "res://data/campaign/maps/ice_house.txt"
+display_name = "The Ice House"
+biome = &"kitchens"
+tile_art = &"ice_house"
+gate_style = &"icehouse"
+depth = 2
+level_min = 2
+level_max = 4
+side_of = &"test_grounds"
+next_map = &"test_grounds"
+darkness = 0.3
+cast = {"grunt": "silverfish_swarm", "spitter": "marsh_wisp", "supervisor": "sink_lamprey", "gargoyle": "crypt_bat"}
+goal = "Somebody has a candle lit in here. See who it is."
+intro = [{"speaker": "Clem", "look": "clem", "text": "Hello? Is that somebody? Mind the step, it's solid ice. I'm through here in the straw, if you're real."}]
+journal = "An ice house under the bank by the Black Lake. The door has been shut since the summer of 1806, and somebody inside has a candle lit. It is not on your way."
+journal_done = "Clem went down for ice in the summer of 1806 and worried about being late until you told him nobody was cross. He has gone up to his supper."
+steps = [{"id": "clem", "kind": "talk", "who": "Clem, under-cook", "stage": "The under-cook", "label": "Find out who is in the straw room", "dialogue": [{"speaker": "Clem", "look": "clem", "text": "Oh, thank goodness. Did Cook send you? I know I've been ages. The door swung shut behind me, and it always sticks in the warm weather."}, {"speaker": "Clem", "look": "clem", "text": "It's for the summer party. She said to run down for three blocks and not stop to talk to anybody, so I ran. I had them all cut before I found out I can't shift them on my own."}, {"speaker": "Clem", "look": "clem", "text": "If you'd lend me a shoulder, I could still have them up there before the puddings. I don't think it can have been much more than an hour."}]}, {"id": "blocks", "kind": "push", "requires": ["clem"], "stage": "Three blocks of ice", "label": "Push Clem's three blocks of ice onto the marks by the sledges", "look": "i_block", "parts": ["ICE BLOCK", "ICE BLOCK", "ICE BLOCK"], "dialogue": [{"speaker": "Clem", "look": "clem", "text": "That's all three! Cook said it would take two grown men, and she said it in front of everybody."}, {"speaker": "Clem", "look": "clem", "text": "I'll rope them on. Would you go ahead and see if the passage is clear? It's past the long vault, and I don't like it in there when the candles are low."}]}, {"id": "note", "kind": "read", "requires": ["blocks"], "stage": "The kitchen passage", "label": "See whether the passage up to the kitchen is clear, beyond the long vault", "prop": {"kind": "letter", "title": "A Note, Pushed Under the Kitchen Door", "text": "Clem, never mind the ice. The old master was taken ill at the table, so there isn't a party, and the carriages have all gone home. We knocked and knocked but you can't have heard us. I've kept you a plate by the range. Come up and have it whatever time it is, and don't let anybody tell you off. Cook."}}, {"id": "tell", "kind": "talk", "who": "Clem, under-cook", "requires": ["note"], "stage": "The kitchen passage", "label": "Take Cook's note back to Clem", "reward": "clems_ice_mitts", "dialogue": [{"speaker": "Clem", "look": "clem", "text": "Would you read me the end again? Just the part about the plate."}, {"speaker": "Clem", "look": "clem", "text": "She kept me a plate. I thought they'd all be so cross. I've been practising what I'd say to her, and I'd got it quite good."}, {"speaker": "Clem", "look": "clem", "text": "I think I'll go up, then. It'll have gone cold by now, but I don't mind that. Here, you have my mitts. I shan't want them in the kitchen."}]}]
+dressing = {"A": &"i_ice", "D": &"k_sacks", "E": &"k_barrel", "F": &"candles", "H": &"i_swan", "I": &"i_sledge", "J": &"k_shelf", "K": &"k_tub"}
+step_marks = {"L": "blocks", "M": "blocks#1", "N": "blocks#2", "P": "blocks@0", "Q": "blocks@1", "R": "blocks@2", "T": "note"}
+places = Array[Dictionary]([{"name": "The Park Door", "rect": Rect2i(12, 40, 15, 13)}, {"name": "The Straw Room", "rect": Rect2i(10, 14, 20, 17)}, {"name": "The Cutting Floor", "rect": Rect2i(39, 10, 24, 18)}, {"name": "The Long Vault", "rect": Rect2i(36, 36, 36, 16)}, {"name": "The Foot of the Kitchen Passage", "rect": Rect2i(68, 11, 10, 14)}])
+folk = Array[Dictionary]([{"label": "Clem, under-cook", "outfit": "clem", "until": "cleared:ice_house", "lines": [{"speaker": "Clem", "look": "clem", "text": "I won't stop working, if you don't mind. It keeps my feet from going."}], "after": {"clem": [{"speaker": "Clem", "look": "clem", "text": "It's just the three, and they slide all right once they've started. The marks on the floor are where the sledge goes."}], "blocks": [{"speaker": "Clem", "look": "clem", "text": "Through the long vault and round to the right, that's the passage up to the kitchen. Knock loudly. Cook's a bit deaf on that side."}], "tell": [{"speaker": "Clem", "look": "clem", "text": "You go on. I'm only going to sweep up first. You can't leave a floor like this for somebody else to find."}]}}])

@@ -1042,6 +1042,21 @@ def i_funeral_gloves(c):
     c.px(15, 22, "d6403a")  # a single rose
 
 
+def i_clems_ice_mitts(c):
+    # Two-layer wool mittens, patched at the palm, with frost that never comes off.
+    c.rect(7, 22, 23, 29, "b04038")
+    c.ell(7, 3, 23, 19, "8fb4c8")
+    c.rect(7, 10, 23, 23, "8fb4c8")
+    c.poly([(22, 15), (29, 9), (31, 15), (23, 23)], "8fb4c8")
+    for y in (24, 27):
+        c.hline(8, 22, y, "d8685a")
+    c.rect(11, 13, 17, 19, "c8b48a")
+    for x, y in ((10, 13), (18, 15), (13, 20), (16, 12)):
+        c.px(x, y, "5a4636")
+    for x, y in ((10, 6), (12, 5), (15, 4), (17, 5), (20, 7), (9, 9), (14, 7), (21, 10), (27, 11), (29, 12), (18, 9)):
+        c.px(x, y, "f4feff")
+
+
 def i_hosts_boom_mic(c):
     c.stick((3, 29), (19, 13), 2.6, 2.6, "2f2b3a")
     c.line((4, 28), (18, 14), "6c6780")

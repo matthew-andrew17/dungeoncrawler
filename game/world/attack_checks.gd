@@ -812,6 +812,11 @@ func _top_tricks() -> void:
 	var before := hurt(foe)
 	pc.on_struck(fist)
 	runner._expect(hurt(foe) == before, "throwing things at it doesn't")
+	var worn: Item = pc.build.equipment.get(&"hands")
+	pc.build.equipment[&"hands"] = LootRoller.make_unique(RandomNumberGenerator.new(), GameContent.uniques()[&"clems_ice_mitts"] as UniqueDefinition, 2)
+	pc.on_struck(fist)
+	runner._expect(foe.is_slowed(), "whoever hits Clem's ice mitts goes cold")
+	pc.build.equipment[&"hands"] = worn
 	become(&"monk", &"pressure_point")
 	await clear()
 	foe = await dummy(16.0)

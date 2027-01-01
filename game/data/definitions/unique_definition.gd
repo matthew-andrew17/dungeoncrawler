@@ -15,6 +15,8 @@ extends Resource
 ## ModifierText strings on top of the base's implicits (two random affixes are rolled as well).
 @export var fixed_mods: PackedStringArray = []
 @export var min_depth: int = 2
+## Given by somebody in the campaign (a quest step's `reward`), and never found lying about.
+@export var reward_only := false
 ## Show-runner ids this item turns up on; empty = any show.
 @export var orgs: Array[StringName] = []
 @export_multiline var description: String = ""
@@ -43,7 +45,7 @@ func validate(bases: Dictionary = {}) -> PackedStringArray:
 static func available(all: Array, depth: int, org_id: StringName, taken: Array) -> Array:
 	var out: Array = []
 	for u: UniqueDefinition in all:
-		if u.min_depth <= depth and (u.orgs.is_empty() or u.orgs.has(org_id)) and not taken.has(String(u.id)):
+		if not u.reward_only and u.min_depth <= depth and (u.orgs.is_empty() or u.orgs.has(org_id)) and not taken.has(String(u.id)):
 			out.append(u)
 	out.sort_custom(func(a: UniqueDefinition, b: UniqueDefinition) -> bool: return String(a.id) < String(b.id))
 	return out

@@ -302,6 +302,19 @@ exit of any map of depth 3 or more (`Promotion.due_in_campaign`), and the pause 
 each map's `journal` / `journal_done`. Act 1 ends on Ticket 0005: the Engine runs off the River Marrow, the river is
 dropping, and Act 2 follows it towards Ashgate.
 
+**Towards fifteen hours (2027-01-01).** Matt wants the campaign to last about fifteen hours and chose six acts of eight levels; it was
+measured at under four. The full plan (levels, bosses, side places, order of work) is the Claude Doc linked from the pull request.
+Built so far, step 1, the groundwork:
+- **Side places**: a short, optional visit through a door on a level (`sides` / `side_of`). The party comes back out to the same spot with
+  the level as they left it, nothing in the story waits for one, and each gives something you can't get elsewhere. The first is *The
+  Ice House* by the Black Lake: Clem, the under-cook, has been keeping the family's last dinner cold, and gives you his mitts.
+- **A level's own creatures** (`cast`), so eight levels an act don't share four enemies.
+- **The camp** is wider. Two stretches of its north wall and one of its west wall are kept for Act 1's new gates.
+- **Old saves carry on**: the next place is the first one after the furthest you have finished, so a level added behind you is there to
+  visit but never holds you up.
+- **Times**: the Journal says how long each level took you, and a person's run notes carry it too (`CampaignClock`; an idle two minutes
+  stops the clock).
+
 ## 7. Decisions (2026-12-09)
 1. Ending: **the player chooses** between burning it down and taking the charter.
 2. Retired roguelike contestants **can** be brought back to start a campaign.

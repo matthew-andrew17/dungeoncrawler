@@ -776,12 +776,12 @@ class Map:
         self._write("maps/%s.txt" % self.id, "\n".join("".join(r) for r in self.g) + "\n")
         typed = {"huts": ("Rect2i", self.huts), "terraces": ("Rect2i", terraces), "ponds": ("Rect2i", f.pop("ponds", [])), "roads": ("Dictionary", self.roads), "boats": ("Dictionary", self.boats), "unlit_lamps": ("Dictionary", self.lamps), "places": ("Dictionary", self.places),
                  "crossings": ("Dictionary", self.crossings), "spots": ("Dictionary", self.spots)}
-        for key, kind in [("gates", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
+        for key, kind in [("gates", "StringName"), ("sides", "StringName"), ("unlocks", "StringName"), ("trees", "StringName"), ("orchard", "StringName"),
                           ("folk", "Dictionary"), ("recordings", "Dictionary")]:
             if key in f:
                 names = [N(x) if kind == "StringName" else x for x in f.pop(key)]
                 typed[key] = (kind, names)
-        for key in ["biome", "next_map", "boss", "music", "landmark", "tile_art", "gate_style"]:
+        for key in ["biome", "next_map", "side_of", "boss", "music", "landmark", "tile_art", "gate_style"]:
             if key in f:
                 f[key] = N(f[key])
         lines = ['[gd_resource type="Resource" script_class="CampaignMap" load_steps=2 format=3]', "",

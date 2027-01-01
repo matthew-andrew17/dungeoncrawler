@@ -223,7 +223,7 @@ func _ready() -> void:
 		# The campaign, or --campaign-map: a hand-built map (CampaignMap) instead of a generated floor.
 		_cmap = load("res://data/campaign/%s.tres" % _campaign_map_id()) as CampaignMap
 		biome = _cmap.set_for(load("res://data/biomes/%s.tres" % _cmap.biome) as BiomeDefinition)
-		var wake_at := CampaignState.current.pod_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
+		var wake_at := CampaignState.current.wake_cell(_cmap.id) if CampaignState.current else Vector2i(-1, -1)
 		plan = _cmap.to_plan(run_seed, wake_at)
 		map.calm_floor = _cmap.ground_file != ""
 		CampaignPace.band = CampaignPace.band_of(_cmap)
@@ -310,6 +310,8 @@ func _ready() -> void:
 	var next := CampaignState.map(_cmap.next_map) if _cmap and _cmap.next_map != &"" else null
 	if next and CampaignState.is_hub(next.id) and biome.layout_style == "wilds":
 		plan.exit_style = "road"
+	elif _cmap and _cmap.is_side():
+		plan.exit_style = "door"
 
 	LightMap.current = null
 	var darkness := biome.darkness_for(org) if biome else org.darkness
@@ -361,11 +363,14 @@ func _ready() -> void:
 				_place_exit_gate(built.stairs as Stairs)
 		if _cmap and not _cmap.gates.is_empty():
 			_place_gates(built)
+		if _cmap:
+			_place_side_doors()
 		if _cmap and not _cmap.steps.is_empty():
 			var done: Dictionary = CampaignState.current.map_quest(_cmap.id) if CampaignState.current else {}
 			var quest := QuestTracker.new().setup_steps(_cmap.steps, _cmap.display_name, done)
 			quest.depth = depth
 			quest.ticket_map = _cmap.id
+			quest.optional = _cmap.is_side()
 			world.add_child(quest)
 			built.quest = quest
 			FloorBuilder.add_steps(plan, _cmap.steps, quest, map, world, decals, null, GateWings.kind_for(_cmap.biome, _cmap.tile_art))
@@ -431,6 +436,8 @@ func _ready() -> void:
 			add_child(_playtest)
 		elif not _is_automated() and Settings.get_value("record_runs"):
 			add_child(PlaytestLog.new().setup(self, PlaytestLog.PERSON))
+		if CampaignState.current and not _is_automated():
+			add_child(CampaignClock.new().setup(CampaignState.current))
 	# Every bot run says how long its frames took; filming and screenshots would only time themselves.
 	if _bots_requested() > 0 and not _options.has("screenshot") and Engine.get_write_movie_path() == "":
 		_frames = FrameLog.new().setup(PlaytestLog.place_of(director) if director else ("lot" if _is_lot() else "arena"), String(biome.id) if biome else "")
@@ -1117,6 +1124,18 @@ func _place_gates(built: Dictionary) -> void:
 				else "There's another road open now, and it goes to %s. I told the parish, and they said they already knew.") % ", ".join(names)))
 
 
+## The doors to a level's side places.
+func _place_side_doors() -> void:
+	var cells := _cmap.side_cells()
+	for i in mini(cells.size(), _cmap.sides.size()):
+		var to := CampaignState.map(_cmap.sides[i])
+		var c := CampaignState.current
+		var door := SideDoor.new().setup_door(CampaignGate.stand(map, cells[i]), to, cells[i], c != null and c.flags.has("cleared:%s" % to.id))
+		door.wings = GateWings.kind_for(_cmap.biome, _cmap.tile_art)
+		GateWings.lay(door.wings, door.position, door.mirrored, world)
+		world.add_child(door)
+
+
 ## The hand-built map this scene plays: the campaign's current map, or --campaign-map; "" = generated.
 func _campaign_map_id() -> String:
 	if CampaignState.current:
@@ -1156,8 +1175,8 @@ func _begin_campaign() -> void:
 
 
 ## Campaign: the map's exit was taken (or a hub gate, or a death sent the party home: `to_map`). The party
-## (already written into the run) travels to the next map.
-func campaign_travel(to_map: StringName = &"") -> void:
+## (already written into the run) travels to the next map; through a side place's door at `door`, for a while.
+func campaign_travel(to_map: StringName = &"", door: Vector2i = Vector2i(-1, -1)) -> void:
 	if _leaving:
 		return
 	if _options.has("smoke-test") and int(run.stats.floors) >= int(_options.get("floors", 1)):
@@ -1166,7 +1185,10 @@ func campaign_travel(to_map: StringName = &"") -> void:
 	var c := CampaignState.current
 	if to_map == &"":
 		to_map = _cmap.next_map if _cmap and _cmap.next_map != &"" else c.map_id
-	c.travel(to_map)
+	if door.x >= 0:
+		c.enter_side(to_map, door)
+	else:
+		c.travel(to_map)
 	if c.persist:
 		c.save()
 	_leaving = true
